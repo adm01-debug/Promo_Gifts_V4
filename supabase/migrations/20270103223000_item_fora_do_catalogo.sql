@@ -89,7 +89,7 @@ create table if not exists public.sourced_item_costs (
   source             text not null check (source in ('vendedor', 'compras')),
   crm_supplier_id    text,
   supplier_name      text check (char_length(supplier_name) <= 200),
-  entered_cost       numeric(14, 4) not null check (entered_cost > 0),
+  entered_cost       numeric(14, 4) not null check (entered_cost > 0 and entered_cost <> 'NaN'),
   unit               text not null default 'peca' check (unit in ('peca', 'duzia', 'cento', 'milheiro', 'lote')),
   pieces_per_unit    integer not null default 1 check (pieces_per_unit between 1 and 1000000),
   unit_cost          numeric(14, 4) generated always as (round(entered_cost / pieces_per_unit, 4)) stored,
@@ -157,9 +157,13 @@ create table if not exists public.quote_item_decisions (
   unit_price    numeric(12, 2),
   quantity      integer,
   group_total   numeric(14, 2),
+  photo_repeated boolean not null default false,
   decided_for   uuid,
   decided_at    timestamptz not null default now()
 );
+comment on column public.quote_item_decisions.group_total is
+  'Valor comparado com o limite de foto: soma de todos os itens fora do catalogo do orcamento que estao sem foto.';
+comment on column public.quote_item_decisions.photo_repeated is 'A mesma foto ja serviu de prova para outro item.';
 create index if not exists quote_item_decisions_quote_idx on public.quote_item_decisions (quote_id, decided_at desc);
 
 alter table public.quote_items add column if not exists sourced_item_id uuid references public.sourced_items(id) on delete restrict;
@@ -235,7 +239,6 @@ drop policy if exists cotacoes_de_item_ler on storage.objects;
 create policy cotacoes_de_item_ler on storage.objects for select to authenticated
   using (bucket_id = 'cotacoes-de-item'
          and (split_part(name, '/', 1) = (select auth.uid())::text or public.is_supervisor_or_above((select auth.uid()))));
-
 -- contas: so o servidor ----------------------------------------------------------------------------------------------
 create or replace function public.fn_item_fora_multiplicador(p_organization_id uuid)
 returns numeric
@@ -266,6 +269,43 @@ as $$
 $$;
 revoke all on function public.fn_item_fora_preco(uuid) from public, anon, authenticated;
 
+-- busca de parecidos: o nome sem acento nem maiuscula. O indice vem na 20270103223500: sem ele cada item le o catalogo inteiro
+create or replace function public.fn_texto_de_busca(p_texto text)
+returns text
+language sql
+immutable
+parallel safe
+strict
+set search_path = pg_catalog, pg_temp
+as $$
+  select lower(extensions.unaccent('extensions.unaccent'::regdictionary, p_texto));
+$$;
+-- quem grava produto calcula esse indice com a propria permissao
+revoke all on function public.fn_texto_de_busca(text) from public, anon;
+grant execute on function public.fn_texto_de_busca(text) to authenticated, service_role;
+
+create or replace function public.fn_produtos_parecidos(p_nome text)
+returns table (product_id uuid, semelhanca real)
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_nome text := fn_texto_de_busca(btrim(p_nome));
+  v_corte text := current_setting('pg_trgm.word_similarity_threshold', true);
+begin
+  -- o indice usa o corte da sessao: vale 0,45 so para esta busca
+  perform set_config('pg_trgm.word_similarity_threshold', '0.45', true);
+  return query
+    select p.id, extensions.word_similarity(v_nome, fn_texto_de_busca(p.name))
+      from products p
+     where p.is_active and v_nome operator(extensions.<%) fn_texto_de_busca(p.name);
+  perform set_config('pg_trgm.word_similarity_threshold', coalesce(nullif(v_corte, ''), '0.6'), true);
+end;
+$$;
+revoke all on function public.fn_produtos_parecidos(text) from public, anon, authenticated;
+
 -- faixa de custo dos parecidos: P10 e P97,5 de uma curva log-normal com folga
 create or replace function public.fn_faixa_de_custo(p_nome text)
 returns table (quantos integer, centro numeric, baixo numeric, alto numeric)
@@ -274,12 +314,11 @@ stable
 security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
-  with alvo as (select lower(extensions.unaccent(btrim(p_nome))) as n), top as (
+  with top as (
     select ln(p.cost_price) as l
-      from alvo a cross join products p
-     cross join lateral (select extensions.word_similarity(a.n, lower(extensions.unaccent(p.name))) as s) x
-     where p.is_active and p.cost_price > 0 and x.s >= 0.45
-     order by x.s desc, p.id limit 30)
+      from fn_produtos_parecidos(p_nome) x join products p on p.id = x.product_id
+     where p.cost_price > 0
+     order by x.semelhanca desc, p.id limit 30)
   select count(*)::integer, round(exp(avg(l))::numeric, 4),
          round(exp(avg(l) - 1.28 * sqrt(coalesce(var_pop(l), 0) + 0.16))::numeric, 4),
          round(exp(avg(l) + 1.96 * sqrt(coalesce(var_pop(l), 0) + 0.16))::numeric, 4)
@@ -287,7 +326,7 @@ as $$
 $$;
 revoke all on function public.fn_faixa_de_custo(text) from public, anon, authenticated;
 
--- em que degrau o item cai. p_total: soma dos itens de mesmo nome ou fornecedor no orcamento, para nao dividir e fugir da foto
+-- em que degrau o item cai. p_total: soma de tudo o que esta fora do catalogo e sem foto no orcamento, para nao dividir e fugir da foto
 create or replace function public.fn_item_fora_avaliar(p_cost_id uuid, p_quantity integer, p_total numeric, p_seller uuid)
 returns jsonb
 language plpgsql
@@ -376,13 +415,11 @@ stable
 security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
-  with alvo as (
-    select lower(extensions.unaccent(btrim(p_nome))) as n where auth.uid() is not null and char_length(btrim(p_nome)) between 3 and 200)
   select p.id, p.name::text, p.sku::text, p.sale_price, p.primary_image_url::text, p.stock_quantity::integer
-    from alvo a cross join products p
-   cross join lateral (select extensions.word_similarity(a.n, lower(extensions.unaccent(p.name))) as s) x
-   where p.is_active and p.is_deleted is not true and p.sale_price > 0 and x.s >= 0.45
-   order by x.s desc, (coalesce(p.stock_quantity, 0) > 0) desc, p.sale_price, p.id
+    from fn_produtos_parecidos(case when auth.uid() is not null and char_length(btrim(p_nome)) between 3 and 200 then p_nome end) x
+    join products p on p.id = x.product_id
+   where p.is_deleted is not true and p.sale_price > 0
+   order by x.semelhanca desc, (coalesce(p.stock_quantity, 0) > 0) desc, p.sale_price, p.id
    limit 3;
 $$;
 revoke all on function public.fn_catalogo_parecidos(text) from public, anon;
@@ -431,6 +468,8 @@ declare
   v_preco numeric;
   v_mult numeric;
   v_aval jsonb;
+  v_da_linha uuid;
+  v_vendedor uuid;
 begin
   if v_eu is null or v_org is null or not user_is_org_member(v_org) then
     raise exception 'Você não tem acesso a esta empresa.' using errcode = '42501';
@@ -464,8 +503,9 @@ begin
     if v_pecas is null then
       raise exception 'Diga quantas peças vêm no lote.' using errcode = '23514';
     end if;
-    if (p_dados ->> 'cost')::numeric <= 0 or v_pecas <= 0 then
-      raise exception 'Informe um custo maior que zero.' using errcode = '23514';
+    -- so algarismos: "NaN" e infinito tambem sao numero para o banco
+    if p_dados ->> 'cost' !~ '^[0-9]{1,10}(\.[0-9]+)?$' or (p_dados ->> 'cost')::numeric <= 0 or v_pecas <= 0 then
+      raise exception 'Informe um custo maior que zero.' using errcode = '23514', hint = 'item_fora_custo_invalido';
     end if;
     if nullif(p_dados ->> 'crm_supplier_id', '') is null and nullif(btrim(p_dados ->> 'supplier_name'), '') is null then
       raise exception 'Informe o fornecedor.' using errcode = '23514';
@@ -479,24 +519,31 @@ begin
             nullif(btrim(p_dados ->> 'note'), ''), v_eu)
     returning id into v_custo;
   else
-    -- ja cotado por Compras, para esta quantidade e dentro da validade: reaproveita
+    -- mudou so a quantidade: o custo que a linha ja tem continua, mesmo informado pelo supervisor
+    select i.sourced_cost_id, coalesce(q.seller_id, q.created_by) into v_da_linha, v_vendedor
+      from quote_items i join quotes q on q.id = i.quote_id
+     where i.id = nullif(p_dados ->> 'quote_item_id', '')::uuid and i.sourced_item_id = v_item and q.organization_id = v_org
+       and (v_eu = coalesce(q.seller_id, q.created_by) or is_supervisor_or_above(v_eu) or has_role(v_eu, 'coordenador'::app_role));
+    -- ja cotado por Compras, para esta quantidade e dentro da validade: reaproveita. Vale o mais novo
     select c.id into v_custo
       from sourced_item_costs c
-     where c.item_id = v_item and c.source = 'compras' and v_qtd::bigint * 2 >= c.quantity
+     where c.item_id = v_item
        and (nullif(p_dados ->> 'crm_supplier_id', '') is null or c.crm_supplier_id = p_dados ->> 'crm_supplier_id')
-       and coalesce(c.valid_until, c.informed_at::date + (select cost_valid_days from sourced_item_settings)) >= current_date
+       and (c.id = v_da_linha
+            or (c.source = 'compras' and v_qtd::bigint * 2 >= c.quantity
+                and coalesce(c.valid_until, c.informed_at::date + (select cost_valid_days from sourced_item_settings)) >= current_date))
      order by c.informed_at desc limit 1;
   end if;
 
   v_preco := fn_item_fora_preco(v_custo);
-  v_aval := fn_item_fora_avaliar(v_custo, v_qtd, v_preco * v_qtd, v_eu);
+  v_aval := fn_item_fora_avaliar(v_custo, v_qtd, v_preco * v_qtd, coalesce(v_vendedor, v_eu));
   return jsonb_build_object(
     'sourced_item_id', v_item, 'sourced_cost_id', v_custo, 'name', v_nome,
     'price_status', v_aval ->> 'price_status', 'motivo', v_aval ->> 'motivo',
     'pede_foto', coalesce((v_aval ->> 'pede_foto')::boolean, false),
     -- enquanto a_confirmar, o item vai ao orcamento sem valor
     'unit_price', case when v_aval ->> 'price_status' = 'firme' then v_preco end,
-    'faixa_de_venda', case when v_aval ? 'baixo' then
+    'faixa_de_venda', case when v_aval ? 'baixo' and fn_pode_informar_custo() then
       jsonb_build_object('de', round((v_aval ->> 'baixo')::numeric * v_mult, 2), 'ate', round((v_aval ->> 'alto')::numeric * v_mult, 2)) end,
     'foto_repetida', v_hash is not null and exists (
       select 1 from sourced_item_costs c where c.photo_hash = v_hash and c.item_id <> v_item));
@@ -533,7 +580,9 @@ begin
   if not found or v_item.organization_id is distinct from v_q.organization_id
      or (new.sourced_cost_id is not null and not exists (
            select 1 from sourced_item_costs c where c.id = new.sourced_cost_id and c.item_id = new.sourced_item_id
-              and (c.source = 'compras' or c.informed_by in (v_q.vendedor, auth.uid())))) then
+              and (c.source = 'compras' or c.informed_by in (v_q.vendedor, auth.uid())
+                   -- o custo que o supervisor informou nesta linha continua dela
+                   or (tg_op = 'UPDATE' and c.id = old.sourced_cost_id)))) then
     raise exception 'O custo de "%" não é deste item. Refaça o item.', new.product_name using errcode = '23514', hint = 'item_fora';
   end if;
   if fn_texto_sem_enfeite(new.product_name) <> v_item.name_key then
@@ -562,7 +611,7 @@ drop trigger if exists trg_quote_items_fora on public.quote_items;
 create trigger trg_quote_items_fora before insert or update on public.quote_items
   for each row execute function public.fn_quote_items_fora();
 
--- ao finalizar: linha sem produto precisa ter item e custo, ou estar em confirmacao; item dividido soma ------------
+-- ao finalizar: linha sem produto precisa ter item e custo, ou estar em confirmacao; o que esta sem foto soma -------
 create or replace function public.fn_quote_itens_fora_no_fim()
 returns trigger
 language plpgsql
@@ -572,8 +621,11 @@ as $$
 declare
   v_q record;
   v_id uuid;
+  v_linha uuid;
   r record;
   v_aval jsonb;
+  v_total numeric;
+  v_repetida boolean;
 begin
   if tg_table_name = 'quotes' then
     if tg_op = 'UPDATE' and (new.status is not distinct from old.status or old.status <> 'draft') then return null; end if;
@@ -584,19 +636,18 @@ begin
       return null;
     end if;
     v_id := new.quote_id;
+    v_linha := new.id;
   end if;
   if (select manual_item_mode from quote_commercial_rules limit 1) is distinct from 'automatico' then return null; end if;
-  select q.status, coalesce(q.seller_id, q.created_by) as vendedor into v_q from quotes q where q.id = v_id;
+  select q.status, q.quote_number, coalesce(q.seller_id, q.created_by) as vendedor into v_q from quotes q where q.id = v_id;
   if not found or v_q.status in ('draft', 'rejected', 'expired', 'converted', 'cancelled') then return null; end if;
 
   for r in
-    select i.*, c.unit_cost,
-           sum(i.unit_price * i.quantity) over (partition by i.sourced_item_id) as por_item,
-           sum(i.unit_price * i.quantity) over (
-             partition by coalesce(c.crm_supplier_id, nullif(fn_texto_sem_enfeite(c.supplier_name), ''), i.id::text)) as por_fornecedor
+    select i.*, c.unit_cost, c.photo_hash, c.source = 'vendedor' and c.photo_path is null as sem_foto
       from quote_items i
       left join sourced_item_costs c on c.id = i.sourced_cost_id
-     where i.quote_id = v_id and i.product_id is null
+     where i.quote_id = v_id and i.product_id is null and (v_linha is null or i.id = v_linha)
+     order by i.sort_order, i.id
   loop
     if r.sourced_item_id is null then
       raise exception '%', case when nullif(btrim(r.product_sku), '') is not null
@@ -604,19 +655,45 @@ begin
           else format('"%s" não é do catálogo. Informe o fornecedor e o custo, ou peça a cotação.', r.product_name) end
         using errcode = '23514', hint = 'item_fora_sem_custo';
     end if;
-    v_aval := fn_item_fora_avaliar(r.sourced_cost_id, r.quantity, greatest(r.por_item, r.por_fornecedor), v_q.vendedor);
+    -- o orcamento e a linha mudaram juntos: a linha ja foi conferida nesta gravacao
+    continue when v_linha is not null and exists (
+      select 1 from quote_item_decisions d
+       where d.quote_item_id = r.id and d.cost_id is not distinct from r.sourced_cost_id and d.quantity = r.quantity
+         and d.unit_price = r.unit_price and d.price_status = r.price_status and d.decided_at = now());
+    -- nao depende do nome do fornecedor: escrito de dois jeitos, ele ainda soma
+    if r.sem_foto then
+      select sum(i.unit_price * i.quantity) into v_total
+        from quote_items i join sourced_item_costs c on c.id = i.sourced_cost_id
+       where i.quote_id = v_id and i.product_id is null and c.source = 'vendedor' and c.photo_path is null;
+    else
+      v_total := r.unit_price * r.quantity;
+    end if;
+    v_aval := fn_item_fora_avaliar(r.sourced_cost_id, r.quantity, v_total, v_q.vendedor);
     if r.price_status = 'firme' and v_aval ->> 'motivo' = 'valor_alto' and (v_aval ->> 'pede_foto')::boolean then
-      raise exception 'Os itens de "%" e do mesmo fornecedor somam mais do que o limite sem foto. Anexe a foto do orçamento do fornecedor.', r.product_name
+      raise exception 'Os itens fora do catálogo sem foto somam mais do que o limite. Anexe a foto do orçamento do fornecedor de "%".', r.product_name
         using errcode = '23514', hint = 'item_fora_foto';
     end if;
     if not exists (select 1 from quote_item_decisions d
                     where d.quote_item_id = r.id and d.cost_id is not distinct from r.sourced_cost_id
                       and d.quantity = r.quantity and d.unit_price = r.unit_price and d.price_status = r.price_status) then
+      v_repetida := r.photo_hash is not null and exists (
+        select 1 from sourced_item_costs c where c.photo_hash = r.photo_hash and c.item_id <> r.sourced_item_id);
       insert into quote_item_decisions (quote_id, quote_item_id, item_id, cost_id, step, reason, price_status, low_cost, center_cost,
-                                        high_cost, similar_count, unit_cost, unit_price, quantity, group_total, decided_for)
+                                        high_cost, similar_count, unit_cost, unit_price, quantity, group_total, photo_repeated, decided_for)
       values (v_id, r.id, r.sourced_item_id, r.sourced_cost_id, v_aval ->> 'degrau', v_aval ->> 'motivo', r.price_status,
               (v_aval ->> 'baixo')::numeric, (v_aval ->> 'centro')::numeric, (v_aval ->> 'alto')::numeric, (v_aval ->> 'quantos')::integer,
-              r.unit_cost, r.unit_price, r.quantity, greatest(r.por_item, r.por_fornecedor), v_q.vendedor);
+              r.unit_cost, r.unit_price, r.quantity, v_total, v_repetida, v_q.vendedor);
+      if v_repetida then
+        insert into workspace_notifications (user_id, title, message, type, category, action_url, metadata, idempotency_key)
+        select distinct u.user_id, 'Mesma foto em itens diferentes',
+               format('No orçamento %s, a foto do orçamento do fornecedor de "%s" já foi usada em outro item. Pode ser um orçamento com vários itens. Confira.',
+                      coalesce(v_q.quote_number, ''), r.product_name),
+               'warning', 'quotes', '/orcamentos/' || v_id, jsonb_build_object('quote_id', v_id, 'quote_item_id', r.id),
+               'foto_repetida:' || u.user_id || ':' || v_id || ':' || r.photo_hash
+          from user_roles u join profiles p on p.user_id = u.user_id and coalesce(p.is_active, true)
+         where u.role in ('supervisor'::app_role, 'admin'::app_role)
+        on conflict (idempotency_key) do nothing;
+      end if;
     end if;
   end loop;
   return null;
@@ -631,6 +708,33 @@ create constraint trigger trg_quote_items_fora_no_fim after insert or update on 
   deferrable initially deferred for each row execute function public.fn_quote_itens_fora_no_fim();
 
 -- cotacao com Compras ----------------------------------------------------------------------------------------------
+create or replace function public.fn_item_fora_abrir_cotacao(p_quote_item_id uuid, p_dados jsonb, p_por uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_rev integer;
+  v_id uuid;
+begin
+  update sourced_item_requests set status = 'cancelada', reason = 'nova_revisao', closed_at = now()
+   where quote_item_id = p_quote_item_id and status = 'aberta';
+  select coalesce(max(revision), 0) + 1 into v_rev from sourced_item_requests where quote_item_id = p_quote_item_id;
+  insert into sourced_item_requests (quote_id, quote_item_id, item_id, revision, description, quantity, engraving, crm_supplier_id,
+                                     supplier_name, photo_path, respond_by, note, requested_by)
+  select i.quote_id, i.id, i.sourced_item_id, v_rev, i.product_name, i.quantity,
+         (select jsonb_agg(jsonb_build_object('tecnica', p.technique_name, 'local', p.location_name, 'cores', p.colors_count) order by p.created_at, p.id)
+            from quote_item_personalizations p where p.quote_item_id = i.id),
+         nullif(p_dados ->> 'crm_supplier_id', ''), nullif(btrim(p_dados ->> 'supplier_name'), ''), nullif(btrim(p_dados ->> 'photo_path'), ''),
+         nullif(p_dados ->> 'respond_by', '')::timestamptz, nullif(btrim(p_dados ->> 'note'), ''), p_por
+    from quote_items i where i.id = p_quote_item_id
+  returning id into v_id;
+  return jsonb_build_object('id', v_id, 'revisao', v_rev);
+end;
+$$;
+revoke all on function public.fn_item_fora_abrir_cotacao(uuid, jsonb, uuid) from public, anon, authenticated;
+
 create or replace function public.fn_item_fora_pedir_cotacao(p_quote_item_id uuid, p_dados jsonb default '{}')
 returns jsonb
 language plpgsql
@@ -639,14 +743,8 @@ set search_path = pg_catalog, public, pg_temp
 as $$
 declare
   v_i record;
-  v_rev integer;
-  v_id uuid;
-  v_foto text := nullif(btrim(p_dados ->> 'photo_path'), '');
 begin
-  select i.id, i.quote_id, i.quantity, i.product_name, i.sourced_item_id, q.status, coalesce(q.seller_id, q.created_by) as vendedor,
-         q.organization_id,
-         (select jsonb_agg(jsonb_build_object('tecnica', p.technique_name, 'local', p.location_name, 'cores', p.colors_count) order by p.created_at, p.id)
-            from quote_item_personalizations p where p.quote_item_id = i.id) as gravacao
+  select i.sourced_item_id, q.status, coalesce(q.seller_id, q.created_by) as vendedor, q.organization_id
     into v_i
     from quote_items i join quotes q on q.id = i.quote_id
    where i.id = p_quote_item_id
@@ -662,17 +760,8 @@ begin
   if v_i.status in ('rejected', 'expired', 'converted', 'cancelled') then
     raise exception 'Este orçamento já foi encerrado.' using errcode = '23514';
   end if;
-  perform fn_item_fora_foto(v_foto);
-  update sourced_item_requests set status = 'cancelada', reason = 'nova_revisao', closed_at = now()
-   where quote_item_id = v_i.id and status = 'aberta';
-  select coalesce(max(revision), 0) + 1 into v_rev from sourced_item_requests where quote_item_id = v_i.id;
-  insert into sourced_item_requests (quote_id, quote_item_id, item_id, revision, description, quantity, engraving, crm_supplier_id,
-                                     supplier_name, photo_path, respond_by, note, requested_by)
-  values (v_i.quote_id, v_i.id, v_i.sourced_item_id, v_rev, v_i.product_name, v_i.quantity, v_i.gravacao,
-          nullif(p_dados ->> 'crm_supplier_id', ''), nullif(btrim(p_dados ->> 'supplier_name'), ''), v_foto,
-          nullif(p_dados ->> 'respond_by', '')::timestamptz, nullif(btrim(p_dados ->> 'note'), ''), auth.uid())
-  returning id into v_id;
-  return jsonb_build_object('id', v_id, 'revisao', v_rev);
+  perform fn_item_fora_foto(nullif(btrim(p_dados ->> 'photo_path'), ''));
+  return fn_item_fora_abrir_cotacao(p_quote_item_id, p_dados, auth.uid());
 end;
 $$;
 revoke all on function public.fn_item_fora_pedir_cotacao(uuid, jsonb) from public, anon;
@@ -689,6 +778,8 @@ declare
   v_r sourced_item_requests%rowtype;
   v_custo uuid;
   v_falta text;
+  v_q record;
+  v_situacao text;
 begin
   select * into v_r from sourced_item_requests
    where quote_item_id = (p_evento ->> 'gifts_item_id')::uuid and quote_id = (p_evento ->> 'gifts_orcamento_id')::uuid
@@ -704,7 +795,8 @@ begin
     select string_agg(c, ', ') into v_falta
       from unnest(array['custo_unitario', 'quantidade_cotada', 'validade_ate', 'prazo_entrega_dias_uteis', 'singu_fornecedor_id',
                         'frete_incluso', 'ipi_incluso', 'gravacao_inclusa']) c
-     where nullif(p_evento ->> c, '') is null;
+     where nullif(p_evento ->> c, '') is null
+        or (c = 'custo_unitario' and p_evento ->> c !~ '^[0-9]{1,10}(\.[0-9]+)?$');
   elsif p_evento ->> 'resultado' = 'sem_fornecedor' then
     v_falta := case when nullif(btrim(p_evento ->> 'motivo'), '') is null then 'motivo' end;
   else
@@ -726,20 +818,30 @@ begin
      set status = case when v_custo is not null then 'respondida' else 'sem_fornecedor' end, closed_at = now(),
          reason = case when v_custo is null then left(p_evento ->> 'motivo', 500) end
    where id = v_r.id;
+  select q.id, q.quote_number, q.status, coalesce(q.seller_id, q.created_by) as vendedor into v_q from quotes q where q.id = v_r.quote_id;
+  v_situacao := fn_item_fora_confirmacao(v_r.quote_item_id);
   insert into workspace_notifications (user_id, title, message, type, category, action_url, metadata)
-  select coalesce(q.seller_id, q.created_by),
-         case when v_custo is not null then 'Cotação respondida' else 'Compras não achou fornecedor' end,
-         format('"%s", orçamento %s: %s', v_r.description, coalesce(q.quote_number, ''),
-                case when v_custo is not null then 'o valor já pode ser atualizado e reenviado.' else left(p_evento ->> 'motivo', 200) end),
-         'info', 'quotes', '/orcamentos/' || q.id, jsonb_build_object('quote_id', q.id, 'quote_item_id', v_r.quote_item_id)
-    from quotes q where q.id = v_r.quote_id;
-  return jsonb_build_object('ok', true, 'cotado', v_custo is not null);
+  select v_q.vendedor,
+         case when v_custo is null then 'Compras não achou fornecedor'
+              when v_q.status = 'approved' and v_situacao = 'confirmado' then 'Custo confirmado'
+              when v_q.status = 'approved' then 'O valor mudou: falta o cliente'
+              else 'Cotação respondida' end,
+         format('"%s", orçamento %s: %s', v_r.description, coalesce(v_q.quote_number, ''),
+                case when v_custo is null then left(p_evento ->> 'motivo', 200)
+                     when v_q.status = 'approved' and v_situacao = 'confirmado' then 'Compras confirmou. O pedido segue sem mudança de preço.'
+                     when v_q.status = 'approved' then 'o preço que o cliente aprovou mudou. Atualize o valor em uma nova versão e envie ao cliente.'
+                     else 'o valor já pode ser atualizado e reenviado.' end),
+         'info', 'quotes', '/orcamentos/' || v_q.id, jsonb_build_object('quote_id', v_q.id, 'quote_item_id', v_r.quote_item_id)
+   where v_q.vendedor is not null;
+  -- confirmado depois da aprovacao: quem chama avisa o Champions, que segura o pedido ate aqui
+  return jsonb_build_object('ok', true, 'cotado', v_custo is not null, 'situacao', v_situacao,
+                            'avisar_champions', v_q.status = 'approved' and v_situacao is not distinct from 'confirmado');
 end;
 $$;
 revoke all on function public.fn_item_fora_responder_cotacao(jsonb) from public, anon, authenticated;
 grant execute on function public.fn_item_fora_responder_cotacao(jsonb) to service_role;
 
--- item removido ou orcamento encerrado: a cotacao aberta fecha, para Compras nao cotar a toa
+-- item removido ou orcamento encerrado: a cotacao aberta fecha, para Compras nao cotar a toa. Cliente aprovou: abre a confirmacao
 create or replace function public.fn_item_fora_fecha_cotacao()
 returns trigger
 language plpgsql
@@ -754,6 +856,13 @@ begin
     update sourced_item_requests set status = 'cancelada', closed_at = now(),
            reason = case when new.status = 'expired' then 'orcamento_vencido' else 'orcamento_perdido' end
      where quote_id = new.id and status = 'aberta';
+  elsif new.status = 'approved' and old.status is distinct from 'approved' then
+    perform fn_item_fora_abrir_cotacao(i.id, jsonb_build_object('note', 'O cliente aprovou. Confirme o custo para o pedido sair.',
+              'crm_supplier_id', c.crm_supplier_id, 'supplier_name', c.supplier_name), null)
+       from quote_items i left join sourced_item_costs c on c.id = i.sourced_cost_id
+      where i.quote_id = new.id and i.sourced_item_id is not null
+        and fn_item_fora_confirmacao(i.id) in ('falta_custo', 'falta_confirmar')
+        and not exists (select 1 from sourced_item_requests s where s.quote_item_id = i.id and s.status = 'aberta');
   end if;
   return null;
 end;
