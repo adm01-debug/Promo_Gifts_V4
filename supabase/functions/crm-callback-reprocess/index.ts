@@ -127,6 +127,11 @@ Deno.serve(async (req) => {
       results.push({ id: row.id, status: "already_applied" });
       continue;
     }
+    // O texto da mudança pedida não fica no registro: quem repete o envio é o Champions.
+    if (row.event_type === "change_requested") {
+      results.push({ id: row.id, status: "reenvio_pelo_champions" });
+      continue;
+    }
     const payload = (row.payload ?? {}) as Record<string, unknown>;
     const upd = await admin.rpc("fn_apply_crm_callback", {
       p_quote_id: row.external_quote_id,

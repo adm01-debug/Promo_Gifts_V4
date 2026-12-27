@@ -42,12 +42,19 @@ const { ALLOWED_EVENT_TYPES, isAllowedEventType, CallbackSchema } = mod as {
 
 // ─── 1. Whitelist espelha o CHECK do DB ─────────────────────────────────
 Deno.test("ALLOWED_EVENT_TYPES espelha o CHECK constraint do banco", () => {
-  const expected = ["approved", "rejected", "order_created", "sent_to_client", "expired"];
+  const expected = [
+    "approved",
+    "rejected",
+    "order_created",
+    "sent_to_client",
+    "expired",
+    "change_requested",
+  ];
   assertEquals([...ALLOWED_EVENT_TYPES].sort(), [...expected].sort());
 });
 
 // ─── 2. Guard isAllowedEventType ────────────────────────────────────────
-Deno.test("isAllowedEventType aceita todos os 5 valores da whitelist", () => {
+Deno.test("isAllowedEventType aceita todos os valores da whitelist", () => {
   for (const v of ALLOWED_EVENT_TYPES) assert(isAllowedEventType(v), `deveria aceitar ${v}`);
 });
 

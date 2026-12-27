@@ -28,6 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { QuoteChangeRequests } from '@/components/quotes/QuoteChangeRequests';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
@@ -254,6 +255,8 @@ export default function QuoteViewPage() {
             />
           </div>
         </div>
+
+        {id && <QuoteChangeRequests quoteId={id} />}
 
         {/* Discount Approval Banner */}
         {quote.status === 'pending_approval' && (

@@ -57,12 +57,20 @@ export const ALLOWED_EVENT_TYPES = [
   "order_created",
   "sent_to_client",
   "expired",
+  "change_requested",
 ] as const;
 export type AllowedEventType = (typeof ALLOWED_EVENT_TYPES)[number];
 export function isAllowedEventType(v: unknown): v is AllowedEventType {
   return typeof v === "string" && (ALLOWED_EVENT_TYPES as readonly string[]).includes(v);
 }
 const EventTypeEnum = z.enum(ALLOWED_EVENT_TYPES);
+
+/** Mudança pedida pelo cliente: `champions_mudanca_id` é a chave de repetição. */
+const MudancaPedida = z.object({
+  champions_mudanca_id: z.string().uuid(),
+  change_text: z.string().trim().min(3).max(2000),
+  change_channel: z.enum(["whatsapp", "email", "telefone", "reuniao"]),
+});
 
 export const CallbackSchema = z.object({
   external_quote_id: z.string().uuid(),
@@ -80,6 +88,13 @@ export const CallbackSchema = z.object({
     })
     .catchall(z.any())
     .default({}),
+}).superRefine((body, ctx) => {
+  if (body.event_type !== "change_requested") return;
+  const mudanca = MudancaPedida.safeParse(body.payload);
+  if (mudanca.success) return;
+  for (const issue of mudanca.error.issues) {
+    ctx.addIssue({ ...issue, path: ["payload", ...issue.path] });
+  }
 });
 export type CallbackBody = z.infer<typeof CallbackSchema>;
 
@@ -233,6 +248,9 @@ Deno.serve(async (req) => {
 
   // 5) idempotência: INSERT ON CONFLICT DO NOTHING
   //    Se já existir para (external_quote_id, event_type, occurred_at) → duplicate_ignored.
+  const mudanca = body.event_type === "change_requested" ? MudancaPedida.parse(body.payload) : null;
+  // O texto do cliente só existe em quote_change_requests: aqui fica a chave.
+  const { change_text: _texto, ...payloadSemTexto } = body.payload;
   const insertRes = await supabase
     .from("crm_callback_events")
     .insert({
@@ -240,7 +258,7 @@ Deno.serve(async (req) => {
       crm_quote_id: body.crm_quote_id ?? null,
       event_type: body.event_type,
       occurred_at: body.occurred_at,
-      payload: body.payload,
+      payload: payloadSemTexto,
       result: "applied", // valor otimista; atualizamos abaixo em erro
     })
     .select("id")
@@ -255,7 +273,7 @@ Deno.serve(async (req) => {
   if (insertRes.error && (insertRes.error as any).code === "23505") {
     const existing = await supabase
       .from("crm_callback_events")
-      .select("id, result")
+      .select("id, result, payload")
       .eq("external_quote_id", body.external_quote_id)
       .eq("event_type", body.event_type)
       .eq("occurred_at", body.occurred_at)
@@ -266,7 +284,10 @@ Deno.serve(async (req) => {
       return log.respond(json(500, { error: "internal_error", message: "duplicate_lookup_failed" }));
     }
 
-    if (existing.data.result !== "error") {
+    // Duas mudanças diferentes no mesmo instante não são repetição.
+    const outraMudanca = mudanca !== null &&
+      (existing.data.payload as any)?.champions_mudanca_id !== mudanca.champions_mudanca_id;
+    if (existing.data.result !== "error" && !outraMudanca) {
       log.info("crm_callback_duplicate", ctx);
       return log.respond(json(200, { status: "duplicate_ignored" }));
     }
@@ -305,7 +326,14 @@ Deno.serve(async (req) => {
   //   a) COALESCE(sent_at, occurred_at) — preserva data da PRIMEIRA vez enviado
   //   b) Lógica de mapping centralizada no banco (SSOT)
   //   c) Retorno estruturado (affected, applied, detail)
-  const rpcRes = await supabase.rpc("fn_apply_crm_callback", {
+  // Mudança pedida tem rotina própria: guarda o texto e reabre o orçamento, sem marcar recusa.
+  const rpcRes = mudanca ? await supabase.rpc("fn_registrar_mudanca_pedida", {
+    p_quote_id:   body.external_quote_id,
+    p_mudanca_id: mudanca.champions_mudanca_id,
+    p_texto:      mudanca.change_text,
+    p_canal:      mudanca.change_channel,
+    p_quando:     body.occurred_at,
+  }) : await supabase.rpc("fn_apply_crm_callback", {
     p_quote_id:        body.external_quote_id,
     p_event_type:      body.event_type,
     p_occurred_at:     body.occurred_at,
@@ -371,7 +399,12 @@ Deno.serve(async (req) => {
     }
 
     // Erro transiente (DB down, timeout, etc.) → 500 para CRM retentar.
-    log.error("crm_callback_update_failed", { ...ctx, event_id: eventId, err: upd.error });
+    log.error("crm_callback_update_failed", {
+      ...ctx,
+      event_id: eventId,
+      // `details` do banco repete a linha inteira, com o texto do cliente
+      err: mudanca ? { code: errCode } : upd.error,
+    });
     return log.respond(json(500, { error: "internal_error", message: "quote_update_failed" }));
   }
 

@@ -59,7 +59,40 @@ for (const corpo of CORPOS_DO_CHAMPIONS) {
   });
 }
 
-Deno.test("contrato Champions: os 5 event_type aceitos estão cobertos", () => {
+const MUDANCA = {
+  external_quote_id: base.external_quote_id,
+  event_type: "change_requested",
+  occurred_at: "2026-12-27T18:55:23.206472Z",
+  payload: {
+    champions_mudanca_id: "33333333-3333-4333-8333-333333333333",
+    change_text: "Trocar a cor da caneta para verde",
+    change_channel: "whatsapp",
+  },
+};
+
+Deno.test("contrato Champions: mudança pedida é aceita completa", () => {
+  const r = CallbackSchema.safeParse(MUDANCA);
+  assert(r.success, `recusado: ${JSON.stringify(r.success ? null : r.error.flatten())}`);
+  assert(isAllowedEventType(r.data.event_type));
+});
+
+Deno.test("contrato Champions: mudança pedida sem chave, texto ou canal válido é recusada", () => {
+  for (const [campo, ruim] of [
+    ["champions_mudanca_id", undefined],
+    ["champions_mudanca_id", "1"],
+    ["change_text", undefined],
+    ["change_text", " a "],
+    ["change_text", "a".repeat(2001)],
+    ["change_channel", undefined],
+    ["change_channel", "sinal"],
+  ] as const) {
+    const r = CallbackSchema.safeParse({ ...MUDANCA, payload: { ...MUDANCA.payload, [campo]: ruim } });
+    assertEquals(r.success, false, `aceitou ${campo}=${String(ruim).slice(0, 10)}`);
+    assert(!JSON.stringify(r.error?.flatten()).includes(MUDANCA.payload.change_text));
+  }
+});
+
+Deno.test("contrato Champions: os 5 status aceitos estão cobertos", () => {
   assertEquals(
     new Set(CORPOS_DO_CHAMPIONS.map((c) => c.event_type)).size,
     5,

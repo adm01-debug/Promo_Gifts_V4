@@ -54,6 +54,7 @@ const EVENT_TYPES: Array<EventType | 'all'> = [
   'order_created',
   'sent_to_client',
   'expired',
+  'change_requested',
 ];
 const RESULTS: Array<CallbackResult | 'all'> = [
   'all',
@@ -74,7 +75,10 @@ function ResultBadge({ result }: { result: string }) {
     applied: { cls: 'border-success/30 bg-success/10 text-success', label: 'sent_ok' },
     error: { cls: 'border-destructive/30 bg-destructive/10 text-destructive', label: 'failed' },
     exhausted: { cls: 'border-warning/30 bg-warning/10 text-warning', label: 'exhausted' },
-    duplicate_ignored: { cls: 'border-muted-foreground/30 bg-muted/40 text-muted-foreground', label: 'duplicate' },
+    duplicate_ignored: {
+      cls: 'border-muted-foreground/30 bg-muted/40 text-muted-foreground',
+      label: 'duplicate',
+    },
   };
   const v = map[result] ?? { cls: 'border-muted-foreground/30 bg-muted/40', label: result };
   return (
@@ -132,7 +136,8 @@ export default function AdminV4CallbacksPage() {
     return acc;
   }, [data]);
 
-  const failureRate = totals.total > 0 ? (100 * (totals.failed + totals.exhausted)) / totals.total : 0;
+  const failureRate =
+    totals.total > 0 ? (100 * (totals.failed + totals.exhausted)) / totals.total : 0;
 
   async function handleReprocessOne(id: string) {
     try {
@@ -258,10 +263,7 @@ export default function AdminV4CallbacksPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-muted-foreground">janela</label>
-              <Select
-                value={String(windowHours)}
-                onValueChange={(v) => setWindowHours(Number(v))}
-              >
+              <Select value={String(windowHours)} onValueChange={(v) => setWindowHours(Number(v))}>
                 <SelectTrigger className="h-9" data-testid="v4-callbacks-filter-window">
                   <SelectValue />
                 </SelectTrigger>
@@ -394,10 +396,15 @@ export default function AdminV4CallbacksPage() {
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base">Dead-letters ({totals.failed + totals.exhausted})</CardTitle>
+              <CardTitle className="text-base">
+                Dead-letters ({totals.failed + totals.exhausted})
+              </CardTitle>
               <CardDescription>
-                Callbacks com <code>result ∈ {'{'}error, exhausted{'}'}</code>. Botão reprocessar
-                re-executa <code>buildQuoteUpdates</code>.
+                Callbacks com{' '}
+                <code>
+                  result ∈ {'{'}error, exhausted{'}'}
+                </code>
+                . Botão reprocessar re-executa <code>buildQuoteUpdates</code>.
               </CardDescription>
             </div>
             <Button
@@ -407,7 +414,9 @@ export default function AdminV4CallbacksPage() {
               disabled={reprocessMany.isPending || totals.failed + totals.exhausted === 0}
               data-testid="v4-callbacks-reprocess-batch"
             >
-              <RotateCw className={`mr-2 h-4 w-4 ${reprocessMany.isPending ? 'animate-spin' : ''}`} />
+              <RotateCw
+                className={`mr-2 h-4 w-4 ${reprocessMany.isPending ? 'animate-spin' : ''}`}
+              />
               Reprocessar em lote
             </Button>
           </CardHeader>
@@ -444,11 +453,16 @@ export default function AdminV4CallbacksPage() {
                           <td className="p-2">
                             <Badge variant="outline">{r.event_type}</Badge>
                           </td>
-                          <td className="p-2 font-mono text-[10px]">{r.external_quote_id.slice(0, 8)}…</td>
+                          <td className="p-2 font-mono text-[10px]">
+                            {r.external_quote_id.slice(0, 8)}…
+                          </td>
                           <td className="p-2">
                             <ResultBadge result={r.result} />
                           </td>
-                          <td className="max-w-[280px] truncate p-2 text-muted-foreground" title={r.error_message ?? ''}>
+                          <td
+                            className="max-w-[280px] truncate p-2 text-muted-foreground"
+                            title={r.error_message ?? ''}
+                          >
                             {r.error_message ?? '—'}
                           </td>
                           <td className="p-2 text-right">
@@ -465,7 +479,8 @@ export default function AdminV4CallbacksPage() {
                           </td>
                         </tr>
                       ))}
-                    {(data ?? []).filter((r) => r.result === 'error' || r.result === 'exhausted').length === 0 && (
+                    {(data ?? []).filter((r) => r.result === 'error' || r.result === 'exhausted')
+                      .length === 0 && (
                       <tr>
                         <td colSpan={6} className="p-6 text-center text-muted-foreground">
                           Nenhuma dead-letter na janela. 🎉
