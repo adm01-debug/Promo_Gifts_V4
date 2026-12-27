@@ -277,15 +277,17 @@ export function KitCard({
           <div className="flex items-center gap-1">
             {variant === 'mine' ? (
               <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1 text-primary hover:text-primary"
-                  onClick={onEdit}
-                >
-                  {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
+                {onEdit && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1 text-primary hover:text-primary"
+                    onClick={onEdit}
+                  >
+                    {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                )}
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -337,15 +339,17 @@ export function KitCard({
                     )}
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive"
-                  onClick={onDelete}
-                  aria-label="Excluir"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {onDelete && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-destructive hover:text-destructive"
+                    onClick={onDelete}
+                    aria-label="Excluir"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </>
             ) : (
               <Button size="sm" onClick={onUseTemplate} disabled={isBusy} className="gap-1">
