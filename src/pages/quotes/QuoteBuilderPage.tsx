@@ -62,6 +62,7 @@ import { QuoteNumberSubtitle } from './QuoteNumberSubtitle';
 
 export default function QuoteBuilderPage() {
   const s = useQuoteBuilderState();
+  const priceApproval = usePriceApproval(s.items, s.approvalRefusal);
   const { conflictInfo, dismissConflict, overwriteAndSave } = s;
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
@@ -101,8 +102,6 @@ export default function QuoteBuilderPage() {
   if (s.loadingQuote) {
     return <QuoteBuilderSkeleton />;
   }
-
-  const priceApproval = usePriceApproval(s.items, s.approvalRefusal);
 
   // FIX-E04: wrap handleSaveQuote to signal QuoteAutoSave when a server save succeeds.
   const handleSaveQuoteWithSignal = async (...args: Parameters<typeof s.handleSaveQuote>) => {
