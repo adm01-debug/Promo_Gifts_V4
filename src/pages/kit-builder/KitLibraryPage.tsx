@@ -18,7 +18,6 @@ import { toast } from 'sonner';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { KitCard, type KitCardData } from '@/components/kit-library/KitCard';
 import { KitCardSkeletonGrid } from '@/components/kit-library/KitCardSkeleton';
-import { ShareKitDialog } from '@/components/kit-library/ShareKitDialog';
 import { KitLibraryFilters, type SortOption } from '@/components/kit-library/KitLibraryFilters';
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
@@ -188,8 +187,6 @@ export default function KitLibraryPage() {
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'favorites' | 'mine' | 'shared' | 'suggested'>('mine');
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  // Kit cujo link público está aberto no diálogo de compartilhamento.
-  const [shareKit, setShareKit] = useState<CustomKitRow | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -582,7 +579,6 @@ export default function KitLibraryPage() {
                       onDuplicate={() => handleDuplicate(pinnedKit)}
                       isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(pinnedKit.id)}
-                      onShare={() => setShareKit(pinnedKit)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
                       }
@@ -617,7 +613,6 @@ export default function KitLibraryPage() {
                       onDuplicate={() => handleDuplicate(k)}
                       isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(k.id)}
-                      onShare={() => setShareKit(k)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                       }
@@ -710,7 +705,6 @@ export default function KitLibraryPage() {
                   onDuplicate={() => handleDuplicate(k)}
                   isBusy={duplicateMutation.isPending}
                   onDelete={() => setDeleteId(k.id)}
-                  onShare={() => setShareKit(k)}
                   onToggleFavorite={() =>
                     favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                   }
@@ -737,15 +731,6 @@ export default function KitLibraryPage() {
       />
 
       <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
-
-      {/* Link público do kit (/kit/:token) — o token nasce em kit_share_tokens. */}
-      <ShareKitDialog
-        kitId={shareKit?.id ?? null}
-        kitName={shareKit?.name ?? null}
-        clientName={shareKit ? extractDraftClientName(shareKit.personalization_data) : null}
-        open={!!shareKit}
-        onOpenChange={(o) => !o && setShareKit(null)}
-      />
 
       {/* Delete dialog */}
       <ConfirmDialog
