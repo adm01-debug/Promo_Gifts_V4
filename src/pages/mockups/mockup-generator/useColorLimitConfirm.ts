@@ -3,6 +3,7 @@ import {
   classifyTechnique,
   type TechniqueColorConfig,
 } from '@/components/mockup/techniqueColorUtils';
+import { logoLimitWarnings, type LogoLimitArea } from '@/hooks/mockup/mockupGeneratorModel';
 
 interface ColorLimitInput {
   techniqueName?: string;
@@ -27,28 +28,41 @@ export function colorLimitExceeded(input: ColorLimitInput): boolean {
 }
 
 interface GeneratorSlice<T> {
-  selectedTechnique: { name: string; code?: string | null; maxColors?: number | null } | null;
+  selectedTechnique: {
+    name: string;
+    code?: string | null;
+    maxColors?: number | null;
+    maxHeight?: number | null;
+    maxWidth?: number | null;
+  } | null;
   logoColorAnalysis: { colors: readonly unknown[] };
   techniqueColorConfig?: TechniqueColorConfig | null;
+  personalizationAreas?: readonly (LogoLimitArea & { logoPreview?: string | null })[];
   generateMockup: () => Promise<T | undefined>;
 }
 
-/** Segura o "Gerar" até a pessoa confirmar quando a arte passa do limite de cores. */
+/** Segura o "Gerar" até a pessoa confirmar quando a arte passa do limite de cores ou de medida. */
 export function useColorLimitConfirm<T>({
   selectedTechnique,
   logoColorAnalysis,
   techniqueColorConfig,
+  personalizationAreas,
   generateMockup: generate,
 }: GeneratorSlice<T>) {
   const [open, setOpen] = useState(false);
   const answerRef = useRef<((proceed: boolean) => void) | null>(null);
-  const exceeded = colorLimitExceeded({
+  const colorExceeded = colorLimitExceeded({
     techniqueName: selectedTechnique?.name,
     techniqueCode: selectedTechnique?.code,
     maxColors: selectedTechnique?.maxColors,
     detectedColors: logoColorAnalysis.colors.length,
     config: techniqueColorConfig,
   });
+  const sizeWarnings = logoLimitWarnings(
+    (personalizationAreas ?? []).filter((area) => area.logoPreview),
+    selectedTechnique,
+  );
+  const exceeded = colorExceeded || sizeWarnings.length > 0;
 
   const answer = useCallback((proceed: boolean) => {
     setOpen(false);
@@ -68,5 +82,5 @@ export function useColorLimitConfirm<T>({
     return generate();
   }, [exceeded, generate]);
 
-  return { generate: guardedGenerate, open, answer };
+  return { generate: guardedGenerate, open, answer, colorExceeded, sizeWarnings };
 }
