@@ -67,7 +67,9 @@ export const publicRoutes = (
         (`QuoteApprovalLinkDialog`, e-mail `quote_approval_link` e WhatsApp):
         sem esta rota o cliente que recebe o link cai em página não encontrada. */}
     <Route path="/aprovacao/:token" element={<PublicQuoteApprovalPage />} />
-    {/* Kit compartilhado por token ? o cliente v? a sele??o sem login. */}
+    {/* Kit compartilhado pelo vendedor — `kit_share_tokens` tinha schema,
+        policy e gatilhos em produção, mas nenhuma rota consumia o token:
+        todo link gerado caía em página não encontrada. */}
     <Route path="/kit/:token" element={<PublicKitPage />} />
     <Route
       path="/magazine/print"
