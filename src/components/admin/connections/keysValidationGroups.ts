@@ -143,7 +143,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       {
         name: 'VIRUSTOTAL_API_KEY',
         severity: 'required',
-        impact: 'Sem a chave, o envio de imagens é recusado (503).',
+        impact: 'Sem a chave, o envio passa só pela conferência local, sem antivírus.',
       },
     ],
   },

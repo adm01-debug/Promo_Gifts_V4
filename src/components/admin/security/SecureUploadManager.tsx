@@ -278,7 +278,9 @@ export function SecureUploadManager() {
                         )}
                       </td>
                       <td className="p-3">
-                        {(log.scan_response?.malicious ?? 0) > 0 ? (
+                        {log.scan_result === 'sem antivírus' ? (
+                          <span className="text-muted-foreground">sem antivírus</span>
+                        ) : (log.scan_response?.malicious ?? 0) > 0 ? (
                           <span className="font-bold text-destructive">
                             {log.scan_response?.malicious}!
                           </span>
