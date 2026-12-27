@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -41,14 +41,25 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-// Remove caracteres que alteram a semântica de .or()/.ilike() do PostgREST
-// (mesma regra do useGlobalSearch): % _ \ ( ) , . *
-const sanitizeSearchTerm = (raw: string) => raw.replace(/[%_\\(),.*]/g, '').trim();
+// Remove caracteres que alteram a semântica de .or()/.ilike() do PostgREST: % _ \ ( ) , * "
+// O ponto fica (SKU como 94297-7.1); com ele o padrão vai entre aspas.
+const sanitizeSearchTerm = (raw: string) => raw.replace(/[%_\\(),*"]/g, '').trim();
+const ilikeAny = (term: string) => (term.includes('.') ? `"%${term}%"` : `%${term}%`);
 
 const annotationTexts = (value: unknown): string[] =>
   Array.isArray(value)
     ? value.flatMap((note) => (typeof note?.text === 'string' && note.text ? [note.text] : []))
     : [];
+
+const HISTORY_LIST_COLUMNS = [
+  'id, product_name, product_sku, technique_name, client_name, area_name',
+  'mockup_url, layout_url, created_at',
+  'cfg_client_name:area_config->>clientName',
+  'cfg_logo_width:area_config->logoWidth',
+  'cfg_logo_height:area_config->logoHeight',
+  'cfg_colors_count:area_config->colorsCount',
+  'cfg_annotations:area_config->annotations',
+].join(', ');
 
 interface GeneratedMockup {
   id: string;
@@ -69,6 +80,7 @@ interface GeneratedMockup {
 export default function MockupHistoryPage() {
   const { user } = useAuth();
   const userId = user?.id;
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 400);
@@ -85,7 +97,9 @@ export default function MockupHistoryPage() {
     queryFn: async () => {
       if (!userId) return { mockups: [], totalCount: 0 };
       // `deleted_at` ainda não está nos types gerados: untypedFrom permite filtrar a lixeira (L1164).
-      const base = untypedFrom('generated_mockups').select('*', { count: 'exact' });
+      const base = untypedFrom('generated_mockups').select(HISTORY_LIST_COLUMNS, {
+        count: 'exact',
+      });
       const scoped = isTrash ? base.not('deleted_at', 'is', null) : base.is('deleted_at', null);
       let query = scoped
         .eq('user_id', userId)
@@ -95,7 +109,9 @@ export default function MockupHistoryPage() {
       const term = sanitizeSearchTerm(debouncedSearch);
       if (term) {
         query = query.or(
-          `product_name.ilike.%${term}%,product_sku.ilike.%${term}%,technique_name.ilike.%${term}%`,
+          ['product_name', 'product_sku', 'technique_name']
+            .map((column) => `${column}.ilike.${ilikeAny(term)}`)
+            .join(','),
         );
       }
 
@@ -103,7 +119,7 @@ export default function MockupHistoryPage() {
       const clientTerm = sanitizeSearchTerm(debouncedClient);
       if (clientTerm) {
         query = query.or(
-          `client_name.ilike.%${clientTerm}%,area_config->>clientName.ilike.%${clientTerm}%`,
+          `client_name.ilike.${ilikeAny(clientTerm)},area_config->>clientName.ilike.${ilikeAny(clientTerm)}`,
         );
       }
       const since = historyPeriodStart(period);
@@ -111,12 +127,11 @@ export default function MockupHistoryPage() {
 
       const { data: queryData, error, count } = await query;
       if (error) throw error;
-      // Map area_config JSONB fields into the flat shape the component uses.
+      // Os campos `cfg_*` vêm de dentro do area_config, sem baixar o JSON inteiro.
       // P0 #5: bucket mockup-assets privado — mockup_url guardado pode ser URL
       // pública legada ou já assinada (expirável); sempre re-assina na leitura.
       const mockups = await Promise.all(
         (queryData ?? []).map(async (row) => {
-          const cfg = (row.area_config ?? {}) as Record<string, unknown>;
           const [mockupUrl, layoutUrl] = await Promise.all([
             resolveMockupFieldUrl(row.mockup_url),
             resolveMockupFieldUrl(row.layout_url),
@@ -124,13 +139,13 @@ export default function MockupHistoryPage() {
           return {
             ...row,
             mockup_url: mockupUrl ?? row.mockup_url,
-            client_name: row.client_name ?? (cfg.clientName as string | null) ?? null,
+            client_name: row.client_name ?? row.cfg_client_name ?? null,
             location_name: row.area_name ?? null,
-            logo_width_cm: (cfg.logoWidth as number | null) ?? null,
-            logo_height_cm: (cfg.logoHeight as number | null) ?? null,
-            colors_count: (cfg.colorsCount as number | null) ?? null,
+            logo_width_cm: row.cfg_logo_width ?? null,
+            logo_height_cm: row.cfg_logo_height ?? null,
+            colors_count: row.cfg_colors_count ?? null,
             layout_url: layoutUrl,
-            annotations: annotationTexts(cfg.annotations),
+            annotations: annotationTexts(row.cfg_annotations),
           } as unknown as GeneratedMockup;
         }),
       );
@@ -155,6 +170,8 @@ export default function MockupHistoryPage() {
       Math.ceil(Math.max(0, (data?.totalCount ?? 0) - 1) / pageSize),
     );
     const nextPage = Math.min(page, nextTotalPages);
+    // Outras páginas e filtros em cache ainda têm o item e a contagem antiga.
+    queryClient.removeQueries({ queryKey: ['mockup-history'], type: 'inactive' });
     if (nextPage !== page) setPage(nextPage);
     else refetch();
   };

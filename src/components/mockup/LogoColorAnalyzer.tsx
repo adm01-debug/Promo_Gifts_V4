@@ -134,7 +134,11 @@ function ColorRow({ color, index, onPantoneChange }: ColorRowProps) {
           onChange={(code) => onPantoneChange(index, code)}
         />
         {color.confirmed ? (
-          <p className="px-1 text-[10px] text-success">Confirmado</p>
+          <p className="px-1 text-[10px] text-success">
+            {color.selectedPantone === color.pantoneMatch.pantoneCode
+              ? 'Confirmado'
+              : 'Informado pelo vendedor'}
+          </p>
         ) : (
           <div className="flex items-center justify-between gap-2 px-1">
             <span className="text-[10px] text-warning">Sugestão</span>

@@ -285,7 +285,7 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
           toast.warning('Mockup salvo sem vínculo com o produto', {
             description: 'O histórico não vai conseguir filtrar este mockup pelo produto.',
           });
-          return rememberMockupRecord(mockupUrl, retryRow);
+          return rememberMockupRecord(mockupUrl, retryRow, area);
         }
         logger.error('[saveMockupToDb] FK retry also failed:', retryError);
       }
@@ -293,7 +293,7 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       toast.error('Mockup gerado, mas não foi possível salvar no histórico.');
       return null;
     }
-    return rememberMockupRecord(mockupUrl, insertedRow);
+    return rememberMockupRecord(mockupUrl, insertedRow, area);
   } catch (error) {
     logger.error('Error saving to history:', error);
     toast.error('Mockup gerado, mas não foi possível salvar no histórico.');

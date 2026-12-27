@@ -28,7 +28,13 @@ export function colorLimitExceeded(input: ColorLimitInput): boolean {
 }
 
 interface GeneratorSlice<T> {
-  selectedTechnique: { name: string; code?: string | null; maxColors?: number | null } | null;
+  selectedTechnique: {
+    name: string;
+    code?: string | null;
+    maxColors?: number | null;
+    maxHeight?: number | null;
+    maxWidth?: number | null;
+  } | null;
   logoColorAnalysis: { colors: readonly unknown[] };
   techniqueColorConfig?: TechniqueColorConfig | null;
   personalizationAreas?: readonly (LogoLimitArea & { logoPreview?: string | null })[];

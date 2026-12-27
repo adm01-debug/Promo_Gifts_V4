@@ -53,4 +53,23 @@ describe("safeAuthCall ? abort do chamador", () => {
     expect(call).not.toHaveBeenCalled();
     expect(result.kind).toBe("err");
   });
+
+  it("cancelar varias vezes nao abre o disjuntor", async () => {
+    for (let i = 0; i < 6; i++) {
+      const controller = new AbortController();
+      const pending = safeAuthCall(() => new Promise<never>(() => {}), {
+        op: "generateMockup",
+        maxRetries: 1,
+        signal: controller.signal,
+      });
+      controller.abort();
+      await pending;
+    }
+    const call = vi.fn(() => Promise.resolve({ data: "ok", error: null }));
+
+    const result = await safeAuthCall(call, { op: "generateMockup" });
+
+    expect(call).toHaveBeenCalledTimes(1);
+    expect(result.kind).toBe("ok");
+  });
 });

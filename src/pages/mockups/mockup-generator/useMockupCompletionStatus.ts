@@ -41,6 +41,10 @@ export function useMockupCompletionStatus(
     lastSavedMockupUrl,
     setLastSavedRecordId,
     setLastSavedMockupUrl,
+    lastSavedArea,
+    setLastSavedArea,
+    lastSavedLayoutMode,
+    setLastSavedLayoutMode,
     fetchHistory,
     saveFailure,
     recordSave,
@@ -71,10 +75,22 @@ export function useMockupCompletionStatus(
     status: MockupCompletionStatus;
   } | null>(null);
   const requestedRecordId = sheetRequest?.recordId;
+  // Área e modo do pedido em andamento, para repetir a MESMA ficha se ela falhar.
+  const requestContextRef = useRef({ area: lastSavedArea, layoutMode: lastSavedLayoutMode });
   useEffect(() => {
     if (!requestedRecordId || !displayedMockup || lastSavedMockupUrl !== displayedMockup) return;
+    requestContextRef.current = { area: lastSavedArea, layoutMode: lastSavedLayoutMode };
     setCapture({ url: displayedMockup, recordId: requestedRecordId, status: 'running' });
-  }, [requestedRecordId, lastSavedMockupUrl, displayedMockup]);
+  }, [requestedRecordId, lastSavedMockupUrl, displayedMockup, lastSavedArea, lastSavedLayoutMode]);
+
+  const retrySheet = () => {
+    if (!capture) return;
+    const { area, layoutMode } = requestContextRef.current;
+    setLastSavedArea(area);
+    setLastSavedLayoutMode(layoutMode);
+    setLastSavedMockupUrl(capture.url);
+    setLastSavedRecordId(capture.recordId);
+  };
 
   const finishCapture = useCallback((recordId: string | undefined, status: 'done' | 'error') => {
     setCapture((prev) => (prev && prev.recordId === recordId ? { ...prev, status } : prev));
@@ -158,6 +174,7 @@ export function useMockupCompletionStatus(
       ? {
           status: capture.status,
           error: capture.status === 'error' ? 'O mockup está salvo; a ficha não saiu.' : null,
+          onRetry: capture.status === 'error' ? retrySheet : undefined,
         }
       : { status: 'idle' };
 
