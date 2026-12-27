@@ -14,12 +14,15 @@
  * `quoteTypes.ts` ("NUNCA exposto ao cliente").
  */
 import { roundMoney } from '@/lib/money';
-import { clampNegotiationMarkup } from '@/lib/quotes/negotiationMarkup';
 import type { QuoteItem } from './quoteTypes';
+
+/** Mesmo teto usado em quoteHelpers.calculateQuoteTotals / clampMarkup. */
+const MARKUP_MAX_PERCENT = 50;
 
 /** Fator multiplicativo (1 + markup/100), com o markup saneado para [0, 50]. */
 export const negotiationMarkupFactor = (markupPercent?: number | null): number => {
-  return 1 + clampNegotiationMarkup(markupPercent) / 100;
+  const pct = Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0));
+  return 1 + pct / 100;
 };
 
 /**

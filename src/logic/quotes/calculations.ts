@@ -2,7 +2,6 @@
  * Lógica pura de cálculos para o módulo de Orçamentos.
  * Segue os princípios de Imutabilidade e SRP (Single Responsibility Principle).
  */
-import { clampNegotiationMarkup } from '@/lib/quotes/negotiationMarkup';
 
 export interface QuoteItemCalculationParams {
   quantity: number;
@@ -76,7 +75,7 @@ export const calculateRealMarginPercent = (
  * Aplica markup de negociação a um valor base com arredondamento.
  */
 export const applyMarkup = (baseValue: number, markupPercent: number): number => {
-  const safeMarkup = clampNegotiationMarkup(markupPercent);
+  const safeMarkup = Math.min(50, Math.max(0, markupPercent || 0));
   if (safeMarkup <= 0) return round2(baseValue);
   return round2(baseValue * (1 + safeMarkup / 100));
 };

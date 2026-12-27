@@ -10,7 +10,6 @@
  *  - desconto_real = desconto efetivo vs subtotal_real (validado pela alçada)
  *  - NUNCA aparece no PDF / quote pública / e-mail do cliente
  */
-import { MAX_NEGOTIATION_MARKUP_PERCENT } from '@/lib/quotes/negotiationMarkup';
 import { useState, useEffect } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
@@ -39,6 +38,8 @@ interface Props {
    */
   hidePriceComparison?: boolean;
 }
+
+const MAX_MARKUP = 50;
 
 interface PriceComparisonProps {
   realSubtotal: number;
@@ -210,7 +211,7 @@ export function NegotiationMarkupCard({
                 id="negotiation-markup-slider"
                 value={[value]}
                 min={0}
-                max={MAX_NEGOTIATION_MARKUP_PERCENT}
+                max={MAX_MARKUP}
                 step={1}
                 onValueChange={(v) => onChange(v[0] ?? 0)}
                 aria-label="Margem de negociação em porcentagem"
@@ -221,7 +222,7 @@ export function NegotiationMarkupCard({
                 aria-hidden="true"
               >
                 <span>0%</span>
-                <span>{MAX_NEGOTIATION_MARKUP_PERCENT}%</span>
+                <span>{MAX_MARKUP}%</span>
               </div>
             </div>
 
