@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { withRequestLog } from "../_shared/with-request-log.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // connections-health-check: cron-driven (every 15min). Re-tests every active
@@ -61,7 +62,7 @@ async function notifyAdmins(
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withRequestLog("connections-health-check", async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -240,4 +241,4 @@ Deno.serve(async (req) => {
   } catch (err) {
     return safeErrorResponse(err, { corsHeaders, req, publicMessage: "internal_error", logLabel: "connections-health-check error:" });
   }
-});
+}));

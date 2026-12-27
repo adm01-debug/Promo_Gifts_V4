@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { withRequestLog } from "../_shared/with-request-log.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // favorites-watcher: cron diário que detecta quedas de preço em favoritos
@@ -30,7 +31,7 @@ async function alreadyNotified(service: import("../_shared/supabase-client-adapt
   return (data ?? []).length > 0;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withRequestLog("favorites-watcher", async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -141,4 +142,4 @@ Deno.serve(async (req) => {
   } catch (e) {
     return safeErrorResponse(e, { corsHeaders: corsHeaders, req, publicMessage: 'favorites_watcher_failed', logLabel: '[favorites-watcher]', extra: { ok: false } });
   }
-});
+}));
