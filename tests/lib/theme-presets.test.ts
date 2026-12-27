@@ -34,10 +34,8 @@ import {
 
 const STORAGE_KEY = 'gifts-store-theme-config';
 
-// HSL canônico — os valores L abaixo foram REDUZIDOS em relação ao Zapp Web
-// original para conformidade WCAG (contraste AA com texto branco). Veja
-// comentários `// Reduzido de XX para YY para contraste WCAG` em
-// src/lib/theme-presets.ts. Manter sincronizado se o catálogo de skins mudar.
+// Cores calibradas dos skins GX em src/lib/theme-presets.ts (o contraste dos tons claros vem de
+// texto escuro no botão). Manter sincronizado se o catálogo de skins mudar.
 const ZAPP_GX_HSL: Record<string, { h: number; s: number; l: number; gh: number }> = {
   'gx-classic': { h: 347, s: 96, l: 54, gh: 340 },
   'gx-pink-addiction': { h: 330, s: 95, l: 60, gh: 340 },
