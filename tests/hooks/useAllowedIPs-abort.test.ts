@@ -24,12 +24,17 @@ vi.mock('@/contexts/AuthContext', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
 }));
 
+const invokeEdge = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge }));
+
 describe('useAllowedIPs — BUG-22: AbortController em fetchCurrentIP', () => {
   let abortSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     resetSupabaseMocks();
     abortSpy = vi.fn();
+    // Sem resposta da edge o hook recorre ao serviço externo, o caminho coberto aqui.
+    invokeEdge.mockResolvedValue({ data: null, error: new Error('indisponível') });
 
     // Fetch padrão: retorna IP válido para ipify, ignora outras URLs (auth etc.)
     vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string, opts?: RequestInit) => {
@@ -54,6 +59,19 @@ describe('useAllowedIPs — BUG-22: AbortController em fetchCurrentIP', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.clearAllMocks();
+  });
+
+  it('usa o IP informado pela edge e não chama o serviço externo', async () => {
+    invokeEdge.mockResolvedValue({ data: { ip: '198.51.100.7' }, error: null });
+    mockFromOnce({ data: [], error: null });
+
+    const { result } = renderHookWithProviders(() => useAllowedIPs());
+
+    await waitFor(() => expect(result.current.currentIP).toBe('198.51.100.7'));
+    expect(vi.mocked(global.fetch)).not.toHaveBeenCalledWith(
+      expect.stringContaining('ipify'),
+      expect.anything(),
+    );
   });
 
   it('aborta o fetch de IP externo ao desmontar', async () => {

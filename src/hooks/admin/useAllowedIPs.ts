@@ -1,4 +1,5 @@
 import { logger } from '@/lib/logger';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { untypedFrom } from '@/lib/supabase-untyped';
@@ -38,6 +39,13 @@ export function useAllowedIPs(targetUserId?: string) {
   // Buscar IP atual do usuário
   const fetchCurrentIP = useCallback(async (signal?: AbortSignal) => {
     try {
+      // A política de segurança do site bloqueia o serviço externo: a edge identifica o IP.
+      const visitante = await invokeEdge<{ ip?: string }>('get-visitor-info');
+      if (signal?.aborted) return;
+      if (visitante.data?.ip) {
+        if (mountedRef.current) setCurrentIP(visitante.data.ip);
+        return;
+      }
       const response = await fetch('https://api.ipify.org?format=json', { signal });
       const data = (await response.json()) as { ip: string };
       if (mountedRef.current) setCurrentIP(data.ip);
