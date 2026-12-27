@@ -5536,3 +5536,4 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | version | arquivo | status |
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`, sem `transaction: none`; aplicar via `db-apply-migration.yml` após merge da PR |
+| `20270102150000` | `20270102150000_suppliers_leitura_por_coluna.sql` | `c2fb00fbe71a57aba2bcf24a91c3ea0d641aa87df15872bc39bebc58937be0ca` | pendente — aplicar via `db-apply-migration.yml` (`version=20270102150000`), com aprovacao do dono e somente depois do deploy da PR 5928. SELECT por coluna em suppliers. |
