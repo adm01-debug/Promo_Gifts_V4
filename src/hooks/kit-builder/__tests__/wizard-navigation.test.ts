@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canAdvanceFromStep,
   canGoToStep,
+  getStepBlockReason,
   getWizardSteps,
   type StepAdvanceContext,
 } from '../wizard-navigation';
@@ -102,5 +103,29 @@ describe('canAdvanceFromStep', () => {
     expect(canAdvanceFromStep('summary', context())).toBe(true);
     expect(canAdvanceFromStep('summary', context({ hasPersonalizationIssue: true }))).toBe(false);
     expect(canAdvanceFromStep('summary', context({ hasNonPersonalizationIssue: true }))).toBe(false);
+  });
+});
+
+describe('getStepBlockReason — motivo do "Continuar" desabilitado', () => {
+  const kit = { items: [], validationIssues: [], volumeUsagePercent: 0 };
+
+  it('diz o que falta em cada passo', () => {
+    expect(getStepBlockReason('box', kit)).toBe('Escolha uma caixa para continuar.');
+    expect(getStepBlockReason('items', kit)).toContain('pelo menos um item');
+  });
+
+  it('usa a mensagem da pendência de personalização', () => {
+    const reason = getStepBlockReason('personalization', {
+      ...kit,
+      validationIssues: [
+        {
+          code: 'box_dimensions_unknown',
+          category: 'personalizacao',
+          message: 'Informe a técnica da caneca.',
+          target: 'personalization',
+        },
+      ],
+    });
+    expect(reason).toBe('Informe a técnica da caneca.');
   });
 });

@@ -24,6 +24,7 @@ import { useKitMakerGuide } from '@/components/kit-builder/KitMakerGuideHost';
 import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
+import { getStepBlockReason } from '@/hooks/kit-builder/wizard-navigation';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
 import type { FreightPlan } from '@/lib/freight';
@@ -51,6 +52,10 @@ export default function KitBuilderPage() {
     state.kitState.items,
     state.wizardState.currentStep,
   );
+
+  const blockReason = state.wizardState.canProceed
+    ? null
+    : getStepBlockReason(state.wizardState.currentStep, state.kitState);
 
   // Mesmo card de preço na coluna lateral e na barra mobile.
   const heroPricing = (
@@ -396,6 +401,7 @@ export default function KitBuilderPage() {
                         volumeUsagePercent={state.kitState.volumeUsagePercent}
                         onNext={actions.nextStep}
                         canProceed={state.wizardState.canProceed}
+                        blockReason={blockReason}
                         replaceTarget={replaceTarget}
                         onReplaceItem={(oldItemId, newItem) => {
                           const previous = state.kitState.items.find(
@@ -459,12 +465,18 @@ export default function KitBuilderPage() {
                     )}
 
                     {!isSummary && (
-                      <div className="mt-6 flex items-center justify-between border-t pt-4">
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
                         <Button variant="outline" onClick={actions.prevStep}>
                           Voltar
                         </Button>
+                        {blockReason && (
+                          <p id="wizard-next-reason" className="ml-auto text-sm text-muted-foreground">
+                            {blockReason}
+                          </p>
+                        )}
                         <Button
                           data-testid="wizard-next"
+                          aria-describedby={blockReason ? 'wizard-next-reason' : undefined}
                           onClick={actions.nextStep}
                           disabled={!state.wizardState.canProceed}
                         >

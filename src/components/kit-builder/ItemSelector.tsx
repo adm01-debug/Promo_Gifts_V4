@@ -70,6 +70,7 @@ export function ItemSelector({
   volumeUsagePercent,
   onNext,
   canProceed,
+  blockReason,
   replaceTarget,
   onReplaceItem,
 }: ItemSelectorProps) {
@@ -432,6 +433,9 @@ export function ItemSelector({
               </Button>
             )}
           </div>
+          {onNext && blockReason && (
+            <p className="text-right text-xs text-muted-foreground">{blockReason}</p>
+          )}
         </aside>
       </div>
     </div>
