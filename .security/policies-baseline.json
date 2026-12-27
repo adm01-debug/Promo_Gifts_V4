@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T13:24:53.000Z",
+  "generated_at": "2026-12-27T13:25:19.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "a2643484372c0d66a599285945711e8bde088ec7287a94c30595a813ecc3895a",
+  "sha256": "9bc31f0deca20123ac4259e721621a40acb528aa2cd832f39835b3cf9391c61f",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -2969,6 +2969,16 @@
     {
       "schemaname": "public",
       "tablename": "discount_approval_audit",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND (EXISTS ( SELECT 1\n   FROM discount_approval_requests r\n  WHERE ((r.id = discount_approval_audit.request_id) AND coordenador_ve_orcamento(r.quote_id)))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "discount_approval_audit",
       "policyname": "daa_no_direct_write_delete",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
@@ -3004,6 +3014,16 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(can_view_all_sales() OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR (EXISTS ( SELECT 1\n   FROM discount_approval_requests r\n  WHERE ((r.id = discount_approval_audit.request_id) AND (r.seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "discount_approval_requests",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
       "with_check": ""
     },
     {
@@ -8288,6 +8308,26 @@
     },
     {
       "schemaname": "public",
+      "tablename": "quote_history",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_item_personalizations",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND (EXISTS ( SELECT 1\n   FROM quote_items i\n  WHERE ((i.id = quote_item_personalizations.quote_item_id) AND coordenador_ve_orcamento(i.quote_id)))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "quote_item_personalizations",
       "policyname": "qip_delete_own_quote",
       "permissive": "PERMISSIVE",
@@ -8324,6 +8364,16 @@
       "roles": "{authenticated}",
       "cmd": "UPDATE",
       "qual": "(EXISTS ( SELECT 1\n   FROM (quote_items qi\n     JOIN quotes q ON ((q.id = qi.quote_id)))\n  WHERE ((qi.id = quote_item_personalizations.quote_item_id) AND ((q.seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_items",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
       "with_check": ""
     },
     {
@@ -8409,6 +8459,16 @@
     {
       "schemaname": "public",
       "tablename": "quote_versions",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_versions",
       "policyname": "quote_versions_select_scope",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
@@ -8425,6 +8485,16 @@
       "cmd": "INSERT",
       "qual": "",
       "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quotes",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(id))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
