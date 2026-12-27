@@ -330,3 +330,49 @@ describe('confirmItemPrice', () => {
     expect(ts <= after).toBe(true);
   });
 });
+
+describe('gravação sem local acompanha a quantidade', () => {
+  const base = {
+    product_id: 'p1',
+    product_name: 'Caneta',
+    quantity: 10,
+    unit_price: 5,
+  };
+
+  it('recalcula pelo maior entre gravação e setup', () => {
+    const { result } = renderHook(() =>
+      useQuoteItems([
+        {
+          ...base,
+          personalizations: [{ technique_id: 't1', unit_cost: 2, setup_cost: 50, total_cost: 50 }],
+        },
+      ]),
+    );
+
+    act(() => result.current.updateItemQuantity(0, 100));
+    expect(result.current.items[0]?.personalizations?.[0]).toMatchObject({
+      total_cost: 200,
+      personalized_quantity: 100,
+    });
+
+    act(() => result.current.updateItemQuantity(0, 3));
+    expect(result.current.items[0]?.personalizations?.[0]?.total_cost).toBe(50);
+  });
+
+  it('não mexe em gravação com local (o configurador recalcula) nem na do fornecedor', () => {
+    const { result } = renderHook(() =>
+      useQuoteItems([
+        {
+          ...base,
+          personalizations: [
+            { technique_id: 't1', location_code: 'A', unit_cost: 2, total_cost: 20 },
+            { technique_id: 't2', supplier_engraved: true, unit_cost: 0, total_cost: 0 },
+          ],
+        },
+      ]),
+    );
+
+    act(() => result.current.updateItemQuantity(0, 100));
+    expect(result.current.items[0]?.personalizations?.map((p) => p.total_cost)).toEqual([20, 0]);
+  });
+});
