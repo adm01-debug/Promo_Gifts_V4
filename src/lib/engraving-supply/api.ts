@@ -32,6 +32,12 @@ export async function fetchSupplyRules(): Promise<SupplyRule[] | null> {
   return z.array(supplyRuleSchema).parse(data ?? []);
 }
 
+const settingsSchema = z.object({
+  enabled: z.boolean(),
+  extra_multiplier: z.number().nullable(),
+});
+export type EngravingSettings = z.infer<typeof settingsSchema>;
+
 export async function fetchEngravingSettings(): Promise<EngravingSettings | null> {
   const { data, error } = await untypedFrom('engraving_supply_settings')
     .select('enabled,extra_multiplier')
@@ -65,12 +71,6 @@ export async function saveSupplyRule(
   if (error) throw error;
   if (!data?.length) throw new Error('A regra não foi gravada: confira a sua permissão.');
 }
-
-const settingsSchema = z.object({
-  enabled: z.boolean(),
-  extra_multiplier: z.number().nullable(),
-});
-export type EngravingSettings = z.infer<typeof settingsSchema>;
 
 const historySchema = z
   .object({

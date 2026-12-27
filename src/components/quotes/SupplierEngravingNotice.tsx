@@ -119,7 +119,10 @@ export function SupplierEngravingNotice({ item, onChange }: SupplierEngravingNot
       <div role="status" className={BOX}>
         <p className="flex items-start gap-1.5 font-medium">
           <PackageCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <span>Gravação inclusa pelo fornecedor{includedText ? `: ${includedText}` : ''}</span>
+          <span>
+            Gravação inclusa pelo fornecedor
+            {item.engraving_included_text ? `: ${item.engraving_included_text}` : ''}
+          </span>
         </p>
         {leadDays !== null && (
           <p className="text-muted-foreground">Prazo do fornecedor: {leadDays} dias úteis.</p>
