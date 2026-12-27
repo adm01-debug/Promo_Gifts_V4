@@ -100,7 +100,7 @@ export async function handler(req: Request): Promise<Response> {
   const { data: quote, error: quoteErr } = await supabaseAdmin
     .from("quotes")
     .select(
-      "id, quote_number, status, seller_id, client_id, contact_id, client_name, client_email, client_phone, client_cnpj, client_company, subtotal, discount_percent, discount_amount, shipping_type, shipping_cost, notes, valid_until, created_at, total, updated_at, sent_at",
+      "id, quote_number, status, seller_id, client_id, client_name, client_email, client_phone, client_cnpj, client_company, subtotal, discount_percent, discount_amount, shipping_type, shipping_cost, notes, valid_until, created_at, total, updated_at, sent_at",
     )
     .eq("id", q.quote_id)
     .maybeSingle();
@@ -134,7 +134,7 @@ export async function handler(req: Request): Promise<Response> {
   const { data: itemRows, error: itemsErr } = await supabaseAdmin
     .from("quote_items")
     .select(
-      "id, product_id, product_variant_id, product_name, product_description, product_sku, product_image_url, quantity, unit_price, subtotal, color_name, color_hex, size_code, gender, notes, kit_group_id, kit_name, selected_packaging_id, selected_packaging_name, artwork_urls, mockup_urls, sort_order, product:products!quote_items_product_id_fkey(ncm_code, supply_mode), quote_item_personalizations(technique_id, technique_name, location_code, location_name, colors_count, positions_count, personalized_quantity, width_cm, height_cm, area_cm2, notes)",
+      "id, product_id, product_name, product_sku, quantity, unit_price, subtotal, color_name, sort_order, quote_item_personalizations(technique_id, technique_name, location_name, colors_count, positions_count, personalized_quantity)",
     )
     .eq("quote_id", q.quote_id)
     .order("sort_order", { ascending: true });
@@ -143,24 +143,7 @@ export async function handler(req: Request): Promise<Response> {
     return json({ ok: false, error: "quote_items_fetch_failed", details: itemsErr.message }, 500);
   }
 
-  // Local da gravação (print_area_techniques.id): Compras e Arte precisam dele para não redigitar.
-  const itens = (itemRows ?? []) as unknown as QuoteItemRow[];
-  const produtosGravados = [...new Set(
-    itens.filter((i) => i.product_id && i.quote_item_personalizations?.length).map((i) => i.product_id),
-  )];
-  let areas: PrintAreaRow[] = [];
-  if (produtosGravados.length > 0) {
-    const { data: areaRows, error: areasErr } = await supabaseAdmin
-      .from("print_area_techniques")
-      .select("id, product_id, location_code, tabela:tabela_preco_gravacao_oficial(codigo_tabela)")
-      .in("product_id", produtosGravados)
-      .eq("is_active", true);
-    // Sem o id o orçamento segue com técnica, local e medidas: não vale perder o envio.
-    if (areasErr) console.error("print_areas_fetch_failed", { quote_id: q.quote_id, error: areasErr.message });
-    areas = (areaRows ?? []) as unknown as PrintAreaRow[];
-  }
-
-  const built = buildChampionsQuote(quote as QuoteRowForChampions, itens, areas);
+  const built = buildChampionsQuote(quote as QuoteRowForChampions, (itemRows ?? []) as QuoteItemRow[]);
   if (!built.ok) {
     // Recusa ANTES de marcar 'sent' e de gastar a cota do rate limit: o
     // Champions rejeitaria (contrato quoteSync) e o vendedor precisa corrigir.
@@ -391,8 +374,6 @@ export interface QuoteRowForChampions {
   id: string;
   quote_number: string | null;
   client_id: string | null;
-  /** Contato do CRM (Singu) escolhido no orçamento; ausente em orçamento antigo. */
-  contact_id?: string | null;
   client_name: string | null;
   client_email: string | null;
   client_phone: string | null;
@@ -413,23 +394,10 @@ export interface QuoteRowForChampions {
 interface PersonalizationRow {
   technique_id: string | null;
   technique_name: string | null;
-  location_code?: string | null;
   location_name: string | null;
   colors_count: number | null;
   positions_count: number | null;
   personalized_quantity: number | null;
-  width_cm?: number | string | null;
-  height_cm?: number | string | null;
-  area_cm2?: number | string | null;
-  /** "<local> — <CÓDIGO DA TABELA> | <L>×<A>cm" (QuoteProductCustomization.tsx) */
-  notes?: string | null;
-}
-
-export interface PrintAreaRow {
-  id: string;
-  product_id: string | null;
-  location_code: string | null;
-  tabela?: { codigo_tabela: string | null } | null;
 }
 
 export interface QuoteItemRow {
@@ -441,20 +409,6 @@ export interface QuoteItemRow {
   unit_price: number | string | null;
   subtotal: number | string | null;
   color_name: string | null;
-  product_variant_id?: string | null;
-  product_description?: string | null;
-  product_image_url?: string | null;
-  color_hex?: string | null;
-  size_code?: string | null;
-  gender?: string | null;
-  notes?: string | null;
-  kit_group_id?: string | null;
-  kit_name?: string | null;
-  selected_packaging_id?: string | null;
-  selected_packaging_name?: string | null;
-  artwork_urls?: unknown;
-  mockup_urls?: unknown;
-  product?: { ncm_code: string | null; supply_mode: string | null } | null;
   quote_item_personalizations?: PersonalizationRow[] | null;
 }
 
@@ -490,25 +444,6 @@ function omitNil<T extends Record<string, unknown>>(obj: T): Partial<T> {
   return out as Partial<T>;
 }
 
-function textos(v: unknown): string[] | null {
-  const lista = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
-  return lista.length > 0 ? lista : null;
-}
-
-/** Área cadastrada do produto com o mesmo local e a tabela citada na gravação. */
-function acharArea(areas: PrintAreaRow[], productId: string | null, p: PersonalizationRow): PrintAreaRow | null {
-  const notas = text(p.notes);
-  if (!productId || !notas) return null;
-  return areas
-    .filter((a) => {
-      const codigo = a.tabela?.codigo_tabela;
-      return a.product_id === productId && !!codigo && notas.includes(codigo) &&
-        (a.location_code ?? null) === (p.location_code ?? null);
-    })
-    // código mais longo primeiro: "FIBER-PL-01" não pode casar com "FIBER-PL-0"
-    .sort((a, b) => b.tabela!.codigo_tabela!.length - a.tabela!.codigo_tabela!.length)[0] ?? null;
-}
-
 /**
  * Monta `quote` no contrato `create_or_update_quote` do Champions.
  *
@@ -523,15 +458,11 @@ function acharArea(areas: PrintAreaRow[], productId: string | null, p: Personali
  *    arredondamento vai para o maior item. A soma fecha no centavo;
  *  - a margem de negociação nunca sai em separado (BUG-043): só o efeito dela no
  *    preço, como já aparece para o cliente. Pelo mesmo motivo o custo real da
- *    gravação não é enviado — só a técnica, o local, as medidas e as quantidades.
- *
- * Os nomes `gifts_variante_id`, `tamanho`, `ncm`, `fornecimento` e `gifts_area_id` são os do
- * contrato pedido.formalizado v2: o Champions guarda o item inteiro em quotes.items e o repassa.
+ *    gravação não é enviado — só a técnica, o local e as quantidades.
  */
 export function buildChampionsQuote(
   quote: QuoteRowForChampions,
   items: QuoteItemRow[],
-  areas: PrintAreaRow[] = [],
 ): BuildResult {
   const missing: string[] = [];
   const clientName = text(quote.client_name) ?? text(quote.client_company);
@@ -579,25 +510,17 @@ export function buildChampionsQuote(
 
   const championsItems: Record<string, unknown>[] = gross.map((g, i) => {
     const it = g.it;
-    const personalizations = (it.quote_item_personalizations ?? []).map((p) => {
-      const area = acharArea(areas, text(it.product_id), p);
-      return omitNil({
+    const personalizations = (it.quote_item_personalizations ?? []).map((p) =>
+      omitNil({
         gifts_tecnica_id: p.technique_id,
         technique_id: p.technique_id,
         technique_name: p.technique_name,
-        gifts_area_id: area?.id,
-        codigo_tabela: area?.tabela?.codigo_tabela,
-        location_code: text(p.location_code),
         location_name: p.location_name,
         colors_count: p.colors_count,
         positions_count: p.positions_count,
         personalized_quantity: p.personalized_quantity,
-        width_cm: num(p.width_cm),
-        height_cm: num(p.height_cm),
-        area_cm2: num(p.area_cm2),
-      });
-    });
-    const supply = text(it.product?.supply_mode);
+      })
+    );
     return omitNil({
       product_id: text(it.product_id),
       gifts_produto_id: text(it.product_id),
@@ -608,22 +531,6 @@ export function buildChampionsQuote(
       unit_price: round4(net[i] / g.qty),
       subtotal: net[i],
       color_name: text(it.color_name),
-      gifts_variante_id: text(it.product_variant_id),
-      product_description: text(it.product_description),
-      product_image_url: text(it.product_image_url),
-      color_hex: text(it.color_hex),
-      tamanho: text(it.size_code),
-      genero: text(it.gender),
-      ncm: text(it.product?.ncm_code),
-      fornecimento: supply ? (supply === "pronta_entrega_liso" ? "liso" : "fabricado") : null,
-      supply_mode: supply,
-      item_notes: text(it.notes),
-      kit_group_id: text(it.kit_group_id),
-      kit_name: text(it.kit_name),
-      gifts_embalagem_id: text(it.selected_packaging_id),
-      embalagem: text(it.selected_packaging_name),
-      artwork_urls: textos(it.artwork_urls),
-      mockup_urls: textos(it.mockup_urls),
       personalizations,
     });
   });
@@ -662,9 +569,6 @@ export function buildChampionsQuote(
       // client_id do Gifts = empresa do CRM (Singu) escolhida no ClientPicker.
       client_id: clientId,
       singu_empresa_id: clientId,
-      // contact_id do Gifts = contato do CRM (Singu) escolhido no seletor de contato. O Champions
-      // precisa dele para publicar pedido.formalizado (o contrato exige empresa e contato).
-      ...omitNil({ singu_contato_id: quote.contact_id ? String(quote.contact_id) : null }),
       client_name: clientName,
       client_email: email,
       client_phone: phone,
