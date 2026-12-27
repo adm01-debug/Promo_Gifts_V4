@@ -54,6 +54,7 @@ begin
 end $$;
 
 -- salvar com menos itens: o cabecalho novo chega antes e nao pode ser comparado com os itens antigos
+set constraints all deferred;
 do $$
 declare q uuid;
 begin
@@ -61,6 +62,36 @@ begin
   insert into public.quote_items (quote_id, quantity, unit_price) values (q, 100, 10);
   update public.quotes set subtotal = 10, total = 10 where id = q;
   if (select real_subtotal from public.quotes where id = q) <> 10 then raise exception 'desconto falso ao reduzir itens'; end if;
+end $$;
+
+-- desconto em R$ com varios itens: a trava (aqui, 10%) so olha quando todos os itens chegaram
+create function pg_temp.trava() returns trigger language plpgsql as $$
+begin
+  if new.real_discount_percent > 10 then raise exception 'desconto % acima do limite', new.real_discount_percent; end if;
+  return new;
+end $$;
+create trigger trg_quotes_validate before insert or update on public.quotes for each row execute function pg_temp.trava();
+do $$
+declare q uuid; it uuid;
+begin
+  insert into public.quotes (subtotal, total, discount_amount) values (2100, 1950, 150) returning id into q;
+  insert into public.quote_items (quote_id, quantity, unit_price) values (q, 1, 1000);
+  insert into public.quote_items (quote_id, quantity, unit_price, personalization_cost) values (q, 1, 1000, 100) returning id into it;
+  insert into public.quote_item_personalizations (quote_item_id, total_cost) values (it, 60), (it, 40);
+  set constraints all immediate;
+  if (select (subtotal, total, real_discount_percent) from public.quotes where id = q) is distinct from (2100::numeric(10,2), 1950::numeric(10,2), 7.14::numeric(5,2)) then
+    raise exception 'desconto em reais com dois itens: valor errado';
+  end if;
+  -- subtotal inflado no cabecalho nao engana a trava
+  begin
+    set constraints all deferred;
+    insert into public.quotes (subtotal, total, discount_amount) values (99999, 99849, 150) returning id into q;
+    insert into public.quote_items (quote_id, quantity, unit_price) values (q, 1, 1000);
+    set constraints all immediate;
+    raise exception 'desconto acima do limite passou';
+  exception when raise_exception then
+    if sqlerrm not like 'desconto 15.00 acima%' then raise; end if;
+  end;
 end $$;
 
 -- as rotinas de calculo nao sao chamaveis pelo app

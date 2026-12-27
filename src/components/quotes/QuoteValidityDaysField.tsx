@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { addDays, format } from 'date-fns';
 import { useCommercialRules } from '@/hooks/quotes/useCommercialRules';
 import { quoteValidityOptions } from '@/lib/quotes/validity';
@@ -26,12 +26,13 @@ export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFie
   const max = useCommercialRules().rules.validityDays;
   const choose = (dias: number) =>
     onChange(String(dias), format(addDays(new Date(), dias), 'yyyy-MM-dd'));
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
 
   // O prazo da empresa pode chegar depois da tela, ou o rascunho ser antigo: corta no teto.
   const acimaDoTeto = Number(value) > max;
   useEffect(() => {
-    if (acimaDoTeto) choose(max);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (acimaDoTeto) chooseRef.current(max);
   }, [acimaDoTeto, max]);
 
   return (

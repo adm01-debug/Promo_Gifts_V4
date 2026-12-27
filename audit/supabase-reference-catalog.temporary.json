@@ -558,6 +558,7 @@
     "mark_quote_viewed",
     "mark_step_up_password_verified",
     "process_notifications_queue",
+    "quote_acao_do_vendedor",
     "quote_margin_alert",
     "record_app_vital",
     "record_consent",

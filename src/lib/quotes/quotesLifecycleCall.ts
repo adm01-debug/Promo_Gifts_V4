@@ -47,7 +47,10 @@ export async function callQuotesLifecycle(
 
   const resposta = respostaSchema.safeParse(data);
   if (!resposta.success) {
-    return { data: null, error: { message: 'Resposta inesperada do servidor', code: 'invalid_response' } };
+    return {
+      data: null,
+      error: { message: 'Resposta inesperada do servidor', code: 'invalid_response' },
+    };
   }
   if (resposta.data.error) {
     const { code, message } = resposta.data.error;

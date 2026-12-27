@@ -35,6 +35,7 @@ export function QuoteTemplateForm({
 }: QuoteTemplateFormProps) {
   const { createTemplate, updateTemplate } = useQuoteTemplates();
   const [saving, setSaving] = useState(false);
+  const validityMax = useCommercialRules().rules.validityDays;
 
   const [formData, setFormData] = useState<CreateTemplateInput>({
     name: template?.name || '',
@@ -139,10 +140,7 @@ export function QuoteTemplateForm({
                 onChange={(e) =>
                   updateField(
                     'validity_days',
-                    Math.min(
-                      parseInt(e.target.value) || quoteValidityDays(),
-                      quoteValidityDays(),
-                    ),
+                    Math.min(parseInt(e.target.value) || quoteValidityDays(), quoteValidityDays()),
                   )
                 }
               />
