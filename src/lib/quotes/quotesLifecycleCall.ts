@@ -11,7 +11,11 @@
  */
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
-export type QuotesLifecycleOp = 'convert_quote_to_order';
+export type QuotesLifecycleOp =
+  | 'convert_quote_to_order'
+  | 'create_quote_approval_link'
+  | 'sign_quote_response'
+  | 'submit_quote_response';
 
 /** Erro no formato que os chamadores já tratam (`{ message, code }`). */
 export interface QuotesLifecycleError {

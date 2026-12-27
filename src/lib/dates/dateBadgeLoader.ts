@@ -23,7 +23,7 @@ async function campaignDates(today: Date): Promise<Array<{ id: string; name: str
     .select('id,name,slug,date_day,date_month,campaign_start_days,product_count');
   if (error) throw error;
   return (data ?? [])
-    .map((row) => mapDate(row, today))
+    .map((row) => mapDate({ ...row, id: row.id ?? undefined, name: row.name ?? undefined }, today))
     .filter((date) => date.productCount > 0 && isInCampaign(date, today))
     .sort((a, b) => (daysUntil(a, today) ?? 0) - (daysUntil(b, today) ?? 0))
     .map(({ id, name }) => ({ id, name }));

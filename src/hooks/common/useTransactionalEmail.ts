@@ -4,7 +4,12 @@
 
 import { logger } from '@/lib/logger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
-export type EmailEventType = 'order_created' | 'quote_approved' | 'quote_rejected' | 'quote_sent';
+export type EmailEventType =
+  | 'order_created'
+  | 'quote_approved'
+  | 'quote_rejected'
+  | 'quote_sent'
+  | 'quote_approval_link';
 
 interface SendEmailParams {
   event_type: EmailEventType;

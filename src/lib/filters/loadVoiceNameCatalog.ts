@@ -10,7 +10,7 @@ export async function loadVoiceNameCatalog(): Promise<VoiceNameCatalog> {
   ]);
   return {
     categories,
-    materialGroups: groups?.groups ?? [],
+    materialGroups: (groups?.groups ?? []).map((g) => ({ slug: g.slug, name: g.name })),
     materialTypes: types?.types ?? [],
   };
 }
