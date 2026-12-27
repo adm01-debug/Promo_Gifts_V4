@@ -12,7 +12,6 @@ import {
   Redo2,
   Check,
   Sparkles,
-  Package,
   AlertTriangle,
 } from 'lucide-react';
 import { useState } from 'react';
