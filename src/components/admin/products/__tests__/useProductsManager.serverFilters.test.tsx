@@ -48,6 +48,7 @@ function lastCallFilters() {
 
 describe('useProductsManager \u2014 filtros de pre\u00e7o e kit no servidor', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     vi.clearAllMocks();
     mocks.fetchPromobrindProducts.mockResolvedValue({ products: [], count: 978 });
   });
@@ -60,6 +61,28 @@ describe('useProductsManager \u2014 filtros de pre\u00e7o e kit no servidor', ()
     expect(mocks.fetchPromobrindProducts).toHaveBeenLastCalledWith(
       expect.objectContaining({ returnCount: true }),
     );
+  });
+
+  it('volta \u00e0 mesma busca, filtro e p\u00e1gina depois de recarregar, com uma carga s\u00f3', async () => {
+    sessionStorage.setItem(
+      'admin-products-list:v1',
+      JSON.stringify({
+        searchTerm: 'caneta',
+        currentPage: 3,
+        pageSize: 25,
+        advancedFilters: { is_kit: true },
+      }),
+    );
+
+    const { result } = renderHook(() => useProductsManager());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    expect(mocks.fetchPromobrindProducts).toHaveBeenCalledTimes(1);
+    expect(mocks.fetchPromobrindProducts).toHaveBeenCalledWith(
+      expect.objectContaining({ search: 'caneta', limit: 25, offset: 50 }),
+    );
+    expect(result.current.currentPage).toBe(3);
   });
 
   it('envia s\u00f3 o teto quando n\u00e3o h\u00e1 piso', async () => {

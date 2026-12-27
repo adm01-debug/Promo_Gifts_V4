@@ -12,6 +12,7 @@ import {
   QuoteIssuerCompanySelect,
   type QuoteIssuerCompanySelectProps,
 } from './QuoteIssuerCompanySelect';
+import { QuoteTagsEditor } from './QuoteTagsEditor';
 
 interface QuoteClientInfoProps {
   clientCompany?: string | null;
@@ -104,6 +105,11 @@ export function QuoteClientInfo({
         )}
       </div>
       {issuerCompany && <QuoteIssuerCompanySelect {...issuerCompany} />}
+      {quoteId && (
+        <div className="md:col-span-2 print:hidden">
+          <QuoteTagsEditor quoteId={quoteId} status={quoteStatus} />
+        </div>
+      )}
       {quoteId && (
         <div className="md:col-span-2 print:hidden">
           <QuoteApprovalLinkButton

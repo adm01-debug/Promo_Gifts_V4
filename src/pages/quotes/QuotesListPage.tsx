@@ -11,6 +11,7 @@ import {
   Info,
   CheckSquare,
   Trash2,
+  Tag,
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { PageSEO } from '@/components/seo/PageSEO';
@@ -37,6 +38,10 @@ import { QuotesStatusChips } from '@/components/quotes/QuotesStatusChips';
 
 import { useQuotesListPage, sortOptions, type SortOption } from '@/pages/quotes/useQuotesListPage';
 import type { QuoteStatus } from '@/types/quote';
+import { etiquetasEmUso } from '@/lib/quotes/quoteTags';
+
+// Não pode colidir com uma etiqueta digitada: tem mais caracteres que o limite.
+const TODAS_AS_ETIQUETAS = '__todas_as_etiquetas_do_orcamento__';
 
 export default function QuotesListPage() {
   const {
@@ -52,6 +57,8 @@ export default function QuotesListPage() {
     setStatusFilter,
     sortBy,
     setSortBy,
+    tagFilter,
+    setTagFilter,
     deleteConfirmId,
     setDeleteConfirmId,
     isDeleting,
@@ -104,7 +111,8 @@ export default function QuotesListPage() {
     return <QuotesSkeleton />;
   }
 
-  const hasActiveFilters = !!searchTerm || statusFilter !== 'all';
+  const hasActiveFilters = !!searchTerm || statusFilter !== 'all' || !!tagFilter;
+  const etiquetas = etiquetasEmUso(quotes);
 
   return (
     <>
@@ -144,6 +152,29 @@ export default function QuotesListPage() {
                   className="pl-9"
                 />
               </div>
+              {(etiquetas.length > 0 || tagFilter) && (
+                <Select
+                  value={tagFilter || TODAS_AS_ETIQUETAS}
+                  onValueChange={(v) => setTagFilter(v === TODAS_AS_ETIQUETAS ? '' : v)}
+                >
+                  <SelectTrigger
+                    data-testid="quotes-tag-trigger"
+                    aria-label="Filtrar por etiqueta"
+                    className="w-full sm:w-[170px]"
+                  >
+                    <Tag className="mr-2 h-4 w-4" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={TODAS_AS_ETIQUETAS}>Todas as etiquetas</SelectItem>
+                    {etiquetas.map((etiqueta) => (
+                      <SelectItem key={etiqueta} value={etiqueta}>
+                        {etiqueta}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
                 <SelectTrigger data-testid="quotes-sort-trigger" className="w-full sm:w-[170px]">
                   <ArrowUpDown className="mr-2 h-4 w-4" />

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
+import { fetchTodosOrcamentos } from '@/services/quoteListService';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
@@ -107,7 +108,7 @@ export function useQuotes() {
     queryKey: ['quotes', userId, scope],
     queryFn: () => {
       if (!userId) return Promise.resolve([]);
-      return quoteService.fetchQuotes(userId, scope);
+      return fetchTodosOrcamentos(userId, scope);
     },
     enabled: !!userId,
     retry: 3,
