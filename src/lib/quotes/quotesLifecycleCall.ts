@@ -30,8 +30,8 @@ export interface QuotesLifecycleResult<T> {
   error: QuotesLifecycleError | null;
 }
 
-interface Resposta {
-  data?: unknown;
+interface Resposta<T> {
+  data?: T | null;
   error?: { code?: string; message?: string } | null;
 }
 
@@ -51,12 +51,15 @@ export async function callQuotesLifecycle<T>(
     return { data: null, error: { message: error.message, code: 'edge_invoke_failed' } };
   }
 
-  const resposta = (data ?? {}) as Resposta;
+  const resposta: Resposta<T> = data ?? {};
   if (resposta.error) {
     return {
       data: null,
-      error: { message: resposta.error.message ?? 'Falha ao executar a ação', code: resposta.error.code },
+      error: {
+        message: resposta.error.message ?? 'Falha ao executar a ação',
+        code: resposta.error.code,
+      },
     };
   }
-  return { data: (resposta.data ?? null) as T | null, error: null };
+  return { data: resposta.data ?? null, error: null };
 }
