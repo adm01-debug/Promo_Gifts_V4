@@ -62,7 +62,7 @@ const CRM_FULL: SecretImpact = {
   ],
   flows: [
     'Busca de empresas/contatos no carrinho e orçamento',
-    'Sincronização de orçamento com Promo Champions',
+    'Sincroniza??o de or?amento com o Promo Champions',
     'Aprovação pública e assinatura eletrônica (lookup de cliente)',
   ],
   severity: 'high',
@@ -85,7 +85,7 @@ export const SECRET_IMPACT_MAP: Readonly<Record<string, SecretImpact>> = {
   EXTERNAL_CRM_SERVICE_ROLE_KEY: CRM_FULL,
   EXTERNAL_CRM_ANON_KEY: CRM_READONLY,
 
-  // Promo Champions (CRM interno)
+  // Promo Champions (CRM interno, sucessor do Bitrix24)
   PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL: {
     system: 'Promo Champions — recepção de orçamentos',
     screens: ['/orcamentos/:id (Enviar ao CRM)', '/admin/conexoes → aba Promo Champions'],

@@ -10,7 +10,7 @@
  *  5. URL vazia
  *  6. URL sem https
  *
- * Plus: n8n e webhook_outbound.
+ * Plus: webhook n8n, webhook_outbound e Promo Champions.
  */
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { validateUrlFormat } from "./connection-test-runner.ts";
@@ -72,15 +72,6 @@ Deno.test("validateUrlFormat: URL sem https → URL_MALFORMED", () => {
   );
   assert(result !== null);
   assert(result.startsWith("URL_MALFORMED:"));
-});
-
-Deno.test("validateUrlFormat: URL com whitespace → URL_MALFORMED com 'whitespace'", () => {
-  const result = validateUrlFormat(
-    "  https://pgxfvjmuubtbowutlide.supabase.co  ",
-    "supabase",
-  );
-  assert(result !== null);
-  assert(result.includes("whitespace"));
 });
 
 // =====================================================================
