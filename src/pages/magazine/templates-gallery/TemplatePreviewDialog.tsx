@@ -45,6 +45,7 @@ import { paginateMagazine } from '../pagination';
 import { buildMockMagazine } from './mockMagazine';
 import { PAGE_H, PAGE_W } from './constants';
 import { TemplatePreviewBoundary } from './TemplatePreviewBoundary';
+import { TemplatePaletteAndRules } from './TemplatePaletteAndRules';
 import { FAMILY_LABEL, densityLabel } from './TemplateCard';
 import { PG_BTN, PG_ICON_BTN, PG_OVERLINE, PG_SELECT } from '../pg';
 
@@ -337,31 +338,7 @@ function TemplatePreviewDialogImpl({
               </div>
             </section>
 
-            <section className="mt-5" aria-label="Paleta de cores">
-              <h4 className="text-[14px] font-semibold text-foreground">Paleta de cores</h4>
-              <div className="mt-2.5 flex items-center gap-3">
-                <div
-                  className="flex items-center gap-1.5"
-                  role="img"
-                  aria-label={`Paleta: primária ${entry.defaultColors.primary}, secundária ${entry.defaultColors.secondary}, texto ${entry.defaultColors.text}`}
-                >
-                  {(['primary', 'secondary', 'text'] as const).map((k) => (
-                    <span
-                      key={k}
-                      aria-hidden
-                      className="h-7 w-7 rounded-full ring-1 ring-border-strong"
-                      style={{ background: entry.defaultColors[k] }}
-                      title={`${k}: ${entry.defaultColors[k]}`}
-                    />
-                  ))}
-                </div>
-                <span aria-hidden className="h-7 w-px bg-border-strong" />
-                <p className="text-[11px] leading-snug text-muted-foreground">
-                  Paleta padrão do template — substituída pelas cores do cliente na etapa
-                  Identidade.
-                </p>
-              </div>
-            </section>
+            <TemplatePaletteAndRules entry={entry} />
           </aside>
 
           <div className="flex min-h-0 flex-col">
