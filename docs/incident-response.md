@@ -14,9 +14,9 @@ documento é não ter que decidir o processo no meio do incidente.
 
 ## Detecção (sinais que já existem)
 
-- **Uptime Monitor** (Actions, a cada 15 min): site + `health-check`. Falha abre issue `uptime`.
-- **Deployment Failure Alert** (Actions): comenta no PR ou abre issue `deploy-failure`.
-- **Production Health Check** (Actions) e **smoke de produção** (`smoke_test_runs`, 38 testes, 2×/dia).
+- **Uptime Monitor** (Actions, a cada 30 min): site + `health-check`. Falha abre issue `uptime`.
+- **Deploy**: o workflow "Deployment Failure Alert" está **desligado** no GitHub (conferido em 27/12/2026); ver o estado do deploy no painel da Vercel.
+- **Smoke de produção** (`smoke_test_runs`, 38 testes, **mensal**, dia 1º, cron `smoke_tests_monthly`).
 - **Sentry** (erros de frontend) e **report-uri** (violações CSP).
 - **Advisors Supabase** (segurança/performance) após qualquer DDL.
 - VPS: Grafana/Prometheus/Loki + watchdogs (WhatsApp via Evolution).
@@ -48,7 +48,7 @@ documento é não ter que decidir o processo no meio do incidente.
 | Supabase REST | Catálogo mostra estado de erro com retry; `CloudStatusBanner` sinaliza | `src/components/system/CloudStatusBanner.tsx`, TanStack Query retry |
 | Edge function externa (Bitrix, XBZ, CNPJ) | 503 + `Retry-After` pelo circuit breaker; UI mostra "temporariamente indisponível" | `supabase/functions/_shared/circuit-breaker.ts`, `external-fetch.ts` |
 | Integração com kill switch desligado | 410 Gone sem abrir conexão | `assertSwitchEnabled` (8 edges) |
-| Vercel | Fallback GitHub Pages verificável (`deploy-gates.yml`) | `.github/workflows/deploy-gates.yml` |
+| Vercel | Sem fallback automático: rollback para o deploy anterior (o workflow "Deploy to Vercel (Manual Fallback)" só publica de novo na Vercel) | `.github/workflows/deploy-vercel.yml` |
 
 ## Runbooks relacionados
 
