@@ -2,7 +2,7 @@
 --
 -- Rollback: supabase/rollbacks/20270103207000_rollback.sql
 --
--- Le (so le) o orcamento da empresa dele que tem pedido de desconto, com itens, gravacoes, versoes e historico.
+-- Le (so le) o orcamento da empresa dele que tem pedido de desconto, com itens, gravacoes, versoes, historico e linha do tempo.
 -- Nao decide pedido de orcamento em que ele e vendedor, autor ou responsavel, e nao edita orcamento dos outros.
 -- No aviso de margem ve apenas se a venda fica abaixo de 2x o custo, sem os numeros, e so enquanto o pedido esta aberto.
 -- Supervisor ou acima, custo, regras comerciais e demais telas: sem mudanca (is_coord_or_above continua igual).
@@ -102,6 +102,11 @@ revoke all on function public.quote_trocar_vendedor(uuid, uuid) from public, ano
 grant execute on function public.is_gestao_comercial() to authenticated, service_role;
 grant execute on function public.coordenador_ve_orcamento(uuid) to authenticated, service_role;
 grant execute on function public.quote_trocar_vendedor(uuid, uuid) to authenticated, service_role;
+
+-- a linha do tempo registra que quem decidiu foi o coordenador (antes: 'admin')
+alter table public.discount_approval_audit drop constraint if exists discount_approval_audit_actor_role_check;
+alter table public.discount_approval_audit add constraint discount_approval_audit_actor_role_check
+  check (actor_role = any (array['seller'::text, 'admin'::text, 'supervisor'::text, 'coordenador'::text, 'system'::text]));
 
 CREATE OR REPLACE FUNCTION public.respond_discount_approval_transactional(_request_id uuid, _approved boolean, _admin_notes text DEFAULT NULL::text, _expected_version integer DEFAULT NULL::integer)
  RETURNS discount_approval_requests
@@ -310,6 +315,35 @@ begin
 end;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.fn_audit_discount_approval()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE v_event text; v_actor_role text;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    v_event := 'requested'; v_actor_role := 'seller';
+    INSERT INTO public.discount_approval_audit(request_id, quote_id, actor_id, actor_role, event, requested_discount_percent, max_allowed_percent, seller_notes)
+    VALUES (NEW.id, NEW.quote_id, NEW.seller_id, v_actor_role, v_event, NEW.requested_discount_percent, NEW.max_allowed_percent, NEW.seller_notes);
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.status IS DISTINCT FROM OLD.status THEN
+    IF NEW.status IN ('approved','rejected','expired') THEN  -- somente status terminais aceitos pelo CHECK de discount_approval_requests
+      v_event := NEW.status;
+      v_actor_role := CASE
+        WHEN NEW.admin_id IS NOT NULL AND public.has_role(NEW.admin_id, 'supervisor'::app_role) THEN 'supervisor'
+        WHEN public.has_role(NEW.admin_id, 'coordenador'::app_role)
+             AND NOT public.is_supervisor_or_above(NEW.admin_id) THEN 'coordenador'
+        WHEN NEW.admin_id IS NOT NULL THEN 'admin' ELSE 'system' END;
+      INSERT INTO public.discount_approval_audit(request_id, quote_id, actor_id, actor_role, event, requested_discount_percent, max_allowed_percent, admin_notes, seller_notes)
+      VALUES (NEW.id, NEW.quote_id, NEW.admin_id, v_actor_role, v_event, NEW.requested_discount_percent, NEW.max_allowed_percent, NEW.admin_notes, NEW.seller_notes);
+    END IF;
+  END IF;
+  RETURN NEW;
+END; $function$;
+
 drop policy if exists coordenador_le on public.quotes;
 create policy coordenador_le on public.quotes for select to authenticated
   using ((select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(id));
@@ -329,3 +363,7 @@ drop policy if exists coordenador_le on public.quote_item_personalizations;
 create policy coordenador_le on public.quote_item_personalizations for select to authenticated
   using ((select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists (
     select 1 from public.quote_items i where i.id = quote_item_id and public.coordenador_ve_orcamento(i.quote_id)));
+drop policy if exists coordenador_le on public.discount_approval_audit;
+create policy coordenador_le on public.discount_approval_audit for select to authenticated
+  using ((select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists (
+    select 1 from public.discount_approval_requests r where r.id = request_id and public.coordenador_ve_orcamento(r.quote_id)));
