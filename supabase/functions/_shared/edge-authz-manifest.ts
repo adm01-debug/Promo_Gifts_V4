@@ -120,6 +120,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // (orienta por texto, NÃO gera imagem). verify_jwt=true (config.toml).
   "mockup-assistant": { category: "authenticated", rationale: "Assistente Matheus — JWT user, IA Flash sem geração de imagem", enforcedBy: "custom" },
   "voice-agent": { category: "authenticated", rationale: "Voice agent do user" },
+  "voice-transcribe": { category: "authenticated", rationale: "Transcreve a fala do assistente no DeepSeek; limite por pessoa e sem gravar audio" },
   "trends-insights": { category: "authenticated", rationale: "Insights do BI" },
   "comparison-ai-advisor": { category: "authenticated", rationale: "Conselheiro IA na comparação" },
   "market-intelligence-insights": { category: "authenticated", rationale: "BI insights" },

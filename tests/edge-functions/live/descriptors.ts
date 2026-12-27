@@ -270,6 +270,11 @@ export const DESCRIPTORS: Record<string, Descriptor> = {
     pendingDeploy: true,
   },
   'voice-agent': {},
+  'voice-transcribe': {
+    // Recebe multipart com áudio e consome crédito do DeepSeek: sem happy-path.
+    // Deploy por deploy-edge-functions.yml; até lá aceita 404 na fronteira de auth.
+    pendingDeploy: true,
+  },
   'visual-search': {},
   'product-visual-search': {
     // Roboflow-powered product image search

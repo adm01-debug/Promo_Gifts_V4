@@ -116,6 +116,9 @@ verify_jwt = false
 [functions.word-magic]
 verify_jwt = true
 
+[functions.voice-transcribe]
+verify_jwt = true
+
 # Mockup module: pin gateway JWT enforcement so the in-function authenticateRequest()
 # is backed by gateway-level verify_jwt (defense-in-depth) and the posture is explicit
 # in source — protects against silent drift/reverts of these production endpoints.
