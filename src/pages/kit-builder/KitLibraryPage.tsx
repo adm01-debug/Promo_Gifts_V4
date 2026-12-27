@@ -21,6 +21,7 @@ import { KitCardSkeletonGrid } from '@/components/kit-library/KitCardSkeleton';
 import { ShareKitDialog } from '@/components/kit-library/ShareKitDialog';
 import { KitLibraryFilters, type SortOption } from '@/components/kit-library/KitLibraryFilters';
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
+import { ShareKitDialog } from '@/components/kit-library/ShareKitDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
 import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
@@ -205,6 +206,8 @@ export default function KitLibraryPage() {
   const [previewTemplate, setPreviewTemplate] = useState<KitTemplateRow | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  // Kit cujo link p?blico est? sendo gerado (`/kit/:token`).
+  const [shareKit, setShareKit] = useState<CustomKitRow | null>(null);
 
   // Mine
   const {
@@ -748,11 +751,10 @@ export default function KitLibraryPage() {
 
       <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
 
-      {/* Link público do kit (/kit/:token) — o token nasce em kit_share_tokens. */}
       <ShareKitDialog
         kitId={shareKit?.id ?? null}
         kitName={shareKit?.name ?? null}
-        clientName={shareKit ? extractDraftClientName(shareKit.personalization_data) : null}
+        clientName={shareKit ? toCard(shareKit).clientName : null}
         open={!!shareKit}
         onOpenChange={(o) => !o && setShareKit(null)}
       />
