@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { type AppRole, type UserWithRole } from './types';
 import { isDuplicateAccountError } from '@/lib/auth/is-duplicate-account-error';
 import { validarImagem } from '@/lib/security/file-validation';
@@ -134,7 +135,7 @@ export function useUserManagement() {
       return false;
     }
     try {
-      const { data, error } = await supabase.functions.invoke('manage-users', {
+      const { data, error } = await invokeEdge<{ error?: string }>('manage-users', {
         body: {
           action: 'create',
           email: form.email.trim(),
@@ -142,8 +143,10 @@ export function useUserManagement() {
           full_name: form.full_name.trim(),
           role: form.role,
         },
+        op: 'manage-users.create',
+        preserveErrorData: true,
       });
-      if (error) throw error;
+      if (error) throw new Error(data?.error ?? error.message);
       if (data?.error) throw new Error(data.error);
       toast.success('Usuário criado com sucesso');
       await fetchUsers();
@@ -163,10 +166,12 @@ export function useUserManagement() {
 
   const handleDeleteUser = async (userId: string) => {
     try {
-      const { data, error } = await supabase.functions.invoke('manage-users', {
+      const { data, error } = await invokeEdge<{ error?: string }>('manage-users', {
         body: { action: 'delete', user_id: userId },
+        op: 'manage-users.delete',
+        preserveErrorData: true,
       });
-      if (error) throw error;
+      if (error) throw new Error(data?.error ?? error.message);
       if (data?.error) throw new Error(data.error);
       toast.success('Usuário excluído com sucesso');
       setUsers((prev) => prev.filter((u) => u.user_id !== userId));
@@ -185,16 +190,21 @@ export function useUserManagement() {
     form: { full_name: string; email: string; is_active: boolean },
   ) => {
     try {
-      const { data, error } = await supabase.functions.invoke('manage-users', {
-        body: {
-          action: 'update_profile',
-          user_id: userId,
-          full_name: form.full_name.trim() || null,
-          email: form.email.trim() || null,
-          is_active: form.is_active,
+      const { data, error } = await invokeEdge<{ error?: string; sessions_revoked?: boolean }>(
+        'manage-users',
+        {
+          body: {
+            action: 'update_profile',
+            user_id: userId,
+            full_name: form.full_name.trim() || null,
+            email: form.email.trim() || null,
+            is_active: form.is_active,
+          },
+          op: 'manage-users.update_profile',
+          preserveErrorData: true,
         },
-      });
-      if (error) throw error;
+      );
+      if (error) throw new Error(data?.error ?? error.message);
       if (data?.error) throw new Error(data.error);
 
       setUsers((prev) =>
@@ -249,7 +259,7 @@ export function useUserManagement() {
         DEFAULT_SIGNED_URL_TTL_SECONDS,
       );
       // BUG-AVATAR-UPDATE-SILENT-FAIL FIX: bare await swallowed RLS errors.
-      const { data: profileData, error: profileErr } = await supabase.functions.invoke(
+      const { data: profileData, error: profileErr } = await invokeEdge<{ error?: string }>(
         'manage-users',
         {
           body: {
@@ -259,9 +269,11 @@ export function useUserManagement() {
             avatar_url: null,
             avatar_path: filePath,
           },
+          op: 'manage-users.update_avatar',
+          preserveErrorData: true,
         },
       );
-      if (profileErr) throw profileErr;
+      if (profileErr) throw new Error(profileData?.error ?? profileErr.message);
       if (profileData?.error) throw new Error(profileData.error);
       setUsers((prev) =>
         prev.map((u) =>
@@ -282,13 +294,19 @@ export function useUserManagement() {
   const handleRemoveAvatar = async (userId: string) => {
     try {
       // BUG-AVATAR-REMOVE-SILENT-FAIL FIX: bare await swallowed RLS errors.
-      const { data: removeData, error: invokeErr } = await supabase.functions.invoke(
+      const { data: removeData, error: invokeErr } = await invokeEdge<{ error?: string }>(
         'manage-users',
         {
           body: { action: 'update_profile', user_id: userId, avatar_url: null, avatar_path: null },
+          op: 'manage-users.remove_avatar',
+          preserveErrorData: true,
         },
       );
-      const removeErr = invokeErr ?? (removeData?.error ? new Error(removeData.error) : null);
+      const removeErr = invokeErr
+        ? new Error(removeData?.error ?? invokeErr.message)
+        : removeData?.error
+          ? new Error(removeData.error)
+          : null;
       if (removeErr) {
         logger.warn('[useUserManagement] avatar remove failed:', removeErr);
         toast.error('Erro ao remover foto');
