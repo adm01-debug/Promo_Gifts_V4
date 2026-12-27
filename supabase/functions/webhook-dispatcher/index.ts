@@ -182,6 +182,7 @@ Deno.serve(async (req) => {
         const host = endpointHost(hook.url);
         console.error(JSON.stringify({
           level: "error", context: "destination", verdict: "blocked", host, reason: destino.reason, test_mode: true,
+          webhook_id: hook.id, event,
         }));
         return new Response(JSON.stringify({
           ok: false,
@@ -196,6 +197,10 @@ Deno.serve(async (req) => {
         const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
           redirect: "manual", signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
         const respText = (await res.text()).slice(0, 4000);
+        console.log(JSON.stringify({
+          level: "info", context: "test_delivery", test_mode: true,
+          webhook_id: hook.id, event, status_code: res.status, success: res.ok,
+        }));
         return new Response(JSON.stringify({
           ok: true,
           test_mode: true,
@@ -206,6 +211,10 @@ Deno.serve(async (req) => {
           success: res.ok,
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       } catch (err) {
+        console.error(JSON.stringify({
+          level: "error", context: "test_delivery", test_mode: true,
+          webhook_id: hook.id, event, status_code: null, success: false,
+        }));
         return new Response(JSON.stringify({
           ok: true,
           test_mode: true,
