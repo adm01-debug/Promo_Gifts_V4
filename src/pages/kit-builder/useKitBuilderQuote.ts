@@ -446,7 +446,8 @@ export function useKitBuilderQuote() {
         // O servidor recusa (SQLSTATE 23514) quando algum preço enviado não
         // confere com o catálogo; a mensagem já diz qual item mudou, então ela
         // vai para o vendedor em vez do texto genérico.
-        if (quoteError.code === '23514') {
+        // KM2-099 é a revalidação física do kit: a mensagem diz o que o banco recusou.
+        if (quoteError.code === '23514' || quoteError.message?.includes('KM2-099')) {
           throw new KitQuoteValidationError(quoteError.message);
         }
         throw quoteError;
