@@ -33,14 +33,15 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_products_not_deleted_active
   WHERE deleted_at IS NULL;
 
 -- 6. quotes por status + usuário (dashboard de orçamentos)
+-- Medido em 2026-12-12: public.quotes NAO tem coluna deleted_at (nao soft-deleta;
+-- orcamento e expirado por valid_until). O partial predicate da investigacao
+-- original nao existe, entao o indice e criado sem WHERE.
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_quotes_user_status
-  ON public.quotes (created_by, status)
-  WHERE deleted_at IS NULL;
+  ON public.quotes (created_by, status);
 
 -- 7. quotes por organização + status (visão de gestor)
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_quotes_org_status
-  ON public.quotes (organization_id, status)
-  WHERE deleted_at IS NULL;
+  ON public.quotes (organization_id, status);
 
 -- 8. stock_snapshots: acesso por variante + fornecedor (estoque em tempo real)
 -- No deleted_at column on stock_snapshots — purged by captured_at, not soft-deleted.

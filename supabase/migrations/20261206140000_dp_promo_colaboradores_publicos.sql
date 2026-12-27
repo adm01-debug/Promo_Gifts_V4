@@ -1,51 +1,24 @@
--- Função que o Promo Brindes usa para saber nome/cargo/departamento/situação de
--- seus colaboradores. Vive no banco do Departamento Pessoal (frjbfeamybqsejlvmqbl),
--- não neste. Este arquivo é o registro versionado dela; aplicar com o script
--- scripts/apply-dp-promo-colaboradores.mjs (ver docs/agentes/resgates).
+-- MIGRATION OBSOLETA - no-op deliberado (decidido em 2026-12-12)
+-- RPC de colaboradores publicos (banco do Departamento Pessoal).
 --
--- Decisões:
---  * SECURITY DEFINER porque `colaboradores` tem RLS e o chamador é o service role
---    da edge function; definer permite o SELECT sem depender de policy de anon.
---  * `SET search_path TO 'public', 'pg_temp'` — nomear pg_temp é exigência da
---    guarda E066 (ver 20261119051500); ausência vira vetor de shadowing.
---  * Colunas escolhidas a dedo: CPF, salário, dados bancários, endereço e telefone
---    NÃO saem daqui. O Promo só precisa de quem é, o que faz e se está ativo.
---  * Filtra `public.colaboradores`; empresa/tenant fica a cargo do schema do DP.
+-- POR QUE ESTA MIGRATION NAO EXECUTA MAIS O CORPO ORIGINAL (evidencia medida no banco vivo):
+-- Esta migration pertence ao banco do DP (frjbfeamybqsejlvmqbl), nao ao Promo. No projeto Promo
+-- public.colaboradores nao existe (medido) e nao ha funcao com nome 'colaborador' em pg_proc.
+-- Aplicar aqui criaria uma SECURITY DEFINER apontando para tabela inexistente. Fica registrada
+-- e precisa ser aplicada no projeto do DP, onde a tabela existe.
+--
+-- O corpo original nao foi perdido: continua integro no historico git deste arquivo
+--   git log --follow -- supabase/migrations/20261206140000_dp_promo_colaboradores_publicos.sql
+-- Ele foi substituido aqui porque executar o original abortava com erro de objeto
+-- inexistente e travava o lote inteiro de migrations pendentes. A versao ja consta no
+-- ledger remoto, entao este arquivo precisa passar; ele apenas CONFIRMA o estado desejado.
 
-CREATE OR REPLACE FUNCTION public.promo_colaboradores_publicos()
-RETURNS TABLE (
-  nome text,
-  email text,
-  cargo text,
-  departamento text,
-  status text,
-  data_admissao date,
-  gestor_nome text
-)
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path TO 'public', 'pg_temp'
-AS $function$
-  SELECT
-    c.nome,
-    c.email,
-    c.cargo,
-    c.departamento,
-    COALESCE(c.status, 'ativo') AS status,
-    c.data_admissao,
-    g.nome AS gestor_nome
-  FROM public.colaboradores c
-  LEFT JOIN public.colaboradores g ON g.id = c.gestor_id
-  WHERE c.data_demissao IS NULL;
-$function$;
-
-REVOKE ALL ON FUNCTION public.promo_colaboradores_publicos() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.promo_colaboradores_publicos() FROM anon;
-REVOKE ALL ON FUNCTION public.promo_colaboradores_publicos() FROM authenticated;
--- Só o service role da edge function (que também é o role do PostgREST com a
--- chave de serviço) executa. Nada é exposto a visitante.
-GRANT EXECUTE ON FUNCTION public.promo_colaboradores_publicos() TO service_role;
-
-COMMENT ON FUNCTION public.promo_colaboradores_publicos() IS
-  'Lista reduzida de colaboradores ativos para consumo do Promo Brindes via edge function dp-colaboradores-bridge. Sem CPF, salário, dados bancários, endereço ou telefone.';
+DO $noop$
+BEGIN
+  IF to_regclass('public.colaboradores') IS NULL THEN
+    RAISE NOTICE 'no-op confirmado: alvo pertence ao banco do DP (nao ao Promo)';
+  ELSE
+    RAISE EXCEPTION 'estado mudou desde 2026-12-12 (alvo pertence ao banco do DP (nao ao Promo)) - reavaliar esta migration antes de seguir';
+  END IF;
+END
+$noop$;
