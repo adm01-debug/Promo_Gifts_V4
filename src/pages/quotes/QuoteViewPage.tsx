@@ -9,7 +9,6 @@ import {
   Loader2,
   Package,
   RefreshCw,
-  Shield,
   Truck,
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
@@ -35,6 +34,9 @@ import { showUndoToast } from '@/utils/undoToast';
 import { type QuoteItem, useQuotes } from '@/hooks/quotes';
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
 import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
+import { QuoteDiscountPendingBanner } from '@/components/quotes/QuoteDiscountPendingBanner';
+import { QuoteSellerSwitch } from '@/components/quotes/QuoteSellerSwitch';
+import { useQuoteSomenteLeitura } from '@/hooks/quotes/useQuoteSomenteLeitura';
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
 import { QuoteClientInfo } from '@/components/quotes/QuoteClientInfo';
@@ -103,6 +105,7 @@ export default function QuoteViewPage() {
   const freightPlanView = useFreightPlanView(quote);
 
   const approvalRequest = useQuoteApprovalRequest(id, quote?.status);
+  const soLeitura = useQuoteSomenteLeitura()(quote);
 
   if (isLoadingQuote) {
     return <QuoteViewLoadingState />;
@@ -175,114 +178,98 @@ export default function QuoteViewPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {quote.status !== 'pending_approval' && (
-              <PdfGenerationDialog
-                proposalData={proposalData}
-                quoteNumber={quote.quote_number}
-                quoteStatus={quote.status}
-                trigger={<QuotePdfPreviewTrigger />}
+          {!soLeitura && (
+            <div className="flex items-center gap-2">
+              {quote.status !== 'pending_approval' && (
+                <PdfGenerationDialog
+                  proposalData={proposalData}
+                  quoteNumber={quote.quote_number}
+                  quoteStatus={quote.status}
+                  trigger={<QuotePdfPreviewTrigger />}
+                />
+              )}
+
+              <QuoteSendToClientButton
+                quote={quote}
+                items={displayItems}
+                onSent={(patch) => setQuote((prev) => (prev ? { ...prev, ...patch } : prev))}
               />
-            )}
+              <QuoteConvertToOrderButton quote={quote} />
 
-            <QuoteSendToClientButton
-              quote={quote}
-              items={displayItems}
-              onSent={(patch) => setQuote((prev) => (prev ? { ...prev, ...patch } : prev))}
-            />
-            <QuoteConvertToOrderButton quote={quote} />
-
-            {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
-              <div className="hidden items-center md:flex">
-                {/* Split button: clique principal envia aos dois CRMs proprios;
+              {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
+                <div className="hidden items-center md:flex">
+                  {/* Split button: clique principal envia aos dois CRMs proprios;
                     o caret escolhe um destino. O Bitrix24 saiu daqui na
                     substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
-                <Button
-                  variant="outline"
-                  onClick={handleSyncAll}
-                  disabled={isSyncing}
-                  data-testid="quote-sync-primary"
-                  className="h-6 justify-center gap-1.5 rounded-l-full rounded-r-none border-r-0 border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
-                >
-                  {isSyncing ? (
-                    <Loader2 className="h-3 w-3 animate-spin text-primary" />
-                  ) : (
-                    <RefreshCw className="h-3 w-3 text-primary" />
-                  )}
-                  {syncingTarget === 'all'
-                    ? 'Sincronizando...'
-                    : syncingTarget === 'crm'
-                      ? 'CRM Promo...'
-                      : syncingTarget === 'pc'
-                        ? 'Promo Champions...'
-                        : 'Enviar aos CRMs'}
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      disabled={isSyncing}
-                      data-testid="quote-sync-menu"
-                      aria-label="Escolher destino da sincronizacao"
-                      className="h-6 rounded-l-none rounded-r-full border-primary/40 px-1.5 hover:border-primary hover:bg-primary/10"
-                    >
-                      <ChevronDown className="h-3 w-3 text-primary" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    sideOffset={6}
-                    className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
+                  <Button
+                    variant="outline"
+                    onClick={handleSyncAll}
+                    disabled={isSyncing}
+                    data-testid="quote-sync-primary"
+                    className="h-6 justify-center gap-1.5 rounded-l-full rounded-r-none border-r-0 border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
                   >
-                    <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
-                      <RefreshCw className="h-3.5 w-3.5 text-primary" />
-                      CRM Promo
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
-                      <RefreshCw className="h-3.5 w-3.5 text-primary" />
-                      Promo Champions
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
+                    {isSyncing ? (
+                      <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                    ) : (
+                      <RefreshCw className="h-3 w-3 text-primary" />
+                    )}
+                    {syncingTarget === 'all'
+                      ? 'Sincronizando...'
+                      : syncingTarget === 'crm'
+                        ? 'CRM Promo...'
+                        : syncingTarget === 'pc'
+                          ? 'Promo Champions...'
+                          : 'Enviar aos CRMs'}
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        disabled={isSyncing}
+                        data-testid="quote-sync-menu"
+                        aria-label="Escolher destino da sincronizacao"
+                        className="h-6 rounded-l-none rounded-r-full border-primary/40 px-1.5 hover:border-primary hover:bg-primary/10"
+                      >
+                        <ChevronDown className="h-3 w-3 text-primary" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      sideOffset={6}
+                      className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
+                    >
+                      <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
+                        <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                        CRM Promo
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
+                        <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                        Promo Champions
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
 
-            <QuoteViewActionsMenu
-              quote={quote}
-              quoteId={id}
-              setQuote={setQuote}
-              logQuoteHistory={logQuoteHistory}
-              duplicateQuote={duplicateQuote}
-              deleteQuote={deleteQuote}
-              onDeleteRequest={() => setDeleteOpen(true)}
-            />
-          </div>
+              <QuoteViewActionsMenu
+                quote={quote}
+                quoteId={id}
+                setQuote={setQuote}
+                logQuoteHistory={logQuoteHistory}
+                duplicateQuote={duplicateQuote}
+                deleteQuote={deleteQuote}
+                onDeleteRequest={() => setDeleteOpen(true)}
+              />
+            </div>
+          )}
         </div>
 
         {/* Discount Approval Banner */}
         {quote.status === 'pending_approval' && (
-          <div className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/[0.06] px-4 py-3 print:hidden">
-            <div className="shrink-0 rounded-lg bg-amber-500/15 p-2">
-              <Shield className="h-5 w-5 text-amber-500" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-amber-600">
-                Aguardando aprovação de desconto
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {approvalRequest
-                  ? `Desconto de ${approvalRequest.requested_discount_percent}% solicitado (limite: ${approvalRequest.max_allowed_percent}%). Aguardando decisão do administrador.`
-                  : 'Este orçamento está aguardando a aprovação do administrador para o desconto aplicado.'}
-              </p>
-            </div>
-            <Badge
-              variant="secondary"
-              className="shrink-0 gap-1 border-amber-500/30 bg-amber-500/15 text-amber-600"
-            >
-              <Shield className="h-3 w-3" /> Pendente
-            </Badge>
-          </div>
+          <QuoteDiscountPendingBanner request={approvalRequest} />
         )}
+
+        <QuoteSellerSwitch quote={quote} onTrocado={() => void loadQuote()} />
 
         {/* Quote Content */}
         <Card className="border-0 bg-transparent shadow-none print:hidden">
@@ -425,14 +412,16 @@ export default function QuoteViewPage() {
         )}
       </div>
 
-      <QuoteMobileActionBar
-        onDownloadPDF={handleDownloadPDF}
-        onWhatsApp={handleWhatsAppShare}
-        onSync={quote.status === 'draft' ? undefined : handleSyncPromoChampions}
-        isSyncing={isSyncing}
-        onShare={handleShareLink}
-        isGeneratingPDF={isGeneratingPDF}
-      />
+      {!soLeitura && (
+        <QuoteMobileActionBar
+          onDownloadPDF={handleDownloadPDF}
+          onWhatsApp={handleWhatsAppShare}
+          onSync={quote.status === 'draft' ? undefined : handleSyncPromoChampions}
+          isSyncing={isSyncing}
+          onShare={handleShareLink}
+          isGeneratingPDF={isGeneratingPDF}
+        />
+      )}
 
       <QuoteApprovalLinkDialog
         quoteId={quote?.id ?? null}

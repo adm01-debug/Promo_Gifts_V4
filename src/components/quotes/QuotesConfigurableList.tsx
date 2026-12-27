@@ -6,6 +6,7 @@ import { useState, useMemo, useCallback, useEffect, useRef, type HTMLAttributes 
 import { renderQuoteCell } from './QuoteListCellRenderer';
 import { useQuoteClientLogos } from '@/hooks/quotes/useQuoteClientLogos';
 import { useQuoteItemCounts } from '@/hooks/quotes/useQuoteItemCounts';
+import { useQuoteSomenteLeitura } from '@/hooks/quotes/useQuoteSomenteLeitura';
 import { useNavigate } from 'react-router-dom';
 import { usePrefetchOnHover } from '@/hooks/common/usePrefetchOnHover';
 import { Button } from '@/components/ui/button';
@@ -115,7 +116,7 @@ export function QuotesConfigurableList({
   onRetry,
 }: QuotesConfigurableListProps) {
   const navigate = useNavigate();
-
+  const soLeitura = useQuoteSomenteLeitura();
   // ── Infinite scroll via IntersectionObserver ──
   // Sentinel logo após a última linha; quando entra no viewport do container,
   // incrementamos `visibleCount`. Substitui o handler de scroll (mais eficiente
@@ -509,9 +510,7 @@ export function QuotesConfigurableList({
                               <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>
-
                           {/* Largura 6.8rem: minimo a prova de corte de "Visualizar" sob focus:font-bold incl. fallback system-ui/FOUT. NAO reduzir p/ 6.4rem (reforcado em src/index.css). */}
-
                           <DropdownMenuContent
                             align="end"
                             onClick={(e) => e.stopPropagation()}
@@ -526,6 +525,7 @@ export function QuotesConfigurableList({
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               data-testid={`quote-row-menu-edit-${quote.id}`}
+                              disabled={soLeitura(quote)}
                               onClick={() => navigate(`/orcamentos/${quote.id}/editar`)}
                             >
                               <Edit className="mr-2 h-4 w-4" /> Editar
@@ -542,7 +542,7 @@ export function QuotesConfigurableList({
                             <DropdownMenuItem
                               data-testid={`quote-row-menu-delete-${quote.id}`}
                               className="text-destructive"
-                              disabled={!quoteId}
+                              disabled={!quoteId || soLeitura(quote)}
                               onClick={() => quoteId && onDelete(quoteId)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" /> Excluir

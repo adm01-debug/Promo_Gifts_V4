@@ -41,6 +41,27 @@ describe('aviso de margem na aprovação', () => {
     expect(box).toHaveTextContent('1 de 2 itens sem custo');
   });
 
+  it.each([
+    [true, 'Venda abaixo de 2x o custo'],
+    [false, 'a venda fica em 2x o custo ou mais'],
+  ])('sem os números (coordenador), mostra só o aviso: abaixo=%s', async (abaixo, texto) => {
+    rpc.mockResolvedValue({
+      data: {
+        custo_disponivel: true,
+        itens: 1,
+        itens_sem_custo: 0,
+        multiplo_do_custo: null,
+        margem_percentual: null,
+        abaixo_de_2x: abaixo,
+      },
+      error: null,
+    });
+    wrap(<DiscountMarginAlert quoteId="q-1" />);
+    const box = await screen.findByTestId('discount-margin-alert');
+    expect(box).toHaveTextContent(texto);
+    expect(box).not.toHaveTextContent(/margem de|0x/);
+  });
+
   it('falha na conta não vira "margem ok"', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'x' } });
     wrap(<DiscountMarginAlert quoteId="q-1" />);

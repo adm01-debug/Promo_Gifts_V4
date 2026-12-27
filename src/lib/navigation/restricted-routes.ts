@@ -49,6 +49,13 @@ export const DEV_ONLY_ROUTE_PREFIXES = [
 /** Prefixos `/admin/*` administrativos (não técnicos) — exigem `admin` ou `dev`. */
 export const ADMIN_ONLY_ROUTE_PREFIXES = ['/admin/usuarios', '/admin/cadastros'] as const;
 
+/** Telas de `/admin` abertas também ao papel `coordenador`: só a aprovação de desconto. */
+const COORDENADOR_ROUTE_PREFIXES = ['/admin/aprovacoes-desconto'] as const;
+
+export function isCoordenadorPath(pathname: string): boolean {
+  return COORDENADOR_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 export function isDevOnlyPath(pathname: string): boolean {
   return DEV_ONLY_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }

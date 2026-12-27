@@ -6,9 +6,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DiscountApprovalHeaderBadge } from '../DiscountApprovalHeaderBadge';
 
-vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ isAdmin: true, rolesLoaded: true }),
+const auth = vi.hoisted(() => ({
+  value: { isAdmin: true, roles: [] as string[], rolesLoaded: true },
 }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth.value }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -53,12 +54,26 @@ function renderBadge() {
 describe('DiscountApprovalHeaderBadge', () => {
   beforeEach(() => {
     mockCount.value = 3;
+    auth.value = { isAdmin: true, roles: [] as string[], rolesLoaded: true };
   });
 
   it('renderiza ícone CircleDollarSign (lucide-circle-dollar-sign) e não Shield', () => {
     const { container } = renderBadge();
     expect(container.querySelector('.lucide-circle-dollar-sign')).toBeTruthy();
     expect(container.querySelector('.lucide-shield')).toBeNull();
+  });
+
+  it('coordenador mantém o atalho da fila mesmo sem pendência', () => {
+    auth.value = { isAdmin: false, roles: ['coordenador'], rolesLoaded: true };
+    mockCount.value = 0;
+    renderBadge();
+    expect(screen.getByRole('button', { name: /aprovações de desconto/i })).toBeInTheDocument();
+  });
+
+  it('vendedor não vê o atalho', () => {
+    auth.value = { isAdmin: false, roles: [] as string[], rolesLoaded: true };
+    const { container } = renderBadge();
+    expect(container.querySelector('button')).toBeNull();
   });
 
   it('não renderiza nada quando contagem é 0', () => {
