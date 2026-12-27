@@ -22,6 +22,7 @@ import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
 import { useProductDeactivationRequest } from './useProductDeactivationRequest';
 import { filtrosDoServidor, useProductKpis } from './useProductKpis';
+import { lerLista, salvarLista } from './productListSession';
 import type { ProductFilters } from '../products/ProductFiltersBar';
 import type { ExternalProduct } from '@/types/external-db';
 
@@ -141,14 +142,15 @@ function extractVideoUrl(videos: unknown): string | null {
 
 export function useProductsManager() {
   const navigate = useNavigate();
+  const [salva] = useState(lerLista);
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [advancedFilters, setAdvancedFilters] = useState<ProductFilters>({});
+  const [searchTerm, setSearchTerm] = useState(salva.searchTerm);
+  const [advancedFilters, setAdvancedFilters] = useState<ProductFilters>(salva.advancedFilters);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isBulkUpdating, setIsBulkUpdating] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(50);
+  const [currentPage, setCurrentPage] = useState(salva.currentPage);
+  const [pageSize, setPageSize] = useState<number>(salva.pageSize);
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -306,11 +308,14 @@ export function useProductsManager() {
     [currentPage, pageSize, advancedFilters],
   );
 
-  // BUG-29: empty deps intentional — this runs once on mount to load the initial page.
-  // pageSize=50 and searchTerm='' are initial values; stale-closure risk is negligible
-  // since any subsequent user interaction will call fetchProducts with explicit args.
   useEffect(() => {
-    fetchProducts(1, pageSize, searchTerm);
+    salvarLista({ searchTerm, advancedFilters, currentPage, pageSize });
+  }, [searchTerm, advancedFilters, currentPage, pageSize]);
+
+  // BUG-29: empty deps intentional — this runs once on mount to load the saved page.
+  // Any subsequent user interaction will call fetchProducts with explicit args.
+  useEffect(() => {
+    fetchProducts(currentPage, pageSize, searchTerm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -319,7 +324,11 @@ export function useProductsManager() {
   // (handleFiltersChange already fires immediately), the debounce timer acts as a natural
   // guard — the 400ms timeout is cancelled before it fires when a filter change immediately
   // triggers a re-render. Verified safe for typical usage patterns.
+  const ultimaBuscaRef = useRef(searchTerm);
   useEffect(() => {
+    // A carga inicial já busca; sem isto o mount carregava duas vezes e voltava à página 1.
+    if (searchTerm === ultimaBuscaRef.current) return;
+    ultimaBuscaRef.current = searchTerm;
     const timer = setTimeout(() => {
       setCurrentPage(1);
       setSelectedIds(new Set());
