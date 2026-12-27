@@ -3,7 +3,7 @@
  * Gera 100+ revistas aleatórias (fast-check) e verifica invariantes universais.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { type Magazine, type MagazineItem, type MagazineTemplateId, DEFAULT_BRANDING, DEFAULT_MAGAZINE_CONTENT } from '@/types/magazine';
 
 import { paginateMagazine } from '../pagination';
