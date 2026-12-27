@@ -166,7 +166,7 @@ select cron.alter_job(cron.schedule('sm-sitemap-pedir', '20 6 * * *', 'select pu
 select cron.alter_job(cron.schedule('sm-sitemap-colher', '30 6 * * *', 'select public.fn_sm_sitemap_colher()'), active := true);
 select cron.alter_job(cron.schedule('sm-paginas-pedir', '35-59/5 6-8 * * *', 'select public.fn_sm_paginas_pedir(5)'), active := true);
 select cron.alter_job(cron.schedule('sm-paginas-colher', '38-59/5 6-8 * * *', 'select public.fn_sm_paginas_colher(20)'), active := true);
-select cron.alter_job(cron.schedule('xbz-ficha-pdf', '12 1,4,7 * * *', $cmd$
+select cron.alter_job(cron.schedule('xbz-ficha-pdf', '17 1,4,7 * * *', $cmd$
   select net.http_post(
     url := public.get_edge_functions_base_url() || '/functions/v1/xbz-ficha-pdf',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', public.get_edge_function_secret('CRON_SECRET')),
