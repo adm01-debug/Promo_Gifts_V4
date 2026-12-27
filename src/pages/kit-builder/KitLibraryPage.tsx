@@ -40,6 +40,7 @@ import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
 import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
 import { customKitCoverImage } from '@/lib/kit-library/cover-image';
 import { readKitOrigin } from '@/lib/kit-builder/origin';
+import { invalidateSavedKitViews } from '@/hooks/kit-builder/invalidate-kit-views';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { cn } from '@/lib/utils';
@@ -225,6 +226,7 @@ export default function KitLibraryPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit excluído');
       setDeleteId(null);
     },
@@ -263,6 +265,7 @@ export default function KitLibraryPage() {
     },
     onSuccess: (newId) => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit duplicado. Abrindo a cópia...');
       if (newId) navigate(`/montar-kit?kit=${newId}`);
     },

@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { KitState } from '@/lib/kit-builder';
 import { KitSnapshotError } from '@/lib/kit-builder/snapshot/format';
+import { invalidateSavedKitViews } from './invalidate-kit-views';
 import { logger } from '@/lib/logger';
 import {
   buildKitPersistencePayload,
@@ -112,6 +113,7 @@ export function useCustomKitPersistence() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit salvo com sucesso!');
     },
     onError: (err: Error) => {
@@ -134,6 +136,7 @@ export function useCustomKitPersistence() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit removido');
     },
     onError: (err: Error) => {
