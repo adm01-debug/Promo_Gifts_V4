@@ -32,6 +32,7 @@ import {
   FooterSection,
 } from './ProposalSections';
 import { ProposalFreightVolumes } from './proposal/ProposalFreightVolumes';
+import { ProposalMockupGrid, useProposalMockupPages } from './proposal/ProposalMockups';
 
 export interface ProposalItemPersonalization {
   technique_name: string;
@@ -61,6 +62,10 @@ export interface ProposalItem {
   gender?: string;
   imageUrl?: string;
   material?: string;
+  /** Mockups anexados ao item (`quote_items.mockup_urls`): caminho no bucket privado. */
+  mockupPaths?: string[];
+  /** Os mesmos anexos já embutidos para o PDF. */
+  mockupImages?: string[];
   personalizations?: ProposalItemPersonalization[];
   /** O fornecedor entrega a peça gravada; a proposta não diz quem é. */
   engravingIncluded?: boolean;
@@ -146,6 +151,7 @@ export const ProposalHtmlTemplate = forwardRef<HTMLDivElement, { data: ProposalT
   ({ data }, ref) => {
     const company = data.client.company || data.client.name;
     const contact = data.client.contactName || '';
+    const mockupPages = useProposalMockupPages(data.items);
 
     return (
       <div
@@ -172,6 +178,7 @@ export const ProposalHtmlTemplate = forwardRef<HTMLDivElement, { data: ProposalT
             <ProposalFreightVolumes plan={data.freightPlan.plan} />
           )}
           <NotesSection data={data} />
+          {mockupPages.length > 0 && <ProposalMockupGrid entries={mockupPages.flat()} />}
         </div>
         <FooterSection data={data} />
       </div>
