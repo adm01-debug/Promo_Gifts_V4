@@ -519,7 +519,7 @@ export default function MockupGenerator() {
                     onAnnotationsChange={mg.setMockupAnnotations}
                     generationError={mg.generationError}
                     onRetryGenerate={mg.generateMockup}
-                    projectSave={{ status: completion.projectSaveStatus }}
+                    projectSave={completion.projectSave}
                     projectResetCount={mg.projectResetCount}
                   />
 
