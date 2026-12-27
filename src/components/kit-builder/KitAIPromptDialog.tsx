@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { z } from 'zod';
+import { KitAIGuideLink } from '@/components/kit-builder/KitAIGuideLink';
 import {
   Dialog,
   DialogContent,
@@ -46,7 +47,6 @@ import {
   type KitBox,
   type KitItem,
 } from '@/lib/kit-builder';
-
 type Suggestion = KitAISuggestionBrief;
 
 const suggestionSchema = z
@@ -324,7 +324,7 @@ export function KitAIPromptDialog({
           </DialogTitle>
           <DialogDescription>
             A IA interpreta o briefing; produtos, caixa e preços vêm do catálogo atual e só entram
-            no editor após sua confirmação.
+            no editor após sua confirmação. <KitAIGuideLink />
           </DialogDescription>
         </DialogHeader>
 
