@@ -58,6 +58,10 @@ const SERVER_ONLY_ALLOWLIST = new Set([
   "xbz-image-uploader",
   // Tombstone (410 Gone) — decommissioned in PR #1837; no browser should call it.
   "mcp-query",
+  // Barramento de eventos: chamados por cron/pg_net e por emissores servidor-a-servidor
+  // (HMAC), nunca por preflight de browser.
+  "eventos-inbox",
+  "eventos-despachante",
 ]);
 
 function listFunctionDirs() {
