@@ -177,7 +177,8 @@ Deno.serve(async (req) => {
 
       const { data, error } = await castRpcResult<
         RpcEnvelope<StepUpChallengeRow | StepUpChallengeRow[]>
-      >(userClient.rpc("request_step_up_challenge", {
+      >(admin.rpc("request_step_up_challenge_for", {
+        _user_id: user.id,
         _action: action,
         _target_ref: targetRef,
         _ip: ip,
@@ -395,11 +396,9 @@ Deno.serve(async (req) => {
 
       const row = Array.isArray(data) ? data[0] : data;
 
+      // Código errado volta sem linha; o banco já registrou a tentativa.
       if (!row) {
-        // Não deveria acontecer (issue_step_up_token sempre retorna 1 linha
-        // ou lança), mas o typecheck Deno exige guard explícito antes do
-        // acesso a `row.token`/`row.expires_at`.
-        return json({ error: "issue_failed", detail: "no_row_returned" }, 500);
+        return json({ error: "otp_invalid" }, 400);
       }
 
       await audit({

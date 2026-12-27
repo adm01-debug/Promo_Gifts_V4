@@ -2,6 +2,8 @@ import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { loadHandler } from '../_shared/handler-harness.ts';
 
 let erroDaRpc = '';
+let semLinha = false;
+const chamadas: string[] = [];
 const falhaDaRpc = () =>
   new Response(JSON.stringify({ message: erroDaRpc }), {
     status: 400,
@@ -20,7 +22,10 @@ const { handler } = await loadHandler(
       return { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated' };
     }
     if (url.pathname === '/rest/v1/rpc/is_dev') return true;
-    if (url.pathname.startsWith('/rest/v1/rpc/')) return falhaDaRpc();
+    if (url.pathname.startsWith('/rest/v1/rpc/')) {
+      chamadas.push(url.pathname.split('/').pop() ?? '');
+      return semLinha ? [] : falhaDaRpc();
+    }
     return [];
   },
 );
@@ -62,4 +67,16 @@ it('código errado, desafio vencido e tentativas esgotadas têm motivos diferent
   assertEquals(await conferir(), [400, 'challenge_expired']);
   erroDaRpc = 'max_attempts_exceeded';
   assertEquals(await conferir(), [400, 'max_attempts']);
+});
+
+it('código errado que volta sem linha responde otp_invalid', async () => {
+  semLinha = true;
+  assertEquals(await conferir(), [400, 'otp_invalid']);
+  semLinha = false;
+});
+
+it('o código é pedido pela função do servidor', async () => {
+  chamadas.length = 0;
+  await pedir();
+  assertEquals(chamadas, ['request_step_up_challenge_for']);
 });
