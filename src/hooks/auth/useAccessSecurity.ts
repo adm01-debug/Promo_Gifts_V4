@@ -94,7 +94,18 @@ export function useAccessSecurity() {
 
       if (!mountedRef.current) return;
 
-      if (settingsRes.data) setSettings(settingsRes.data);
+      const row = settingsRes.data;
+      if (row) {
+        // Coluna vazia vale o mesmo padrão de fn_check_login_allowed.
+        setSettings({
+          id: row.id,
+          ip_whitelist_enabled: row.ip_whitelist_enabled ?? false,
+          city_whitelist_enabled: row.city_whitelist_enabled ?? false,
+          block_unknown_locations: row.block_unknown_locations ?? false,
+          max_failed_attempts: row.max_failed_attempts ?? 5,
+          lockout_duration_minutes: row.lockout_duration_minutes ?? 30,
+        });
+      }
 
       if (ipsRes.data) setIps(ipsRes.data);
       if (citiesRes.data) setCities(citiesRes.data);

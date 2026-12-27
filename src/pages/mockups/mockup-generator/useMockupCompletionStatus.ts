@@ -121,7 +121,9 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
     return {
       status: 'error',
       error: 'A imagem está pronta, mas não entrou no histórico.',
-      onRetry: () => void retryProjectSave(),
+      onRetry: () => {
+        retryProjectSave();
+      },
     };
   })();
 

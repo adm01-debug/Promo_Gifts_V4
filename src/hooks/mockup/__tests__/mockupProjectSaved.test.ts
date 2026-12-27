@@ -271,8 +271,9 @@ describe('useMockupCompletionStatus: gravação que falhou', () => {
     const { result } = statusHook(mg);
     expect(result.current.projectSave.status).toBe('error');
 
-    await act(async () => {
+    await act(() => {
       result.current.projectSave.onRetry?.();
+      return Promise.resolve();
     });
 
     expect(mg.saveMockupToHistory).toHaveBeenCalledWith('u1', area);
@@ -284,8 +285,9 @@ describe('useMockupCompletionStatus: gravação que falhou', () => {
     const mg = falhou({ saveMockupToHistory: vi.fn().mockResolvedValue(null) });
     const { result } = statusHook(mg);
 
-    await act(async () => {
+    await act(() => {
       result.current.projectSave.onRetry?.();
+      return Promise.resolve();
     });
 
     expect(mg.recordSave).toHaveBeenCalledWith('u1', area, null);

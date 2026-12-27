@@ -51,7 +51,7 @@ export function AnonymizeAccountDialog({ open, onOpenChange }: AnonymizeAccountD
       });
       onOpenChange(false);
       try {
-        await signOut();
+        await signOut({ allDevices: true });
       } catch (err) {
         logger.error('[AnonymizeAccountDialog] signOut error:', err);
       }
