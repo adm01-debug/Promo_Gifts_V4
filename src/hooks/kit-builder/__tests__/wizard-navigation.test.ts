@@ -36,12 +36,7 @@ describe('getWizardSteps', () => {
   });
 
   it('itens-primeiro troca só os dois primeiros passos, sem perder nenhum', () => {
-    expect(getWizardSteps('items-first')).toEqual([
-      'items',
-      'box',
-      'personalization',
-      'summary',
-    ]);
+    expect(getWizardSteps('items-first')).toEqual(['items', 'box', 'personalization', 'summary']);
     expect([...getWizardSteps('items-first')].sort()).toEqual([...ALL_STEPS].sort());
   });
 });
@@ -77,7 +72,10 @@ describe('canAdvanceFromStep', () => {
 
   it('itens com caixa escolhida também exigem volume e compatibilidade', () => {
     expect(
-      canAdvanceFromStep('items', context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 101 })),
+      canAdvanceFromStep(
+        'items',
+        context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 101 }),
+      ),
     ).toBe(false);
     expect(
       canAdvanceFromStep(
@@ -86,7 +84,10 @@ describe('canAdvanceFromStep', () => {
       ),
     ).toBe(false);
     expect(
-      canAdvanceFromStep('items', context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 100 })),
+      canAdvanceFromStep(
+        'items',
+        context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 100 }),
+      ),
     ).toBe(true);
   });
 
@@ -102,7 +103,9 @@ describe('canAdvanceFromStep', () => {
   it('resumo trava por qualquer pendência', () => {
     expect(canAdvanceFromStep('summary', context())).toBe(true);
     expect(canAdvanceFromStep('summary', context({ hasPersonalizationIssue: true }))).toBe(false);
-    expect(canAdvanceFromStep('summary', context({ hasNonPersonalizationIssue: true }))).toBe(false);
+    expect(canAdvanceFromStep('summary', context({ hasNonPersonalizationIssue: true }))).toBe(
+      false,
+    );
   });
 });
 
