@@ -32,7 +32,7 @@ export function Bitrix24Tab() {
   }, [list]);
 
   const hydrate = useCallback(async () => {
-    const r = await fetchLastTest('bitrix24');
+    const r = await fetchLastTest('webhook_outbound');
     setLast(
       r ? { ok: r.ok, tested_at: r.tested_at, latency_ms: r.latency_ms, message: r.message } : null,
     );
@@ -59,7 +59,7 @@ export function Bitrix24Tab() {
   const onTest = async () => {
     setPhase('running');
     setPendingStartedAt(new Date().toISOString());
-    const r = await test('bitrix24');
+    const r = await test('webhook_outbound');
     setLast({
       ok: r.ok,
       tested_at: r.tested_at ?? new Date().toISOString(),
@@ -140,7 +140,7 @@ export function Bitrix24Tab() {
             {isTesting ? 'Testando…' : 'Testar conexão (crm.contact.fields)'}
           </Button>
           <ConnectionTimelineDrawer
-            type="bitrix24"
+            type="webhook_outbound"
             label="Bitrix24"
             open={timelineOpen}
             onOpenChange={setTimelineOpen}
@@ -178,7 +178,7 @@ export function Bitrix24Tab() {
           }
         />
         <ConnectionTestHistoryPanel
-          type="bitrix24"
+          type="webhook_outbound"
           label="Bitrix24"
           refreshKey={historyKey}
           pendingTest={pendingStartedAt ? { startedAt: pendingStartedAt } : null}
@@ -186,7 +186,7 @@ export function Bitrix24Tab() {
         <ConnectionTestDetailsDialog
           open={detailsDialogOpen}
           onOpenChange={setDetailsDialogOpen}
-          connectionType="bitrix24"
+          connectionType="webhook_outbound"
           connectionLabel="Bitrix24"
           onViewFullHistory={() => setTimelineOpen(true)}
         />

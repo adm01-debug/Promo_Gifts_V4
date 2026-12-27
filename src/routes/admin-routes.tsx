@@ -56,7 +56,6 @@ import {
   RolePermissionsPage,
   RolesPage,
   SellerDiscountLimitsAdminPage,
-  MfaPendenciasPage,
   AuditSuitePage,
   SidebarQAPage,
   StorageTestPage,

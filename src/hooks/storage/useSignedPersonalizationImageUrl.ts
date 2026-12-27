@@ -33,19 +33,6 @@ export async function signPersonalizationImageUrl(value: string | null | undefin
   return signed.signedUrl;
 }
 
-export async function signPersonalizationImageUrl(value: string | null | undefined) {
-  if (!value) return null;
-  const path = extractPersonalizationImagePath(value);
-  const { data: signed, error } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
-  if (error || !signed?.signedUrl) {
-    logger.warn('[useSignedPersonalizationImageUrl] Falha ao assinar imagem', { path, error });
-    return null;
-  }
-  return signed.signedUrl;
-}
-
 export function useSignedPersonalizationImageUrl(value: string | null | undefined) {
   const { data, isLoading } = useQuery({
     queryKey: ['signed-personalization-image-url', value],
