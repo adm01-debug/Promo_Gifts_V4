@@ -51,28 +51,21 @@ O `pg_dump --data-only` da schema `cron` não retornou linhas (tabelas de config
 
 138 linhas bate exatamente com a contagem medida no plano (136 ativos + 2 inativos).
 
-## 5. Backup periódico de DADOS + validação de restore — ✅ implementado em 2026-12-10 (PR aberta, aguardando aprovação do dono)
+## 5. Prova periódica de cópia e restauração dos DADOS (revista em 2026-12-27)
 
-`docs/pendencias/_ordem.md` (P0 #47) apontava que nada acima cobre **dados** de produção: o item 2
-é schema-only (DDL, sem linha nenhuma) e o item 3/4 cobrem só o ledger de migrations e `cron.job`.
-Workflow novo `.github/workflows/db-data-backup.yml`:
+`.github/workflows/db-data-backup.yml` + `scripts/db/provar-copia-do-banco.sh`:
 
-- Semanal (quinta 06:40 UTC, fora do dia do `schema-snapshot-export.yml`) + `workflow_dispatch`.
-- `pg_dump --format=custom --compress=9` dos schemas de aplicação em `supabase/baseline/schemas.txt`
-  (mesma SSOT do `schema-snapshot-export.yml`/`db-schema-drift-check.yml`), via os secrets `PG*`
-  (pooler IPv4) que `db-apply-migration.yml` já usa.
-- **Validação de restore real**: o dump é restaurado (`pg_restore`) num Postgres 17 efêmero
-  (`services:` do próprio job, descartável, sem credencial nova) e uma contagem de tabelas
-  confirma que o dump é íntegro antes do job terminar com sucesso.
-- Concurrency `db-ddl-serial` (mesmo grupo de `db-apply-migration.yml`/`schema-snapshot-export.yml`):
-  o `pg_dump` mantém `ACCESS SHARE` em todas as tabelas por minutos, então nunca roda ao mesmo
-  tempo que uma migration ou o dump de schema.
-- **O dump NUNCA é commitado no git** (contém dados reais; este repositório é público) — sobe só
-  como artifact do Actions, retenção 30 dias (mesmo tier do recovery dump E072), com checksum
-  SHA256 ao lado para conferência antes de um restore de verdade.
+- Semanal (quinta, 06:40 UTC) e sob demanda.
+- Copia os schemas de `supabase/baseline/schemas.txt` com o cliente 17, restaura estrutura e dados
+  em um Postgres descartável do próprio job e compara a quantidade de linhas de cada tabela.
+- **Não publica nada.** O repositório é público e artifact do Actions é baixável por qualquer conta
+  do GitHub. A versão de 10/12/2026 subia o dump como artifact; nenhuma execução chegou a isso
+  (2 falhas, 0 artifacts). Não reintroduzir `upload-artifact` aqui.
+- Mensagem de erro do Postgres não vai para o log, porque cita o conteúdo da linha.
+- Mesmo grupo de concorrência de `db-apply-migration.yml`, para o `pg_dump` não disputar com DDL.
 
-Por tocar `.github/workflows/`, esta PR fica aberta para o dono decidir (AGENTS.md Git regra 7) —
-não é mergeada automaticamente mesmo com CI verde.
+Este workflow prova que a cópia funciona; **ele não guarda cópia**. A que serve para recuperar o
+banco fica fora do GitHub, sob guarda da empresa.
 
 ## Checklist de conclusão (E03 + P0 #47)
 
