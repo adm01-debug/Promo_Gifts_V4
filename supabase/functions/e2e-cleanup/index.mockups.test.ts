@@ -130,7 +130,7 @@ async function contractFetch(input: RequestInfo | URL, init?: RequestInit): Prom
   }
   if (url.pathname === '/rest/v1/rpc/e2e_cleanup_check_rate_limit') {
     if (rateLimitError) return json({ message: rateLimitError }, 500);
-    return json({ allowed: true });
+    return json([{ allowed: true, current_count: 1, reset_in_seconds: 60 }]);
   }
   if (url.pathname === '/rest/v1/e2e_cleanup_audit') {
     auditWriteCount += 1;
@@ -141,8 +141,8 @@ async function contractFetch(input: RequestInfo | URL, init?: RequestInit): Prom
   }
   if (url.pathname === `/storage/v1/object/list/${BUCKET}`) {
     if (storageListError) return json({ message: storageListError }, 500);
-    const { prefix } = JSON.parse(body || '{}') as { prefix?: string };
-    return json(STORAGE_OBJECTS[prefix ?? ''] ?? []);
+    const { prefix, offset = 0 } = JSON.parse(body || '{}') as { prefix?: string; offset?: number };
+    return json((STORAGE_OBJECTS[prefix ?? ''] ?? []).slice(offset));
   }
   if (url.pathname === `/storage/v1/object/${BUCKET}`) {
     return json([]);
@@ -246,11 +246,9 @@ describe('e2e-cleanup — limpeza de mockups', () => {
       expect(del.query).toMatch(/(user_id|seller_id)=eq\./);
     }
 
-    // 3. Lista APENAS as duas subpastas do usuario de teste.
+    // 3. Lista APENAS as duas subpastas do usuario de teste (paginando ate vir vazio).
     expect(
-      listCalls()
-        .map((c) => (JSON.parse(c.body) as { prefix: string }).prefix)
-        .sort(),
+      [...new Set(listCalls().map((c) => (JSON.parse(c.body) as { prefix: string }).prefix))].sort(),
     ).toEqual([`${TEST_USER.id}/logos`, `${TEST_USER.id}/mockups`]);
 
     // 4. Remove exatamente os objetos listados, todos sob `${userId}/`.
