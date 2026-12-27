@@ -11,6 +11,11 @@ import type { Json } from '@/integrations/supabase/types';
 import { calculateTotalKitPrice } from '@/lib/kit-builder/price-calculator';
 import { readKitTemplateOrder, sortByTemplateOrder } from '@/lib/kit-builder/template-showcase';
 import type { KitBox, KitItem, KitPersonalization } from '@/lib/kit-builder/types';
+import {
+  isKitSnapshotSupported,
+  KIT_SNAPSHOT_UNSUPPORTED_MESSAGE,
+  KitSnapshotError,
+} from '@/lib/kit-builder/snapshot/format';
 import type { CustomKitRow } from './useCustomKitPersistence';
 
 export interface KitTemplateRow {
@@ -72,6 +77,9 @@ export function useKitTemplates() {
   const cloneMutation = useMutation({
     mutationFn: async (template: KitTemplateRow) => {
       if (!user?.id) throw new Error('Usuário não autenticado');
+      if (!isKitSnapshotSupported(template.personalization_data)) {
+        throw new KitSnapshotError(KIT_SNAPSHOT_UNSUPPORTED_MESSAGE);
+      }
 
       const templatePersonalization = isJsonObject<Partial<KitPersonalization>>(
         template.personalization_data,
@@ -99,7 +107,10 @@ export function useKitTemplates() {
             ? (structuredClone(template.box_data) as unknown as Json)
             : null,
           items_data: structuredClone(template.items_data) as unknown as Json,
-          personalization_data: structuredClone(template.personalization_data) as unknown as Json,
+          personalization_data: {
+            ...(templatePersonalization ?? {}),
+            __draft: { version: 1, origin: 'template' },
+          } as unknown as Json,
           kit_quantity: 1,
           box_price: price.boxPrice,
           items_price: price.itemsPrice,
@@ -139,7 +150,10 @@ export function useKitTemplates() {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
       toast.success('Template clonado para os seus kits!');
     },
-    onError: (err: Error) => toast.error('Erro ao clonar', { description: sanitizeError(err) }),
+    onError: (err: Error) =>
+      toast.error('Erro ao clonar', {
+        description: err instanceof KitSnapshotError ? err.message : sanitizeError(err),
+      }),
   });
 
   return {

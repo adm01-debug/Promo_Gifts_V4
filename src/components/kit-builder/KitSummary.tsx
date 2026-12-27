@@ -203,7 +203,7 @@ export function KitSummary({
           />
 
           {stockStatus === 'checking' && (
-            <Card className="border-warning bg-warning/5">
+            <Card className="border-warning bg-warning/5" aria-live="polite">
               <CardContent className="pt-6">
                 <h4 className="mb-1 flex items-center gap-2 font-medium text-warning">
                   <AlertTriangle className="h-4 w-4" /> Verificando estoque
@@ -216,7 +216,7 @@ export function KitSummary({
           )}
 
           {stockStatus === 'unknown' && (
-            <Card className="border-destructive bg-destructive/5">
+            <Card className="border-destructive bg-destructive/5" role="alert">
               <CardContent className="pt-6">
                 <h4 className="mb-1 flex items-center gap-2 font-medium text-destructive">
                   <AlertTriangle className="h-4 w-4" /> Não foi possível validar o estoque

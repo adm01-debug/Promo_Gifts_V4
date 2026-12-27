@@ -4,6 +4,16 @@ import { renderWithProviders } from '../render-helpers';
 import { KitActionsBar } from '@/components/kit-builder/kit-summary/KitActionsBar';
 
 describe('KitActionsBar', () => {
+  it('avisa que o WhatsApp leva só o texto', () => {
+    renderWithProviders(
+      <KitActionsBar isValid kitName="Kit" kitQuantity={1} unitPrice={1} total={1} items={[]} />,
+    );
+
+    expect(screen.getByRole('button', { name: 'WhatsApp' })).toHaveAccessibleDescription(
+      'O WhatsApp envia só o texto, sem as fotos.',
+    );
+  });
+
   it('bloqueia criação de orçamento quando a validação de estoque encontrou déficit', () => {
     renderWithProviders(
       <KitActionsBar

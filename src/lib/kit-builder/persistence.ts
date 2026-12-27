@@ -3,6 +3,13 @@ import { hasKnownKitPrices, KIT_UNKNOWN_PRICE_MESSAGE } from './pricing-availabi
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
 import type { KitAISuggestionBrief, KitBuilderFlow, KitBuilderStep, KitState } from './types';
+import {
+  getKitSnapshotLimitError,
+  isKitSnapshotSupported,
+  KitSnapshotError,
+  KIT_SNAPSHOT_UNSUPPORTED_MESSAGE,
+  withKitSnapshotVersion,
+} from './snapshot/format';
 
 export type PersistedCustomKit = Database['public']['Tables']['custom_kits']['Row'];
 
@@ -109,6 +116,9 @@ export function buildKitPersistencePayload(
   if (!hasKnownKitPrices(kitState)) throw new Error(KIT_UNKNOWN_PRICE_MESSAGE);
   const identity = kitState.identity;
   const personalization: unknown = kitState.personalization;
+  if (!isKitSnapshotSupported(personalization)) {
+    throw new KitSnapshotError(KIT_SNAPSHOT_UNSUPPORTED_MESSAGE);
+  }
   const rawDraft =
     typeof personalization === 'object' && personalization !== null && '__draft' in personalization
       ? personalization.__draft
@@ -130,7 +140,7 @@ export function buildKitPersistencePayload(
     );
   }
   const personalizationData = {
-    ...structuredClone(kitState.personalization),
+    ...withKitSnapshotVersion(structuredClone(kitState.personalization)),
     __draft: {
       ...structuredClone(existingDraft),
       version: 1,
@@ -143,6 +153,7 @@ export function buildKitPersistencePayload(
           }
         : {}),
       ...(kitState.notes !== undefined ? { notes: kitState.notes } : {}),
+      ...(kitState.origin !== undefined ? { origin: kitState.origin } : {}),
       ...(context.flow !== undefined ? { flow: context.flow } : {}),
       ...(context.step !== undefined ? { step: context.step } : {}),
       ...(context.aiBriefing !== undefined
@@ -155,6 +166,13 @@ export function buildKitPersistencePayload(
         : {}),
     },
   };
+
+  const limitError = getKitSnapshotLimitError({
+    box: kitState.box,
+    items: kitState.items,
+    personalization: personalizationData,
+  });
+  if (limitError) throw new KitSnapshotError(limitError);
 
   return {
     user_id: userId,

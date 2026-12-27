@@ -12,7 +12,6 @@ import {
   Ruler,
   Box,
   SlidersHorizontal,
-  X,
   GitCompareArrows,
   Eye,
   LayoutGrid,
@@ -27,9 +26,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BoxCardSkeleton } from './KitCardSkeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Slider } from '@/components/ui/slider';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import {
   Select,
   SelectContent,
@@ -40,6 +37,8 @@ import {
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import { FavoriteToggleButton } from './FavoriteToggleButton';
+import { BoxAdvancedFilters } from './BoxAdvancedFilters';
+import { useIsMobile } from '@/hooks/ui/use-mobile';
 import {
   formatVolume,
   formatDimensions,
@@ -72,6 +71,7 @@ export function BoxSelector({
 }: BoxSelectorProps) {
   const [searchValue, setSearchValue] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const isMobile = useIsMobile();
   const [focusedBoxId, setFocusedBoxId] = useState<string | null>(null);
   const [comparisonIds, setComparisonIds] = useState<string[]>([]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
@@ -163,28 +163,6 @@ export function BoxSelector({
     [stableBoxCatalog],
   );
 
-  // Dimension ranges for sliders
-  const maxDims = useMemo(() => {
-    let w = 0,
-      h = 0,
-      d = 0;
-    materialFilteredBoxes.forEach((b) => {
-      if (b.internalWidth > w) w = b.internalWidth;
-      if (b.internalHeight > h) h = b.internalHeight;
-      if (b.internalDepth > d) d = b.internalDepth;
-    });
-    return { width: Math.ceil(w) || 50, height: Math.ceil(h) || 50, depth: Math.ceil(d) || 50 };
-  }, [materialFilteredBoxes]);
-
-  const maxPrice = useMemo(
-    () =>
-      Math.max(
-        10,
-        ...materialFilteredBoxes.filter(hasKnownKitPrice).map((box) => Math.ceil(box.price)),
-      ),
-    [materialFilteredBoxes],
-  );
-
   const recommendations = useMemo(
     () => rankBoxesForItems(materialFilteredBoxes, kitItems),
     [materialFilteredBoxes, kitItems],
@@ -201,6 +179,12 @@ export function BoxSelector({
             ? -1
             : a.box.price - b.box.price,
       );
+    }
+    if (sortMode === 'name') {
+      return [...recommendations].sort((a, b) => a.box.name.localeCompare(b.box.name, 'pt-BR'));
+    }
+    if (sortMode === 'size') {
+      return [...recommendations].sort((a, b) => a.box.internalVolume - b.box.internalVolume);
     }
     if (sortMode === 'occupancy') {
       return [...recommendations].sort((a, b) => b.usagePercent - a.usagePercent);
@@ -271,29 +255,6 @@ export function BoxSelector({
     filters.boxType ||
     filters.finish
   );
-  const invalidRangeLabels = [
-    filters.minWidth !== undefined &&
-    filters.maxWidth !== undefined &&
-    filters.minWidth > filters.maxWidth
-      ? 'largura'
-      : null,
-    filters.minHeight !== undefined &&
-    filters.maxHeight !== undefined &&
-    filters.minHeight > filters.maxHeight
-      ? 'altura'
-      : null,
-    filters.minDepth !== undefined &&
-    filters.maxDepth !== undefined &&
-    filters.minDepth > filters.maxDepth
-      ? 'profundidade'
-      : null,
-    filters.minPrice !== undefined &&
-    filters.maxPrice !== undefined &&
-    filters.minPrice > filters.maxPrice
-      ? 'preço'
-      : null,
-  ].filter((label): label is string => Boolean(label));
-
   const activeFilterCount = [
     filters.minWidth,
     filters.maxWidth,
@@ -324,6 +285,20 @@ export function BoxSelector({
       finish: undefined,
     });
   };
+
+  const advancedFilters = (
+    <BoxAdvancedFilters
+      filters={filters}
+      onFiltersChange={onFiltersChange}
+      boxes={materialFilteredBoxes}
+      boxTypes={boxTypes}
+      finishes={finishes}
+      materials={materials}
+      materialCounts={materialCounts}
+      onToggleMaterial={toggleMaterialFilter}
+      onClear={hasActiveFilters ? clearAdvancedFilters : undefined}
+    />
+  );
 
   // Se já tem uma caixa selecionada, mostra resumo
   if (selectedBox) {
@@ -413,7 +388,12 @@ export function BoxSelector({
         <Button
           variant={hasActiveFilters ? 'default' : 'outline'}
           size="icon"
-          aria-label="SlidersHorizontal"
+          aria-label={
+            activeFilterCount
+              ? `Filtros avançados (${activeFilterCount} ativos)`
+              : 'Filtros avançados'
+          }
+          aria-expanded={filtersOpen}
           onClick={() => setFiltersOpen(!filtersOpen)}
           className="relative flex-shrink-0"
           title="Filtros avançados"
@@ -468,6 +448,8 @@ export function BoxSelector({
             <SelectItem value="score">Mais relevantes</SelectItem>
             <SelectItem value="price">Menor preço</SelectItem>
             <SelectItem value="occupancy">Maior ocupação</SelectItem>
+            <SelectItem value="name">Nome</SelectItem>
+            <SelectItem value="size">Tamanho (menor primeiro)</SelectItem>
           </SelectContent>
         </Select>
         <div className="ml-auto flex items-center gap-1 rounded-lg border p-0.5">
@@ -507,264 +489,24 @@ export function BoxSelector({
       )}
 
       {/* Advanced filters */}
-      <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <CollapsibleContent>
-          <Card className="border-dashed">
-            <CardContent className="space-y-4 p-4">
-              <div className="flex items-center justify-between">
-                <h4 className="flex items-center gap-2 text-sm font-semibold">
-                  <SlidersHorizontal className="h-4 w-4" />
-                  Filtros Avançados
-                </h4>
-                {hasActiveFilters && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 gap-1 text-xs"
-                    onClick={clearAdvancedFilters}
-                  >
-                    <X className="h-3 w-3" />
-                    Limpar
-                  </Button>
-                )}
-              </div>
-
-              {invalidRangeLabels.length > 0 && (
-                <p
-                  role="alert"
-                  className="rounded-md border border-warning/30 bg-warning/10 p-2 text-xs text-warning"
-                >
-                  Revise {invalidRangeLabels.join(', ')}: o valor mínimo não pode ser maior que o
-                  máximo. Essas faixas não estão sendo aplicadas até a correção.
-                </p>
-              )}
-
-              {/* Dimension ranges. The minimum is sufficient for most kit
-                  calculations; the upper bound keeps large packaging out of
-                  a constrained commercial search. */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">
-                    Largura mín:{' '}
-                    <span className="font-semibold text-foreground">{filters.minWidth || 0}cm</span>
-                  </Label>
-                  <Slider
-                    min={0}
-                    max={maxDims.width}
-                    step={1}
-                    value={[filters.minWidth || 0]}
-                    onValueChange={([v]) =>
-                      onFiltersChange({ ...filters, minWidth: v || undefined })
-                    }
-                  />
-                  <Input
-                    aria-label="Largura máxima em centímetros"
-                    type="number"
-                    min={0}
-                    max={maxDims.width}
-                    value={filters.maxWidth ?? ''}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      onFiltersChange({
-                        ...filters,
-                        maxWidth: Number.isFinite(value) && value > 0 ? value : undefined,
-                      });
-                    }}
-                    placeholder="Máx."
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">
-                    Altura mín:{' '}
-                    <span className="font-semibold text-foreground">
-                      {filters.minHeight || 0}cm
-                    </span>
-                  </Label>
-                  <Slider
-                    min={0}
-                    max={maxDims.height}
-                    step={1}
-                    value={[filters.minHeight || 0]}
-                    onValueChange={([v]) =>
-                      onFiltersChange({ ...filters, minHeight: v || undefined })
-                    }
-                  />
-                  <Input
-                    aria-label="Altura máxima em centímetros"
-                    type="number"
-                    min={0}
-                    max={maxDims.height}
-                    value={filters.maxHeight ?? ''}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      onFiltersChange({
-                        ...filters,
-                        maxHeight: Number.isFinite(value) && value > 0 ? value : undefined,
-                      });
-                    }}
-                    placeholder="Máx."
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">
-                    Profundidade mín:{' '}
-                    <span className="font-semibold text-foreground">{filters.minDepth || 0}cm</span>
-                  </Label>
-                  <Slider
-                    min={0}
-                    max={maxDims.depth}
-                    step={1}
-                    value={[filters.minDepth || 0]}
-                    onValueChange={([v]) =>
-                      onFiltersChange({ ...filters, minDepth: v || undefined })
-                    }
-                  />
-                  <Input
-                    aria-label="Profundidade máxima em centímetros"
-                    type="number"
-                    min={0}
-                    max={maxDims.depth}
-                    value={filters.maxDepth ?? ''}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      onFiltersChange({
-                        ...filters,
-                        maxDepth: Number.isFinite(value) && value > 0 ? value : undefined,
-                      });
-                    }}
-                    placeholder="Máx."
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">Faixa de preço (R$)</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Input
-                      aria-label="Preço mínimo"
-                      type="number"
-                      min={0}
-                      max={maxPrice}
-                      value={filters.minPrice ?? ''}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        onFiltersChange({
-                          ...filters,
-                          minPrice: Number.isFinite(value) && value > 0 ? value : undefined,
-                        });
-                      }}
-                      placeholder="Mín."
-                    />
-                    <Input
-                      aria-label="Preço máximo"
-                      type="number"
-                      min={0}
-                      max={maxPrice}
-                      value={filters.maxPrice ?? ''}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        onFiltersChange({
-                          ...filters,
-                          maxPrice: Number.isFinite(value) && value > 0 ? value : undefined,
-                        });
-                      }}
-                      placeholder="Máx."
-                    />
-                  </div>
-                </div>
-
-                {boxTypes.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">Tipo de embalagem</Label>
-                    <Select
-                      value={filters.boxType || '_all'}
-                      onValueChange={(value) =>
-                        onFiltersChange({
-                          ...filters,
-                          boxType: value === '_all' ? undefined : value,
-                        })
-                      }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Todos os tipos" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="_all">Todos os tipos</SelectItem>
-                        {boxTypes.map((type) => (
-                          <SelectItem key={type} value={type}>
-                            {type}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-
-                {finishes.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">Acabamento</Label>
-                    <Select
-                      value={filters.finish || '_all'}
-                      onValueChange={(value) =>
-                        onFiltersChange({
-                          ...filters,
-                          finish: value === '_all' ? undefined : value,
-                        })
-                      }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Todos os acabamentos" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="_all">Todos os acabamentos</SelectItem>
-                        {finishes.map((finish) => (
-                          <SelectItem key={finish} value={finish}>
-                            {finish}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-              </div>
-
-              {/* Material filter — multi-seleção com contagem por material */}
-              {materials.length > 0 && (
-                <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">Material</Label>
-                  <div className="flex flex-wrap gap-x-4 gap-y-2">
-                    {materials.map((m) => {
-                      const count = materialCounts.get(m) ?? 0;
-                      const checked = (filters.material ?? []).includes(m);
-                      const checkboxId = `box-material-${m}`;
-                      return (
-                        <div key={m} className="flex items-center gap-2">
-                          <Checkbox
-                            id={checkboxId}
-                            checked={checked}
-                            disabled={count === 0 && !checked}
-                            onCheckedChange={() => toggleMaterialFilter(m)}
-                          />
-                          <Label
-                            htmlFor={checkboxId}
-                            className={cn(
-                              'cursor-pointer text-sm font-normal',
-                              count === 0 && !checked && 'cursor-not-allowed text-muted-foreground',
-                            )}
-                          >
-                            {m} <span className="text-xs text-muted-foreground">({count})</span>
-                          </Label>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </CollapsibleContent>
-      </Collapsible>
+      {isMobile ? (
+        <Drawer open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <DrawerContent className="max-h-[85vh]">
+            <DrawerHeader>
+              <DrawerTitle>
+                Filtrar caixas{activeFilterCount ? ` (${activeFilterCount})` : ''}
+              </DrawerTitle>
+            </DrawerHeader>
+            <div className="overflow-y-auto px-4 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+              {advancedFilters}
+            </div>
+          </DrawerContent>
+        </Drawer>
+      ) : (
+        <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <CollapsibleContent>{advancedFilters}</CollapsibleContent>
+        </Collapsible>
+      )}
 
       {comparedRecommendations.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3">

@@ -19,6 +19,9 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { KitCard, type KitCardData } from '@/components/kit-library/KitCard';
 import { KitCardSkeletonGrid } from '@/components/kit-library/KitCardSkeleton';
 import { KitLibraryFilters, type SortOption } from '@/components/kit-library/KitLibraryFilters';
+import { KitLibraryPagination, paginateKits } from '@/components/kit-library/KitLibraryPagination';
+import { KitTemplatesAdminLink } from '@/components/kit-library/KitTemplatesAdminLink';
+import { useKitLibraryParams } from '@/hooks/kit-library/useKitLibraryParams';
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
@@ -35,40 +38,11 @@ import {
 } from '@/hooks/kit-builder';
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
 import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
+import { customKitCoverImage } from '@/lib/kit-library/cover-image';
+import { readKitOrigin } from '@/lib/kit-builder/origin';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { cn } from '@/lib/utils';
-
-// 'ready' e não 'published'/'shared': getPersistedKitStatus
-// (src/lib/kit-builder/persistence.ts:31) só grava 'draft' ou 'ready'. O filtro
-// "Publicados" casava com status que nunca existem e vinha sempre vazio, enquanto
-// um kit pronto não aparecia em filtro nenhum. 'archived' fica: persistence.ts:38
-// ainda rotula esse estado e ele é alcançável fora do fluxo de salvar.
-type KitStatusFilter = 'all' | 'archived' | 'draft' | 'ready';
-type LibraryView = 'grid' | 'list';
-
-function snapshotImageUrl(value: unknown): string | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const row = value as Record<string, unknown>;
-  for (const key of ['imageUrl', 'primary_image_url', 'image_url']) {
-    const candidate = row[key];
-    if (typeof candidate === 'string' && candidate.trim()) return candidate;
-  }
-  if (Array.isArray(row.images)) {
-    const image = row.images.find(
-      (candidate): candidate is string =>
-        typeof candidate === 'string' && candidate.trim().length > 0,
-    );
-    if (image) return image;
-  }
-  return null;
-}
-
-function customKitCoverImage(kit: CustomKitRow): string | null {
-  return (
-    snapshotImageUrl(kit.box_data) || kit.items_data.map(snapshotImageUrl).find(Boolean) || null
-  );
-}
 
 /** Reads the quote client saved with the draft, mirroring useKitBuilderPageState's reader. */
 function extractDraftClientName(personalizationData: unknown): string | null {
@@ -194,15 +168,27 @@ export default function KitLibraryPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { togglePinned } = useCustomKitPersistence();
-  const [search, setSearch] = useState('');
-  const [tab, setTab] = useState<'favorites' | 'mine' | 'shared' | 'suggested'>('mine');
+  const {
+    search,
+    tab,
+    statusFilter,
+    sort,
+    selectedTag,
+    selectedColor,
+    selectedCategory,
+    view,
+    page,
+    setSearch,
+    setTab,
+    setStatusFilter,
+    setSort,
+    setSelectedTag,
+    setSelectedColor,
+    setSelectedCategory,
+    setView,
+    setPage,
+  } = useKitLibraryParams();
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [sort, setSort] = useState<SortOption>('recent');
-  const [statusFilter, setStatusFilter] = useState<KitStatusFilter>('all');
-  const [view, setView] = useState<LibraryView>('grid');
   const [previewTemplate, setPreviewTemplate] = useState<KitTemplateRow | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -373,6 +359,11 @@ export default function KitLibraryPage() {
     [templates, q, selectedTag, selectedCategory, sort],
   );
 
+  const minePage = paginateKits(filteredMine, page);
+  const favPage = paginateKits(filteredFavs, page);
+  const tplPage = paginateKits(filteredTpls, page);
+  const activeTab = tab === 'suggested' && !hasSuggested ? 'mine' : tab;
+
   const toCard = (k: CustomKitRow): KitCardData => {
     return {
       id: k.id,
@@ -387,6 +378,7 @@ export default function KitLibraryPage() {
       isPinned: k.is_pinned,
       coverImageUrl: customKitCoverImage(k),
       clientName: extractDraftClientName(k.personalization_data),
+      origin: readKitOrigin(k.personalization_data),
       updatedAt: k.updated_at,
       isDraft: k.status === 'draft',
       badge: getKitStatusBadge(k.status),
@@ -433,6 +425,10 @@ export default function KitLibraryPage() {
           <Plus className="h-4 w-4" /> Montar novo kit
         </Button>
       </div>
+
+      {isAdmin && !loadingTemplates && !templatesError && templates.length === 0 && (
+        <KitTemplatesAdminLink />
+      )}
 
       <KitLibraryStats kits={myKits} />
 
@@ -522,7 +518,7 @@ export default function KitLibraryPage() {
         />
       )}
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={(v) => setTab(v as typeof tab)} className="space-y-4">
         <TabsList>
           <TabsTrigger value="mine" className="gap-2">
             <Library className="h-4 w-4" /> Meus Kits
@@ -610,7 +606,7 @@ export default function KitLibraryPage() {
                     view === 'grid' && 'sm:grid-cols-2 lg:grid-cols-3',
                   )}
                 >
-                  {filteredMine.map((k) => (
+                  {minePage.items.map((k) => (
                     <KitCard
                       key={k.id}
                       variant="mine"
@@ -633,6 +629,11 @@ export default function KitLibraryPage() {
                   ))}
                 </div>
               )}
+              <KitLibraryPagination
+                current={minePage.current}
+                pages={minePage.pages}
+                onChange={setPage}
+              />
             </>
           )}
         </TabsContent>
@@ -654,7 +655,7 @@ export default function KitLibraryPage() {
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredTpls.map((t) => (
+              {tplPage.items.map((t) => (
                 <KitCard
                   key={t.id}
                   variant="template"
@@ -665,6 +666,11 @@ export default function KitLibraryPage() {
               ))}
             </div>
           )}
+          <KitLibraryPagination
+            current={tplPage.current}
+            pages={tplPage.pages}
+            onChange={setPage}
+          />
         </TabsContent>
 
         <TabsContent value="shared">
@@ -702,7 +708,7 @@ export default function KitLibraryPage() {
                 view === 'grid' && 'sm:grid-cols-2 lg:grid-cols-3',
               )}
             >
-              {filteredFavs.map((k) => (
+              {favPage.items.map((k) => (
                 <KitCard
                   key={k.id}
                   variant="mine"
@@ -722,6 +728,11 @@ export default function KitLibraryPage() {
               ))}
             </div>
           )}
+          <KitLibraryPagination
+            current={favPage.current}
+            pages={favPage.pages}
+            onChange={setPage}
+          />
         </TabsContent>
       </Tabs>
 

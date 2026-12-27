@@ -78,9 +78,7 @@ export function KitHeaderContext({
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}
-          title={
-            nextFlow === 'items-first' ? 'Começar pelos itens?' : 'Começar pela caixa?'
-          }
+          title={nextFlow === 'items-first' ? 'Começar pelos itens?' : 'Começar pela caixa?'}
           description="A caixa, os itens e a personalização continuam no kit. Muda só a ordem das etapas."
           confirmLabel="Trocar percurso"
           cancelLabel="Cancelar"
