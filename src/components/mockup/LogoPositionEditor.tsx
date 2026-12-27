@@ -12,6 +12,7 @@ import { useLogoDrag } from './logo-editor/useLogoDrag';
 import { LogoPreviewCanvas } from './logo-editor/LogoPreviewCanvas';
 import { LogoQuickActions } from './logo-editor/LogoQuickActions';
 import { LogoSizeControls } from './logo-editor/LogoSizeControls';
+import { PREVIA_INDICATIVA } from './approval/ApprovalCaption';
 
 interface LogoPositionEditorProps {
   productImageUrl: string;
@@ -190,6 +191,8 @@ export const LogoPositionEditor = memo(
             onKeyDown={handleKeyDown}
             onColorConfigClick={onColorConfigClick}
           />
+
+          <p className="text-center text-xs text-muted-foreground">{PREVIA_INDICATIVA}</p>
 
           <LogoQuickActions
             logoPreview={logoPreview}

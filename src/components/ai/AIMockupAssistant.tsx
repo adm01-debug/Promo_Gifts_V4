@@ -264,7 +264,7 @@ export function AIMockupAssistant({
                     <div
                       className={cn(
                         'shrink-0 rounded-lg p-2',
-                        message.role === 'user' ? 'bg-primary text-white' : 'bg-muted',
+                        message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted',
                       )}
                     >
                       {message.role === 'user' ? (
@@ -276,7 +276,7 @@ export function AIMockupAssistant({
                     <div
                       className={cn(
                         'max-w-[80%] rounded-xl p-3',
-                        message.role === 'user' ? 'bg-primary text-white' : 'bg-muted',
+                        message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted',
                       )}
                     >
                       <p className="text-sm">{message.content}</p>
@@ -353,7 +353,7 @@ export function AIMockupAssistant({
                 type="submit"
                 size="icon"
                 aria-label={isLoading ? 'Enviando...' : 'Enviar pergunta'}
-                className="h-10 w-10 shrink-0 bg-primary text-white hover:bg-primary/90"
+                className="h-10 w-10 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90"
                 disabled={!input.trim() || isLoading}
               >
                 {isLoading ? (
