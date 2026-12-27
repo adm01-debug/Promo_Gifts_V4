@@ -15,7 +15,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export type CallbackResult = string | 'applied' | 'duplicate_ignored' | 'error' | 'exhausted';
-export type EventType = 'approved' | 'expired' | 'order_created' | 'rejected' | 'sent_to_client';
+export type EventType =
+  'approved' | 'change_requested' | 'expired' | 'order_created' | 'rejected' | 'sent_to_client';
 
 export interface CallbackEventRow {
   id: string;

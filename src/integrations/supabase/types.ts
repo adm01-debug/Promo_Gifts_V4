@@ -35877,6 +35877,44 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_change_requests: {
+        Row: {
+          change_channel: string
+          change_text: string
+          created_at: string
+          id: string
+          occurred_at: string
+          quote_id: string
+          reopened: boolean
+        }
+        Insert: {
+          change_channel: string
+          change_text: string
+          created_at?: string
+          id: string
+          occurred_at: string
+          quote_id: string
+          reopened?: boolean
+        }
+        Update: {
+          change_channel?: string
+          change_text?: string
+          created_at?: string
+          id?: string
+          occurred_at?: string
+          quote_id?: string
+          reopened?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_change_requests_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quote_commercial_rules: {
         Row: {
           default_discount_percent: number

@@ -24,6 +24,7 @@ export const ALLOWED_EVENT_TYPES = [
   "order_created",
   "sent_to_client",
   "expired",
+  "change_requested",
 ] as const;
 
 const PayloadFields = {
@@ -32,7 +33,26 @@ const PayloadFields = {
   rejection_reason: z.string().max(2000).optional(),
   approved_by: z.string().max(255).optional(),
   total_value: z.number().finite().optional(),
+  champions_mudanca_id: z.string().uuid().optional(),
+  change_text: z.string().trim().min(3).max(2000).optional(),
+  change_channel: z.enum(["whatsapp", "email", "telefone", "reuniao"]).optional(),
 };
+
+/** Mudança pedida pelo cliente só serve completa: chave de repetição, texto e canal. */
+function exigirMudancaCompleta(
+  body: { event_type: string; payload: Record<string, unknown> },
+  ctx: z.RefinementCtx,
+) {
+  if (body.event_type !== "change_requested") return;
+  for (const campo of ["champions_mudanca_id", "change_text", "change_channel"]) {
+    if (body.payload[campo] !== undefined) continue;
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["payload", campo],
+      message: `${campo} is required when event_type is change_requested`,
+    });
+  }
+}
 
 // ---------------------------------------------------------------------------
 // v1: compat com produção
@@ -48,7 +68,7 @@ export const ReceiveCrmCallbackV1 = z.object({
     .object(PayloadFields)
     .catchall(z.any())
     .default({}),
-});
+}).superRefine(exigirMudancaCompleta);
 
 // ---------------------------------------------------------------------------
 // v2: strict
@@ -67,6 +87,7 @@ export const ReceiveCrmCallbackV2 = z.object({
     quote_number: z.string().trim().min(1).max(64).optional(),
   }).strict(),
 }).strict().superRefine((body, ctx) => {
+  exigirMudancaCompleta(body, ctx);
   if (body.event_type === "rejected" && !body.payload.rejection_reason) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

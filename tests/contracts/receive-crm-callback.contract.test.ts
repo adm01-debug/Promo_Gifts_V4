@@ -49,14 +49,33 @@ async function recusa(body: unknown, fieldPaths: string[], versao?: string) {
   }
 }
 
+const mudancaPedida = {
+  champions_mudanca_id: '33333333-3333-4333-8333-333333333333',
+  change_text: 'Trocar a cor da caneta',
+  change_channel: 'whatsapp',
+};
+
 describe('receive-crm-callback v1 — compatibilidade com o Champions', () => {
   it.each(ALLOWED_EVENT_TYPES)('aceita %s sem pedir versão e avisa a descontinuação', async (event_type) => {
-    const r = await parse({ ...corpoDoChampions, event_type });
+    const extra = event_type === 'change_requested' ? { payload: mudancaPedida } : {};
+    const r = await parse({ ...corpoDoChampions, event_type, ...extra });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.version).toBe('1');
     expect(r.responseHeaders).toMatchObject({ Deprecation: expect.any(String), Sunset: expect.any(String) });
     expect(new Date(r.responseHeaders.Sunset).toISOString()).toContain('2027-06-30');
+  });
+
+  it('mudança pedida exige chave, texto e canal', async () => {
+    const corpo = { ...corpoDoChampions, event_type: 'change_requested' };
+    await recusa({ ...corpo, payload: {} }, [
+      'payload.champions_mudanca_id',
+      'payload.change_text',
+      'payload.change_channel',
+    ]);
+    await recusa({ ...corpo, payload: { ...mudancaPedida, change_channel: 'sinal' } }, [
+      'payload.change_channel',
+    ]);
   });
 
   it('mantém chaves extras de payload e usa {} quando payload falta', async () => {

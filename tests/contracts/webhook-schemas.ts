@@ -738,7 +738,14 @@ export const WordMagicSchemaV1 = z.object({
 export const ReceiveCrmCallbackSchemaV1 = z.object({
   external_quote_id: z.string().uuid(),
   crm_quote_id: z.string().uuid().optional(),
-  event_type: z.enum(["approved", "rejected", "order_created", "sent_to_client", "expired"]),
+  event_type: z.enum([
+    "approved",
+    "rejected",
+    "order_created",
+    "sent_to_client",
+    "expired",
+    "change_requested",
+  ]),
   status: z.string().optional(),
   occurred_at: z.string().datetime({ offset: true }),
   payload: z
@@ -748,6 +755,9 @@ export const ReceiveCrmCallbackSchemaV1 = z.object({
       rejection_reason: z.string().max(2000).optional(),
       approved_by: z.string().max(255).optional(),
       total_value: z.number().finite().optional(),
+      champions_mudanca_id: z.string().uuid().optional(),
+      change_text: z.string().trim().min(3).max(2000).optional(),
+      change_channel: z.enum(["whatsapp", "email", "telefone", "reuniao"]).optional(),
     })
     .catchall(z.any())
     .default({}),
