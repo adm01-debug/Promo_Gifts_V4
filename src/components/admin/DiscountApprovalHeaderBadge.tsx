@@ -16,7 +16,7 @@ export function DiscountApprovalHeaderBadge() {
   // supabase-js client, fazendo a query disparar com anon key → HTTP 401.
   // rolesLoaded=true garante que fetchUserData completou, portanto o JWT já
   // está no cliente e a request vai como authenticated → HTTP 200 com RLS.
-  const { isAdmin, rolesLoaded } = useAuth();
+  const { isAdmin, isCoordenador, rolesLoaded } = useAuth();
   const navigate = useNavigate();
 
   const { data: count = 0 } = useQuery({
@@ -40,16 +40,17 @@ export function DiscountApprovalHeaderBadge() {
         .limit(1);
       return rawCount || 0;
     },
-    enabled: rolesLoaded && Boolean(isAdmin), // rolesLoaded garante JWT pronto
-    retry: 0,              // sem retries: falha = falha, nao flood
-    retryOnMount: false,   // nao re-tenta ao remontar
+    enabled: rolesLoaded && Boolean(isAdmin || isCoordenador), // rolesLoaded garante JWT pronto
+    retry: 0, // sem retries: falha = falha, nao flood
+    retryOnMount: false, // nao re-tenta ao remontar
     refetchInterval: 60_000,
-    refetchOnWindowFocus: false,  // evita abort extra ao focar aba
-    refetchOnReconnect: false,    // evita abort extra ao reconectar
+    refetchOnWindowFocus: false, // evita abort extra ao focar aba
+    refetchOnReconnect: false, // evita abort extra ao reconectar
     staleTime: 15_000,
   });
 
-  if (!isAdmin || count === 0) return null;
+  // Para o coordenador este é o único atalho da fila: fica visível mesmo sem pendência.
+  if (!isCoordenador && (!isAdmin || count === 0)) return null;
 
   return (
     <Tooltip>
@@ -62,14 +63,16 @@ export function DiscountApprovalHeaderBadge() {
           aria-label={`${count} aprovações de desconto pendentes`}
         >
           <CircleDollarSign className="h-4 w-4 text-amber-500" />
-          <Badge
-            className={cn(
-              'absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 text-[10px] font-bold',
-              'animate-pulse border-0 bg-amber-500 text-white',
-            )}
-          >
-            {count > 9 ? '9+' : count}
-          </Badge>
+          {count > 0 && (
+            <Badge
+              className={cn(
+                'absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 text-[10px] font-bold',
+                'animate-pulse border-0 bg-amber-500 text-white',
+              )}
+            >
+              {count > 9 ? '9+' : count}
+            </Badge>
+          )}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom">

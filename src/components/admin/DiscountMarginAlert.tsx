@@ -46,6 +46,8 @@ export function DiscountMarginAlert({ quoteId }: { quoteId: string }) {
     );
   }
 
+  // O coordenador recebe só o aviso, sem os números (daria para calcular o custo).
+  const comNumeros = data.multiplo_do_custo !== null;
   const Icon = data.abaixo_de_2x ? AlertTriangle : CheckCircle2;
   return (
     <div
@@ -69,8 +71,14 @@ export function DiscountMarginAlert({ quoteId }: { quoteId: string }) {
       <div>
         <p>
           {data.abaixo_de_2x && <b>Venda abaixo de 2x o custo. </b>}
-          Com este desconto, os produtos saem por <b>{num(data.multiplo_do_custo)}x</b> o custo
-          (margem de {num(data.margem_percentual)}%).
+          {comNumeros ? (
+            <>
+              Com este desconto, os produtos saem por <b>{num(data.multiplo_do_custo)}x</b> o custo
+              (margem de {num(data.margem_percentual)}%).
+            </>
+          ) : (
+            !data.abaixo_de_2x && 'Com este desconto, a venda fica em 2x o custo ou mais.'
+          )}
         </p>
         <p className="text-muted-foreground">
           Conta só os produtos, sem gravação nem frete.

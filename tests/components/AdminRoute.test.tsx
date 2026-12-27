@@ -27,6 +27,8 @@ function renderWithRouter(ui: ReactElement, initialRoute = '/admin') {
         <Route path="/auth" element={<div>Login Page</div>} />
         <Route path="/" element={<div>Home Page</div>} />
         <Route path="/admin" element={ui} />
+        <Route path="/admin/aprovacoes-desconto/:id?" element={ui} />
+        <Route path="/admin/usuarios" element={ui} />
       </Routes>
     </MemoryRouter>
   );
@@ -83,5 +85,37 @@ describe('AdminRoute', () => {
     mockUseAuth.mockReturnValue({ ...baseAuth, user: { id: '123' }, canManage: true, isLoading: false, currentAAL: 'aal1', mfaRequired: true });
     renderWithRouter(<AdminRoute><div>Admin Panel</div></AdminRoute>);
     expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument();
+  });
+
+  describe('coordenador', () => {
+    const coordenador = {
+      ...baseAuth,
+      user: { id: 'c1' },
+      canManage: false,
+      isCoordenador: true,
+      isLoading: false,
+    };
+    const abre = (rota: string, extra = {}) => {
+      mockUseAuth.mockReturnValue({ ...coordenador, ...extra });
+      renderWithRouter(<AdminRoute><div>Admin Panel</div></AdminRoute>, rota);
+    };
+
+    it.each(['/admin/aprovacoes-desconto', '/admin/aprovacoes-desconto/req-1'])('entra em %s', (rota) => {
+      abre(rota);
+      expect(screen.getByText('Admin Panel')).toBeInTheDocument();
+    });
+
+    it.each(['/admin', '/admin/usuarios'])('não entra em %s', (rota) => {
+      abre(rota);
+      expect(screen.getByText(/Área Administrativa/i)).toBeInTheDocument();
+      expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument();
+    });
+
+    it('sem segundo fator cadastrado ou confirmado, não entra', () => {
+      abre('/admin/aprovacoes-desconto', { hasMFA: false });
+      expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument();
+      abre('/admin/aprovacoes-desconto', { currentAAL: 'aal1', mfaRequired: false });
+      expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument();
+    });
   });
 });

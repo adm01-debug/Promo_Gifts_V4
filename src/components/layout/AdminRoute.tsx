@@ -6,6 +6,7 @@ import { EnhancedErrorBoundary } from '@/components/errors/EnhancedErrorBoundary
 import { EmptyState } from '@/components/common/EmptyState';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { isDismissed, clearIfElevated } from '@/lib/security/mfaChallengeDismissal';
+import { isCoordenadorPath } from '@/lib/navigation/restricted-routes';
 import { resolveSafeReturnPath, getLastInternalRoute } from '@/lib/security/lastInternalRoute';
 import { trackMfaGuardDismissedRedirect } from '@/lib/analytics/mfaNavigationAnalytics';
 
@@ -32,23 +33,28 @@ interface AdminRouteProps {
  * Wrapper para rotas administrativas.
  * Suporta Layout Routes (Outlet) e children diretos.
  * Redireciona para / se o usuário não for admin ou manager.
+ * O coordenador entra só nas telas de `isCoordenadorPath`, com o mesmo MFA.
  *
  * Hardening: exige sessão em AAL2 (MFA verificado).
  *  - Sem MFA cadastrado → abre fluxo de enrollment obrigatório
  *  - Com MFA mas sessão em aal1 → abre challenge para elevar sessão
  */
 export function AdminRoute({ children }: AdminRouteProps) {
-  const { user, canManage, isLoading, currentAAL, hasMFA, mfaRequired } = useAuth();
+  const { user, canManage, isCoordenador, isLoading, currentAAL, hasMFA, mfaRequired } = useAuth();
   const location = useLocation();
+  const canEnter = canManage || (isCoordenador && isCoordenadorPath(location.pathname));
   const [enrollOpen, setEnrollOpen] = useState(false);
 
   useEffect(() => {
-    if (canManage && !hasMFA && !isLoading) setEnrollOpen(true);
-  }, [canManage, hasMFA, isLoading]);
+    if (canEnter && !hasMFA && !isLoading) setEnrollOpen(true);
+  }, [canEnter, hasMFA, isLoading]);
 
   if (isLoading) {
     return (
-      <div data-state="loading" className="flex min-h-screen items-center justify-center bg-background">
+      <div
+        data-state="loading"
+        className="flex min-h-screen items-center justify-center bg-background"
+      >
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -66,7 +72,7 @@ export function AdminRoute({ children }: AdminRouteProps) {
     );
   }
 
-  if (!canManage) {
+  if (!canEnter) {
     return (
       <div data-testid="app-access-denied" data-status="forbidden">
         <EmptyState
@@ -97,7 +103,8 @@ export function AdminRoute({ children }: AdminRouteProps) {
   // antes de renderizar filhos. `currentAAL` pode ser `null` enquanto a consulta
   // de AAL hidrata; tratar apenas `aal1` liberava painel admin por uma janela
   // curta em rotas críticas.
-  if (hasMFA && mfaRequired && currentAAL !== 'aal2') {
+  // `mfaRequired` só considera a gestão; para o coordenador vale a mesma exigência.
+  if (hasMFA && (mfaRequired || !canManage) && currentAAL !== 'aal2') {
     // Quebra de loop: se o usuário já clicou em "Voltar" no dialog nesta
     // sessão, a reavaliação do guard (mount de outra rota admin, hidratação
     // tardia de AAL, etc.) NÃO deve reabrir o challenge — redireciona para
@@ -132,7 +139,6 @@ export function AdminRoute({ children }: AdminRouteProps) {
 
   // Sessão elevada → limpa flag remanescente de sessões passadas.
   clearIfElevated(user.id, currentAAL);
-
 
   return (
     <EnhancedErrorBoundary
