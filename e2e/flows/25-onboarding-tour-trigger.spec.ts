@@ -18,7 +18,7 @@ test.describe("Fluxo: Onboarding tour disparo", () => {
   test.beforeEach(() => requireAuth());
 
   test("clicar na logo do sidebar não inicia o tour e leva para /", async ({ page }) => {
-    await gotoAndSettle(page, "/catalogo");
+    await gotoAndSettle(page, "/produtos");
     // tour não deve estar visível ao chegar numa rota interna
     await expect(page.getByTestId("onboarding-tour")).toHaveCount(0);
 

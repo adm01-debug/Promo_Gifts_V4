@@ -35,7 +35,7 @@ test.describe("Session Recovery — JWT inválido", () => {
     page,
   }) => {
     await loginAs(page, "user");
-    await gotoAndSettle(page, "/catalogo");
+    await gotoAndSettle(page, "/produtos");
 
     // Sabota /user (bad_jwt) → dispara recoverSession
     await page.route(USER_ENDPOINT, async (route) => {
@@ -67,18 +67,18 @@ test.describe("Session Recovery — JWT inválido", () => {
     // Dispara revalidação (focus listener em attachSessionRevalidation)
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
 
-    // Espera redirect para /login?next=/catalogo
+    // Espera redirect para /login?next=/produtos
     await page.waitForURL(/\/login(\?|#)/, { timeout: 15_000 });
     await expectOnRoute(page, "/login");
     expect(page.url()).toMatch(/[?&]next=/);
-    expect(decodeURIComponent(page.url())).toContain("/catalogo");
+    expect(decodeURIComponent(page.url())).toContain("/produtos");
   });
 
   test("erro transitório no refresh → mantém sessão (sem redirect)", async ({
     page,
   }) => {
     await loginAs(page, "user");
-    await gotoAndSettle(page, "/catalogo");
+    await gotoAndSettle(page, "/produtos");
     const initialUrl = page.url();
 
     // /user retorna bad_jwt → vai disparar recoverSession
