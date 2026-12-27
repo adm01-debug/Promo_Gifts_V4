@@ -1,4 +1,4 @@
--- Rollback de 20270103207000_coordenador_decide_desconto.sql
+-- Rollback de 20270103205600_coordenador_decide_desconto.sql
 -- O coordenador deixa de decidir e de ver; o que ele ja decidiu ou trocou continua registrado.
 
 CREATE OR REPLACE FUNCTION public.respond_discount_approval_transactional(_request_id uuid, _approved boolean, _admin_notes text DEFAULT NULL::text, _expected_version integer DEFAULT NULL::integer)
