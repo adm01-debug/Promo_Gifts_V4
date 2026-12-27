@@ -1685,6 +1685,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20270101000400` | `e97f6d8e4fcdfb2bd324319af5e8f208811563aa500d3434bb0039b7eeb16947` | — | aplicada fora do workflow (MCP/dashboard) antes do recibo | reconhecida no ledger supabase_migrations.schema_migrations pelo gate migration-receipts (CI) | - | confirmada no ledger; hash do arquivo em supabase/migrations confere com o aplicado | aplicada |
 | `20270102090000` | `0868a8a18013ca6daf97f59a706af476e98bbc9e588103ceeb5e951115f04a52` | — | aplicada fora do workflow (MCP/dashboard) antes do recibo | reconhecida no ledger supabase_migrations.schema_migrations pelo gate migration-receipts (CI) | - | confirmada no ledger; hash do arquivo em supabase/migrations confere com o aplicado | aplicada |
 | `20270101000500` | `84a590ebbb7d090486efaea88af59051457d5b82a400966c048afb3032a843ee` | — | aplicada fora do workflow (MCP/dashboard) antes do recibo | reconhecida no ledger supabase_migrations.schema_migrations pelo gate migration-receipts (CI) | - | confirmada no ledger; arquivo resgatado da branch da PR #5904 | aplicada |
+| `20270102100000` | `f86ea3a4de532d2509f0b7719858af6c84a20df4b7d62423a308df8b33d6c9ea` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-27 06:04:55 UTC | job post-check da run 52066440002 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 ### 2026-12-10 — versões lidas direto do ledger de produção (fora do workflow E15)
