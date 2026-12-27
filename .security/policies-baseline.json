@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-25T19:11:06.755Z",
+  "generated_at": "2026-12-27T17:18:03.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
+  "sha256": "60f05684d5c358437d156bf71902ff0fc4f6aeb2b914abe04cb5aa4dfe0f00bb",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -8195,6 +8195,16 @@
       "cmd": "UPDATE",
       "qual": "(can_view_all_sales() OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
       "with_check": "(can_view_all_sales() OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_change_requests",
+      "policyname": "quote_change_requests_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_change_requests.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (is_supervisor_or_above(( SELECT auth.uid() AS uid)) AND user_is_org_member(q.organization_id))))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
