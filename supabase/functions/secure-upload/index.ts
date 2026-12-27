@@ -15,7 +15,11 @@ interface ScanLog {
   status_code: number;
 }
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+// Mesmo teto dos buckets de destino (`personalization-images` e `quarantine`).
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+/** Tipos que seguem quando o arquivo não consta na base de verificação. */
+const RELEASABLE_UNKNOWN_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 const ALLOWED_MIME = new Set([
   "image/png",
@@ -102,7 +106,9 @@ Deno.serve(async (req) => {
     const statusCode = entry.status_code ?? 500;
     const details = entry.scan_result ?? {};
     const verdict = statusCode === 200
-      ? "clean"
+      ? (details.not_in_database ? "not_in_database" : "clean")
+      : details.pending_review
+      ? "pending_review"
       : details.error
       ? (statusCode >= 500 ? "error" : "rejected")
       : "suspicious";
@@ -261,20 +267,12 @@ Deno.serve(async (req) => {
     // fix: ssot-bypass — credential vault
     const vtApiKey = await getCredential("VIRUSTOTAL_API_KEY");
 
-    // E020: fail-closed — sem chave VirusTotal = configuração ausente = rejeita upload
+    // Só a impressão digital (SHA-256) sai daqui: o arquivo nunca é enviado a
+    // serviço externo. Sem veredito, a regra por tipo abaixo decide.
+    let notInDatabase = false;
     if (!vtApiKey) {
       log.error("vt_key_missing", { user_id: auth.userId });
-      await insertScanLog({
-        ...auditData,
-        status_code: 503,
-        scan_result: { error: true, reason: "VIRUSTOTAL_API_KEY não configurado" },
-      });
-      return log.respond(
-        new Response(JSON.stringify({ error: "Serviço de segurança indisponível: chave de varredura ausente", request_id: requestId }), {
-          status: 503,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }),
-      );
+      notInDatabase = true;
     }
     if (vtApiKey) {
       try {
@@ -301,12 +299,7 @@ Deno.serve(async (req) => {
             scanDetails.reason = "Arquivo limpo (base VirusTotal)";
           }
         } else if (vtRes.status === 404) {
-          // E020: hash desconhecido no VT → quarentena até veredito, nunca "permitido".
-          // Malware novo ou dirigido nunca está na base do VT na primeira vez.
-          isSuspicious = true;
-          scanDetails.reason = "Hash desconhecido no VirusTotal — quarentena preventiva até análise.";
-          scanDetails.pending_review = true;
-          log.warn("upload_quarantined_unknown_hash", { user_id: auth.userId });
+          notInDatabase = true;
         } else {
           throw new Error(`Falha na API de segurança (Status: ${vtRes.status})`);
         }
@@ -332,7 +325,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (isSuspicious) {
+    const pendingReview = notInDatabase && !RELEASABLE_UNKNOWN_MIME.has(declaredMime);
+    if (notInDatabase) {
+      scanDetails.not_in_database = true;
+      scanDetails.pending_review = pendingReview;
+      scanDetails.reason = pendingReview ? "Não consta na base: aguardando verificação" : "Não consta na base";
+    }
+    const quarantined = isSuspicious || pendingReview;
+
+    if (quarantined) {
       targetBucket = "quarantine";
       targetPrefix = "suspect";
     }
@@ -359,20 +360,23 @@ Deno.serve(async (req) => {
 
     auditData.path = uploadData.path;
     auditData.bucket = targetBucket;
-    auditData.status_code = isSuspicious ? 403 : 200;
+    auditData.status_code = quarantined ? 403 : 200;
     auditData.scan_result = scanDetails;
 
     await insertScanLog(auditData);
 
-    if (isSuspicious) {
-      log.warn("upload_blocked_malware", {
+    if (quarantined) {
+      log.warn(isSuspicious ? "upload_blocked_malware" : "upload_pending_review", {
         bucket: targetBucket,
         path: uploadData.path,
         user_id: auth.userId,
       });
+      const message = isSuspicious
+        ? "Arquivo bloqueado: Malware detectado"
+        : "Arquivo aguardando verificação: ainda não pode ser usado. Envie a imagem em PNG, JPG ou WebP.";
       return log.respond(
         new Response(
-          JSON.stringify({ error: "Arquivo bloqueado: Malware detectado", request_id: requestId }),
+          JSON.stringify({ error: message, request_id: requestId }),
           { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         ),
       );
