@@ -66,23 +66,17 @@ export function useProductKpis(
     }
     const comuns = busca ? { ...base, _search: busca } : base;
     const somenteInativos = base.is_active === false;
-    const contagens = async () => {
-      try {
-        const [ativos, semEstoque] = await Promise.all([
-          somenteInativos ? 0 : contar({ ...comuns, is_active: true }),
-          contar({
-            ...comuns,
-            is_active: !somenteInativos,
-            stock_quantity: { op: 'lte', value: 0 },
-          }),
-        ]);
+    Promise.all([
+      somenteInativos ? 0 : contar({ ...comuns, is_active: true }),
+      contar({ ...comuns, is_active: !somenteInativos, stock_quantity: { op: 'lte', value: 0 } }),
+    ])
+      .then(([ativos, semEstoque]) => {
         if (pedido === pedidoRef.current) setServidor({ ativos, semEstoque });
-      } catch (err) {
+      })
+      .catch((err: unknown) => {
         logger.warn('[useProductKpis] contagem no servidor indisponível', err);
         if (pedido === pedidoRef.current) setServidor(null);
-      }
-    };
-    void contagens();
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [produtos]);
 

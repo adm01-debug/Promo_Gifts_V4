@@ -6,10 +6,12 @@
 import { supabase } from '@/integrations/supabase/client';
 import { quoteService } from '@/services/quoteService';
 import { sanitizeQuoteStatus } from '@/services/quoteService.status';
+import { logger } from '@/lib/logger';
 import type { Quote } from '@/hooks/quotes/quoteTypes';
 
 export const TETO_DA_PRIMEIRA_PAGINA = 500;
 export const TAMANHO_DA_PAGINA = 500;
+const PAGINA_DE_ETIQUETAS = 1000;
 // Relê o fim da primeira página: ela não desempata datas iguais.
 const SOBREPOSICAO = 10;
 
@@ -31,7 +33,37 @@ async function buscarPagina(userId: string, scope: string, inicio: number): Prom
   return (data ?? []).map((q) => ({ ...q, status: sanitizeQuoteStatus(q) }));
 }
 
+/** A primeira página não traz `tags`; sem elas a lista continua funcionando. */
+async function anexarEtiquetas(quotes: Quote[], userId: string, scope: string): Promise<Quote[]> {
+  if (quotes.length === 0) return quotes;
+  try {
+    const porId = new Map<string, unknown>();
+    for (let inicio = 0; ; inicio += PAGINA_DE_ETIQUETAS) {
+      let query = supabase
+        // rls-allow: mesmo escopo da lista (self → seller_id); RLS reforça
+        .from('quotes')
+        .select('id,tags')
+        .neq('tags', '[]')
+        .order('id')
+        .range(inicio, inicio + PAGINA_DE_ETIQUETAS - 1);
+      if (scope === 'self') query = query.eq('seller_id', userId);
+      const { data, error } = await query;
+      if (error) throw error;
+      for (const linha of data ?? []) porId.set(linha.id, linha.tags);
+      if ((data?.length ?? 0) < PAGINA_DE_ETIQUETAS) break;
+    }
+    return quotes.map((q) => (q.id && porId.has(q.id) ? { ...q, tags: porId.get(q.id) } : q));
+  } catch (err) {
+    logger.warn('[quoteListService] etiquetas indisponíveis', err);
+    return quotes;
+  }
+}
+
 export async function fetchTodosOrcamentos(userId: string, scope: string): Promise<Quote[]> {
+  return anexarEtiquetas(await buscarTodos(userId, scope), userId, scope);
+}
+
+async function buscarTodos(userId: string, scope: string): Promise<Quote[]> {
   const recentes = await quoteService.fetchQuotes(userId, scope);
   if (recentes.length < TETO_DA_PRIMEIRA_PAGINA) return recentes;
 
