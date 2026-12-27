@@ -91,14 +91,14 @@ BEGIN
   SELECT coalesce(array_agg(p.assinatura ORDER BY p.assinatura), '{}') INTO v_ausentes
     FROM public.esteira_rpcs_protegidas p WHERE to_regprocedure(p.assinatura) IS NULL;
 
-  -- Fecha pelo nome: recriar a rotina com outra assinatura nao a deixa aberta.
+  -- Fecha pelo nome: recriar a rotina com outra assinatura nao a deixa aberta. So tira: o servidor ja nasce com a permissao,
+  -- e devolve-la aqui reabriria rotina encerrada para todos.
   FOR r IN SELECT p.oid::regprocedure AS alvo FROM pg_proc p
             WHERE p.pronamespace = 'public'::regnamespace
               AND 'public.' || p.proname IN (SELECT split_part(e.assinatura, '(', 1) FROM public.esteira_rpcs_protegidas e)
             ORDER BY 1 LOOP
     v_oid := r.alvo;
     EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', v_oid);
-    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', v_oid);
     v_fechadas := v_fechadas + 1;
   END LOOP;
 
@@ -108,8 +108,7 @@ BEGIN
             ORDER BY 1 LOOP
     v_oid := r.alvo;
     IF has_function_privilege('authenticated', v_oid, 'EXECUTE')
-       OR has_function_privilege('anon', v_oid, 'EXECUTE')
-       OR NOT has_function_privilege('service_role', v_oid, 'EXECUTE') THEN
+       OR has_function_privilege('anon', v_oid, 'EXECUTE') THEN
       v_abertas := v_abertas || v_oid::text;
     END IF;
   END LOOP;
