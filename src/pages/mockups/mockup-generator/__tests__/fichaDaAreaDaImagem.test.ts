@@ -114,3 +114,14 @@ describe('ficha de aprovação — medidas da área da imagem escolhida', () => 
     expect(pedido?.data.personalization.heightCm).toBe(2);
   });
 });
+
+describe('ficha é documento timbrado', () => {
+  it('não é montada sem cliente escolhido', () => {
+    const mg = generatorState({
+      selectedClient: null,
+      lastSavedRecordId: 'rec-a1',
+      lastSavedMockupUrl: 'url-frente',
+    });
+    expect(pedidoDeCaptura(mg)).toBeNull();
+  });
+});

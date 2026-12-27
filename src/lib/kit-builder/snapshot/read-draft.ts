@@ -123,7 +123,9 @@ const boxSnapshotSchema = z
     weight: snapshotNumber.optional(),
     maxWeight: snapshotNumber.optional(),
   })
-  .passthrough();
+  .passthrough()
+  // Rascunho antigo traz `maxWeight` tirado do peso da embalagem: não é carga útil.
+  .transform(({ maxWeight: _unreliable, ...box }) => box);
 const itemSnapshotSchema = z
   .object({
     id: z.string(),

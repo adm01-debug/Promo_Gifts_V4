@@ -614,6 +614,46 @@
   },
   "exceptions": [
     {
+      "kind": "relation",
+      "name": "push_devices",
+      "file": "supabase/functions/web-push/index.ts",
+      "occurrences": 6,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-web-push.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "push_deliveries",
+      "file": "supabase/functions/web-push/index.ts",
+      "occurrences": 2,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-web-push.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "rpc",
+      "name": "push_claim_pending",
+      "file": "supabase/functions/web-push/index.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-web-push.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "ops_watch_state",
+      "file": "supabase/functions/site-watch/index.ts",
+      "occurrences": 3,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-vigia-site.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "ops_watch_events",
+      "file": "supabase/functions/site-watch/index.ts",
+      "occurrences": 2,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-vigia-site.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
       "kind": "rpc",
       "name": "promo_colaboradores_publicos",
       "file": "supabase/functions/dp-colaboradores-bridge/index.ts",

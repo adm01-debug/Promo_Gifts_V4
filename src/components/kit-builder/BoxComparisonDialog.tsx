@@ -147,7 +147,7 @@ export function BoxComparisonDialog({
                     </div>
                     <div className="flex justify-between gap-3">
                       <dt className="text-muted-foreground">Carga máxima</dt>
-                      <dd>{box.maxWeight ? formatGrams(box.maxWeight) : 'Não informada'}</dd>
+                      <dd>{box.maxWeight ? formatGrams(box.maxWeight) : 'Carga não informada'}</dd>
                     </div>
                     <div className="flex justify-between gap-3">
                       <dt className="text-muted-foreground">Peso dos itens</dt>
