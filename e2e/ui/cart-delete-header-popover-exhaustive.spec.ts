@@ -7,7 +7,8 @@
  *
  * Todos os testes rodam em Chromium. Alguns são marcados @smoke.
  */
-import { test, expect, type Page, type Route } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
+import { test, expect } from '../fixtures/test-base';
 import { loginAs } from '../helpers/auth';
 import { gotoAndSettle } from '../helpers/nav';
 import { mockSellerCartsAPI, makeMockCart, type MockCart } from '../helpers/cart-mock';
