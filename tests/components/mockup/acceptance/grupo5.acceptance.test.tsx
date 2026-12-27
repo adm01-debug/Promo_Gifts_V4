@@ -244,8 +244,6 @@ describe('A13 — busca, upload e posição sem arrastar', () => {
       target: { files: [arquivo] },
     });
 
-    // A validacao binaria da assinatura do arquivo e assincrona: o callback
-    // so dispara depois que validarImagem resolve.
     await waitFor(() => expect(onLogoUpload).toHaveBeenCalledWith(AREA_SEM_LOGO.id, arquivo));
   });
 
