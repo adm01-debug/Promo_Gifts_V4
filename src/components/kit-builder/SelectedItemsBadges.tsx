@@ -3,7 +3,7 @@
  * Exibe os itens selecionados como badges compactos com Drag & Drop
  */
 
-import { X, GripVertical } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, GripVertical } from 'lucide-react';
 import {
   DndContext,
   closestCenter,
@@ -75,8 +75,12 @@ function SortableItemBadge({
   stockByProduct,
   stockByVariant,
   kitQuantity,
+  onMoveBefore,
+  onMoveAfter,
 }: {
   item: KitItem;
+  onMoveBefore?: () => void;
+  onMoveAfter?: () => void;
   onRemoveItem: (id: string) => void;
   onUpdateQuantity: (id: string, qty: number) => void;
   onUpdateVariant: (id: string, data: VariantSelectionData) => void;
@@ -109,9 +113,10 @@ function SortableItemBadge({
         <span
           {...attributes}
           {...listeners}
-          className="cursor-grab touch-none active:cursor-grabbing"
+          className="cursor-grab touch-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          aria-label={`Reordenar ${item.name}`}
         >
-          <GripVertical className="h-3 w-3 text-muted-foreground" />
+          <GripVertical className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
         </span>
         <input
           data-testid="kit-item-quantity"
@@ -154,6 +159,30 @@ function SortableItemBadge({
           (o clique em `-` acertava o `+`, que é renderizado depois). Mantém a área
           limitada a metade do gap em cada lado. */}
         <div className="ml-1 flex items-center gap-0.5">
+          {(onMoveBefore || onMoveAfter) && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 sm:h-5 sm:w-5"
+                aria-label={`Mover ${item.name} para antes`}
+                disabled={!onMoveBefore}
+                onClick={onMoveBefore}
+              >
+                <ChevronLeft className="h-3 w-3" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 sm:h-5 sm:w-5"
+                aria-label={`Mover ${item.name} para depois`}
+                disabled={!onMoveAfter}
+                onClick={onMoveAfter}
+              >
+                <ChevronRight className="h-3 w-3" aria-hidden="true" />
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -248,18 +277,42 @@ export function SelectedItemsBadges({
     <div className="space-y-2">
       <h4 className="text-sm font-medium text-muted-foreground">
         Itens no Kit ({items.length}){' '}
-        {onReorder && <span className="text-xs">— arraste para reordenar</span>}
+        {onReorder && <span className="text-xs">— arraste ou use as setas para reordenar</span>}
       </h4>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        accessibility={{
+          screenReaderInstructions: {
+            draggable:
+              'Para reordenar, pressione espaço, mova com as setas e pressione espaço de novo. Esc cancela.',
+          },
+          announcements: {
+            onDragStart: () => 'Item selecionado para mover.',
+            onDragOver: () => 'Item sobre uma nova posição.',
+            onDragEnd: () => 'Item solto na posição.',
+            onDragCancel: () => 'Movimento cancelado.',
+          },
+        }}
+      >
         <SortableContext
           items={items.map((item) => getKitItemLineId(item))}
           strategy={horizontalListSortingStrategy}
         >
           <div className="flex flex-wrap gap-2">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <SortableItemBadge
                 key={getKitItemLineId(item)}
                 item={item}
+                onMoveBefore={
+                  onReorder && index > 0 ? () => onReorder(index, index - 1) : undefined
+                }
+                onMoveAfter={
+                  onReorder && index < items.length - 1
+                    ? () => onReorder(index, index + 1)
+                    : undefined
+                }
                 onRemoveItem={onRemoveItem}
                 onUpdateQuantity={onUpdateQuantity}
                 onUpdateVariant={onUpdateVariant}

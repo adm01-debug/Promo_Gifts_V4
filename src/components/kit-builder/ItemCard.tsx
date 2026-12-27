@@ -165,14 +165,15 @@ function AddButton({
         variant="outline"
         size="sm"
         className="ml-auto shrink-0 focus-visible:ring-2 focus-visible:ring-primary/60"
+        aria-label={`Adicionado: remover ${item.name} do kit`}
         onClick={(e) => {
           e.stopPropagation();
           if (selectedItem) onRemove(selectedItem);
         }}
       >
         <Check className="mr-1 h-3 w-3 text-success" />
-        <span className="group-hover:hidden">Adicionado</span>
-        <span className="hidden group-hover:inline">Remover</span>
+        <span className="group-focus-within:hidden group-hover:hidden">Adicionado</span>
+        <span className="hidden group-focus-within:inline group-hover:inline">Remover</span>
       </Button>
     );
   }
