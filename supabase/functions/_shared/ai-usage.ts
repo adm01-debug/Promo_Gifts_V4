@@ -416,8 +416,14 @@ async function updateAiLog(logId: string | undefined, params: {
 
 export class QuotaExceededError extends Error {
   public quota: QuotaResult;
+  /** Lido por quem só repassa `error.status` para a resposta HTTP. */
+  public status = 429;
   constructor(quota: QuotaResult) {
-    super(`AI quota exceeded: ${quota.used}/${quota.limit} requests used this month`);
+    super(
+      quota.reason?.endsWith("_security_lock")
+        ? "Não foi possível conferir a cota de IA agora. Tente novamente em instantes."
+        : `Cota mensal de IA esgotada (${quota.used} de ${quota.limit} usos). Fale com o administrador para liberar mais.`,
+    );
     this.name = "QuotaExceededError";
     this.quota = quota;
   }
