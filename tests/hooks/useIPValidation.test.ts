@@ -8,6 +8,7 @@ import { act } from "@testing-library/react";
 import { renderHookWithProviders } from "./_helpers/render-hook-providers";
 import { mockFunctionsInvoke, resetSupabaseMocks } from "./_helpers/mock-supabase-builder";
 import { useIPValidation } from "@/hooks/admin/useIPValidation";
+import { supabase } from "@/integrations/supabase/client";
 
 beforeEach(() => {
   resetSupabaseMocks();
@@ -74,13 +75,33 @@ describe("useIPValidation", () => {
     expect(r!.error).toContain("São Paulo");
   });
 
-  it("logLoginAttempt invoca a edge function correta", async () => {
+  it("logLoginAttempt invoca a edge function correta, sem enviar IP", async () => {
     mockFunctionsInvoke({ data: null, error: null });
     const { result } = renderHookWithProviders(() => useIPValidation());
     await act(async () => {
-      await result.current.logLoginAttempt("a@b.com", "u-1", true);
+      await result.current.logLoginAttempt("a@b.com", "u-1", false, "senha");
     });
-    // Não deve crashar; já validamos via mockFunctionsInvoke implicitamente.
-    expect(true).toBe(true);
+    const [name, options] = vi.mocked(supabase.functions.invoke).mock.calls.at(-1) ?? [];
+    expect(name).toBe("log-login-attempt");
+    expect(options?.body).toEqual({
+      email: "a@b.com",
+      user_id: "u-1",
+      success: false,
+      failure_reason: "senha",
+      user_agent: navigator.userAgent,
+    });
+  });
+
+  it("sem conseguir identificar o IP, bloqueia sem chamar validate-access", async () => {
+    mockFunctionsInvoke({ data: null, error: { message: "indisponível" } });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    vi.mocked(supabase.functions.invoke).mockClear();
+    const { result } = renderHookWithProviders(() => useIPValidation());
+    let r: Awaited<ReturnType<typeof result.current.validateIPForAuthenticatedUser>> | null = null;
+    await act(async () => { r = await result.current.validateIPForAuthenticatedUser("u-1"); });
+    expect(r!.isAllowed).toBe(false);
+    expect(r!.error).toBe("Não foi possível identificar seu IP");
+    const called = vi.mocked(supabase.functions.invoke).mock.calls.map(([name]) => name);
+    expect(called).not.toContain("validate-access");
   });
 });

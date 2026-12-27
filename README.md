@@ -442,11 +442,11 @@ supabase/
 
 | Categoria | Funções |
 |---|---|
-| **IA** | `expert-chat`, `generate-ad-image`, `generate-mockup-*` |
-| **Dados** | `external-db-bridge`, `fetch-product-details` |
+| **IA** | `expert-chat`, `generate-ad-image`, `generate-mockup` |
+| **Dados** | `external-db-bridge`, `crm-db-bridge` |
 | **Auth** | `verify-email`, `rate-limit-check` |
-| **Integrações** | `bitrix-*`, `webhook-dispatcher` |
-| **Utilitários** | `generate-pdf`, `send-email`, `tts-*` |
+| **Integrações** | `webhook-dispatcher`, `webhook-inbound` |
+| **Utilitários** | `send-transactional-email`, `elevenlabs-tts` |
 
 ### Padrões
 - CORS com allowlist restritiva (`_shared/cors.ts`)
