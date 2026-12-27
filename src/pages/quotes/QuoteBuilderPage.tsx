@@ -315,6 +315,7 @@ export default function QuoteBuilderPage() {
                       {/* Forma | Pagamento */}
                       <div className="space-y-1.5">
                         <Label
+                          htmlFor="payment-method-select"
                           className={cn(
                             'text-xs',
                             s.validationErrors.includes('forma_pagamento')
@@ -333,6 +334,7 @@ export default function QuoteBuilderPage() {
                           onValueChange={s.setPaymentMethod}
                         >
                           <SelectTrigger
+                            id="payment-method-select"
                             data-testid="payment-method-select"
                             className={cn(
                               'h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none',
@@ -354,6 +356,7 @@ export default function QuoteBuilderPage() {
                       {/* Prazo | Pagamento */}
                       <div className="space-y-1.5">
                         <Label
+                          htmlFor="payment-terms-select"
                           className={cn(
                             'text-xs',
                             s.validationErrors.includes('prazo_pagamento')
@@ -372,6 +375,7 @@ export default function QuoteBuilderPage() {
                           onValueChange={s.setPaymentTerms}
                         >
                           <SelectTrigger
+                            id="payment-terms-select"
                             data-testid="payment-terms-select"
                             className={cn(
                               'h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none',
@@ -405,6 +409,7 @@ export default function QuoteBuilderPage() {
                       >
                         <div className="flex items-center gap-1.5">
                           <Label
+                            htmlFor="delivery-time-select"
                             data-testid="delivery-label"
                             className={cn(
                               'text-xs',
@@ -458,6 +463,7 @@ export default function QuoteBuilderPage() {
                               onValueChange={s.setDeliveryTime}
                             >
                               <SelectTrigger
+                                id="delivery-time-select"
                                 data-testid="delivery-time-select"
                                 className={cn(
                                   'h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none',
