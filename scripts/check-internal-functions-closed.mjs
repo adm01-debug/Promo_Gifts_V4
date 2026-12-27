@@ -7,8 +7,9 @@
  *   1. uma migration nova concede EXECUTE delas ao navegador, concede em massa, devolve o
  *      padrão "função nova nasce liberada", desmonta a trava ou deixa ler o valor das
  *      credenciais (estático, sempre);
- *   2. no banco, qualquer uma dessas coisas já aconteceu, a lista encolheu ou o gatilho que
- *      as fecha de novo está desligado (ao vivo, com SUPABASE_ACCESS_TOKEN).
+ *   2. no banco, qualquer uma dessas coisas já aconteceu, a lista encolheu, uma delas foi
+ *      recriada com outra assinatura ou um dos gatilhos que as fecham está desligado (ao
+ *      vivo, com SUPABASE_ACCESS_TOKEN).
  *
  * Roda dentro do Gate 1.13.1 (check-rls-no-policy-drift.mjs) e também sozinho.
  * Exit codes: 0 (passou), 1 (reabertura), 2 (não deu para conferir).
@@ -26,21 +27,26 @@ const MIGRATIONS_DIR = join(ROOT, 'supabase/migrations');
 /** Versão que fechou a lista e mudou o padrão; as regras estáticas valem para as posteriores. */
 export const SINCE = '20270102145000';
 const LIST_TABLE = 'esteira_rpcs_protegidas';
-const LIST_FLOOR = 33;
 const BROWSER_ROLES = /\b(public|anon|authenticated)\b/i;
 
 const stripComments = (sql) => sql.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, ' ');
 
-/** Nomes que alguma migration colocou na lista protegida. */
-export function protectedNames(files) {
-  const names = new Set();
-  for (const { sql } of files) {
+/** Assinaturas que alguma migration colocou na lista protegida, com a versão que as colocou. */
+export function protectedSignatures(files) {
+  const entries = [];
+  for (const { file, sql } of files) {
     for (const statement of stripComments(sql).split(';')) {
       if (!new RegExp(`insert\\s+into\\s+public\\.${LIST_TABLE}`, 'i').test(statement)) continue;
-      for (const [, name] of statement.matchAll(/'public\.([a-z0-9_]+)\(/gi)) names.add(name.toLowerCase());
+      for (const [, signature] of statement.matchAll(/'(public\.[a-z0-9_]+\([^']*\))'/gi)) {
+        entries.push({ version: file.slice(0, 14), signature });
+      }
     }
   }
-  return names;
+  return entries;
+}
+
+export function protectedNames(files) {
+  return new Set(protectedSignatures(files).map(({ signature }) => signature.slice(7, signature.indexOf('(')).toLowerCase()));
 }
 
 export function findStaticReopenings(files, names) {
@@ -66,7 +72,7 @@ export function findStaticReopenings(files, names) {
         problems.push(`${file}: deixa o navegador ler o valor das credenciais`);
       }
       if (new RegExp(`\\b(delete from|truncate(?: table)?|drop table(?: if exists)?|update) (?:public\\.)?${LIST_TABLE}\\b`, 'i').test(statement)
-        || /\b(drop|alter) event trigger (?:if exists )?evt_relock_esteira_rpcs_internas\b/i.test(statement)) {
+        || /\b(drop|alter) event trigger (?:if exists )?(?:evt_relock_esteira_rpcs_internas|evt_auto_revoke_secdef_public_execute)\b/i.test(statement)) {
         problems.push(`${file}: desmonta a trava das funções internas`);
       }
     }
@@ -74,23 +80,36 @@ export function findStaticReopenings(files, names) {
   return [...new Set(problems)];
 }
 
-export const LIVE_SQL = `
-  SELECT 'função aberta: ' || p.assinatura AS problema
-  FROM public.${LIST_TABLE} AS p
-  WHERE has_function_privilege('anon', to_regprocedure(p.assinatura), 'EXECUTE')
-     OR has_function_privilege('authenticated', to_regprocedure(p.assinatura), 'EXECUTE')
+const literal = (text) => `'${text.replaceAll("'", "''")}'`;
+
+/** Uma linha por problema. O que uma migration declara só é cobrado depois de aplicada. */
+export function liveSql(signatures) {
+  const expected = signatures.map(({ version, signature }) => `(${literal(version)}, ${literal(signature)})`).join(',\n    ');
+  return `
+  WITH aplicadas AS (SELECT version FROM supabase_migrations.schema_migrations),
+  lista AS (SELECT assinatura, split_part(assinatura, '(', 1) AS nome FROM public.${LIST_TABLE}),
+  internas AS (
+    SELECT p.oid, p.oid::regprocedure::text AS funcao FROM pg_catalog.pg_proc AS p
+    WHERE p.pronamespace = 'public'::regnamespace AND 'public.' || p.proname IN (SELECT nome FROM lista)
+  )
+  SELECT 'função aberta: ' || i.funcao AS problema FROM internas AS i
+  WHERE has_function_privilege('anon', i.oid, 'EXECUTE') OR has_function_privilege('authenticated', i.oid, 'EXECUTE')
   UNION ALL
-  SELECT 'lista protegida com menos de ${LIST_FLOOR} funções'
-  WHERE (SELECT count(*) FROM public.${LIST_TABLE}) < ${LIST_FLOOR}
+  SELECT 'assinatura nova fora da lista protegida: ' || i.funcao FROM internas AS i
+  WHERE NOT EXISTS (SELECT 1 FROM lista AS l WHERE to_regprocedure(l.assinatura) = i.oid)
+  UNION ALL
+  SELECT 'saiu da lista protegida: ' || e.assinatura FROM (VALUES
+    ${expected}
+  ) AS e(versao, assinatura)
+  WHERE e.versao IN (SELECT version FROM aplicadas) AND e.assinatura NOT IN (SELECT assinatura FROM lista)
   UNION ALL
   SELECT 'valor de credencial legível pelo navegador'
   WHERE (has_column_privilege('authenticated', 'public.integration_credentials', 'secret_value', 'SELECT')
       OR has_column_privilege('anon', 'public.integration_credentials', 'secret_value', 'SELECT'))
-    AND EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '${SINCE}')
+    AND '${SINCE}' IN (SELECT version FROM aplicadas)
   UNION ALL
-  SELECT 'gatilho que fecha de novo está desligado'
-  WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_event_trigger
-                    WHERE evtname = 'evt_relock_esteira_rpcs_internas' AND evtenabled IN ('O', 'A'))
+  SELECT 'gatilho desligado: ' || g.nome FROM (VALUES ('evt_relock_esteira_rpcs_internas'), ('evt_auto_revoke_secdef_public_execute')) AS g(nome)
+  WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_event_trigger WHERE evtname = g.nome AND evtenabled IN ('O', 'A'))
   UNION ALL
   SELECT DISTINCT 'função nova voltou a nascer liberada para ' || g.rolname
   FROM pg_catalog.pg_default_acl AS d
@@ -98,9 +117,10 @@ export const LIVE_SQL = `
   JOIN pg_catalog.pg_roles AS g ON g.oid = a.grantee
   WHERE d.defaclnamespace = 'public'::regnamespace AND d.defaclobjtype = 'f'
     AND d.defaclrole = 'postgres'::regrole AND g.rolname IN ('anon', 'authenticated')
-    AND EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '${SINCE}')
+    AND '${SINCE}' IN (SELECT version FROM aplicadas)
   ORDER BY 1
 `.trim();
+}
 
 function loadMigrations() {
   return readdirSync(MIGRATIONS_DIR)
@@ -112,14 +132,15 @@ function loadMigrations() {
 
 /** { status: 'passed' | 'static-pass' | 'inconclusive', problems, ... } — quem chama decide a saída. */
 export async function checkInternalFunctionsClosed({ query = querySupabaseReadOnly, files = loadMigrations() } = {}) {
+  const signatures = protectedSignatures(files);
   const names = protectedNames(files);
   const problems = findStaticReopenings(files, names);
-  if (names.size < LIST_FLOOR) problems.push(`só ${names.size} função(ões) protegida(s) nas migrations`);
-  const live = await query(LIVE_SQL);
+  if (signatures.length === 0) problems.push('nenhuma função protegida encontrada nas migrations');
+  const live = await query(liveSql(signatures));
   if (live.kind === 'live') problems.push(...live.rows.map((row) => row.problema));
   return {
     problems,
-    protectedCount: names.size,
+    protectedCount: signatures.length,
     status: live.kind === 'live' ? CHECK_RESULT_STATUS.PASSED
       : live.kind === 'missing-config' ? CHECK_RESULT_STATUS.STATIC_PASS : CHECK_RESULT_STATUS.INCONCLUSIVE,
     reason: live.kind,

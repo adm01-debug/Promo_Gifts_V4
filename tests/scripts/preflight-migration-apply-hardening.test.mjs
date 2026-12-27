@@ -1,10 +1,13 @@
 /**
  * Regressão dos falsos negativos/positivos do preflight (E063/E066/E067) reproduzidos na revisão.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   detectBlockingDdl,
   detectExtensionWithoutSchema,
+  detectOldReapply,
   detectSecurityDefinerWithoutPgTemp,
 } from '../../scripts/preflight-migration-apply.mjs';
 
@@ -78,5 +81,26 @@ describe('E067 detectExtensionWithoutSchema', () => {
     ['CREATE EXTENSION pg_trgm WITH SCHEMA public;', 'pg_trgm'],
   ])('reprova sem schema extensions %#', (sql, name) => {
     expect(detectExtensionWithoutSchema(sql)).toEqual([name]);
+  });
+});
+
+describe('E194 versões retiradas', () => {
+  const { versoes } = JSON.parse(
+    readFileSync(join(import.meta.dirname, '../../scripts/migrations-superadas.json'), 'utf8'),
+  );
+
+  it.each(['20261227100000', '20270103100000', '20270103110000', '20270103120000'])(
+    'recusa aplicar %s, mesmo sem versão mais nova no banco',
+    (version) => {
+      const problemas = detectOldReapply({ version, sqlContent: 'select 1;', superadas: versoes });
+      expect(problemas).toHaveLength(1);
+      expect(problemas[0]).toContain(version);
+    },
+  );
+
+  it('não recusa quem as substituiu', () => {
+    for (const version of ['20270103100100', '20270103110100']) {
+      expect(detectOldReapply({ version, sqlContent: 'select 1;', superadas: versoes })).toEqual([]);
+    }
   });
 });

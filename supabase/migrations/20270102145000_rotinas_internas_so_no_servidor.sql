@@ -4,10 +4,122 @@
 --
 -- 1) 112 funcoes sem tela entram na lista esteira_rpcs_protegidas (20261214140000), que as fecha agora e de novo sempre que
 --    alguem as recriar.
--- 2) Funcao nova deixa de nascer liberada para o usuario logado: quem precisa dela na tela concede na propria migration.
+-- 2) Funcao nova deixa de nascer liberada, com ou sem SECURITY DEFINER: quem precisa dela na tela concede na propria
+--    migration. A lista protegida passa a valer pelo nome, com qualquer assinatura, e as excecoes para visitante ficam so
+--    nas oito que ele usa hoje.
 -- 3) integration_credentials volta a leitura por coluna da 20261201050001: a tela le nome, sufixo e datas, nao o valor.
 -- 4) scripts/check-internal-functions-closed.mjs confere tudo isto em toda PR e em toda entrada na main.
 -- Nenhuma tela, funcao de borda, visao, politica ou gatilho chama estas funcoes com o acesso do usuario. Reaplicavel.
+
+CREATE OR REPLACE FUNCTION public.fn_auto_revoke_secdef_public_execute()
+ RETURNS event_trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog', 'pg_temp'
+AS $function$
+DECLARE
+  obj            record;
+  func_name      text;
+  func_args      text;
+  is_secdef      boolean;
+  is_whitelisted boolean;
+BEGIN
+  FOR obj IN
+    SELECT object_type, schema_name, object_identity, objid
+    FROM pg_event_trigger_ddl_commands()
+    WHERE object_type IN ('function', 'procedure')
+      AND schema_name = 'public'
+  LOOP
+    SELECT p.prosecdef INTO is_secdef
+    FROM pg_proc p WHERE p.oid = obj.objid;
+    IF NOT is_secdef THEN
+      -- Quem nao e DEFINER nao pula a permissao de ninguem, mas tambem nao nasce aberta a todos: concessao direta fica.
+      EXECUTE format('REVOKE EXECUTE ON %s %s FROM PUBLIC', upper(obj.object_type), obj.objid::regprocedure);
+      CONTINUE;
+    END IF;
+
+    SELECT p.proname, pg_get_function_identity_arguments(p.oid)
+    INTO func_name, func_args
+    FROM pg_proc p WHERE p.oid = obj.objid;
+
+    -- A lista de rotinas internas vale mais que as excecoes abaixo, com qualquer assinatura.
+    is_whitelisted := NOT EXISTS (
+      SELECT 1 FROM public.esteira_rpcs_protegidas p WHERE split_part(p.assinatura, '(', 1) = 'public.' || func_name
+    ) AND func_name IN (
+      -- so o que visitante usa de verdade; o resto da lista antiga ja estava fechado e reabriria se fosse recriado
+      'fn_super_filtro', 'fn_super_filtro_facets', 'fn_super_filtro_price_range', 'check_login_rate_limit',
+      'magazine_recipient_open', 'magazine_recipient_progress', 'request_password_reset', 'audit_security_definer_acl'
+    );
+
+    IF NOT is_whitelisted THEN
+      BEGIN
+        IF func_args IS NOT NULL AND func_args != '' THEN
+          EXECUTE format(
+            'REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC, anon',
+            func_name, func_args
+          );
+        ELSE
+          EXECUTE format(
+            'REVOKE EXECUTE ON FUNCTION public.%I() FROM PUBLIC, anon',
+            func_name
+          );
+        END IF;
+        RAISE NOTICE 'evt_auto_revoke_secdef: revoked EXECUTE on %.%(%) from PUBLIC, anon',
+          'public', func_name, COALESCE(func_args, '');
+      EXCEPTION WHEN OTHERS THEN
+        RAISE WARNING 'evt_auto_revoke_secdef: could not revoke on %.%(%): %',
+          'public', func_name, COALESCE(func_args, ''), SQLERRM;
+      END;
+    END IF;
+  END LOOP;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_lockdown_esteira_rpcs_internas()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  r            record;
+  v_oid        regprocedure;
+  v_fechadas   integer := 0;
+  v_ausentes   text[] := '{}';
+  v_abertas    text[] := '{}';
+BEGIN
+  SELECT coalesce(array_agg(p.assinatura ORDER BY p.assinatura), '{}') INTO v_ausentes
+    FROM public.esteira_rpcs_protegidas p WHERE to_regprocedure(p.assinatura) IS NULL;
+
+  -- Fecha pelo nome: recriar a rotina com outra assinatura nao a deixa aberta.
+  FOR r IN SELECT p.oid::regprocedure AS alvo FROM pg_proc p
+            WHERE p.pronamespace = 'public'::regnamespace
+              AND 'public.' || p.proname IN (SELECT split_part(e.assinatura, '(', 1) FROM public.esteira_rpcs_protegidas e)
+            ORDER BY 1 LOOP
+    v_oid := r.alvo;
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', v_oid);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', v_oid);
+    v_fechadas := v_fechadas + 1;
+  END LOOP;
+
+  FOR r IN SELECT p.oid::regprocedure AS alvo FROM pg_proc p
+            WHERE p.pronamespace = 'public'::regnamespace
+              AND 'public.' || p.proname IN (SELECT split_part(e.assinatura, '(', 1) FROM public.esteira_rpcs_protegidas e)
+            ORDER BY 1 LOOP
+    v_oid := r.alvo;
+    IF has_function_privilege('authenticated', v_oid, 'EXECUTE')
+       OR has_function_privilege('anon', v_oid, 'EXECUTE')
+       OR NOT has_function_privilege('service_role', v_oid, 'EXECUTE') THEN
+      v_abertas := v_abertas || v_oid::text;
+    END IF;
+  END LOOP;
+
+  RETURN jsonb_build_object(
+    'fechadas', v_fechadas,
+    'ausentes', to_jsonb(v_ausentes),
+    'ainda_abertas', to_jsonb(v_abertas)
+  );
+END $function$;
 
 insert into public.esteira_rpcs_protegidas (assinatura, motivo)
 select s, 'rotina interna, sem tela (20270102145000)'

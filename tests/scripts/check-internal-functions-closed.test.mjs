@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   checkInternalFunctionsClosed,
   findStaticReopenings,
+  liveSql,
   protectedNames,
+  protectedSignatures,
 } from '../../scripts/check-internal-functions-closed.mjs';
 
 const lista = {
@@ -53,12 +55,20 @@ describe('migrations', () => {
   it('o repositório está limpo e a lista não encolheu', async () => {
     const r = await checkInternalFunctionsClosed({ query: async () => ({ kind: 'missing-config' }) });
     expect(r.problems).toEqual([]);
-    expect(r.protectedCount).toBeGreaterThanOrEqual(144);
+    expect(r.protectedCount).toBeGreaterThanOrEqual(145);
     expect(r.status).toBe('static-pass');
   });
 });
 
 describe('banco', () => {
+  it('cobra no banco cada assinatura que a migration declarou, com a versão dela', () => {
+    expect(protectedSignatures([lista])).toEqual([
+      { version: '20270102145000', signature: 'public.rotina_a(uuid,integer)' },
+      { version: '20270102145000', signature: 'public.rotina_b()' },
+    ]);
+    expect(liveSql(protectedSignatures([lista]))).toContain("('20270102145000', 'public.rotina_a(uuid,integer)')");
+  });
+
   const com = (query) => checkInternalFunctionsClosed({ query });
 
   it('reprova o que o banco apontar', async () => {
