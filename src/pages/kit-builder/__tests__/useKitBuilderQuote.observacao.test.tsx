@@ -103,3 +103,12 @@ describe('observação interna do kit', () => {
     expect(m.insert).not.toHaveBeenCalled();
   });
 });
+
+describe('cópia da observação que falha', () => {
+  it('não vira erro de criação do orçamento', async () => {
+    m.insert.mockRejectedValue(new Error('rede'));
+    await create(kit('recado'), { client_name: 'Ana' });
+    expect(toast.success).toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+});

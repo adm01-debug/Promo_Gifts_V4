@@ -3,7 +3,7 @@
  * Compare 2-3 kits side by side (composition, price, weight)
  */
 
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -15,15 +15,19 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Package, Scale, Box, DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/lib/kit-builder';
+import { useKitFreightPlan } from '@/hooks/freight';
+import type { FreightKit } from '@/lib/freight/fromKit';
 import { cn } from '@/lib/utils';
 
 interface KitBoxData {
+  id?: string;
   weight?: number;
   name?: string;
   [key: string]: unknown;
 }
 
 interface KitItemData {
+  id?: string;
   weight?: number;
   quantity?: number;
   name?: string;
