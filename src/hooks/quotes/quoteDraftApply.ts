@@ -186,9 +186,13 @@ function comparable(snapshot: {
   ]);
 }
 
+/** Aceita tanto o snapshot da tela quanto o rascunho recuperado do storage. */
 type CamposDeContexto = Partial<
   Pick<QuoteDraftSnapshot, 'companyInfo' | 'contactInfo' | 'deliveryMode' | 'validityDays'>
 > & { deliveryDate?: Date | string | null };
+
+const comoContexto = (v: QuoteDraftSnapshot | RecoveredQuoteDraft): CamposDeContexto =>
+  v as CamposDeContexto;
 
 function chaveDoContexto(campo: keyof CamposDeContexto, fonte: CamposDeContexto): string {
   if (campo === 'deliveryDate') {
@@ -222,7 +226,7 @@ export function draftDiffersFromCurrent(
   return CAMPOS_DE_CONTEXTO.some(
     (campo) =>
       draft[campo] !== undefined &&
-      chaveDoContexto(campo, draft) !== chaveDoContexto(campo, current),
+      chaveDoContexto(campo, comoContexto(draft)) !== chaveDoContexto(campo, comoContexto(current)),
   );
 }
 
