@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T18:07:55.000Z",
+  "generated_at": "2026-12-27T19:11:37.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "64b5f52157d0e4c9a9dcdd4308aa0bd27db6a233ddfbbbcbae39bea2f8d600cc",
+  "sha256": "595ed37c192e8d25eacc63d6dca99a6fee5e409714cd420113ed1620013e802d",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -8348,6 +8348,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "quote_item_decisions",
+      "policyname": "quote_item_decisions_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "quote_item_personalizations",
       "policyname": "qip_delete_own_quote",
       "permissive": "PERMISSIVE",
@@ -9304,6 +9314,86 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_cost_sellers",
+      "policyname": "sourced_item_cost_sellers_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_cost_sellers",
+      "policyname": "sourced_item_cost_sellers_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_cost_sellers",
+      "policyname": "sourced_item_cost_sellers_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) OR is_admin(( SELECT auth.uid() AS uid)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_costs",
+      "policyname": "sourced_item_costs_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(is_supervisor_or_above(( SELECT auth.uid() AS uid)) OR ((source = 'vendedor'::text) AND (informed_by = ( SELECT auth.uid() AS uid)) AND ( SELECT fn_pode_informar_custo() AS fn_pode_informar_custo)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_requests",
+      "policyname": "sourced_item_requests_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = sourced_item_requests.quote_id)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_settings",
+      "policyname": "sourced_item_settings_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_settings",
+      "policyname": "sourced_item_settings_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_items",
+      "policyname": "sourced_items_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "user_is_org_member(organization_id)",
       "with_check": ""
     },
     {
