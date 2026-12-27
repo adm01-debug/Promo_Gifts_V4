@@ -164,6 +164,12 @@ function drawKpiCards(doc: jsPDF, kitState: KitState, kitQuantity: number, y: nu
   return y + 34;
 }
 
+/** Nome da linha com a cor e o tamanho escolhidos. */
+function compositionName(item: KitState['items'][number]): string {
+  const variant = [item.selectedColor?.name, item.selectedSize].filter(Boolean).join(', ');
+  return `${item.name}${variant ? ` — ${variant}` : ''}${item.isOptional ? ' (Opcional)' : ''}`;
+}
+
 function drawCompositionTable(doc: jsPDF, kitState: KitState, y: number): number {
   const { box, items, personalization } = kitState;
 
@@ -185,7 +191,7 @@ function drawCompositionTable(doc: jsPDF, kitState: KitState, y: number): number
   items.forEach((item) => {
     const itemP = resolveItemPersonalization(personalization, item);
     rows.push([
-      `${item.name}${item.isOptional ? ' (Opcional)' : ''}`,
+      compositionName(item),
       item.sku || '-',
       item.material ?? '-',
       String(item.quantity),
