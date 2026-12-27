@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-25T19:11:06.755Z",
+  "generated_at": "2026-12-27T20:38:43.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
+  "sha256": "fcdb17b943787c85f4435b921f5ff6325ac407edabe3c1713da508d8c2243dc0",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -623,7 +623,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "can_view_audit_logs(( SELECT auth.uid() AS uid))",
+      "qual": "(( SELECT can_view_audit_logs(auth.uid()) AS can_view_audit_logs) OR ( SELECT has_role(auth.uid(), 'admin'::app_role) AS has_role))",
       "with_check": ""
     },
     {
@@ -1183,7 +1183,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "can_view_audit_logs(( SELECT auth.uid() AS uid))",
+      "qual": "(( SELECT can_view_audit_logs(auth.uid()) AS can_view_audit_logs) OR ( SELECT has_role(auth.uid(), 'admin'::app_role) AS has_role))",
       "with_check": ""
     },
     {
