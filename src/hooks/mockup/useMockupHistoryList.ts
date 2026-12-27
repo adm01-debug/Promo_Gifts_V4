@@ -29,7 +29,7 @@ export function useMockupHistoryList(userId: string | undefined) {
 
   useEffect(() => {
     if (userId) fetchHistory();
-  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [userId, fetchHistory]);
 
   return { mockupHistory, setMockupHistory, isLoadingHistory, historyError, fetchHistory };
 }
