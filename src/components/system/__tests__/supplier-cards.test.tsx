@@ -60,7 +60,7 @@ describe('SupplierPipelineCard', () => {
           bronze: { total: 100, failed: 90, processed: 0, pct_done: 0 },
         },
         somarcas: {
-          vault: { jina_api_key: 'ok', sm_session_cookie: 'faltando' },
+          vault: { sm_session_cookie: 'faltando' },
           bronze: { total: 10, site_failed: 1, site_pending: 1, last_scraped_at: null },
           cron_jobs: [{ name: 'sm-site-scrape', active: true }],
         },
@@ -68,7 +68,6 @@ describe('SupplierPipelineCard', () => {
     });
     render(<SupplierPipelineCard />);
     expect(screen.getByText('O cron fn_xbz_site_tick está inativo.')).toBeTruthy();
-    expect(screen.getByText(/jina_api_key: presente/)).toBeTruthy();
     expect(screen.getByText(/sm_session_cookie: ausente/)).toBeTruthy();
     expect(screen.queryByText(/faltando/)).toBeNull();
   });

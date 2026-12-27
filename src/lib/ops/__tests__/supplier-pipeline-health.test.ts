@@ -16,7 +16,7 @@ const xbzRaw = {
 
 const smRaw = {
   ts: '2026-12-09T06:16:02Z',
-  vault: { jina_api_key: 'ok', sm_session_cookie: 'ok' },
+  vault: { sm_session_cookie: 'ok' },
   bronze: {
     total: 1438,
     site_failed: 1292,
@@ -47,7 +47,7 @@ describe('parseSupplierPipelineHealth', () => {
       pctDone: 0,
     });
     expect(parsed.xbz.data?.stagingImages.uploaded).toBe(17772);
-    expect(parsed.somarcas.data?.vault).toEqual({ jinaApiKey: true, smSessionCookie: true });
+    expect(parsed.somarcas.data?.vault).toEqual({ smSessionCookie: true });
     expect(parsed.somarcas.data?.cronJobs).toHaveLength(2);
     expect(parsed.somarcas.data?.bronze.lastScrapedAt).toBe('2026-07-30T09:14:00Z');
   });
@@ -67,9 +67,9 @@ describe('parseSupplierPipelineHealth', () => {
   it('segredo que não vem como "ok" conta como ausente e o valor nunca é guardado', () => {
     const parsed = parseSupplierPipelineHealth({
       xbz: xbzRaw,
-      somarcas: { ...smRaw, vault: { jina_api_key: 'ausente', sm_session_cookie: 'ok' } },
+      somarcas: { ...smRaw, vault: { sm_session_cookie: 'ausente' } },
     });
-    expect(parsed.somarcas.data?.vault.jinaApiKey).toBe(false);
+    expect(parsed.somarcas.data?.vault.smSessionCookie).toBe(false);
     expect(JSON.stringify(parsed)).not.toContain('ausente');
   });
 });
@@ -107,10 +107,9 @@ describe('somarcasAlerts', () => {
 
   it('avisa segredo ausente do Vault', () => {
     const alerts = somarcasAlerts(
-      { ...base, vault: { jinaApiKey: false, smSessionCookie: false } },
+      { ...base, vault: { smSessionCookie: false } },
       now,
     );
-    expect(alerts).toContain('Segredo jina_api_key ausente no Vault.');
     expect(alerts).toContain('Segredo sm_session_cookie ausente no Vault.');
   });
 });
