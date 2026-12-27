@@ -51,15 +51,9 @@ const annotationTexts = (value: unknown): string[] =>
     ? value.flatMap((note) => (typeof note?.text === 'string' && note.text ? [note.text] : []))
     : [];
 
-const HISTORY_LIST_COLUMNS = [
-  'id, product_name, product_sku, technique_name, client_name, area_name',
-  'mockup_url, layout_url, created_at',
-  'cfg_client_name:area_config->>clientName',
-  'cfg_logo_width:area_config->logoWidth',
-  'cfg_logo_height:area_config->logoHeight',
-  'cfg_colors_count:area_config->colorsCount',
-  'cfg_annotations:area_config->annotations',
-].join(', ');
+// Um literal só: com `string` o supabase-js perde o tipo das linhas.
+const HISTORY_LIST_COLUMNS =
+  'id, product_name, product_sku, technique_name, client_name, area_name, mockup_url, layout_url, created_at, cfg_client_name:area_config->>clientName, cfg_logo_width:area_config->logoWidth, cfg_logo_height:area_config->logoHeight, cfg_colors_count:area_config->colorsCount, cfg_annotations:area_config->annotations';
 
 interface GeneratedMockup {
   id: string;
