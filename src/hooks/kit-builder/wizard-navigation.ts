@@ -93,3 +93,42 @@ export function getStepBlockReason(
     }
   }
 }
+
+/** Primeira etapa que impede abrir o resumo direto, ou `null` quando já pode. */
+export function getReviewBlockingStep(
+  flow: KitBuilderFlow,
+  context: StepAdvanceContext,
+): KitBuilderStep | null {
+  const before = getWizardSteps(flow).filter((step) => step !== 'summary');
+  return before.find((step) => !canAdvanceFromStep(step, context)) ?? null;
+}
+
+/** Etapa onde ficar depois de o percurso mudar: a primeira anterior sem escolha feita. */
+export function firstStepMissingSelection(
+  flow: KitBuilderFlow,
+  current: KitBuilderStep,
+  kit: { box: unknown; items: readonly unknown[] },
+): KitBuilderStep {
+  const steps = getWizardSteps(flow);
+  const missing = steps
+    .slice(0, steps.indexOf(current))
+    .find((step) => (step === 'box' && !kit.box) || (step === 'items' && kit.items.length === 0));
+  return missing ?? current;
+}
+
+/** O mesmo bloqueio nas palavras do vendedor, para o botão que abre o resumo. */
+export function getReviewBlockReason(
+  flow: KitBuilderFlow,
+  kit: Pick<KitState, 'box' | 'items' | 'validationIssues' | 'volumeUsagePercent'>,
+): string | null {
+  const issues = kit.validationIssues ?? [];
+  const step = getReviewBlockingStep(flow, {
+    hasBox: !!kit.box,
+    selectedItemsCount: kit.items.length,
+    volumeUsagePercent: kit.volumeUsagePercent,
+    hasIncompatibleItem: issues.some((issue) => issue.code === 'item_incompatible'),
+    hasPersonalizationIssue: issues.some((issue) => issue.target === 'personalization'),
+    hasNonPersonalizationIssue: issues.some((issue) => issue.target !== 'personalization'),
+  });
+  return step ? getStepBlockReason(step, kit) : null;
+}

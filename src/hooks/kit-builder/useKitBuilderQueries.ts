@@ -247,7 +247,7 @@ export function useKitComponentPrintAreas(productId: string | null) {
   });
 }
 
-export function useKitBuilderQueries() {
+export function useKitBuilderQueries(catalogEnabled = true) {
   // Debounced search state
   const [boxSearchInput, setBoxSearchInput] = useState('');
   const [itemSearchInput, setItemSearchInput] = useState('');
@@ -299,6 +299,7 @@ export function useKitBuilderQueries() {
     refetch: refetchBoxes,
   } = useQuery({
     queryKey: ['kit-builder', 'boxes', 'complete-catalog'],
+    enabled: catalogEnabled,
     queryFn: async () => {
       try {
         const products = await fetchAllActiveProducts(KIT_PACKAGING_SELECT, '', {
@@ -325,6 +326,7 @@ export function useKitBuilderQueries() {
     refetch: refetchItems,
   } = useQuery({
     queryKey: ['kit-builder', 'items', 'complete-catalog'],
+    enabled: catalogEnabled,
     queryFn: async () => {
       try {
         const products = await fetchAllActiveProducts(KIT_ITEM_SELECT, '');
