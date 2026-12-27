@@ -35,6 +35,8 @@ export function CommercialRulesCard() {
     defaultDiscountPercent: Number(percent),
     minOrderValue: Number(minValue),
     minOrderMode: mode,
+    // O prazo de validade é editado aqui; o cartão não muda ele.
+    validityDays: saved.validityDays,
   };
   const valid =
     percent.trim() !== '' &&
