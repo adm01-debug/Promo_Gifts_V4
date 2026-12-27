@@ -15,6 +15,9 @@ import { CardSourceDiagnostic } from '@/components/admin/connections/CardSourceD
 import { ExplainModeProvider } from '@/components/admin/connections/ExplainModeContext';
 
 const mockUseAuth = vi.fn();
+vi.mock('@/components/legal/ConsentWithdrawalGate', () => ({
+  ConsentWithdrawalGate: ({ children }: { children: unknown }) => children,
+}));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));

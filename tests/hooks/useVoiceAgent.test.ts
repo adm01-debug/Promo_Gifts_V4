@@ -1,280 +1,195 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
 
-const mockInvoke = vi.fn();
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
-    functions: {
-      invoke: (...args: unknown[]) => mockInvoke(...args),
-    },
+const mockStartRecording = vi.fn();
+const mockRecordingSupported = vi.fn(() => true);
+vi.mock('@/hooks/voice/audioRecorder', () => ({
+  startAudioRecording: (...args: unknown[]) => mockStartRecording(...args),
+  isAudioRecordingSupported: () => mockRecordingSupported(),
+}));
+
+const mockTranscribe = vi.fn();
+vi.mock('@/hooks/voice/transcribeAudio', () => ({
+  transcribeAudio: (...args: unknown[]) => mockTranscribe(...args),
+  TranscribeUnavailableError: class extends Error {
+    constructor(
+      public status: number,
+      public notConfigured = false,
+    ) {
+      super('unavailable');
+    }
   },
 }));
 
-const mockConnect = vi.fn();
-const mockDisconnect = vi.fn();
-let onSessionStarted: (() => void) | undefined;
-let onPartialTranscript: ((data: { text: string }) => void) | undefined;
-let onCommittedTranscript: ((data: { text: string }) => void) | undefined;
-let onScribeError: ((error: unknown) => void) | undefined;
-let scribeStatus = "disconnected";
-let scribeConnected = false;
-let onDisconnectHandler: (() => void) | undefined;
-
-vi.mock("@elevenlabs/react", () => ({
-  // CommitStrategy enum necessário para useVoiceAgent.ts linha 90 (commitStrategy: CommitStrategy.VAD)
-  CommitStrategy: {
-    VAD: "vad",
-    MANUAL: "manual",
-  },
-  useScribe: (opts: {
-    onSessionStarted?: () => void;
-    onPartialTranscript?: (data: { text: string }) => void;
-    onCommittedTranscript?: (data: { text: string }) => void;
-    onError?: (error: unknown) => void;
-    onDisconnect?: () => void;
-  }) => {
-    onSessionStarted = opts.onSessionStarted;
-    onPartialTranscript = opts.onPartialTranscript;
-    onCommittedTranscript = opts.onCommittedTranscript;
-    onScribeError = opts.onError;
-    onDisconnectHandler = opts.onDisconnect;
-
-    return {
-      connect: (...args: unknown[]) => mockConnect(...args),
-      disconnect: () => {
-        mockDisconnect();
-        scribeStatus = "disconnected";
-        scribeConnected = false;
-        onDisconnectHandler?.();
-      },
-      get isConnected() {
-        return scribeConnected;
-      },
-      get status() {
-        return scribeStatus;
-      },
-    };
-  },
+const mockWebSpeechSupported = vi.fn(() => true);
+const mockStartWebSpeech = vi.fn();
+vi.mock('@/hooks/voice/webSpeechFallback', () => ({
+  isWebSpeechSupported: () => mockWebSpeechSupported(),
+  startWebSpeech: (...args: unknown[]) => mockStartWebSpeech(...args),
+  stopWebSpeech: vi.fn(),
+  isWebSpeechActive: () => false,
 }));
 
-const mockPlayTtsAudio = vi.fn(() => ({ promise: Promise.resolve(), stop: vi.fn() }));
-vi.mock("@/hooks/voice/playTtsAudio", () => ({
-  playTtsAudio: (...args: unknown[]) => mockPlayTtsAudio(...args),
+const mockSpeak = vi.fn();
+vi.mock('@/hooks/voice/browserSpeech', () => ({
+  speakText: (...args: unknown[]) => mockSpeak(...args),
 }));
 
-const mockProcessVoiceTranscript = vi.fn();
-vi.mock("@/hooks/voice/processTranscript", () => ({
-  processVoiceTranscript: (...args: unknown[]) => mockProcessVoiceTranscript(...args),
+const mockProcess = vi.fn();
+vi.mock('@/hooks/voice/processTranscript', () => ({
+  processVoiceTranscript: (...args: unknown[]) => mockProcess(...args),
 }));
+vi.mock('@/hooks/voice/logVoiceCommand', () => ({ logVoiceCommand: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { info: vi.fn() } }));
 
-const mockLogVoiceCommand = vi.fn();
-vi.mock("@/hooks/voice/logVoiceCommand", () => ({
-  logVoiceCommand: (...args: unknown[]) => mockLogVoiceCommand(...args),
-}));
-
-// Mock navigator.mediaDevices for jsdom
-const mockGetUserMedia = vi.fn().mockResolvedValue({
-  getTracks: () => [{ stop: vi.fn() }],
-});
-Object.defineProperty(global.navigator, "mediaDevices", {
+const stopTrack = vi.fn();
+const mockGetUserMedia = vi.fn();
+Object.defineProperty(global.navigator, 'mediaDevices', {
   value: { getUserMedia: mockGetUserMedia },
   writable: true,
   configurable: true,
 });
 
-import { useVoiceAgent } from "@/hooks/intelligence/useVoiceAgent";
+import { useVoiceAgent } from '@/hooks/intelligence/useVoiceAgent';
+import { TranscribeUnavailableError } from '@/hooks/voice/transcribeAudio';
 
-describe("useVoiceAgent", () => {
+const action = { action: 'search' as const, response: 'Buscando canetas', data: {} };
+const wav = new Blob(['wav']);
+let autoStop: (reason: string) => void = () => undefined;
+const recording = { stop: vi.fn(), cancel: vi.fn() };
+
+async function listen(options: Parameters<typeof useVoiceAgent>[0] = {}) {
+  const hook = renderHook(() => useVoiceAgent(options));
+  await act(async () => {
+    await hook.result.current.startListening();
+  });
+  return hook;
+}
+
+describe('useVoiceAgent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    onSessionStarted = undefined;
-    onPartialTranscript = undefined;
-    onCommittedTranscript = undefined;
-    onScribeError = undefined;
-    onDisconnectHandler = undefined;
-    scribeStatus = "disconnected";
-    scribeConnected = false;
-    mockConnect.mockImplementation(async () => {
-      scribeStatus = "connecting";
+    mockRecordingSupported.mockReturnValue(true);
+    mockWebSpeechSupported.mockReturnValue(true);
+    mockGetUserMedia.mockResolvedValue({ getTracks: () => [{ stop: stopTrack }] });
+    recording.stop.mockResolvedValue(wav);
+    mockStartRecording.mockImplementation((_stream, { onAutoStop }) => {
+      autoStop = onAutoStop;
+      return recording;
     });
+    mockStartWebSpeech.mockImplementation((callbacks) => {
+      callbacks.onSessionStarted();
+      return true;
+    });
+    mockTranscribe.mockResolvedValue('buscar canetas');
+    mockProcess.mockResolvedValue(action);
+    mockSpeak.mockReturnValue({ promise: Promise.resolve(), stop: vi.fn() });
   });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("starts in idle state", () => {
-    const { result } = renderHook(() => useVoiceAgent());
-    expect(result.current.phase).toBe("idle");
-    expect(result.current.error).toBeNull();
-    expect(result.current.isConnected).toBe(false);
-  });
-
-  it("waits for session_started before moving to listening", async () => {
-    mockInvoke.mockResolvedValueOnce({ data: { token: "test-token" }, error: null });
-
-    const { result } = renderHook(() => useVoiceAgent());
-
-    await act(async () => {
-      await result.current.startListening();
-    });
-
-    expect(result.current.phase).toBe("idle");
-    expect(mockConnect).toHaveBeenCalledWith({
-      token: "test-token",
-      microphone: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-    });
-
-    act(() => {
-      scribeStatus = "connected";
-      scribeConnected = true;
-      onSessionStarted?.();
-    });
-
-    expect(result.current.phase).toBe("listening");
-  });
-
-  it("updates partial transcript while listening", async () => {
-    mockInvoke.mockResolvedValueOnce({ data: { token: "token" }, error: null });
-
-    const { result } = renderHook(() => useVoiceAgent());
-
-    await act(async () => {
-      await result.current.startListening();
-    });
-
-    act(() => {
-      scribeStatus = "connected";
-      scribeConnected = true;
-      onSessionStarted?.();
-      onPartialTranscript?.({ text: "buscar moch" });
-    });
-
-    expect(result.current.partialTranscript).toBe("buscar moch");
-    expect(result.current.phase).toBe("listening");
-  });
-
-  it("processes committed transcript and returns to idle", async () => {
-    const action = {
-      action: "search" as const,
-      response: "Buscando canetas",
-      data: { query: "canetas" },
-    };
-
-    mockInvoke.mockResolvedValueOnce({ data: { token: "token" }, error: null });
-    mockProcessVoiceTranscript.mockResolvedValueOnce(action);
+  it('grava, transcreve no servidor, entende e fala', async () => {
     const onAction = vi.fn();
-
-    const { result } = renderHook(() => useVoiceAgent({ onAction }));
-
-    await act(async () => {
-      await result.current.startListening();
-    });
-
-    act(() => {
-      scribeStatus = "connected";
-      scribeConnected = true;
-      onSessionStarted?.();
-    });
+    const { result } = await listen({ onAction });
+    expect(result.current.phase).toBe('listening');
 
     await act(async () => {
-      onCommittedTranscript?.({ text: "buscar canetas" });
-      await Promise.resolve();
+      autoStop('silence');
     });
 
-    await waitFor(() => {
-      expect(mockProcessVoiceTranscript).toHaveBeenCalledWith("buscar canetas");
-    });
-
-    expect(result.current.finalTranscript).toBe("buscar canetas");
-    expect(result.current.agentResponse).toBe("Buscando canetas");
-    expect(mockPlayTtsAudio).toHaveBeenCalledWith("Buscando canetas");
+    expect(mockTranscribe).toHaveBeenCalledWith(wav, expect.any(AbortSignal));
+    expect(mockProcess).toHaveBeenCalledWith('buscar canetas');
+    expect(mockSpeak).toHaveBeenCalledWith('Buscando canetas', expect.anything());
     expect(onAction).toHaveBeenCalledWith(action);
-    expect(result.current.phase).toBe("idle");
+    expect(mockStartWebSpeech).not.toHaveBeenCalled();
+    expect(result.current.phase).toBe('idle');
   });
 
-  it("disconnects when stopListening is called", async () => {
-    mockInvoke.mockResolvedValueOnce({ data: { token: "token" }, error: null });
-
-    const { result } = renderHook(() => useVoiceAgent());
-
+  it('o botão encerra a gravação', async () => {
+    const { result } = await listen();
     await act(async () => {
-      await result.current.startListening();
-    });
-
-    act(() => {
       result.current.stopListening();
     });
-
-    expect(mockDisconnect).toHaveBeenCalled();
-    expect(result.current.phase).toBe("idle");
+    expect(recording.stop).toHaveBeenCalled();
+    expect(mockProcess).toHaveBeenCalledWith('buscar canetas');
   });
 
-  it("enters error state after websocket-style runtime error with no fallback", async () => {
-    mockInvoke.mockResolvedValueOnce({ data: { token: "first-token" }, error: null });
+  it('avisa quando não ouve nada e não envia o áudio', async () => {
+    const { result } = await listen();
+    act(() => autoStop('no-speech'));
+    expect(result.current.phase).toBe('error');
+    expect(result.current.error).toBe('Não ouvi nada. Toque no orbe e fale de novo.');
+    expect(mockTranscribe).not.toHaveBeenCalled();
+  });
 
-    const { result } = renderHook(() => useVoiceAgent());
+  it('cai para o navegador quando a função falha e volta ao servidor depois', async () => {
+    mockTranscribe.mockRejectedValueOnce(new TranscribeUnavailableError(502));
+    const { result } = await listen();
+    await act(async () => {
+      autoStop('silence');
+    });
+    expect(mockStartWebSpeech).toHaveBeenCalledTimes(1);
+    expect(result.current.phase).toBe('listening');
 
     await act(async () => {
       await result.current.startListening();
     });
-
-    act(() => {
-      scribeStatus = "error";
-      onScribeError?.(new Error(""));
-    });
-
-    expect(mockDisconnect).toHaveBeenCalled();
-    // In jsdom, Web Speech API fallback is unavailable
-    expect(result.current.phase).toBe("error");
-    expect(result.current.error).toBe("Reconhecimento de voz não disponível neste navegador.");
+    expect(mockStartRecording).toHaveBeenCalledTimes(2);
   });
 
-  it("fails fast when the session never starts", async () => {
-    vi.useFakeTimers();
-    mockInvoke.mockResolvedValueOnce({ data: { token: "slow-token" }, error: null });
-    const onError = vi.fn();
-
-    const { result } = renderHook(() => useVoiceAgent({ onError }));
-
+  it('sem chave no servidor passa a usar só o navegador', async () => {
+    mockTranscribe.mockRejectedValueOnce(new TranscribeUnavailableError(503, true));
+    const { result } = await listen();
+    await act(async () => {
+      autoStop('silence');
+    });
     await act(async () => {
       await result.current.startListening();
     });
-
-    act(() => {
-      vi.advanceTimersByTime(8000);
-    });
-
-    expect(mockDisconnect).toHaveBeenCalled();
-    // After timeout, hook tries Web Speech fallback. In jsdom it's unavailable.
-    expect(result.current.phase).toBe("error");
-    expect(result.current.error).toBe("Reconhecimento de voz não disponível neste navegador.");
-
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-
-    expect(result.current.phase).toBe("idle");
-    expect(result.current.error).toBeNull();
+    expect(mockStartRecording).toHaveBeenCalledTimes(1);
+    expect(mockStartWebSpeech).toHaveBeenCalledTimes(2);
   });
 
-  it("handles token fetch failure gracefully", async () => {
-    mockInvoke.mockResolvedValueOnce({ data: null, error: { message: "fail" } });
-
-    const { result } = renderHook(() => useVoiceAgent());
-
+  it('mostra erro quando a função falha e o navegador não reconhece voz', async () => {
+    mockWebSpeechSupported.mockReturnValue(false);
+    mockTranscribe.mockRejectedValueOnce(new TranscribeUnavailableError(502));
+    const { result } = await listen();
     await act(async () => {
-      await result.current.startListening();
+      autoStop('silence');
     });
+    expect(result.current.error).toBe(
+      'Não foi possível transcrever o áudio. Tente novamente em instantes.',
+    );
+  });
 
-    // Token failure leads to error caught in startListening, fallback tried but unavailable
-    // The exact phase depends on whether the error or the onDisconnect fires first
-    await waitFor(() => {
-      expect(["error", "idle"]).toContain(result.current.phase);
+  it('avisa microfone negado', async () => {
+    mockGetUserMedia.mockRejectedValueOnce(
+      Object.assign(new Error('denied'), { name: 'NotAllowedError' }),
+    );
+    const { result } = await listen();
+    expect(result.current.phase).toBe('error');
+    expect(result.current.error).toContain('Permissão do microfone negada');
+    expect(mockStartRecording).not.toHaveBeenCalled();
+  });
+
+  it('fechar durante a transcrição descarta o resultado', async () => {
+    let resolve: (text: string) => void = () => undefined;
+    mockTranscribe.mockReturnValueOnce(
+      new Promise<string>((r) => {
+        resolve = r;
+      }),
+    );
+    const { result } = await listen();
+    await act(async () => {
+      autoStop('silence');
     });
+    act(() => result.current.reset());
+    await act(async () => {
+      resolve('buscar canetas');
+    });
+    expect(mockProcess).not.toHaveBeenCalled();
+    expect(result.current.phase).toBe('idle');
   });
 });

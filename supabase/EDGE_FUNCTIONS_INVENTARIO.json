@@ -119,6 +119,7 @@
     "contract-check": "Gate de contrato entre edges; nasceu no kit de eventos e ainda nao subiu (deploy so por workflow_dispatch + portao Production).",
     "eventos-despachante": "Despachante do kit de eventos (E077-E085); fonte no repo, aguardando deploy manual.",
     "eventos-inbox": "Receptor do kit de eventos; fonte no repo, aguardando deploy manual.",
+    "voice-transcribe": "Transcricao de voz do assistente (src/hooks/voice/transcribeAudio.ts); sem ela a tela usa o reconhecimento do navegador.",
     "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual."
   },
   "vivas_sem_fonte": {

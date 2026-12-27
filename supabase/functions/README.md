@@ -51,7 +51,7 @@ _Total potencialmente órfãs: **7**_
 | `verify-email`        | Verificação de email no signup público       |  77 | — (não chamada do front por design) |
 | `visual-search`       | Busca por imagem (anônima)                   | 221 |                                   1 |
 
-## 🔐 Autenticadas (qualquer user logado) (25)
+## 🔐 Autenticadas (qualquer user logado) (26)
 
 | Função                         | Propósito                                                                                                                                  |  LOC | Callers (front) |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---: | --------------: |
@@ -78,6 +78,7 @@ _Total potencialmente órfãs: **7**_
 | `trends-insights`              | Insights do BI                                                                                                                             |  200 |               1 |
 | `validate-access`              | Validação de acesso pós-login                                                                                                              |  229 |               1 |
 | `voice-agent`                  | Voice agent do user                                                                                                                        |  121 |        **0 ⚠️** |
+| `voice-transcribe`             | Transcricao de voz (DeepSeek)                                                                                                              |  109 |               1 |
 
 ## 👑 Supervisor / Admin (4)
 

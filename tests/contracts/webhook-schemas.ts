@@ -1308,6 +1308,7 @@ export const NO_BODY_EXEMPT: ReadonlySet<string> = new Set<string>([
   "rls-integration-tests",
   "rls-matrix-export",
   "secure-upload",
+  "voice-transcribe",
   "send-digest",
   "send-scheduled-reports",
   "contract-check",

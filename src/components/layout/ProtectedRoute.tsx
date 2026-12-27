@@ -3,6 +3,7 @@ import { Navigate, useLocation, Outlet } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { EnhancedErrorBoundary } from '@/components/errors/EnhancedErrorBoundary';
+import { ConsentWithdrawalGate } from '@/components/legal/ConsentWithdrawalGate';
 import { EmptyState } from '@/components/common/EmptyState';
 import { checkAccess, type AccessPolicy } from '@/lib/access/access-policy';
 import { savePostLoginRedirect } from '@/lib/auth/post-login-redirect';
@@ -103,7 +104,7 @@ export function ProtectedRoute({
         </div>
       }
     >
-      {children ? <>{children}</> : <Outlet />}
+      <ConsentWithdrawalGate>{children ? <>{children}</> : <Outlet />}</ConsentWithdrawalGate>
     </EnhancedErrorBoundary>
   );
 }
