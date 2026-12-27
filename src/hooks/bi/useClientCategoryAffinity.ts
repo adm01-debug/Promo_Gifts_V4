@@ -2,14 +2,15 @@
  * useClientCategoryAffinity — agrega histórico do cliente por CATEGORIA.
  *
  * Reaproveita o RPC `get_client_top_products` (já usado em useClientAffinity)
- * e dobra o resultado por categoria via `categoryResolver`. Quando vazio,
- * cai para mock determinístico baseado em MOCK_CLIENT_STATS.topCategories.
+ * e dobra o resultado por categoria via `categoryResolver`. Sem histórico,
+ * devolve vazio; os dados simulados existem só no cliente demo.
  */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveBICategory, type BICategorySlug } from '@/lib/bi/categoryResolver';
 import { MOCK_CLIENT_STATS } from '@/lib/bi/mockData';
+import { isDemoClient } from '@/lib/bi/demoClient';
 
 export interface ClientTopProductRow {
   product_id: string | null;
@@ -92,10 +93,18 @@ function buildMockResult(): ClientCategoryAffinityResult {
   };
 }
 
+const EMPTY_RESULT: ClientCategoryAffinityResult = {
+  isMock: false,
+  realProductsCount: 0,
+  categories: [],
+  favorite: null,
+};
+
 export function useClientCategoryAffinity(clientId?: string) {
+  const isDemo = isDemoClient(clientId);
   const query = useQuery<ClientTopProductRow[]>({
     queryKey: ['bi-client-category-affinity-raw', clientId],
-    enabled: !!clientId,
+    enabled: !!clientId && !isDemo,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       if (!clientId) return [];
@@ -110,7 +119,8 @@ export function useClientCategoryAffinity(clientId?: string) {
 
   const result = useMemo<ClientCategoryAffinityResult>(() => {
     const rows = query.data ?? [];
-    if (rows.length === 0) return buildMockResult();
+    if (isDemo) return buildMockResult();
+    if (rows.length === 0) return EMPTY_RESULT;
 
     const now = Date.now();
     const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;
@@ -188,7 +198,7 @@ export function useClientCategoryAffinity(clientId?: string) {
       categories,
       favorite: categories[0] ?? null,
     };
-  }, [query.data]);
+  }, [query.data, isDemo]);
 
   return { ...result, isLoading: query.isLoading };
 }

@@ -91,8 +91,8 @@ export function ExportComparisonButton({
         return;
       }
       // Cabeçalho white-label: barra na cor da marca, nome e logo do cliente
-      // vinculado (companies.brand_color / brand_logo_url). Sem cliente, ou sem
-      // marca cadastrada, o PDF sai com o cabeçalho genérico Promo Gifts.
+      // vinculado (cadastro da empresa no CRM). Sem cliente, ou sem marca
+      // cadastrada, o PDF sai com o cabeçalho genérico Promo Gifts.
       await exportWhitelabelComparisonPDF({
         targetSelector,
         clientId,

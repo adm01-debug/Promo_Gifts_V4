@@ -15,6 +15,7 @@ import {
   type BoxRecommendation,
   type KitBox,
 } from '@/lib/kit-builder';
+import { BoxStockWarning } from './BoxStockWarning';
 
 interface BoxComparisonDialogProps {
   open: boolean;
@@ -63,6 +64,7 @@ export function BoxComparisonDialog({
                   <div>
                     <h3 className="font-semibold">{box.name}</h3>
                     <p className="font-mono text-xs text-muted-foreground">{box.sku}</p>
+                    <BoxStockWarning box={box} />
                   </div>
                   {isRecommended && (
                     <Badge

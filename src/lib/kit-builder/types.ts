@@ -40,6 +40,8 @@ export interface KitBox {
   weight?: number;
   // Peso máximo suportado em gramas (para validação)
   maxWeight?: number;
+  /** Estoque do catálogo no momento da carga; ausente = desconhecido. */
+  stock?: number;
 }
 
 export interface KitItem {
@@ -418,6 +420,7 @@ export interface ExternalProductForKit {
   box_height_cm?: number | null;
   // Carga útil máxima da caixa de brinde em kg (fonte do maxWeight, D1 2026-11-21)
   box_weight_kg?: number | null;
+  stock_quantity?: number | null;
   internal_length_cm?: number | null;
   internal_width_cm?: number | null;
   internal_height_cm?: number | null;

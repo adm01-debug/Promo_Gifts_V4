@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertTriangle } from 'lucide-react';
 import { KitMarginSimulator } from './KitMarginSimulator';
+import { KitPriceHistoryCard } from './KitPriceHistoryCard';
 import { KitVisualPreview } from './KitVisualPreview';
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { DiscontinuedItemsAlert } from './DiscontinuedItemsAlert';
@@ -288,6 +289,13 @@ export function KitSummary({
             onKitQuantityChange={onKitQuantityChange}
             priceRefresh={priceRefresh}
           />
+          {pricesKnown && pricing.personalizationPriced && (
+            <KitPriceHistoryCard
+              kitType={kitState.kitType}
+              unitPrice={pricing.unitPrice}
+              currentKitId={currentKitId}
+            />
+          )}
           {/* Sem o preço da gravação, a margem seria simulada sobre um total incompleto. */}
           {pricesKnown && pricing.personalizationPriced && (
             <KitMarginSimulator

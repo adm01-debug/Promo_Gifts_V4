@@ -54,7 +54,7 @@ export function BIAiCopilot({ open, onOpenChange, clientId, clientName, ramoAtiv
   const health = useClientHealthScore(clientId, ramoAtividade);
   const bi = useClientBI(clientId);
   const affinity = useClientAffinity(clientId);
-  const trends = useIndustryTrends(ramoAtividade);
+  const trends = useIndustryTrends(ramoAtividade, clientId);
   const seas = useClientSeasonality(clientId, ramoAtividade);
   const vs = useClientVsIndustry(clientId, ramoAtividade);
 
@@ -77,10 +77,10 @@ export function BIAiCopilot({ open, onOpenChange, clientId, clientName, ramoAtiv
         metricas: bi.isMock,
         afinidade: !!affinity.data?.isMock,
         tendenciasSetor: !!trends.data?.isMock,
-        sazonalidade: seas.isMock,
+        sazonalidade: !seas.hasEnoughData,
         clienteVsSetor: vs.isMock,
         // Score de saúde é derivado de metricas + clienteVsSetor + sazonalidade.
-        saude: bi.isMock || vs.isMock || seas.isMock,
+        saude: bi.isMock || vs.isMock || !seas.hasEnoughData,
       };
       const context = {
         dadosSimulados: Object.entries(simulated).filter(([, v]) => v).map(([k]) => k),

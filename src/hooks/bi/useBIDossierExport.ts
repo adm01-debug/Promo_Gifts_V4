@@ -31,9 +31,9 @@ export function useBIDossierExport(clientId: string | null): UseBIDossierExport 
   const clientBI = useClientBI(clientId ?? undefined);
   const vsIndustry = useClientVsIndustry(clientId, ramo);
   const affinityQ = useClientAffinity(clientId ?? undefined);
-  const trendsQ = useIndustryTrends(ramo);
+  const trendsQ = useIndustryTrends(ramo, clientId);
   const catAffinity = useClientCategoryAffinity(clientId ?? undefined);
-  const catIndustry = useIndustryCategoryTrends(ramo);
+  const catIndustry = useIndustryCategoryTrends(ramo, clientId);
 
   const [isExporting, setIsExporting] = useState(false);
 
