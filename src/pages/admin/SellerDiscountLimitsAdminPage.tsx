@@ -47,7 +47,7 @@ interface ExceededRequest {
 
 export default function SellerDiscountLimitsAdminPage() {
   const qc = useQueryClient();
-  const { isAdmin, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
+  const { isSupervisorOrAbove, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
   const { rules } = useCommercialRules();
   const [edits, setEdits] = useState<
     Record<
@@ -64,7 +64,7 @@ export default function SellerDiscountLimitsAdminPage() {
   // ---------- Vendedores + limites ----------
   const { data: sellers, isLoading: loadingSellers } = useQuery({
     queryKey: ['admin-seller-discount-limits'],
-    enabled: rolesLoaded && Boolean(isAdmin),
+    enabled: rolesLoaded && Boolean(isSupervisorOrAbove),
     retry: 0,
     queryFn: async (): Promise<SellerRow[]> => {
       const { data: roleRows, error: rErr } = await supabase
@@ -133,7 +133,7 @@ export default function SellerDiscountLimitsAdminPage() {
   // ---------- Impacto: agregados de discount_approval_requests ----------
   const { data: impact } = useQuery({
     queryKey: ['admin-discount-impact'],
-    enabled: rolesLoaded && Boolean(isAdmin),
+    enabled: rolesLoaded && Boolean(isSupervisorOrAbove),
     retry: 0,
     queryFn: async (): Promise<Map<string, ImpactRow>> => {
       const { data, error } = await supabase
@@ -172,7 +172,7 @@ export default function SellerDiscountLimitsAdminPage() {
   // ---------- Requisições recentes que excederam limite ----------
   const { data: exceeded } = useQuery({
     queryKey: ['admin-discount-exceeded'],
-    enabled: rolesLoaded && Boolean(isAdmin),
+    enabled: rolesLoaded && Boolean(isSupervisorOrAbove),
     retry: 0,
     queryFn: async (): Promise<ExceededRequest[]> => {
       const { data, error } = await supabase

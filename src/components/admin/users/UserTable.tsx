@@ -19,7 +19,8 @@ interface UserTableProps {
   currentUserId: string | undefined;
   updatingUserId: string | null;
   onEditUser: (user: UserWithRole) => void;
-  onChangeRole: (user: UserWithRole) => void;
+  /** Ausente = sem o botão (trocar papel exige is_admin no banco). */
+  onChangeRole?: (user: UserWithRole) => void;
   onDeleteUser: (user: UserWithRole) => void;
   /** Atalho de promoção rápida (só aparece para agentes ativos). */
   onPromoteUser?: (user: UserWithRole) => void;
@@ -110,18 +111,20 @@ export function UserTable({
                           Promover
                         </Button>
                       )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onChangeRole(userItem)}
-                        disabled={updatingUserId === userItem.user_id}
-                      >
-                        {updatingUserId === userItem.user_id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          'Alterar Role'
-                        )}
-                      </Button>
+                      {onChangeRole && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onChangeRole(userItem)}
+                          disabled={updatingUserId === userItem.user_id}
+                        >
+                          {updatingUserId === userItem.user_id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            'Alterar Role'
+                          )}
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="icon"

@@ -26,7 +26,7 @@ const { upsertMock, limitRow } = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ isAdmin: true, rolesLoaded: true }),
+  useAuth: () => ({ isAdmin: true, isSupervisorOrAbove: true, rolesLoaded: true }),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({

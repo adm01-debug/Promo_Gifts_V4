@@ -61,7 +61,7 @@ const STATUS_LABEL: Record<
 export default function DiscountRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { isAdmin, rolesLoaded } = useAuth();
+  const { isSupervisorOrAbove, rolesLoaded } = useAuth();
   const qc = useQueryClient();
   const [adminNotes, setAdminNotes] = useState('');
 
@@ -80,7 +80,7 @@ export default function DiscountRequestDetailPage() {
       if (error) throw error;
       return row as RequestRow | null;
     },
-    enabled: Boolean(id) && rolesLoaded && Boolean(isAdmin),
+    enabled: Boolean(id) && rolesLoaded && Boolean(isSupervisorOrAbove),
   });
 
   const respond = useMutation({
@@ -138,7 +138,7 @@ export default function DiscountRequestDetailPage() {
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-64 w-full" />
         </div>
-      ) : !isAdmin ? (
+      ) : !isSupervisorOrAbove ? (
         <div
           className="container mx-auto max-w-3xl p-6"
           data-testid="app-access-denied"

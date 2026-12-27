@@ -12,11 +12,11 @@ const QUERY_KEY = ['pending-discount-approvals-count'];
 
 export function DiscountApprovalHeaderBadge() {
   // FIX 2026-06-18 (BUG-DAR-401): adicionado rolesLoaded para evitar race condition.
-  // Sem rolesLoaded, isAdmin podia ser true antes do JWT estar anexado ao
+  // Sem rolesLoaded, isSupervisorOrAbove podia ser true antes do JWT estar anexado ao
   // supabase-js client, fazendo a query disparar com anon key → HTTP 401.
   // rolesLoaded=true garante que fetchUserData completou, portanto o JWT já
   // está no cliente e a request vai como authenticated → HTTP 200 com RLS.
-  const { isAdmin, rolesLoaded } = useAuth();
+  const { isSupervisorOrAbove, rolesLoaded } = useAuth();
   const navigate = useNavigate();
 
   const { data: count = 0 } = useQuery({
@@ -40,7 +40,7 @@ export function DiscountApprovalHeaderBadge() {
         .limit(1);
       return rawCount || 0;
     },
-    enabled: rolesLoaded && Boolean(isAdmin), // rolesLoaded garante JWT pronto
+    enabled: rolesLoaded && Boolean(isSupervisorOrAbove), // rolesLoaded garante JWT pronto
     retry: 0,              // sem retries: falha = falha, nao flood
     retryOnMount: false,   // nao re-tenta ao remontar
     refetchInterval: 60_000,
@@ -49,7 +49,7 @@ export function DiscountApprovalHeaderBadge() {
     staleTime: 15_000,
   });
 
-  if (!isAdmin || count === 0) return null;
+  if (!isSupervisorOrAbove || count === 0) return null;
 
   return (
     <Tooltip>

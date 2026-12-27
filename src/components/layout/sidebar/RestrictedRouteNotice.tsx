@@ -3,7 +3,11 @@ import { ShieldAlert, KeyRound, Lock, Loader2 } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
+import {
+  isDevOnlyPath,
+  isAdminOnlyPath,
+  isStrictAdminPath,
+} from '@/lib/navigation/restricted-routes';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -28,7 +32,7 @@ interface RestrictedRouteNoticeProps {
  */
 export function RestrictedRouteNotice({ isCollapsed }: RestrictedRouteNoticeProps) {
   const location = useLocation();
-  const { user, isAdmin, isDev, rolesLoaded } = useAuth();
+  const { user, isAdmin, isDev, isSupervisorOrAbove, rolesLoaded } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const path = location.pathname;
 
@@ -44,8 +48,9 @@ export function RestrictedRouteNotice({ isCollapsed }: RestrictedRouteNoticeProp
   if (!rolesLoaded || isDev) return null;
 
   // Rota técnica: precisa de dev. Bloqueia tanto vendedor quanto admin.
-  // Rota admin: bloqueia só vendedor.
-  const blocked = (isDevRoute && !isDev) || (isAdminRoute && !isAdmin && !isDev);
+  // Rota admin: bloqueia vendedor; as que dependem de is_admin() bloqueiam também supervisor.
+  const adminAllowed = isStrictAdminPath(path) ? isAdmin : isSupervisorOrAbove;
+  const blocked = (isDevRoute && !isDev) || (isAdminRoute && !adminAllowed && !isDev);
   if (!blocked) return null;
 
   const requiredRole = isDevRoute ? 'dev' : 'admin';

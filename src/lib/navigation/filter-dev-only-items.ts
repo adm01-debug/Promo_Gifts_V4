@@ -7,17 +7,22 @@
  *
  * Regras (ordenadas):
  *  1. `devOnly: true`           → visível somente para `isDev`.
- *  2. `adminOnly: true`         → visível somente para `isAdmin` (ou `isDev`).
+ *  2. `adminOnly: true`         → visível para supervisor ou acima (`isSupervisorOrAbove`).
  *  3. SSOT por path (defesa)    → se o `href` cair em `isDevOnlyPath` o item
  *                                  só é visível para `isDev`, mesmo se a flag
  *                                  declarativa estiver ausente ou errada.
- *                                  Idem para `isAdminOnlyPath` x `isAdmin`.
+ *                                  Idem para `isAdminOnlyPath` x supervisor+ e
+ *                                  `isStrictAdminPath` x `isAdmin` (is_admin no banco).
  *  4. Sem flag e path comum     → visível para todos os autenticados.
  *
- * Importante: supervisor (`isAdmin=true, isDev=false`) NUNCA enxerga itens
+ * Importante: supervisor (`isSupervisorOrAbove=true, isAdmin=false, isDev=false`) NUNCA enxerga itens
  * técnicos — nem por flag, nem por path no SSOT.
  */
-import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
+import {
+  isDevOnlyPath,
+  isAdminOnlyPath,
+  isStrictAdminPath,
+} from '@/lib/navigation/restricted-routes';
 
 export interface NavFlagItem {
   devOnly?: boolean;
@@ -28,14 +33,19 @@ export interface NavFlagItem {
 
 export interface NavRoles {
   isDev: boolean;
+  /** Igual a `is_admin()` no banco: dev, admin ou manager. */
   isAdmin: boolean;
+  /** Entra na área admin (supervisor ou acima). Ausente = usa `isAdmin`. */
+  isSupervisorOrAbove?: boolean;
 }
 
 export function isItemVisibleForRoles<T extends NavFlagItem>(item: T, roles: NavRoles): boolean {
+  const canManage = roles.isSupervisorOrAbove ?? roles.isAdmin;
   if (item.devOnly && !roles.isDev) return false;
-  if (item.adminOnly && !roles.isAdmin) return false;
+  if (item.adminOnly && !canManage) return false;
   if (item.href && isDevOnlyPath(item.href) && !roles.isDev) return false;
-  if (item.href && isAdminOnlyPath(item.href) && !roles.isAdmin) return false;
+  if (item.href && isStrictAdminPath(item.href) && !roles.isAdmin && !roles.isDev) return false;
+  if (item.href && isAdminOnlyPath(item.href) && !canManage) return false;
   return true;
 }
 
