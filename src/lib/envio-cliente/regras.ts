@@ -8,6 +8,8 @@ export const BUCKET_ENVIO = 'envio-cliente';
 /** Limite por arquivo do contrato (o do WhatsApp no Zapp). */
 export const MAX_BYTES_ARQUIVO = 16 * 1024 * 1024;
 export const MAX_MENSAGEM = 1000;
+/** A porta do Champions que recebe o PDF do orçamento ignora, sem avisar, o que passa disto. */
+export const MAX_BYTES_PDF_ORCAMENTO = 10 * 1024 * 1024;
 
 export const NOME_CANAL: Record<CanalEnvio, string> = { email: 'E-mail', whatsapp: 'WhatsApp' };
 

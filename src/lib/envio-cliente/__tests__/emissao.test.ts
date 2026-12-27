@@ -141,6 +141,14 @@ describe('orçamento', () => {
     expect(ordem).toEqual(['simula', 'pdf:%PDF', 'registra']);
   });
 
+  it('PDF acima do que o Champions guarda não é entregue', async () => {
+    mocks.invoke.mockResolvedValue({ data: { aceita_pdf: true }, error: null });
+    const grande = new Blob(['%PDF', new Uint8Array(10 * 1024 * 1024)]);
+    const res = await emitirEnvio(pedido({ tipo: 'orcamento', arquivo: async () => grande }));
+    expect(res).toMatchObject({ ok: false });
+    expect(mocks.invoke).toHaveBeenCalledTimes(1); // só a sonda
+  });
+
   it('Champions sem o PDF: o envio não é pedido', async () => {
     mocks.invoke.mockImplementation(async (_fn, { body }) =>
       body.sonda

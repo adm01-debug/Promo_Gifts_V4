@@ -14,6 +14,7 @@ import {
   BUCKET_ENVIO,
   type CanalEnvio,
   conferirArquivo,
+  MAX_BYTES_PDF_ORCAMENTO,
   nomeSeguro,
   type TipoMaterial,
 } from './regras';
@@ -200,6 +201,9 @@ async function emitirOrcamento(pedido: PedidoEnvio): Promise<ResultadoEnvio> {
 
   const arquivo = await conferirArquivo(await pedido.arquivo(), 'orcamento');
   if (!arquivo.ok) return falha(arquivo.aviso);
+  if (arquivo.dados.byteLength > MAX_BYTES_PDF_ORCAMENTO) {
+    return falha('O PDF do orçamento passa de 10 MB, o limite do Champions.');
+  }
   const copia = await invokeEdge<{ ok?: boolean }>('quote-sync-promo-champions', {
     body: { quote_id: pedido.materialId, pdf_base64: base64(arquivo.dados) },
     timeoutMs: 30_000,
