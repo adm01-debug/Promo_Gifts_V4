@@ -33,6 +33,8 @@ export interface BackendDataTable {
   grupo: BackendDataGroupId;
   /** Coluna de ordenação padrão (a mais recente primeiro quando for data). */
   ordenarPor?: string;
+  /** Colunas a ler, quando a tabela tem coluna que nem o administrador lê direto. Padrão: todas. */
+  colunas?: string[];
   /** `true` quando o padrão deve ser decrescente (logs, eventos). */
   decrescente?: boolean;
 }
