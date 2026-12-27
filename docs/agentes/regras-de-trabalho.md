@@ -156,9 +156,9 @@ retorna 403 em write; `git push` e `gh` só funcionam quando o repo é fonte aut
   aceitos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`, `style`, `hotfix`,
   `revert`, `merge` (REGRA #6, `commitlint.config.js`).
 - "CI verde" (regra 7 do Fluxo Git) = todos os checks required de `main` concluídos com sucesso. A lista
-  oficial é `.github/required-checks.json` (hoje: "Gate Final - Deploy Ready", "Compare GitHub × Canonical",
-  "Analyze (javascript-typescript)", "Gate E23 - Secret Scan (gitleaks)", "Assert Gate Final is required on
-  main").
+  declarada é `.github/required-checks.json` (hoje: "Gate Final - Deploy Ready", "Analyze
+  (javascript-typescript)" e "Gate E23 - Secret Scan (gitleaks)"). O ruleset ativo exige "Gate Final - Deploy
+  Ready" e "Liberacao de banco" (conferido em 27/12/2026; ver `docs/BRANCH_PROTECTION.md`).
 - **Mudança de governança exige PR, mesmo de CODEOWNER.** Qualquer alteração em `.github/**`,
   `.github/CODEOWNERS`, `supabase/migrations/**`, `scripts/check-*` ou `.gitleaks.toml` nasce em branch e PR —
   nunca push direto em `main`, nem para o dono da conta. Motivo: incidente de 2026-09-17 (29+ commits de

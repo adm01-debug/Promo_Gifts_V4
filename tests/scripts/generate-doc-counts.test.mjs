@@ -53,6 +53,7 @@ describe('generate-doc-counts — contadores', () => {
     fs.mkdirSync(path.join(root, 'supabase', 'migrations'), { recursive: true });
     fs.mkdirSync(path.join(root, 'supabase', 'functions', 'fn-a'), { recursive: true });
     fs.mkdirSync(path.join(root, 'supabase', 'functions', '_shared'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'supabase', 'functions', 'tests'), { recursive: true });
     fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
     fs.writeFileSync(path.join(root, 'supabase', 'migrations', '20260101000000_a.sql'), '');
     fs.writeFileSync(path.join(root, 'supabase', 'migrations', 'README.md'), '');
@@ -60,7 +61,7 @@ describe('generate-doc-counts — contadores', () => {
 
     const counts = collectCounts(root);
     expect(counts.migrations).toBe(1);
-    expect(counts.edge_functions).toBe(1); // _shared não conta
+    expect(counts.edge_functions).toBe(1); // _shared e tests não contam
     expect(counts.workflows).toBe(1);
   });
 });

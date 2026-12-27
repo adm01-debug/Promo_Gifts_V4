@@ -1,6 +1,8 @@
 # ADR 0001 — SSOT em Banco Externo (Catálogo & CRM)
 
-**Status:** Accepted · **Date:** 2025-Q4
+> **Superado.** A fonte da verdade atual é o banco do próprio app (`doufsxqlfjyuvxuezpln`, ver `AGENTS.md`); o CRM externo é lido pela edge `crm-db-bridge`. O texto abaixo é histórico.
+
+**Status:** Superseded · **Date:** 2025-Q4
 
 ## Contexto
 O Promo Gifts opera com 3 ambientes Supabase: Local (auth/orçamentos), Catálogo (produtos) e CRM (empresas). Duplicar produtos/empresas no banco local geraria divergência crônica.

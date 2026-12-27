@@ -1,6 +1,6 @@
 # Storage — Política Oficial de Buckets Públicos
 
-**Última atualização**: 2026-12-08 (L131 — `mockup-assets` deixa de ser público)
+**Última atualização**: 2026-12-27 (conferido em `storage.buckets`: nenhum bucket público)
 **Owner**: Joaquim + Tech Lead
 **Aplicável a**: project Supabase `doufsxqlfjyuvxuezpln` (Promo_Gifts)
 
@@ -18,9 +18,10 @@
 | `component-media` | ❌ privado | mídia de componentes de kit | uploads e leitura por authenticated |
 | `art-files` | ❌ privado | PDFs de proposta (`quotes/{quoteId}/…`) e artes anexas | URL assinada de 7 dias (`QUOTE_PDF_SIGNED_URL_TTL_SECONDS`) |
 | `mockup-assets` | ❌ privado (L131) | logos, mockups e layouts do módulo Mockup, em `{uid}/…` | dono lê/grava/exclui a pasta dele; supervisor+ lê todas; URL assinada de 7 dias |
-| `avatars` | ✅ público | foto de perfil de usuário (não é PII sensível, serve `<img>` em toda a UI) | justificado abaixo |
+| `avatars` | ❌ privado | foto de perfil de usuário | URL assinada (`src/hooks/storage/useSignedAvatarUrl.ts`) |
+| `tarefas-anexos` | ❌ privado | anexos de tarefas | — |
 
-**Único bucket público: `avatars`.**
+**Não há bucket público.**
 
 ### `mockup-assets` — por que deixou de ser público (L131)
 
@@ -63,11 +64,7 @@ const { data, error } = await supabase.storage
 
 ### Buckets públicos justificados
 
-#### avatars
-
-- **Justificativa**: foto de perfil exibida em toda a UI (avatar de usuário, comentários, histórico). Servir por URL assinada exigiria assinatura a cada render de lista.
-- **Conteúdo permitido**: imagem (`image/png`, `image/jpeg`, `image/webp`) até o limite do bucket.
-- **Conteúdo proibido**: documento, comprovante, arte de cliente, qualquer arquivo que não seja foto de perfil.
+Nenhum hoje.
 
 ### Legado: URLs públicas gravadas antes do L131
 
@@ -97,7 +94,7 @@ Quando algum bucket precisar ser público (ex: assets de marketing servidos sem 
 - **Antes**: `public=true`, criado em 2026-05-12 16:36 UTC (mesmo dia da Fase 2)
 - **Conteúdo**: 0 objetos (não chegou a receber upload em produção)
 - **Motivo de fechar**: recibos contêm dados de destinatário (PII) — bucket público violaria LGPD
-- **Depois**: `public=false`, policy `recibos_public_read` removida (SELECT a `public`), policy `recibos_authenticated_read` (SELECT para `authenticated`) **pendente de criação via dashboard Supabase**
+- **Depois**: `public=false`, policy `recibos_public_read` removida (SELECT a `public`), e policy `recibos_authenticated_read` (SELECT para `authenticated`) criada depois
 - **Recomendação para o frontend**: usar signed URLs ao gerar links de visualização de recibos para clientes externos
 
 ### Bucket `scripts`
@@ -108,54 +105,9 @@ Quando algum bucket precisar ser público (ex: assets de marketing servidos sem 
 - **Depois**: `public=false`
 - **Próximo passo recomendado**: confirmar se `worker.sh` ainda é referenciado em algum cron/worker; se não for, mover para repositório de IaC ou deletar
 
-## Gap pendente — ação obrigatória pelo dashboard Supabase
+## Policy de `recibos-entrega`
 
-A criação da policy SELECT `recibos_authenticated_read` em `storage.objects` foi **comprovadamente impossível via MCP/SQL** após múltiplas tentativas:
-
-| Tentativa | Mecanismo | Resultado |
-|---|---|---|
-| 1 | `execute_sql` direto | `ERROR 42501: must be owner of relation objects` |
-| 2 | `apply_migration` (roda como `postgres`) | Mesmo erro 42501 |
-| 3 | `apply_migration` com `SET LOCAL ROLE supabase_storage_admin` | `ERROR 42501: permission denied to set role` |
-
-Causa raiz confirmada (validado em 2026-05-12 via MCP `execute_sql`):
-
-```sql
--- 1) Confirmar owner de storage.objects:
-SELECT current_user, session_user,
-       (SELECT rolname FROM pg_roles WHERE oid = relowner) AS objects_owner,
-       pg_has_role(current_user, 'supabase_storage_admin', 'MEMBER')
-         AS is_member_of_storage_admin
-FROM pg_class
-WHERE relname='objects' AND relnamespace='storage'::regnamespace;
--- => current_user=postgres
---    objects_owner=supabase_storage_admin
---    is_member_of_storage_admin=false
-```
-
-Portanto: `postgres` não é owner **nem** membro de `supabase_storage_admin`. Sem ALTER ou GRANT prévio (que só `supabase_storage_admin` pode emitir), `CREATE POLICY` em `storage.objects` falha com `42501`.
-
-Sem essa policy, **usuários autenticados não conseguem ler arquivos do bucket `recibos-entrega` via cliente JS** (signed URLs geradas server-side continuam funcionando porque usam `service_role`).
-
-### Como criar (única opção viável: Dashboard Supabase)
-
-1. Abrir <https://supabase.com/dashboard/project/doufsxqlfjyuvxuezpln/storage/policies>
-2. Localizar a tabela `objects` (schema `storage`) → clicar **New policy**
-3. Escolher template **"For full customization"** → preencher:
-   - **Policy name**: `recibos_authenticated_read`
-   - **Allowed operation**: marcar apenas **SELECT**
-   - **Target roles**: `authenticated`
-   - **USING expression**: `bucket_id = 'recibos-entrega'`
-   - **WITH CHECK expression**: deixar em branco
-4. **Review** → **Save policy**
-
-**Validação pós**:
-
-```sql
-SELECT policyname, cmd, roles::text FROM pg_policies
-WHERE schemaname='storage' AND tablename='objects' AND policyname LIKE 'recibos%';
--- Esperado: 3 linhas — recibos_authenticated_read (SELECT), recibos_authenticated_write (INSERT), recibos_authenticated_update (UPDATE)
-```
+`recibos_authenticated_read`, `_write` e `_update` existem em `storage.objects` (conferido em 27/12/2026).
 
 ## Procedimento para revisar/alterar este documento
 

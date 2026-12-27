@@ -1,6 +1,6 @@
 # Security Runbook — Promo Gifts
 
-Documentação operacional do Security Center (`/admin/seguranca-acesso`). Para arquitetura completa veja `mem://security/production-hardening-baseline`.
+Documentação operacional do Security Center (`/admin/seguranca-acesso`). Para arquitetura completa veja `.lovable/memory/security/production-hardening-baseline.md`.
 
 ## 1. Como usar o Security Center
 
@@ -59,7 +59,5 @@ Auditoria automática registrada em `admin_audit_log` com IP, UA, e contagem de 
 
 ## 7. Referências internas
 
-- Hardening baseline: `mem://security/production-hardening-baseline`
-- Anti-scraping: `mem://security/anti-scraping-protection`
-- MFA admin: `mem://security/system-auth-and-access-governance-v2`
-- Disaster recovery: `mem://architecture/operational-resilience-and-disaster-recovery`
+- Hardening baseline: `.lovable/memory/security/production-hardening-baseline.md`
+- Disaster recovery: `docs/DISASTER_RECOVERY.md`

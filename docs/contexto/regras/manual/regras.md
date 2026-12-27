@@ -132,6 +132,13 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 - Não existe "preço de tabela" separado, então não há trava `sale_price < price × 0,70`.
 - Dinheiro é calculado e exibido **com centavos**: arredondamento em 2 casas
   (`src/logic/quotes/calculations.ts:15`), formato BRL com 2 casas (`src/lib/format.ts:8`).
+- **Total da proposta** (`calculateQuoteTotals`, `src/hooks/quotes/quoteHelpers.ts`). O arredondamento é **por
+  linha** quando há margem de negociação:
+  `subtotal = Σ [ arred(preço unitário × (1 + margem)) × quantidade + Σ arred(gravação × (1 + margem)) ]`;
+  `total = arred(subtotal − desconto + frete)`, com frete só no tipo `fob_pre`.
+  Exemplo: 7 × R$ 1,01 com 13% → unitário R$ 1,14 → linha R$ 7,98 (arredondar só a soma daria R$ 7,99).
+  O gatilho do banco (`fn_quotes_recalc_subtotal_from_items`) ainda arredonda uma vez só, na soma; a correção
+  está na PR #6065, ainda não aplicada.
 - Custo de produto é informação restrita a supervisor ou acima.
 - Depois de o item estar no orçamento, só supervisor ou acima troca o preço unitário
   (`prevent_non_admin_quote_item_price_change`, `…baseline_schema.sql:78505`).
@@ -260,5 +267,4 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | Expirar orçamento enviado sem resposta, rascunho e link de magazine (§6)? | Hoje só `valid_until` expira orçamento | Média |
 | Existe comissão por venda para o vendedor? Como é calculada? | Implementar dashboard de comissões se existir | Alta |
 | Quais são os critérios de qualificação para PromoChampions? | Regras do programa de fidelidade de vendedores | Alta |
-| Schemas `analytics`, `supplier_stricker`, `cf_recon`, `prod_audit`, `classification_audit` sem migration de criação — são oficiais? | Risco de drift silencioso se não documentados | Alta |
 | `deploy-vercel.yml` existe e o secret `VERCEL_TOKEN` não está configurado no GitHub | Deploy Vercel manual não funciona | Alta |

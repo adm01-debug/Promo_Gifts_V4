@@ -1,6 +1,9 @@
 # Ambientes e Paridade Mínima (local / CI / staging)
 
-> Última revisão: 2026-05-25
+> Última revisão: 2026-12-27
+
+**Não há staging dedicado nem banco de staging.** O que este documento chama de "staging" é o preview da Vercel,
+que usa o banco de produção (`doufsxqlfjyuvxuezpln`, fixado em `client.ts`): não testar escrita destrutiva nele.
 
 ## 1) Objetivo
 
@@ -17,13 +20,13 @@ Este documento define:
 
 ### Local (desenvolvimento)
 - Uso: desenvolvimento diário, debug, testes rápidos.
-- Runtime principal: Node.js 20 LTS + npm.
+- Runtime principal: Node.js 22 (`.nvmrc`) + npm.
 - Fonte de variáveis: `.env.local` (não versionado).
 - Banco/serviços: pode usar endpoints reais ou stubs, dependendo da task.
 
 ### CI (GitHub Actions)
 - Uso: gates obrigatórios de qualidade (lint, typecheck, testes, segurança).
-- Runtime principal: Node.js 20 LTS + npm (sem estado persistente entre jobs).
+- Runtime principal: Node.js 22 (`.nvmrc`) + npm (sem estado persistente entre jobs).
 - Fonte de variáveis: GitHub Secrets/Variables e arquivos de exemplo para testes específicos (ex.: `.env.e2e.example`).
 - Banco/serviços: preferencialmente stubs/mocks; integrações reais somente quando o job for explicitamente de integração.
 
@@ -99,7 +102,7 @@ Inventários e contexto:
 
 Checklist de baseline:
 
-- [ ] **Mesma major de Node** (atual: 20 LTS).
+- [ ] **Mesma major de Node** (atual: 22, `.nvmrc`).
 - [ ] **Mesmo gerenciador de pacotes** (`npm`) e lockfile versionado.
 - [ ] `VITE_SUPABASE_URL` presente nos dois ambientes.
 - [ ] `VITE_SUPABASE_PUBLISHABLE_KEY` presente nos dois ambientes.

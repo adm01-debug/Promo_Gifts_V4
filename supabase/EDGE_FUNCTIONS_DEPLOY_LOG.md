@@ -13,8 +13,7 @@ corolário "caminho único para deploy de edge function" em `CLAUDE.md`
 `docs/plans/PLANO_CONSOLIDACAO_AUDITORIAS_100_ETAPAS_2026-09-24.md`.
 
 **Caminho normal:** `.github/workflows/deploy-edge-functions.yml`
-(`workflow_dispatch` com `function_name`, ou automático em `push` para `main`
-tocando `supabase/functions/**`). Cada deploy bem-sucedido grava aqui uma
+(`workflow_dispatch` com `function_name`; não há deploy automático em `push`). Cada deploy bem-sucedido grava aqui uma
 linha automaticamente (job `ledger` do mesmo workflow) e abre um PR com o
 recibo — nunca commit direto em `main`.
 

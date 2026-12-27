@@ -100,13 +100,18 @@ SELECT current_setting('app.supabase_anon_key', true)           AS anon_key_pres
 **Checklist pós-rotação:**
 
 ```sql
--- 1) Validar comandos dos jobs (não pode conter host fixo nem 'eyJ...')
+-- 1) Validar comandos dos jobs (não pode conter chave 'eyJ...'; o host do projeto é fixo no comando)
 SELECT jobname, command
   FROM cron.job
  WHERE jobname IN ('connections-auto-test','external-db-bridge-keepalive');
 
--- 2) Disparo manual de fumaça
-SELECT public.run_connections_auto_test();
+-- 2) Disparo manual de fumaça (mesma chamada do cron; escreve, exige autorização)
+SELECT net.http_post(
+  url := 'https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/connections-auto-test',
+  headers := jsonb_build_object('Content-Type','application/json',
+             'x-cron-secret', public.get_edge_function_secret('CONNECTIONS_AUTO_TEST_SECRET')),
+  body := '{"trigger":"cron"}'::jsonb
+);
 
 -- 3) Saúde recente do cron
 SELECT j.jobname, d.status, d.return_message, d.start_time

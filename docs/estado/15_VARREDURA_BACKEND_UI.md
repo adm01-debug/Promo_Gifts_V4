@@ -52,7 +52,7 @@ Conclusão medida: **0 RPC de negócio sem consumidor**. O que não tem tela é 
 |---|---|---|---|
 | `public.crm_seller_identity_links` (deny-all) + 3 RPCs admin | só escrita pelo bridge `crm-db-bridge` | `/admin/vinculos-vendedor-crm` | #4165 + #4178 |
 | `public.ramo_atividade` (22 linhas) e `public.ramo_atividade_filho` (108) | só por SQL | aba `ramos` de `/admin/cadastros` | #4180 |
-| `public.anon_catalog_grant_audit_log` (523 snapshots) + `fn_anon_catalog_grant_audit_run()` | só por SQL | aba `Exposição anon` de `/admin/seguranca-e-acesso` | #4182 |
+| `public.anon_catalog_grant_audit_log` (523 snapshots) + `fn_anon_catalog_grant_audit_run()` | só por SQL | aba `Exposição anon` de `/admin/seguranca-acesso` | #4182 |
 
 Verificação de produção das duas últimas (medida, não inferida):
 
