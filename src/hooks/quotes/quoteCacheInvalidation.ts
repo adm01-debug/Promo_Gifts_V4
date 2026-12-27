@@ -20,6 +20,10 @@ export const QUOTE_DEPENDENT_QUERY_KEYS: ReadonlyArray<readonly unknown[]> = [
   ['quote-item-counts'],
   ['my-discount-requests-widget'],
   ['seller-discount-limits'],
+  ['client-quotes'],
+  ['my-recent-quotes-widget'],
+  ['dashboard-sales-kpis'],
+  ['sales-goal-quotes'],
 ];
 
 type QueryInvalidator = Pick<QueryClient, 'invalidateQueries'>;

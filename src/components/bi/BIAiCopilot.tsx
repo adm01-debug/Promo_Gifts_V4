@@ -249,7 +249,12 @@ export function BIAiCopilot({ open, onOpenChange, clientId, clientName, ramoAtiv
             disabled={loading}
             className="flex-1"
           />
-          <Button type="submit" size="icon" disabled={loading || !input.trim()}>
+          <Button
+            type="submit"
+            size="icon"
+            aria-label="Enviar pergunta"
+            disabled={loading || !input.trim()}
+          >
             <Send className="h-4 w-4" />
           </Button>
         </form>

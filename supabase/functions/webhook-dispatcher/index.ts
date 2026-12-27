@@ -12,7 +12,9 @@
 // Ver: supabase/functions/_shared/dispatcher-auth.ts
 import { crypto } from "https://deno.land/std@0.224.0/crypto/mod.ts";
 import { encodeHex } from "https://deno.land/std@0.224.0/encoding/hex.ts";
+import { antiReplayHeaders } from "./anti-replay.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 import { WebhookDispatcherSchemas } from "../_shared/contracts/schemas/webhook-dispatcher.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { authorizeDispatcher, constantTimeEqual } from "../_shared/dispatcher-auth.ts";
@@ -174,6 +176,7 @@ Deno.serve(async (req) => {
       // fix_version=2026-07-09-webhook-header-compat: lê signature_header do registro (x-webhook-signature para Champions V2)
       const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
       if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
+      Object.assign(headers, await antiReplayHeaders(secret, crypto.randomUUID(), bodyJson));
       const destino = await assertSafeFetchTarget(hook.url);
       if (!destino.ok) {
         const host = endpointHost(hook.url);
@@ -314,6 +317,7 @@ Deno.serve(async (req) => {
           event_type: event, endpoint: metricEndpoint, attempt, payload_bytes: bodyBytes, ...m,
         });
 
+      const deliveryId = crypto.randomUUID();
       while (attempt < max && !success) {
         attempt++;
         let metricRecorded = false;
@@ -344,6 +348,7 @@ Deno.serve(async (req) => {
           // fix_version=2026-07-09-webhook-header-compat: lê signature_header do registro (x-webhook-signature para Champions V2)
           const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
           if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
+          Object.assign(headers, await antiReplayHeaders(secret, deliveryId, bodyJson));
 
           const destino = await assertSafeFetchTarget(hook.url);
           if (!destino.ok) {
@@ -472,9 +477,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro desconhecido";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível disparar o webhook.', logLabel: '[webhook-dispatcher]' });
   }
 });

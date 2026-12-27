@@ -10,7 +10,9 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { acquireAiQuota, logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
+import { aiRateLimit } from '../_shared/ai-rate-limit.ts';
 import { buildKitAiResponse } from './response.ts';
+import { reportServerError } from '../_shared/error-report.ts';
 // ============================================================
 // EDGE FUNCTION: kit-ai-builder
 // Recebe um prompt natural e devolve uma sugestão estruturada de kit
@@ -72,6 +74,9 @@ Deno.serve(async (req: Request) => {
     if (!contractResult.ok) return contractResult.response;
     const { data: body, responseHeaders } = contractResult;
     const prompt = body.prompt.trim();
+
+    const limited = await aiRateLimit(authCtx.userId, 'kit-ai-builder', corsHeaders);
+    if (limited) return limited;
 
     // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
     // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
@@ -240,6 +245,12 @@ Use português do Brasil. Seja conciso e prático.`;
         issues: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')),
       });
       await logCall({ status: 'error', errorMessage: 'schema_validation_failed' });
+      reportServerError({
+        fn: 'kit-ai-builder',
+        status: 502,
+        error: new Error('resposta da IA não pôde ser validada'),
+        extra: { campos: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')) },
+      });
       return new Response(JSON.stringify({ error: 'Resposta da IA não pôde ser validada' }), {
         status: 502,
         headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },

@@ -45,6 +45,7 @@ import {
 } from '@/hooks/assistant/useSalesAssistantCandidates';
 
 import { SalesAssistantProductRow } from './SalesAssistantProductRow';
+import { useClientQuotedProducts } from '@/hooks/assistant/useClientQuotedProducts';
 import {
   SalesAssistantEmPreparacao,
   SalesAssistantError,
@@ -97,6 +98,7 @@ export function SalesAssistantCard({ clientId }: SalesAssistantCardProps) {
   } = useClientBrandSignals(clientId);
 
   const candidatosQuery = useSalesAssistantCandidates(sinais);
+  const jaOrcados = useClientQuotedProducts(clientId);
   const candidatos = candidatosQuery.data ?? [];
 
   const pedido: PedidoDeEncaixe = {
@@ -148,7 +150,11 @@ export function SalesAssistantCard({ clientId }: SalesAssistantCardProps) {
       <>
         <ul className="space-y-1">
           {candidatos.map((candidato) => (
-            <SalesAssistantProductRow key={candidato.produtoId} candidato={candidato} />
+            <SalesAssistantProductRow
+              key={candidato.produtoId}
+              candidato={candidato}
+              jaOrcado={jaOrcados.get(candidato.produtoId)}
+            />
           ))}
         </ul>
         {notaHonesta !== null && (

@@ -351,7 +351,9 @@ export default function QuotesListPage() {
                     ? { label: 'Ver todos (mais recentes)', onClick: () => setSortBy('newest') }
                     : hasActiveFilters
                       ? { label: 'Limpar filtros', onClick: handleClearFilters }
-                      : { label: 'Criar Orçamento', onClick: () => navigate('/orcamentos/novo') }
+                      : error
+                        ? undefined // lista vazia por falha: não convidar a recriar o que já existe
+                        : { label: 'Criar Orçamento', onClick: () => navigate('/orcamentos/novo') }
                 }
               />
             ) : (
@@ -373,6 +375,7 @@ export default function QuotesListPage() {
                   toast.success(`${successCount} orçamento(s) atualizado(s)`);
                   if (status === 'approved' && successCount > 0) {
                     confetti({
+                      disableForReducedMotion: true,
                       particleCount: 80,
                       spread: 60,
                       origin: { y: 0.7 },

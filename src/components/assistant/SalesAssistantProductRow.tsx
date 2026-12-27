@@ -38,6 +38,7 @@ import {
   type ChaveDeSinal,
 } from '@/lib/assistant/buildReason';
 import type { CandidatoDeEncaixe } from '@/hooks/assistant/useSalesAssistantCandidates';
+import type { JaOrcado } from '@/lib/assistant/buildReason';
 
 /**
  * Máximo teórico da nota: 30 (ramo) + 25 (cor) + 15 (giro) + 12 (novidade) +
@@ -87,11 +88,12 @@ function rotuloDoSinal(chave: ChaveDeSinal, candidato: CandidatoDeEncaixe): stri
 
 interface SalesAssistantProductRowProps {
   readonly candidato: CandidatoDeEncaixe;
+  readonly jaOrcado?: JaOrcado | null;
 }
 
-export function SalesAssistantProductRow({ candidato }: SalesAssistantProductRowProps) {
+export function SalesAssistantProductRow({ candidato, jaOrcado }: SalesAssistantProductRowProps) {
   const sinaisQuePontuaram = ORDEM_DOS_SINAIS.filter((chave) => candidato.sinais[chave]);
-  const motivo = buildReason(candidato.sinais, candidato.dados);
+  const motivo = buildReason(candidato.sinais, { ...candidato.dados, jaOrcado });
   const nome = candidato.nome.trim() !== '' ? candidato.nome : 'Produto sem nome no cadastro';
   const leituraDaNota = `Encaixe ${candidato.score} de ${SCORE_MAXIMO} pontos`;
 

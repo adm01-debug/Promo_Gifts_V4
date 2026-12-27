@@ -134,7 +134,14 @@ Perguntas para a entrevista. Cada uma parte de um fato conferido no código — 
   (`src/lib/feature-flags.ts:96-98`; cartão `t_bc0b9366`, plano `s49b`).
 - O módulo não tem plano próprio documentado (MU-001 em
   `docs/auditoria-planejado-nao-executado-2026-10-11/A05_magazine_mockup_ia.md`).
-- O provedor/modelo efetivo de IA do Magic Up não está documentado (MU-006, mesma fonte).
+- ~~O provedor/modelo efetivo de IA do Magic Up não está documentado~~ (MU-006). Lido em 27/12/2026 na tabela
+  `ai_function_routing` (é ela que manda; o nome de modelo no código é só o pedido padrão):
+
+  | Função | Provedor / modelo | Reserva |
+  |---|---|---|
+  | `generate-ad-image` | google / gemini-3-pro-image-preview | lovable gemini-2.5-flash-image-preview, openai gpt-image-1, google gemini-2.5-flash-image |
+  | `generate-ad-image-fast` | google / gemini-2.5-flash-image | lovable gemini-2.5-flash-image-preview, openai gpt-image-1 |
+  | `generate-ad-prompt`, `magic-up-score` | deepseek / deepseek-v4-flash | openai gpt-5-mini, anthropic claude-haiku-4-5 |
 
 ## 4. Achados da auditoria que **não** têm cartão rastreável aqui
 

@@ -30,30 +30,13 @@ export function useIPValidation() {
   // Buscar IP atual do usuário (Opcional - Edge Function já identifica via headers)
   const fetchCurrentIP = useCallback(async (): Promise<string | null> => {
     try {
-      // Usar a nossa própria edge function que é mais confiável e contorna AdBlockers
-      const { data, error } = await invokeEdge<{ ip?: string }>('get-visitor-info');
-      if (error || !data?.ip) {
-        logger.warn('Fallback to secondary IP identification');
-        const ipCtrl = new AbortController();
-        const ipTimeout = setTimeout(() => ipCtrl.abort(), 5000);
-        const response = await fetch('https://api.ipify.org?format=json', {
-          signal: ipCtrl.signal,
-        })
-          .catch(() => null)
-          .finally(() => clearTimeout(ipTimeout));
-        if (response) {
-          try {
-            const ipData = (await response.json()) as { ip?: string };
-            return ipData?.ip ?? null;
-          } catch {
-            // Non-JSON body (e.g. a rate-limit HTML page) would otherwise throw and be
-            // swallowed by the outer catch — treat it as "IP unknown" explicitly.
-            return null;
-          }
-        }
-        return null;
+      // Só a nossa função: o IP não sai para terceiros. Uma segunda tentativa cobre falha passageira.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const { data, error } = await invokeEdge<{ ip?: string }>('get-visitor-info');
+        if (!error && data?.ip) return data.ip;
+        logger.warn('get-visitor-info sem IP');
       }
-      return data.ip;
+      return null;
     } catch (error) {
       logger.error('Error fetching current IP:', error);
       return null;

@@ -33,6 +33,8 @@ export const ALLOWED_SECRET_NAMES: ReadonlySet<string> = new Set([
   // o quote-sync-promo-champions resolve estas duas via resolveCredential().
   'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL',
   'QUOTE_SYNC_API_KEY',
+  // Antivírus do envio de arquivos (edge secure-upload).
+  'VIRUSTOTAL_API_KEY',
 ]);
 
 export const ALLOWED_SECRET_PREFIXES: readonly string[] = [

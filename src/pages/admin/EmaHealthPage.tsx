@@ -92,8 +92,8 @@ export default function EmaHealthPage() {
           <CardHeader>
             <CardTitle className="text-base">Componentes do pipeline</CardTitle>
             <CardDescription>
-              Refresh automático a cada 60 segundos. Dados via <code>fn_ema_pipeline_health()</code>
-              .
+              Refresh automático a cada 60 segundos. Dados pela função de borda{' '}
+              <code>ema-pipeline-health</code>.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -106,8 +106,8 @@ export default function EmaHealthPage() {
             ) : error ? (
               <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                 <AlertTriangle className="h-4 w-4" />
-                Não foi possível executar <code className="mx-1">fn_ema_pipeline_health</code>.
-                Verifique se a função existe no banco canônico.
+                Não foi possível consultar a função de borda
+                <code className="mx-1">ema-pipeline-health</code>. Verifique se ela está publicada.
               </div>
             ) : !data || data.length === 0 ? (
               <div className="py-10 text-center text-sm text-muted-foreground">

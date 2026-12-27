@@ -29,7 +29,7 @@ export function ProductSearch({ onSelect, selectedProduct }: ProductSearchProps)
       sku: p.sku,
       price: p.sale_price ?? 0,
       images: p.images || (p.primary_image_url ? [p.primary_image_url] : []),
-      category_name: null,
+      category_name: p.category_name,
       supplier_reference: p.supplier_reference,
       brand: p.brand,
     }));

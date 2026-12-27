@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { logger } from '@/lib/logger';
-
-const STORAGE_KEY = 'product-favorites';
+import { FAVORITES_KEY as STORAGE_KEY, switchFavoritesOwner } from '@/stores/favoritesOwner';
 
 export interface FavoriteVariantInfo {
   color_name?: string | null;
@@ -30,6 +29,8 @@ interface FavoritesActions {
   isFavorite: (productId: string) => boolean;
   clearFavorites: () => void;
   getFavoriteVariant: (productId: string) => FavoriteVariantInfo | undefined;
+  /** Carrega a lista de quem está logado (`null` ao sair). */
+  setOwner: (userId: string | null) => void;
 }
 
 interface FavoritesStore extends FavoritesState, FavoritesActions {
@@ -113,6 +114,21 @@ export const useFavoritesStore = create<FavoritesStore>((set, get) => {
     clearFavorites: () => {
       saveToStorage([]);
       set({ favorites: [], favoriteIds: new Set(), favoriteCount: 0 });
+    },
+
+    setOwner: (userId: string | null) => {
+      try {
+        switchFavoritesOwner(userId);
+      } catch (err) {
+        logger.warn('[useFavoritesStore] Failed to switch favorites owner', err);
+        return;
+      }
+      const next = loadFromStorage();
+      set({
+        favorites: next,
+        favoriteIds: new Set(next.map((f) => f.productId)),
+        favoriteCount: next.length,
+      });
     },
   };
 });

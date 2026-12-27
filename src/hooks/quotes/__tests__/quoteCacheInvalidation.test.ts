@@ -29,6 +29,10 @@ describe('invalidateQuoteCaches', () => {
       ['quote-item-counts'],
       ['my-discount-requests-widget'],
       ['seller-discount-limits'],
+      ['client-quotes'],
+      ['my-recent-quotes-widget'],
+      ['dashboard-sales-kpis'],
+      ['sales-goal-quotes'],
     ]);
   });
 

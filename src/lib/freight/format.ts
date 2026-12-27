@@ -13,7 +13,7 @@ const GRAMS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const M3 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Abaixo de 1 kg o peso sai em gramas: `0,0 kg` não diz nada ao cliente. */
-function formatWeight(grams: number): string {
+export function formatWeight(grams: number): string {
   const rounded = Math.round(grams);
   return rounded < 1000 ? `${GRAMS.format(rounded)} g` : `${KG.format(grams / 1000)} kg`;
 }

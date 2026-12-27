@@ -67,7 +67,7 @@
 ### Utilitários
 
 ```typescript
-import { useTheme } from '@/hooks/useTheme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const { theme, setTheme } = useTheme();
 // theme: 'light' | 'dark' | 'system'

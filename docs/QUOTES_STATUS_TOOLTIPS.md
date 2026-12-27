@@ -92,7 +92,7 @@ Consequências:
 ## 4. Estado atual (cancelled já liberado)
 
 1. **Banco**: nada a aplicar no canônico — o CHECK já contempla `cancelled`. O
-   draft `qa/migrations-draft/2026-06-27_quotes_status_allow_cancelled.sql` seria
+   draft `qa/migrations-draft/_archived/2026-06-27_quotes_status_allow_cancelled.sql` seria
    um no-op aqui e **nunca** deve rodar no Lovable Cloud `pqpdolkaeqlyzpdpbizo`.
 2. **Seed** (`e2e/helpers/quotes-status-seed.ts`): `unseedable_reason` removido do
    alvo `cancelled`; o seed resolve `organization_id` e insere os 14 alvos.

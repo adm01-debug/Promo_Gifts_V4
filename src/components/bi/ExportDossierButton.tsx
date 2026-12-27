@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function ExportDossierButton({ clientId }: Props) {
-  const { isReady, isExporting, exportPDF } = useBIDossierExport(clientId);
+  const { isReady, isExporting, isSimulated, exportPDF } = useBIDossierExport(clientId);
 
   const handleClick = async () => {
     try {
@@ -33,6 +33,7 @@ export function ExportDossierButton({ clientId }: Props) {
       variant="outline"
       size="sm"
       className="gap-2"
+      title={isSimulated ? 'Dados de demonstração não viram dossiê.' : undefined}
     >
       {isExporting ? (
         <>

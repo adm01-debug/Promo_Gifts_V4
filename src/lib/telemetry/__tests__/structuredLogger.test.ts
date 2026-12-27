@@ -10,11 +10,12 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createClientLogger } from '../structuredLogger';
-import { captureException } from '@/lib/sentry';
+import { captureException, captureMessage } from '@/lib/sentry';
 
 // Mock Sentry
 vi.mock('@/lib/sentry', () => ({
   captureException: vi.fn(),
+  captureMessage: vi.fn(),
 }));
 
 // Mock requestId — determinístico para asserts estáveis.
@@ -72,6 +73,17 @@ describe('structuredLogger.ts', () => {
       }),
     );
     expect(consoleSpy.error).toHaveBeenCalled();
+  });
+
+  it('should forward warnings to Sentry without the free-form fields', () => {
+    createClientLogger('test.scope').warn('slow_query', { email: 'alguem@exemplo.com' });
+
+    expect(captureMessage).toHaveBeenCalledWith('test.scope.slow_query', 'warning', {
+      scope: 'test.scope',
+      event: 'slow_query',
+      request_id: 'test-request-id',
+    });
+    expect(captureException).not.toHaveBeenCalled();
   });
 
   it('should serialize non-Error objects passed as "err" or "error"', () => {

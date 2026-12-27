@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import type { NavGroup } from './SidebarNavGroup';
 import { cadastrosNavItems } from './cadastros-nav-items';
+import { adminHiddenItems } from './adminHiddenItems';
 
 /**
  * Grupo "Admin" do menu lateral.
@@ -207,6 +208,20 @@ export const adminGroup: NavGroup = {
       tooltip: 'Veja quanto cada pessoa usou de IA e ajuste a cota antes que ela acabe.',
     },
     {
+      icon: Gauge,
+      label: 'Limites de Uso',
+      href: '/admin/rate-limit',
+      devOnly: true,
+      tooltip: 'Veja quem está batendo nos limites de chamadas do sistema.',
+    },
+    {
+      icon: ShieldAlert,
+      label: 'Tentativas de Login',
+      href: '/admin/login-attempts',
+      devOnly: true,
+      tooltip: 'Acompanhe as tentativas de entrada e os bloqueios.',
+    },
+    {
       icon: Workflow,
       label: 'Workflows IA',
       href: '/admin/workflows',
@@ -367,5 +382,6 @@ export const adminGroup: NavGroup = {
       devOnly: true,
       tooltip: 'Visualize relatórios de auditoria e rastreamento de ações no sistema.',
     },
+    ...adminHiddenItems,
   ],
 };

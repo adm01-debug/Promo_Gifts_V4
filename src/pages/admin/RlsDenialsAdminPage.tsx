@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { TruncationNotice } from '@/components/admin/TruncationNotice';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +28,7 @@ import { ShieldAlert, ArrowLeft, AlertTriangle, RefreshCw, Filter } from 'lucide
 import { cn } from '@/lib/utils';
 
 const ALERT_THRESHOLD_24H = 10;
+const ROW_LIMIT = 500;
 
 interface DenialRow {
   id: string;
@@ -60,7 +62,7 @@ export default function RlsDenialsAdminPage() {
         .select('*')
         .gte('created_at', since)
         .order('created_at', { ascending: false })
-        .limit(500);
+        .limit(ROW_LIMIT);
       if (tableFilter !== 'all') q = q.eq('table_name', tableFilter);
       if (opFilter !== 'all') q = q.eq('operation', opFilter);
       if (emailFilter.trim()) q = q.ilike('user_email', `%${emailFilter.trim()}%`);
@@ -94,11 +96,28 @@ export default function RlsDenialsAdminPage() {
     };
   }, [data]);
 
+  // Sem os filtros: tirar a lista do resultado filtrado deixava só a tabela escolhida.
+  const { data: tableRows } = useQuery({
+    queryKey: ['rls-denials-tables', windowHours],
+    queryFn: async (): Promise<{ table_name: string }[]> => {
+      const since = new Date(Date.now() - Number(windowHours) * 3600 * 1000).toISOString();
+      const { data: rows, error } = await supabase
+        .from('rls_denial_log')
+        .select('table_name')
+        .gte('created_at', since)
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      return rows ?? [];
+    },
+    refetchInterval: 30_000,
+  });
+
   const tables = useMemo(() => {
-    const set = new Set<string>();
-    (data ?? []).forEach((r) => set.add(r.table_name));
+    const set = new Set((tableRows ?? []).map((r) => r.table_name));
+    if (tableFilter !== 'all') set.add(tableFilter);
     return [...set].sort();
-  }, [data]);
+  }, [tableRows, tableFilter]);
 
   const alertActive = stats.last24h >= ALERT_THRESHOLD_24H;
 
@@ -151,6 +170,8 @@ export default function RlsDenialsAdminPage() {
             </AlertDescription>
           </Alert>
         )}
+
+        <TruncationNotice shown={stats.total} limit={ROW_LIMIT} />
 
         {/* KPIs */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -319,7 +340,7 @@ export default function RlsDenialsAdminPage() {
           <CardHeader>
             <CardTitle className="text-base">Eventos ({data?.length ?? 0})</CardTitle>
             <CardDescription>
-              Ordenados do mais recente para o mais antigo. Limite de 500.
+              Ordenados do mais recente para o mais antigo. Limite de {ROW_LIMIT}.
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -3,9 +3,9 @@
 > Documento canônico dos cenários de Row-Level Security esperados para tabelas críticas do vendedor.
 > Use esta matriz para revisar PRs que alterem policies, criar testes e auditar o banco.
 >
-> Planilha equivalente: [`/mnt/documents/rls-matrix-cenarios.xlsx`](../docs/rls-matrix-cenarios.xlsx)
 > Validação automatizada: edge function `rls-integration-tests` (botão **Testar RLS** em `/admin/auditoria-propriedade`).
-> Auditoria contínua: RPC `audit_rls_matrix()` + cron `ownership-audit`.
+> Auditoria: RPC `audit_rls_matrix()`. Linhas de `favorite_lists`, `collections`, `custom_kits`, `magic_up_campaigns` e
+> `quotes` conferidas contra as policies vivas em 27/12/2026.
 
 ## Convenções
 
@@ -19,8 +19,9 @@
 |---|---|
 | `auth.uid()` | UUID do usuário autenticado (JWT). |
 | `has_role(uid, role)` | Verifica papel em `user_roles` (security definer). |
-| `is_admin(uid)` | Atalho para `has_role(uid,'admin') OR has_role(uid,'dev')`. |
-| `can_view_all_sales()` | `true` para admin/dev/finance — bypass de `seller_id` em `orders`/`order_items`. |
+| `is_admin(uid)` | Papel `dev`, `admin` ou `manager`. |
+| `is_coord_or_above(uid)` / `is_supervisor_or_above(uid)` | Papel `dev`, `supervisor`, `admin` ou `manager`. |
+| `can_view_all_sales()` | `true` para `admin`, `manager`, `supervisor` e `dev` — vê além do próprio `seller_id` em `orders`/`order_items`. |
 | `get_user_org_ids(uid)` | Retorna `organization_id`s do supervisor. |
 
 ---
@@ -31,7 +32,7 @@
 |---|---|---|---|---|
 | SELECT | vendedor (dono)     | próprio          | ALLOW | `Users manage own favorite lists` (`user_id = auth.uid()`) |
 | SELECT | vendedor (terceiro) | alheio           | DENY  | Não casa `user_id = auth.uid()` |
-| SELECT | admin               | qualquer         | ALLOW | `Admins read all favorite lists` (`is_admin`) |
+| SELECT | supervisor ou acima | qualquer         | ALLOW | `fl_select_own_or_coord` (`is_coord_or_above`) |
 | SELECT | anon (token)        | compartilhado    | ALLOW | `Public can read shared lists by token` (token válido) |
 | SELECT | anon (sem token)    | qualquer         | DENY  | Sem `shared_token` válido |
 | INSERT | vendedor            | próprio          | ALLOW | `WITH CHECK user_id = auth.uid()` |
@@ -39,7 +40,7 @@
 | UPDATE | vendedor            | próprio          | ALLOW | `USING + WITH CHECK user_id = auth.uid()` |
 | UPDATE | vendedor            | alheio           | DENY  | `USING` falha |
 | DELETE | vendedor            | próprio          | ALLOW | `USING user_id = auth.uid()` |
-| DELETE | vendedor            | alheio           | DENY  | `USING` falha |
+| DELETE | vendedor            | alheio           | DENY  | `fl_delete_own_or_coord`: só o dono ou supervisor ou acima |
 
 ## `collections`
 
@@ -48,7 +49,7 @@
 | SELECT | vendedor (dono)     | próprio          | ALLOW | `Users can manage own collections` |
 | SELECT | vendedor (terceiro) | alheio           | DENY  | `user_id ≠ auth.uid()` |
 | SELECT | anon (token)        | compartilhado    | ALLOW | `Public can view collection by valid share token` |
-| SELECT | admin               | qualquer         | DENY  | ⚠️ Sem policy admin-bypass — admin não enxerga coleções alheias |
+| SELECT | supervisor ou acima | qualquer         | ALLOW | `collections_own_select` (`is_supervisor_or_above`); só leitura |
 | INSERT | vendedor            | próprio          | ALLOW | `WITH CHECK user_id = auth.uid()` |
 | INSERT | vendedor            | alheio           | DENY  | `WITH CHECK` falha |
 | UPDATE | vendedor            | próprio          | ALLOW | `USING + WITH CHECK` |
@@ -60,16 +61,16 @@
 
 | Op | Role/Ator | Escopo | Esperado | Justificativa |
 |---|---|---|---|---|
-| SELECT | vendedor (dono)     | próprio  | ALLOW | `Users can manage own kits` (`user_id OR is_admin`) |
-| SELECT | vendedor (terceiro) | alheio   | DENY  | `user_id ≠ auth.uid()` e não é admin |
-| SELECT | admin               | qualquer | ALLOW | `is_admin(auth.uid())` na própria policy + `Admins can read all kits` |
+| SELECT | vendedor (dono)     | próprio          | ALLOW | `ck_select_own_coord_or_collab` |
+| SELECT | vendedor (terceiro) | alheio           | DENY  | não é dono, colaborador nem supervisor ou acima |
+| SELECT | supervisor ou acima | qualquer         | ALLOW | `ck_select_own_coord_or_collab` (`is_coord_or_above`) |
 | INSERT | vendedor            | próprio  | ALLOW | `WITH CHECK user_id = auth.uid()` |
 | INSERT | vendedor            | alheio   | DENY  | `WITH CHECK` falha |
 | UPDATE | vendedor            | próprio  | ALLOW | `user_id = auth.uid()` |
 | UPDATE | vendedor            | alheio   | DENY  | `USING` falha |
-| UPDATE | admin               | qualquer | ALLOW | `is_admin(auth.uid())` na cláusula `USING/CHECK` |
+| UPDATE | supervisor ou acima | qualquer         | ALLOW | `is_coord_or_above` na policy |
 | DELETE | vendedor            | próprio  | ALLOW | `user_id = auth.uid()` |
-| DELETE | admin               | qualquer | ALLOW | `is_admin(auth.uid())` |
+| DELETE | supervisor ou acima | qualquer         | ALLOW | `is_coord_or_above` na policy |
 
 ## `magic_up_campaigns`
 
@@ -77,7 +78,7 @@
 |---|---|---|---|---|
 | SELECT | vendedor (dono)     | próprio  | ALLOW | `Users can view own Magic Up campaigns` |
 | SELECT | vendedor (terceiro) | alheio   | DENY  | `auth.uid() ≠ user_id` |
-| SELECT | admin               | qualquer | DENY  | ⚠️ Sem policy admin-bypass |
+| SELECT | supervisor ou acima | qualquer         | ALLOW | `campaigns_coordinator read` (`is_coord_or_above`); só leitura |
 | INSERT | vendedor            | próprio  | ALLOW | `WITH CHECK auth.uid() = user_id` |
 | INSERT | vendedor            | alheio   | DENY  | `WITH CHECK` falha |
 | UPDATE | vendedor            | próprio  | ALLOW | `USING + WITH CHECK auth.uid() = user_id` |
@@ -119,7 +120,7 @@
 
 | Op | Role/Ator | Escopo | Esperado | Justificativa |
 |---|---|---|---|---|
-| SELECT | vendedor (dono)     | próprio | ALLOW | `seller_id = auth.uid()` |
+| SELECT | vendedor (dono)     | próprio          | ALLOW | `quotes_select_scope`: membro da organização e (`seller_id`, `created_by` ou `assigned_to`); supervisor ou acima vê todos da organização |
 | SELECT | vendedor (terceiro) | alheio  | DENY  | `seller_id ≠ auth.uid()` |
 | SELECT | anon (token)        | público | ALLOW | `approval_token` válido (rota pública) |
 | INSERT | vendedor            | próprio | ALLOW | `WITH CHECK seller_id = auth.uid()` |

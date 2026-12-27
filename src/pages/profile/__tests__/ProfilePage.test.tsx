@@ -43,6 +43,7 @@ vi.mock('@/components/auth/PasswordStrengthIndicator', () => ({
   PasswordStrengthIndicator: () => null,
 }));
 vi.mock('@/services/authService', () => ({ authService: { updatePasswordSafe: vi.fn() } }));
+vi.mock('@/pages/profile/ProfileSecurityCard', () => ({ ProfileSecurityCard: () => null }));
 
 import ProfilePage from '../ProfilePage';
 

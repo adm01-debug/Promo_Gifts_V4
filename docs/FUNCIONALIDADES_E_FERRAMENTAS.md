@@ -1,5 +1,7 @@
 # 📋 Inventário Completo de Funcionalidades e Ferramentas
 
+> **Histórico (retrato de 03/03/2026).** Não é o inventário atual: rotas em `inventario/estado/`, edges em `docs/EDGE_FUNCTIONS.md`.
+
 > Documento de referência para replicação de padrões em outros projetos  
 > **Última atualização:** 03/03/2026
 
@@ -833,7 +835,6 @@
 ### 20.6 GitHub
 | Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
 |----------------|-------------------|-------------------------|
-| Edge Function Fix Config | `supabase/functions/github-fix-config/index.ts` | Deno, GitHub API |
 
 ### 20.7 Email
 | Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
@@ -1110,7 +1111,6 @@
 | `generate-ad-image` | Geração de imagens publicitárias | Lovable AI Gateway |
 | `generate-ad-prompt` | Geração de prompts publicitários | Lovable AI Gateway |
 | `generate-mockup` | Composição de mockups (canvas, sem IA) | Deno, Canvas (OffscreenCanvas) |
-| `github-fix-config` | Fix de configuração GitHub | GitHub API |
 | `manage-users` | Gestão de usuários admin | Supabase Admin |
 | `materials-api` | API de materiais | External PostgreSQL |
 | `process-queue` | Processamento de filas | Supabase |
@@ -1164,7 +1164,6 @@
 | embla-carousel-react | ^8.0.0 | Carousel |
 | fuse.js | ^7.1.0 | Busca fuzzy |
 | input-otp | ^1.2.4 | Input OTP |
-| react-resizable-panels | ^2.0.11 | Painéis redimensionáveis |
 | react-helmet-async | ^2.0.5 | SEO/Meta tags |
 | vaul | ^0.9.0 | Drawer mobile |
 | zustand | ^4.5.0 | State management |

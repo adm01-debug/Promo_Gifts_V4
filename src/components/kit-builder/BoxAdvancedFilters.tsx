@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
+import { BoxFinishSelect } from '@/components/kit-builder/BoxFinishSelect';
 import { DecimalFilterInput } from '@/components/kit-builder/DecimalFilterInput';
 import type { BoxFilters, KitBox } from '@/lib/kit-builder/types';
 import { cn } from '@/lib/utils';
@@ -22,6 +23,8 @@ interface BoxAdvancedFiltersProps {
   onFiltersChange: (filters: BoxFilters) => void;
   /** Caixas em vista: definem o alcance dos controles deslizantes. */
   boxes: KitBox[];
+  /** Catálogo inteiro: base da contagem por acabamento. */
+  catalog: KitBox[];
   boxTypes: string[];
   finishes: string[];
   materials: string[];
@@ -40,6 +43,7 @@ export function BoxAdvancedFilters({
   filters,
   onFiltersChange,
   boxes,
+  catalog,
   boxTypes,
   finishes,
   materials,
@@ -220,32 +224,12 @@ export function BoxAdvancedFilters({
           )}
 
           {finishes.length > 0 && (
-            <div className="space-y-2">
-              <Label id={`${fieldId}-acabamento`} className="text-xs text-muted-foreground">
-                Acabamento
-              </Label>
-              <Select
-                value={filters.finish || '_all'}
-                onValueChange={(value) =>
-                  onFiltersChange({
-                    ...filters,
-                    finish: value === '_all' ? undefined : value,
-                  })
-                }
-              >
-                <SelectTrigger className="w-full" aria-labelledby={`${fieldId}-acabamento`}>
-                  <SelectValue placeholder="Todos os acabamentos" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="_all">Todos os acabamentos</SelectItem>
-                  {finishes.map((finish) => (
-                    <SelectItem key={finish} value={finish}>
-                      {finish}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <BoxFinishSelect
+              finishes={finishes}
+              catalog={catalog}
+              filters={filters}
+              onFiltersChange={onFiltersChange}
+            />
           )}
         </div>
 
