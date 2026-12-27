@@ -72,7 +72,7 @@ function json(body: unknown, status: number, headers: Record<string, string>) {
 }
 
 async function runStepWithTimeout<T>(promise: Promise<T>): Promise<T> {
-  let timer: number | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('Tempo limite da etapa excedido')), STEP_TIMEOUT_MS);
   });
