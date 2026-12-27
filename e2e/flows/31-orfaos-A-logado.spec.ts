@@ -14,7 +14,7 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../fixtures/test-base";
-import { loginAs } from "../helpers/auth";
+import { loginAs, passarMfaSePedido, type Role } from "../helpers/auth";
 import { gotoAndSettle } from "../helpers/nav";
 
 const AUTH_RE = /\/(login|auth)(\?|#|$)/;
@@ -147,9 +147,11 @@ async function abreOuPula(
   page: import("@playwright/test").Page,
   rota: string,
   testid: string,
+  role: Role = "admin",
 ) {
   await gotoAndSettle(page, rota);
   await expect(page).not.toHaveURL(AUTH_RE);
+  await passarMfaSePedido(page, role);
   await logRendered(page, rota);
 
   const titulo = page.locator(`[data-testid="${testid}"]`);
@@ -194,6 +196,15 @@ test.describe("Órfãos A — telas admin (logado como admin, produção)", () =
   test("/admin/cadastros renderiza o catálogo de categorias", async ({ page }) => {
     await abreOuPula(page, "/admin/cadastros", "page-title-cadastros");
   });
+
+  // Religado pela #5688 (AdminCadastrosPage.tsx:247), abaixo da árvore de categorias.
+  test("/admin/cadastros?tab=categorias monta a Configuração por categoria", async ({ page }) => {
+    await abreOuPula(page, "/admin/cadastros?tab=categorias", "category-config-manager");
+    const card = page.getByTestId("category-config-manager");
+    const texto = ((await card.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+    console.log(`[A-LOGADO] category-config-manager :: ${texto.slice(0, 600)}`);
+    await expect(card).toContainText("Configuração por categoria");
+  });
 });
 
 // /admin/status está dentro do bloco <DevRoute> (admin-routes.tsx:171-206), que
@@ -206,6 +217,6 @@ test.describe("Órfãos A — /admin/status (logado como dev, produção)", () =
   });
 
   test("/admin/status renderiza os cartões de pipeline", async ({ page }) => {
-    await abreOuPula(page, "/admin/status", "page-title-status");
+    await abreOuPula(page, "/admin/status", "page-title-status", "dev");
   });
 });
