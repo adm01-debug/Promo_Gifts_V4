@@ -62350,6 +62350,16 @@ export type Database = {
           total_violacoes: number
         }[]
       }
+      fn_quote_itens_a_conferir: {
+        Args: { p_quote_id: string }
+        Returns: {
+          codigo_catalogo: string | null
+          codigo_escrito: string | null
+          item_id: string
+          nome_catalogo: string | null
+          nome_escrito: string
+        }[]
+      }
       fn_reactivate_valid_novelties: { Args: never; Returns: Json }
       fn_rebuild_category_ancestors: {
         Args: never

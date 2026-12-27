@@ -214,7 +214,7 @@ export default function DiscountRequestDetailPage() {
                   value={`${Number(data.max_allowed_percent).toFixed(2)}%`}
                 />
               </div>
-              <PriceReasons reasons={data.reasons} />
+              <PriceReasons reasons={data.reasons} quoteId={data.quote_id} />
               {data.seller_notes && (
                 <div className="rounded bg-muted/40 p-3">
                   <p className="text-xs font-medium text-muted-foreground">

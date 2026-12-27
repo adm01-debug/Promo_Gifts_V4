@@ -10,8 +10,10 @@ export type FreePriceMode = 'livre' | 'pede_aprovacao';
 
 const REASON_LABEL: Record<string, string> = {
   item_manual: 'Item digitado à mão',
+  item_diferente_do_catalogo: 'Nome ou código diferente do catálogo',
   gravacao_sem_custo: 'Gravação sem custo',
   gravacao_fora_da_tabela: 'Gravação fora da tabela oficial',
+  gravacao_abaixo_da_tabela: 'Gravação abaixo do menor preço da tabela',
 };
 
 /** O que o resumo do orçamento precisa saber para oferecer o pedido de aprovação. */
@@ -27,7 +29,7 @@ export function priceReasonLabel(reason: string): string {
   return REASON_LABEL[reason] ?? reason;
 }
 
-/** Motivos que a tela já conhece. Gravação fora da tabela só o servidor confere. */
+/** Motivos que a tela já conhece. Tabela de gravação e catálogo só o servidor confere. */
 export function localPriceReasons(
   items: QuoteItem[],
   mode: FreePriceMode,

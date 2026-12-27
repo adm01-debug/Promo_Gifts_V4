@@ -277,7 +277,7 @@ export function DiscountApprovalQueue() {
                     </p>
                   </div>
                 )}
-                <PriceReasons reasons={req.reasons} />
+                <PriceReasons reasons={req.reasons} quoteId={quoteId} />
                 {req.seller_notes && (
                   <p className="rounded bg-muted/40 p-2 text-sm">📝 {req.seller_notes}</p>
                 )}
