@@ -152,7 +152,7 @@ export function useKitBuilderPageState() {
       !hydrationError &&
       !quantityNeedsConfirmation &&
       (!kitIdParam || hydratedScope === `${user?.id ?? 'anonymous'}:${kitIdParam}`),
-    { quoteClient, flow: wizardState.flow, aiBriefing },
+    { quoteClient, flow: wizardState.flow, step: wizardState.currentStep, aiBriefing },
   );
   const {
     pushSnapshot,
@@ -376,6 +376,7 @@ export function useKitBuilderPageState() {
       const saved = await saveKit(kitState, kitQuantity, kitId, kitId ? currentRevision : null, {
         quoteClient,
         flow: wizardState.flow,
+        step: wizardState.currentStep,
         aiBriefing,
       });
       acknowledgeManualSave(saved.id, saved.revision);
@@ -399,6 +400,7 @@ export function useKitBuilderPageState() {
     kitState,
     quoteClient,
     wizardState.flow,
+    wizardState.currentStep,
     aiBriefing,
     saveKit,
   ]);

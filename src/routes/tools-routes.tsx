@@ -1,3 +1,4 @@
+import { readKitEditorKey } from '@/lib/kit-builder/editor-key';
 import type { ReactNode } from 'react';
 import { Navigate, Route, useLocation, useParams } from 'react-router-dom';
 import { DevRoute } from '@/components/layout/DevRoute';
@@ -51,7 +52,9 @@ function KitBuilderRoute() {
   // Each navigation starts a distinct editor lifetime. In particular,
   // ?kit=A -> /montar-kit -> ?kit=B must not reuse A's autosave id/history.
   // An account switch on the same URL must not keep the previous user's draft.
-  return <KitBuilderPage key={`${user?.id ?? 'anonymous'}:${location.key}`} />;
+  // Entradas de etapa gravadas pelo próprio montador mantêm o mesmo editor.
+  const editorKey = readKitEditorKey(location.state) ?? location.key;
+  return <KitBuilderPage key={`${user?.id ?? 'anonymous'}:${editorKey}`} />;
 }
 
 function KitBuilderLegacyRedirect() {

@@ -2,7 +2,7 @@ import { serializeJsonValue } from '@/lib/json-value';
 import { hasKnownKitPrices, KIT_UNKNOWN_PRICE_MESSAGE } from './pricing-availability';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
-import type { KitAISuggestionBrief, KitBuilderFlow, KitState } from './types';
+import type { KitAISuggestionBrief, KitBuilderFlow, KitBuilderStep, KitState } from './types';
 
 export type PersistedCustomKit = Database['public']['Tables']['custom_kits']['Row'];
 
@@ -19,6 +19,8 @@ export interface KitDraftContext {
   quoteClient?: KitDraftClient;
   /** Journey cannot be inferred safely from the current wizard step. */
   flow?: KitBuilderFlow;
+  /** Etapa em que o vendedor estava: reabrir o rascunho volta para ela. */
+  step?: KitBuilderStep;
   /** Structured IA constraints only; never chat history, secrets or credentials. */
   aiBriefing?: KitAISuggestionBrief;
 }
@@ -142,6 +144,7 @@ export function buildKitPersistencePayload(
         : {}),
       ...(kitState.notes !== undefined ? { notes: kitState.notes } : {}),
       ...(context.flow !== undefined ? { flow: context.flow } : {}),
+      ...(context.step !== undefined ? { step: context.step } : {}),
       ...(context.aiBriefing !== undefined
         ? {
             aiBriefing: mergeDraftBrief(

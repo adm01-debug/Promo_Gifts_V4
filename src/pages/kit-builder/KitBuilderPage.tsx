@@ -6,6 +6,7 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { useKitBuilderPageState } from '@/hooks/kit-builder';
 import { useKitItemReplaceTarget } from '@/hooks/kit-builder/useKitItemReplaceTarget';
 import { useKitUnloadBackupRestore } from '@/hooks/kit-builder/useKitUnloadBackupRestore';
+import { useKitStepUrl } from '@/hooks/kit-builder/useKitStepUrl';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -75,6 +76,15 @@ export default function KitBuilderPage() {
   };
 
   useKitUnloadBackupRestore(state, actions);
+  useKitStepUrl({
+    enabled: !state.isLanding && !state.isHydrating && !state.hydrationError,
+    currentStep: state.wizardState.currentStep,
+    completedSteps: state.wizardState.completedSteps,
+    flow: state.wizardState.flow,
+    canProceed: state.wizardState.canProceed,
+    goToStep: actions.goToStep,
+    nextStep: actions.nextStep,
+  });
 
   useKitWizardShortcuts({
     enabled: !state.isLanding && !state.isHydrating && !state.hydrationError,

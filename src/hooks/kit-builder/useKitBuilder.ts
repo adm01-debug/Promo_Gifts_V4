@@ -602,6 +602,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       identity?: KitIdentity;
       notes?: string;
       flow?: KitBuilderFlow;
+      /** Etapa gravada no rascunho; sem ela o kit abre no resumo. */
+      step?: KitBuilderStep;
     }) => {
       setKitName(data.name);
       setKitType(data.kitType);
@@ -639,7 +641,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setFlow(data.flow);
       }
       markReviewed();
-      setCurrentStep('summary');
+      setCurrentStep(data.step ?? 'summary');
     },
     [markReviewed],
   );
