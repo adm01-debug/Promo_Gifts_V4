@@ -14,6 +14,8 @@ export interface BoxRecommendation {
   compatibility: CompatibilityResult;
   usagePercent: number;
   availableVolume: number;
+  /** Peso da composição em gramas; ausente se algum item não informa peso. */
+  compositionWeight?: number;
 }
 
 /**
@@ -23,6 +25,11 @@ export interface BoxRecommendation {
  * passed. Missing measurements remain explicitly inconclusive.
  */
 export function evaluateBoxForItems(box: KitBox, items: KitItem[]): BoxRecommendation {
+  const compositionWeight =
+    items.length > 0 && items.every((item) => (item.weight ?? 0) > 0)
+      ? items.reduce((total, item) => total + (item.weight ?? 0) * item.quantity, 0)
+      : undefined;
+
   if (items.length === 0) {
     return {
       box,
@@ -53,6 +60,7 @@ export function evaluateBoxForItems(box: KitBox, items: KitItem[]): BoxRecommend
           box.internalVolume,
         ),
         availableVolume: Math.max(0, calculateUsableVolume(box) - calculateTotalItemsVolume(items)),
+        compositionWeight,
       };
     }
     hasUnverifiedCompatibility ||= compatibility.confidence !== 'verified';
@@ -83,6 +91,7 @@ export function evaluateBoxForItems(box: KitBox, items: KitItem[]): BoxRecommend
         },
     usagePercent,
     availableVolume: Math.max(0, usableVolume - totalVolume),
+    compositionWeight,
   };
 }
 
