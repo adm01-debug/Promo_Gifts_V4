@@ -85,6 +85,36 @@ export function invalidateSignedUrl(bucket: string, path: string) {
   cache.delete(`${bucket}/${path}`);
 }
 
+/** Versão assinada de uma URL do Storage; devolve a própria URL se não der para assinar. */
+export async function resolveStorageUrl(url: string): Promise<string> {
+  const location = parseStorageUrl(url);
+  if (!location) return url;
+  return (await signOnce(location)) ?? url;
+}
+
+/**
+ * Como `useStorageImageUrl`, mas devolve `null` enquanto assina — para player de
+ * vídeo, que daria erro se recebesse primeiro a URL que o bucket privado recusa.
+ */
+export function useSignedStorageUrl(url: string | null | undefined): string | null {
+  const [signed, setSigned] = useState<{ source: string; url: string } | null>(null);
+  const needsSignature = parseStorageUrl(url) !== null;
+
+  useEffect(() => {
+    let active = true;
+    if (!url || !parseStorageUrl(url)) return;
+    resolveStorageUrl(url).then((resolved) => {
+      if (active) setSigned({ source: url, url: resolved });
+    });
+    return () => {
+      active = false;
+    };
+  }, [url]);
+
+  if (!needsSignature) return url ?? null;
+  return signed && signed.source === url ? signed.url : null;
+}
+
 /**
  * URL que realmente carrega o arquivo.
  *

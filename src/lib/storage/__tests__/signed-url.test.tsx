@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { parseStorageUrl, useStorageImageUrl } from '../signed-url';
+import {
+  parseStorageUrl,
+  resolveStorageUrl,
+  useSignedStorageUrl,
+  useStorageImageUrl,
+} from '../signed-url';
 
 const createSignedUrl = vi.fn();
 
@@ -61,5 +66,39 @@ describe('useStorageImageUrl', () => {
     const { result } = renderHook(() => useStorageImageUrl('data:image/png;base64,AAA'));
     expect(createSignedUrl).not.toHaveBeenCalled();
     expect(result.current).toBe('data:image/png;base64,AAA');
+  });
+});
+
+describe('vídeo e logo em bucket privado', () => {
+  beforeEach(() => {
+    createSignedUrl.mockReset();
+  });
+
+  it('não entrega a URL recusada ao player enquanto assina', async () => {
+    createSignedUrl.mockResolvedValue({ data: { signedUrl: 'https://assinada/v.mp4' }, error: null });
+    const { result } = renderHook(() =>
+      useSignedStorageUrl(`${BASE}/public/product-videos/videos/p1/v.mp4`),
+    );
+
+    expect(result.current).toBeNull();
+    await waitFor(() => expect(result.current).toBe('https://assinada/v.mp4'));
+    expect(createSignedUrl).toHaveBeenCalledWith('videos/p1/v.mp4', expect.any(Number));
+  });
+
+  it('URL externa passa direto, sem assinar', async () => {
+    const { result } = renderHook(() => useSignedStorageUrl('https://exemplo.com/v.mp4'));
+
+    expect(result.current).toBe('https://exemplo.com/v.mp4');
+    await expect(resolveStorageUrl('https://exemplo.com/v.mp4')).resolves.toBe(
+      'https://exemplo.com/v.mp4',
+    );
+    expect(createSignedUrl).not.toHaveBeenCalled();
+  });
+
+  it('se a assinatura falhar, devolve a URL original', async () => {
+    createSignedUrl.mockResolvedValue({ data: null, error: { message: 'negado' } });
+    const url = `${BASE}/public/product-videos/videos/p1/falha.mp4`;
+
+    await expect(resolveStorageUrl(url)).resolves.toBe(url);
   });
 });
