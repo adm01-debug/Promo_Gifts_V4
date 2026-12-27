@@ -26,6 +26,7 @@ import { MockupHistoryError } from '@/pages/mockups/mockup-generator/MockupHisto
 import { useKeyboardShortcuts } from '@/components/mockup/KeyboardShortcuts';
 import { GeneratingOverlay } from '@/components/mockup/GeneratingOverlay';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
+import { MissingDimensionsNotice } from '@/components/mockup/MissingDimensionsNotice';
 import { useMockupGenerator } from '@/hooks/mockup';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTechniqueHandlers } from '@/pages/mockups/mockup-generator/MockupTechniqueHandlers';
@@ -234,6 +235,10 @@ export default function MockupGenerator() {
         )}
 
         <MockupSwitchNotice />
+
+        {mg.missingDimensions && mg.selectedProduct && (
+          <MissingDimensionsNotice product={mg.selectedProduct} />
+        )}
 
         {mg.showDraftRestoredNotice && (
           <Alert className="border-success/50 bg-success/10">
