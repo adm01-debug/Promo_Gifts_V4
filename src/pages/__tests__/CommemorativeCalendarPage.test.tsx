@@ -12,6 +12,11 @@ const productsState = { data: undefined as unknown, isLoading: false, error: nul
 const productsSpy = vi.fn();
 
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
+const authState = { isAdmin: false };
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState }));
+vi.mock('@/components/calendar/date-admin/DateAdminDialog', () => ({
+  DateAdminDialog: () => <button type="button">Gerenciar datas</button>,
+}));
 
 vi.mock('@/hooks/calendar/useCommemorativeCalendar', async (importOriginal) => {
   const actual = await importOriginal<CalModule>();
@@ -181,5 +186,19 @@ describe('CommemorativeCalendarPage', () => {
     calendarState.error = new Error('permission denied');
     montar();
     expect(screen.getByText('Não foi possível carregar o calendário.')).toBeInTheDocument();
+  });
+});
+
+describe('CommemorativeCalendarPage — cadastro', () => {
+  it('só o administrador vê "Gerenciar datas"', () => {
+    calendarState.data = [data()];
+    authState.isAdmin = false;
+    const { unmount } = render(<CommemorativeCalendarPage />, { wrapper: MemoryRouter });
+    expect(screen.queryByRole('button', { name: 'Gerenciar datas' })).toBeNull();
+    unmount();
+
+    authState.isAdmin = true;
+    render(<CommemorativeCalendarPage />, { wrapper: MemoryRouter });
+    expect(screen.getByRole('button', { name: 'Gerenciar datas' })).toBeTruthy();
   });
 });

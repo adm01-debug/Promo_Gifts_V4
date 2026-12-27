@@ -25,6 +25,8 @@ import {
   useProductsByCommemorativeDate,
   type CommemorativeDate,
 } from '@/hooks/calendar/useCommemorativeCalendar';
+import { DateAdminDialog } from '@/components/calendar/date-admin/DateAdminDialog';
+import { useAuth } from '@/contexts/AuthContext';
 
 const CATEGORIAS: { value: string; label: string }[] = [
   { value: 'todas', label: 'Todas' },
@@ -80,6 +82,7 @@ function DateChip({
 }
 
 export default function CommemorativeCalendarPage() {
+  const { isAdmin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [categoria, setCategoria] = useState('todas');
   const [soComProdutos, setSoComProdutos] = useState(false);
@@ -148,6 +151,11 @@ export default function CommemorativeCalendarPage() {
               Clique numa data para ver os produtos que já estão ligados a ela
             </p>
           </div>
+          {isAdmin && (
+            <div className="ml-auto">
+              <DateAdminDialog />
+            </div>
+          )}
         </div>
 
         {calendario.error && (
