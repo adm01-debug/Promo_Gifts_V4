@@ -22,6 +22,7 @@ export interface SellerRow {
   approval_required_above: number | null;
   approval_required_above_amount: number | null;
   notes: string | null;
+  /** Tem linha própria e não segue o padrão geral. */
   hasCustomLimit: boolean;
 }
 
@@ -48,6 +49,8 @@ interface SellerDiscountLimitRowProps {
   savePending: boolean;
   onChange: (patch: SellerEditDraft) => void;
   onSave: () => void;
+  /** Volta o vendedor ao desconto padrão geral. */
+  onUseDefault: () => void;
 }
 
 export function ImpactPill({
@@ -79,6 +82,7 @@ export function SellerDiscountLimitRow({
   savePending,
   onChange,
   onSave,
+  onUseDefault,
 }: SellerDiscountLimitRowProps) {
   const currentPct = edit.percent ?? row.max_discount_percent;
   const currentAbove =
@@ -153,6 +157,11 @@ export function SellerDiscountLimitRow({
           <Button size="sm" disabled={!dirty || savePending} onClick={onSave}>
             <Save className="mr-1 h-3.5 w-3.5" /> Salvar
           </Button>
+          {row.hasCustomLimit && (
+            <Button size="sm" variant="ghost" disabled={savePending} onClick={onUseDefault}>
+              Usar padrão
+            </Button>
+          )}
         </div>
       </div>
 
