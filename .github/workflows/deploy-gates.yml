@@ -1284,6 +1284,13 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
+    # Check obrigatório do ruleset da main. Sem concurrency própria ele cai no group do
+    # workflow, que tem cancel-in-progress em PR: um push novo cancela o Gate Final do
+    # commit anterior e o check do head fica "skipped"/ausente — o ruleset aceita skipped
+    # como aprovado, então a PR entra sem o gate ter rodado (padrão visto na #6028).
+    concurrency:
+      group: deploy-ready-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: false
     needs:
       - changes
       - ssot-gate
