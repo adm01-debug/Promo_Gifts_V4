@@ -25,12 +25,19 @@ export const KIT_SNAPSHOT_MAX_DEPTH = 12;
 export const KIT_SNAPSHOT_UNSUPPORTED_MESSAGE =
   'Este kit foi salvo por uma versão mais nova do Kit Maker. Atualize a página; os dados originais foram preservados.';
 
-/** Mensagem escrita por nós: pode ir para a tela como está. */
+/** Recusa com texto escrito por nós: pode ir para a tela como está. */
 export class KitSnapshotError extends Error {
-  constructor(message: string) {
-    super(message);
+  readonly userCopy: string;
+
+  constructor(userCopy: string) {
+    super(userCopy);
     this.name = 'KitSnapshotError';
+    this.userCopy = userCopy;
   }
+}
+
+export function kitSnapshotRefusal(error: unknown): string | null {
+  return error instanceof KitSnapshotError ? error.userCopy : null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

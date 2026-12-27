@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { KitState } from '@/lib/kit-builder';
-import { KitSnapshotError } from '@/lib/kit-builder/snapshot/format';
+import { kitSnapshotRefusal } from '@/lib/kit-builder/snapshot/format';
 import { invalidateSavedKitViews } from './invalidate-kit-views';
 import { logger } from '@/lib/logger';
 import {
@@ -118,7 +118,7 @@ export function useCustomKitPersistence() {
     },
     onError: (err: Error) => {
       toast.error('Erro ao salvar kit', {
-        description: err instanceof KitSnapshotError ? err.message : sanitizeError(err),
+        description: kitSnapshotRefusal(err) ?? sanitizeError(err),
       });
     },
   });

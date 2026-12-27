@@ -15,6 +15,7 @@ import {
   isKitSnapshotSupported,
   KIT_SNAPSHOT_UNSUPPORTED_MESSAGE,
   KitSnapshotError,
+  kitSnapshotRefusal,
 } from '@/lib/kit-builder/snapshot/format';
 import type { CustomKitRow } from './useCustomKitPersistence';
 
@@ -152,7 +153,7 @@ export function useKitTemplates() {
     },
     onError: (err: Error) =>
       toast.error('Erro ao clonar', {
-        description: err instanceof KitSnapshotError ? err.message : sanitizeError(err),
+        description: kitSnapshotRefusal(err) ?? sanitizeError(err),
       }),
   });
 

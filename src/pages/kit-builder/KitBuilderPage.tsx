@@ -29,7 +29,6 @@ import { useKitItemSwapConfirm } from '@/components/kit-builder/KitItemSwapConfi
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { getStepBlockReason } from '@/hooks/kit-builder/wizard-navigation';
-import { toast } from 'sonner';
 import { exportKitPdf, type KitPdfExtras } from '@/utils/kitPdfGenerator';
 import { getKitItemLineId } from '@/lib/kit-builder';
 import { announceReplacementPrice } from '@/pages/kit-builder/announceReplacementPrice';

@@ -3,7 +3,7 @@ import type { CustomKitRow } from '@/hooks/kit-builder/useCustomKitPersistence';
 
 function snapshotImageUrl(value: unknown): string | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const row = value as Record<string, unknown>;
+  const row: Record<string, unknown> = { ...value };
   for (const key of ['imageUrl', 'primary_image_url', 'image_url']) {
     const candidate = row[key];
     if (typeof candidate === 'string' && candidate.trim()) return candidate;

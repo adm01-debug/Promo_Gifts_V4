@@ -48,6 +48,7 @@ export function BoxAdvancedFilters({
   onClear,
 }: BoxAdvancedFiltersProps) {
   const rangeMessageId = useId();
+  const fieldId = useId();
   const maxDims = useMemo(() => {
     let w = 0,
       h = 0,
@@ -101,8 +102,8 @@ export function BoxAdvancedFilters({
             calculations; the upper bound keeps large packaging out of
             a constrained commercial search. */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">
+          <div className="space-y-2" role="group" aria-labelledby={`${fieldId}-largura`}>
+            <Label id={`${fieldId}-largura`} className="text-xs text-muted-foreground">
               Largura mín:{' '}
               <span className="font-semibold text-foreground">{filters.minWidth || 0}cm</span>
             </Label>
@@ -122,8 +123,8 @@ export function BoxAdvancedFilters({
               rangeErrorId={rangeError('largura')}
             />
           </div>
-          <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">
+          <div className="space-y-2" role="group" aria-labelledby={`${fieldId}-altura`}>
+            <Label id={`${fieldId}-altura`} className="text-xs text-muted-foreground">
               Altura mín:{' '}
               <span className="font-semibold text-foreground">{filters.minHeight || 0}cm</span>
             </Label>
@@ -143,8 +144,8 @@ export function BoxAdvancedFilters({
               rangeErrorId={rangeError('altura')}
             />
           </div>
-          <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">
+          <div className="space-y-2" role="group" aria-labelledby={`${fieldId}-profundidade`}>
+            <Label id={`${fieldId}-profundidade`} className="text-xs text-muted-foreground">
               Profundidade mín:{' '}
               <span className="font-semibold text-foreground">{filters.minDepth || 0}cm</span>
             </Label>
@@ -167,8 +168,10 @@ export function BoxAdvancedFilters({
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">Faixa de preço (R$)</Label>
+          <div className="space-y-2" role="group" aria-labelledby={`${fieldId}-preco`}>
+            <Label id={`${fieldId}-preco`} className="text-xs text-muted-foreground">
+              Faixa de preço (R$)
+            </Label>
             <div className="grid grid-cols-2 gap-2">
               <DecimalFilterInput
                 label="Preço mínimo"
@@ -189,7 +192,9 @@ export function BoxAdvancedFilters({
 
           {boxTypes.length > 0 && (
             <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground">Tipo de embalagem</Label>
+              <Label id={`${fieldId}-tipo`} className="text-xs text-muted-foreground">
+                Tipo de embalagem
+              </Label>
               <Select
                 value={filters.boxType || '_all'}
                 onValueChange={(value) =>
@@ -199,7 +204,7 @@ export function BoxAdvancedFilters({
                   })
                 }
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" aria-labelledby={`${fieldId}-tipo`}>
                   <SelectValue placeholder="Todos os tipos" />
                 </SelectTrigger>
                 <SelectContent>
@@ -216,7 +221,9 @@ export function BoxAdvancedFilters({
 
           {finishes.length > 0 && (
             <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground">Acabamento</Label>
+              <Label id={`${fieldId}-acabamento`} className="text-xs text-muted-foreground">
+                Acabamento
+              </Label>
               <Select
                 value={filters.finish || '_all'}
                 onValueChange={(value) =>
@@ -226,7 +233,7 @@ export function BoxAdvancedFilters({
                   })
                 }
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" aria-labelledby={`${fieldId}-acabamento`}>
                   <SelectValue placeholder="Todos os acabamentos" />
                 </SelectTrigger>
                 <SelectContent>
@@ -244,8 +251,10 @@ export function BoxAdvancedFilters({
 
         {/* Material filter — multi-seleção com contagem por material */}
         {materials.length > 0 && (
-          <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">Material</Label>
+          <div className="space-y-2" role="group" aria-labelledby={`${fieldId}-material`}>
+            <Label id={`${fieldId}-material`} className="text-xs text-muted-foreground">
+              Material
+            </Label>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
               {materials.map((m) => {
                 const count = materialCounts.get(m) ?? 0;
