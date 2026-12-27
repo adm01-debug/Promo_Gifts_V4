@@ -63,7 +63,7 @@ autoriza migration, DDL, deploy nem script de infraestrutura.
 
 O grafo de conhecimento do código fica em `graphify-out/`.
 
-- Versionados: só `graphify-out/GRAPH_REPORT.md` e `graphify-out/manifest.json`. `graph.json` e `graph.html`
+- Versionado: só `graphify-out/GRAPH_REPORT.md`. `graph.json` e `graph.html`
   são ignorados (`.gitignore`, bloco `graphify-out/*`) — `graphify query/path/explain` só funcionam depois
   de gerar o grafo localmente com `graphify update .`.
 - Instalação do CLI: pacote Python `graphifyy` (ver `.claude/skills/graphify/SKILL.md`, Step 1); skill

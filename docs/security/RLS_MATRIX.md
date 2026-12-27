@@ -3,7 +3,6 @@
 > Documento canônico dos cenários de Row-Level Security esperados para tabelas críticas do vendedor.
 > Use esta matriz para revisar PRs que alterem policies, criar testes e auditar o banco.
 >
-> Planilha equivalente: [`/mnt/documents/rls-matrix-cenarios.xlsx`](../docs/rls-matrix-cenarios.xlsx)
 > Validação automatizada: edge function `rls-integration-tests` (botão **Testar RLS** em `/admin/auditoria-propriedade`).
 > Auditoria contínua: RPC `audit_rls_matrix()` + cron `ownership-audit`.
 

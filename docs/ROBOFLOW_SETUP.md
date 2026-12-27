@@ -19,56 +19,18 @@ This document describes how to configure the Roboflow integration for product im
 
 ### 2. Configure Credentials in Supabase
 
-#### Option A: Via Database (Recommended for Production)
+Never write the key with SQL in production. The function reads `integration_credentials` first and falls back to
+the Edge Function environment (`resolveCredential`), so set the secrets in **Supabase Dashboard → Edge Functions →
+Secrets** (project `doufsxqlfjyuvxuezpln`):
 
-```sql
--- Run the migration
-psql "postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres" \
-  -f supabase/migrations/20260826000000_roboflow_credentials.sql
+- `ROBOFLOW_API_KEY` (required)
+- `ROBOFLOW_MODEL_ID` (optional, custom model, e.g. `your-model-name/1`)
 
--- Set the actual API key
-UPDATE integration_credentials 
-SET secret_value = 'YOUR-ROBOFLOW-API-KEY'
-WHERE secret_name = 'ROBOFLOW_API_KEY';
-```
-
-#### Option B: Via Supabase Dashboard
-
-1. Go to **SQL Editor** in Supabase Dashboard
-2. Run:
-```sql
-INSERT INTO integration_credentials (secret_name, secret_value, description, created_at, updated_at)
-VALUES (
-  'ROBOFLOW_API_KEY',
-  'YOUR-ACTUAL-API-KEY-HERE',
-  'Roboflow API key for product image detection',
-  NOW(),
-  NOW()
-)
-ON CONFLICT (secret_name) DO UPDATE SET
-  secret_value = EXCLUDED.secret_value,
-  updated_at = NOW();
-```
-
-### 3. (Optional) Configure Model ID
-
-If you have a custom trained model:
-
-```sql
-UPDATE integration_credentials 
-SET secret_value = 'your-model-name/1'
-WHERE secret_name = 'ROBOFLOW_MODEL_ID';
-```
+`/admin/conexoes` does not accept these names yet (they are not in the `secrets-manager` allow list).
 
 ### 4. Deploy the Edge Function
 
-```bash
-# Using Supabase CLI
-supabase functions deploy product-visual-search
-
-# Or via GitHub Actions (automatic on push to main)
-# Just push the changes and the workflow will deploy
-```
+Run the `deploy-edge-functions.yml` workflow with `function_name = product-visual-search` (no automatic deploy on push; see `docs/db/POLITICA_EDGE_DEPLOY.md`). Changing only a secret needs no deploy.
 
 ### 5. Test the Integration
 

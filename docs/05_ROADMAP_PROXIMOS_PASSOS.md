@@ -1,5 +1,7 @@
 # 🚀 Roadmap - Próximos Passos
 
+> **Histórico.** Plano do início do projeto. O sistema atual não é multi-tenant por Organization e os itens abaixo não são a fila de trabalho.
+
 > **Sistema Multi-tenant Gifts Store**  
 > Guia completo do que fazer agora e no futuro
 

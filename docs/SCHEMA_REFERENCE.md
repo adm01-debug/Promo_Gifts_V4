@@ -200,7 +200,7 @@ Contrato de colunas (`.security/public-views-columns.json`) e gate de drift
 não é vazamento de custo/PII, mas é superfície de integração/fiscal exposta a `anon` sem decisão
 registrada; status `REQUER-PO`, não corrigido nesta etapa (regra do plano: achado aqui é `[RO]`,
 correção é etapa `[REQUER-PO]` separada). Detalhe completo em
-`docs/E16_VIEWS_PUBLIC_SECDEF_2026-09-16.md`.
+`docs/arquivo/2026-09/E16_VIEWS_PUBLIC_SECDEF_2026-09-16.md`.
 
 ### ⚠️ P7 (NOVO, 2026-09-16) — SECDEF executáveis por `authenticated` (baseline histórica: 69 → 94)
 

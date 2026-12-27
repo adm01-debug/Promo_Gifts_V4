@@ -31,4 +31,4 @@ Cobertura: 3 personas × tabelas sensíveis.
 | `login_attempts` | ❌ | ❌ | ✅ | ❌ |
 
 ## Status
-Suite estrutural pronta. Implementação completa requer credenciais de teste configuradas no CI (bloqueado pendente decisão de admin).
+Suite estrutural pronta. O `ci.yml` já passa as credenciais de teste; falta a implementação completa dos casos (o workflow `CI` está desligado no GitHub em 27/12/2026).
