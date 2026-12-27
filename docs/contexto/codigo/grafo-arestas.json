@@ -16675,6 +16675,7 @@
    "src/pages/magazine/components/MagazineMiniMap.tsx",
    "src/pages/magazine/components/MagazinePageRenderer.tsx",
    "src/pages/magazine/components/PublicMagazineToc.tsx",
+   "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
    "src/pages/magazine/hooks/useMagazineReaderState.ts",
    "src/pages/magazine/hooks/usePageZoom.ts",
    "src/pages/magazine/hooks/usePresentationMode.ts",
@@ -16785,6 +16786,9 @@
    "src/lib/utils.ts",
    "src/pages/magazine/components/MagazinePageRenderer.tsx",
    "src/types/magazine.ts"
+  ],
+  "src/pages/magazine/components/PublicMagazineUnavailable.tsx": [
+   "src/components/ui/button.tsx"
   ],
   "src/pages/magazine/components/SaveAsTemplateDialog.tsx": [
    "src/components/ui/button.tsx",
@@ -17590,7 +17594,6 @@
    "src/components/common/ConfirmDialog.tsx",
    "src/components/common/UnsavedChangesDialog.tsx",
    "src/components/freight-plan/FreightPlanCard.tsx",
-   "src/components/freight-plan/ProductionLeadTimeCard.tsx",
    "src/components/quotes/CompanyContactSelector.tsx",
    "src/components/quotes/QuoteAutoSave.tsx",
    "src/components/quotes/QuoteBuilderProductSearch.tsx",
@@ -18193,6 +18196,11 @@
    "src/lib/logger.ts",
    "src/lib/security/rls-denial-logger.ts"
   ],
+  "src/services/magazinePublicViewClient.ts": [
+   "src/lib/logger.ts",
+   "src/lib/telemetry/requestId.ts",
+   "src/types/magazine.ts"
+  ],
   "src/services/magazineRecipientService.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts"
@@ -18203,6 +18211,7 @@
    "src/lib/logger.ts",
    "src/lib/security/magazine-guard.ts",
    "src/lib/telemetry/requestId.ts",
+   "src/services/magazinePublicViewClient.ts",
    "src/services/magazineService.errors.ts",
    "src/types/magazine.ts",
    "src/types/product-catalog.ts"
@@ -18221,7 +18230,8 @@
    "src/lib/logger.ts"
   ],
   "src/services/orderService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/money.ts"
   ],
   "src/services/productAvailabilityService.ts": [
    "src/integrations/supabase/client.ts",

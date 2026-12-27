@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5235461a719a41293600208181ff3b22ccc6d1f0",
+  "sha": "07b93679cb6a73b795302879e7fc5c227143f801",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-27 22:33 UTC",
-  "files_total": 13325,
-  "code_files": 10998,
-  "code_lines": 1575995
+  "generated_at": "2026-12-27 23:04 UTC",
+  "files_total": 13327,
+  "code_files": 11000,
+  "code_lines": 1576059
  },
  "version": "1.3.2",
- "facts_hash": "df6f9eef12a47662",
+ "facts_hash": "c11e3fba0b664eb7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1191,8 +1191,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4285,
-   ".ts": 3748,
-   ".tsx": 2460,
+   ".ts": 3749,
+   ".tsx": 2461,
    ".mjs": 472,
    ".py": 34,
    ".js": 7
@@ -135545,7 +135545,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 276
+    "deps_count": 266
    },
    {
     "path": "*",
@@ -142692,7 +142692,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2068,
+  "components_count": 2069,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -147587,7 +147587,7 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 2757,
+   "lines": 2766,
    "tables": [],
    "exports": [
     "playwright.config.ts: defineConfig",
@@ -148564,7 +148564,7 @@
   {
    "module": "src/components",
    "files": 1782,
-   "lines": 335536,
+   "lines": 335547,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -148927,7 +148927,7 @@
   {
    "module": "src/hooks",
    "files": 765,
-   "lines": 123910,
+   "lines": 123914,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -149506,8 +149506,8 @@
   },
   {
    "module": "src/pages",
-   "files": 500,
-   "lines": 105959,
+   "files": 501,
+   "lines": 105952,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -149713,7 +149713,7 @@
   {
    "module": "src/routes",
    "files": 19,
-   "lines": 1879,
+   "lines": 1886,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -149775,8 +149775,8 @@
   },
   {
    "module": "src/services",
-   "files": 56,
-   "lines": 8992,
+   "files": 57,
+   "lines": 9031,
    "tables": [
     "business_calendar",
     "consent_logs",
@@ -149813,6 +149813,7 @@
     "freightQuoteService.ts: FreightQuoteFailureReason, FreightQuoteFailure, FreightQuoteOutcome, motivoDoStatus, failureDoErro, requestFreightQuote",
     "freightReadinessService.ts: FreightReadinessError, FREIGHT_READINESS_SELECT, FreightReadinessProduct, fetchActiveProductsForFreight, fetchSupplierNames",
     "freightSettingsService.ts: FreightSettingsRow, MultiPersonalizationRule, FreightSettingsWrite, FreightSettingsPatch, FreightSettingsErrorReason, FreightSettingsError",
+    "magazinePublicViewClient.ts: PublicViewPayload, callPublicView",
     "magazineRecipientService.ts: MagazineRecipientLink, MagazineRecipientOpen, MagazineRecipientContact, CreatedRecipientLink, RECIPIENT_VANITY_DOMAIN, buildRecipientUrl",
     "magazineService.errors.ts: MagazineMutationError, mutationError",
     "magazineService.ts: MagazineMetadataPatch, productToSnapshot, magazineService",
@@ -149863,6 +149864,7 @@
     "src/services/freightQuoteService.ts",
     "src/services/freightReadinessService.ts",
     "src/services/freightSettingsService.ts",
+    "src/services/magazinePublicViewClient.ts",
     "src/services/magazineRecipientService.ts",
     "src/services/magazineService.errors.ts",
     "src/services/magazineService.ts",
@@ -150851,7 +150853,7 @@
   {
    "module": "tests",
    "files": 1249,
-   "lines": 198481,
+   "lines": 198482,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -157620,7 +157622,7 @@
     "scripts/maintenance/maintenance.unit.mjs",
     "src/integrations/supabase/client.ts",
     "src/lib/env/supabase-placeholder.ts",
-    "src/services/magazineService.ts",
+    "src/services/magazinePublicViewClient.ts",
     "supabase/functions/crm-db-bridge/breaker-status.test.ts",
     "supabase/functions/crm-db-bridge/creds_health.test.ts",
     "supabase/functions/crm-db-bridge/diag.test.ts",
@@ -157673,7 +157675,7 @@
     "src/lib/env/supabase-placeholder.ts",
     "src/pages/magazine/hooks/useMagazineGoldImport.ts",
     "src/pages/magazine/hooks/useMagazineReaderState.ts",
-    "src/services/magazineService.ts",
+    "src/services/magazinePublicViewClient.ts",
     "src/services/ramoAtividadeService.ts",
     "src/utils/imageProxy.ts",
     "supabase/functions/crm-db-bridge/breaker-status.test.ts",
@@ -169209,7 +169211,7 @@
    },
    {
     "file": "src/components/legal/ConsentGate.tsx",
-    "msg": "Nao foi possivel registrar o aceite. Tente novamente."
+    "msg": "Não foi possível registrar o aceite. Tente novamente."
    },
    {
     "file": "src/components/magic-up/PromptGenerator.tsx",
@@ -171646,6 +171648,10 @@
    {
     "file": "src/pages/magazine/MagazinePrintPage.tsx",
     "msg": "\n            className="
+   },
+   {
+    "file": "src/pages/magazine/MagazinePrintPage.tsx",
+    "msg": "Leitura pública indisponível"
    },
    {
     "file": "src/pages/magazine/editorPersistence.ts",
@@ -223800,12 +223806,6 @@
     "name": "ValidQuoteIdRoute",
     "params": "{ children }: { children: ReactElement }",
     "body": "const { id } = useParams<{ id: string }>(); const isValid = !!id && id !== 'undefined' && id !== 'null' && UUID_RE.test(id); if (!isValid) return <Navigate to=\"/orcamentos\" replace />; return children;"
-   },
-   {
-    "file": "src/services/orderService.ts",
-    "name": "round2",
-    "params": "value: number",
-    "body": "Math.round((value + Number.EPSILON) * 100) / 100;"
    },
    {
     "file": "src/services/quoteLifecycleService.ts",
@@ -286158,6 +286158,22 @@
    {
     "file": "src/services/__tests__/magazineEdgeContract.test.ts",
     "name": "token %j nunca crasha e chama a edge com token URL-encoded"
+   },
+   {
+    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
+    "name": "loadPublicByToken separa link inválido de falha momentânea"
+   },
+   {
+    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
+    "name": "HTTP %i → null (link inválido)"
+   },
+   {
+    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
+    "name": "HTTP %i → unavailable (tentar de novo)"
+   },
+   {
+    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
+    "name": "sem rede → unavailable"
    },
    {
     "file": "src/services/__tests__/magazineListPagination.test.ts",
@@ -428183,7 +428199,7 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 224,
+   "lines": 233,
    "exports": [
     "default defineConfig"
    ],
@@ -477326,7 +477342,7 @@
   },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
-   "lines": 213,
+   "lines": 222,
    "exports": [
     "function MainLayout"
    ],
@@ -477908,14 +477924,14 @@
   },
   "src/components/legal/ConsentGate.tsx": {
    "path": "src/components/legal/ConsentGate.tsx",
-   "lines": 98,
+   "lines": 100,
    "exports": [
     "function ConsentGate"
    ],
    "errors": [
-    "Nao foi possivel registrar o aceite. Tente novamente."
+    "Não foi possível registrar o aceite. Tente novamente."
    ],
-   "doc": "ConsentGate ? bloqueia o app ate o usuario aceitar a versao vigente dos Termos de Uso e da Politica de Privacidade (LGPD). Registra o aceite em `consent_logs` (imutavel, RLS por `user_id`) e desbloqueia na sequencia. Nao e fechavel por Esc/fora: o aceite e requisito para continuar. Se a leitura do r …"
+   "doc": "ConsentGate — bloqueia o app até o usuário aceitar a versão vigente dos Termos de Uso e da Política de Privacidade (LGPD). Registra o aceite em `consent_logs` (imutável, RLS por `user_id`) e desbloqueia na sequencia. Não é fechável por Esc/fora: o aceite é requisito para continuar. Se a leitura do r …"
   },
   "src/components/loading/ModernSkeletons.tsx": {
    "path": "src/components/loading/ModernSkeletons.tsx",
@@ -493297,7 +493313,7 @@
   },
   "src/hooks/admin/useIntelligenceBadgeSettings.ts": {
    "path": "src/hooks/admin/useIntelligenceBadgeSettings.ts",
-   "lines": 122,
+   "lines": 126,
    "exports": [
     "interface IntelligenceBadgeSettings",
     "const DEFAULT_INTELLIGENCE_BADGE_SETTINGS",
@@ -533987,18 +534003,19 @@
   },
   "src/pages/magazine/MagazinePrintPage.tsx": {
    "path": "src/pages/magazine/MagazinePrintPage.tsx",
-   "lines": 145,
+   "lines": 149,
    "exports": [
     "function MagazinePrintPage"
    ],
    "errors": [
-    "\n            className="
+    "\n            className=",
+    "Leitura pública indisponível"
    ],
    "doc": "MagazinePrintPage — /magazine/:id/print Renderiza todas as páginas em sequência, sem chrome, para o usuário usar o \"Salvar como PDF\" nativo do navegador (Cmd/Ctrl+P)."
   },
   "src/pages/magazine/PublicMagazineView.tsx": {
    "path": "src/pages/magazine/PublicMagazineView.tsx",
-   "lines": 653,
+   "lines": 645,
    "exports": [
     "function PublicMagazineView"
    ],
@@ -534800,6 +534817,13 @@
     "const PublicMagazineToc"
    ],
    "doc": "PublicMagazineToc — drawer com miniaturas de todas as páginas para navegação rápida no viewer público. Baseado no Sheet lateral (shadcn). A11y: cada thumb é um `<button>` com aria-current=\"page\" quando ativo. ul não precisa de role=\"list\" explícito — o elemento já carrega o papel implícito (jsx-a11y …"
+  },
+  "src/pages/magazine/components/PublicMagazineUnavailable.tsx": {
+   "path": "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
+   "lines": 22,
+   "exports": [
+    "function PublicMagazineUnavailable"
+   ]
   },
   "src/pages/magazine/components/SaveAsTemplateDialog.tsx": {
    "path": "src/pages/magazine/components/SaveAsTemplateDialog.tsx",
@@ -537883,7 +537907,7 @@
   },
   "src/pages/quotes/QuoteBuilderPage.tsx": {
    "path": "src/pages/quotes/QuoteBuilderPage.tsx",
-   "lines": 762,
+   "lines": 737,
    "exports": [
     "function QuoteBuilderPage"
    ],
@@ -539603,7 +539627,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 192,
+   "lines": 200,
    "exports": [
     "function AppRoutes"
    ],
@@ -540884,7 +540908,7 @@
   },
   "src/routes/__tests__/kit-publico-public.integration.test.tsx": {
    "path": "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-   "lines": 55,
+   "lines": 54,
    "is_test": true,
    "role_checks": [
     "public"
@@ -541276,6 +541300,18 @@
    ],
    "doc": "Parâmetros globais do frete (`public.freight_settings`) — linha única. A tabela é um singleton com chave booleana travada em `true` (migration 20261119213100_create_freight_settings.sql) e só tem policy de SELECT e de UPDATE. Por isso salvar é sempre `update(...).eq('id', true)`: `upsert` e `insert` …"
   },
+  "src/services/magazinePublicViewClient.ts": {
+   "path": "src/services/magazinePublicViewClient.ts",
+   "lines": 59,
+   "exports": [
+    "interface PublicViewPayload",
+    "function callPublicView"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ]
+  },
   "src/services/magazineRecipientService.ts": {
    "path": "src/services/magazineRecipientService.ts",
    "lines": 189,
@@ -541395,7 +541431,7 @@
   },
   "src/services/magazineService.ts": {
    "path": "src/services/magazineService.ts",
-   "lines": 849,
+   "lines": 813,
    "exports": [
     "type MagazineMetadataPatch",
     "function productToSnapshot",
@@ -541447,10 +541483,6 @@
     "magazine_unpublish_v2",
     "magazine_update_item_v2",
     "magazine_update_metadata_v2"
-   ],
-   "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
    ],
    "errors": [
     "Não foi possível carregar a revista.",
@@ -541600,7 +541632,7 @@
   },
   "src/services/orderService.ts": {
    "path": "src/services/orderService.ts",
-   "lines": 108,
+   "lines": 109,
    "exports": [
     "interface OrderLookupItem",
     "interface OrderLookup",
@@ -541653,13 +541685,6 @@
     "* Leitura apenas. Os pedidos do PromoGifts são gravados por sistema externo",
     "conferido contra os itens antes de virar número de negócio.",
     "* Total que o pedido deveria ter: itens − desconto + frete + imposto. */"
-   ],
-   "calc_fns": [
-    {
-     "name": "round2",
-     "params": "value: number",
-     "body": "Math.round((value + Number.EPSILON) * 100) / 100;"
-    }
    ]
   },
   "src/services/productAvailabilityService.ts": {
@@ -542367,7 +542392,7 @@
   },
   "src/services/__tests__/magazineEdgeContract.test.ts": {
    "path": "src/services/__tests__/magazineEdgeContract.test.ts",
-   "lines": 267,
+   "lines": 282,
    "is_test": true,
    "rule_comments": [
     "Mock env — deve rodar ANTES do import do service"
@@ -542389,7 +542414,11 @@
     "body inválido (JSON malformado) → retorna null",
     "body vazio → retorna null",
     "magazineService.getPublicByToken — token fuzz (30 casos)",
-    "token %j nunca crasha e chama a edge com token URL-encoded"
+    "token %j nunca crasha e chama a edge com token URL-encoded",
+    "loadPublicByToken separa link inválido de falha momentânea",
+    "HTTP %i → null (link inválido)",
+    "HTTP %i → unavailable (tentar de novo)",
+    "sem rede → unavailable"
    ]
   },
   "src/services/__tests__/magazineListPagination.test.ts": {
@@ -602599,7 +602628,7 @@
   },
   "tests/security/rbac-route-matrix.test.ts": {
    "path": "tests/security/rbac-route-matrix.test.ts",
-   "lines": 118,
+   "lines": 119,
    "is_test": true,
    "routes": [
     {
@@ -606060,10 +606089,38 @@
   }
  },
  "git": {
-  "sha": "5235461a719a41293600208181ff3b22ccc6d1f0",
+  "sha": "07b93679cb6a73b795302879e7fc5c227143f801",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "07b9367",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "fix(front): recupera correções que ficaram fora da #6016 (#6037)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/layout/MainLayout.tsx",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/legal/ConsentGate.tsx",
+     "src/components/quotes/QuoteAutoSave.tsx",
+     "src/hooks/admin/useIntelligenceBadgeSettings.ts",
+     "src/lib/legal/consent.ts",
+     "src/pages/magazine/MagazinePrintPage.tsx",
+     "src/pages/magazine/PublicMagazineView.tsx",
+     "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
+     "src/pages/quotes/QuoteBuilderPage.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/__tests__/kit-publico-public.integration.test.tsx",
+     "src/services/__tests__/magazineEdgeContract.test.ts",
+     "src/services/magazinePublicViewClient.ts",
+     "src/services/magazineService.ts",
+     "src/services/orderService.ts",
+     "tests/components/legal/ConsentGate.test.tsx",
+     "tests/security/rbac-route-matrix.test.ts",
+     "vite.config.ts"
+    ]
+   },
    {
     "sha": "5235461",
     "date": "2026-12-27",
@@ -606634,28 +606691,6 @@
      "src/routes/admin-routes.tsx",
      "src/routes/lazy-pages.ts"
     ]
-   },
-   {
-    "sha": "1ca9bee",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(security): upload de imagem valida assinatura binaria em todas as telas (5945)",
-    "files": [
-     "src/components/admin/ImageUploadButton.tsx",
-     "src/components/admin/products/image-gallery/useProductImageGallery.ts",
-     "src/components/admin/products/new-supplier/useNewSupplierForm.ts",
-     "src/components/admin/suppliers-manager/useSuppliersManager.ts",
-     "src/components/admin/users/useUserManagement.ts",
-     "src/components/mockup/AreaCard.tsx",
-     "src/components/search/VisualSearchButton.tsx",
-     "src/hooks/admin/useProductVisualSearch.ts",
-     "src/hooks/intelligence/useMagicUpState.ts",
-     "src/hooks/mockup/useMockupGenerator.ts",
-     "src/lib/security/file-validation.ts",
-     "src/pages/tools/VisualSearchPage.tsx",
-     "tests/components/mockup/acceptance/grupo5.acceptance.test.tsx",
-     "tests/components/mockup/acceptance/grupo5.fixtures.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -606672,6 +606707,10 @@
     4
    ],
    [
+    "src/pages/quotes/QuoteBuilderPage.tsx",
+    3
+   ],
+   [
     "src/components/quotes/QuoteSendToClientButton.tsx",
     3
    ],
@@ -606686,6 +606725,10 @@
    [
     "src/lib/rbac/route-matrix.ts",
     3
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
    ],
    [
     "scripts/migrations-superadas.json",
@@ -606729,14 +606772,6 @@
    ],
    [
     "src/hooks/intelligence/__tests__/productBatchLoader.test.ts",
-    2
-   ],
-   [
-    "src/hooks/intelligence/productBatchLoader.ts",
-    2
-   ],
-   [
-    "src/hooks/intelligence/useStockHistory.ts",
     2
    ]
   ]

@@ -9969,7 +9969,7 @@
    "modulo": "components/layout",
    "arquivos": 22,
    "testes": 20,
-   "linhas": 3560,
+   "linhas": 3569,
    "itens_menu": [
     "Comissões",
     "Comissões",
@@ -10974,7 +10974,7 @@
    "modulo": "components/legal",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 98,
+   "linhas": 100,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19376,7 +19376,7 @@
    "modulo": "hooks/admin",
    "arquivos": 71,
    "testes": 30,
-   "linhas": 8705,
+   "linhas": 8709,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -37620,9 +37620,9 @@
   },
   {
    "modulo": "pages/magazine",
-   "arquivos": 71,
+   "arquivos": 72,
    "testes": 28,
-   "linhas": 14675,
+   "linhas": 14693,
    "itens_menu": [
     "Magazine",
     "Magazine",
@@ -37642,7 +37642,7 @@
     "/revista-publica/:token"
    ],
    "rotas_http": [],
-   "componentes": 47,
+   "componentes": 48,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -39553,7 +39553,7 @@
    "modulo": "pages/quotes",
    "arquivos": 26,
    "testes": 47,
-   "linhas": 5231,
+   "linhas": 5206,
    "itens_menu": [
     "Follow-ups",
     "Gestão de Orçamentos",
@@ -41208,7 +41208,7 @@
    "modulo": "routes",
    "arquivos": 10,
    "testes": 3,
-   "linhas": 1297,
+   "linhas": 1305,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -42594,9 +42594,9 @@
   },
   {
    "modulo": "services",
-   "arquivos": 27,
+   "arquivos": 28,
    "testes": 0,
-   "linhas": 4397,
+   "linhas": 4421,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

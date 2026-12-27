@@ -2429,7 +2429,7 @@
     "structured-logger.ts"
    ],
    "chamada_pelo_front": [
-    "src/services/magazineService.ts"
+    "src/services/magazinePublicViewClient.ts"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,

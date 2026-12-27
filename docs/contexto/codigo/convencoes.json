@@ -9,7 +9,7 @@
   ],
   "componentes": [
    "src/components (1116)",
-   "src/pages (249)",
+   "src/pages (250)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
@@ -20,7 +20,7 @@
   "servicos_logica": [
    "src/lib (351)",
    "src/utils (35)",
-   "src/services (27)"
+   "src/services (28)"
   ],
   "testes": [
    "tests/ (1172)",
@@ -43,13 +43,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (96%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (49%)",
+  "servicos": "camelCase (50%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
  "barrels_index": 43,
  "extensao_componentes": [
-  ".tsx (1486)"
+  ".tsx (1487)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(front): recupera correções que ficaram fora da #6016 (#6037)",
    "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)",
    "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)",
    "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)",
-   "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)",
-   "chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)"
+   "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

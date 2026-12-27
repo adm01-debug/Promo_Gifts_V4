@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5235461a719a41293600208181ff3b22ccc6d1f0",
+  "commit": "07b93679cb6a73b795302879e7fc5c227143f801",
   "branch": "main",
-  "data_commit": "2026-12-27T18:23:24-03:00",
+  "data_commit": "2026-12-27T23:02:51Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "07b93679",
+    "data": "2026-12-27",
+    "assunto": "fix(front): recupera correções que ficaram fora da #6016 (#6037)"
+   },
    {
     "sha": "5235461a",
     "data": "2026-12-27",
@@ -126,14 +131,9 @@
     "sha": "cc45105f",
     "data": "2026-12-26",
     "assunto": "fix(migrations): remove BEGIN/COMMIT de topo da 20261227161000 (#5970)"
-   },
-   {
-    "sha": "5985e86d",
-    "data": "2026-12-26",
-    "assunto": "chore(config): remove o Bitrix24 das telas de configuracao (E3/E4) (#5966)"
    }
   ],
-  "arquivos_mudados_7d": 655,
+  "arquivos_mudados_7d": 670,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 158
+    "mudancas": 159
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -168,12 +168,12 @@
     "mudancas": 127
    },
    {
-    "pasta": "src/hooks/admin",
-    "mudancas": 107
+    "pasta": "src/pages/magazine",
+    "mudancas": 109
    },
    {
-    "pasta": "src/pages/magazine",
-    "mudancas": 106
+    "pasta": "src/hooks/admin",
+    "mudancas": 108
    },
    {
     "pasta": "src/hooks/quotes",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/pages/quotes",
-    "mudancas": 95
+    "mudancas": 96
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 41
+    "mudancas": 40
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "package.json",
@@ -222,11 +222,11 @@
     "mudancas": 12
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 9
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 10
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 9
    },
    {
@@ -314,15 +314,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13392,
-  "arquivos_codigo": 6716,
-  "linhas_codigo": 1222017,
+  "arquivos_total": 13394,
+  "arquivos_codigo": 6718,
+  "linhas_codigo": 1222081,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 228,
   "modulos": 205,
-  "componentes": 1486,
+  "componentes": 1487,
   "hooks": 810,
   "edge_functions": 118,
   "tabelas": 660,
@@ -2008,7 +2008,7 @@
   },
   "src/components": {
    "arquivos": 1782,
-   "linhas": 335537
+   "linhas": 335548
   },
   "src/config": {
    "arquivos": 1,
@@ -2032,7 +2032,7 @@
   },
   "src/hooks": {
    "arquivos": 765,
-   "linhas": 123910
+   "linhas": 123914
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2051,16 +2051,16 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 500,
-   "linhas": 105959
+   "arquivos": 501,
+   "linhas": 105952
   },
   "src/routes": {
    "arquivos": 19,
-   "linhas": 1879
+   "linhas": 1886
   },
   "src/services": {
-   "arquivos": 56,
-   "linhas": 8992
+   "arquivos": 57,
+   "linhas": 9031
   },
   "src/stores": {
    "arquivos": 13,
@@ -2272,7 +2272,7 @@
   },
   "tests/security": {
    "arquivos": 38,
-   "linhas": 4018
+   "linhas": 4019
   },
   "tests/services": {
    "arquivos": 1,
@@ -2376,7 +2376,7 @@
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 224
+   "linhas": 233
   },
   "vitest.config.ts": {
    "arquivos": 1,

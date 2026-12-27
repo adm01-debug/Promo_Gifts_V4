@@ -7703,7 +7703,7 @@
     "useIntelligenceBadgeSettings",
     "useIntelligenceBadgeSettingsValue"
    ],
-   "linhas": 122,
+   "linhas": 126,
    "dominio": "hooks/admin",
    "tabelas": [
     "admin_settings"

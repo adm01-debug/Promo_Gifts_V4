@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1486,
+ "total": 1487,
  "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -10639,7 +10639,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -12810,7 +12810,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 213,
+   "linhas": 222,
    "dominio": "components/layout",
    "hooks_locais": [
     "useGlobalShortcuts",
@@ -12969,7 +12969,7 @@
     "ConsentGate"
    ],
    "export_default": null,
-   "linhas": 98,
+   "linhas": 100,
    "dominio": "components/legal",
    "hooks_locais": [
     "useConsentGate"
@@ -18934,7 +18934,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 799,
+   "usado_por": 800,
    "orfao": false
   },
   {
@@ -22441,6 +22441,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
+   "exports": [
+    "PublicMagazineUnavailable"
+   ],
+   "export_default": null,
+   "linhas": 22,
+   "dominio": "pages/magazine",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/magazine/components/SaveAsTemplateDialog.tsx",
    "exports": [
     "SaveAsTemplateDialog"
@@ -22797,7 +22811,7 @@
     "MagazinePrintPage"
    ],
    "export_default": "MagazinePrintPage",
-   "linhas": 145,
+   "linhas": 149,
    "dominio": "pages/magazine",
    "hooks_locais": [],
    "tabelas": [],
@@ -22811,7 +22825,7 @@
     "PublicMagazineView"
    ],
    "export_default": "PublicMagazineView",
-   "linhas": 653,
+   "linhas": 645,
    "dominio": "pages/magazine",
    "hooks_locais": [
     "useMagazineReaderState",
@@ -23727,7 +23741,7 @@
     "QuoteBuilderPage"
    ],
    "export_default": "QuoteBuilderPage",
-   "linhas": 762,
+   "linhas": 737,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useQuoteBuilderState",
@@ -24096,7 +24110,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 192,
+   "linhas": 200,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

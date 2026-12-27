@@ -15929,7 +15929,7 @@
   {
    "arquivo": "src/routes/__tests__/kit-publico-public.integration.test.tsx",
    "tipo": "unit",
-   "linhas": 55,
+   "linhas": 54,
    "testa": [
     "src/lib/rbac/route-matrix.ts",
     "src/routes/public-routes.tsx"
@@ -16053,11 +16053,11 @@
   {
    "arquivo": "src/services/__tests__/magazineEdgeContract.test.ts",
    "tipo": "unit",
-   "linhas": 267,
+   "linhas": 282,
    "testa": [
     "src/services/magazineService.ts"
    ],
-   "casos": 12
+   "casos": 15
   },
   {
    "arquivo": "src/services/__tests__/magazineListPagination.test.ts",
@@ -26936,7 +26936,7 @@
   {
    "arquivo": "tests/security/rbac-route-matrix.test.ts",
    "tipo": "unit",
-   "linhas": 118,
+   "linhas": 119,
    "testa": [
     "scripts/check-rbac-route-matrix.mjs"
    ],
@@ -30023,6 +30023,7 @@
    "quotes-lifecycle"
   ],
   "servicos": [
+   "src/services/magazinePublicViewClient.ts",
    "src/services/magazineService.errors.ts",
    "src/services/notificationPreferenceService.ts",
    "src/services/productAvailabilityService.ts",

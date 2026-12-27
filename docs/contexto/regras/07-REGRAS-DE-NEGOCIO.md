@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5235461a71` · branch `main` · 2026-12-27 22:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `07b93679cb` · branch `main` · 2026-12-27 23:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5420,10 +5420,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   const { id } = useParams<{ id: string }>(); const isValid = !!id && id !== 'undefined' && id !== 'null' && UUID_RE.test(id); if (!isValid) return <Navigate to="/orcamentos" replace />; return children;
   ```
-- **round2(value: number)** — `src/services/orderService.ts`
-  ```
-  Math.round((value + Number.EPSILON) * 100) / 100;
-  ```
 - **cancelQuote(quoteId: string)** — `src/services/quoteLifecycleService.ts`
   ```
   const { error } = await supabase.rpc('soft_delete_quote', { _quote_id: quoteId }); if (error) throw new RlsDeniedError(mapQuoteCancelError(error));
@@ -7127,7 +7123,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1625 linhas — lista completa em `context.json` | |
+| … +1626 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7262,7 +7258,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28118 testes em 2877 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28122 testes em 2877 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|

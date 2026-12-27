@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 453,
+ "total": 454,
  "por_camada": {
   "api": 5,
   "config": 1,
@@ -9,7 +9,7 @@
   "integrations": 8,
   "lib": 351,
   "python": 15,
-  "services": 27,
+  "services": 28,
   "stores": 9,
   "utils": 35
  },
@@ -7111,7 +7111,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 344,
+   "usado_por": 345,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -7449,11 +7449,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_modulos": [
     "components/quotes",
     "hooks/quotes",
-    "lib/kit-builder"
+    "lib/kit-builder",
+    "services"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -11038,7 +11039,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 19,
+   "usado_por": 20,
    "usado_por_modulos": [
     "components/admin",
     "hooks/admin",
@@ -11929,6 +11930,35 @@
    "orfao": false
   },
   {
+   "arquivo": "src/services/magazinePublicViewClient.ts",
+   "camada": "services",
+   "exports": [
+    "PublicViewPayload",
+    "callPublicView"
+   ],
+   "export_default": null,
+   "linhas": 59,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [
+    "magazine-public-view"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "services"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/services/magazineRecipientService.ts",
    "camada": "services",
    "exports": [
@@ -12007,7 +12037,7 @@
     "productToSnapshot"
    ],
    "export_default": null,
-   "linhas": 849,
+   "linhas": 813,
    "tabelas": [
     "magazine_items",
     "magazines"
@@ -12027,13 +12057,8 @@
     "magazine_update_item_v2",
     "magazine_update_metadata_v2"
    ],
-   "edges": [
-    "magazine-public-view"
-   ],
-   "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
+   "edges": [],
+   "env": [],
    "externos": [],
    "zod_schemas": 0,
    "flags": [],
@@ -12142,7 +12167,7 @@
     "orderService"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 109,
    "tabelas": [
     "order_items",
     "orders"
