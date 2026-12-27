@@ -6,7 +6,7 @@
 -- "inclusa": o fornecedor entrega gravado. O preco do item parte do custo COM gravacao da faixa de quantidade, entao nao e
 -- de graca para nos; o cliente ve "gravacao inclusa", sem linha separada. "custo": gravacao nossa, pela tabela, como hoje.
 -- O vendedor pode gravar por fora, com motivo. O servidor confere a regra e o preco; orcamento pronto nao muda quando a
--- regra muda. Nasce sem nenhuma regra: aplicar nao muda nada.
+-- regra muda. Nasce desligada e sem nenhuma regra: aplicar nao muda nada. So liga depois do site novo no ar.
 -- Depende de 20270103214000. Nada e apagado: regra se desliga. Reaplicavel.
 
 do $$
@@ -15,6 +15,39 @@ begin
     raise exception 'aplique antes a 20270103214000';
   end if;
 end $$;
+
+-- chave e multiplicador --------------------------------------------------------------------------------------------
+-- desligada, nenhuma regra ativa entra e nenhuma vale: a tela antiga nao sabe cobrar o preco com gravacao.
+-- multiplicador do acrescimo: vazio = o do proprio produto (venda sobre custo). So o administrador le, porque acrescimo
+-- dividido pelo multiplicador e o custo.
+create table if not exists public.engraving_supply_settings (
+  singleton        boolean primary key default true check (singleton),
+  enabled          boolean not null default false,
+  extra_multiplier numeric(6, 3) check (extra_multiplier between 1 and 10),
+  updated_by       uuid default auth.uid(),
+  updated_at       timestamptz not null default now()
+);
+insert into public.engraving_supply_settings (singleton) values (true) on conflict do nothing;
+comment on column public.engraving_supply_settings.enabled is
+  'Liga a gravacao feita pelo fornecedor. So ligar com o site novo no ar.';
+comment on column public.engraving_supply_settings.extra_multiplier is
+  'Multiplica o custo da gravacao do fornecedor para chegar ao preco de venda. Vazio = o mesmo multiplicador do produto.';
+drop trigger if exists trg_segundo_fator on public.engraving_supply_settings;
+create trigger trg_segundo_fator before insert or update on public.engraving_supply_settings
+  for each statement execute function public.fn_exige_segundo_fator();
+drop trigger if exists trg_audit_engraving_supply_settings on public.engraving_supply_settings;
+create trigger trg_audit_engraving_supply_settings after insert or update or delete on public.engraving_supply_settings
+  for each row execute function public.fn_audit_row_change();
+alter table public.engraving_supply_settings enable row level security;
+revoke all on public.engraving_supply_settings from public, anon, authenticated, service_role;
+grant select, update on public.engraving_supply_settings to service_role;
+grant select, update (enabled, extra_multiplier, updated_by, updated_at) on public.engraving_supply_settings to authenticated;
+drop policy if exists engraving_supply_settings_ler on public.engraving_supply_settings;
+create policy engraving_supply_settings_ler on public.engraving_supply_settings for select to authenticated
+  using (public.is_admin((select auth.uid())));
+drop policy if exists engraving_supply_settings_alterar on public.engraving_supply_settings;
+create policy engraving_supply_settings_alterar on public.engraving_supply_settings for update to authenticated
+  using (public.is_admin((select auth.uid()))) with check (public.is_admin((select auth.uid())));
 
 -- regras -----------------------------------------------------------------------------------------------------------
 create table if not exists public.engraving_supply_rules (
@@ -55,8 +88,8 @@ create table if not exists public.engraving_supply_rules_history (
   rule_id    uuid not null references public.engraving_supply_rules(id) on delete restrict,
   changed_by uuid,
   changed_at timestamptz not null default now(),
-  before     jsonb,
-  after      jsonb not null
+  old_data   jsonb,
+  new_data   jsonb not null
 );
 create index if not exists engraving_supply_rules_history_rule_idx
   on public.engraving_supply_rules_history (rule_id, changed_at desc);
@@ -74,6 +107,7 @@ begin
     new.created_by := coalesce(auth.uid(), new.created_by);
   end if;
   new.updated_by := coalesce(auth.uid(), new.updated_by); new.updated_at := now();
+  new.price_source := coalesce(new.price_source, 'fornecedor');
   if new.product_id is not null and not exists (select 1 from products where id = new.product_id and supplier_id = new.supplier_id) then
     raise exception 'O produto da regra não é deste fornecedor.' using errcode = '23514';
   end if;
@@ -82,6 +116,10 @@ begin
     raise exception 'Técnica "%" não existe na tabela de gravação.', new.technique_group using errcode = '23514';
   end if;
   if new.is_active then
+    if not coalesce((select enabled from engraving_supply_settings), false) then
+      raise exception 'A gravação feita pelo fornecedor ainda está desligada. Ligue depois que o site novo estiver no ar.'
+        using errcode = '23514', hint = 'gravacao_fornecedor_desligada';
+    end if;
     perform pg_advisory_xact_lock(hashtextextended('engraving_supply_rules:' || new.supplier_id, 0));
     if exists (
       select 1 from engraving_supply_rules r
@@ -104,7 +142,7 @@ set search_path = pg_catalog, public, pg_temp
 as $$
 begin
   if tg_op = 'INSERT' or to_jsonb(old) - 'updated_at' - 'updated_by' is distinct from to_jsonb(new) - 'updated_at' - 'updated_by' then
-    insert into engraving_supply_rules_history (rule_id, changed_by, before, after)
+    insert into engraving_supply_rules_history (rule_id, changed_by, old_data, new_data)
     values (new.id, auth.uid(), case when tg_op = 'UPDATE' then to_jsonb(old) end, to_jsonb(new));
   end if;
   return null;
@@ -127,9 +165,10 @@ alter table public.engraving_supply_rules_history enable row level security;
 revoke all on public.engraving_supply_rules, public.engraving_supply_rules_history from public, anon, authenticated, service_role;
 grant select, insert, update on public.engraving_supply_rules to authenticated, service_role;
 grant select on public.engraving_supply_rules_history to authenticated, service_role;
+-- o vendedor recebe a decisao por fn_gravacao_do_item; a regra em si tem anotacao interna
 drop policy if exists engraving_supply_rules_ler on public.engraving_supply_rules;
 create policy engraving_supply_rules_ler on public.engraving_supply_rules for select to authenticated
-  using ((select auth.uid()) is not null);
+  using (public.is_admin((select auth.uid())));
 drop policy if exists engraving_supply_rules_criar on public.engraving_supply_rules;
 create policy engraving_supply_rules_criar on public.engraving_supply_rules for insert to authenticated
   with check (public.is_admin((select auth.uid())));
@@ -140,14 +179,13 @@ drop policy if exists engraving_supply_rules_history_ler on public.engraving_sup
 create policy engraving_supply_rules_history_ler on public.engraving_supply_rules_history for select to authenticated
   using (public.is_admin((select auth.uid())));
 
--- multiplicador do acrescimo: vazio = o do proprio produto (venda sobre custo)
-alter table public.quote_commercial_rules add column if not exists engraving_extra_multiplier numeric(6, 3);
-alter table public.quote_commercial_rules drop constraint if exists quote_commercial_rules_engraving_extra_multiplier_check;
-alter table public.quote_commercial_rules add constraint quote_commercial_rules_engraving_extra_multiplier_check
-  check (engraving_extra_multiplier between 1 and 10);
-grant update (engraving_extra_multiplier) on public.quote_commercial_rules to authenticated;
-comment on column public.quote_commercial_rules.engraving_extra_multiplier is
-  'Multiplica o custo da gravacao do fornecedor para chegar ao preco de venda. Vazio = o mesmo multiplicador do produto.';
+-- numero do cadastro do fornecedor: valor em texto conta como nao informado, em vez de virar erro com o custo escrito
+create or replace function public.fn_numero_do_json(p_valor jsonb)
+returns numeric
+language sql
+immutable
+set search_path = pg_catalog, pg_temp
+as $$ select case when jsonb_typeof(p_valor) = 'number' then (p_valor #>> '{}')::numeric end $$;
 
 -- o que o fornecedor informa: texto, tecnicas, quantidade minima e custo da gravacao na faixa. So o servidor le.
 create or replace function public.fn_gravacao_do_fornecedor(p_product_id uuid, p_quantity integer)
@@ -163,19 +201,19 @@ as $$
       join supplier_products_raw r on r.supplier_id = p.supplier_id and r.supplier_reference = p.supplier_reference
      where p.id = p_product_id
   ), faixas as (
-    select (d ->> ('grade_preco_qtd' || n))::numeric as qtd,
-           (d ->> ('grade_preco_com_gravacao_sem_impostos_qtd' || n))::numeric
-             - (d ->> ('grade_preco_sem_gravacao_sem_impostos_qtd' || n))::numeric as custo
+    select fn_numero_do_json(d -> ('grade_preco_qtd' || n)) as qtd,
+           fn_numero_do_json(d -> ('grade_preco_com_gravacao_sem_impostos_qtd' || n))
+             - fn_numero_do_json(d -> ('grade_preco_sem_gravacao_sem_impostos_qtd' || n)) as custo
       from bruto, generate_series(1, 5) n
   )
   select nullif(btrim(d ->> 'tipo_gravacao'), ''),
          array_remove(array[case when d ->> 'tipo_gravacao' ~* 'laser' then 'LASER' end,
                             case when d ->> 'tipo_gravacao' ~* 'silk|serigraf' then 'SERIGRAFIA' end,
                             case when d ->> 'tipo_gravacao' ~* 'digital' then 'UV_DIGITAL' end], null),
-         coalesce((select min(qtd) from faixas where custo is not null), (d ->> 'quantidade_minima_sugerida')::numeric)::integer,
+         coalesce((select min(qtd) from faixas where custo is not null), fn_numero_do_json(d -> 'quantidade_minima_sugerida'))::integer,
          coalesce((select custo from faixas where custo is not null and qtd <= p_quantity order by qtd desc limit 1),
                   case when not exists (select 1 from faixas where custo is not null) then
-                    (d ->> 'preco_com_gravacao_sem_impostos')::numeric - (d ->> 'preco_sem_gravacao_sem_impostos')::numeric end)
+                    fn_numero_do_json(d -> 'preco_com_gravacao_sem_impostos') - fn_numero_do_json(d -> 'preco_sem_gravacao_sem_impostos') end)
     from bruto;
 $$;
 revoke all on function public.fn_gravacao_do_fornecedor(uuid, integer) from public, anon, authenticated;
@@ -200,7 +238,7 @@ declare
   v_origem text;
 begin
   select id, supplier_id, sale_price, cost_price into v_prod from products where id = p_product_id;
-  if not found then
+  if not found or not coalesce((select enabled from engraving_supply_settings), false) then
     return jsonb_build_object('mode', 'custo', 'origem', 'padrao');
   end if;
   select r.* into v_regra
@@ -240,7 +278,7 @@ begin
   if v_bloqueio is null then
     v_extra := round(case v_regra.price_source
       when 'fornecedor' then v_forn.custo_gravacao
-        * coalesce((select engraving_extra_multiplier from quote_commercial_rules limit 1), v_prod.sale_price / v_prod.cost_price)
+        * coalesce((select extra_multiplier from engraving_supply_settings), v_prod.sale_price / v_prod.cost_price)
       when 'percentual' then v_prod.sale_price * v_regra.price_percent / 100
       else 0 end, 2);
   end if;
@@ -264,6 +302,12 @@ alter table public.quote_items add column if not exists engraving_reason_text te
 alter table public.quote_items add column if not exists engraving_rule_id uuid references public.engraving_supply_rules(id) on delete restrict;
 alter table public.quote_items add column if not exists engraving_sale_unit_extra numeric(12, 2);
 alter table public.quote_items add column if not exists engraving_included_text text;
+alter table public.quote_items add column if not exists engraving_terms jsonb;
+comment on column public.quote_items.engraving_terms is
+  'O que o fornecedor grava neste item, guardado na hora: tecnicas aceitas, limites e prazo dele. A regra pode mudar depois; o item nao.';
+-- o pedido leva quem grava
+alter table public.order_items add column if not exists engraving_source text;
+alter table public.order_items add column if not exists engraving_included_text text;
 alter table public.quote_items drop constraint if exists quote_items_engraving_source_check;
 alter table public.quote_items add constraint quote_items_engraving_source_check check (engraving_source in ('fornecedor', 'promo'));
 alter table public.quote_items drop constraint if exists quote_items_engraving_reason_check;
@@ -306,6 +350,50 @@ end;
 $$;
 revoke all on function public.fn_preco_venda_do_item(uuid, text, text, integer) from public, anon, authenticated;
 
+-- tecnicas que o fornecedor faz neste item pela mesma regra (outra regra pode ter outro preco)
+create or replace function public.fn_gravacao_condicoes(p_product_id uuid, p_variant_id uuid, p_quantity integer, p_grav jsonb)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select jsonb_build_object(
+    'technique_groups', coalesce((
+      select jsonb_agg(t.g order by t.g)
+        from (select distinct grupo_tecnica as g from tabela_preco_gravacao_oficial where grupo_tecnica is not null) t,
+             lateral (select fn_gravacao_do_item(p_product_id, p_variant_id, t.g, p_quantity) as x) y
+       where y.x ->> 'rule_id' = p_grav ->> 'rule_id' and y.x ->> 'mode' = 'inclusa' and y.x ->> 'bloqueio' is null), '[]'),
+    'max_engravings', p_grav -> 'max_engravings', 'max_colors', p_grav -> 'max_colors',
+    'max_width_cm', p_grav -> 'max_width_cm', 'max_height_cm', p_grav -> 'max_height_cm',
+    'supplier_lead_days', p_grav -> 'supplier_lead_days');
+$$;
+revoke all on function public.fn_gravacao_condicoes(uuid, uuid, integer, jsonb) from public, anon, authenticated;
+
+-- a gravacao escrita no orcamento e de uma tecnica aceita? area, nome e codigo: todos os que disserem algo tem de concordar
+create or replace function public.fn_gravacao_tecnica_aceita(
+  p_terms jsonb, p_product_id uuid, p_technique_id uuid, p_technique_name text, p_notes text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  with sinais as (
+    select t.grupo_tecnica as g
+      from print_area_techniques a join tabela_preco_gravacao_oficial t on t.id = a.tabela_preco_id
+     where a.id = p_technique_id and a.product_id = p_product_id
+    union all
+    select t.grupo_tecnica from tabela_preco_gravacao_oficial t
+     where fn_texto_sem_enfeite(t.nome) = fn_texto_sem_enfeite(p_technique_name)
+    union all
+    select t.grupo_tecnica from tabela_preco_gravacao_oficial t
+     where t.codigo_tabela <> '' and coalesce(p_notes, '') like '%' || t.codigo_tabela || '%'
+  )
+  select coalesce(bool_and(g is not null and coalesce(p_terms -> 'technique_groups', '[]') ? g), false) from sinais;
+$$;
+revoke all on function public.fn_gravacao_tecnica_aceita(jsonb, uuid, uuid, text, text) from public, anon, authenticated;
+
 create or replace function public.fn_quote_items_gravacao()
 returns trigger
 language plpgsql
@@ -323,10 +411,12 @@ begin
   end if;
   if new.engraving_source is distinct from 'fornecedor' then
     new.engraving_rule_id := null; new.engraving_sale_unit_extra := null; new.engraving_included_text := null;
+    new.engraving_terms := null;
     if new.engraving_source is null then
       new.engraving_reason := null; new.engraving_reason_text := null; new.engraving_technique_group := null;
-    elsif new.engraving_reason = 'outro' and nullif(btrim(new.engraving_reason_text), '') is null then
-      raise exception 'Escreva por que a gravação não será a do fornecedor.' using errcode = '23514';
+    elsif new.engraving_reason is null
+       or (new.engraving_reason = 'outro' and nullif(btrim(new.engraving_reason_text), '') is null) then
+      raise exception 'Diga por que a gravação não será a do fornecedor.' using errcode = '23514', hint = 'gravacao_fornecedor';
     end if;
   elsif v_mudou then
     if new.product_id is null then
@@ -337,11 +427,13 @@ begin
     new.engraving_rule_id := (v_grav ->> 'rule_id')::uuid;
     new.engraving_sale_unit_extra := (v_grav ->> 'sale_unit_extra')::numeric;
     new.engraving_included_text := left(v_grav ->> 'included_text', 300);
+    new.engraving_terms := fn_gravacao_condicoes(new.product_id, new.product_variant_id, new.quantity, v_grav);
     new.engraving_reason := null; new.engraving_reason_text := null;
   else
     -- orcamento pronto nao muda quando a regra muda, nem por quem mexe no campo por fora
     new.engraving_rule_id := old.engraving_rule_id; new.engraving_sale_unit_extra := old.engraving_sale_unit_extra;
-    new.engraving_included_text := old.engraving_included_text; new.engraving_reason := null; new.engraving_reason_text := null;
+    new.engraving_included_text := old.engraving_included_text; new.engraving_terms := old.engraving_terms;
+    new.engraving_reason := null; new.engraving_reason_text := null;
   end if;
   -- entrou, saiu ou mudou a gravacao do fornecedor: o preco do item tem de acompanhar
   if v_mudou and new.product_id is not null and auth.uid() is not null and not is_supervisor_or_above(auth.uid())
@@ -1101,13 +1193,15 @@ begin
     select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_count,
            p.width_cm, p.height_cm, round(coalesce(p.total_cost, 0), 2) as total,
            coalesce(i.engraving_source = 'fornecedor' and p.supplier_engraved
-             and row_number() over (partition by i.id, p.supplier_engraved order by p.created_at, p.id) <= g.max_engravings
-             and coalesce(p.colors_count, 1) <= coalesce(g.max_colors, 999)
-             and coalesce(p.width_cm, 0) <= coalesce(g.max_width_cm, 9999)
-             and coalesce(p.height_cm, 0) <= coalesce(g.max_height_cm, 9999), false) as do_fornecedor
+             and sum(greatest(coalesce(p.positions_count, 1), 1)) over (
+                   partition by i.id, p.supplier_engraved order by p.created_at, p.id) <= (i.engraving_terms ->> 'max_engravings')::integer
+             and (i.engraving_terms ->> 'max_colors' is null or p.colors_count between 1 and (i.engraving_terms ->> 'max_colors')::integer)
+             and (i.engraving_terms ->> 'max_width_cm' is null or p.width_cm between 0.01 and (i.engraving_terms ->> 'max_width_cm')::numeric)
+             and (i.engraving_terms ->> 'max_height_cm' is null or p.height_cm between 0.01 and (i.engraving_terms ->> 'max_height_cm')::numeric)
+             and public.fn_gravacao_tecnica_aceita(i.engraving_terms, i.product_id, p.technique_id, p.technique_name, p.notes),
+             false) as do_fornecedor
       from public.quote_items i
       join public.quote_item_personalizations p on p.quote_item_id = i.id
-      left join public.engraving_supply_rules g on g.id = i.engraving_rule_id
      where i.quote_id = p_quote_id and i.product_id is not null
   loop
     -- o fornecedor entrega gravado, dentro da regra: nao ha o que aprovar
@@ -1168,7 +1262,7 @@ CREATE OR REPLACE FUNCTION public.compute_quote_snapshot_hash(_quote_id uuid)
 AS $function$
   -- json inteiro: texto digitado num campo nao se passa por outro campo
   SELECT encode(extensions.digest(jsonb_build_object(
-    'orcamento', (SELECT jsonb_build_array(q.client_id, CASE WHEN q.client_id IS NULL THEN q.client_name END,
+    'orcamento', (SELECT jsonb_build_array(q.client_id, q.client_name,
                          coalesce(q.subtotal, 0), coalesce(q.discount_percent, 0), coalesce(q.discount_amount, 0),
                          coalesce(q.negotiation_markup_percent, 0), coalesce(q.total, 0))
                     FROM public.quotes q WHERE q.id = _quote_id),
@@ -1181,4 +1275,104 @@ AS $function$
                               FROM public.quote_item_personalizations p WHERE p.quote_item_id = qi.id) g)) AS j
                   FROM public.quote_items qi WHERE qi.quote_id = _quote_id) x)
   )::text, 'sha1'), 'hex');
+$function$;
+
+CREATE OR REPLACE FUNCTION public.convert_quote_to_order(p_quote_id uuid, p_seller_id uuid, p_organization_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_quote       RECORD;
+  v_order_id    UUID;
+  v_order_number TEXT;
+  v_item        RECORD;
+  v_new_item_id UUID;
+  v_actor_id    UUID;
+BEGIN
+  -- ── 0. Auth check explícito (além do RLS implícito via SELECT abaixo) ────
+  -- Em contexto service_role (automações internas) a checagem é dispensada.
+  IF current_setting('request.jwt.claim.role', true) <> 'service_role' AND auth.uid() IS NOT NULL THEN
+    IF auth.uid() <> p_seller_id AND NOT public.is_coord_or_above(auth.uid()) THEN
+      RAISE EXCEPTION
+        'Sem permissão: apenas o vendedor responsável ou um coordenador pode converter este orçamento'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  -- ── 1. Carrega o orçamento (RLS aplicado — SECURITY INVOKER) ─────────────
+  SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado'; END IF;
+  IF v_quote.status != 'approved' THEN
+    RAISE EXCEPTION 'Apenas orçamentos aprovados podem ser convertidos';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.orders WHERE quote_id = p_quote_id) THEN
+    RAISE EXCEPTION 'Este orçamento já foi convertido em pedido';
+  END IF;
+
+  -- ── 2. Cria o pedido ──────────────────────────────────────────────────────
+  INSERT INTO public.orders (
+    seller_id, organization_id, quote_id, client_id, client_name, client_email,
+    client_phone, client_company, subtotal, discount_amount, shipping_cost,
+    shipping_type, total, payment_terms, delivery_time, notes, internal_notes,
+    status, fulfillment_status
+  ) VALUES (
+    p_seller_id,
+    COALESCE(p_organization_id, v_quote.organization_id),
+    p_quote_id,
+    v_quote.client_id, v_quote.client_name, v_quote.client_email,
+    v_quote.client_phone, v_quote.client_company,
+    v_quote.subtotal, v_quote.discount_amount, v_quote.shipping_cost,
+    v_quote.shipping_type, v_quote.total, v_quote.payment_terms,
+    v_quote.delivery_time, v_quote.notes, v_quote.internal_notes,
+    'confirmed', 'pending'
+  ) RETURNING id, order_number INTO v_order_id, v_order_number;
+
+  -- ── 3. Copia itens ────────────────────────────────────────────────────────
+  FOR v_item IN SELECT * FROM public.quote_items WHERE quote_id = p_quote_id LOOP
+    INSERT INTO public.order_items (
+      order_id, quote_item_id, product_id, product_sku, product_name,
+      product_image_url, quantity, unit_price, subtotal,
+      discount_amount, personalization_cost, engraving_source, engraving_included_text
+    ) VALUES (
+      v_order_id, v_item.id, v_item.product_id, v_item.product_sku, v_item.product_name,
+      v_item.product_image_url, v_item.quantity, v_item.unit_price, v_item.subtotal,
+      COALESCE(v_item.discount_amount, 0), COALESCE(v_item.personalization_cost, 0),
+      v_item.engraving_source, v_item.engraving_included_text
+    ) RETURNING id INTO v_new_item_id;
+  END LOOP;
+
+  -- ── 4. Atualiza status do orçamento ───────────────────────────────────────
+  UPDATE public.quotes
+  SET    status = 'converted',
+         converted_to_order_id = v_order_id,
+         converted_at = now()
+  WHERE  id = p_quote_id;
+
+  -- ── 5. Audit trail ────────────────────────────────────────────────────────
+  v_actor_id := COALESCE(auth.uid(), p_seller_id);
+  IF v_actor_id IS NOT NULL THEN
+    INSERT INTO public.quote_history (quote_id, user_id, action, description, metadata)
+    VALUES (
+      p_quote_id,
+      v_actor_id,
+      'converted',
+      format('Orçamento %s convertido em pedido %s',
+             v_quote.quote_number, v_order_number),
+      jsonb_build_object(
+        'order_id',     v_order_id,
+        'order_number', v_order_number,
+        'total',        v_quote.total,
+        'n_items',      (SELECT count(*) FROM public.order_items WHERE order_id = v_order_id)
+      )
+    );
+  END IF;
+
+  RETURN jsonb_build_object(
+    'id',           v_order_id,
+    'order_number', v_order_number,
+    'status',       'confirmed',
+    'total',        v_quote.total
+  );
+END;
 $function$;

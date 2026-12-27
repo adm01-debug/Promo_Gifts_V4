@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T17:44:01.000Z",
+  "generated_at": "2026-12-27T18:07:55.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "d2d026fcd4f70a528bb874b799de67d55e554e66cbb71b16313f16c75c9c5856",
+  "sha256": "64b5f52157d0e4c9a9dcdd4308aa0bd27db6a233ddfbbbcbae39bea2f8d600cc",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -3183,13 +3183,33 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(( SELECT auth.uid() AS uid) IS NOT NULL)",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
       "schemaname": "public",
       "tablename": "engraving_supply_rules_history",
       "policyname": "engraving_supply_rules_history_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_settings",
+      "policyname": "engraving_supply_settings_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_settings",
+      "policyname": "engraving_supply_settings_ler",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
