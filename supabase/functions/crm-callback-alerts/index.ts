@@ -25,6 +25,7 @@ import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { authorizeCron, constantTimeEqual } from "../_shared/dispatcher-auth.ts";
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from "../_shared/external-fetch.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
+import { buildSentryEnvelope, type TrackedError } from "../_shared/error-report.ts";
 
 const CORS = buildPublicCorsHeaders();
 
@@ -50,46 +51,12 @@ function json(status: number, body: unknown) {
   });
 }
 
-async function sendSentry(
-  dsn: string,
-  ev: {
-    level: "warning" | "error";
-    message: string;
-    tags: Record<string, string>;
-    extra: Record<string, unknown>;
-    fingerprint: string[];
-  },
-) {
-  // Parse DSN: https://<pubkey>@<host>/<project_id>
-  const m = dsn.match(/^https:\/\/([^@]+)@([^/]+)\/(\d+)$/);
-  if (!m) throw new Error("invalid_sentry_dsn");
-  const [, publicKey, host, projectId] = m;
-  const url = `https://${host}/api/${projectId}/envelope/`;
-  const eventId = crypto.randomUUID().replace(/-/g, "");
-  const now = new Date().toISOString();
-  const envelopeHeader = JSON.stringify({ event_id: eventId, sent_at: now, dsn });
-  const itemHeader = JSON.stringify({ type: "event" });
-  const item = JSON.stringify({
-    event_id: eventId,
-    timestamp: now,
-    platform: "javascript",
+async function sendSentry(dsn: string, ev: Omit<TrackedError, "logger">) {
+  const { eventId, url, headers, body } = buildSentryEnvelope(dsn, {
+    ...ev,
     logger: "crm-callback-alerts",
-    level: ev.level,
-    message: { formatted: ev.message },
-    tags: ev.tags,
-    extra: ev.extra,
-    fingerprint: ev.fingerprint,
   });
-  const body = `${envelopeHeader}\n${itemHeader}\n${item}`;
-  const res = await fetchWithBreaker("sentry", url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-sentry-envelope",
-      "X-Sentry-Auth":
-        `Sentry sentry_version=7, sentry_key=${publicKey}, sentry_client=deno-fetch/1.0`,
-    },
-    body,
-  });
+  const res = await fetchWithBreaker("sentry", url, { method: "POST", headers, body });
   return { status: res.status, event_id: eventId };
 }
 

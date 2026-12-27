@@ -9,6 +9,7 @@
  * a mensagem específica diretamente — ela é controlada e destinada ao usuário.
  */
 import { getIncomingRequestId, withRequestIdHeader } from "./request-id.ts";
+import { reportServerError } from "./error-report.ts";
 
 export interface SafeErrorOptions {
   /** Headers de CORS já calculados para o request. */
@@ -46,6 +47,9 @@ export function safeErrorResponse(err: unknown, opts: SafeErrorOptions = {}): Re
     requestId ? `[req_id=${requestId}]` : "",
     err instanceof Error ? `${err.message}\n${err.stack ?? ""}` : String(err),
   );
+
+  const fn = req?.url.split("?")[0]?.split("/").filter(Boolean).pop();
+  reportServerError({ fn: fn ?? logLabel, status, error: err, requestId: requestId ?? undefined });
 
   const body: Record<string, unknown> = { error: publicMessage, ...extra };
   if (requestId) body.request_id = requestId;
