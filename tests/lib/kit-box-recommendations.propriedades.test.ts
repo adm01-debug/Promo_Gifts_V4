@@ -91,7 +91,8 @@ describe('recomendação de caixa — limites físicos', () => {
         const comMais = evaluateBoxForItems(caixa(c), [item(i, q + 1)]).compatibility.fits;
         if (!antes) expect(comMais).toBe(false);
         const maior: Medidas = [c[0] + 1, c[1] + 1, c[2] + 1];
-        if (antes) expect(evaluateBoxForItems(caixa(maior), [item(i, q)]).compatibility.fits).toBe(true);
+        if (antes)
+          expect(evaluateBoxForItems(caixa(maior), [item(i, q)]).compatibility.fits).toBe(true);
       }),
       { numRuns: 300 },
     );
@@ -141,7 +142,8 @@ describe('preço do kit — propriedades', () => {
           const c = caixa([10, 10, 10], { price: precoCaixa });
           const itens = [item([1, 1, 1], qtd, { price: precoItem })];
           const r = calculateTotalKitPrice(c, itens, semGravacao, kits);
-          const esperado = Math.round(precoCaixa * 100) * kits + Math.round(precoItem * 100) * qtd * kits;
+          const esperado =
+            Math.round(precoCaixa * 100) * kits + Math.round(precoItem * 100) * qtd * kits;
           expect(Math.round(r.total * 100)).toBe(esperado);
           const maisUm = calculateTotalKitPrice(c, itens, semGravacao, kits + 1);
           expect(maisUm.total).toBeGreaterThanOrEqual(r.total);

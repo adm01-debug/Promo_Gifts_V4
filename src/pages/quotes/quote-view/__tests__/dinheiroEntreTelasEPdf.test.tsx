@@ -60,10 +60,38 @@ interface Caso {
 }
 
 const CASOS: Caso[] = [
-  { nome: '7,99 x 1', items: [item('A', 1, 7.99)], subtotal: 7.99, desconto: 0, total: 7.99, linhas: [7.99] },
-  { nome: '7,99 x 3', items: [item('A', 3, 7.99)], subtotal: 23.97, desconto: 0, total: 23.97, linhas: [23.97] },
-  { nome: '7,99 x 7', items: [item('A', 7, 7.99)], subtotal: 55.93, desconto: 0, total: 55.93, linhas: [55.93] },
-  { nome: '7,99 x 1000', items: [item('A', 1000, 7.99)], subtotal: 7990, desconto: 0, total: 7990, linhas: [7990] },
+  {
+    nome: '7,99 x 1',
+    items: [item('A', 1, 7.99)],
+    subtotal: 7.99,
+    desconto: 0,
+    total: 7.99,
+    linhas: [7.99],
+  },
+  {
+    nome: '7,99 x 3',
+    items: [item('A', 3, 7.99)],
+    subtotal: 23.97,
+    desconto: 0,
+    total: 23.97,
+    linhas: [23.97],
+  },
+  {
+    nome: '7,99 x 7',
+    items: [item('A', 7, 7.99)],
+    subtotal: 55.93,
+    desconto: 0,
+    total: 55.93,
+    linhas: [55.93],
+  },
+  {
+    nome: '7,99 x 1000',
+    items: [item('A', 1000, 7.99)],
+    subtotal: 7990,
+    desconto: 0,
+    total: 7990,
+    linhas: [7990],
+  },
   {
     nome: '7,99 x 7 com gravação de 12,50',
     items: [item('A', 7, 7.99, [12.5])],

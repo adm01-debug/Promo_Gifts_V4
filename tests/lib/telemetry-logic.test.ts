@@ -45,7 +45,7 @@ const linha = (duration_ms: number, severity: string, alvo: Partial<TelemetryRow
 
 const janela = () => {
   const valor = (metodo: string) =>
-    Date.parse(String(banco.filtros.findLast(([m]) => m === metodo)?.[2]));
+    Date.parse(String([...banco.filtros].reverse().find(([m]) => m === metodo)?.[2]));
   return valor('lte') - valor('gte');
 };
 
