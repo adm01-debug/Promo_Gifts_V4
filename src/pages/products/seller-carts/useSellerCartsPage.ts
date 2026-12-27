@@ -60,6 +60,7 @@ export function useSellerCartsPage() {
     activeCart,
     activeCartId,
     isLoading,
+    isError,
     totalItems,
     canCreateCart,
     setActiveCartId,
@@ -81,11 +82,9 @@ export function useSellerCartsPage() {
   } = useSellerCartContext();
 
   const { templates, saveTemplate, deleteTemplate } = useCartTemplates();
-
   const productsCtx = useContext(ProductsContext);
   const allProducts = useMemo(() => productsCtx?.products ?? [], [productsCtx?.products]);
   const isLoadingProducts = productsCtx?.isLoading || false;
-
   const [showNewCart, setShowNewCart] = useState(false);
 
   useEffect(() => {
@@ -570,6 +569,7 @@ export function useSellerCartsPage() {
     activeCart,
     activeCartId,
     isLoading,
+    isError,
     totalItems,
     canCreateCart,
     setActiveCartId,
