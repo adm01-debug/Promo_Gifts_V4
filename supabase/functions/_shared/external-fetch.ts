@@ -129,6 +129,7 @@ const SERVICE_TIMEOUT_MS: Record<string, number> = {
   elevenlabs: 30_000,  // ElevenLabs: geração de áudio demora
   "kit-ai": 25_000,    // LLM calls
   loggi: 8_000,        // Cotacao de frete: timeout vira 504 para a tela
+  "web-push": 8_000,   // Um aparelho lento não segura a fila de avisos
 };
 const DEFAULT_FETCH_TIMEOUT_MS = 10_000;
 

@@ -186,3 +186,8 @@ verify_jwt = false
 # RPC eventos_cron_valido; JWT impediria o cron de alcancar a edge.
 [functions.eventos-despachante]
 verify_jwt = false
+
+# web-push: o cron chama `dispatch` com x-cron-secret (sem JWT); as ações do usuário
+# validam o JWT dentro da função.
+[functions.web-push]
+verify_jwt = false
