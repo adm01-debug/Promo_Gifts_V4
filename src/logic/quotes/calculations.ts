@@ -3,19 +3,18 @@
  * Segue os princípios de Imutabilidade e SRP (Single Responsibility Principle).
  */
 
+import { roundMoney } from '@/lib/money';
+import { MARKUP_MAX_PERCENT } from '@/hooks/quotes/quoteMarkup';
+
 export interface QuoteItemCalculationParams {
   quantity: number;
   unitPrice: number;
   personalizations?: Array<{ total_cost?: number }>;
 }
 
-/**
- * Utilitário para arredondamento monetário de 2 casas decimais (Half-up).
- */
-export const round2 = (n: number | null | undefined): number => {
-  const v = typeof n === 'number' && Number.isFinite(n) ? n : 0;
-  return Math.round((v + Number.EPSILON) * 100) / 100;
-};
+/** Arredondamento único do dinheiro (roundMoney, igual ao do banco); vazio ou inválido vale 0. */
+export const round2 = (n: number | null | undefined): number =>
+  typeof n === 'number' && Number.isFinite(n) ? roundMoney(n) : 0;
 
 /**
  * Calcula o total de personalizações de um item.
@@ -44,8 +43,8 @@ export const calculateSubtotal = (items: QuoteItemCalculationParams[]): number =
 /**
  * Margem real sobre o valor de venda: `(receita − custo) / receita`.
  * Receita = quantidade × preço de venda; custo = custo do produto (catálogo),
- * personalização e embalagem do item. Item sem nenhum custo conhecido fica de
- * fora para a margem não aparecer como 100%.
+ * personalização e embalagem do item. Devolve `null` quando falta o custo do
+ * produto em algum item: margem maior que a real é pior que nenhuma.
  */
 export const calculateRealMarginPercent = (
   items: Array<{
@@ -55,27 +54,27 @@ export const calculateRealMarginPercent = (
     personalizationCost?: number | null;
     packagingCost?: number | null;
   }>,
-): number => {
-  if (!items || !Array.isArray(items)) return 0;
+): number | null => {
+  if (!Array.isArray(items)) return null;
   let revenue = 0;
   let cost = 0;
   for (const item of items) {
-    const lineCost =
-      (Number(item.productCost) || 0) * (Number(item.quantity) || 0) +
+    const productCost = Number(item.productCost) || 0;
+    if (productCost <= 0) return null;
+    revenue += Number(item.revenue) || 0;
+    cost +=
+      productCost * (Number(item.quantity) || 0) +
       (Number(item.personalizationCost) || 0) +
       (Number(item.packagingCost) || 0);
-    if (lineCost <= 0) continue;
-    revenue += Number(item.revenue) || 0;
-    cost += lineCost;
   }
-  return revenue > 0 ? round2(((revenue - cost) / revenue) * 100) : 0;
+  return revenue > 0 ? round2(((revenue - cost) / revenue) * 100) : null;
 };
 
 /**
  * Aplica markup de negociação a um valor base com arredondamento.
  */
 export const applyMarkup = (baseValue: number, markupPercent: number): number => {
-  const safeMarkup = Math.min(50, Math.max(0, markupPercent || 0));
+  const safeMarkup = Math.min(MARKUP_MAX_PERCENT, Math.max(0, markupPercent || 0));
   if (safeMarkup <= 0) return round2(baseValue);
   return round2(baseValue * (1 + safeMarkup / 100));
 };

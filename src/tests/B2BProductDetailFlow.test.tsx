@@ -192,8 +192,8 @@ describe('B2B Product Detail Flow Integration', () => {
     const realDbInvoke = vi.mocked(dbInvoke).getMockImplementation();
     const rows: Record<string, unknown[]> = {
       product_variants: [{ id: 'var-1' }],
-      variant_supplier_sources: [
-        { id: 'src-1', cost_price_1: 5, min_qty_1: 50, cost_price_2: 4, min_qty_2: 500 },
+      v_variant_sale_prices_public: [
+        { sale_price_1: 10.5, min_qty_1: 50, sale_price_2: 8.4, min_qty_2: 500 },
       ],
     };
     vi.mocked(dbInvoke).mockImplementation(<T,>(opts: InvokeOptions) =>
@@ -202,7 +202,7 @@ describe('B2B Product Detail Flow Integration', () => {
     try {
       renderPDP();
       fireEvent.click(screen.getByText('Preços'));
-      // Faixa 500+ un: custo 4 × markup (10,50/5) = R$ 8,40/un (base R$ 10,50).
+      // Faixa 500+ un: R$ 8,40/un, já em preço de venda (a tela não lê custo).
       await waitFor(() => expect(screen.getAllByText(/8,40/).length).toBeGreaterThan(0));
       fireEvent.change(await screen.findByLabelText('Quantidade'), { target: { value: '500' } });
       fireEvent.click(screen.getByRole('button', { name: /^Orçar 500 un$/ }));

@@ -53,7 +53,7 @@
 -- 1. Destinos (quem assina quais tipos). O SEGREDO nunca fica no banco: só o
 --    NOME da variável de ambiente da edge que guarda o segredo daquele destino.
 -- -----------------------------------------------------------------------------
-create table if not exists public.evento_destinos ( -- soft-delete-exempt: cadastro de destino do barramento; desativar e a coluna `ativo` (o historico de entrega aponta para o id, apagar quebraria a auditoria).
+create table if not exists public.evento_destinos (
   nome          text primary key,                     -- ex.: 'finance.tarefas'
   -- Destino externo (outro projeto Supabase) declara so o project-ref e a URL e
   -- montada em eventos_reservar_lote(). Nenhum ref fica cravado em SQL executavel
@@ -83,7 +83,7 @@ alter table public.evento_destinos alter column max_tentativas set default 7;
 -- -----------------------------------------------------------------------------
 -- 2. Outbox: o evento nasce na MESMA transação do fato (um INSERT, barato).
 -- -----------------------------------------------------------------------------
-create table if not exists public.outbox ( -- soft-delete-exempt: fila de saida append-only; estado terminal e `publicado_em`/status, nao exclusao.
+create table if not exists public.outbox (
   evento_id    uuid primary key default gen_random_uuid(),
   tipo         text not null check (tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'),
   versao       int not null default 1,
@@ -117,7 +117,7 @@ do $$ begin
 end $$;
 
 -- Uma linha por (evento, destino): um destino fora do ar não segura os outros.
-create table if not exists public.outbox_entregas ( -- soft-delete-exempt: livro de tentativas de entrega por (evento, destino); append-only por contrato e fonte da view evento_fila_saude.
+create table if not exists public.outbox_entregas (
   evento_id            uuid not null references public.outbox(evento_id),
   destino              text not null references public.evento_destinos(nome),
   -- 'pendente' nunca saiu | 'enviando' reservada | 'erro' falhou e espera a vez
@@ -153,7 +153,7 @@ create index if not exists outbox_entregas_destino_idx on public.outbox_entregas
 -- 3. Inbox genérica do recebedor (o inbox de tarefas tem a sua: tarefa_inbox).
 --    Cada sistema liga o que fazer com cada tipo por gatilho nesta tabela.
 -- -----------------------------------------------------------------------------
-create table if not exists public.evento_inbox ( -- soft-delete-exempt: caixa de entrada do recebedor; append-only, deduplicada por chave do envelope — apagar esconderia o evento de quem ainda vai processar.
+create table if not exists public.evento_inbox (
   evento_id    uuid primary key,                      -- trava contra duplicata
   tipo         text not null,
   origem       text,
@@ -171,7 +171,7 @@ create index if not exists evento_inbox_tipo_idx on public.evento_inbox (tipo, r
 --     entregas, erro nenhum, e o evento ficava lá para sempre. Agora a tentativa
 --     fica registrada aqui e a view evento_fila_saude a mostra.
 -- -----------------------------------------------------------------------------
-create table if not exists public.evento_publicacao_falha ( -- soft-delete-exempt: log de falha de publicacao; append-only, existe justamente para nao perder o registro do que falhou.
+create table if not exists public.evento_publicacao_falha (
   id             bigserial primary key,
   evento_id      uuid,                                -- null: nem chegou à outbox
   tipo           text not null,
@@ -623,7 +623,7 @@ grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 -- =============================================================================
 -- PARTE 2 - envio do orcamento ao cliente
 -- =============================================================================
-create table if not exists public.quote_client_sends ( -- soft-delete-exempt: log de envio do orcamento ao cliente (prova de envio/reentrega); append-only, nada no produto exclui um envio.
+create table if not exists public.quote_client_sends (
   id              uuid primary key default gen_random_uuid(),
   -- o envio e historico: apagar o orcamento nao apaga o registro do envio
   quote_id        uuid references public.quotes(id) on delete set null,
