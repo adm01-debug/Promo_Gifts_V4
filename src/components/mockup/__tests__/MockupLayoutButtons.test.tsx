@@ -5,13 +5,20 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { MockupLayoutButtons } from '../approval/MockupLayoutButtons';
 import { LogoPositionEditor } from '../LogoPositionEditor';
+import { rememberMockupRecord } from '@/lib/mockup-document';
 
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn(), warning: vi.fn() } }));
 
 vi.mock('../approval/MockupApprovalPreview', () => ({
-  MockupApprovalPreview: ({ open }: { open: boolean }) =>
-    open ? <div data-testid="approval-preview" /> : null,
+  MockupApprovalPreview: ({
+    open,
+    data,
+  }: {
+    open: boolean;
+    data: { documentNumber: string; date: string };
+  }) =>
+    open ? <div data-testid="approval-preview">{`${data.documentNumber} ${data.date}`}</div> : null,
 }));
 
 // Filhos pesados do editor (canvas/imagens) não interessam aqui: o que importa é o cabeçalho
@@ -107,6 +114,18 @@ describe('MockupLayoutButtons — Gerar Mockup / Gerar documento', () => {
     fireEvent.click(b);
     expect(screen.getByTestId('approval-preview')).toBeInTheDocument();
     expect(onGenerateMockup).not.toHaveBeenCalled();
+  });
+
+  it('o documento manual leva o número e a data do registro gravado', () => {
+    rememberMockupRecord('https://cdn.example/gravado.png', {
+      id: 'abcdef12-0000-4000-8000-000000000000',
+      created_at: '2026-07-01T15:00:00Z',
+    });
+    setup({ generatedMockup: 'https://cdn.example/gravado.png' });
+    fireEvent.click(btn(/Gerar documento/));
+    expect(screen.getByTestId('approval-preview')).toHaveTextContent(
+      'MK-20260701-ABCDEF12 01/07/2026',
+    );
   });
 
   it('Gerar Mockup fica desabilitado sem logo', () => {

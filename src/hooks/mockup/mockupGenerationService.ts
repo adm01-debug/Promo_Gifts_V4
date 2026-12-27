@@ -10,11 +10,11 @@
  */
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
+import { rememberMockupRecord } from '@/lib/mockup-document';
 import { toast } from 'sonner';
 import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
 import { areaPhoto } from '@/components/mockup/areaPhoto';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
-
 import { logger } from '@/lib/logger';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
 import { resolveMockupFieldUrl } from './mockupSignedUrls';
@@ -258,7 +258,7 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
 
     const { data: insertedRow, error } = await untypedFrom('generated_mockups')
       .insert(insertPayload)
-      .select('id')
+      .select('id, created_at')
       .single();
 
     if (error) {
@@ -276,13 +276,13 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
               product_link_warning: { code: '23503', productId: safeProductId },
             },
           })
-          .select('id')
+          .select('id, created_at')
           .single();
         if (!retryError) {
           toast.warning('Mockup salvo sem vínculo com o produto', {
             description: 'O histórico não vai conseguir filtrar este mockup pelo produto.',
           });
-          return retryRow?.id || null;
+          return rememberMockupRecord(mockupUrl, retryRow);
         }
         logger.error('[saveMockupToDb] FK retry also failed:', retryError);
       }
@@ -290,7 +290,7 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       toast.error('Mockup gerado, mas não foi possível salvar no histórico.');
       return null;
     }
-    return insertedRow?.id || null;
+    return rememberMockupRecord(mockupUrl, insertedRow);
   } catch (error) {
     logger.error('Error saving to history:', error);
     toast.error('Mockup gerado, mas não foi possível salvar no histórico.');

@@ -9,6 +9,7 @@ import type { Profile } from '@/contexts/AuthContext';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { LayoutCaptureRequest } from '@/components/mockup/approval/OffscreenLayoutCapture';
 import { pantoneDocumentName } from '@/utils/pantoneLabel';
+import { mockupDocumentIdentity } from '@/lib/mockup-document';
 
 type MockupGeneratorState = ReturnType<typeof useMockupGenerator>;
 
@@ -44,21 +45,10 @@ export function useLayoutCaptureRequest(
     const mockupUrl = lastSavedMockupUrl || generatedMockup || '';
     if (!mockupUrl) return null;
 
-    // recordId é estável por captura → derivamos data/numeroDoc dele para manter o memo determinístico
-    const stableSeed = lastSavedRecordId;
-    const seedDate = new Date(parseInt(stableSeed.slice(0, 8), 16) * 1000 || Date.now());
-    const dateStr = seedDate.toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-    const docNumber = `MK-${stableSeed.slice(0, 12).toUpperCase()}`;
-
     const tech = selectedTechnique;
     const techLocationName = typeof tech.locationName === 'string' ? tech.locationName : null;
     const approvalData: MockupApprovalData = {
-      documentNumber: docNumber,
-      date: dateStr,
+      ...mockupDocumentIdentity(mockupUrl),
       client: {
         name: selectedClient.nome_fantasia || selectedClient.razao_social || selectedClient.name,
         cnpj: selectedClient.cnpj,
