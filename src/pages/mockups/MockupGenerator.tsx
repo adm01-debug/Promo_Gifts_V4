@@ -366,7 +366,7 @@ export default function MockupGenerator() {
                   productLocations={mg.productLocations}
                   areaErrors={mg.areaErrors}
                   retryingAreaIds={mg.retryingAreaIds}
-                  onRetryArea={mg.retryArea}
+                  onRetryArea={mockupBlocked ? undefined : mg.retryArea}
                   logoColorAnalysis={mg.logoColorAnalysis}
                   artAttachments={mg.artAttachments}
                   onArtAttachmentsChange={mg.setArtAttachments}
@@ -510,7 +510,7 @@ export default function MockupGenerator() {
                             }
                           }}
                           onGenerateMockup={colorLimit.generate}
-                          isGeneratingMockup={mg.isLoading}
+                          isGeneratingMockup={mg.isLoading || !!mg.retryingAreaIds?.length}
                           generationBlockedReason={
                             blockedMessage ?? (missingPhoto ? NO_REAL_PHOTO_MESSAGE : null)
                           }
@@ -538,7 +538,7 @@ export default function MockupGenerator() {
                     annotations={mg.mockupAnnotations}
                     onAnnotationsChange={mg.setMockupAnnotations}
                     generationError={mg.generationError}
-                    onRetryGenerate={colorLimit.generate}
+                    onRetryGenerate={mockupBlocked ? undefined : colorLimit.generate}
                     projectSave={completion.projectSave}
                     sheet={completion.sheet}
                     projectResetCount={mg.projectResetCount}

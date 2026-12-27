@@ -497,7 +497,7 @@ export function useMockupGenerator() {
   );
 
   // Erro por área do último lote + regerar só a área que falhou (estado próprio).
-  const { areaErrors, setAreaErrors, retryingAreaIds, retryArea } = useMockupAreaRetry({
+  const { areaErrors, setAreaErrors, retryingAreaIds, retryArea, isBusy } = useMockupAreaRetry({
     isGeneratingRef,
     personalizationAreas,
     getProductImage,
@@ -505,6 +505,7 @@ export function useMockupGenerator() {
     selectedProduct,
     productDimensions,
     saveMockupToHistory,
+    savedProject,
     fetchHistory,
     setGeneratedBatchMockups,
     setGeneratedMockup,
@@ -513,7 +514,7 @@ export function useMockupGenerator() {
   const generateMockup = useCallback(async (): Promise<MockupGenerationOutcome | undefined> => {
     // Re-entrancy guard (see isGeneratingRef): block a second concurrent generation
     // that slips through before the isLoading-driven `disabled` re-render commits.
-    if (isGeneratingRef.current) return;
+    if (isGeneratingRef.current || isBusy()) return;
     const areasWithLogos = personalizationAreas.filter((a) => a.logoPreview);
     // Cliente é opcional para gerar: só o documento timbrado exige.
     if (!productSelection || !selectedTechnique || areasWithLogos.length === 0) {
