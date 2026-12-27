@@ -13,7 +13,7 @@ readonly image="postgres:17.6"
 readonly root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly pw="webhook_outbox_test_only"
 
-cleanup() { docker rm -f "${name}" >/dev/null 2>&1 || true; return 0; }
+cleanup() { docker rm -f "${name}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
