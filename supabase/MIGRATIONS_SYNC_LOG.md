@@ -1690,6 +1690,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261227161000` | `9ec886df4de384e67b3b486673c613ed6ba9ab254e1a063bb0ad92ec190caf51` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-26 23:31:22 UTC | job post-check da run 51970205176 confirmou a version no ledger | aplicada |
 | `20261223110000` | `20d02168af8458b45d364cd5827901b7cb3be7555ac56be48f15d537f2d6705d` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | repair | 2026-12-24 22:41:41 UTC | repair-only: SQL não executado; apenas registro no ledger (E052) | registrada-sem-aplicar |
 | `20261225160000` | `10ce54439b086a21ca8b24d039d0907701651707cb1ea3f252873a9777b074fd` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | repair | 2026-12-26 09:21:57 UTC | repair-only: SQL não executado; apenas registro no ledger (E052) | registrada-sem-aplicar |
+| `20261227130000` | `0c09c5d1a952edffcea3e47b2c00ba10c0341a4d5a7131b0bb203771943dc6eb` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por Joaquim) | E15 | 2026-12-23 01:34:02 UTC | job post-check da run 51216940396 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 ### 2026-12-10 — versões lidas direto do ledger de produção (fora do workflow E15)
