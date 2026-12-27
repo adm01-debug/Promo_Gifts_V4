@@ -25,6 +25,7 @@ import { sanitizeQuoteStatus } from './quoteService.status';
 import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 import { lerCustosVisiveis } from '@/lib/quotes/productCosts';
+import { quoteSaveError } from '@/lib/quotes/priceApproval';
 import { logger } from '@/lib/logger';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 const log = createClientLogger('quotes_service');
@@ -232,7 +233,7 @@ export const quoteService = {
       const message = sanitizeMessage(error, {
         fallback: 'Não foi possível criar o orçamento. Tente novamente.',
       });
-      throw new Error(message);
+      throw quoteSaveError(error, message);
     }
 
     if (!created) {
@@ -337,8 +338,7 @@ export const quoteService = {
         fallback:
           'Não foi possível atualizar o orçamento de forma transacional. Nenhuma alteração foi salva.',
       });
-
-      throw new Error(message);
+      throw quoteSaveError(error, message);
     }
 
     if (!updated) {
@@ -422,8 +422,7 @@ export const quoteService = {
       // pg_constraint), então este ramo NÃO dispara hoje — existe apenas para
       // flagrar um futuro 11º status adicionado no FE sem a migration par.
       const pgError = error as { code?: string; message?: string; hint?: string | null };
-      const isCheckViolation =
-        pgError.code === '23514' || /valid_quote_status/i.test(pgError.message ?? '');
+      const isCheckViolation = /valid_quote_status/i.test(pgError.message ?? '');
       if (isCheckViolation) {
         logInvalidStatusTransition({
           quoteId,
@@ -441,7 +440,8 @@ export const quoteService = {
           `Status "${toStatus}" rejeitado pela constraint valid_quote_status do banco.`,
         );
       }
-      throw error;
+      // outra regra do banco recusou (desconto, aprovação pendente): a mensagem dela explica
+      throw quoteSaveError(error, sanitizeMessage(error));
     }
 
     if (!written || written.length === 0) {

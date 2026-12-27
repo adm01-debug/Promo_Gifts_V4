@@ -28,6 +28,8 @@ interface QuoteBuilderSummaryDialogsProps {
   sellerNotes: string;
   setSellerNotes: (v: string) => void;
   handleRequestApproval: () => void;
+  /** Motivos além do desconto; vazio quando o pedido é só pelo desconto. */
+  approvalReasons: string[];
   confirmSaveDraftOpen: boolean;
   setConfirmSaveDraftOpen: (v: boolean) => void;
   saveDraftBtnRef: React.RefObject<HTMLButtonElement | null>;
@@ -42,6 +44,7 @@ interface QuoteBuilderSummaryDialogsProps {
   onSave: (status: 'draft' | 'pending_approval' | 'pending', sellerNotes?: string) => void;
   maxDiscountPercent?: number | null;
   realDiscountPercent?: number;
+  isDiscountExceeded?: boolean;
   confirmAllStalePrices?: () => void;
 }
 
@@ -51,6 +54,7 @@ export function QuoteBuilderSummaryDialogs({
   sellerNotes,
   setSellerNotes,
   handleRequestApproval,
+  approvalReasons,
   confirmSaveDraftOpen,
   setConfirmSaveDraftOpen,
   saveDraftBtnRef,
@@ -64,6 +68,7 @@ export function QuoteBuilderSummaryDialogs({
   onSave,
   maxDiscountPercent,
   realDiscountPercent = 0,
+  isDiscountExceeded = false,
   confirmAllStalePrices,
 }: QuoteBuilderSummaryDialogsProps) {
   return (
@@ -139,17 +144,33 @@ export function QuoteBuilderSummaryDialogs({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-amber-500" />
-              Solicitar Aprovação de Desconto
+              {approvalReasons.length > 0
+                ? 'Solicitar Aprovação do Orçamento'
+                : 'Solicitar Aprovação de Desconto'}
             </DialogTitle>
             <DialogDescription>
-              O desconto real de{' '}
-              <span className="font-semibold text-foreground">
-                {realDiscountPercent.toFixed(2).replace('.', ',')}%
-              </span>{' '}
-              excede seu limite de{' '}
-              <span className="font-semibold text-foreground">{maxDiscountPercent}%</span>.
-              Justifique o motivo para o administrador.
+              {(isDiscountExceeded || approvalReasons.length === 0) && (
+                <>
+                  O desconto real de{' '}
+                  <span className="font-semibold text-foreground">
+                    {realDiscountPercent.toFixed(2).replace('.', ',')}%
+                  </span>{' '}
+                  excede seu limite de{' '}
+                  <span className="font-semibold text-foreground">{maxDiscountPercent}%</span>.{' '}
+                </>
+              )}
+              Justifique o motivo para quem vai aprovar.
             </DialogDescription>
+            {approvalReasons.length > 0 && (
+              <ul
+                data-testid="quote-approval-reasons"
+                className="list-disc space-y-0.5 pl-5 text-sm text-foreground"
+              >
+                {approvalReasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            )}
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2 rounded-xl border border-border/40 bg-muted/50 p-3">

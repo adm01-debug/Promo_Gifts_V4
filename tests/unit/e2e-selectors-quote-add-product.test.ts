@@ -41,7 +41,7 @@ describe('Sel.quote.addProductButton', () => {
 describe('Sel.quote — seletores do fluxo de aprovação de desconto', () => {
   const cases: Array<[keyof typeof Sel.quote, string]> = [
     ['discountInput', 'src/components/quotes/QuoteBuilderSummaryPricing.tsx'],
-    ['requestApprovalButton', 'src/components/quotes/QuoteBuilderSummaryColumn.tsx'],
+    ['requestApprovalButton', 'src/components/quotes/QuoteRequestApprovalButton.tsx'],
     ['approvalDialog', 'src/components/quotes/QuoteBuilderSummaryDialogs.tsx'],
     ['approvalLimit', 'src/components/quotes/QuoteBuilderSummaryDialogs.tsx'],
     ['approvalRequested', 'src/components/quotes/QuoteBuilderSummaryDialogs.tsx'],

@@ -33,6 +33,7 @@ import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
 import { defaultQuoteValidUntil, quoteValidityDays } from '@/lib/quotes/validity';
+import { isPriceApprovalRequired } from '@/lib/quotes/priceApproval';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
 import { useDebounce } from '@/hooks/common';
@@ -72,7 +73,7 @@ export function useQuoteBuilderState() {
   const isEditMode = Boolean(quoteId);
 
   const { user } = useAuth();
-  const { createQuote, updateQuote, fetchQuote, isLoading: quotesLoading } = useQuotes();
+  const { createQuote, updateQuote, fetchQuote, isLoading, approvalRefusal } = useQuotes();
 
   const { myApprovalThreshold: maxDiscountPercent, myBlockingThreshold } =
     useSellerDiscountLimits();
@@ -856,10 +857,10 @@ export function useQuoteBuilderState() {
 
         return result?.updated_at ?? undefined;
       } catch (error) {
-        // BUG-SAVE-CATCH FIX: handleSaveQuote previously had no catch block — any
-        // network error, RLS denial or DB error from createQuote/updateQuote would
-        // propagate uncaught, crashing the component with no user feedback.
+        // BUG-SAVE-CATCH FIX: sem este catch, erro de rede, RLS ou banco subia e
+        // derrubava a tela sem aviso.
         logger.error('Erro ao salvar orçamento:', error);
+        if (isPriceApprovalRequired(error)) return; // o resumo abre o pedido de aprovação
         toast.error('Erro ao salvar orçamento. Tente novamente.', {
           description: sanitizeError(error),
         });
@@ -994,7 +995,6 @@ export function useQuoteBuilderState() {
     setItems,
     skipAutosaveSortOrder,
     setSkipAutosaveSortOrder,
-
     quoteNumber,
     currentStatus,
     paymentMethod,
@@ -1038,7 +1038,8 @@ export function useQuoteBuilderState() {
     validationErrors,
     isFormValid,
     isDraftValid,
-    quotesLoading,
+    quotesLoading: isLoading,
+    approvalRefusal,
     maxDiscountPercent,
     maxApprovalPercent: myBlockingThreshold,
     isDiscountExceeded,

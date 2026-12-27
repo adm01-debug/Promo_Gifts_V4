@@ -15,7 +15,14 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type MinOrderMode, useCommercialRules } from '@/hooks/quotes/useCommercialRules';
+import { PRICE_RULES_OFF, toFreePriceMode, type PriceRules } from '@/lib/quotes/priceApproval';
 import { sanitizeError } from '@/lib/security/sanitize-error';
+
+const PRICE_RULE_FIELDS: { key: keyof PriceRules; label: string }[] = [
+  { key: 'manualItem', label: 'Item digitado à mão' },
+  { key: 'catalogName', label: 'Nome ou código diferente do catálogo' },
+  { key: 'engravingPrice', label: 'Gravação de graça ou fora da tabela' },
+];
 
 export function CommercialRulesCard() {
   const { query, save } = useCommercialRules();
@@ -24,6 +31,7 @@ export function CommercialRulesCard() {
   const [minValue, setMinValue] = useState('');
   const [mode, setMode] = useState<MinOrderMode>('avisar');
   const [validity, setValidity] = useState('');
+  const [price, setPrice] = useState(PRICE_RULES_OFF);
 
   useEffect(() => {
     if (!saved) return;
@@ -31,6 +39,7 @@ export function CommercialRulesCard() {
     setMinValue(String(saved.minOrderValue));
     setMode(saved.minOrderMode);
     setValidity(String(saved.validityDays));
+    setPrice(saved.price);
   }, [saved]);
 
   const next = {
@@ -38,6 +47,7 @@ export function CommercialRulesCard() {
     minOrderValue: Number(minValue),
     minOrderMode: mode,
     validityDays: Number(validity),
+    price,
   };
   const valid =
     percent.trim() !== '' &&
@@ -53,7 +63,8 @@ export function CommercialRulesCard() {
     (next.defaultDiscountPercent !== saved.defaultDiscountPercent ||
       next.minOrderValue !== saved.minOrderValue ||
       next.minOrderMode !== saved.minOrderMode ||
-      next.validityDays !== saved.validityDays);
+      next.validityDays !== saved.validityDays ||
+      PRICE_RULE_FIELDS.some(({ key }) => price[key] !== saved.price[key]));
 
   return (
     <Card data-testid="commercial-rules-card">
@@ -135,6 +146,23 @@ export function CommercialRulesCard() {
                 </SelectContent>
               </Select>
             </div>
+            {PRICE_RULE_FIELDS.map(({ key, label }) => (
+              <div key={key} className="space-y-1.5">
+                <Label htmlFor={`rules-price-${key}`}>{label}</Label>
+                <Select
+                  value={price[key]}
+                  onValueChange={(v) => setPrice((p) => ({ ...p, [key]: toFreePriceMode(v) }))}
+                >
+                  <SelectTrigger id={`rules-price-${key}`} className="w-72">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="livre">O vendedor finaliza sem pedir</SelectItem>
+                    <SelectItem value="pede_aprovacao">Pede aprovação para finalizar</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
             <Button
               disabled={!dirty || !valid || save.isPending}
               onClick={() =>

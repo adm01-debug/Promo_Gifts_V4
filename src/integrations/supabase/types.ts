@@ -6986,6 +6986,7 @@ export type Database = {
           max_allowed_percent: number
           quote_id: string
           quote_snapshot_hash: string | null
+          reasons: string[]
           requested_discount_percent: number
           responded_at: string | null
           seller_id: string
@@ -7003,6 +7004,7 @@ export type Database = {
           max_allowed_percent: number
           quote_id: string
           quote_snapshot_hash?: string | null
+          reasons?: string[]
           requested_discount_percent: number
           responded_at?: string | null
           seller_id: string
@@ -7020,6 +7022,7 @@ export type Database = {
           max_allowed_percent?: number
           quote_id?: string
           quote_snapshot_hash?: string | null
+          reasons?: string[]
           requested_discount_percent?: number
           responded_at?: string | null
           seller_id?: string
@@ -35879,8 +35882,11 @@ export type Database = {
       }
       quote_commercial_rules: {
         Row: {
+          catalog_name_mode: string
           default_discount_percent: number
+          engraving_price_mode: string
           id: string
+          manual_item_mode: string
           min_order_mode: string
           min_order_value: number
           singleton: boolean
@@ -35889,8 +35895,11 @@ export type Database = {
           validity_days: number
         }
         Insert: {
+          catalog_name_mode?: string
           default_discount_percent?: number
+          engraving_price_mode?: string
           id?: string
+          manual_item_mode?: string
           min_order_mode?: string
           min_order_value?: number
           singleton?: boolean
@@ -35899,8 +35908,11 @@ export type Database = {
           validity_days?: number
         }
         Update: {
+          catalog_name_mode?: string
           default_discount_percent?: number
+          engraving_price_mode?: string
           id?: string
+          manual_item_mode?: string
           min_order_mode?: string
           min_order_value?: number
           singleton?: boolean
@@ -62342,6 +62354,16 @@ export type Database = {
           alertas_novos: number
           alertas_resolvidos: number
           total_violacoes: number
+        }[]
+      }
+      fn_quote_itens_a_conferir: {
+        Args: { p_quote_id: string }
+        Returns: {
+          codigo_catalogo: string | null
+          codigo_escrito: string | null
+          item_id: string
+          nome_catalogo: string | null
+          nome_escrito: string
         }[]
       }
       fn_reactivate_valid_novelties: { Args: never; Returns: Json }

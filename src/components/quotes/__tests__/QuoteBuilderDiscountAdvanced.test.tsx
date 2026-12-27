@@ -45,6 +45,45 @@ describe('QuoteBuilderSummaryColumn Advanced Discount Scenarios', () => {
     negotiationMarkup: 0,
   };
 
+  it('motivo além do desconto troca Criar por Solicitar Aprovação e envia a justificativa', () => {
+    const onSave = vi.fn();
+    render(
+      <QuoteBuilderSummaryColumn
+        {...defaultProps}
+        onSave={onSave}
+        maxDiscountPercent={10}
+        priceApproval={{ reasons: ['Item digitado à mão'], refused: false }}
+      />,
+    );
+
+    expect(screen.queryByTestId('quote-save-final')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('quote-request-approval-button'));
+    expect(screen.getByTestId('quote-approval-reasons')).toHaveTextContent('Item digitado à mão');
+    expect(screen.getByTestId('quote-approval-dialog')).not.toHaveTextContent('excede seu limite');
+    fireEvent.change(screen.getByTestId('quote-approval-justification'), {
+      target: { value: 'Cliente pediu peça fora do catálogo' },
+    });
+    fireEvent.click(screen.getByTestId('quote-approval-submit'));
+    expect(onSave).toHaveBeenCalledWith('pending_approval', 'Cliente pediu peça fora do catálogo');
+  });
+
+  it('recusa do servidor abre o pedido sozinha', () => {
+    const { rerender } = render(<QuoteBuilderSummaryColumn {...defaultProps} />);
+    expect(screen.queryByTestId('quote-approval-dialog')).not.toBeInTheDocument();
+    rerender(
+      <QuoteBuilderSummaryColumn
+        {...defaultProps}
+        priceApproval={{
+          reasons: ['Precisa de aprovação: gravação fora da tabela.'],
+          refused: true,
+        }}
+      />,
+    );
+    expect(screen.getByTestId('quote-approval-dialog')).toHaveTextContent(
+      'gravação fora da tabela',
+    );
+  });
+
   it('validates % discount exceeds 100% in UI', async () => {
     const setDiscountValue = vi.fn();
     render(<QuoteBuilderSummaryColumn {...defaultProps} setDiscountValue={setDiscountValue} />);

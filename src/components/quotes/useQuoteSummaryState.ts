@@ -34,6 +34,8 @@ interface UseQuoteSummaryStateParams {
   onReorder?: (items: QuoteItem[]) => void;
   quoteId?: string | null;
   setSkipAutosaveSortOrder?: (v: boolean) => void;
+  /** O servidor recusou finalizar: abre o pedido de aprovação. */
+  approvalRefused?: boolean;
 }
 
 export function useQuoteSummaryState({
@@ -48,6 +50,7 @@ export function useQuoteSummaryState({
   onReorder,
   quoteId,
   setSkipAutosaveSortOrder,
+  approvalRefused = false,
 }: UseQuoteSummaryStateParams) {
   const [approvalDialogOpen, setApprovalDialogOpen] = useState(false);
   const [sellerNotes, setSellerNotes] = useState('');
@@ -242,6 +245,10 @@ export function useQuoteSummaryState({
   useEffect(() => {
     if (showOnlyStale && staleCount === 0) setShowOnlyStale(false);
   }, [showOnlyStale, staleCount]);
+
+  useEffect(() => {
+    if (approvalRefused) setApprovalDialogOpen(true);
+  }, [approvalRefused]);
 
   const handleRequestApproval = () => {
     onSave('pending_approval', sellerNotes);

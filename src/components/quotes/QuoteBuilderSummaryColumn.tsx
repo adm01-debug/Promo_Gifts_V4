@@ -12,7 +12,6 @@ import {
   Loader2,
   Save,
   Send,
-  Shield,
   ShoppingCart,
   Plus,
 } from 'lucide-react';
@@ -24,11 +23,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { QuoteItem } from '@/hooks/quotes';
+import { NO_PRICE_APPROVAL, type PriceApproval } from '@/lib/quotes/priceApproval';
 import { useQuoteSummaryState } from './useQuoteSummaryState';
 import { QuoteBuilderSummaryItems } from './QuoteBuilderSummaryItems';
 import { QuoteBuilderSummaryPricing } from './QuoteBuilderSummaryPricing';
 import { QuoteBuilderSummaryDialogs } from './QuoteBuilderSummaryDialogs';
 import { QuoteDiscountOverApprovalButton } from './QuoteDiscountOverApprovalButton';
+import { QuoteRequestApprovalButton } from './QuoteRequestApprovalButton';
 import { getMissingFieldLabels, QuoteMissingFieldsPopover } from './QuoteMissingFieldsPopover';
 
 interface Props {
@@ -79,6 +80,8 @@ interface Props {
   onAddProduct?: () => void;
   /** Restaura um item removido no índice original — usado pelo undo do toast. */
   onRestore?: (item: QuoteItem, index: number) => void;
+  /** Motivos de aprovação além do desconto. */
+  priceApproval?: PriceApproval;
 }
 
 export function QuoteBuilderSummaryColumn({
@@ -119,6 +122,7 @@ export function QuoteBuilderSummaryColumn({
   setSkipAutosaveSortOrder,
   onAddProduct,
   onRestore,
+  priceApproval = NO_PRICE_APPROVAL,
 }: Props) {
   const {
     approvalDialogOpen,
@@ -164,6 +168,7 @@ export function QuoteBuilderSummaryColumn({
     onReorder,
     quoteId,
     setSkipAutosaveSortOrder,
+    approvalRefused: priceApproval.refused,
   });
 
   /**
@@ -422,21 +427,12 @@ export function QuoteBuilderSummaryColumn({
                       maxApprovalPercent={maxApprovalPercent}
                       disabled={quotesLoading}
                     />
-                  ) : isDiscountExceeded ? (
-                    <Button
-                      size="lg"
-                      data-testid="quote-request-approval-button"
-                      className="h-12 flex-1 gap-2 bg-amber-500 text-sm font-bold text-white shadow-lg shadow-amber-500/20 hover:bg-amber-600"
+                  ) : isDiscountExceeded || priceApproval.reasons.length > 0 ? (
+                    <QuoteRequestApprovalButton
                       onClick={() => setApprovalDialogOpen(true)}
                       disabled={quotesLoading || !isFormValid}
-                    >
-                      {quotesLoading ? (
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                      ) : (
-                        <Shield className="h-5 w-5" />
-                      )}
-                      Solicitar Aprovação
-                    </Button>
+                      loading={quotesLoading}
+                    />
                   ) : (
                     <Button
                       size="lg"
@@ -500,6 +496,8 @@ export function QuoteBuilderSummaryColumn({
         sellerNotes={sellerNotes}
         setSellerNotes={setSellerNotes}
         handleRequestApproval={handleRequestApproval}
+        approvalReasons={priceApproval.reasons}
+        isDiscountExceeded={isDiscountExceeded}
         confirmSaveDraftOpen={confirmSaveDraftOpen}
         setConfirmSaveDraftOpen={setConfirmSaveDraftOpen}
         saveDraftBtnRef={saveDraftBtnRef}

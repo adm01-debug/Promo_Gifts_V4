@@ -20,6 +20,7 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { ArrowLeft, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
 import { DiscountApprovalAuditTrail } from '@/components/admin/DiscountApprovalAuditTrail';
 import { DiscountMarginAlert } from '@/components/admin/DiscountMarginAlert';
+import { PriceReasons } from '@/components/quotes/PriceReasons';
 import { createRespondToApproval } from '@/hooks/quotes/discountApprovalResponder';
 import { useQuoteSellers } from '@/hooks/quotes/useQuoteSellers';
 import { ehCoordenador } from '@/lib/roles';
@@ -37,6 +38,8 @@ interface RequestRow {
   created_at: string;
   responded_at: string | null;
   version?: number;
+  /** Por que o pedido existe, além do desconto. */
+  reasons?: string[];
   quotes?: {
     seller_id?: string | null;
     created_by?: string | null;
@@ -211,6 +214,7 @@ export default function DiscountRequestDetailPage() {
                   value={`${Number(data.max_allowed_percent).toFixed(2)}%`}
                 />
               </div>
+              <PriceReasons reasons={data.reasons} quoteId={data.quote_id} />
               {data.seller_notes && (
                 <div className="rounded bg-muted/40 p-3">
                   <p className="text-xs font-medium text-muted-foreground">
