@@ -60,12 +60,13 @@ Deno.serve(async (req) => {
   const killResponse = await assertSwitchEnabled('edge_webhook_dispatcher', req, corsHeaders);
   if (killResponse) return killResponse;
 
-  // Guard: require X-Dispatcher-Secret to prevent unauthorized invocations
+  // Segredo enviado e errado é recusado aqui; chamada sem o header (login do
+  // usuário) segue para authorizeDispatcher, que é fail-closed.
   // fix: ssot-bypass — credential vault
   const dispatcherSecret = await getCredential("WEBHOOK_DISPATCHER_SECRET");
   if (dispatcherSecret) {
     const incoming = req.headers.get("x-dispatcher-secret");
-    if (!incoming || incoming !== dispatcherSecret) {
+    if (incoming !== null && incoming !== dispatcherSecret) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
