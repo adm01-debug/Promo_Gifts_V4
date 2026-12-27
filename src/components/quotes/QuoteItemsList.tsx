@@ -20,6 +20,7 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { showUndoToast } from '@/utils/undoToast';
 
 import { type QuoteItem } from '@/hooks/quotes/quoteTypes';
+import { findItemsBelowMinQuantity } from '@/lib/validations';
 
 interface QuoteItemsListProps {
   items: QuoteItem[];
@@ -178,6 +179,24 @@ function QuoteItemRow({
               </div>
             </div>
           </div>
+
+          {findItemsBelowMinQuantity([item]).map(({ minQuantity }) => (
+            <p key="minimo" role="status" className="mt-2 text-xs text-destructive">
+              Mínimo do fornecedor: {minQuantity} un.
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="h-auto px-2 py-0 text-xs"
+                onClick={() => {
+                  setQtyDraft(String(minQuantity));
+                  onUpdateQuantity(minQuantity);
+                }}
+              >
+                Usar o mínimo
+              </Button>
+            </p>
+          ))}
 
           {/* Inputs Row — single line, compact on mobile */}
           <div
