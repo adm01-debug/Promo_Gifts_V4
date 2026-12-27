@@ -50,6 +50,16 @@ const annotationTexts = (value: unknown): string[] =>
     ? value.flatMap((note) => (typeof note?.text === 'string' && note.text ? [note.text] : []))
     : [];
 
+const HISTORY_LIST_COLUMNS = [
+  'id, product_name, product_sku, technique_name, client_name, area_name',
+  'mockup_url, layout_url, created_at',
+  'cfg_client_name:area_config->>clientName',
+  'cfg_logo_width:area_config->logoWidth',
+  'cfg_logo_height:area_config->logoHeight',
+  'cfg_colors_count:area_config->colorsCount',
+  'cfg_annotations:area_config->annotations',
+].join(', ');
+
 interface GeneratedMockup {
   id: string;
   product_name: string | null;
@@ -85,7 +95,9 @@ export default function MockupHistoryPage() {
     queryFn: async () => {
       if (!userId) return { mockups: [], totalCount: 0 };
       // `deleted_at` ainda não está nos types gerados: untypedFrom permite filtrar a lixeira (L1164).
-      const base = untypedFrom('generated_mockups').select('*', { count: 'exact' });
+      const base = untypedFrom('generated_mockups').select(HISTORY_LIST_COLUMNS, {
+        count: 'exact',
+      });
       const scoped = isTrash ? base.not('deleted_at', 'is', null) : base.is('deleted_at', null);
       let query = scoped
         .eq('user_id', userId)
@@ -111,12 +123,11 @@ export default function MockupHistoryPage() {
 
       const { data: queryData, error, count } = await query;
       if (error) throw error;
-      // Map area_config JSONB fields into the flat shape the component uses.
+      // Os campos `cfg_*` vêm de dentro do area_config, sem baixar o JSON inteiro.
       // P0 #5: bucket mockup-assets privado — mockup_url guardado pode ser URL
       // pública legada ou já assinada (expirável); sempre re-assina na leitura.
       const mockups = await Promise.all(
         (queryData ?? []).map(async (row) => {
-          const cfg = (row.area_config ?? {}) as Record<string, unknown>;
           const [mockupUrl, layoutUrl] = await Promise.all([
             resolveMockupFieldUrl(row.mockup_url),
             resolveMockupFieldUrl(row.layout_url),
@@ -124,13 +135,13 @@ export default function MockupHistoryPage() {
           return {
             ...row,
             mockup_url: mockupUrl ?? row.mockup_url,
-            client_name: row.client_name ?? (cfg.clientName as string | null) ?? null,
+            client_name: row.client_name ?? row.cfg_client_name ?? null,
             location_name: row.area_name ?? null,
-            logo_width_cm: (cfg.logoWidth as number | null) ?? null,
-            logo_height_cm: (cfg.logoHeight as number | null) ?? null,
-            colors_count: (cfg.colorsCount as number | null) ?? null,
+            logo_width_cm: row.cfg_logo_width ?? null,
+            logo_height_cm: row.cfg_logo_height ?? null,
+            colors_count: row.cfg_colors_count ?? null,
             layout_url: layoutUrl,
-            annotations: annotationTexts(cfg.annotations),
+            annotations: annotationTexts(row.cfg_annotations),
           } as unknown as GeneratedMockup;
         }),
       );

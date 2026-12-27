@@ -197,4 +197,13 @@ describe('MockupHistoryPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Ficha' }));
     expect(screen.getByAltText('Ficha de Caneta')).toHaveAttribute('src', 'https://x/ficha.jpg');
   });
+
+  it('lista só as colunas usadas, sem o area_config inteiro', async () => {
+    renderPage();
+    await waitFor(() => expect(builder.select).toHaveBeenCalled());
+    const columns = String(vi.mocked(builder.select).mock.calls[0]?.[0]);
+    expect(columns).not.toContain('*');
+    expect(columns).not.toMatch(/(^|, )area_config(,|$)/);
+    expect(columns).toContain('cfg_logo_width:area_config->logoWidth');
+  });
 });
