@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { validarImagem } from '@/lib/security/file-validation';
+import { validarLogo } from '@/lib/magic-up/validar-logo';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAriaLive } from '@/components/a11y';
@@ -737,7 +737,7 @@ CENÁRIO: ${effectivePrompt}`;
   const handleLogoUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const { valid, error } = await validarImagem(file, 10);
+    const { valid, error } = await validarLogo(file);
     if (!valid) {
       toast.error(error || 'Arquivo inválido');
       return;
