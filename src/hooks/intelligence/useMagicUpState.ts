@@ -671,15 +671,18 @@ CENÁRIO: ${effectivePrompt}`;
     announceStatus('Fila de variações limpa');
   }, [announceStatus]);
 
-  const handleRunBatchQueue = useCallback(async () => {
-    if (!batchQueue.length || batchRunning || !generation.canGenerate) return;
+  const handleRunBatchQueue = async (only?: 'failed') => {
+    const run = only === 'failed' ? batchQueue.filter((v) => v.status === 'failed') : batchQueue;
+    if (!run.length || batchRunning || !generation.canGenerate) return;
     setBatchRunning(true);
-    setBatchQueue((prev) => prev.map((variant) => ({ ...variant, status: 'pending' as const })));
+    setBatchQueue((prev) =>
+      prev.map((v) => (run.includes(v) ? { ...v, status: 'pending' as const } : v)),
+    );
     announceStatus('Geração em lote iniciada');
-    const labels = batchQueue.map((variant) => variant.label);
+    const labels = run.map((variant) => variant.label);
     const results: Array<MagicUpGenerationResult | undefined> = [];
     try {
-      for (const variant of batchQueue) {
+      for (const variant of run) {
         const result = await generation.handleGenerate(variant);
         results.push(result);
         // Fila cancelada pelo usuario: para de gastar geracao paga nas
@@ -720,7 +723,7 @@ CENÁRIO: ${effectivePrompt}`;
     } finally {
       setBatchRunning(false);
     }
-  }, [announceAlert, announceStatus, batchQueue, batchRunning, generation]);
+  };
 
   const handleSetCurationStatus = useCallback(
     async (status: MagicUpCurationStatus) => {
