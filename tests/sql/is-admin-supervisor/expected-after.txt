@@ -1,0 +1,13 @@
+caso | dev | admin | supervisor | vendedor
+is_admin() | true | true | false | false
+is_admin(proprio) | true | true | false | false
+is_supervisor_or_above(proprio) | true | true | true | false
+is_admin_or_above(proprio) | true | true | true | false
+system_settings: linhas visiveis | 2 | 2 | 2 | 2
+system_settings: inserir | ok:1 | ok:1 | negado | negado
+system_settings: alterar smtp | ok:1 | ok:1 | ok:0 | ok:0
+user_roles: virar admin | ok:1 | erro 23505 | negado | negado
+user_roles: rebaixar outro admin | ok:1 | ok:1 | ok:0 | ok:0
+user_roles: remover outro admin | ok:1 | ok:1 | ok:0 | ok:0
+user_roles: promover vendedor | ok:1 | ok:1 | ok:0 | ok:0
+user_roles: dar papel dev | ok:1 | negado | negado | negado
