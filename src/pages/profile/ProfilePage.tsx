@@ -16,6 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { resetPasswordSchema, type ResetPasswordFormData } from '@/lib/validations/authSchema';
+import { ProfileSecurityCard } from '@/pages/profile/ProfileSecurityCard';
 import { authService } from '@/services/authService';
 
 const NAME_MAX = 200;
@@ -202,6 +203,8 @@ export default function ProfilePage() {
         )}
 
         <PasswordCard />
+
+        <ProfileSecurityCard />
 
         <WithdrawConsentCard />
 
