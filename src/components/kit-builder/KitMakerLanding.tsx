@@ -16,7 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { KitAIPromptDialog } from '@/components/kit-builder/KitAIPromptDialog';
-import { FavoriteToggleButton } from '@/components/kit-builder/FavoriteToggleButton';
 import { KitOccasionSelector, type Occasion } from '@/components/kit-builder/KitOccasionSelector';
 import { dbInvoke } from '@/lib/db/postgrest';
 import {
@@ -440,11 +439,6 @@ export function KitMakerLanding({
                         <Boxes className="h-10 w-10 text-muted-foreground" />
                       </div>
                     )}
-                    <FavoriteToggleButton
-                      productId={kit.id}
-                      productName={kit.name}
-                      className="absolute right-2 top-2 bg-background/80 backdrop-blur-sm hover:bg-background"
-                    />
                   </div>
                   <CardContent className="space-y-3 p-4">
                     <div>
@@ -492,11 +486,6 @@ export function KitMakerLanding({
                         <Boxes className="h-10 w-10 text-muted-foreground" />
                       </div>
                     )}
-                    <FavoriteToggleButton
-                      productId={composition.id}
-                      productName={composition.name}
-                      className="absolute right-2 top-2 bg-background/80 backdrop-blur-sm hover:bg-background"
-                    />
                   </div>
                   <CardContent className="space-y-3 p-4">
                     <div>

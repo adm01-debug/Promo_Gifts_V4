@@ -36,6 +36,7 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLayoutCaptureRequest } from '@/pages/mockups/mockup-generator/useLayoutCaptureRequest';
 import { useWizardNavigation } from '@/pages/mockups/mockup-generator/useWizardNavigation';
 import { useMockupCompletionStatus } from '@/pages/mockups/mockup-generator/useMockupCompletionStatus';
+import { useColorLimitConfirm } from '@/pages/mockups/mockup-generator/useColorLimitConfirm';
 
 // Lazy load heavy sub-components
 const LogoPositionEditor = lazyWithRetry(() =>
@@ -63,10 +64,8 @@ const OffscreenLayoutCapture = lazyWithRetry(() =>
     default: m.OffscreenLayoutCapture,
   })),
 );
-const TechniqueColorConfigDialog = lazyWithRetry(() =>
-  import('@/components/mockup/TechniqueColorConfigDialog').then((m) => ({
-    default: m.TechniqueColorConfigDialog,
-  })),
+const MockupColorDialogs = lazyWithRetry(() =>
+  import('./mockup-generator/MockupColorDialogs').then((m) => ({ default: m.MockupColorDialogs })),
 );
 const AIMockupAssistant = lazyWithRetry(() =>
   import('@/components/ai').then((m) => ({ default: m.AIMockupAssistant })),
@@ -121,6 +120,7 @@ export default function MockupGenerator() {
     setTechniqueColorConfig: mg.setTechniqueColorConfig,
   });
 
+  const colorLimit = useColorLimitConfirm(mg);
   const handleTechniqueSelect = useCallback(
     (t: { id: string; name: string; code: string | null } | null) =>
       technique.handleTechniqueChange(t as unknown as MockupTechnique | null),
@@ -129,7 +129,7 @@ export default function MockupGenerator() {
   );
 
   useKeyboardShortcuts({
-    onGenerate: mg.generateMockup,
+    onGenerate: colorLimit.generate,
     onReset: mg.resetForm,
     onDownload: () => mg.downloadMockup(),
     canGenerate: !mockupBlocked && !!(mg.selectedProduct && mg.selectedTechnique && mg.hasLogo),
@@ -491,7 +491,7 @@ export default function MockupGenerator() {
                               }
                             }
                           }}
-                          onGenerateMockup={mg.generateMockup}
+                          onGenerateMockup={colorLimit.generate}
                           isGeneratingMockup={mg.isLoading}
                           generationBlockedReason={blockedMessage}
                         />
@@ -518,7 +518,7 @@ export default function MockupGenerator() {
                     annotations={mg.mockupAnnotations}
                     onAnnotationsChange={mg.setMockupAnnotations}
                     generationError={mg.generationError}
-                    onRetryGenerate={mg.generateMockup}
+                    onRetryGenerate={colorLimit.generate}
                     projectSave={completion.projectSave}
                     projectResetCount={mg.projectResetCount}
                   />
@@ -623,13 +623,13 @@ export default function MockupGenerator() {
           onConfirm={mg.deleteMockup}
         />
 
-        <TechniqueColorConfigDialog
+        <MockupColorDialogs
+          colorLimit={colorLimit}
           open={technique.colorConfigDialogOpen}
           onOpenChange={technique.setColorConfigDialogOpen}
           currentConfig={mg.techniqueColorConfig}
           onConfirm={mg.setTechniqueColorConfig}
-          techniqueName={mg.selectedTechnique?.name ?? ''}
-          techniqueCode={mg.selectedTechnique?.code}
+          technique={mg.selectedTechnique}
           detectedColors={mg.logoColorAnalysis.colors || []}
         />
       </div>
