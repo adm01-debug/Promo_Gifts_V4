@@ -20,6 +20,7 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { showUndoToast } from '@/utils/undoToast';
 
 import { SupplierEngravingNotice } from './SupplierEngravingNotice';
+import { EngravingShareNotice } from './EngravingShareNotice';
 import { type QuoteItem } from '@/hooks/quotes/quoteTypes';
 import type { EngravingPatch } from '@/lib/engraving-supply/item';
 import { findItemsBelowMinQuantity } from '@/lib/validations';
@@ -203,6 +204,10 @@ function QuoteItemRow({
               </Button>
             </p>
           ))}
+
+          <div className="mt-2 empty:hidden">
+            <EngravingShareNotice item={item} />
+          </div>
 
           {onEngravingChange && (
             <div className="mt-2 empty:hidden">
