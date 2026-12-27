@@ -93,7 +93,14 @@ export default function KitBuilderPage() {
   );
 
   const handleExportPDF = (extras?: KitPdfExtras) => {
-    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, ...extras });
+    // Só os nomes seguem para o PDF.
+    const { client_company, client_name } = state.quoteClient ?? {};
+    exportKitPdf({
+      kitState: state.kitState,
+      kitQuantity: state.kitQuantity,
+      ...(client_company || client_name ? { client: { client_company, client_name } } : {}),
+      ...extras,
+    });
   };
 
   useKitUnloadBackupRestore(state, actions);

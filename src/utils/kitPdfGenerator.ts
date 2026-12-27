@@ -34,6 +34,7 @@ import {
   setText,
   WHITE,
 } from './kitPdfPrimitives';
+import { drawClientName, type KitPdfClient } from './kitPdfClient';
 import { drawFooter } from './kitPdfFooter';
 import { drawKitTotalBox } from './kitPdfTotalBox';
 import type { KitDiscountResult } from '@/lib/kit-builder/quantity-discount';
@@ -48,6 +49,8 @@ interface KitPdfOptions {
   freightPlan?: FreightPlan | null;
   /** Desconto por quantidade de kit já limitado ao teto do vendedor. */
   discount?: KitDiscountResult | null;
+  /** Cliente escolhido no resumo; só o nome vai para o PDF. */
+  client?: KitPdfClient;
 }
 
 export type KitPdfExtras = Pick<KitPdfOptions, 'discount' | 'freightPlan'>;
@@ -412,6 +415,7 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
   let y = drawHeader(doc, kitName, options.orgName, kitState.identity);
+  y = drawClientName(doc, options.client, y);
 
   // KPI cards
   y = drawKpiCards(doc, kitState, kitQuantity, y);

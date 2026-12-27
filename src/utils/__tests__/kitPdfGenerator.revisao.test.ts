@@ -91,3 +91,46 @@ describe('PDF do kit', () => {
     expect(autoTableMock.mock.calls[0]?.[1].body[0][0]).toBe('Camiseta — Azul, GG');
   });
 });
+
+describe('nome do cliente no PDF do kit', () => {
+  const drawn = () => JSON.stringify(doc.text.mock.calls);
+  const build = (client?: Record<string, string>) => {
+    autoTableMock.mockImplementation(() => {
+      doc.lastAutoTable = { finalY: 100 };
+    });
+    doc.text.mockClear();
+    doc.roundedRect.mockClear();
+    generateKitPDF({ kitState: state, kitQuantity: 1, client });
+    // Topo do primeiro cartão de números, logo abaixo da linha do cliente.
+    return doc.roundedRect.mock.calls[0]?.[1];
+  };
+
+  it('mostra o cliente escolhido e nada além do nome', () => {
+    build({
+      client_name: 'João Antônio',
+      client_company: 'Comércio São José',
+      client_email: 'joao@exemplo.com',
+      client_phone: '11999990000',
+      client_cnpj: '00000000000191',
+    });
+    expect(drawn()).toContain('Cliente: João Antônio — Comércio São José');
+    expect(drawn()).not.toMatch(/exemplo\.com|11999990000|00000000000191/);
+  });
+
+  it('não repete o nome quando contato e empresa são o mesmo', () => {
+    build({ client_name: 'Ana Ltda', client_company: 'Ana Ltda' });
+    expect(drawn()).toContain('"Cliente: Ana Ltda"');
+  });
+
+  it('nome longo quebra em linhas e empurra o resto para baixo', () => {
+    doc.splitTextToSize.mockReturnValueOnce(['Cliente: Associação', 'de Cooperação', 'Têxtil']);
+    const long = build({ client_company: 'Associação de Cooperação Têxtil '.repeat(6) });
+    const none = build();
+    expect(Number(long)).toBeGreaterThan(Number(none));
+  });
+
+  it('sem cliente escolhido não sai linha nem texto vazio', () => {
+    build({ client_name: '   ' });
+    expect(drawn()).not.toContain('Cliente');
+  });
+});
