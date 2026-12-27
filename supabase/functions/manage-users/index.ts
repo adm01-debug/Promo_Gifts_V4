@@ -217,10 +217,27 @@ Deno.serve(async (req) => {
       }
 
       if (payload.role && payload.role !== 'vendedor' && newUser.user) {
-        await supabaseAdmin
+        // O papel padrão nasce por gatilho; sem linha alterada, a pessoa ficou como vendedor.
+        const { data: roleRows, error: roleErr } = await supabaseAdmin
           .from('user_roles')
           .update({ role: payload.role })
-          .eq('user_id', newUser.user.id);
+          .eq('user_id', newUser.user.id)
+          .select('user_id');
+        if (roleErr || !roleRows?.length) {
+          log.error('conta criada sem o papel pedido', {
+            target_user_id: newUser.user.id,
+            error: roleErr?.message ?? 'nenhuma linha alterada',
+          });
+          return jsonRes(
+            corsHeaders,
+            {
+              error:
+                'Conta criada, mas o papel não foi gravado: ela está como vendedor. Ajuste o papel na lista.',
+              user_id: newUser.user.id,
+            },
+            502,
+          );
+        }
       }
 
       return jsonRes(corsHeaders, { success: true, user_id: newUser.user?.id });
