@@ -19,7 +19,7 @@ const ADMIN_ROUTES = ['/admin/usuarios', '/admin/seguranca', '/admin/cadastros',
 const REDIRECT_ROUTES = [
   { from: '/produto', to: '/produtos' },
   { from: '/filtros', to: '/produtos' },
-  { from: '/configuracoes', to: '/admin/usuarios' },
+  { from: '/configuracoes', to: '/perfil' },
   { from: '/admin', to: '/admin/usuarios' },
   { from: '/mockup', to: '/mockup-generator' },
   { from: '/seguranca', to: '/perfil' },

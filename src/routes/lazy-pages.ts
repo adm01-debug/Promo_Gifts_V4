@@ -29,6 +29,7 @@ export const PrivacyPage = lazyWithRetry(() => import('@/pages/auth/PrivacyPage'
 export const Index = lazyWithRetry(() => import('@/pages/Index'));
 export const NotFound = lazyWithRetry(() => import('@/pages/NotFound'));
 export const CustomizableDashboard = lazyWithRetry(() => import('@/pages/CustomizableDashboard'));
+export const ProfilePage = lazyWithRetry(() => import('@/pages/profile/ProfilePage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Products
