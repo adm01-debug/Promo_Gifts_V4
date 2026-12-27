@@ -27,6 +27,7 @@ import type { FreightPlan } from '@/lib/freight';
 import { KitIdentificationCard } from './kit-summary/KitIdentificationCard';
 import { KitStatsCards } from './kit-summary/KitStatsCards';
 import { KitCompositionCard } from './kit-summary/KitCompositionCard';
+import { KitStockCheckedAt } from './kit-summary/KitStockCheckedAt';
 import { KitPricingCard } from './kit-summary/KitPricingCard';
 import { KitActionsBar } from './kit-summary/KitActionsBar';
 import { KitValidationChecklist } from './kit-summary/KitValidationChecklist';
@@ -141,6 +142,9 @@ export function KitSummary({
     stockByProduct,
     hasStockIssues,
     stockStatus,
+    stockCheckedAt,
+    isRefreshingStock,
+    refreshStock,
   } = useKitStockValidation(items, box, kitQuantity);
 
   return (
@@ -185,6 +189,11 @@ export function KitSummary({
           )}
           <KitConflictAlerts kitState={kitState} />
           <DiscontinuedItemsAlert items={items} box={kitState.box} />
+          <KitStockCheckedAt
+            checkedAt={stockCheckedAt}
+            isRefreshing={isRefreshingStock}
+            onRefresh={refreshStock}
+          />
 
           {stockStatus === 'checking' && (
             <Card className="border-warning bg-warning/5">
