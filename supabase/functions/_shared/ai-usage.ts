@@ -187,6 +187,26 @@ export async function logAiUsage(params: LogParams): Promise<void> {
 }
 
 /**
+ * Fecha a linha reservada por `acquireAiQuota` (uma chamada = uma linha).
+ * Sem reserva, grava uma linha nova.
+ */
+export async function finishAiUsage(logId: string | undefined, params: LogParams): Promise<void> {
+  if (!logId) return await logAiUsage(params);
+  const { model, inputTokens = 0, outputTokens = 0 } = params;
+  await updateAiLog(logId, {
+    model,
+    inputTokens,
+    outputTokens,
+    totalTokens: inputTokens + outputTokens,
+    estimatedCostUsd: estimateCost(model, inputTokens, outputTokens),
+    durationMs: params.durationMs,
+    status: params.status ?? "success",
+    errorMessage: params.errorMessage,
+    metadata: params.metadata,
+  });
+}
+
+/**
  * Extract token counts from an OpenAI-compatible response body.
  */
 export function extractTokensFromResponse(responseBody: any): { input: number; output: number } {
@@ -395,6 +415,7 @@ export async function callAiWithTracking(options: {
  * Update an existing AI usage log entry with actual results.
  */
 async function updateAiLog(logId: string | undefined, params: {
+  model?: string;
   inputTokens?: number;
   outputTokens?: number;
   totalTokens?: number;
@@ -414,6 +435,7 @@ async function updateAiLog(logId: string | undefined, params: {
     const updateData: Record<string, unknown> = {
       status: params.status || "success",
     };
+    if (params.model) updateData.model = params.model;
     if (params.inputTokens !== undefined) updateData.input_tokens = params.inputTokens;
     if (params.outputTokens !== undefined) updateData.output_tokens = params.outputTokens;
     if (params.totalTokens !== undefined) updateData.total_tokens = params.totalTokens;
