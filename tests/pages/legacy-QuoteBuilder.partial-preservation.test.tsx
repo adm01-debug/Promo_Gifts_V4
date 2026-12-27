@@ -361,9 +361,9 @@ describe('legacy QuoteBuilder — restauração de rascunho parcial (useQuoteBui
       email: 'a@example.com',
       partialCargo: 'Compras',
     };
-    // validityDays é derivado de validUntil (useQuoteBuilderState.ts:309-313) e só aceita
-    // os presets ['1','3','7','15','30'] — daí a data relativa a hoje + 15 dias.
-    const validUntil = format(addDays(startOfDay(new Date()), 15), 'yyyy-MM-dd');
+    // validityDays é derivado de validUntil e só aceita os atalhos até o teto de 7 dias
+    // (quoteValidityOptions) — daí a data relativa a hoje + 3 dias.
+    const validUntil = format(addDays(startOfDay(new Date()), 3), 'yyyy-MM-dd');
     act(() => {
       captured.restore?.({
         clientId: 'company-1',
@@ -382,7 +382,7 @@ describe('legacy QuoteBuilder — restauração de rascunho parcial (useQuoteBui
     expect(latest!.contactId).toBe('contact-1');
     expect(latest!.negotiationMarkup).toBe(12);
     expect(latest!.validUntil).toBe(validUntil);
-    expect(latest!.validityDays).toBe('15');
+    expect(latest!.validityDays).toBe('3');
     expect(latest!.deliveryMode).toBe('data');
     expect(latest!.deliveryDate).toEqual(new Date('2026-12-10T12:00:00'));
   });

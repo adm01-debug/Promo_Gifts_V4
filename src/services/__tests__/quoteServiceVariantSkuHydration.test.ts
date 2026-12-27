@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn() },
+  supabase: { from: vi.fn(), rpc: vi.fn(() => ({ in: async () => ({ data: [], error: null }) })) },
 }));
 
 vi.mock('@/lib/logger', () => ({

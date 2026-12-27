@@ -35882,9 +35882,11 @@ export type Database = {
       }
       quote_commercial_rules: {
         Row: {
+          catalog_name_mode: string
           default_discount_percent: number
-          free_price_mode: string
+          engraving_price_mode: string
           id: string
+          manual_item_mode: string
           min_order_mode: string
           min_order_value: number
           singleton: boolean
@@ -35893,9 +35895,11 @@ export type Database = {
           validity_days: number
         }
         Insert: {
+          catalog_name_mode?: string
           default_discount_percent?: number
-          free_price_mode?: string
+          engraving_price_mode?: string
           id?: string
+          manual_item_mode?: string
           min_order_mode?: string
           min_order_value?: number
           singleton?: boolean
@@ -35904,9 +35908,11 @@ export type Database = {
           validity_days?: number
         }
         Update: {
+          catalog_name_mode?: string
           default_discount_percent?: number
-          free_price_mode?: string
+          engraving_price_mode?: string
           id?: string
+          manual_item_mode?: string
           min_order_mode?: string
           min_order_value?: number
           singleton?: boolean

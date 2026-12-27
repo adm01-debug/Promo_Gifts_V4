@@ -3,11 +3,18 @@ import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 import {
   isPriceApprovalRequired,
   localPriceReasons,
+  PRICE_RULES_OFF,
   priceApprovalRefusal,
   priceReasonLabel,
   quoteSaveError,
+  type PriceRules,
 } from '../priceApproval';
 
+const LIGADAS: PriceRules = {
+  manualItem: 'pede_aprovacao',
+  catalogName: 'pede_aprovacao',
+  engravingPrice: 'pede_aprovacao',
+};
 const item = (x: Partial<QuoteItem> = {}): QuoteItem => ({
   product_id: 'p1',
   product_name: 'Caneta',
@@ -24,21 +31,27 @@ const gravacao = (total: number) => ({
 describe('localPriceReasons', () => {
   it('item de catálogo com gravação cobrada não pede nada', () => {
     const items = [item({ personalizations: [gravacao(50)] }), item()];
-    expect(localPriceReasons(items, 'pede_aprovacao', false)).toEqual([]);
+    expect(localPriceReasons(items, LIGADAS, false)).toEqual([]);
   });
 
   it('acusa item à mão e gravação de graça', () => {
     const items = [item({ product_id: '' }), item({ personalizations: [gravacao(0)] })];
-    expect(localPriceReasons(items, 'pede_aprovacao', false)).toEqual([
-      'item_manual',
-      'gravacao_sem_custo',
-    ]);
+    expect(localPriceReasons(items, LIGADAS, false)).toEqual(['item_manual', 'gravacao_sem_custo']);
   });
 
-  it('chave em livre e gestão não pedem', () => {
+  it('cada chave vale sozinha', () => {
+    const items = [item({ product_id: '' }), item({ personalizations: [gravacao(0)] })];
+    const so = (x: Partial<PriceRules>) =>
+      localPriceReasons(items, { ...PRICE_RULES_OFF, ...x }, false);
+    expect(so({ manualItem: 'pede_aprovacao' })).toEqual(['item_manual']);
+    expect(so({ engravingPrice: 'pede_aprovacao' })).toEqual(['gravacao_sem_custo']);
+    expect(so({ catalogName: 'pede_aprovacao' })).toEqual([]);
+  });
+
+  it('chaves desligadas e gestão não pedem', () => {
     const items = [item({ product_id: '' })];
-    expect(localPriceReasons(items, 'livre', false)).toEqual([]);
-    expect(localPriceReasons(items, 'pede_aprovacao', true)).toEqual([]);
+    expect(localPriceReasons(items, PRICE_RULES_OFF, false)).toEqual([]);
+    expect(localPriceReasons(items, LIGADAS, true)).toEqual([]);
   });
 });
 

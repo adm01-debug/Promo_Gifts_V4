@@ -20,7 +20,7 @@ export function usePriceApproval(
 
   return useMemo(() => {
     if (message) return { reasons: [message], refused: true };
-    const reasons = localPriceReasons(items, rules.freePriceMode, isSupervisorOrAbove);
+    const reasons = localPriceReasons(items, rules.price, isSupervisorOrAbove);
     return { reasons: reasons.map(priceReasonLabel), refused: false };
-  }, [items, message, rules.freePriceMode, isSupervisorOrAbove]);
+  }, [items, message, rules.price, isSupervisorOrAbove]);
 }

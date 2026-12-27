@@ -1,5 +1,6 @@
 /**
- * Preço sem referência pede aprovação para finalizar (`quote_commercial_rules.free_price_mode`).
+ * Preço sem referência pode pedir aprovação para finalizar: três chaves em `quote_commercial_rules`,
+ * que a gestão liga na tela de regras (item à mão, nome diferente do catálogo e gravação).
  *
  * Quem decide é o banco (`fn_quote_motivos_de_aprovacao`). Aqui a tela antecipa o que dá para ver sem
  * consultar a tabela oficial e reconhece a recusa do servidor, para abrir o pedido em vez de só dar erro.
@@ -7,6 +8,21 @@
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 
 export type FreePriceMode = 'livre' | 'pede_aprovacao';
+
+export interface PriceRules {
+  manualItem: FreePriceMode;
+  catalogName: FreePriceMode;
+  engravingPrice: FreePriceMode;
+}
+
+export const PRICE_RULES_OFF: PriceRules = {
+  manualItem: 'livre',
+  catalogName: 'livre',
+  engravingPrice: 'livre',
+};
+
+export const toFreePriceMode = (value: string): FreePriceMode =>
+  value === 'pede_aprovacao' ? 'pede_aprovacao' : 'livre';
 
 const REASON_LABEL: Record<string, string> = {
   item_manual: 'Item digitado à mão',
@@ -32,16 +48,18 @@ export function priceReasonLabel(reason: string): string {
 /** Motivos que a tela já conhece. Tabela de gravação e catálogo só o servidor confere. */
 export function localPriceReasons(
   items: QuoteItem[],
-  mode: FreePriceMode,
+  rules: PriceRules,
   isGestao: boolean,
 ): string[] {
-  if (mode === 'livre' || isGestao) return [];
+  if (isGestao) return [];
   const reasons: string[] = [];
-  if (items.some((i) => !i.product_id)) reasons.push('item_manual');
+  if (rules.manualItem === 'pede_aprovacao' && items.some((i) => !i.product_id)) {
+    reasons.push('item_manual');
+  }
   const semCusto = items.some((i) =>
     i.personalizations?.some((p) => i.product_id && !((p.total_cost ?? 0) > 0)),
   );
-  if (semCusto) reasons.push('gravacao_sem_custo');
+  if (rules.engravingPrice === 'pede_aprovacao' && semCusto) reasons.push('gravacao_sem_custo');
   return reasons;
 }
 
