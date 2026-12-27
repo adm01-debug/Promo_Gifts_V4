@@ -116,6 +116,9 @@ verify_jwt = false
 [functions.word-magic]
 verify_jwt = true
 
+[functions.voice-transcribe]
+verify_jwt = true
+
 # Mockup module: pin gateway JWT enforcement so the in-function authenticateRequest()
 # is backed by gateway-level verify_jwt (defense-in-depth) and the posture is explicit
 # in source — protects against silent drift/reverts of these production endpoints.
@@ -185,4 +188,14 @@ verify_jwt = false
 # eventos-despachante so e chamado pelo cron, com x-cron-secret conferido pela
 # RPC eventos_cron_valido; JWT impediria o cron de alcancar a edge.
 [functions.eventos-despachante]
+verify_jwt = false
+
+# web-push: o cron chama `dispatch` com x-cron-secret (sem JWT); as ações do usuário
+# validam o JWT dentro da função.
+[functions.web-push]
+verify_jwt = false
+
+# site-watch: o cron chama `run` com x-cron-secret (sem JWT); `status` exige JWT de dev
+# dentro da função.
+[functions.site-watch]
 verify_jwt = false

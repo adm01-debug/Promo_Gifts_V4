@@ -230,22 +230,22 @@ export function useQuoteViewData(id: string | undefined) {
     }
   };
 
-  const approvalLink = useMemo(
+  const internalLink = useMemo(
     () => (quote ? `${window.location.origin}/orcamentos/${quote.id}` : null),
     [quote],
   );
 
   const handleShareLink = () => {
-    if (!approvalLink) return;
+    if (!internalLink) return;
     void navigator.clipboard
-      .writeText(approvalLink)
+      .writeText(internalLink)
       .then(() => toast.success('Link copiado!'))
       .catch(() => toast.error('Não foi possível copiar o link'));
   };
 
   const handleWhatsAppShare = () => {
     if (!quote) return;
-    window.open(buildWhatsAppUrl(quote, approvalLink), '_blank');
+    window.open(buildWhatsAppUrl(quote), '_blank');
     toast.success('WhatsApp aberto!');
   };
 
@@ -336,7 +336,7 @@ export function useQuoteViewData(id: string | undefined) {
     syncingTarget,
     proposalData,
     issuerCompany,
-    approvalLink,
+    internalLink,
     // Actions
     handleDownloadPDF,
     handleWhatsAppShare,

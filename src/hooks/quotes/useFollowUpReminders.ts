@@ -2,8 +2,8 @@
  * Lembretes de follow-up do vendedor, lidos de `public.follow_up_reminders`.
  *
  * O cron `quote-followup-reminders` (job 258, diário às 09:17) grava um lembrete
- * por orçamento enviado há 2+ dias que o cliente não abriu (`no_view`) ou abriu e
- * não respondeu (`no_response`). A tabela já tinha 154 lembretes e nenhuma tela,
+ * por orçamento enviado há 2+ dias sem resposta do cliente (`no_view`) ou, em
+ * registro antigo, visto e sem resposta (`no_response`). A tabela já tinha 154 lembretes e nenhuma tela,
  * hook ou edge function lia — o vendedor nunca viu nada disso.
  *
  * A policy `Users can manage own reminders` é FOR ALL para `authenticated` com
@@ -72,7 +72,7 @@ export function isOverdue(reminder: FollowUpReminder, now: Date = new Date()): b
 export function reminderTypeLabel(type: ReminderType): string {
   switch (type) {
     case 'no_view':
-      return 'Cliente não abriu';
+      return 'Enviado, sem resposta';
     case 'no_response':
       return 'Visto, sem resposta';
     case 'expiring':

@@ -67,18 +67,6 @@ export function buildEmailContent(event: EmailRequest): { subject: string; html:
         subject: `Cotação ${data.quote_number ?? ''} — retorno necessário`,
         html: `<h2>Olá, ${name}.</h2><p>Precisamos conversar sobre a cotação <strong>${data.quote_number ?? ''}</strong>.</p>`,
       };
-    case 'quote_approval_link': {
-      // `approval_url` vem validada por contrato como https do proprio app;
-      // mesmo assim escapa aspas para nao quebrar o atributo do <a>.
-      const url = String(data.approval_url ?? '').replace(/"/g, '&quot;');
-      const validade = data.valid_until
-        ? `<p>O link fica disponivel ate <strong>${String(data.valid_until)}</strong>.</p>`
-        : '';
-      return {
-        subject: `Cotacao ${String(data.quote_number ?? '')} para aprovacao — Promo Gifts`,
-        html: `<h2>Ola, ${name}!</h2><p>A cotacao <strong>${String(data.quote_number ?? '')}</strong> esta pronta para aprovacao.</p><p>Valor total: <strong>R$ ${String(data.total ?? '—')}</strong></p>${validade}<p><a href="${url}" style="background:#111;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">Aprovar ou recusar a cotacao</a></p><p>Se o botao nao abrir, copie o endereco: ${url}</p><p>Qualquer duvida estamos a disposicao.</p><p>Promo Brindes</p>`,
-      };
-    }
     case 'order_created':
       return {
         subject: `Pedido ${data.order_number ?? ''} recebido — Promo Gifts`,
@@ -152,7 +140,7 @@ const serveHandler = async (req: Request): Promise<Response> => {
       if (!(await emailLimiter.check(userId)).allowed) {
         return reply(429, 'Limite de e-mails por hora atingido. Tente mais tarde.');
       }
-      const scoped = await scopeToRecord(body, supabaseAccessDeps(authHeader!, adminClient));
+      const scoped = await scopeToRecord(body, supabaseAccessDeps(authHeader!));
       if (!scoped.ok) return reply(scoped.status, scoped.error);
       body = scoped.request;
     }

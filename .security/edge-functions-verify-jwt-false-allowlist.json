@@ -180,6 +180,16 @@
       "reason": "Dispatcher de webhooks — autenticação verificada in-function (shared-authorize), não pelo gateway."
     },
     {
+      "slug": "site-watch",
+      "category": "dev",
+      "reason": "Vigia do site. `run` vem do cron com x-cron-secret (authorizeCron); `status` exige papel dev via authorize()."
+    },
+    {
+      "slug": "web-push",
+      "category": "authenticated",
+      "reason": "Avisos Web Push. `dispatch` vem do cron com x-cron-secret (authorizeCron); as demais ações validam o JWT do usuário com authorize() e só tocam o que é dele."
+    },
+    {
       "slug": "webhook-inbound",
       "category": "public",
       "reason": "Webhook inbound de sistema externo — validado por assinatura HMAC inline; o remetente não possui JWT do Supabase."

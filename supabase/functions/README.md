@@ -51,7 +51,7 @@ _Total potencialmente órfãs: **7**_
 | `verify-email`        | Verificação de email no signup público       |  77 | — (não chamada do front por design) |
 | `visual-search`       | Busca por imagem (anônima)                   | 221 |                                   1 |
 
-## 🔐 Autenticadas (qualquer user logado) (25)
+## 🔐 Autenticadas (qualquer user logado) (26)
 
 | Função                         | Propósito                                                                                                                                  |  LOC | Callers (front) |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---: | --------------: |
@@ -78,6 +78,7 @@ _Total potencialmente órfãs: **7**_
 | `trends-insights`              | Insights do BI                                                                                                                             |  200 |               1 |
 | `validate-access`              | Validação de acesso pós-login                                                                                                              |  229 |               1 |
 | `voice-agent`                  | Voice agent do user                                                                                                                        |  121 |        **0 ⚠️** |
+| `voice-transcribe`             | Transcricao de voz (DeepSeek)                                                                                                              |  109 |               1 |
 
 ## 👑 Supervisor / Admin (4)
 
@@ -123,6 +124,8 @@ _Total potencialmente órfãs: **7**_
 | `quote-followup-reminders`  | pg_cron — followup orçamentos     |  93 | — (não chamada do front por design) |
 | `send-digest`               | pg_cron — digest semanal          |  64 | — (não chamada do front por design) |
 | `send-notification`         | Disparo interno entre edges       |  86 | — (não chamada do front por design) |
+| `site-watch`                | pg_cron + tela — vigia do site    | 170 |                                   1 |
+| `web-push`                  | pg_cron + tela — avisos Web Push  | 240 |                                   1 |
 | `send-scheduled-reports`    | pg_cron — envio batch             | 185 | — (não chamada do front por design) |
 
 ## 🎫 Scoped (auth custom) (5)

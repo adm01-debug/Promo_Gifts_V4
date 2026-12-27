@@ -600,19 +600,39 @@ self.addEventListener('fetch', (event) => {
 // ─── Push & Notificações ──────────────────────────────────────────────────────
 
 self.addEventListener('push', (event) => {
-  const data = event.data
-    ? event.data.json()
-    : { title: 'Promo Gifts', body: 'Nova atualização disponível.' };
+  let data = null;
+  try {
+    data = event.data ? event.data.json() : null;
+  } catch {
+    // Corpo que não é JSON: mostra o aviso genérico (o navegador exige mostrar algo).
+  }
+  data = data || { title: 'Promo Gifts', body: 'Nova atualização disponível.' };
   event.waitUntil(
-    self.registration.showNotification(data.title, {
+    self.registration.showNotification(data.title || 'Promo Gifts', {
       body: data.body,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
+      tag: data.tag,
+      data: { url: data.url || '/' },
     }),
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(clients.openWindow('/'));
+  const target = new URL(event.notification.data?.url || '/', self.location.origin);
+  // Só abre o próprio sistema, venha o que vier no aviso.
+  const url =
+    target.origin === self.location.origin ? target.pathname + target.search + target.hash : '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows[0];
+      if (!open) return self.clients.openWindow(url);
+      // `navigate` falha em aba que este worker ainda não controla.
+      return open
+        .focus()
+        .then((client) => client.navigate(url))
+        .catch(() => self.clients.openWindow(url));
+    }),
+  );
 });

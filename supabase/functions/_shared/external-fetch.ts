@@ -119,6 +119,7 @@ const SERVICE_RETRY_AFTER: Record<string, number> = {
   elevenlabs: 30,       // ElevenLabs: rate limit por minuto
   bitrix: 5,            // Bitrix: normalmente transiente
   loggi: 20,            // Cotacao de frete: breaker aberto volta em 20s
+  "deepseek-asr": 30,   // Transcricao de voz: enquanto aberto a tela usa o navegador
 };
 
 /** Mapa de timeout de fetch por serviço (ms). Default: 10_000ms.
@@ -129,6 +130,8 @@ const SERVICE_TIMEOUT_MS: Record<string, number> = {
   elevenlabs: 30_000,  // ElevenLabs: geração de áudio demora
   "kit-ai": 25_000,    // LLM calls
   loggi: 8_000,        // Cotacao de frete: timeout vira 504 para a tela
+  "deepseek-asr": 20_000, // ate 60 s de audio por pedido
+  "web-push": 8_000,   // Um aparelho lento não segura a fila de avisos
 };
 const DEFAULT_FETCH_TIMEOUT_MS = 10_000;
 
