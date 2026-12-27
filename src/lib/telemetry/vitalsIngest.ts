@@ -77,7 +77,7 @@ export async function flushWebVitals(): Promise<number> {
     const { error } = await invokeEdge('app-vitals-ingest', {
       op: 'app-vitals-ingest',
       body: { metrics },
-      maxRetries: 0,
+      maxRetries: 1,
     });
     return error ? 0 : metrics.length;
   } catch {

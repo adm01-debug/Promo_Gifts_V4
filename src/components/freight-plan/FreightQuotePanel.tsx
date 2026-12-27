@@ -21,6 +21,9 @@ import type { FreightPlan } from '@/lib/freight';
 export interface FreightQuotePanelProps {
   // `null` = o motor ainda não tem plano (sem itens, medidas ou configurações).
   plan: FreightPlan | null;
+  /** CEP de destino é o mesmo campo do simulador: digitou em um, vale nos dois. */
+  destinationCep: string;
+  onDestinationCepChange: (cep: string) => void;
 }
 
 const CEP_RE = /^\d{5}-\d{3}$/;
@@ -56,10 +59,13 @@ function nomeDaOpcao(ranking: RankedQuotes, optionId: string): string[] {
   return marcas;
 }
 
-export function FreightQuotePanel({ plan }: FreightQuotePanelProps) {
+export function FreightQuotePanel({
+  plan,
+  destinationCep: destino,
+  onDestinationCepChange: setDestino,
+}: FreightQuotePanelProps) {
   const { state, quoteFreight } = useFreightQuote();
   const [origem, setOrigem] = useState('');
-  const [destino, setDestino] = useState('');
   const [valor, setValor] = useState('');
   const [prontidao, setProntidao] = useState(hojeEmSaoPaulo);
   const [dataPedida, setDataPedida] = useState('');
