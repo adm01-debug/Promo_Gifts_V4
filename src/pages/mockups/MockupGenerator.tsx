@@ -27,6 +27,8 @@ import { useKeyboardShortcuts } from '@/components/mockup/KeyboardShortcuts';
 import { GeneratingOverlay } from '@/components/mockup/GeneratingOverlay';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
 import { MissingDimensionsNotice } from '@/components/mockup/MissingDimensionsNotice';
+import { MissingPhotoNotice } from '@/pages/mockups/mockup-generator/MissingPhotoNotice';
+import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 import { useMockupGenerator } from '@/hooks/mockup';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTechniqueHandlers } from '@/pages/mockups/mockup-generator/MockupTechniqueHandlers';
@@ -124,6 +126,7 @@ export default function MockupGenerator() {
   });
 
   const colorLimit = useColorLimitConfirm(mg);
+  const missingPhoto = !!mg.selectedProduct && !isRealProductPhoto(mg.getProductImage());
   const handleTechniqueSelect = useCallback(
     (t: { id: string; name: string; code: string | null } | null) =>
       technique.handleTechniqueChange(t as unknown as MockupTechnique | null),
@@ -135,7 +138,10 @@ export default function MockupGenerator() {
     onGenerate: colorLimit.generate,
     onReset: mg.resetForm,
     onDownload: () => mg.downloadMockup(),
-    canGenerate: !mockupBlocked && !!(mg.selectedProduct && mg.selectedTechnique && mg.hasLogo),
+    canGenerate:
+      !mockupBlocked &&
+      !missingPhoto &&
+      !!(mg.selectedTechnique && mg.selectedProduct && mg.hasLogo),
     canDownload: !!mg.generatedMockup,
     isLoading: mg.isLoading,
     onStepChange: (step) => {
@@ -239,6 +245,7 @@ export default function MockupGenerator() {
         {mg.missingDimensions && mg.selectedProduct && (
           <MissingDimensionsNotice product={mg.selectedProduct} />
         )}
+        {missingPhoto && <MissingPhotoNotice />}
 
         {mg.showDraftRestoredNotice && (
           <Alert className="border-success/50 bg-success/10">
@@ -501,7 +508,9 @@ export default function MockupGenerator() {
                           }}
                           onGenerateMockup={colorLimit.generate}
                           isGeneratingMockup={mg.isLoading}
-                          generationBlockedReason={blockedMessage}
+                          generationBlockedReason={
+                            blockedMessage ?? (missingPhoto ? NO_REAL_PHOTO_MESSAGE : null)
+                          }
                         />
                       }
                     />

@@ -10,6 +10,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { toast } from 'sonner';
 import { needsConversion, ensureSupportedFormat } from '@/lib/image-converter';
+import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 import { getCdnUrl } from '@/utils/image-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -518,8 +519,8 @@ export function useMockupGenerator() {
       return { ok: false, error: MISSING_DIMENSIONS_REFUSAL };
     }
     const productImage = getProductImage();
-    if (!productImage) {
-      toast.error('O produto selecionado não possui imagem');
+    if (!isRealProductPhoto(productImage)) {
+      toast.error(NO_REAL_PHOTO_MESSAGE);
       return;
     }
     // BUG-NO-DIM-VALIDATION FIX: avisa (sem bloquear) logo acima do limite da técnica/área.

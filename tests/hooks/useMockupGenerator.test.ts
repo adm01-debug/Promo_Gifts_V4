@@ -315,3 +315,25 @@ describe('useMockupGenerator — geração de mockup', () => {
     expect(vi.mocked(generateMockupApi)).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('useMockupGenerator — foto real do produto', () => {
+  it('não gera sobre o placeholder e diz o que fazer', async () => {
+    const { result } = renderHookWithProviders(() => useMockupGenerator());
+    await flushEffects();
+    await selectEverything(result.current);
+    await act(async () => {
+      result.current.setProductSelection({
+        product: makeProduct(),
+        variant: null,
+        imageUrl: '/placeholder.svg',
+      });
+    });
+
+    await act(async () => {
+      await result.current.generateMockup();
+    });
+
+    expect(vi.mocked(generateMockupApi)).not.toHaveBeenCalled();
+    expect(vi.mocked(toast.error)).toHaveBeenCalledWith(expect.stringContaining('foto real'));
+  });
+});

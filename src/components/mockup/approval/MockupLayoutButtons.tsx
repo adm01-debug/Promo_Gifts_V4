@@ -17,6 +17,7 @@ import type { MockupClient } from '@/components/mockup/MockupConfigPanel';
 import type { DetectedColor } from '@/hooks/simulation';
 
 import { logger } from '@/lib/logger';
+import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 interface MockupLayoutButtonsProps {
   /** The AI-generated mockup URL */
   generatedMockup: string | null;
@@ -188,6 +189,10 @@ export function MockupLayoutButtons({
   }, [onGenerateMockup]);
 
   const handleLayoutStatic = useCallback(async () => {
+    if (product && !isRealProductPhoto(product.imageUrl)) {
+      toast.error(NO_REAL_PHOTO_MESSAGE);
+      return;
+    }
     if (!product?.imageUrl || !activeArea?.logoPreview) {
       toast.error('Selecione um produto e faça upload do logo primeiro.');
       return;
