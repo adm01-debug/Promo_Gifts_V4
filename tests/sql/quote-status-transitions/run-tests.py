@@ -151,20 +151,13 @@ def run_cases(container: str, output: Path, transitions, forbidden, allowed) -> 
         return docker('exec', '-i', container, 'psql', '-X', '-q', '-A', '-t', '-U', 'postgres',
                       '-v', 'ON_ERROR_STOP=1', input=script)
 
-    # GUARD: a imagem responde num servidor TEMPORARIO durante o initdb; esperar o
-    # marcador de conclusao e uma query real (mesmo padrao de tests/sql/kit-quote).
-    marker = 'PostgreSQL init process complete; ready for start up.'
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
-        logs = docker('logs', container)
-        if marker in logs.stdout + logs.stderr:
-            probe = docker('exec', container, 'psql', '-X', '-q', '-A', '-t',
-                           '-U', 'postgres', '-c', 'SELECT 1')
-            if probe.returncode == 0 and probe.stdout.strip() == '1':
-                break
+        if docker('exec', container, 'pg_isready', '-U', 'postgres').returncode == 0:
+            break
         time.sleep(0.25)
     else:
-        raise RuntimeError('Disposable PostgreSQL did not finish initialisation within 60 seconds.')
+        raise RuntimeError('Disposable PostgreSQL did not become ready within 30 seconds.')
 
     setup = sql('BEGIN;\n' + FIXTURE.read_text() + '\nCOMMIT;')
     (output / 'fixture.sql.log').write_text(setup.stdout + setup.stderr)

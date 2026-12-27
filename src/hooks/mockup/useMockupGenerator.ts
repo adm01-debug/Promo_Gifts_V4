@@ -24,8 +24,6 @@ import { mockupSelection } from './mockupSelectionSnapshot';
 import { useLogoColorAnalysisByArea, usePositionHistory } from '@/hooks/simulation';
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { getMockupWizardStep } from '@/components/mockup/mockupWizardStep';
-import { LOGO_FORMATOS, LOGO_MAX_MB } from '@/components/mockup/AreaCard';
-import { validarImagem } from '@/lib/security/file-validation';
 import { showMockupSuccessToast } from '@/components/mockup/MockupSuccessToast';
 import type { TechniqueColorConfig } from '@/components/mockup/techniqueColorUtils';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
@@ -411,17 +409,20 @@ export function useMockupGenerator() {
   );
 
   const handleAreaLogoUpload = useCallback(
-    async (areaId: string, file: File): Promise<boolean> => {
+    async (areaId: string, file: File) => {
+      if (!file.type.startsWith('image/')) {
+        toast.error('Por favor, selecione uma imagem válida');
+        return;
+      }
       // BUG-SVG-UPLOAD FIX: reject SVGs at upload time — the edge function
       // (assertNotSvg) rejects them at generation, but early rejection gives cleaner UX.
       if (file.type === 'image/svg+xml') {
         toast.error('Logos SVG não são suportados. Converta para PNG ou JPG e tente novamente.');
-        return false;
+        return;
       }
-      const { valid, error } = await validarImagem(file, LOGO_MAX_MB, LOGO_FORMATOS);
-      if (!valid) {
-        toast.error(error || 'Por favor, selecione uma imagem válida');
-        return false;
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error('A imagem deve ter no máximo 10MB');
+        return;
       }
       let processedFile = file;
       if (needsConversion(file)) {
@@ -432,7 +433,7 @@ export function useMockupGenerator() {
         } catch (err) {
           logger.error('Conversion error:', err);
           toast.error('Erro ao converter imagem. Tente usar PNG ou JPG.');
-          return false;
+          return;
         }
       }
       const reader = new FileReader();
@@ -448,7 +449,6 @@ export function useMockupGenerator() {
         toast.error('Erro ao ler o arquivo de imagem. Tente novamente.');
       };
       reader.readAsDataURL(processedFile);
-      return true;
     },
     [logoColorAnalysis],
   );

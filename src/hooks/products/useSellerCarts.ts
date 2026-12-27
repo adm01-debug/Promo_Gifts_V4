@@ -623,7 +623,6 @@ export function useSellerCarts() {
   return {
     carts,
     isLoading: cartsQuery.isLoading,
-    isError: cartsQuery.isError,
     totalItems,
     canCreateCart,
     createCart,
