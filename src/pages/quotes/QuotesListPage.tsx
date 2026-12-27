@@ -34,6 +34,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { QuotesSkeleton } from '@/components/layout/SkeletonLoaders';
 import { FadeInView, AnimatedCounter } from '@/components/common/MicroInteractions';
 import { QuotesConfigurableList } from '@/components/quotes/QuotesConfigurableList';
+import { QuoteListIndicators } from '@/components/quotes/QuoteListIndicators';
 import { QuotesStatusChips } from '@/components/quotes/QuotesStatusChips';
 
 import { useQuotesListPage, sortOptions, type SortOption } from '@/pages/quotes/useQuotesListPage';
@@ -277,6 +278,9 @@ export default function QuotesListPage() {
               </div>
             </div>
           )}
+
+          {/* Falha de leitura não vira indicador zerado */}
+          {!error && <QuoteListIndicators quotes={quotes} />}
 
           {/* Status chips */}
           <QuotesStatusChips

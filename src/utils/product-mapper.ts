@@ -161,6 +161,8 @@ export function mapPromobrindToProduct(p: PromobrindProduct): Product {
     minQuantity: p.min_quantity || 1,
     stockStatus: getStockStatus(stock, p.min_quantity),
     featured: Boolean(p.is_featured || p.is_bestseller),
+    isBestseller: Boolean(p.is_bestseller),
+    isHighlighted: Boolean(p.is_featured),
     newArrival:
       Boolean(p.is_new) || isWithinNoveltyWindow((p as { created_at?: unknown }).created_at),
     onSale: Boolean(p.is_on_sale),

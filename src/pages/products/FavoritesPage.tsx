@@ -138,7 +138,6 @@ export default function FavoritesPage() {
     }
   }, [selectedListId]);
 
-  // Auto-select the default list when none is selected (first visit or after list deletion)
   useEffect(() => {
     if (selectedListId === null && lists.length > 0) {
       const def = lists.find((l) => l.is_default) ?? lists[0];
@@ -584,6 +583,7 @@ export default function FavoritesPage() {
                   onTogglePriceDrops={isRemoteListView ? setOnlyPriceDrops : undefined}
                   priceDropCount={priceDropCount}
                   products={productsWithVariant}
+                  presentationProducts={filteredProducts}
                   rawItems={isRemoteListView ? rawItems : undefined}
                 />
 
