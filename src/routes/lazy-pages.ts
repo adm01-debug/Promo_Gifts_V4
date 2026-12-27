@@ -347,7 +347,3 @@ export const AdminFilaImagensAsiaPage = lazyWithRetry(
 export const AdminCategoriaRevisarPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCategoriaRevisarPage'),
 );
-
-export const AdminPortaoPublicacaoPage = lazyWithRetry(
-  () => import('@/pages/admin/AdminPortaoPublicacaoPage'),
-);
