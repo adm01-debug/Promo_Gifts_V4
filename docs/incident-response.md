@@ -54,7 +54,7 @@ documento é não ter que decidir o processo no meio do incidente.
 
 - `docs/RUNBOOKS/CREDENTIAL_ROTATION.md` — rotação de segredos
 - `docs/runbooks/ROLLBACK_DEPLOY.md`, `DRIFT_DE_SCHEMA.md`, `N8N_FORA.md`, `SATURACAO_POOL.md`, `WRAPAROUND.md`,
-  `PARTICAO_ESGOTADA.md`
+  `PARTICAO_ESGOTADA.md`, `KIT_MAKER.md`
 - `docs/RUNBOOKS/CF_RECONCILIATION.md` — reconciliação Cloudflare
 - `docs/RUNBOOKS/EDGE_FUNCTIONS_BASE_URL.md` — base URL das edges
 - `docs/RUNBOOK_CONNECTIONS.md`, `docs/SECURITY_RUNBOOK.md`, `docs/RUNBOOK_COLAPSO_2026-05-24.md`
