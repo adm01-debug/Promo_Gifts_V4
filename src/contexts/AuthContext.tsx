@@ -71,7 +71,6 @@ interface AuthContextType {
   isAdmin: boolean;
   isManager: boolean;
   isSeller: boolean;
-  isCoordenador: boolean;
   canManage: boolean;
   isAuthenticated: boolean;
   currentAAL: 'aal1' | 'aal2' | null;
@@ -487,7 +486,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAdmin: isSupervisorOrAbove,
       isManager: userRoles.includes('manager'),
       isSeller: userRoles.some((r) => ['agente', 'vendedor'].includes(r)),
-      isCoordenador: userRoles.includes('coordenador'),
       canManage: isSupervisorOrAbove,
       isAuthenticated: !!user,
       currentAAL,
@@ -543,7 +541,6 @@ const FALLBACK_AUTH: AuthContextType = {
   isAdmin: false,
   isManager: false,
   isSeller: false,
-  isCoordenador: false,
   canManage: false,
   isAuthenticated: false,
   currentAAL: null,

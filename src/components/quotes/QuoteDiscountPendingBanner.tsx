@@ -13,9 +13,7 @@ export function QuoteDiscountPendingBanner({ request }: Props) {
         <Shield className="h-5 w-5 text-amber-500" />
       </div>
       <div className="flex-1">
-        <p className="text-sm font-semibold text-amber-600">
-          Aguardando aprovação de desconto
-        </p>
+        <p className="text-sm font-semibold text-amber-600">Aguardando aprovação de desconto</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {request
             ? `Desconto de ${request.requested_discount_percent}% solicitado (limite: ${request.max_allowed_percent}%). Aguardando decisão do administrador.`

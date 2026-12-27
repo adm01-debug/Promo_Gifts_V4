@@ -92,7 +92,7 @@ describe('AdminRoute', () => {
       ...baseAuth,
       user: { id: 'c1' },
       canManage: false,
-      isCoordenador: true,
+      roles: ['coordenador'],
       isLoading: false,
     };
     const abre = (rota: string, extra = {}) => {

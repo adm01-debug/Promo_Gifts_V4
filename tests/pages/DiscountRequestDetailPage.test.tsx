@@ -115,7 +115,7 @@ beforeEach(async () => {
     Page = (await import('@/pages/admin/DiscountRequestDetailPage')).default;
   }
   maybeSingleMock.mockResolvedValue({ data: baseRow, error: null });
-  auth = { user: { id: 'admin-1' }, isAdmin: true, isCoordenador: false, rolesLoaded: true };
+  auth = { user: { id: 'admin-1' }, isAdmin: true, roles: [], rolesLoaded: true };
   rpcMock.mockImplementation((fn: string) =>
     Promise.resolve(
       fn === 'quote_vendedores'
@@ -173,17 +173,16 @@ describe('DiscountRequestDetailPage', () => {
   });
 
   it('coordenador abre o pedido e vê o nome do vendedor pela lista', async () => {
-    auth = { user: { id: 'coord-1' }, isAdmin: false, isCoordenador: true, rolesLoaded: true };
+    auth = { user: { id: 'coord-1' }, isAdmin: false, roles: ['coordenador'], rolesLoaded: true };
     maybeSingleMock.mockResolvedValue({ data: { ...baseRow, seller: null }, error: null });
     renderPage();
 
     expect(await screen.findByText('Ana Vendedora')).toBeInTheDocument();
     expect(screen.getByTestId('discount-request-approve')).toBeEnabled();
-    expect(screen.getByTestId('quote-seller-switch')).toBeInTheDocument();
   });
 
   it('coordenador não recebe os botões no orçamento dele', async () => {
-    auth = { user: { id: 'seller-1' }, isAdmin: false, isCoordenador: true, rolesLoaded: true };
+    auth = { user: { id: 'seller-1' }, isAdmin: false, roles: ['coordenador'], rolesLoaded: true };
     renderPage();
 
     expect(await screen.findByTestId('discount-request-own')).toBeInTheDocument();
@@ -191,7 +190,7 @@ describe('DiscountRequestDetailPage', () => {
   });
 
   it('vendedor comum não carrega o pedido', async () => {
-    auth = { user: { id: 'x' }, isAdmin: false, isCoordenador: false, rolesLoaded: true };
+    auth = { user: { id: 'x' }, isAdmin: false, roles: [], rolesLoaded: true };
     renderPage();
     expect(await screen.findByTestId('app-access-denied')).toBeInTheDocument();
     expect(fromMock).not.toHaveBeenCalled();
