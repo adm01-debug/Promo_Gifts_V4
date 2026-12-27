@@ -8,10 +8,6 @@ import { renderHookWithProviders } from "./_helpers/render-hook-providers";
 import { mockFromOnce, resetSupabaseMocks } from "./_helpers/mock-supabase-builder";
 import { useAllowedIPs } from "@/hooks/admin/useAllowedIPs";
 
-vi.mock("@/lib/edge/safeInvokeCall", () => ({
-  invokeEdge: vi.fn().mockResolvedValue({ data: null, error: new Error("indisponível") }),
-}));
-
 beforeEach(() => {
   resetSupabaseMocks();
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
