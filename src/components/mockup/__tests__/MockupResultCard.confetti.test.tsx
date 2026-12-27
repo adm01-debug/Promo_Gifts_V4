@@ -25,7 +25,8 @@ const TOKENS: Record<string, string> = {
   '--success': '142 90% 48%',
 };
 
-const EXPECTED_COLORS = ['hsl(217 91% 60%)', 'hsl(217 91% 74%)', 'hsl(142 90% 48%)'];
+// Os tokens acima em hexadecimal, o único formato que o canvas-confetti entende.
+const EXPECTED_COLORS = ['#3c83f6', '#80aff9', '#0ce95d'];
 
 const LEGACY_HEX = ['#7c3aed', '#a855f7', '#f97316', '#22c55e'];
 
@@ -53,7 +54,11 @@ function renderResult() {
 
 function lastConfettiOptions() {
   expect(confettiMock).toHaveBeenCalled();
-  return confettiMock.mock.calls[0][0] as { colors?: string[]; particleCount?: number; spread?: number };
+  return confettiMock.mock.calls[0][0] as {
+    colors?: string[];
+    particleCount?: number;
+    spread?: number;
+  };
 }
 
 describe('MockupResultCard — confete sem cores fora do Blue Premium', () => {
@@ -70,14 +75,13 @@ describe('MockupResultCard — confete sem cores fora do Blue Premium', () => {
     expect(getConfettiTokenColors()).toEqual(EXPECTED_COLORS);
   });
 
-  it('dispara o confete só com cores hsl vindas dos tokens', () => {
+  it('dispara o confete com as cores dos tokens em hexadecimal', () => {
     renderResult();
 
     const { colors } = lastConfettiOptions();
 
     expect(colors).toEqual(EXPECTED_COLORS);
-    expect(colors?.every((color) => color.startsWith('hsl('))).toBe(true);
-    expect(colors?.some((color) => color.includes('#'))).toBe(false);
+    expect(colors?.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
   });
 
   it('não usa as cores legadas (roxo/laranja) do confete antigo', () => {
