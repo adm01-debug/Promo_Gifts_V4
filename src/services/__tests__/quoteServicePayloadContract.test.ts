@@ -72,6 +72,17 @@ describe('orçamento — associação de personalização após filtrar itens', 
     },
   );
 
+  it.each(['PT409', '40001'])('conflito %s avisa que outra pessoa mudou o orçamento', async (code) => {
+    vi.mocked(supabase.rpc).mockResolvedValue({
+      data: null,
+      error: { code, message: 'Outra pessoa mudou' },
+    } as never);
+    await expect(
+      quoteService.updateQuote('q', { status: 'draft' }, [makeItem('valido', 1, 5)], 7),
+    ).rejects.toThrow('Outra pessoa mudou este orçamento. Abra de novo para ver a versão atual.');
+    expect(supabase.rpc).toHaveBeenCalledTimes(1);
+  });
+
   it('caminho de inserção direta não aplica a arte descartada ao primeiro ID retornado', async () => {
     const insertPers = vi.fn().mockResolvedValue({ error: null });
     const insertItems = vi.fn().mockReturnValue({

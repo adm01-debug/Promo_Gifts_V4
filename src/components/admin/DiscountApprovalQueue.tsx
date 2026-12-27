@@ -126,7 +126,7 @@ export function DiscountApprovalQueue() {
   // idempotente; respondToApproval (mesma função usada por
   // useDiscountApproval/DiscountRequestDetailPage) já encapsula a chamada,
   // o fallback retrocompatível e as mensagens de erro específicas por
-  // código Postgres (23514/40001/P0002).
+  // código Postgres (23514/PT409/P0002).
   const respondToApproval = useMemo(
     () =>
       createRespondToApproval({

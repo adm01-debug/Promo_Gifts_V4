@@ -1,3 +1,5 @@
+import { isVersionConflict } from '@/lib/db/version-conflict';
+
 export class MagazineMutationError extends Error {
   readonly code: string | undefined;
   readonly operation: string;
@@ -11,7 +13,7 @@ export class MagazineMutationError extends Error {
 }
 
 export function mutationError(operation: string, error: { code?: string; message: string }) {
-  const conflict = error.code === '40001' || error.message.includes('magazine_edit_conflict');
+  const conflict = isVersionConflict(error) || error.message.includes('magazine_edit_conflict');
   return new MagazineMutationError(
     operation,
     conflict
