@@ -9,6 +9,7 @@ import {
   TrendsInsightsSchemas,
 } from "../_shared/contracts/schemas/trends-insights.ts";
 import { callAiForFunction, AdapterError } from "../_shared/ai-router/index.ts";
+import { aiRateLimit } from "../_shared/ai-rate-limit.ts";
 import type { UnifiedRequest } from "../_shared/ai-router/types.ts";
 
 // ── Fallback response when AI is unavailable ────────────────────────────
@@ -79,6 +80,9 @@ Deno.serve(async (req) => {
     if (!contractResult.ok) return contractResult.response;
     const { data: body, responseHeaders } = contractResult;
     const days = body.days ?? 30;
+
+    const limited = await aiRateLimit(userData.user.id, "trends-insights", corsHeaders);
+    if (limited) return limited;
 
     log("info", requestId, "request_start", { days, user_id: userData.user.id });
 

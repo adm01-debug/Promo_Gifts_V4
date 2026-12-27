@@ -9,6 +9,7 @@ import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
+import { aiRateLimit } from '../_shared/ai-rate-limit.ts';
 // BUG-009 FIX: import resolveCredential for SSOT credential resolution (DB-first -> env fallback).
 // LOVABLE_API_KEY was previously read at module scope (Deno.env.get at cold-start), which means
 // key rotations via /admin/conexoes had no effect until the isolate was recycled.
@@ -60,6 +61,9 @@ Deno.serve(async (req) => {
     const contractResult = await parseContract(req, BiCopilotSchemas, { corsHeaders });
     if (!contractResult.ok) return contractResult.response;
     const { data: body, responseHeaders } = contractResult;
+
+    const limited = await aiRateLimit(userId, 'bi-copilot', corsHeaders);
+    if (limited) return limited;
 
     // BUG-009 FIX: resolve LOVABLE_API_KEY inside handler (not at module scope).
     // Supports key rotation without isolate restart via DB-first SSOT.

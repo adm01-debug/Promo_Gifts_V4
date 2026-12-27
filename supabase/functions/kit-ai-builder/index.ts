@@ -10,6 +10,7 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { acquireAiQuota, logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
+import { aiRateLimit } from '../_shared/ai-rate-limit.ts';
 // ============================================================
 // EDGE FUNCTION: kit-ai-builder
 // Recebe um prompt natural e devolve uma sugestão estruturada de kit
@@ -70,6 +71,9 @@ Deno.serve(async (req: Request) => {
     if (!contractResult.ok) return contractResult.response;
     const { data: body, responseHeaders } = contractResult;
     const prompt = body.prompt.trim();
+
+    const limited = await aiRateLimit(authCtx.userId, 'kit-ai-builder', corsHeaders);
+    if (limited) return limited;
 
     // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
     // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
