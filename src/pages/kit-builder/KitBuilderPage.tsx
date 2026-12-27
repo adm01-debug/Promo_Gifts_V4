@@ -273,7 +273,7 @@ export default function KitBuilderPage() {
           onOccasionChange={actions.selectOccasion}
           aiCatalogItems={state.allAvailableItems}
           aiCatalogBoxes={state.allAvailableBoxes}
-          onOpenTutorial={() => openGuide('items')}
+          onOpenTutorial={() => openGuide('paths')}
           onApplyAISuggestion={(suggestion, composition, requestedQuantity) => {
             actions.startFlow('items-first', 'ai');
             actions.applyAISuggestion(suggestion, composition, requestedQuantity);
