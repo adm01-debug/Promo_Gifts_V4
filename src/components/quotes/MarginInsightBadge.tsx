@@ -1,9 +1,9 @@
 /**
  * MarginInsightBadge — badge inline com a margem do orçamento atual vs mediana histórica do vendedor.
- * Verde se acima da mediana; âmbar se abaixo. Usa quote_items históricos do vendedor.
+ * Verde se acima da mediana; âmbar se abaixo. As duas são margem real, calculadas com a mesma conta.
  */
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { lerMedianaDeMargem } from '@/lib/quotes/sellerMarginMedian';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { TrendingUp, TrendingDown, Info } from 'lucide-react';
@@ -34,31 +34,7 @@ export function MarginInsightBadge({
   const { data: median } = useQuery({
     queryKey: ['seller-margin-median', userId],
     enabled: !!userId && !dualMode,
-    queryFn: async (): Promise<number | null> => {
-      if (!userId) return null;
-      // Aproximação: usa subtotal vs total de orçamentos convertidos do vendedor (proxy de margem)
-      const { data, error } = await supabase
-        .from('quotes')
-        .select('subtotal, total, discount_amount')
-        .eq('seller_id', userId)
-        .in('status', ['converted', 'approved'])
-        .order('created_at', { ascending: false })
-        .limit(50);
-      if (error || !data?.length) return null;
-
-      const margins = data
-        .map((q) => {
-          const sub = Number(q.subtotal ?? 0);
-          const tot = Number(q.total ?? 0);
-          if (sub <= 0) return null;
-          // Margem aparente = (total - desconto) / subtotal — proxy para comparação relativa
-          return (tot / sub - 1) * 100 + 100; // normaliza próximo a 100
-        })
-        .filter((v): v is number => v !== null)
-        .sort((a, b) => a - b);
-      if (!margins.length) return null;
-      return margins[Math.floor(margins.length / 2)];
-    },
+    queryFn: () => (userId ? lerMedianaDeMargem(userId) : null),
     staleTime: 1000 * 60 * 10,
   });
 

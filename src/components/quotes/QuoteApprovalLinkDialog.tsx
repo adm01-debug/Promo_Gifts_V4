@@ -15,7 +15,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Copy, Check, Link2, ExternalLink, Mail, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
 import { quoteService } from '@/services/quoteService';
 import { sendTransactionalEmail } from '@/hooks/common/useTransactionalEmail';
 import { openWhatsAppShare } from '@/components/products/share/whatsapp';
@@ -71,10 +70,9 @@ export function QuoteApprovalLinkDialog({
     void (async () => {
       // create_quote_approval_link vem da migration 20261206160000 (aplicada em
       // producao em 06/12/2026) e agora tem tipo em types.ts.
-      const { data, error: rpcError } = await callQuotesLifecycle<{ token?: string }>(
-        'create_quote_approval_link',
-        { _quote_id: quoteId },
-      );
+      const { data, error: rpcError } = await callQuotesLifecycle('create_quote_approval_link', {
+        _quote_id: quoteId,
+      });
       if (cancelado) return;
       if (rpcError) {
         setError(

@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { releaseScrollLockIfIdle } from '@/lib/dom/scroll-lock';
 import { logger } from '@/lib/logger';
 import { calculateMarkedSubtotal, round2 } from '@/hooks/quotes/quoteHelpers';
+import { MARKUP_MAX_PERCENT } from '@/hooks/quotes/quoteMarkup';
 import { getPriceFreshness } from '@/utils/price-freshness';
 
 interface UseQuoteSummaryStateParams {
@@ -190,7 +191,7 @@ export function useQuoteSummaryState({
   // BUG-D FIX: clamp markup to [0,50] so this mirrors calculateQuoteTotals exactly
   // ACH-091: soma por linha (mesma de calculateQuoteTotals), não round2 do agregado.
   const presentedSubtotal = useMemo(() => {
-    const clampedMarkup = Math.max(0, Math.min(50, negotiationMarkup || 0));
+    const clampedMarkup = Math.max(0, Math.min(MARKUP_MAX_PERCENT, negotiationMarkup || 0));
     if (clampedMarkup <= 0) return round2(realSubtotal || 0);
     return calculateMarkedSubtotal(items, clampedMarkup);
   }, [items, realSubtotal, negotiationMarkup]);

@@ -32,7 +32,7 @@ import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
-import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
+import { defaultQuoteValidUntil, quoteValidityDays } from '@/lib/quotes/validity';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
 import { useDebounce } from '@/hooks/common';
@@ -42,7 +42,7 @@ import type {
 } from '@/components/quotes/CompanyContactSelector';
 import { getPriceFreshness } from '@/utils/price-freshness';
 import * as QuoteCalc from '@/logic/quotes/calculations';
-import { calculateMarkedSubtotal } from './quoteHelpers';
+import { calculateMarkedSubtotal, clampMarkup } from './quoteHelpers';
 import { isValidQuoteTransition, getQuoteStatusLabel } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
 import { logger } from '@/lib/logger';
@@ -93,7 +93,7 @@ export function useQuoteBuilderState() {
   const [conflictInfo, setConflictInfo] = useState<ConflictInfo | null>(null);
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
-  const [validityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
+  const [validityDays, setValidityDays] = useState(String(quoteValidityDays()));
   const [validUntil, setValidUntil] = useQuoteValidUntil();
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);
@@ -782,7 +782,7 @@ export function useQuoteBuilderState() {
           status: effectiveStatus,
           discount_percent: discountType === 'percent' ? discountValue : 0,
           discount_amount: discountType === 'amount' ? discountAmount : 0,
-          negotiation_markup_percent: Math.min(50, Math.max(0, negotiationMarkup || 0)),
+          negotiation_markup_percent: clampMarkup(negotiationMarkup),
           notes: notes || undefined,
           valid_until: validUntil || undefined,
           payment_method: paymentMethod || undefined,
@@ -936,7 +936,7 @@ export function useQuoteBuilderState() {
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
-    setValidityDays(String(DEFAULT_QUOTE_VALIDITY_DAYS));
+    setValidityDays(String(quoteValidityDays()));
     setValidUntil(defaultQuoteValidUntil());
     setActiveItemIndex(0);
     setExpandedItems(new Set());

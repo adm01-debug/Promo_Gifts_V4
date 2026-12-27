@@ -120,7 +120,8 @@
     "contract-check": "Gate de contrato entre edges; nasceu no kit de eventos e ainda nao subiu (deploy so por workflow_dispatch + portao Production).",
     "eventos-despachante": "Despachante do kit de eventos (E077-E085); fonte no repo, aguardando deploy manual.",
     "eventos-inbox": "Receptor do kit de eventos; fonte no repo, aguardando deploy manual.",
-    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual."
+    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual.",
+    "quotes-lifecycle": "Chamada por src/lib/quotes/quotesLifecycleCall.ts — acoes do vendedor no ciclo do orcamento. Deploy so depois da migration 20270103160000."
   },
   "vivas_sem_fonte": {
     "test-cart-concurrency": "Nome antigo de cart-concurrency. Apagar de producao depois que cart-concurrency subir.",

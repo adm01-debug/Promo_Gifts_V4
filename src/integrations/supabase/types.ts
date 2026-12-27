@@ -35886,6 +35886,7 @@ export type Database = {
           singleton: boolean
           updated_at: string
           updated_by: string | null
+          validity_days: number
         }
         Insert: {
           default_discount_percent?: number
@@ -35895,6 +35896,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Update: {
           default_discount_percent?: number
@@ -35904,6 +35906,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Relationships: [
           {
@@ -49680,6 +49683,16 @@ export type Database = {
           total_bytes: number | null
           total_count: number | null
           total_size_formatted: string | null
+        }
+        Relationships: []
+      }
+      v_mfa_pendencias: {
+        Row: {
+          granted_at: string | null
+          reason: string | null
+          roles: string[] | null
+          tem_excecao: boolean | null
+          user_id: string | null
         }
         Relationships: []
       }

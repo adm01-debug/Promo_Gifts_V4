@@ -17,7 +17,7 @@ import { renderHook, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import React, { type ReactNode } from 'react';
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { QUOTE_STATUSES } from '@/types/quote';
 
 // MemoryRouter wrapper — obrigatório para hooks que usam useSearchParams
