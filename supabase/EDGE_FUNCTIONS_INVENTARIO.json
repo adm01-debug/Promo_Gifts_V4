@@ -119,7 +119,8 @@
     "contract-check": "Gate de contrato entre edges; nasceu no kit de eventos e ainda nao subiu (deploy so por workflow_dispatch + portao Production).",
     "eventos-despachante": "Despachante do kit de eventos (E077-E085); fonte no repo, aguardando deploy manual.",
     "eventos-inbox": "Receptor do kit de eventos; fonte no repo, aguardando deploy manual.",
-    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual."
+    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual.",
+    "material-arquivo": "O Zapp busca o arquivo de um envio ao cliente (imagem e revista). Depende da tabela envios_cliente e do segredo MATERIAL_ARQUIVO_CHAVE_ZAPP; fonte no repo, aguardando deploy manual."
   },
   "vivas_sem_fonte": {
     "test-cart-concurrency": "Nome antigo de cart-concurrency. Apagar de producao depois que cart-concurrency subir.",

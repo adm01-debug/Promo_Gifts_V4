@@ -176,6 +176,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "mcp-query": { category: "public", rationale: "DESCOMISSIONADA 2026-09-05 — tombstone que devolve 410 Gone para qualquer chamada (verify_jwt=false)", enforcedBy: "custom" },
   "crm-db-bridge": { category: "scoped", rationale: "JWT + RBAC custom interno", enforcedBy: "custom" },
   "simulation-orchestrator": { category: "dev", rationale: "Orquestrador de simulacoes — JWT dev via authorize compartilhado", enforcedBy: "shared-authorize" },
+  "material-arquivo": { category: "scoped", rationale: "O Zapp busca o arquivo de um envio ao cliente — HMAC com a chave própria dele (MATERIAL_ARQUIVO_CHAVE_ZAPP), só o arquivo daquele envio, por 7 dias", enforcedBy: "custom", skipAnonBypassTest: true, skipAuthBypassTest: true },
   "receive-crm-callback": { category: "scoped", rationale: "Callback do CRM Promo Champions — x-api-key custom (timing-safe)", enforcedBy: "custom", skipAnonBypassTest: true, skipAuthBypassTest: true },
 
   // ---------------- Service (server-to-server) ----------------

@@ -125,11 +125,12 @@ _Total potencialmente órfãs: **7**_
 | `send-notification`         | Disparo interno entre edges       |  86 | — (não chamada do front por design) |
 | `send-scheduled-reports`    | pg_cron — envio batch             | 185 | — (não chamada do front por design) |
 
-## 🎫 Scoped (auth custom) (5)
+## 🎫 Scoped (auth custom) (6)
 
 | Função               | Propósito                              |  LOC |                     Callers (front) |
 | -------------------- | -------------------------------------- | ---: | ----------------------------------: |
 | `crm-db-bridge`      | JWT + RBAC custom interno              | 1003 |                                   4 |
+| `material-arquivo`   | O Zapp busca o arquivo de um envio (HMAC) |  170 | — (não chamada do front por design) |
 | `mcp-server`         | Token MCP com escopos read/write/admin |  505 | — (não chamada do front por design) |
 | `product-webhook`    | HMAC (timestamp + nonce + payload)     |  299 | — (não chamada do front por design) |
 | `webhook-dispatcher` | Disparo via service-role / cron        |  256 |                                   2 |
