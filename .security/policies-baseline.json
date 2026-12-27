@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-25T19:11:06.755Z",
+  "generated_at": "2026-12-27T17:18:03.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
+  "sha256": "9b28532e5afe2fe23b891ee3028a7137cc56af464bf487ed2b9279ec5cec4ed5",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -7204,6 +7204,16 @@
       "roles": "{service_role}",
       "cmd": "ALL",
       "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_ncm_suggestions",
+      "policyname": "product_ncm_suggestions_gestao_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
