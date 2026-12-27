@@ -32,6 +32,7 @@ import { getStepBlockReason } from '@/hooks/kit-builder/wizard-navigation';
 import { useKitUrlCleanup } from '@/hooks/kit-builder/useKitStepUrl';
 import { KitFavoritesProvider } from '@/components/kit-builder/KitFavorites';
 import { KitReviewButton } from '@/components/kit-builder/KitReviewButton';
+import { KitTemplates } from '@/components/kit-builder/KitTemplates';
 import { exportKitPdf, type KitPdfExtras } from '@/utils/kitPdfGenerator';
 import { getKitItemLineId } from '@/lib/kit-builder';
 import { announceReplacementPrice } from '@/pages/kit-builder/announceReplacementPrice';
@@ -289,6 +290,16 @@ export default function KitBuilderPage() {
           </div>
 
           <div className="mx-auto w-full max-w-[1920px] animate-fade-in px-3 py-3 sm:px-4 sm:py-4 lg:px-6 xl:px-8">
+            {/* Só em kit novo e vazio: nem salvo, nem em edição de modelo. */}
+            <KitTemplates
+              visible={
+                !state.kitState.box &&
+                state.kitState.items.length === 0 &&
+                !savedKitId &&
+                !state.templateId &&
+                !state.hydrationError
+              }
+            />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <div className={usesFullWorkspace ? 'lg:col-span-3' : 'lg:col-span-2'}>
                 <Card className="overflow-hidden rounded-2xl border-border/60 shadow-sm">
