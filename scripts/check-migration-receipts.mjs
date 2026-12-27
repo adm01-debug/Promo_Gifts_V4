@@ -43,11 +43,17 @@ const fromFileArg = argv.find((a) => a.startsWith('--from-file='));
 // Colunas reais: version, statements, name, created_by, idempotency_key, rollback.
 // Como o banco não guarda QUANDO a migration foi aplicada, a janela de 24h usa o
 // mapa versionado supabase/baseline/ledger-first-seen.json (ver loadFirstSeenMap).
+// O filtro de ">24h" e feito em JS parseando os 14 digitos do version (YYYYMMDDHHMMSS).
+// Sem LIMIT: o gate compara TODAS as versions aplicadas contra o log. Um corte
+// fixo de 200 linhas empurrava as versions antigas para fora quando o ledger
+// passava de 200 registros, e o gate acusava "sem recibo" para migrations que
+// TINHAM recibo (caso real 25/12/2026: 10 versions de 23/12 acusadas, todas com
+// recibo no log). A Management API paginada nao aceita cursor aqui, entao a
+// consulta precisa ser completa; o resultado so tem 1 coluna de texto curto.
 const SQL = `
   SELECT version::text
   FROM supabase_migrations.schema_migrations
-  ORDER BY version DESC
-  LIMIT 200;
+  ORDER BY version DESC;
 `.trim();
 
 /**
