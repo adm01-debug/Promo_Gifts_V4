@@ -617,7 +617,9 @@ export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
   if (quote.delivery_time) {
     if (quote.delivery_time.startsWith('date:')) {
       s.setDeliveryMode('data');
-      s.setDeliveryDate(new Date(`${quote.delivery_time.slice(5)}T12:00:00`));
+      // Data gravada fora do formato vira Invalid Date e derruba a tela ao formatar.
+      const data = new Date(`${quote.delivery_time.slice(5)}T12:00:00`);
+      if (!Number.isNaN(data.getTime())) s.setDeliveryDate(data);
     } else {
       s.setDeliveryMode('prazo');
     }

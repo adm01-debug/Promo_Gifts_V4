@@ -6,28 +6,28 @@ import { logger } from '@/lib/logger';
 export interface IpWhitelistEntry {
   id: string;
   ip_address: string;
-  reason: string | null;
-  list_type: string;
-  expires_at: string | null;
+  label: string | null;
   is_active: boolean;
   created_at: string;
 }
 
-export interface CountryWhitelistEntry {
+export interface CityWhitelistEntry {
   id: string;
+  city_name: string;
+  state: string | null;
   country_code: string;
-  country_name: string;
-  is_active: boolean | null;
-  created_at: string | null;
+  is_active: boolean;
+  created_at: string;
 }
 
 export interface AccessBlockedLog {
   id: string;
-  user_email: string | null;
+  email: string | null;
   ip_address: string | null;
-  error_message: string | null;
-  operation: string;
-  table_name: string;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  block_reason: string;
   user_agent: string | null;
   created_at: string;
 }
@@ -41,10 +41,17 @@ export interface AccessSecuritySettings {
   lockout_duration_minutes: number;
 }
 
+/**
+ * Travas de acesso por IP e cidade. Grava nas MESMAS tabelas que o login lê
+ * (`fn_check_login_allowed` e a edge `validate-access`): `ip_whitelist` e
+ * `city_whitelist`. De maio a dezembro de 2026 esta tela gravou em
+ * `ip_access_control`/`geo_allowed_countries`, que o login não consulta: o
+ * cadastro parecia valer e não restringia nada.
+ */
 export function useAccessSecurity() {
   const [settings, setSettings] = useState<AccessSecuritySettings | null>(null);
   const [ips, setIps] = useState<IpWhitelistEntry[]>([]);
-  const [countries, setCountries] = useState<CountryWhitelistEntry[]>([]);
+  const [cities, setCities] = useState<CityWhitelistEntry[]>([]);
   const [blockedLogs, setBlockedLogs] = useState<AccessBlockedLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -60,23 +67,22 @@ export function useAccessSecurity() {
     if (!mountedRef.current) return;
     setIsLoading(true);
     try {
-      const [settingsRes, ipsRes, countriesRes, logsRes] = await Promise.all([
+      const [settingsRes, ipsRes, citiesRes, logsRes] = await Promise.all([
         untypedFrom('access_security_settings')
           .select(
             'id, ip_whitelist_enabled, city_whitelist_enabled, block_unknown_locations, max_failed_attempts, lockout_duration_minutes',
           )
           .limit(1)
           .maybeSingle(),
-        untypedFrom('ip_access_control')
-          .select('id, ip_address, list_type, reason, expires_at, created_at')
-          .eq('list_type', 'allow')
+        untypedFrom('ip_whitelist')
+          .select('id, ip_address, label, is_active, created_at')
           .order('created_at', { ascending: false }),
-        untypedFrom('geo_allowed_countries')
-          .select('id, country_code, country_name, is_active, created_at')
-          .order('country_name', { ascending: true }),
-        untypedFrom('rls_denial_log')
+        untypedFrom('city_whitelist')
+          .select('id, city_name, state, country_code, is_active, created_at')
+          .order('city_name', { ascending: true }),
+        untypedFrom('access_blocked_log')
           .select(
-            'id, user_email, ip_address, error_message, operation, table_name, user_agent, created_at',
+            'id, email, ip_address, city, state, country, block_reason, user_agent, created_at',
           )
           .order('created_at', { ascending: false })
           .limit(50),
@@ -87,26 +93,8 @@ export function useAccessSecurity() {
       const settingsData = (settingsRes as unknown as { data: AccessSecuritySettings | null }).data;
       if (settingsData) setSettings(settingsData);
 
-      if (ipsRes.data) {
-        const now = new Date().toISOString();
-        setIps(
-          (
-            ipsRes.data as Array<{
-              id: string;
-              ip_address: string;
-              list_type: string;
-              reason: string | null;
-              expires_at: string | null;
-              created_at: string;
-            }>
-          ).map((row) => ({
-            ...row,
-            is_active: !row.expires_at || row.expires_at > now,
-          })),
-        );
-      }
-
-      if (countriesRes.data) setCountries(countriesRes.data as CountryWhitelistEntry[]);
+      if (ipsRes.data) setIps(ipsRes.data as IpWhitelistEntry[]);
+      if (citiesRes.data) setCities(citiesRes.data as CityWhitelistEntry[]);
       if (logsRes.data) setBlockedLogs(logsRes.data as AccessBlockedLog[]);
     } catch (error) {
       if (!mountedRef.current) return;
@@ -133,35 +121,23 @@ export function useAccessSecurity() {
     toast.success('Configurações atualizadas');
   };
 
-  const addIp = async (ipAddress: string, reason?: string) => {
-    const { data, error } = await untypedFrom('ip_access_control')
-      .insert({ ip_address: ipAddress, list_type: 'allow', reason: reason || null })
-      .select('id, ip_address, list_type, reason, expires_at, created_at')
+  const addIp = async (ipAddress: string, label?: string) => {
+    const { data, error } = await untypedFrom('ip_whitelist')
+      .insert({ ip_address: ipAddress, label: label || null })
+      .select('id, ip_address, label, is_active, created_at')
       .single();
     if (error || !data) {
       if ((error as { code?: string })?.code === '23505') toast.error('IP já cadastrado');
       else toast.error('Erro ao adicionar IP');
       return false;
     }
-    const now = new Date().toISOString();
-    const entry = data as {
-      id: string;
-      ip_address: string;
-      list_type: string;
-      reason: string | null;
-      expires_at: string | null;
-      created_at: string;
-    };
-    setIps((prev) => [
-      { ...entry, is_active: !entry.expires_at || entry.expires_at > now },
-      ...prev,
-    ]);
+    setIps((prev) => [data as IpWhitelistEntry, ...prev]);
     toast.success('IP adicionado à whitelist');
     return true;
   };
 
   const removeIp = async (id: string) => {
-    const { error } = await untypedFrom('ip_access_control').delete().eq('id', id);
+    const { error } = await untypedFrom('ip_whitelist').delete().eq('id', id);
     if (error) {
       toast.error('Erro ao remover IP');
       return;
@@ -171,51 +147,48 @@ export function useAccessSecurity() {
   };
 
   const toggleIp = async (id: string, isActive: boolean) => {
-    const expires_at = isActive ? null : new Date(0).toISOString();
-    const { error } = await untypedFrom('ip_access_control').update({ expires_at }).eq('id', id);
+    const { error } = await untypedFrom('ip_whitelist').update({ is_active: isActive }).eq('id', id);
     if (error) {
       toast.error('Erro ao atualizar IP');
       return;
     }
-    setIps((prev) =>
-      prev.map((ip) => (ip.id === id ? { ...ip, is_active: isActive, expires_at } : ip)),
-    );
+    setIps((prev) => prev.map((ip) => (ip.id === id ? { ...ip, is_active: isActive } : ip)));
   };
 
-  const addCountry = async (countryCode: string, countryName: string) => {
-    const { data, error } = await untypedFrom('geo_allowed_countries')
-      .insert({ country_code: countryCode, country_name: countryName })
-      .select()
+  const addCity = async (cityName: string, state?: string, countryCode = 'BR') => {
+    const { data, error } = await untypedFrom('city_whitelist')
+      .insert({ city_name: cityName, state: state || null, country_code: countryCode })
+      .select('id, city_name, state, country_code, is_active, created_at')
       .single();
     if (error || !data) {
-      if ((error as { code?: string })?.code === '23505') toast.error('País já cadastrado');
-      else toast.error('Erro ao adicionar país');
+      if ((error as { code?: string })?.code === '23505') toast.error('Cidade já cadastrada');
+      else toast.error('Erro ao adicionar cidade');
       return false;
     }
-    setCountries((prev) => [data as CountryWhitelistEntry, ...prev]);
-    toast.success('País adicionado à whitelist');
+    setCities((prev) => [data as CityWhitelistEntry, ...prev]);
+    toast.success('Cidade adicionada à whitelist');
     return true;
   };
 
-  const removeCountry = async (id: string) => {
-    const { error } = await untypedFrom('geo_allowed_countries').delete().eq('id', id);
+  const removeCity = async (id: string) => {
+    const { error } = await untypedFrom('city_whitelist').delete().eq('id', id);
     if (error) {
-      toast.error('Erro ao remover país');
+      toast.error('Erro ao remover cidade');
       return;
     }
-    setCountries((prev) => prev.filter((c) => c.id !== id));
-    toast.success('País removido');
+    setCities((prev) => prev.filter((c) => c.id !== id));
+    toast.success('Cidade removida');
   };
 
-  const toggleCountry = async (id: string, isActive: boolean) => {
-    const { error } = await untypedFrom('geo_allowed_countries')
+  const toggleCity = async (id: string, isActive: boolean) => {
+    const { error } = await untypedFrom('city_whitelist')
       .update({ is_active: isActive })
       .eq('id', id);
     if (error) {
-      toast.error('Erro ao atualizar país');
+      toast.error('Erro ao atualizar cidade');
       return;
     }
-    setCountries((prev) => prev.map((c) => (c.id === id ? { ...c, is_active: isActive } : c)));
+    setCities((prev) => prev.map((c) => (c.id === id ? { ...c, is_active: isActive } : c)));
   };
 
   return {
