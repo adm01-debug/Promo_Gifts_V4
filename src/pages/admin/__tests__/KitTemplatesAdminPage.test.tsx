@@ -9,7 +9,10 @@ const h = vi.hoisted(() => ({
   templates: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock('react-router-dom', () => ({ useNavigate: () => h.navigate }));
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => h.navigate,
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
+}));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'admin-1' }, isAdmin: true }),

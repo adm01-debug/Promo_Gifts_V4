@@ -6,9 +6,8 @@ import {
   fetchKitDiscountSettings,
   saveKitDiscountTiers,
 } from '@/lib/kit-builder/quantity-discount-api';
-import KitQuantityDiscountsPage from '../KitQuantityDiscountsPage';
+import { KitQuantityDiscountsPanel } from '../KitQuantityDiscountsPanel';
 
-vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'admin-1' }, isSupervisorOrAbove: true }),
 }));
@@ -35,7 +34,7 @@ function renderPage() {
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <MemoryRouter>
-        <KitQuantityDiscountsPage />
+        <KitQuantityDiscountsPanel />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -56,7 +55,7 @@ beforeEach(() => {
   });
 });
 
-describe('KitQuantityDiscountsPage', () => {
+describe('KitQuantityDiscountsPanel', () => {
   it('recusa faixa sobreposta sem gravar', async () => {
     renderPage();
     await screen.findByRole('table', { name: 'Faixas de desconto' });

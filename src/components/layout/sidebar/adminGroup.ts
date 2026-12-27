@@ -183,14 +183,7 @@ export const adminGroup: NavGroup = {
       label: 'Kits em Destaque',
       href: '/admin/kit-templates',
       adminOnly: true,
-      tooltip: 'Escolha os kits que aparecem na vitrine do Kit Maker e em "Sugeridos".',
-    },
-    {
-      icon: Percent,
-      label: 'Desconto de Kits',
-      href: '/admin/desconto-kits',
-      adminOnly: true,
-      tooltip: 'Cadastre o desconto por quantidade de kits usado no montador e no orçamento.',
+      tooltip: 'Kits da vitrine do Kit Maker e desconto por quantidade de kits.',
     },
     {
       icon: BarChart3,

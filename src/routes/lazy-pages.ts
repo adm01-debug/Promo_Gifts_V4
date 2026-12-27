@@ -157,9 +157,6 @@ export const AdminDatasComemorativasPage = lazyWithRetry(
 export const KitTemplatesAdminPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesAdminPage'),
 );
-export const KitQuantityDiscountsPage = lazyWithRetry(
-  () => import('@/pages/admin/KitQuantityDiscountsPage'),
-);
 export const KitTemplatesMetricsPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesMetricsPage'),
 );

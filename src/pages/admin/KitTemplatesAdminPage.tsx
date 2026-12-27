@@ -2,7 +2,7 @@
  * Admin: kits em destaque (vitrine do Kit Maker e aba "Sugeridos").
  */
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ChevronDown,
   ChevronUp,
@@ -23,6 +23,8 @@ import {
   type KitTemplateForm,
 } from '@/components/admin/kit-templates/KitTemplateEditorDialog';
 import { BLANK_SOURCE } from '@/components/admin/kit-templates/KitTemplateSourcePicker';
+import { KitQuantityDiscountsPanel } from '@/components/admin/kit-discounts/KitQuantityDiscountsPanel';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKitSourceKits } from '@/hooks/admin/useKitSourceKits';
 import { buildTemplateContent } from '@/lib/kit-builder/template-showcase';
@@ -44,10 +46,13 @@ export default function KitTemplatesAdminPage() {
   const { templates, isLoading, upsert, isUpserting, remove, toggleActive, canReorder, saveOrder } =
     useAdminKitTemplates();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAdmin } = useAuth();
   const [editing, setEditing] = useState<KitTemplateForm | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  // Só quem o banco deixa gravar vê a aba de desconto.
+  const showDiscounts = isAdmin && searchParams.get('aba') === 'desconto';
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -159,157 +164,185 @@ export default function KitTemplatesAdminPage() {
               Os kits ativos aparecem, nesta ordem, na vitrine do Kit Maker e em "Sugeridos".
             </p>
           </div>
-          <Button onClick={openCreate} className="gap-2">
-            <Plus className="h-4 w-4" /> Novo destaque
-          </Button>
+          {!showDiscounts && (
+            <Button onClick={openCreate} className="gap-2">
+              <Plus className="h-4 w-4" /> Novo destaque
+            </Button>
+          )}
         </div>
 
-        <Input
-          aria-label="Buscar destaque"
-          placeholder="Buscar por nome ou categoria…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-md"
-        />
+        {isAdmin && (
+          <Tabs
+            value={showDiscounts ? 'desconto' : 'destaques'}
+            onValueChange={(value) =>
+              setSearchParams(value === 'desconto' ? { aba: value } : {}, { replace: true })
+            }
+          >
+            <TabsList>
+              <TabsTrigger value="destaques">Destaques</TabsTrigger>
+              <TabsTrigger value="desconto">Desconto por quantidade</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
+        {showDiscounts && <KitQuantityDiscountsPanel />}
 
-        {isLoading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : filtered.length === 0 ? (
-          <Card>
-            <CardContent className="py-16 text-center text-muted-foreground">
-              {search ? 'Nenhum kit em destaque encontrado.' : 'Nenhum kit em destaque cadastrado.'}
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((t, index) => {
-              const Icon = getKitTemplateIcon(t.icon);
-              return (
-                <Card key={t.id} className={cn('overflow-hidden', !t.is_active && 'opacity-60')}>
-                  <div className="h-1.5 w-full" style={{ background: t.color }} />
-                  <CardContent className="space-y-3 p-4">
-                    {t.cover_image_url && (
-                      <img
-                        src={t.cover_image_url}
-                        alt={`Capa de ${t.name}`}
-                        className="h-32 w-full rounded-md object-cover"
-                        loading="lazy"
-                      />
-                    )}
-                    {!hasContent(t) && (
-                      <p role="status" className="text-xs text-warning">
-                        Sem itens: não aparece para os vendedores.
-                      </p>
-                    )}
-                    <div className="flex items-start gap-3">
-                      <div
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border"
-                        style={{
-                          background: `${t.color}1A`,
-                          borderColor: `${t.color}40`,
-                          color: t.color,
-                        }}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="truncate font-display font-semibold">{t.name}</h3>
-                          <Badge variant="outline" className="text-[10px]">
-                            {t.category}
-                          </Badge>
-                        </div>
-                        {t.description && (
-                          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                            {t.description}
+        {!showDiscounts && (
+          <>
+            <Input
+              aria-label="Buscar destaque"
+              placeholder="Buscar por nome ou categoria…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="max-w-md"
+            />
+
+            {isLoading ? (
+              <div className="flex justify-center py-16">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : filtered.length === 0 ? (
+              <Card>
+                <CardContent className="py-16 text-center text-muted-foreground">
+                  {search
+                    ? 'Nenhum kit em destaque encontrado.'
+                    : 'Nenhum kit em destaque cadastrado.'}
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((t, index) => {
+                  const Icon = getKitTemplateIcon(t.icon);
+                  return (
+                    <Card
+                      key={t.id}
+                      className={cn('overflow-hidden', !t.is_active && 'opacity-60')}
+                    >
+                      <div className="h-1.5 w-full" style={{ background: t.color }} />
+                      <CardContent className="space-y-3 p-4">
+                        {t.cover_image_url && (
+                          <img
+                            src={t.cover_image_url}
+                            alt={`Capa de ${t.name}`}
+                            className="h-32 w-full rounded-md object-cover"
+                            loading="lazy"
+                          />
+                        )}
+                        {!hasContent(t) && (
+                          <p role="status" className="text-xs text-warning">
+                            Sem itens: não aparece para os vendedores.
                           </p>
                         )}
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between border-t border-border/40 pt-2">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                          Total
-                        </p>
-                        <p className="text-lg font-bold text-primary">
-                          {formatCurrency(Number(t.total_price))}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">{t.usage_count} uso(s)</p>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        {isAdmin && !search.trim() && (
-                          <>
+                        <div className="flex items-start gap-3">
+                          <div
+                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border"
+                            style={{
+                              background: `${t.color}1A`,
+                              borderColor: `${t.color}40`,
+                              color: t.color,
+                            }}
+                          >
+                            <Icon className="h-6 w-6" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="truncate font-display font-semibold">{t.name}</h3>
+                              <Badge variant="outline" className="text-[10px]">
+                                {t.category}
+                              </Badge>
+                            </div>
+                            {t.description && (
+                              <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                                {t.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-border/40 pt-2">
+                          <div>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                              Total
+                            </p>
+                            <p className="text-lg font-bold text-primary">
+                              {formatCurrency(Number(t.total_price))}
+                            </p>
+                            <p className="text-[10px] text-muted-foreground">
+                              {t.usage_count} uso(s)
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            {isAdmin && !search.trim() && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  disabled={!canReorder || index === 0}
+                                  onClick={() => move(index, -1)}
+                                  aria-label={`Subir ${t.name}`}
+                                >
+                                  <ChevronUp className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  disabled={!canReorder || index === filtered.length - 1}
+                                  onClick={() => move(index, 1)}
+                                  aria-label={`Descer ${t.name}`}
+                                >
+                                  <ChevronDown className="h-4 w-4" />
+                                </Button>
+                              </>
+                            )}
                             <Button
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              disabled={!canReorder || index === 0}
-                              onClick={() => move(index, -1)}
-                              aria-label={`Subir ${t.name}`}
+                              onClick={() => navigate(`/montar-kit?template=${t.id}`)}
+                              aria-label={`Montar itens de ${t.name}`}
                             >
-                              <ChevronUp className="h-4 w-4" />
+                              <Wrench className="h-4 w-4" />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              disabled={!canReorder || index === filtered.length - 1}
-                              onClick={() => move(index, 1)}
-                              aria-label={`Descer ${t.name}`}
+                              onClick={() => toggleActive({ id: t.id, isActive: !t.is_active })}
+                              aria-label={t.is_active ? 'Desativar' : 'Ativar'}
                             >
-                              <ChevronDown className="h-4 w-4" />
+                              {t.is_active ? (
+                                <Eye className="h-4 w-4" />
+                              ) : (
+                                <EyeOff className="h-4 w-4" />
+                              )}
                             </Button>
-                          </>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => navigate(`/montar-kit?template=${t.id}`)}
-                          aria-label={`Montar itens de ${t.name}`}
-                        >
-                          <Wrench className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => toggleActive({ id: t.id, isActive: !t.is_active })}
-                          aria-label={t.is_active ? 'Desativar' : 'Ativar'}
-                        >
-                          {t.is_active ? (
-                            <Eye className="h-4 w-4" />
-                          ) : (
-                            <EyeOff className="h-4 w-4" />
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => openEdit(t)}
-                          aria-label="Editar"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:text-destructive"
-                          onClick={() => setDeleteId(t.id)}
-                          aria-label="Excluir"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => openEdit(t)}
+                              aria-label="Editar"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              onClick={() => setDeleteId(t.id)}
+                              aria-label="Excluir"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
 
         {editing && (

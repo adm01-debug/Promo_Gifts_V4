@@ -105,6 +105,10 @@ export function KitSummary({
       ? discountFor(kitQuantity, pricing.subtotal)
       : null;
   const finalTotal = discount?.total ?? pricing.total;
+  // A apresentação ao cliente mostra o mesmo investimento do orçamento.
+  const presentedState = discount
+    ? { ...kitState, totalPrice: kitState.totalPrice - discount.amount }
+    : kitState;
   const finalUnitPrice = discount ? finalTotal / (kitQuantity || 1) : pricing.unitPrice;
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const freightKit = useMemo<FreightKit>(
@@ -294,12 +298,11 @@ export function KitSummary({
           <KitVisualPreview kitState={kitState} />
           <SimilarKitsWidget currentSkus={items.map((i) => i.sku)} />
           <KitPresentablePreview
-            kitState={kitState}
+            kitState={presentedState}
             kitQuantity={kitQuantity}
             kitName={kitName}
             currentKitId={currentKitId}
             quoteClient={quoteClient}
-            discountAmount={discount?.amount}
           />
           <KitPersonalizationPreview kitState={kitState} />
           <KitPricingCard
@@ -382,12 +385,11 @@ export function KitSummary({
           </div>
         )}
         <KitPresentablePreview
-          kitState={kitState}
+          kitState={presentedState}
           kitQuantity={kitQuantity}
           kitName={kitName}
           currentKitId={currentKitId}
           quoteClient={quoteClient}
-          discountAmount={discount?.amount}
           eagerImages
         />
       </div>

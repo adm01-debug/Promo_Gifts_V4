@@ -60,7 +60,6 @@ export const ADMIN_ONLY_ROUTE_PREFIXES = ['/admin/usuarios', '/admin/cadastros']
  *  - /admin/auditoria-propriedade ownership_audit_reports SELECT `is_admin()` OR `is_dev()`
  *  - /admin/video-variantes       video_variant_links INSERT/UPDATE/DELETE `is_admin()`
  *  - /admin/permissoes, /admin/role-permissoes  permissions/role_permissions: escrita só admin/dev
- *  - /admin/desconto-kits          system_settings INSERT/UPDATE `is_admin()`
  */
 export const IS_ADMIN_ROUTE_PREFIXES = [
   '/admin/usuarios/promover',
@@ -70,7 +69,6 @@ export const IS_ADMIN_ROUTE_PREFIXES = [
   '/admin/video-variantes',
   '/admin/permissoes',
   '/admin/role-permissoes',
-  '/admin/desconto-kits',
 ] as const;
 
 export function isStrictAdminPath(pathname: string): boolean {

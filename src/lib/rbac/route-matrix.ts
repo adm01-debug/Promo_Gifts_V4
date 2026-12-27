@@ -302,16 +302,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'Preferência visual local (localStorage); qualquer usuário autenticado.',
   },
   {
-    path: '/admin/desconto-kits',
-    label: 'Desconto de kits',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    category: 'admin',
-  },
-  {
     path: '/admin/kit-templates',
-    label: 'Kits em destaque',
+    label: 'Templates de Kit',
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
