@@ -25,6 +25,8 @@ import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
 import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
 import { KitCompareBar, nextCompareSelection } from '@/components/kit-library/KitCompareBar';
+import { SharedKitsPanel, SharedKitsTab } from '@/components/kit-library/SharedKitsPanel';
+import { getItemsCount, templateToCard } from '@/lib/kit-library/templateToCard';
 import {
   useCustomKitPersistence,
   useKitTemplates,
@@ -44,14 +46,6 @@ import { cn } from '@/lib/utils';
 // ainda rotula esse estado e ele é alcançável fora do fluxo de salvar.
 type KitStatusFilter = 'all' | 'archived' | 'draft' | 'ready';
 type LibraryView = 'grid' | 'list';
-
-function getItemsCount(items: unknown): number {
-  if (!Array.isArray(items)) return 0;
-  return items.reduce((sum: number, it: unknown) => {
-    const obj = it as { quantity?: number };
-    return sum + (obj?.quantity ?? 1);
-  }, 0);
-}
 
 function snapshotImageUrl(value: unknown): string | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -192,7 +186,7 @@ export default function KitLibraryPage() {
   const queryClient = useQueryClient();
   const { togglePinned } = useCustomKitPersistence();
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState<'favorites' | 'mine' | 'suggested'>('mine');
+  const [tab, setTab] = useState<'favorites' | 'mine' | 'shared' | 'suggested'>('mine');
   const [deleteId, setDeleteId] = useState<string | null>(null);
   // Kit cujo link público está aberto no diálogo de compartilhamento.
   const [shareKit, setShareKit] = useState<CustomKitRow | null>(null);
@@ -394,21 +388,7 @@ export default function KitLibraryPage() {
   const toggleCompare = (id: string) => setCompareIds((prev) => nextCompareSelection(prev, id));
 
   const selectedKits = myKits.filter((k) => compareIds.includes(k.id)).map(toComparisonKit);
-  const compareEnabled = tab !== 'suggested';
-
-  const tplToCard = (t: KitTemplateRow): KitCardData => ({
-    id: t.id,
-    name: t.name,
-    description: t.description,
-    tag: t.tag,
-    color: t.color,
-    icon: t.icon,
-    totalPrice: Number(t.total_price),
-    itemsCount: getItemsCount(t.items_data),
-    badge: t.usage_count >= 5 ? 'Popular' : t.category,
-    usageBadge: isAdmin ? `${t.usage_count} uso${t.usage_count === 1 ? '' : 's'}` : undefined,
-    coverImageUrl: t.cover_image_url,
-  });
+  const compareEnabled = tab !== 'suggested' && tab !== 'shared';
 
   const handleClone = async (template: KitTemplateRow) => {
     const created = await cloneTemplate(template);
@@ -550,6 +530,7 @@ export default function KitLibraryPage() {
               ({myKits.filter((k) => k.is_favorite).length})
             </span>
           </TabsTrigger>
+          <SharedKitsTab />
         </TabsList>
 
         {/* MINE */}
@@ -676,13 +657,22 @@ export default function KitLibraryPage() {
                 <KitCard
                   key={t.id}
                   variant="template"
-                  data={tplToCard(t)}
+                  data={templateToCard(t, isAdmin)}
                   isBusy={isCloning}
                   onUseTemplate={() => setPreviewTemplate(t)}
                 />
               ))}
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="shared">
+          <SharedKitsPanel
+            toCard={toCard}
+            onOpen={(k) => navigate(`/montar-kit?kit=${k.id}`)}
+            onDuplicate={handleDuplicate}
+            isBusy={duplicateMutation.isPending}
+          />
         </TabsContent>
 
         {/* FAVORITES */}
