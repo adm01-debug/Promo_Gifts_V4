@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Globe, ShieldAlert, ShieldCheck, Loader2, Play } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { toast } from 'sonner';
 import { toErrorMessage } from '@/lib/to-error-message';
 
@@ -91,9 +91,10 @@ export function CorsAuditPanel() {
   const run = async () => {
     setLoading(true);
     try {
-      const { data: resp, error } =
-        await supabase.functions.invoke<CorsAuditResponse>('cors-audit');
-      if (error) throw error;
+      const { data: resp, error } = await invokeEdge<CorsAuditResponse>('cors-audit', {
+        op: 'cors-audit.run',
+      });
+      if (error) throw new Error(error.message);
       setData(resp ?? null);
       const divergencias =
         contarOcorrencias(resp?.audit.missing_in_inline ?? {}) +
