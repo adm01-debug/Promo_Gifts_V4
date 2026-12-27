@@ -20,11 +20,12 @@ const rule = (patch: Partial<SupplyRule> = {}): SupplyRule => ({
   price_source: 'fornecedor',
   price_percent: null,
   min_quantity: null,
+  max_engravings: 1,
   supplier_lead_days: null,
   max_colors: null,
   max_width_cm: null,
   max_height_cm: null,
-  valid_from: null,
+  valid_from: '2026-12-01',
   valid_until: null,
   is_active: true,
   note: null,
@@ -76,7 +77,13 @@ describe('precedência e conflito', () => {
 
 describe('formulário', () => {
   it('ida e volta não altera a regra', () => {
-    const original = rule({ min_quantity: 50, max_width_cm: 4.5, technique_group: 'LASER' });
+    const original = rule({
+      min_quantity: 50,
+      max_engravings: 2,
+      supplier_lead_days: 0,
+      max_width_cm: 4.5,
+      technique_group: 'LASER',
+    });
     const parsed = parseRuleForm(ruleToForm(original, ''), true);
     const { id: _id, ...input } = original;
     expect(parsed).toEqual({ input });
@@ -84,7 +91,14 @@ describe('formulário', () => {
 
   it('recusa campos inválidos', () => {
     const base = ruleToForm(rule(), '');
-    expect(parseRuleForm({ ...base, includedText: ' ' }, true)).toHaveProperty('error');
+    expect(parseRuleForm({ ...base, includedText: ' ' }, true)).toMatchObject({
+      input: { included_text: null },
+    });
+    expect(parseRuleForm({ ...base, validFrom: '' }, true)).toHaveProperty('error');
+    expect(parseRuleForm({ ...base, maxEngravings: '11' }, true)).toHaveProperty('error');
+    expect(
+      parseRuleForm({ ...base, priceSource: 'percentual', pricePercent: '101' }, true),
+    ).toHaveProperty('error');
     expect(parseRuleForm({ ...base, scope: 'produto' }, true)).toHaveProperty('error');
     expect(parseRuleForm({ ...base, priceSource: 'percentual' }, true)).toHaveProperty('error');
     expect(parseRuleForm({ ...base, minQuantity: '1,5' }, true)).toHaveProperty('error');
@@ -93,8 +107,11 @@ describe('formulário', () => {
     ).toHaveProperty('error');
   });
 
-  it('regra de custo não leva texto nem origem de preço', () => {
-    const parsed = parseRuleForm({ ...ruleToForm(rule(), ''), mode: 'custo' }, true);
-    expect(parsed).toMatchObject({ input: { included_text: null, price_source: null } });
+  it('regra de custo não leva texto nem percentual', () => {
+    const percentual = rule({ price_source: 'percentual', price_percent: 10 });
+    const parsed = parseRuleForm({ ...ruleToForm(percentual, ''), mode: 'custo' }, true);
+    expect(parsed).toMatchObject({
+      input: { included_text: null, price_source: 'fornecedor', price_percent: null },
+    });
   });
 });

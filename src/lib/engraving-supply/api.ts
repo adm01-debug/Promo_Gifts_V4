@@ -8,6 +8,7 @@ import { untypedFrom, untypedRpc } from '@/lib/supabase-untyped';
 import {
   engravingReasonSchema,
   engravingSourceSchema,
+  engravingTermsSchema,
   itemEngravingSchema,
   supplyRuleSchema,
   type EngravingFields,
@@ -31,16 +32,25 @@ export async function fetchSupplyRules(): Promise<SupplyRule[] | null> {
   return z.array(supplyRuleSchema).parse(data ?? []);
 }
 
-export async function fetchSupplyRule(id: string): Promise<SupplyRule | null> {
-  const { data, error } = await untypedFrom('engraving_supply_rules')
-    .select('*')
-    .eq('id', id)
+export async function fetchEngravingSettings(): Promise<EngravingSettings | null> {
+  const { data, error } = await untypedFrom('engraving_supply_settings')
+    .select('enabled,extra_multiplier')
     .maybeSingle();
   if (error) {
     if (isMissing(error)) return null;
     throw error;
   }
-  return data ? supplyRuleSchema.parse(data) : null;
+  return data ? settingsSchema.parse(data) : null;
+}
+
+/** Só administrador altera; sem linha atingida é falta de permissão. */
+export async function saveEngravingSettings(patch: Partial<EngravingSettings>): Promise<void> {
+  const { data, error } = await untypedFrom('engraving_supply_settings')
+    .update(patch)
+    .eq('singleton', true)
+    .select('enabled');
+  if (error) throw error;
+  if (!data?.length) throw new Error('A chave não foi gravada: confira a sua permissão.');
 }
 
 /** Não há exclusão: desligar é `is_active = false`. */
@@ -48,16 +58,19 @@ export async function saveSupplyRule(
   input: Partial<SupplyRuleInput>,
   id: string | null,
 ): Promise<void> {
-  // Regra de custo não mexe na origem do preço: o banco fica com o que já tem.
-  const { price_source: priceSource, ...rest } = input;
-  const row = priceSource ? { ...rest, price_source: priceSource } : rest;
   const table = untypedFrom('engraving_supply_rules');
   const { data, error } = id
-    ? await table.update(row).eq('id', id).select('id')
-    : await table.insert(row).select('id');
+    ? await table.update(input).eq('id', id).select('id')
+    : await table.insert(input).select('id');
   if (error) throw error;
   if (!data?.length) throw new Error('A regra não foi gravada: confira a sua permissão.');
 }
+
+const settingsSchema = z.object({
+  enabled: z.boolean(),
+  extra_multiplier: z.number().nullable(),
+});
+export type EngravingSettings = z.infer<typeof settingsSchema>;
 
 const historySchema = z
   .object({
@@ -107,6 +120,9 @@ export interface ItemEngravingQuery {
   variantId: string | null;
   techniqueGroup: string | null;
   quantity: number;
+  colors?: number | null;
+  widthCm?: number | null;
+  heightCm?: number | null;
 }
 
 export async function fetchItemEngraving(query: ItemEngravingQuery): Promise<ItemEngraving | null> {
@@ -115,6 +131,9 @@ export async function fetchItemEngraving(query: ItemEngravingQuery): Promise<Ite
     p_variant_id: query.variantId,
     p_technique_group: query.techniqueGroup,
     p_quantity: query.quantity,
+    p_colors: query.colors ?? null,
+    p_width_cm: query.widthCm ?? null,
+    p_height_cm: query.heightCm ?? null,
   });
   if (error) {
     if (isMissing(error)) return null;
@@ -144,10 +163,13 @@ export async function fetchTechniqueGroup(printAreaTechniqueId: string): Promise
 const storedSchema = z.object({
   id: z.string(),
   engraving_source: engravingSourceSchema.nullish(),
+  engraving_technique_group: z.string().nullish(),
   engraving_reason: engravingReasonSchema.nullish(),
   engraving_reason_text: z.string().nullish(),
   engraving_rule_id: z.string().nullish(),
   engraving_sale_unit_extra: z.number().nullish(),
+  engraving_included_text: z.string().nullish(),
+  engraving_terms: engravingTermsSchema.nullish(),
 });
 
 /** O que está gravado nos itens; sem as colunas no banco, devolve vazio. */
@@ -158,7 +180,7 @@ export async function fetchStoredItemEngraving(
   if (itemIds.length === 0) return stored;
   const { data, error } = await untypedFrom('quote_items')
     .select(
-      'id,engraving_source,engraving_reason,engraving_reason_text,engraving_rule_id,engraving_sale_unit_extra',
+      'id,engraving_source,engraving_technique_group,engraving_reason,engraving_reason_text,engraving_rule_id,engraving_sale_unit_extra,engraving_included_text,engraving_terms',
     )
     .in('id', itemIds);
   if (error) {
@@ -170,6 +192,24 @@ export async function fetchStoredItemEngraving(
     if (fields.engraving_source) stored.set(id, fields);
   }
   return stored;
+}
+
+/** Quais gravações dos itens vêm do fornecedor; sem a coluna no banco, vazio. */
+export async function fetchSupplierEngravedFlags(itemIds: string[]): Promise<Map<string, boolean>> {
+  const flags = new Map<string, boolean>();
+  if (itemIds.length === 0) return flags;
+  const { data, error } = await untypedFrom('quote_item_personalizations')
+    .select('id,supplier_engraved')
+    .in('quote_item_id', itemIds);
+  if (error) {
+    if (isMissing(error)) return flags;
+    throw error;
+  }
+  const rows = z.array(z.object({ id: z.string(), supplier_engraved: z.boolean().nullish() }));
+  for (const row of rows.parse(data ?? [])) {
+    if (typeof row.supplier_engraved === 'boolean') flags.set(row.id, row.supplier_engraved);
+  }
+  return flags;
 }
 
 export async function fetchEngravingSuppliers() {

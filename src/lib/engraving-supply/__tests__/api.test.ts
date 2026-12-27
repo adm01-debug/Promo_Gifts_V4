@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchItemEngraving,
   fetchStoredItemEngraving,
+  fetchSupplierEngravedFlags,
+  saveEngravingSettings,
   fetchSupplyRules,
   saveSupplyRule,
 } from '../api';
@@ -27,7 +29,13 @@ vi.mock('@/lib/supabase-untyped', () => {
     },
     then: (resolve: (value: unknown) => unknown) => resolve(h.result),
   };
-  return { untypedFrom: () => builder, untypedRpc: () => Promise.resolve(h.result) };
+  return {
+    untypedFrom: () => builder,
+    untypedRpc: (_fn: string, args: unknown) => {
+      h.written(args);
+      return Promise.resolve(h.result);
+    },
+  };
 });
 
 const query = { productId: 'p1', variantId: null, techniqueGroup: null, quantity: 100 };
@@ -74,11 +82,44 @@ describe('leitura da gravação do fornecedor', () => {
     await expect(fetchItemEngraving(query)).rejects.toThrow();
   });
 
-  it('gravação sem linha atingida é erro, e custo não sobrescreve a origem do preço', async () => {
+  it('manda cores e tamanho quando há, e aceita o bloqueio de técnica não informada', async () => {
+    h.result = {
+      data: { ...response, sale_unit_extra: null, bloqueio: 'tecnica_nao_informada' },
+      error: null,
+    };
+    const result = await fetchItemEngraving({ ...query, colors: 2, widthCm: 4 });
+    expect(result).toMatchObject({ bloqueio: 'tecnica_nao_informada', max_engravings: 1 });
+    expect(h.written).toHaveBeenLastCalledWith(
+      expect.objectContaining({ p_colors: 2, p_width_cm: 4, p_height_cm: null }),
+    );
+  });
+
+  it('lê do item o texto e as condições, e de cada gravação quem a faz', async () => {
+    h.result = {
+      data: [
+        {
+          id: 'i1',
+          engraving_source: 'fornecedor',
+          engraving_included_text: 'Laser',
+          engraving_terms: { technique_groups: ['LASER'], max_engravings: 2, max_colors: null },
+        },
+        { id: 'i2', engraving_source: null },
+      ],
+      error: null,
+    };
+    const stored = await fetchStoredItemEngraving(['i1', 'i2']);
+    expect(stored.get('i1')).toMatchObject({
+      engraving_included_text: 'Laser',
+      engraving_terms: { max_engravings: 2, max_width_cm: null },
+    });
+    expect(stored.has('i2')).toBe(false);
+    h.result = { data: [{ id: 'pz', supplier_engraved: true }], error: null };
+    expect((await fetchSupplierEngravedFlags(['i1'])).get('pz')).toBe(true);
+  });
+
+  it('gravação sem linha atingida é erro de permissão', async () => {
     h.result = { data: [], error: null };
     await expect(saveSupplyRule({ is_active: false }, 'r1')).rejects.toThrow('permissão');
-    h.result = { data: [{ id: 'r1' }], error: null };
-    await saveSupplyRule({ mode: 'custo', price_source: null }, 'r1');
-    expect(h.written).toHaveBeenLastCalledWith({ mode: 'custo' });
+    await expect(saveEngravingSettings({ enabled: true })).rejects.toThrow('permissão');
   });
 });

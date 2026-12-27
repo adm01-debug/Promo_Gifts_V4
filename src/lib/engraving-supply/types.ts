@@ -54,6 +54,7 @@ export const BLOCK_MESSAGES = {
   sem_preco_do_fornecedor: 'o fornecedor não informou o preço com gravação',
   tamanho: 'a área de gravação é maior do que o fornecedor faz',
   tecnica_diferente: 'o fornecedor grava com outra técnica',
+  tecnica_nao_informada: 'a regra precisa dizer a técnica, porque o fornecedor não informa',
 } as const;
 
 export const priceSourceSchema = z.enum(['fornecedor', 'percentual', 'sem_acrescimo']);
@@ -67,6 +68,7 @@ const blockSchema = z.enum([
   'sem_preco_do_fornecedor',
   'tamanho',
   'tecnica_diferente',
+  'tecnica_nao_informada',
 ]);
 
 const text = z.string().nullish().default(null);
@@ -83,6 +85,7 @@ export const supplyRuleSchema = z.object({
   price_source: priceSourceSchema.nullish().default(null),
   price_percent: num,
   min_quantity: num,
+  max_engravings: z.number().default(1),
   supplier_lead_days: num,
   max_colors: num,
   max_width_cm: num,
@@ -95,13 +98,23 @@ export const supplyRuleSchema = z.object({
 export type SupplyRule = z.infer<typeof supplyRuleSchema>;
 export type SupplyRuleInput = Omit<SupplyRule, 'id'>;
 
+const list = z
+  .array(z.string())
+  .nullish()
+  .transform((value) => value ?? []);
+
 /** Resposta de `fn_gravacao_do_item`. Campos a mais (custo, por engano) são descartados. */
 export const itemEngravingSchema = z
   .object({
     mode: engravingModeSchema,
     included_text: text,
+    technique_groups: list,
     supplier_lead_days: num,
     min_quantity: num,
+    max_engravings: z.number().default(1),
+    max_colors: num,
+    max_width_cm: num,
+    max_height_cm: num,
     sale_unit_extra: z.number().nonnegative().nullish().default(null),
     rule_id: text,
     origem: z.enum([...RULE_LEVELS, 'padrao']),
@@ -115,13 +128,33 @@ export const itemEngravingSchema = z
   });
 export type ItemEngraving = z.infer<typeof itemEngravingSchema>;
 
-/** Campos gravados no item do orçamento. */
+/** O que o fornecedor grava neste item, como foi guardado nele (`engraving_terms`). */
+export const engravingTermsSchema = z.object({
+  technique_groups: list,
+  max_engravings: z
+    .number()
+    .nullish()
+    .transform((value) => value ?? 1),
+  max_colors: num,
+  max_width_cm: num,
+  max_height_cm: num,
+  supplier_lead_days: num,
+});
+export type EngravingTerms = z.infer<typeof engravingTermsSchema>;
+
+/**
+ * Campos do item do orçamento. O servidor preenche regra, acréscimo, texto e
+ * condições; a tela manda só origem, técnica e motivo.
+ */
 export interface EngravingFields {
   engraving_source?: z.infer<typeof engravingSourceSchema> | null;
+  engraving_technique_group?: string | null;
   engraving_reason?: z.infer<typeof engravingReasonSchema> | null;
   engraving_reason_text?: string | null;
   engraving_rule_id?: string | null;
   engraving_sale_unit_extra?: number | null;
+  engraving_included_text?: string | null;
+  engraving_terms?: EngravingTerms | null;
 }
 export type EngravingReason = z.infer<typeof engravingReasonSchema>;
 
