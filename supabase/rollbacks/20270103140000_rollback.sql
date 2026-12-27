@@ -108,5 +108,16 @@ UNION ALL
    FROM evento_inbox_erros x
   WHERE (x.resolvido_em IS NULL);
 
+DO $$
+BEGIN
+  IF to_regclass('public.acesso_usuario') IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'acesso_usuario_chefe_fk'
+                       AND conrelid = 'public.acesso_usuario'::regclass) THEN
+    ALTER TABLE public.acesso_usuario ADD CONSTRAINT acesso_usuario_chefe_fk
+      FOREIGN KEY (chefe_id) REFERENCES public.acesso_usuario (colaborador_id) NOT VALID;
+  END IF;
+END;
+$$;
+
 DROP VIEW IF EXISTS public.evento_inbox_sem_tratador;
 DROP FUNCTION IF EXISTS public.eventos_reprocessar_sem_tratador(text, timestamp with time zone, integer);

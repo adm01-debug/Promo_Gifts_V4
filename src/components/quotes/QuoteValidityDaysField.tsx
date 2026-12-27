@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { addDays, format } from 'date-fns';
-import { MAX_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { useCommercialRules } from '@/hooks/quotes/useCommercialRules';
+import { quoteValidityOptions } from '@/lib/quotes/validity';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -21,25 +23,35 @@ interface QuoteValidityDaysFieldProps {
  * de tamanho).
  */
 export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFieldProps) {
+  const max = useCommercialRules().rules.validityDays;
+  const choose = (dias: number) =>
+    onChange(String(dias), format(addDays(new Date(), dias), 'yyyy-MM-dd'));
+
+  // O prazo da empresa pode chegar depois da tela, ou o rascunho ser antigo: corta no teto.
+  const acimaDoTeto = Number(value) > max;
+  useEffect(() => {
+    if (acimaDoTeto) choose(max);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acimaDoTeto, max]);
+
   return (
     <div className="space-y-1.5">
       <Label className="text-xs text-muted-foreground">
         <span className="mr-1">📅</span>Validade | Proposta
       </Label>
       <Select
-        // rascunho antigo pode trazer 15 ou 30 dias; a data já vem cortada em 7
-        value={Number(value) > MAX_QUOTE_VALIDITY_DAYS ? String(MAX_QUOTE_VALIDITY_DAYS) : value}
-        onValueChange={(val) =>
-          onChange(val, format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'))
-        }
+        value={acimaDoTeto ? String(max) : value}
+        onValueChange={(val) => choose(parseInt(val, 10) || 1)}
       >
         <SelectTrigger className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none">
           <SelectValue placeholder="Selecione" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="1">1 dia</SelectItem>
-          <SelectItem value="3">3 dias</SelectItem>
-          <SelectItem value="7">7 dias</SelectItem>
+          {quoteValidityOptions(max).map((d) => (
+            <SelectItem key={d} value={String(d)}>
+              {d === 1 ? '1 dia' : `${d} dias`}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>

@@ -4,6 +4,9 @@
 
 drop trigger if exists trg_quotes_recalc_from_header on public.quotes;
 drop function if exists public.fn_quotes_recalc_from_header();
+drop trigger if exists trg_quotes_recalc_no_fim on public.quote_items;
+drop trigger if exists trg_quotes_recalc_no_fim on public.quote_item_personalizations;
+drop function if exists public.fn_quotes_recalc_no_fim();
 
 CREATE OR REPLACE FUNCTION public.fn_quotes_recalc_subtotal_from_items()
  RETURNS trigger
@@ -154,6 +157,7 @@ END
 $function$
 ;
 
+drop function if exists public.fn_quote_recalcular_se_fechou(uuid);
 drop function if exists public.fn_quote_recalcular_totais(uuid);
 drop function if exists public.fn_quote_somar_itens(uuid, numeric);
 

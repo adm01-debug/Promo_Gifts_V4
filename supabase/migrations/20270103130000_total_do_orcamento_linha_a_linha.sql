@@ -5,10 +5,11 @@
 -- A tela soma linha a linha: preco unitario com o acrescimo, arredondado ao centavo, x quantidade, mais cada
 -- gravacao com o acrescimo, arredondada (calculateMarkedSubtotal, src/hooks/quotes/quoteHelpers.ts).
 -- O banco aplicava o acrescimo sobre a soma e arredondava uma vez so: 1,01 x 7 com 13% dava 7,99, e a proposta
--- impressa somava 7,98. Tres mudancas:
+-- impressa somava 7,98. Quatro mudancas:
 --   1. fn_quote_somar_itens: a conta num lugar so, usada pelos gatilhos.
 --   2. Subtotal real vem da soma dos itens, nao mais de dividir o apresentado pelo acrescimo (so antes dos itens).
---   3. Mudar acrescimo, desconto, frete ou total no cabecalho tambem recalcula: o valor gravado e sempre o do banco.
+--   3. A conferencia do desconto espera todos os itens (ver "Quando recalcular").
+--   4. Mudar acrescimo, desconto, frete ou total no cabecalho tambem recalcula: o valor gravado e sempre o do banco.
 -- Sem acrescimo a conta e a de antes. Nao regrava orcamento existente; aprovado e convertido seguem intocados.
 -- Reaplicavel.
 
@@ -88,6 +89,30 @@ revoke all on function public.fn_quote_recalcular_totais(uuid) from public, anon
 comment on function public.fn_quote_recalcular_totais(uuid) is
   'Regrava subtotal, desconto e total do orcamento a partir dos itens. Unica conta de total do banco.';
 
+-- Quando recalcular. Um orcamento chega em partes: cabecalho, depois item por item. Recalcular a cada item
+-- comparava o desconto do orcamento inteiro com o primeiro item (R$ 150 sobre 2 itens de R$ 1.000 virava 15%) e
+-- recusava desconto permitido. Agora:
+--   * no meio da gravacao, so recalcula quando a soma dos itens fecha com o subtotal do cabecalho (ultimo item);
+--   * no fim da transacao recalcula sempre, e as travas de desconto conferem o valor final.
+create or replace function public.fn_quote_recalcular_se_fechou(_quote_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  if exists (
+    select 1
+      from public.quotes q
+     cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
+     where q.id = _quote_id and s.itens > 0 and s.subtotal_apresentado = q.subtotal
+  ) then
+    perform public.fn_quote_recalcular_totais(_quote_id);
+  end if;
+end;
+$$;
+revoke all on function public.fn_quote_recalcular_se_fechou(uuid) from public, anon, authenticated;
+
 create or replace function public.fn_quotes_recalc_subtotal_from_items()
 returns trigger
 language plpgsql
@@ -95,9 +120,7 @@ security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
 begin
-  if coalesce(new.quote_id, old.quote_id) is not null then
-    perform public.fn_quote_recalcular_totais(coalesce(new.quote_id, old.quote_id));
-  end if;
+  perform public.fn_quote_recalcular_se_fechou(coalesce(new.quote_id, old.quote_id));
   return coalesce(new, old);
 end;
 $$;
@@ -113,7 +136,6 @@ as $$
 declare
   _quote_item_id uuid := coalesce(new.quote_item_id, old.quote_item_id);
   _custo         numeric(12,2);
-  _quote_id      uuid;
 begin
   select coalesce(sum(total_cost), 0) into _custo
     from public.quote_item_personalizations
@@ -127,14 +149,48 @@ begin
      and personalization_cost is distinct from _custo;
 
   if not found then
-    select quote_id into _quote_id from public.quote_items where id = _quote_item_id;
-    if _quote_id is not null then
-      perform public.fn_quote_recalcular_totais(_quote_id);
-    end if;
+    perform public.fn_quote_recalcular_se_fechou(i.quote_id)
+       from public.quote_items i where i.id = _quote_item_id;
   end if;
   return coalesce(new, old);
 end;
 $$;
+
+create or replace function public.fn_quotes_recalc_no_fim()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  _quote_id uuid;
+begin
+  if tg_table_name = 'quote_items' then
+    _quote_id := coalesce(new.quote_id, old.quote_id);
+  else
+    select i.quote_id into _quote_id
+      from public.quote_items i
+     where i.id = coalesce(new.quote_item_id, old.quote_item_id);
+  end if;
+  if _quote_id is not null then
+    perform public.fn_quote_recalcular_totais(_quote_id);
+  end if;
+  return null;
+end;
+$$;
+revoke all on function public.fn_quotes_recalc_no_fim() from public, anon, authenticated;
+
+drop trigger if exists trg_quotes_recalc_no_fim on public.quote_items;
+create constraint trigger trg_quotes_recalc_no_fim
+  after insert or update or delete on public.quote_items
+  deferrable initially deferred
+  for each row execute function public.fn_quotes_recalc_no_fim();
+
+drop trigger if exists trg_quotes_recalc_no_fim on public.quote_item_personalizations;
+create constraint trigger trg_quotes_recalc_no_fim
+  after insert or update or delete on public.quote_item_personalizations
+  deferrable initially deferred
+  for each row execute function public.fn_quotes_recalc_no_fim();
 
 create or replace function public.fn_quotes_calc_real_values()
 returns trigger

@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { parseStoredFreightPlan } from '@/lib/freight';
-import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { quoteValidityDays } from '@/lib/quotes/validity';
 import {
   buildWhatsAppUrl,
   calcPersTotal,
@@ -150,7 +150,7 @@ export function useQuoteViewData(id: string | undefined) {
         : '',
       validUntil: quote.valid_until
         ? format(parseISO(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-        : `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`,
+        : `${quoteValidityDays()} dias`,
       client: {
         name: quote.client_company || quote.client_name || 'Não especificado',
         phone: quote.client_phone || undefined,

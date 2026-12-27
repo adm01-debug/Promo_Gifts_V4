@@ -1,5 +1,5 @@
 -- Kit promo-tarefas 0.23.0 (eventos), copia de supabase/promo-tarefas/promo_eventos_modelo.sql.
--- Unica diferenca do modelo: search_path = pg_catalog, pg_temp no lugar de '' (exigencia do preflight).
+-- Diferencas do modelo: a ultima instrucao (chave do chefe) e search_path = pg_catalog, pg_temp no lugar de '' (exigencia do preflight).
 -- Atualiza a 20270101000000_promo_eventos. Reaplicavel; nao apaga linha.
 --
 -- Rollback: supabase/rollbacks/20270103140000_rollback.sql
@@ -1122,3 +1122,9 @@ grant all on public.evento_destinos, public.outbox, public.outbox_entregas, publ
 grant select, insert, update on public.contratos_produzidos to service_role;
 grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 -- Sem policy para anon/authenticated = nenhuma linha (deny por padrão); service_role ignora RLS.
+
+-- -----------------------------------------------------------------------------
+-- Fora do modelo de eventos: o cadastro de pessoas chega em qualquer ordem, e o
+-- chefe pode vir depois do subordinado. A chave recusava a linha.
+-- -----------------------------------------------------------------------------
+alter table if exists public.acesso_usuario drop constraint if exists acesso_usuario_chefe_fk;

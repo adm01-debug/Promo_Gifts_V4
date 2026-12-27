@@ -14,6 +14,7 @@ import {
 } from '@/lib/quotes/quote-lifecycle-errors';
 import { RlsDeniedError } from '@/lib/security/sanitize-error';
 import { assertQuoteOrderConversionInGifts } from '@/lib/quotes/champions-ownership';
+import { callQuotesLifecycle } from '@/lib/quotes/quotesLifecycleCall';
 
 export interface QuoteOrderLink {
   id: string;
@@ -35,10 +36,8 @@ export const quoteLifecycleService = {
   }): Promise<ConvertedOrderResult> {
     // Decisão do dono (13/12/2026): o pedido nasce no Promo Champions, não aqui.
     assertQuoteOrderConversionInGifts();
-    const { data, error } = await supabase.rpc('convert_quote_to_order', {
+    const { data, error } = await callQuotesLifecycle('convert_quote_to_order', {
       p_quote_id: params.quoteId,
-      p_seller_id: params.sellerId,
-      ...(params.organizationId ? { p_organization_id: params.organizationId } : {}),
     });
     if (error) throw new RlsDeniedError(mapQuoteConvertError(error));
     return parseConvertedOrder(data);
