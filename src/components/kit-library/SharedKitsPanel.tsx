@@ -35,7 +35,9 @@ export function SharedKitsPanel({ toCard, onOpen, onDuplicate, isBusy }: Props) 
     return (
       <LoadErrorState
         message="Não foi possível carregar os kits compartilhados com você."
-        onRetry={() => void refetch()}
+        onRetry={() => {
+          refetch();
+        }}
       />
     );
   }
