@@ -26,7 +26,7 @@ const techniqueOptions = (techniqueId: string | null) => ({
   staleTime: 10 * 60_000,
 });
 
-function engravingOptions(item: EngravingItem, techniqueGroup: string | null, ready: boolean) {
+function engravingOptions(item: EngravingItem, techniqueGroup: string | null, ready = true) {
   const query: ItemEngravingQuery = {
     productId: item.product_id,
     variantId: item.product_variant_id ?? null,
@@ -103,24 +103,25 @@ export function useSupplierEngravingSync<T extends EngravingItem>(
     return [{ item, index, techniqueId: chosenTechnique(item) }];
   });
 
-  const groups = useQueries({ queries: targets.map((t) => techniqueOptions(t.techniqueId)) });
-  const results = useQueries({
-    queries: targets.map((t, i) =>
-      engravingOptions(
-        t.item,
-        groups[i]?.data ?? null,
-        !t.techniqueId || groups[i]?.isSuccess === true,
-      ),
-    ),
+  // `useQueries` não aceita chave repetida: uma leitura por técnica e por pergunta.
+  const techniqueIds = [...new Set(targets.flatMap((t) => (t.techniqueId ? [t.techniqueId] : [])))];
+  const groups = useQueries({ queries: techniqueIds.map(techniqueOptions) });
+  const asked = targets.flatMap((target) => {
+    const group = target.techniqueId ? groups[techniqueIds.indexOf(target.techniqueId)] : undefined;
+    if (target.techniqueId && !group?.isSuccess) return [];
+    const options = engravingOptions(target.item, group?.data ?? null);
+    return [{ ...target, options, key: JSON.stringify(options.queryKey) }];
   });
+  const questions = [...new Map(asked.map((a) => [a.key, a.options])).entries()];
+  const results = useQueries({ queries: questions.map(([, options]) => options) });
 
   useEffect(() => {
-    targets.forEach((target, i) => {
-      const result = results[i]?.data;
-      if (!result) return;
-      const patch = syncEngravingPatch(target.item, result);
-      if (patch) apply(target.index, patch);
-    });
+    for (const { item, index, key } of asked) {
+      const result = results[questions.findIndex(([k]) => k === key)]?.data;
+      if (!result) continue;
+      const patch = syncEngravingPatch(item, result);
+      if (patch) apply(index, patch);
+    }
   });
 
   return apply;

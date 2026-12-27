@@ -5,12 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngravingItem } from '@/lib/engraving-supply/item';
 import { useSupplierEngravingSync } from '../useSupplierEngraving';
 
-const h = vi.hoisted(() => ({ fetchItem: vi.fn() }));
+const h = vi.hoisted(() => ({ fetchItem: vi.fn(), fetchGroup: vi.fn() }));
 
 vi.mock('@/lib/engraving-supply/api', () => ({
   fetchItemEngraving: h.fetchItem,
   fetchSupplyRule: vi.fn(),
-  fetchTechniqueGroup: vi.fn(),
+  fetchTechniqueGroup: h.fetchGroup,
 }));
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -27,6 +27,7 @@ function useItems(initial: EngravingItem[]) {
 }
 
 beforeEach(() => {
+  h.fetchGroup.mockReset().mockResolvedValue('LASER');
   h.fetchItem.mockReset().mockImplementation(({ quantity }: { quantity: number }) =>
     Promise.resolve({
       mode: 'inclusa',
@@ -70,5 +71,23 @@ describe('aplicação automática no orçamento', () => {
     expect(h.fetchItem).not.toHaveBeenCalled();
     act(() => result.current.setItems([{ ...saved, quantity: 200 }]));
     await waitFor(() => expect(result.current.items[0]?.unit_price).toBe(11));
+  });
+
+  it('com gravação configurada pergunta pela técnica e não troca sozinho', async () => {
+    const own = {
+      product_id: 'p1',
+      quantity: 100,
+      unit_price: 10,
+      personalizations: [{ technique_id: 't1' }],
+    };
+    const { result } = renderHook(() => useItems([own, own]), { wrapper });
+    await waitFor(() =>
+      expect(h.fetchItem).toHaveBeenCalledWith(
+        expect.objectContaining({ techniqueGroup: 'LASER' }),
+      ),
+    );
+    expect(h.fetchGroup).toHaveBeenCalledTimes(1);
+    expect(h.fetchItem).toHaveBeenCalledTimes(1);
+    expect(result.current.items[0]?.unit_price).toBe(10);
   });
 });
