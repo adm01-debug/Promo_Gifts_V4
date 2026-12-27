@@ -50,7 +50,7 @@ export default function MfaPendenciasPage() {
   const comExcecao = (data ?? []).filter((r) => r.tem_excecao).length;
 
   return (
-    <div className="container mx-auto space-y-6 p-4">
+    <div className="container mx-auto max-w-6xl space-y-6 p-4">
       <PageSEO
         title="Pendências de MFA"
         description="Supervisores sem autenticação em dois fatores"
