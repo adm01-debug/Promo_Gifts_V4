@@ -26,7 +26,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         if (state.fail) return resolve({ data: null, count: null, error: new Error('rls') });
         if (head) return resolve({ data: null, count: 3, error: null });
         const data =
-          table === 'orders'
+          table === 'quotes'
             ? [
                 { id: 'o1', total: 100 },
                 { id: 'o2', total: 50.5 },
@@ -65,14 +65,14 @@ describe('SalesKpiWidget', () => {
     state.fail = false;
   });
 
-  it('mostra pedidos, valor e produtos do próprio vendedor', async () => {
+  it('mostra orçamentos, valor e produtos do próprio vendedor', async () => {
     renderWidget();
 
     expect(await screen.findByText('Caneca')).toBeTruthy();
     expect(screen.getByText('15 un.')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
     expect(screen.getByText(/150,50/)).toBeTruthy();
-    expect(calls).toContainEqual(['orders', 'eq', ['seller_id', 'u1']]);
+    expect(calls).toContainEqual(['quotes', 'eq', ['seller_id', 'u1']]);
   });
 
   it('avisa quando a leitura falha em vez de mostrar zero', async () => {
@@ -80,7 +80,7 @@ describe('SalesKpiWidget', () => {
     renderWidget();
 
     expect(await screen.findByRole('alert')).toBeTruthy();
-    expect(screen.queryByText('Pedidos no mês')).toBeNull();
+    expect(screen.queryByText('Orçamentos feitos')).toBeNull();
   });
 
   it('ordena os produtos pela quantidade e ignora item sem nome', () => {

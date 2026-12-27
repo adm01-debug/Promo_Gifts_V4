@@ -23,13 +23,6 @@ vi.mock('@/integrations/supabase/client', () => ({
     },
   },
 }));
-vi.mock('@/hooks/bi/useClientOrdersHistory', () => ({
-  useClientOrdersHistory: () => ({
-    data: { ordersCount: 0, totalLtv: 0, lastOrderAt: null },
-    isError: false,
-    refetch: vi.fn(),
-  }),
-}));
 
 import { ClientContactsCard } from '../ClientContactsCard';
 import { ClientHistoryCard } from '../ClientHistoryCard';

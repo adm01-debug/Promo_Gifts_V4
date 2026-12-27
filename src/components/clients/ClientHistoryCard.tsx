@@ -4,7 +4,6 @@ import { FileText, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useClientOrdersHistory } from '@/hooks/bi/useClientOrdersHistory';
 import { supabase } from '@/integrations/supabase/client';
 import { formatCurrency } from '@/lib/format';
 import { getQuoteStatusLabel } from '@/lib/quote-status-config';
@@ -32,43 +31,34 @@ function useClientQuotes(clientId: string | undefined) {
   });
 }
 
-/** Histórico comercial do cliente: orçamentos e pedidos que a pessoa pode ver. */
+/** Orçamentos do cliente que a pessoa pode ver. Pedido é do Promo Champions. */
 export function ClientHistoryCard({ clientId }: { clientId: string | undefined }) {
   const quotes = useClientQuotes(clientId);
-  const orders = useClientOrdersHistory(clientId);
-  const isError = quotes.isError || orders.isError;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <FileText className="h-4 w-4 text-primary" /> Histórico comercial
+          <FileText className="h-4 w-4 text-primary" /> Orçamentos do cliente
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {isError ? (
+        {quotes.isError ? (
           <div className="flex flex-wrap items-center gap-2">
             <p role="alert" className="text-sm text-destructive">
               Não foi possível carregar o histórico deste cliente.
             </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1"
-              onClick={() => Promise.all([quotes.refetch(), orders.refetch()])}
-            >
+            <Button variant="outline" size="sm" className="gap-1" onClick={() => quotes.refetch()}>
               <RefreshCw className="h-3.5 w-3.5" />
               Tentar novamente
             </Button>
           </div>
-        ) : !quotes.data || !orders.data ? (
+        ) : !quotes.data ? (
           <Skeleton className="h-16" />
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              {orders.data.ordersCount === 0
-                ? 'Nenhum pedido registrado.'
-                : `${orders.data.ordersCount} ${orders.data.ordersCount === 1 ? 'pedido' : 'pedidos'} · ${formatCurrency(orders.data.totalLtv)} no total · último em ${formatDate(orders.data.lastOrderAt)}`}
+              Os pedidos deste cliente ficam no Promo Champions.
             </p>
             {quotes.data.quotes.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted-foreground">

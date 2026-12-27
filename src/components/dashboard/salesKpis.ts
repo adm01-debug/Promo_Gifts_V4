@@ -1,15 +1,20 @@
-/** Indicadores de pedidos do painel. O alcance é o que a RLS de `orders` libera. */
+/**
+ * Indicadores de orçamento do painel. O alcance é o que a RLS de `quotes` libera.
+ * Pedido não entra: quem é dono dele é o Promo Champions.
+ */
 import { supabase } from '@/integrations/supabase/client';
 import type { SalesScope } from '@/lib/auth/visibility-scope';
 
 const PAGE = 1000;
 const IDS_PER_QUERY = 200;
 const TOP_PRODUCTS = 5;
+/** Enviado e ainda sem resposta. */
+const WAITING_STATUSES = ['sent', 'viewed'];
 
 export interface SalesKpis {
-  monthOrders: number;
-  monthRevenue: number;
-  openOrders: number;
+  monthQuotes: number;
+  monthValue: number;
+  waitingClient: number;
   topProducts: Array<{ name: string; quantity: number }>;
 }
 
@@ -38,15 +43,15 @@ export function rankProducts(
     .slice(0, TOP_PRODUCTS);
 }
 
-async function fetchMonthOrders({ scope, userId, orgId, now = new Date() }: SalesKpiParams) {
+async function fetchMonthQuotes({ scope, userId, orgId, now = new Date() }: SalesKpiParams) {
   const rows: Array<{ id: string; total: number | null }> = [];
   for (let from = 0; ; from += PAGE) {
     let query = supabase
-      // rls-allow: RLS de orders escopa por vendedor; "self" filtra também no cliente
-      .from('orders')
+      // rls-allow: RLS de quotes escopa por vendedor; "self" filtra também no cliente
+      .from('quotes')
       .select('id, total')
       .gte('created_at', monthStartIso(now))
-      .or('status.is.null,status.neq.cancelled')
+      .or('is_latest_version.is.null,is_latest_version.eq.true')
       .order('id')
       .range(from, from + PAGE - 1);
     if (scope === 'self') query = query.eq('seller_id', userId);
@@ -58,12 +63,13 @@ async function fetchMonthOrders({ scope, userId, orgId, now = new Date() }: Sale
   }
 }
 
-async function countOpenOrders({ scope, userId, orgId }: SalesKpiParams) {
+async function countWaitingClient({ scope, userId, orgId }: SalesKpiParams) {
   let query = supabase
-    // rls-allow: RLS de orders escopa por vendedor; "self" filtra também no cliente
-    .from('orders')
+    // rls-allow: RLS de quotes escopa por vendedor; "self" filtra também no cliente
+    .from('quotes')
     .select('id', { count: 'exact', head: true })
-    .or('status.is.null,status.not.in.(cancelled,delivered)');
+    .in('status', WAITING_STATUSES)
+    .or('is_latest_version.is.null,is_latest_version.eq.true');
   if (scope === 'self') query = query.eq('seller_id', userId);
   if (orgId) query = query.eq('organization_id', orgId);
   const { count, error } = await query;
@@ -71,15 +77,15 @@ async function countOpenOrders({ scope, userId, orgId }: SalesKpiParams) {
   return count ?? 0;
 }
 
-async function fetchItems(orderIds: string[]) {
+async function fetchItems(quoteIds: string[]) {
   const items: Array<{ product_name: string | null; quantity: number | null }> = [];
-  for (let start = 0; start < orderIds.length; start += IDS_PER_QUERY) {
-    const chunk = orderIds.slice(start, start + IDS_PER_QUERY);
+  for (let start = 0; start < quoteIds.length; start += IDS_PER_QUERY) {
+    const chunk = quoteIds.slice(start, start + IDS_PER_QUERY);
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await supabase
-        .from('order_items')
+        .from('quote_items')
         .select('product_name, quantity')
-        .in('order_id', chunk)
+        .in('quote_id', chunk)
         .order('id')
         .range(from, from + PAGE - 1);
       if (error) throw error;
@@ -91,15 +97,15 @@ async function fetchItems(orderIds: string[]) {
 }
 
 export async function fetchSalesKpis(params: SalesKpiParams): Promise<SalesKpis> {
-  const [orders, openOrders] = await Promise.all([
-    fetchMonthOrders(params),
-    countOpenOrders(params),
+  const [quotes, waitingClient] = await Promise.all([
+    fetchMonthQuotes(params),
+    countWaitingClient(params),
   ]);
-  const items = await fetchItems(orders.map((o) => o.id));
+  const items = await fetchItems(quotes.map((q) => q.id));
   return {
-    monthOrders: orders.length,
-    monthRevenue: orders.reduce((sum, o) => sum + (o.total ?? 0), 0),
-    openOrders,
+    monthQuotes: quotes.length,
+    monthValue: quotes.reduce((sum, q) => sum + (q.total ?? 0), 0),
+    waitingClient,
     topProducts: rankProducts(items),
   };
 }

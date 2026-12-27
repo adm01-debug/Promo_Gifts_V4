@@ -40,7 +40,7 @@ interface WidgetConfig {
 
 const DEFAULT_WIDGETS: WidgetConfig[] = [
   { id: 'quick-actions', title: 'Ações Rápidas', visible: true, order: 0 },
-  { id: 'sales-kpis', title: 'Pedidos do Mês', visible: true, order: 1 },
+  { id: 'sales-kpis', title: 'Orçamentos do Mês', visible: true, order: 1 },
   { id: 'upcoming-dates', title: 'Datas Comemorativas', visible: true, order: 2 },
   { id: 'recent-kits', title: 'Kits Recentes', visible: true, order: 3 },
   { id: 'my-quotes', title: 'Minhas Propostas Recentes', visible: true, order: 4 },
