@@ -174,6 +174,25 @@ export const ExternalDbBridgeSchemaV1 = z.object({
 });
 
 // ===========================================================================
+// web-push / site-watch
+// ===========================================================================
+export const WebPushSchemaV1 = z.object({
+  action: z.enum(["config", "dispatch", "quiet", "register", "remove", "test"]),
+  deviceId: uuidSchema.optional(),
+  endpoint: z.string().url().max(2000).optional(),
+  p256dh: z.string().max(100).optional(),
+  auth: z.string().max(40).optional(),
+  label: z.string().max(80).optional(),
+  enabled: z.boolean().optional(),
+  start: z.string().max(5).optional(),
+  end: z.string().max(5).optional(),
+});
+
+export const SiteWatchSchemaV1 = z.object({
+  action: z.enum(["run", "status"]),
+});
+
+// ===========================================================================
 // send-notification
 // ===========================================================================
 export const SendNotificationSchemaV1 = z.object({
@@ -895,6 +914,18 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "external-db-bridge",
     description: "Generic bridge to external Postgres",
     versions: { v1: ExternalDbBridgeSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "web-push": {
+    endpoint: "web-push",
+    description: "Web Push devices and dispatch",
+    versions: { v1: WebPushSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "site-watch": {
+    endpoint: "site-watch",
+    description: "Site and publication watcher",
+    versions: { v1: SiteWatchSchemaV1 },
     defaultVersion: "v1",
   },
   "send-notification": {
