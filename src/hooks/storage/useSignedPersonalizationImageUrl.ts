@@ -17,39 +17,24 @@ const LEGACY_PUBLIC_URL_RE = /\/storage\/v1\/object\/public\/personalization-ima
  */
 export function extractPersonalizationImagePath(value: string): string {
   const match = LEGACY_PUBLIC_URL_RE.exec(value);
-  return match?.[1] ?? value;
-}
-
-export async function signPersonalizationImageUrl(value: string | null | undefined) {
-  if (!value) return null;
-  const path = extractPersonalizationImagePath(value);
-  const { data: signed, error } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
-  if (error || !signed?.signedUrl) {
-    logger.warn('[useSignedPersonalizationImageUrl] Falha ao assinar imagem', { path, error });
-    return null;
-  }
-  return signed.signedUrl;
-}
-
-export async function signPersonalizationImageUrl(value: string | null | undefined) {
-  if (!value) return null;
-  const path = extractPersonalizationImagePath(value);
-  const { data: signed, error } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
-  if (error || !signed?.signedUrl) {
-    logger.warn('[useSignedPersonalizationImageUrl] Falha ao assinar imagem', { path, error });
-    return null;
-  }
-  return signed.signedUrl;
+  return match ? match[1] : value;
 }
 
 export function useSignedPersonalizationImageUrl(value: string | null | undefined) {
   const { data, isLoading } = useQuery({
     queryKey: ['signed-personalization-image-url', value],
-    queryFn: () => signPersonalizationImageUrl(value),
+    queryFn: async () => {
+      if (!value) return null;
+      const path = extractPersonalizationImagePath(value);
+      const { data: signed, error } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
+      if (error || !signed?.signedUrl) {
+        logger.warn('[useSignedPersonalizationImageUrl] Falha ao assinar imagem', { path, error });
+        return null;
+      }
+      return signed.signedUrl;
+    },
     enabled: !!value,
     staleTime: (SIGNED_URL_TTL_SECONDS - 60) * 1000,
     gcTime: SIGNED_URL_TTL_SECONDS * 1000,
