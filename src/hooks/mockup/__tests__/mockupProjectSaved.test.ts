@@ -300,3 +300,35 @@ describe('useMockupCompletionStatus: gravação que falhou', () => {
     expect(result.current.projectSave.status).toBe('idle');
   });
 });
+
+describe('useMockupCompletionStatus — ficha de aprovação', () => {
+  const saved = {
+    generatedMockup: 'https://cdn.example.com/a.png',
+    generationError: null,
+    projectResetCount: 0,
+    lastSavedRecordId: 'rec-1',
+    lastSavedMockupUrl: 'https://cdn.example.com/a.png',
+    setLastSavedRecordId: () => undefined,
+    setLastSavedMockupUrl: () => undefined,
+    fetchHistory: () => undefined,
+    saveFailure: null,
+    recordSave: () => undefined,
+    saveMockupToHistory: () => Promise.resolve(null),
+  } as unknown as StatusArgs[0];
+
+  it('fica em andamento com o pedido e conclui quando a captura termina', () => {
+    const request = { recordId: 'rec-1' };
+    const { result } = renderHook(() => useMockupCompletionStatus(saved, request));
+    expect(result.current.sheet.status).toBe('running');
+    act(() => result.current.handleLayoutCaptured('rec-1'));
+    expect(result.current.sheet.status).toBe('done');
+  });
+
+  it('mostra a falha só da ficha, mantendo o projeto salvo', () => {
+    const request = { recordId: 'rec-1' };
+    const { result } = renderHook(() => useMockupCompletionStatus(saved, request));
+    act(() => result.current.handleLayoutFailed('rec-1'));
+    expect(result.current.sheet.status).toBe('error');
+    expect(result.current.projectSave.status).toBe('done');
+  });
+});

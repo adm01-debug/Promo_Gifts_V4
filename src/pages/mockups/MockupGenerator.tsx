@@ -190,7 +190,7 @@ export default function MockupGenerator() {
   // Duas condições independentes, cada uma do seu dado: a imagem vem de
   // generatedMockup/generationError; o salvo segue o resultado EXIBIDO, com o
   // seu próprio rastreio (useMockupCompletionStatus).
-  const completion = useMockupCompletionStatus(mg);
+  const completion = useMockupCompletionStatus(mg, layoutCaptureRequest);
 
   return (
     <DiagnosticProfiler id="MockupGenerator">
@@ -539,6 +539,7 @@ export default function MockupGenerator() {
                     generationError={mg.generationError}
                     onRetryGenerate={colorLimit.generate}
                     projectSave={completion.projectSave}
+                    sheet={completion.sheet}
                     projectResetCount={mg.projectResetCount}
                   />
 
