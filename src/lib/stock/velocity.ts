@@ -46,6 +46,18 @@ export function classifyVelocity(avgDaily30d: number | null | undefined): Veloci
   return 'baixa';
 }
 
+export function formatRate(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) return '—';
+  // Arredondar não pode mostrar "5" numa linha que está na faixa abaixo de 5.
+  const rounded = Number(value >= 1 ? value.toFixed(1) : value.toFixed(2));
+  if (classifyVelocity(rounded) !== classifyVelocity(value)) {
+    return (Math.floor(value * 100) / 100).toFixed(2);
+  }
+  if (value >= 100) return value.toFixed(0);
+  if (value >= 1) return value.toFixed(1).replace(/\.0$/, '');
+  return value.toFixed(2);
+}
+
 /** Dias de estoque restante no ritmo atual. `null` quando não há ritmo (ou estoque) para extrapolar. */
 export function daysOfCoverage(
   currentStock: number | null | undefined,

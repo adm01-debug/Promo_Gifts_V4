@@ -151,4 +151,17 @@ describe('StockHealthBreakdownDrawer', () => {
       'Nenhum produto nesta faixa.',
     );
   });
+
+  it('produto zerado com reposição a caminho aparece na aba Em trânsito', async () => {
+    const user = userEvent.setup();
+    renderDrawer({
+      products: [
+        product({ productId: 't1', productName: 'Squeeze a caminho', overallStatus: 'incoming' }),
+      ],
+    });
+
+    await user.click(screen.getByTestId('tab-incoming'));
+
+    expect(screen.getByText('Squeeze a caminho')).toBeInTheDocument();
+  });
 });
