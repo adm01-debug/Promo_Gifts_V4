@@ -39,6 +39,7 @@ import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 
 const log = createClientLogger('mockup-generator');
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { editorLimit } from '@/hooks/mockup/mockupGeneratorModel';
 import { useLayoutCaptureRequest } from '@/pages/mockups/mockup-generator/useLayoutCaptureRequest';
 import { useWizardNavigation } from '@/pages/mockups/mockup-generator/useWizardNavigation';
 import { useMockupCompletionStatus } from '@/pages/mockups/mockup-generator/useMockupCompletionStatus';
@@ -366,7 +367,7 @@ export default function MockupGenerator() {
                   productLocations={mg.productLocations}
                   areaErrors={mg.areaErrors}
                   retryingAreaIds={mg.retryingAreaIds}
-                  onRetryArea={mg.retryArea}
+                  onRetryArea={mockupBlocked ? undefined : mg.retryArea}
                   logoColorAnalysis={mg.logoColorAnalysis}
                   artAttachments={mg.artAttachments}
                   onArtAttachmentsChange={mg.setArtAttachments}
@@ -387,16 +388,8 @@ export default function MockupGenerator() {
                       logoScale={mg.activeArea.logoScale ?? 100}
                       techniqueCode={mg.selectedTechnique?.code}
                       techniqueName={mg.selectedTechnique?.name}
-                      maxWidth={
-                        mg.selectedTechnique && 'maxWidth' in mg.selectedTechnique
-                          ? (mg.selectedTechnique as { maxWidth: number | null }).maxWidth
-                          : null
-                      }
-                      maxHeight={
-                        mg.selectedTechnique && 'maxHeight' in mg.selectedTechnique
-                          ? (mg.selectedTechnique as { maxHeight: number | null }).maxHeight
-                          : null
-                      }
+                      maxWidth={editorLimit(mg.activeArea, mg.selectedTechnique, 'maxWidth')}
+                      maxHeight={editorLimit(mg.activeArea, mg.selectedTechnique, 'maxHeight')}
                       productHeightCm={
                         mg.selectedProduct?.dimensions?.height_cm ??
                         (mg.selectedProduct?.metadata?.height_mm
@@ -444,16 +437,16 @@ export default function MockupGenerator() {
                               ? {
                                   name: mg.selectedTechnique.name,
                                   code: mg.selectedTechnique.code,
-                                  maxWidth:
-                                    'maxWidth' in mg.selectedTechnique
-                                      ? (mg.selectedTechnique as { maxWidth: number | null })
-                                          .maxWidth
-                                      : null,
-                                  maxHeight:
-                                    'maxHeight' in mg.selectedTechnique
-                                      ? (mg.selectedTechnique as { maxHeight: number | null })
-                                          .maxHeight
-                                      : null,
+                                  maxWidth: editorLimit(
+                                    mg.activeArea,
+                                    mg.selectedTechnique,
+                                    'maxWidth',
+                                  ),
+                                  maxHeight: editorLimit(
+                                    mg.activeArea,
+                                    mg.selectedTechnique,
+                                    'maxHeight',
+                                  ),
                                   locationName:
                                     'locationName' in mg.selectedTechnique
                                       ? (mg.selectedTechnique as { locationName: string | null })
@@ -510,7 +503,7 @@ export default function MockupGenerator() {
                             }
                           }}
                           onGenerateMockup={colorLimit.generate}
-                          isGeneratingMockup={mg.isLoading}
+                          isGeneratingMockup={mg.isLoading || !!mg.retryingAreaIds?.length}
                           generationBlockedReason={
                             blockedMessage ?? (missingPhoto ? NO_REAL_PHOTO_MESSAGE : null)
                           }
@@ -538,7 +531,7 @@ export default function MockupGenerator() {
                     annotations={mg.mockupAnnotations}
                     onAnnotationsChange={mg.setMockupAnnotations}
                     generationError={mg.generationError}
-                    onRetryGenerate={colorLimit.generate}
+                    onRetryGenerate={mockupBlocked ? undefined : colorLimit.generate}
                     projectSave={completion.projectSave}
                     sheet={completion.sheet}
                     projectResetCount={mg.projectResetCount}

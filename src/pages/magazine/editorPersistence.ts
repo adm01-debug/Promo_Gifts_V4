@@ -191,7 +191,8 @@ export class EditorPersistence {
         } catch (error) {
           const latest = await this.latestAfter(expectedEditVersion);
           if (latest) {
-            this.magazine = latest;
+            // O que ainda não foi gravado continua na tela, como em `reconcile`.
+            this.magazine = { ...latest, ...this.pending };
             this.nonReplayableFailure = true;
             this.changed();
             throw new Error(

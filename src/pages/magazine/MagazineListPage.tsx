@@ -306,12 +306,18 @@ export default function MagazineListPage() {
     const backup = pendingDelete;
     setPendingDelete(null);
     setMagazines((prev) => prev.filter((m) => m.id !== backup.id));
+    const deletion = magazineService.delete(backup.id);
     toast(`“${backup.title}” excluída`, {
       action: {
         label: 'Desfazer',
         onClick: async () => {
           try {
-            await magazineService.restore(backup);
+            // Só restaura depois que a exclusão terminou; se ela falhou, não há o que desfazer.
+            const deleted = await deletion.then(
+              () => true,
+              () => false,
+            );
+            if (deleted) await magazineService.restore(backup);
           } catch {
             toast.error('Não foi possível restaurar a revista. Tente novamente.');
           } finally {
@@ -321,7 +327,7 @@ export default function MagazineListPage() {
       },
     });
     try {
-      await magazineService.delete(backup.id);
+      await deletion;
     } catch {
       // Reversão optimista: reinsere o card se o delete falhou
       setMagazines((prev) => [backup, ...prev]);

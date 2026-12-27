@@ -136,4 +136,44 @@ describe('StructuredPagesEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer exclusão' }));
     expect(onChange.mock.calls[1][0].pages).toEqual(pageOrder.pages);
   });
+
+  it('mantém o desfazer quando a restauração é recusada pelo limite', () => {
+    const onChange = vi.fn();
+    const removed = createMagazinePageDefinition('institutional', { title: 'História' });
+    const view = render(
+      <StructuredPagesEditor
+        magazine={magazine({
+          pageOrder: {
+            version: 2,
+            pages: [
+              createMagazinePageDefinition('cover'),
+              removed,
+              createMagazinePageDefinition('contact'),
+            ],
+          },
+        })}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir página 2' }));
+
+    // A revista encheu até o limite entre a exclusão e o desfazer.
+    const cheia = {
+      version: 2 as const,
+      pages: [
+        createMagazinePageDefinition('cover'),
+        ...Array.from({ length: 198 }, (_, index) =>
+          createMagazinePageDefinition('institutional', { id: `cheia-${index}` }),
+        ),
+        createMagazinePageDefinition('contact'),
+      ],
+    };
+    view.rerender(
+      <StructuredPagesEditor magazine={magazine({ pageOrder: cheia })} onChange={onChange} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Desfazer exclusão' }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Desfazer exclusão' })).toBeInTheDocument();
+  });
 });

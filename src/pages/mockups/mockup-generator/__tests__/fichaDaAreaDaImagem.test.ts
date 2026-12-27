@@ -14,6 +14,7 @@ import { renderHook } from '@testing-library/react';
 import { saveBatchResults, type BatchMockupResult } from '@/hooks/mockup/mockupGeneratorModel';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 import type { Profile } from '@/contexts/AuthContext';
+import { rememberMockupRecord } from '@/lib/mockup-document';
 import { useLayoutCaptureRequest } from '../useLayoutCaptureRequest';
 
 type CaptureArgs = Parameters<typeof useLayoutCaptureRequest>;
@@ -112,6 +113,25 @@ describe('ficha de aprovação — medidas da área da imagem escolhida', () => 
     expect(pedido?.data.personalization.locationName).toBe('Costas');
     expect(pedido?.data.personalization.widthCm).toBe(3);
     expect(pedido?.data.personalization.heightCm).toBe(2);
+  });
+});
+
+describe('número e data da ficha', () => {
+  it('vêm da criação do registro, não do código dele', () => {
+    rememberMockupRecord('url-gravada', {
+      id: '0a1b2c3d-0000-4000-8000-000000000000',
+      created_at: '2026-10-09T13:00:00Z',
+    });
+    const pedido = pedidoDeCaptura(
+      generatorState({
+        lastSavedRecordId: '0a1b2c3d-0000-4000-8000-000000000000',
+        lastSavedMockupUrl: 'url-gravada',
+        lastSavedArea: FRENTE,
+      }),
+    );
+
+    expect(pedido?.data.date).toBe('09/10/2026');
+    expect(pedido?.data.documentNumber).toBe('MK-20261009-0A1B2C3D');
   });
 });
 

@@ -10,16 +10,17 @@
  */
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
+import { rememberMockupRecord } from '@/lib/mockup-document';
 import { toast } from 'sonner';
 import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
 import { areaPhoto } from '@/components/mockup/areaPhoto';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
-
 import { logger } from '@/lib/logger';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
 import { resolveMockupFieldUrl } from './mockupSignedUrls';
+import { validateSvgLogo } from './validateSvgLogo';
 
-export { resolveMockupFieldUrl };
+export { resolveMockupFieldUrl, validateSvgLogo };
 
 export interface Technique {
   id: string;
@@ -185,14 +186,16 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
     // BUG-7 FIX: was `|| ''` which stored empty string when upload fails or preview is
     // absent. Use null so the column receives a proper SQL NULL instead of a
     // semantically-invalid empty string for a URL field.
+    const assetName = `${product.sku || 'product'}-${technique.code || 'tech'}`;
     let logoUrl: string | null = area.logoPreview ?? null;
     if (logoUrl?.startsWith('data:')) {
-      logoUrl = await uploadLogoToStorage(
-        userId,
-        logoUrl,
-        `${product.sku || 'product'}-${technique.code || 'tech'}`,
-      );
+      logoUrl = await uploadLogoToStorage(userId, logoUrl, assetName);
     }
+    // O layout estático chega em `data:`: vai ao bucket antes; o histórico nunca guarda base64.
+    const storedUrl = mockupUrl.startsWith('data:')
+      ? await uploadLogoToStorage(userId, mockupUrl, assetName, 'mockups')
+      : mockupUrl;
+    if (!storedUrl) throw new Error('Falha ao enviar o mockup ao armazenamento.');
 
     // BUG-PRODUCT-EXTRA-SELECT FIX: use product.id directly — no pre-validation SELECT.
     // Same pattern as BUG-A fix in useMockupDraft. The FK violation (23503) is
@@ -219,14 +222,14 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       product_sku: product.sku || null,
       technique_id: safeTechniqueId,
       technique_name: technique.name,
-      mockup_url: mockupUrl,
-      thumbnail_url: mockupUrl,
+      mockup_url: storedUrl,
+      thumbnail_url: storedUrl,
       logo_url: logoUrl,
       layout_url: extra?.layoutUrl || null,
       // Bucket privado (20261206080000): o CAMINHO no bucket e a fonte da verdade
       // (as colunas de URL guardam a URL assinada, que vence em 7 dias). Sem estas
       // tres colunas, `useMockupImageUrl` nao tinha de onde reassinar.
-      asset_path: extractMockupStoragePath(mockupUrl),
+      asset_path: extractMockupStoragePath(storedUrl),
       layout_asset_path: extractMockupStoragePath(extra?.layoutUrl || null),
       logo_asset_path: extractMockupStoragePath(logoUrl),
       position_x: area.positionX,
@@ -258,7 +261,7 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
 
     const { data: insertedRow, error } = await untypedFrom('generated_mockups')
       .insert(insertPayload)
-      .select('id')
+      .select('id, created_at')
       .single();
 
     if (error) {
@@ -276,13 +279,13 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
               product_link_warning: { code: '23503', productId: safeProductId },
             },
           })
-          .select('id')
+          .select('id, created_at')
           .single();
         if (!retryError) {
           toast.warning('Mockup salvo sem vínculo com o produto', {
             description: 'O histórico não vai conseguir filtrar este mockup pelo produto.',
           });
-          return retryRow?.id || null;
+          return rememberMockupRecord(mockupUrl, retryRow, area);
         }
         logger.error('[saveMockupToDb] FK retry also failed:', retryError);
       }
@@ -290,7 +293,7 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       toast.error('Mockup gerado, mas não foi possível salvar no histórico.');
       return null;
     }
-    return insertedRow?.id || null;
+    return rememberMockupRecord(mockupUrl, insertedRow, area);
   } catch (error) {
     logger.error('Error saving to history:', error);
     toast.error('Mockup gerado, mas não foi possível salvar no histórico.');
@@ -594,26 +597,6 @@ export async function deleteMockupFromDb(id: string, userId?: string): Promise<v
   if (userId) trashQuery = trashQuery.eq('user_id', userId);
   const { error } = await trashQuery;
   if (error) throw error;
-}
-
-export function validateSvgLogo(logoDataUrl: string): { valid: boolean; reason?: string } {
-  if (!logoDataUrl.startsWith('data:image/svg')) {
-    return { valid: true };
-  }
-  try {
-    const base64 = logoDataUrl.split(',')[1];
-    const svgText = atob(base64);
-    if (!svgText.includes('<svg') && !svgText.includes('<SVG')) {
-      return { valid: false, reason: 'SVG inválido: elemento <svg> ausente' };
-    }
-    // eslint-disable-next-line no-script-url -- security validation string, not a navigable URL
-    if (svgText.includes('<script') || svgText.includes('javascript:')) {
-      return { valid: false, reason: 'SVG rejeitado: contém script' };
-    }
-    return { valid: true };
-  } catch {
-    return { valid: false, reason: 'Não foi possível decodificar o SVG' };
-  }
 }
 
 export function buildTechniqueList(techniquesRaw: unknown[]): Technique[] {

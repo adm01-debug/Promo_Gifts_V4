@@ -99,7 +99,9 @@ export function useMagazineEditor(id: string | undefined) {
           );
           session.current = current;
           if (user?.id && fetched.ownerId === user.id && fetched.status === 'draft') {
-            setRecovery(readMagazineEditorRecovery(user.id, fetched.id));
+            setRecovery(
+              readMagazineEditorRecovery(user.id, fetched.id, window.localStorage, fetched),
+            );
           }
         }
         setMagazine(fetched);
@@ -119,6 +121,8 @@ export function useMagazineEditor(id: string | undefined) {
       previous?.cancelTimer();
       // Best effort on SPA unmount; browser termination cannot await this.
       // Explicit actions use flushSave and failures remain blocking there.
+      // Recuperações já aplicadas saem junto, senão voltam como conflito fantasma.
+      const restored = restoredRecoveryWriterIds.current;
       if (previous?.dirty) {
         void previous
           .flush()
@@ -128,7 +132,7 @@ export function useMagazineEditor(id: string | undefined) {
                 user.id,
                 previous.magazine.id,
                 window.localStorage,
-                writerId,
+                restored ? [...restored, writerId] : writerId,
               );
             }
           })

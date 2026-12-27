@@ -113,3 +113,22 @@ describe('useKitBuilderQuote — centavos por linha (P0 #50)', () => {
     expect(args._quote.total).toBe(12.2);
   });
 });
+
+describe('useKitBuilderQuote — mockup no orçamento', () => {
+  it('grava o caminho do arquivo, não a URL assinada que vence', async () => {
+    const state = kitState();
+    state.personalization.box.artworkUrl = 'seller-1/logo.png';
+    state.personalization.box.generatedMockupUrl =
+      'https://x.supabase.co/storage/v1/object/sign/mockup-assets/seller-1/mockups/a.png?token=t';
+    const { result } = renderHook(() => useKitBuilderQuote());
+
+    await act(async () => {
+      await result.current.handleAddToQuote(state, 1, {});
+    });
+
+    const args = vi.mocked(supabase.rpc).mock.calls[0]?.[1] as {
+      _items: Array<Record<string, unknown>>;
+    };
+    expect(args._items[0]?.artwork_urls).toEqual(['seller-1/logo.png', 'seller-1/mockups/a.png']);
+  });
+});

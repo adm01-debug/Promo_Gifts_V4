@@ -192,8 +192,14 @@ export function ProductsStep({
       await onRemoveMany(items.map((item) => item.id));
       setConfirmClear(false);
       toast.success('Todos os produtos foram removidos da revista.');
-    } catch {
-      toast.error('Não foi possível limpar a revista. Nenhum produto foi removido.');
+    } catch (error) {
+      // A resposta pode ter se perdido depois de gravar: não afirma que nada saiu.
+      toast.error('Não foi possível limpar a revista.', {
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Confira a lista antes de tentar de novo.',
+      });
     } finally {
       setIsClearing(false);
     }

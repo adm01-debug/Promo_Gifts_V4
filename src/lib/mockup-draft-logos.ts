@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { extractMockupStoragePath, signMockupAssetPaths } from '@/lib/mockup-storage';
 import { logger } from '@/lib/logger';
 import type { MockupDraftData } from '@/hooks/mockup/useMockupDraft';
@@ -29,7 +30,8 @@ export function resolvePendingLogos(
   local: MockupDraftData,
   backend: MockupDraftData | null,
 ): MockupDraftData {
-  return {
+  let lost = false;
+  const resolved = {
     ...local,
     personalizationAreas: local.personalizationAreas.map((a) => {
       if (!a.logoPreview?.startsWith(LOGO_PENDING_PREFIX)) return a;
@@ -39,6 +41,7 @@ export function resolvePendingLogos(
       // também contém o fingerprint, então o teste do nome serve para os dois.
       const match = uploaded?.includes(`-${fp}.`) ? uploaded : null;
       if (!match) {
+        lost = true;
         logger.warn('[useMockupDraft] logo do rascunho local não chegou ao backend', {
           areaId: a.id,
         });
@@ -46,4 +49,10 @@ export function resolvePendingLogos(
       return { ...a, logoPreview: match };
     }),
   };
+  if (lost) {
+    toast.warning('A logo deste rascunho não chegou a ser salva. Envie a logo de novo.', {
+      id: 'mockup-draft-logo-perdida',
+    });
+  }
+  return resolved;
 }

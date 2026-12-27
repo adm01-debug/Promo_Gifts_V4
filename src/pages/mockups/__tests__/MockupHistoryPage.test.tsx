@@ -197,4 +197,25 @@ describe('MockupHistoryPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Ficha' }));
     expect(screen.getByAltText('Ficha de Caneta')).toHaveAttribute('src', 'https://x/ficha.jpg');
   });
+
+  it('lista só as colunas usadas, sem o area_config inteiro', async () => {
+    renderPage();
+    await waitFor(() => expect(builder.select).toHaveBeenCalled());
+    const columns = String(vi.mocked(builder.select).mock.calls[0]?.[0]);
+    expect(columns).not.toContain('*');
+    expect(columns).not.toMatch(/(^|, )area_config(,|$)/);
+    expect(columns).toContain('cfg_logo_width:area_config->logoWidth');
+  });
+
+  it('busca por SKU com ponto mantém o ponto, entre aspas', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Caneta');
+    await user.type(screen.getByPlaceholderText(/Buscar/), '94297-7.1');
+    await waitFor(() =>
+      expect(builder.or).toHaveBeenLastCalledWith(
+        'product_name.ilike."%94297-7.1%",product_sku.ilike."%94297-7.1%",technique_name.ilike."%94297-7.1%"',
+      ),
+    );
+  });
 });

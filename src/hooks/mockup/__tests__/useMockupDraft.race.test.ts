@@ -195,6 +195,32 @@ describe('clearDraft vs gravação em voo (B F-10)', () => {
     expect(restored).toBeNull();
   });
 
+  it('o rascunho salvo enquanto o clear espera não é apagado junto', async () => {
+    const { useMockupDraft } = await import('../useMockupDraft');
+    const { result } = renderHook(() => useMockupDraft());
+
+    act(() => {
+      result.current.saveDraft(makeDraft());
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    let clearPromise: Promise<void> | undefined;
+    act(() => {
+      clearPromise = result.current.clearDraft();
+    });
+    act(() => {
+      result.current.saveDraft(makeDraft('2026-06-02T10:00:00.000Z'));
+    });
+    await act(async () => {
+      resolveUpsert?.({ error: null });
+      await clearPromise;
+    });
+
+    expect(localStorage.getItem(localKey())).not.toBeNull();
+  });
+
   it('quando o clear acontece antes do debounce, nenhum save é enviado', async () => {
     const { useMockupDraft } = await import('../useMockupDraft');
     const { result } = renderHook(() => useMockupDraft());

@@ -331,4 +331,30 @@ describe('useMockupCompletionStatus — ficha de aprovação', () => {
     expect(result.current.sheet.status).toBe('error');
     expect(result.current.projectSave.status).toBe('done');
   });
+
+  it('a ficha que falhou pode ser pedida de novo para o mesmo registro', () => {
+    const setId = vi.fn();
+    const setUrl = vi.fn();
+    const mg = {
+      ...saved,
+      lastSavedArea: AREAS[0],
+      lastSavedLayoutMode: 'ai',
+      setLastSavedRecordId: setId,
+      setLastSavedMockupUrl: setUrl,
+      setLastSavedArea: vi.fn(),
+      setLastSavedLayoutMode: vi.fn(),
+    } as unknown as StatusArgs[0];
+    const request = { recordId: 'rec-1' };
+    const { result } = renderHook(() => useMockupCompletionStatus(mg, request));
+    act(() => result.current.handleLayoutFailed('rec-1'));
+    setId.mockClear();
+    setUrl.mockClear();
+
+    act(() => {
+      result.current.sheet.onRetry?.();
+    });
+
+    expect(setUrl).toHaveBeenCalledWith('https://cdn.example.com/a.png');
+    expect(setId).toHaveBeenCalledWith('rec-1');
+  });
 });
