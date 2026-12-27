@@ -261,27 +261,7 @@ export default function QuoteViewPage() {
 
         {/* Discount Approval Banner */}
         {quote.status === 'pending_approval' && (
-          <div className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/[0.06] px-4 py-3 print:hidden">
-            <div className="shrink-0 rounded-lg bg-amber-500/15 p-2">
-              <Shield className="h-5 w-5 text-amber-500" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-amber-600">
-                Aguardando aprovação de desconto
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {approvalRequest
-                  ? `Desconto de ${approvalRequest.requested_discount_percent}% solicitado (limite: ${approvalRequest.max_allowed_percent}%). Aguardando decisão do administrador.`
-                  : 'Este orçamento está aguardando a aprovação do administrador para o desconto aplicado.'}
-              </p>
-            </div>
-            <Badge
-              variant="secondary"
-              className="shrink-0 gap-1 border-amber-500/30 bg-amber-500/15 text-amber-600"
-            >
-              <Shield className="h-3 w-3" /> Pendente
-            </Badge>
-          </div>
+          <QuoteDiscountPendingBanner request={approvalRequest} />
         )}
 
         {/* Quote Content */}

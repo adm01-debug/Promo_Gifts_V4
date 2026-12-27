@@ -30,6 +30,7 @@ import {
   applyDiscountApprovalFilters,
   type DiscountApprovalFilters,
 } from './DiscountApprovalFilterBar';
+import { ehCoordenador } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -59,10 +60,11 @@ type DiscountApprovalQueueRow =
   };
 
 export function DiscountApprovalQueue() {
-  const { isAdmin, isCoordenador, rolesLoaded, user } = useAuth();
-  const podeVer = Boolean(isAdmin || isCoordenador);
+  const { isAdmin, roles, rolesLoaded, user } = useAuth();
+  const isCoordenador = ehCoordenador(roles);
+  const podeVer = isAdmin || isCoordenador;
   // O coordenador não lê a tabela de perfis: o nome vem da lista de vendedores.
-  const { data: vendedores } = useQuoteSellers(Boolean(isCoordenador));
+  const { data: vendedores } = useQuoteSellers(isCoordenador);
   const qc = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [processingId, setProcessingId] = useState<string | null>(null);

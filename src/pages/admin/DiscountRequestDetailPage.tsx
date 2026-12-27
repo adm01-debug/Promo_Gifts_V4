@@ -20,9 +20,9 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { ArrowLeft, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
 import { DiscountApprovalAuditTrail } from '@/components/admin/DiscountApprovalAuditTrail';
 import { DiscountMarginAlert } from '@/components/admin/DiscountMarginAlert';
-import { QuoteSellerSwitch } from '@/components/admin/QuoteSellerSwitch';
 import { createRespondToApproval } from '@/hooks/quotes/discountApprovalResponder';
 import { useQuoteSellers } from '@/hooks/quotes/useQuoteSellers';
+import { ehCoordenador } from '@/lib/roles';
 import { pedidoEhMeu } from '@/lib/quotes/discountDecision';
 
 interface RequestRow {
@@ -62,7 +62,8 @@ const STATUS_LABEL: Record<
 export default function DiscountRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user, isAdmin, isCoordenador, rolesLoaded } = useAuth();
+  const { user, isAdmin, roles, rolesLoaded } = useAuth();
+  const isCoordenador = ehCoordenador(roles);
   const qc = useQueryClient();
   const [adminNotes, setAdminNotes] = useState('');
 
@@ -105,7 +106,7 @@ export default function DiscountRequestDetailPage() {
     },
   });
 
-  const { data: vendedores } = useQuoteSellers(Boolean(isCoordenador));
+  const { data: vendedores } = useQuoteSellers(isCoordenador);
   const sellerLabel = useMemo(
     () =>
       data?.seller?.full_name ||
@@ -218,10 +219,6 @@ export default function DiscountRequestDetailPage() {
                   <p className="mt-1 whitespace-pre-wrap text-sm">{data.seller_notes}</p>
                 </div>
               )}
-              <QuoteSellerSwitch
-                quoteId={data.quote_id}
-                sellerId={data.quotes?.seller_id ?? data.seller_id}
-              />
             </CardContent>
           </Card>
 

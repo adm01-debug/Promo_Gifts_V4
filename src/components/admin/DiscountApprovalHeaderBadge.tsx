@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { ehCoordenador } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 const QUERY_KEY = ['pending-discount-approvals-count'];
@@ -16,7 +17,8 @@ export function DiscountApprovalHeaderBadge() {
   // supabase-js client, fazendo a query disparar com anon key → HTTP 401.
   // rolesLoaded=true garante que fetchUserData completou, portanto o JWT já
   // está no cliente e a request vai como authenticated → HTTP 200 com RLS.
-  const { isAdmin, isCoordenador, rolesLoaded } = useAuth();
+  const { isAdmin, roles, rolesLoaded } = useAuth();
+  const isCoordenador = ehCoordenador(roles);
   const navigate = useNavigate();
 
   const { data: count = 0 } = useQuery({
