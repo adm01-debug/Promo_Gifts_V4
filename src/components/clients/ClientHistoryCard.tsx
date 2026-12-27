@@ -55,10 +55,7 @@ export function ClientHistoryCard({ clientId }: { clientId: string | undefined }
               variant="outline"
               size="sm"
               className="gap-1"
-              onClick={() => {
-                quotes.refetch();
-                orders.refetch();
-              }}
+              onClick={() => Promise.all([quotes.refetch(), orders.refetch()])}
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Tentar novamente
