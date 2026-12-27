@@ -54,7 +54,11 @@ import {
   type QuoteDraftSnapshot,
   type StoredQuoteDraft,
 } from '@/hooks/quotes/quoteDraftApply';
-import { chaveDoRascunho, registrarBaseRestaurada } from '@/hooks/quotes/restoredDraftBase';
+import {
+  chaveDoRascunho,
+  esquecerBaseRestaurada,
+  registrarBaseRestaurada,
+} from '@/hooks/quotes/restoredDraftBase';
 import { logger } from '@/lib/logger';
 
 interface QuoteDraftRecoveryProps {
@@ -101,6 +105,13 @@ export function QuoteDraftRecovery({ s }: QuoteDraftRecoveryProps) {
   const [oferta, setOferta] = useState<Oferta | null>(null);
 
   const { isEditMode, quoteId } = s;
+
+  // Ao sair do orçamento a base restaurada morre com a tela: reabrir não pode
+  // regravar campos de um rascunho antigo.
+  useEffect(() => {
+    if (!quoteId) return undefined;
+    return () => esquecerBaseRestaurada(chaveDoRascunho(quoteId));
+  }, [quoteId]);
 
   useEffect(() => {
     if (!isEditMode || !quoteId) return;

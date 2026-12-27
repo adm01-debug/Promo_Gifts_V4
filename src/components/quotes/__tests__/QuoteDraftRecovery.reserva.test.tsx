@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QuoteDraftRecovery } from '../QuoteDraftRecovery';
 import { quoteDraftKey } from '@/hooks/quotes/quoteDraftApply';
+import { mesclarComBaseRestaurada } from '@/hooks/quotes/restoredDraftBase';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: vi.fn() } }));
 
@@ -94,5 +95,15 @@ describe('QuoteDraftRecovery — cópia de reserva', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Descartar' }));
     expect(localStorage.getItem(RESERVA)).toBeNull();
     expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('ao sair da tela a base restaurada é esquecida', async () => {
+    gravar('x');
+    const { unmount } = render(<QuoteDraftRecovery s={tela()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Restaurar alterações' }));
+    expect(mesclarComBaseRestaurada(KEY, {})).toEqual({ notes: 'x' });
+
+    unmount();
+    expect(mesclarComBaseRestaurada(KEY, {})).toEqual({});
   });
 });
