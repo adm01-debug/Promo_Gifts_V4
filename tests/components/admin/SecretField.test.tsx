@@ -174,7 +174,7 @@ describe("SecretField — bloqueio de salvamento com sufixo curto", () => {
 
     // O banner crítico de sufixo aparece…
     expect(screen.getByRole("alert")).toHaveTextContent(/Sufixo inválido/);
-    // …e a mensagem do validador específico (alfanumérico) NÃO aparece
+    // E a mensagem do validador especifico (minimo 16 chars) NAO aparece
     // porque o componente só exibe `validation.message` quando length >= 4.
     expect(screen.queryByText(/≥20 chars/i)).not.toBeInTheDocument();
     expect(getSaveButton()).toBeDisabled();
