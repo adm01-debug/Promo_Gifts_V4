@@ -142,17 +142,26 @@ function suggestQuantityTier(quantity: number): UpsellSuggestion | null {
   };
 }
 
+/** O cadastro grava "Canetas | Metal", "Mochila Notebook": vale o começo do nome. */
+function complementKey(categoryName: string): string | undefined {
+  const head = categoryName.split('|')[0]?.trim().toLowerCase() ?? '';
+  return Object.keys(COMPLEMENTARY_MAP).find((key) =>
+    head.startsWith(key.toLowerCase().replace('_', '-').replace(/s$/, '')),
+  );
+}
+
 function suggestComplementary(categoryName?: string | null): UpsellSuggestion | null {
   if (!categoryName) return null;
 
-  const complements = COMPLEMENTARY_MAP[categoryName];
+  const key = complementKey(categoryName);
+  const complements = key ? COMPLEMENTARY_MAP[key] : undefined;
   if (!complements?.length) return null;
 
   return {
     id: `complementary-${categoryName}`,
     type: 'complementary',
     title: `Combine com ${complements[0]}`,
-    description: `Clientes que compram ${categoryName} frequentemente levam ${complements.slice(0, 2).join(' e ')}.`,
+    description: `Sugestão: ${key} combina com ${complements.slice(0, 2).join(' e ')}.`,
     impact: 'Aumento do ticket médio',
     priority: 'low',
     targetSearch: complements[0],
