@@ -11,6 +11,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,9 +22,9 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ShieldCheck, ShieldAlert, ArrowLeft, RefreshCw } from 'lucide-react';
 
 interface PendenciaRow {
-  user_id: string;
+  user_id: string | null;
   roles: string[] | null;
-  tem_excecao: boolean;
+  tem_excecao: boolean | null;
   granted_at: string | null;
   reason: string | null;
 }
@@ -36,11 +37,11 @@ export default function MfaPendenciasPage() {
     queryKey: ['mfa-pendencias'],
     queryFn: async (): Promise<PendenciaRow[]> => {
       const res = await supabase
-        .from('v_mfa_pendencias' as never)
+        .from('v_mfa_pendencias')
         .select('user_id, roles, tem_excecao, granted_at, reason')
         .order('user_id');
       if (res.error) throw res.error;
-      return (res.data ?? []) as unknown as PendenciaRow[];
+      return res.data ?? [];
     },
     staleTime: 60_000,
   });
@@ -49,7 +50,7 @@ export default function MfaPendenciasPage() {
   const comExcecao = (data ?? []).filter((r) => r.tem_excecao).length;
 
   return (
-    <div className="container mx-auto space-y-6 p-4">
+    <div className="container mx-auto max-w-6xl space-y-6 p-4">
       <PageSEO
         title="Pendências de MFA"
         description="Supervisores sem autenticação em dois fatores"
@@ -81,10 +82,7 @@ export default function MfaPendenciasPage() {
         <Alert variant="destructive">
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Não foi possível carregar</AlertTitle>
-          <AlertDescription>
-            {(error as Error).message}. Se a mensagem citar permissão, a migration 20261226090000
-            ainda não foi aplicada neste ambiente.
-          </AlertDescription>
+          <AlertDescription>{sanitizeError(error)}</AlertDescription>
         </Alert>
       )}
 

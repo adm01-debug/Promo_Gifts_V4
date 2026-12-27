@@ -16,7 +16,7 @@ import { qvType, qvSpacing } from './quote-view-typography';
 import { ProductThumb } from './ProductThumb';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
 import { EngravingBadge } from './EngravingBadge';
-
+import { roundMoney } from '@/lib/money';
 
 const QUANTITY_TIERS = [
   { min: 1, max: 9 },
@@ -113,7 +113,6 @@ function NextTierHint({ currentQty }: { currentQty: number }) {
         para a faixa de <span className="font-semibold text-foreground">{nextTierLabel} un</span>
       </div>
     </div>
-
   );
 }
 export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
@@ -123,7 +122,7 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
     item.unit_price +
     personalizations.reduce((sum, p) => {
       const pTotal = p.total_cost || 0;
-      return sum + (item.quantity > 0 ? Math.round((pTotal / item.quantity) * 100) / 100 : 0);
+      return sum + (item.quantity > 0 ? roundMoney(pTotal / item.quantity) : 0);
     }, 0);
   // Canonical item total: uses source p.total_cost to avoid double-rounding (BUG-048)
   const itemTotalCanonical =
@@ -145,7 +144,6 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
           <Info className="h-3 w-3" />
           Detalhes
         </Button>
-
       </SheetTrigger>
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
@@ -153,7 +151,6 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
         </SheetHeader>
 
         <div className={qvSpacing.sheetStack}>
-
           {/* Product Info */}
           <div className="flex items-start gap-3">
             <ProductThumb
@@ -209,7 +206,6 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
               Preços
             </h4>
             <div className={`space-y-1.5 ${qvType.sheetRow}`}>
-
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Preço unitário (produto)</span>
                 <span className="font-medium">{fmt(item.unit_price)}</span>
@@ -221,10 +217,7 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
                     {fmt(
                       personalizations.reduce((sum, p) => {
                         const pTotal = p.total_cost || 0;
-                        return (
-                          sum +
-                          (item.quantity > 0 ? Math.round((pTotal / item.quantity) * 100) / 100 : 0)
-                        );
+                        return sum + (item.quantity > 0 ? roundMoney(pTotal / item.quantity) : 0);
                       }, 0),
                     )}
                   </span>
@@ -241,7 +234,6 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
                   <span className={`ml-1.5 ${qvType.microLabel}`}>
                     (faixa {getCurrentTierLabel(item.quantity)} un)
                   </span>
-
                 </span>
               </div>
               <div className="flex justify-between border-t border-border/50 pt-1.5 font-semibold">
@@ -250,8 +242,6 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
               </div>
             </div>
           </div>
-
-
 
           {/* Personalizations Detail */}
           {personalizations.length > 0 && (
@@ -267,11 +257,9 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
                   {personalizations.map((p, idx) => {
                     const parsed = parseNotesField(p.notes || '');
                     const unitRounded =
-                      item.quantity > 0
-                        ? Math.round(((p.total_cost || 0) / item.quantity) * 100) / 100
-                        : 0;
+                      item.quantity > 0 ? roundMoney((p.total_cost || 0) / item.quantity) : 0;
                     // BUG-048: use p.total_cost directly to avoid double-rounding (round(round(x/n)*n) ≠ x)
-                    const totalRounded = Math.round((p.total_cost || 0) * 100) / 100;
+                    const totalRounded = roundMoney(p.total_cost || 0);
 
                     return (
                       <div
@@ -282,7 +270,10 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
                           {/* Technique */}
                           <div className="flex items-center gap-2">
                             <EngravingBadge
-                              title={formatEngravingTitle({ nomeTabela: p.technique_name, fallback: 'Gravação' })}
+                              title={formatEngravingTitle({
+                                nomeTabela: p.technique_name,
+                                fallback: 'Gravação',
+                              })}
                               data-testid="detail-engraving-badge"
                             />
                           </div>
@@ -353,7 +344,6 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
                               <span className="font-semibold text-primary">
                                 {fmt(totalRounded)}
                               </span>
-
                             </div>
                           </div>
                         </div>
@@ -375,8 +365,6 @@ export function QuoteItemDetailSheet({ item }: { item: QuoteItem }) {
               <div>
                 <h4 className={`mb-1.5 ${qvType.sheetSection}`}>Observações</h4>
                 <p className={`leading-relaxed ${qvType.meta}`}>{item.notes}</p>
-
-
               </div>
             </>
           )}
