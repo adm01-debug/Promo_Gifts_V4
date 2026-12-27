@@ -110,11 +110,13 @@ const STATUS_META: Record<MergedRow['status'], { label: string; chip: string; ba
 export function ClientCategoryRadar({ clientId, ramoAtividade, clientName }: Props) {
   const navigate = useNavigate();
   const client = useClientCategoryAffinity(clientId);
-  const industry = useIndustryCategoryTrends(ramoAtividade);
+  const industry = useIndustryCategoryTrends(ramoAtividade, clientId);
   const [expanded, setExpanded] = useState<string | null>(null);
   const { focusedSlug, setFocus } = useBICategoryFocus();
 
   const rows = useMemo<MergedRow[]>(() => {
+    // Sem o setor não há comparação: nada vira "exclusivo do cliente".
+    if (industry.categories.length === 0) return [];
     const map = new Map<string, MergedRow>();
 
     for (const c of client.categories) {
@@ -260,7 +262,7 @@ export function ClientCategoryRadar({ clientId, ramoAtividade, clientName }: Pro
                 {superIndex} super-índex
               </Badge>
             )}
-            {isMock ? (
+            {rows.length === 0 ? null : isMock ? (
               <Badge
                 variant="outline"
                 className="gap-1 border-amber-500/50 text-[10px] text-amber-700 dark:text-amber-300"
