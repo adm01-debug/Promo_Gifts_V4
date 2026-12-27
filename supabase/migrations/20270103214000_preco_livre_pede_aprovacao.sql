@@ -1,4 +1,5 @@
--- Preco sem referencia pede aprovacao: item digitado a mao, gravacao de graca e gravacao fora da tabela oficial.
+-- Preco sem referencia pede aprovacao: item digitado a mao ou escrito diferente do catalogo, gravacao de graca, fora
+-- da tabela oficial ou abaixo do menor preco dela.
 --
 -- Rollback: supabase/rollbacks/20270103214000_rollback.sql
 --
@@ -7,7 +8,12 @@
 -- Usa o caminho de aprovacao que ja existe (discount_approval_requests), agora com o motivo gravado no pedido.
 -- A gravacao e reconhecida pela area do produto (technique_id = print_area_techniques.id), e nao mais so pelo texto
 -- da observacao: se o valor bate com a tabela oficial, passa sem pedir nada, venha da tela, do simulador, do modelo ou
--- do kit. Produto sem area de gravacao cadastrada nao pede aprovacao por isso. Quem e da gestao finaliza direto.
+-- do kit. Produto sem area cadastrada segue; so pede quando o valor fica abaixo do menor preco da tabela para a mesma
+-- tecnica (ou do menor preco geral, se a tecnica nao estiver na tabela). Quem e da gestao finaliza direto.
+-- Nome ou codigo diferente do catalogo pede aprovacao, e fn_quote_itens_a_conferir mostra os dois lado a lado. Diferenca
+-- so de maiuscula, acento ou espaco nao conta.
+-- A aprovacao vale para o que foi aprovado: nome, descricao e detalhes da gravacao entram na impressao do orcamento, e
+-- desconto, limite e motivos do pedido sao preenchidos pelo servidor.
 -- Tambem: pedido aberto nao se resolve trocando o vendedor; o coordenador e avisado do pedido; so se pede aprovacao do
 -- proprio orcamento; e a quantidade minima vale para item marcado como parte de kit.
 -- Depende de 20270103100100, 20270103205600 e 20270103213000. Nao muda dado. Reaplicavel.
@@ -29,7 +35,7 @@ comment on column public.quote_commercial_rules.free_price_mode is
 
 alter table public.discount_approval_requests add column if not exists reasons text[] not null default '{}';
 comment on column public.discount_approval_requests.reasons is
-  'Por que o pedido existe, alem do desconto: item_manual, gravacao_sem_custo, gravacao_fora_da_tabela.';
+  'Por que o pedido existe, alem do desconto: item_manual, item_diferente_do_catalogo, gravacao_sem_custo, gravacao_fora_da_tabela, gravacao_abaixo_da_tabela.';
 
 create or replace function public.fn_quote_motivos_texto(p_motivos text[])
 returns text
@@ -38,11 +44,90 @@ immutable
 set search_path = pg_catalog, pg_temp
 as $$
   select coalesce(string_agg(case m when 'item_manual' then 'item digitado à mão'
+                                    when 'item_diferente_do_catalogo' then 'nome ou código diferente do catálogo'
+                                    when 'gravacao_abaixo_da_tabela' then 'gravação abaixo do menor preço da tabela'
                                     when 'gravacao_sem_custo' then 'gravação sem custo'
                                     when 'gravacao_fora_da_tabela' then 'gravação fora da tabela oficial'
                                     else m end, ', ' order by n), '')
     from unnest(p_motivos) with ordinality t(m, n);
 $$;
+
+create or replace function public.fn_texto_sem_enfeite(p_texto text)
+returns text
+language sql
+stable
+set search_path = pg_catalog, pg_temp
+as $$
+  select regexp_replace(lower(extensions.unaccent(coalesce(p_texto, ''))), '\s+', '', 'g');
+$$;
+revoke all on function public.fn_texto_sem_enfeite(text) from public, anon;
+grant execute on function public.fn_texto_sem_enfeite(text) to authenticated, service_role;
+
+-- itens sem produto do catalogo, ou com nome ou codigo que nao e o dele (nem de uma variacao dele)
+create or replace function public.fn_quote_itens_fora_do_catalogo(p_quote_id uuid)
+returns table (item_id uuid, nome_escrito text, codigo_escrito text, nome_catalogo text, codigo_catalogo text)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select i.id, i.product_name::text, nullif(btrim(i.product_sku), '')::text, p.name::text, coalesce(p.sku, p.sku_promo)::text
+    from public.quote_items i
+    left join public.products p on p.id = i.product_id
+   where i.quote_id = p_quote_id
+     and (i.product_id is null
+          or public.fn_texto_sem_enfeite(i.product_name) <> public.fn_texto_sem_enfeite(p.name)
+          or (public.fn_texto_sem_enfeite(i.product_sku) not in (
+                '', public.fn_texto_sem_enfeite(p.sku), public.fn_texto_sem_enfeite(p.sku_promo),
+                public.fn_texto_sem_enfeite(p.promo_code), public.fn_texto_sem_enfeite(p.supplier_reference))
+              and not exists (
+                select 1 from public.product_variants v
+                 where v.product_id = p.id
+                   and public.fn_texto_sem_enfeite(i.product_sku) in (
+                     public.fn_texto_sem_enfeite(v.sku), public.fn_texto_sem_enfeite(v.sku_promo),
+                     public.fn_texto_sem_enfeite(v.promo_code), public.fn_texto_sem_enfeite(v.supplier_sku)))));
+$$;
+revoke all on function public.fn_quote_itens_fora_do_catalogo(uuid) from public, anon, authenticated;
+
+create or replace function public.fn_quote_itens_a_conferir(p_quote_id uuid)
+returns table (item_id uuid, nome_escrito text, codigo_escrito text, nome_catalogo text, codigo_catalogo text)
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  if auth.uid() is null or not (public.can_access_quote(p_quote_id) or public.coordenador_ve_orcamento(p_quote_id)) then
+    raise exception 'Orçamento não encontrado ou fora do seu acesso.' using errcode = '42501';
+  end if;
+  return query select * from public.fn_quote_itens_fora_do_catalogo(p_quote_id);
+end;
+$$;
+revoke all on function public.fn_quote_itens_a_conferir(uuid) from public, anon;
+grant execute on function public.fn_quote_itens_a_conferir(uuid) to authenticated;
+comment on function public.fn_quote_itens_a_conferir(uuid) is
+  'Itens a mao ou escritos diferente do catalogo, lado a lado com o catalogo, para quem aprova.';
+
+-- menor valor por peca que a tabela oficial cobra pela tecnica; sem a tecnica na tabela, o menor de todos
+create or replace function public.fn_menor_preco_de_gravacao(p_tecnica text, p_observacao text)
+returns numeric
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  with precos as (
+    select greatest(f.preco_unitario * (1 + coalesce(t.markup_percent, 0) / 100), coalesce(t.preco_minimo_unitario, 0)) as preco,
+           (public.fn_texto_sem_enfeite(p_tecnica) <> '' and public.fn_texto_sem_enfeite(p_tecnica) in (
+              public.fn_texto_sem_enfeite(t.nome), public.fn_texto_sem_enfeite(t.nome_grupo), public.fn_texto_sem_enfeite(t.grupo_tecnica)))
+             or (t.codigo_tabela <> '' and coalesce(p_observacao, '') like '%' || t.codigo_tabela || '%') as da_tecnica
+      from public.tabela_preco_gravacao_oficial t
+      join public.tabela_preco_gravacao_oficial_faixa f on f.tabela_preco_gravacao_id = t.id
+     where t.ativo and f.preco_unitario > 0
+  )
+  select coalesce(min(preco) filter (where da_tecnica), min(preco)) from precos;
+$$;
+revoke all on function public.fn_menor_preco_de_gravacao(text, text) from public, anon, authenticated;
 
 create or replace function public.fn_quote_motivos_de_aprovacao(p_quote_id uuid)
 returns text[]
@@ -61,9 +146,10 @@ begin
   if (select free_price_mode from public.quote_commercial_rules limit 1) = 'livre' then
     return v_motivos;
   end if;
-  if exists (select 1 from public.quote_items where quote_id = p_quote_id and product_id is null) then
-    v_motivos := v_motivos || 'item_manual'::text;
-  end if;
+  select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}')
+    into v_motivos
+    from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x
+    join public.quote_items i on i.id = x.item_id;
 
   for r in
     select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_count,
@@ -91,9 +177,24 @@ begin
        order by (a.location_code is not distinct from nullif(r.location_code, '')) desc, a.location_order, a.id
        limit 1;
     end if;
-    -- produto sem area cadastrada: a tela avisa e o vendedor segue
-    continue when v_area is null and not exists (
-      select 1 from public.print_area_techniques a where a.product_id = r.product_id and a.is_active);
+    -- produto sem area cadastrada: a tela avisa e o vendedor segue, desde que cobre ao menos o piso da tabela
+    if v_area is null and not exists (
+      select 1 from public.print_area_techniques a where a.product_id = r.product_id and a.is_active) then
+      if r.total < round(public.fn_menor_preco_de_gravacao(r.technique_name, r.notes) * r.quantity, 2) then
+        v_motivos := v_motivos || 'gravacao_abaixo_da_tabela'::text;
+      end if;
+      continue;
+    end if;
+    -- a area e de uma tecnica e o nome escrito e o de outra da tabela
+    if exists (
+      select 1 from public.print_area_techniques a
+        join public.tabela_preco_gravacao_oficial t on t.id = a.tabela_preco_id
+        join public.tabela_preco_gravacao_oficial o on o.id <> t.id
+         and public.fn_texto_sem_enfeite(o.nome) = public.fn_texto_sem_enfeite(r.technique_name)
+       where a.id = v_area and public.fn_texto_sem_enfeite(t.nome) <> public.fn_texto_sem_enfeite(r.technique_name)) then
+      v_motivos := v_motivos || 'gravacao_fora_da_tabela'::text;
+      continue;
+    end if;
     v_preco := case when v_area is not null then
       public.fn_get_customization_price(v_area, r.quantity, coalesce(r.colors_count, 1), r.width_cm, r.height_cm) end;
     if v_preco is null or (v_preco ->> 'success')::boolean is not true
@@ -116,6 +217,12 @@ set search_path = pg_catalog, pg_temp
 as $$
 begin
   new.reasons := public.fn_quote_motivos_de_aprovacao(new.quote_id);
+  -- quem decide le o que o servidor calculou, nao o que veio no pedido
+  select greatest(coalesce(q.real_discount_percent, 0), 0), coalesce(l.max_discount_percent, 0)
+    into new.requested_discount_percent, new.max_allowed_percent
+    from public.quotes q
+    left join public.seller_discount_limits l on l.user_id = coalesce(q.seller_id, q.created_by)
+   where q.id = new.quote_id;
   return new;
 end;
 $$;
@@ -129,6 +236,64 @@ create policy dar_insert_scope on public.discount_approval_requests for insert t
   with check (seller_id = (select auth.uid()) and exists (
     select 1 from public.quotes q
      where q.id = quote_id and (q.seller_id = (select auth.uid()) or q.created_by = (select auth.uid()))));
+
+CREATE OR REPLACE FUNCTION public.compute_quote_snapshot_hash(_quote_id uuid)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  _hash_input text;
+  _quote_data text;
+  _items_data text;
+  _personalizations_data text;
+BEGIN
+  SELECT 
+    COALESCE(client_id::text, '') || '|' ||
+    COALESCE(client_name, '') || '|' ||
+    COALESCE(subtotal::text, '0') || '|' ||
+    COALESCE(discount_percent::text, '0') || '|' ||
+    COALESCE(discount_amount::text, '0') || '|' ||
+    COALESCE(negotiation_markup_percent::text, '0') || '|' ||
+    COALESCE(total::text, '0')
+  INTO _quote_data
+  FROM public.quotes
+  WHERE id = _quote_id;
+
+  -- FIX QBP-02: usa product_id + sort_order como chave estável (sem qi.id volátil)
+  SELECT COALESCE(string_agg(
+    COALESCE(qi.product_id::text, '') || ':' ||
+    COALESCE(qi.product_sku, '') || ':' ||
+    COALESCE(qi.quantity::text, '0') || ':' ||
+    COALESCE(qi.unit_price::text, '0') || ':' ||
+    COALESCE(qi.subtotal::text, '0') || ':' ||
+    jsonb_build_array(qi.product_name, qi.product_description)::text,
+    '|' ORDER BY qi.sort_order, qi.product_id
+  ), '') INTO _items_data
+  FROM public.quote_items qi
+  WHERE qi.quote_id = _quote_id;
+
+  -- FIX QBP-02: personalizations sem qip.id
+  SELECT COALESCE(string_agg(
+    COALESCE(qip.technique_id::text, '') || ':' ||
+    COALESCE(qip.colors_count::text, '0') || ':' ||
+    COALESCE(qip.positions_count::text, '0') || ':' ||
+    COALESCE(qip.total_cost::text, '0') || ':' ||
+    jsonb_build_array(qip.technique_name, qip.notes, qip.location_code, qip.width_cm, qip.height_cm, qip.personalized_quantity)::text,
+    '|' ORDER BY qi.sort_order, qip.technique_id, qip.location_code, qip.notes, qip.total_cost
+  ), '') INTO _personalizations_data
+  FROM public.quote_item_personalizations qip
+  JOIN public.quote_items qi ON qi.id = qip.quote_item_id
+  WHERE qi.quote_id = _quote_id;
+
+  _hash_input := COALESCE(_quote_data, '') || '||' || 
+                 COALESCE(_items_data, '') || '||' || 
+                 COALESCE(_personalizations_data, '');
+
+  RETURN encode(extensions.digest(_hash_input, 'sha1'), 'hex');
+END;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.assert_quote_discount_integrity(_quote_id uuid)
  RETURNS void
