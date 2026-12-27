@@ -1,5 +1,25 @@
 -- Rollback de 20270102145000_rotinas_internas_so_no_servidor.sql
 -- Reabre exatamente as 112 funcoes que estavam abertas ao usuario logado antes da aplicacao, e so para ele.
+--
+-- ORDEM INVERSA DAS APLICACOES, SEMPRE. NAO RODA com a 20270103215600 ou a 20270103215900 aplicadas: esta volta devolve
+-- regras antigas que reabririam o que aquelas duas encerram. Volte antes, nesta ordem: 20270103215900, 20270103215600,
+-- 20270102146000. A checagem abaixo olha o estado do banco, nao o registro, e recusa se alguma ainda estiver aplicada.
+do $$
+declare
+  v_aplicadas text;
+begin
+  select string_agg(v, ', ' order by v desc) into v_aplicadas from (
+    select '20270103215900' v where not has_function_privilege('service_role', 'public.magazine_publish_atomic(uuid)', 'execute')
+    union all
+    select '20270103215600' where not has_function_privilege('service_role', 'public.get_quote_approval_summary(text)', 'execute')
+    union all
+    select '20270102146000' where exists (select 1 from public.esteira_rpcs_protegidas where motivo like '%(20270102146000)')
+  ) a;
+  if v_aplicadas is not null then
+    raise exception 'Volta da 20270102145000 recusada: volte antes a(s) %.', v_aplicadas using errcode = '55000';
+  end if;
+end $$;
+
 CREATE OR REPLACE FUNCTION public.fn_auto_revoke_secdef_public_execute()
  RETURNS event_trigger
  LANGUAGE plpgsql
