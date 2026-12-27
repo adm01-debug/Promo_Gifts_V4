@@ -22,6 +22,20 @@ import { logger } from '@/lib/logger';
 
 const CONFIRM_PHRASE = 'EXCLUIR MINHA CONTA';
 
+interface AnonymizeResult {
+  wiped?: { login_attempts?: number | string; consents?: number | string; sessions?: string };
+}
+
+function pendingParts(wiped: AnonymizeResult['wiped']): string {
+  return [
+    wiped?.login_attempts === 'failed' ? 'histórico de logins' : null,
+    wiped?.consents === 'failed' ? 'consentimentos' : null,
+    wiped?.sessions === 'partial' ? 'sessões abertas em outros aparelhos' : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
 interface AnonymizeAccountDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,14 +55,25 @@ export function AnonymizeAccountDialog({ open, onOpenChange }: AnonymizeAccountD
   const handleConfirm = async () => {
     setLoading(true);
     try {
-      const { error } = await invokeEdge('anonymize-user', {
+      // Uma única tentativa, com folga: repetir a exclusão pode rodar duas vezes.
+      const { data, error } = await invokeEdge<AnonymizeResult>('anonymize-user', {
         body: { confirm_phrase: CONFIRM_PHRASE },
         op: 'anonymize_user',
+        maxRetries: 1,
+        timeoutMs: 60_000,
       });
       if (error) throw new Error(error.message);
-      toast.success('Conta anonimizada', {
-        description: 'Seus dados pessoais foram removidos e o acesso foi encerrado.',
-      });
+      const pending = pendingParts(data?.wiped);
+      if (pending) {
+        toast.warning('Conta anonimizada em parte', {
+          description: `Ainda não foram apagados: ${pending}. Contate o suporte.`,
+          duration: 20_000,
+        });
+      } else {
+        toast.success('Conta anonimizada', {
+          description: 'Seus dados pessoais foram removidos e o acesso foi encerrado.',
+        });
+      }
       onOpenChange(false);
       try {
         await signOut({ allDevices: true });
@@ -58,7 +83,8 @@ export function AnonymizeAccountDialog({ open, onOpenChange }: AnonymizeAccountD
     } catch (err) {
       logger.error('[AnonymizeAccountDialog] anonymize error:', err);
       toast.error('Não foi possível anonimizar a conta', {
-        description: 'Nada foi alterado de forma irreversível. Tente novamente ou contate o suporte.',
+        description:
+          'A operação pode ter sido feita só em parte. Não repita sem falar com o suporte.',
       });
     } finally {
       setLoading(false);

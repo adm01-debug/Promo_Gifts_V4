@@ -66,7 +66,9 @@ export function BridgeCallDetailDrawer({ sample, open, onOpenChange }: Props) {
             </Badge>
           </SheetTitle>
           <SheetDescription>
-            Use o request-id para correlacionar com os logs do edge function.
+            {sample.serverRequestId
+              ? 'Use o request-id para correlacionar com os logs do edge function.'
+              : 'Este id foi gerado no navegador: o servidor não o devolveu.'}
           </SheetDescription>
         </SheetHeader>
 
@@ -184,11 +186,11 @@ export function BridgeCallDetailDrawer({ sample, open, onOpenChange }: Props) {
           )}
 
           {/* Hint p/ logs do servidor */}
-          {sample.requestId && (
+          {sample.serverRequestId && (
             <div className="border-t border-border/50 pt-3 text-[11px] text-muted-foreground">
               💡 Para encontrar este request nos logs do edge function, busque por:
               <code className="mt-1 block rounded bg-muted/50 px-2 py-1 font-mono">
-                req_id={sample.requestId}
+                req_id={sample.serverRequestId}
               </code>
             </div>
           )}

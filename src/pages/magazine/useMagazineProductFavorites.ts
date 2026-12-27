@@ -1,61 +1,56 @@
-import { useCallback, useEffect, useState } from 'react';
+/**
+ * Favoritos da etapa de produtos da revista: são os mesmos do site
+ * (`useFavoritesStore` + lista padrão em `favorite_items`).
+ */
+import { useCallback, useEffect } from 'react';
+import { useFavoriteBulkAdd } from '@/hooks/favorites/useFavoriteBulkAdd';
+import { logger } from '@/lib/logger';
+import { favoritesBelongToOther } from '@/stores/favoritesOwner';
+import { useFavoritesStore } from '@/stores/useFavoritesStore';
 
-const PREFIX = 'magazine:product-favorites:v1';
-const MAX_FAVORITES = 500;
+/** Lista antiga, só do navegador. Nunca é apagada: só é juntada à do site. */
+const LEGACY_PREFIX = 'magazine:product-favorites:v1';
 
-function key(userId: string): string {
-  return `${PREFIX}:${encodeURIComponent(userId)}`;
+function legacyKey(userId: string): string {
+  return `${LEGACY_PREFIX}:${encodeURIComponent(userId)}`;
 }
 
-function read(userId: string): Set<string> {
-  if (typeof window === 'undefined') return new Set();
+function readLegacy(userId: string): string[] {
   try {
-    const value = JSON.parse(window.localStorage.getItem(key(userId)) ?? '[]');
-    if (!Array.isArray(value)) return new Set();
-    return new Set(
-      value
-        .filter((id): id is string => typeof id === 'string' && id.length <= 100)
-        .slice(0, MAX_FAVORITES),
-    );
+    const value: unknown = JSON.parse(window.localStorage.getItem(legacyKey(userId)) ?? '[]');
+    if (!Array.isArray(value)) return [];
+    return value.filter((id): id is string => typeof id === 'string' && id.length <= 100);
   } catch {
-    return new Set();
-  }
-}
-
-function write(userId: string, ids: Set<string>): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(key(userId), JSON.stringify([...ids].slice(0, MAX_FAVORITES)));
-  } catch {
-    // Favoritos são conveniência local; falha de storage não bloqueia a edição.
+    return [];
   }
 }
 
 export function useMagazineProductFavorites(userId: string) {
-  const [favorites, setFavorites] = useState<Set<string>>(() => read(userId));
+  const favorites = useFavoritesStore((s) => s.favoriteIds);
+  const { addMany, removeAll } = useFavoriteBulkAdd();
 
-  useEffect(() => setFavorites(read(userId)), [userId]);
-
+  // Junta a lista antiga na primeira abertura. "local" = entrou no aparelho, mas
+  // a conta não respondeu: tenta de novo só com o que continua favoritado.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === key(userId)) setFavorites(read(userId));
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [userId]);
+    if (userId === 'anonymous' || favoritesBelongToOther(userId)) return;
+    const flag = `${legacyKey(userId)}:merged`;
+    const state = window.localStorage.getItem(flag);
+    if (state === 'done') return;
+    const { isFavorite } = useFavoritesStore.getState();
+    const ids = readLegacy(userId).filter((id) => state !== 'local' || isFavorite(id));
+    if (ids.length === 0) return;
+    addMany(ids.map((productId) => ({ productId })))
+      .then((result) => window.localStorage.setItem(flag, result.remote ? 'done' : 'local'))
+      .catch((error: unknown) => logger.warn('[revista] favoritos antigos não juntados', error));
+  }, [userId, addMany]);
 
   const toggleFavorite = useCallback(
     (productId: string) => {
-      setFavorites((current) => {
-        const next = new Set(current);
-        if (next.has(productId)) next.delete(productId);
-        else if (next.size < MAX_FAVORITES) next.add(productId);
-        write(userId, next);
-        return next;
-      });
+      const isFavorite = useFavoritesStore.getState().isFavorite(productId);
+      const change = isFavorite ? removeAll([productId]) : addMany([{ productId }]);
+      change.catch((error: unknown) => logger.warn('[revista] favorito não salvo', error));
     },
-    [userId],
+    [addMany, removeAll],
   );
 
   return { favorites, toggleFavorite };
