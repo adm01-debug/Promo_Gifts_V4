@@ -1,4 +1,4 @@
-import { Database, Trophy, Workflow, Plug } from 'lucide-react';
+import { Database, Trophy, Workflow, Plug, ShieldCheck } from 'lucide-react';
 
 /**
  * Contrato canônico de chaves esperadas por feature.
@@ -129,6 +129,20 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         name: 'MCP_SHARED_SECRET',
         severity: 'recommended',
         impact: 'Necessário apenas se MCP estiver ativado. Sem ele, o canal é rejeitado.',
+      },
+    ],
+  },
+  {
+    id: 'upload_scan',
+    label: 'Antivírus de arquivos',
+    description: 'VirusTotal confere cada arquivo antes de guardá-lo.',
+    Icon: ShieldCheck,
+    uiSurfaces: ['Envio de imagens (secure-upload)'],
+    keys: [
+      {
+        name: 'VIRUSTOTAL_API_KEY',
+        severity: 'required',
+        impact: 'Sem a chave, o envio de imagens é recusado (503).',
       },
     ],
   },
