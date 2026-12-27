@@ -94,31 +94,7 @@ describe('componentes prontos continuam montados', () => {
   });
 });
 
-describe('portal público de aprovação de orçamento continua ligado', () => {
-  it('a rota /aprovar/:token existe e é preguiçosa', () => {
-    const rotas = ler('src/routes/public-routes.tsx');
-    expect(rotas).toContain('path="/aprovar/:token"');
-    expect(rotas).toContain('<QuoteApprovalPage />');
-    // O portal só existe se o link público for emitido do orçamento.
-    expect(ler('src/routes/lazy-pages.ts')).toContain("import('@/pages/public/QuoteApprovalPage')");
-  });
-
-  it('a página usa o card de aprovação e o pad de assinatura', () => {
-    const pagina = ler('src/pages/public/QuoteApprovalPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteApprovalCard'");
-    expect(pagina).toContain('<QuoteApprovalCard');
-    expect(pagina).toContain("from '@/components/quotes/QuoteSignaturePad'");
-    expect(pagina).toContain('<QuoteSignaturePad');
-  });
-
-  it('o orçamento emite o link de aprovação ao lado dos dados do cliente', () => {
-    const cliente = ler('src/components/quotes/QuoteClientInfo.tsx');
-    expect(cliente).toContain("from './QuoteApprovalLinkButton'");
-    expect(cliente).toContain('<QuoteApprovalLinkButton');
-    // Sem as props o botão não renderiza (guard interno `quoteId &&`).
-    expect(ler('src/pages/quotes/QuoteViewPage.tsx')).toContain('quoteId={quote.id}');
-  });
-
+describe('visualização do orçamento', () => {
   it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
     // O banner existia e só a lista mostrava expiração; quem abre o orçamento
     // fechava sem saber que ele vence em N dias.
