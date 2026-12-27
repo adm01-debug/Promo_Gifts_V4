@@ -27,9 +27,11 @@ export function buildProductJsonLd(product: Product) {
       '@type': 'Brand',
       name: product.supplier?.name || product.brand || 'Promo Gifts',
     },
-    offers: {
+    // Sem preço não há oferta: declarar R$ 0,00 faz o Google exibir o brinde como
+    // gratuito. Produto sob orçamento sai com `offers` indefinido.
+    offers: product.price && product.price > 0 ? {
       '@type': 'Offer',
-      price: product.price ?? 0,
+      price: product.price,
       priceCurrency: 'BRL',
       priceValidUntil: nextYear.toISOString().split('T')[0],
       itemCondition: 'https://schema.org/NewCondition',
@@ -41,7 +43,7 @@ export function buildProductJsonLd(product: Product) {
             : 'https://schema.org/LimitedAvailability',
       seller: { '@type': 'Organization', name: 'Promo Gifts' },
       url: currentUrl,
-    },
+    } : undefined,
     category: product.category?.name,
     material: product.materials?.join(', '),
   };

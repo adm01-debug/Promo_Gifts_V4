@@ -9,6 +9,7 @@ import { ProductCardSkeleton } from '@/components/loading/ModernSkeletons';
 import { InlineFilterBar } from '@/components/filters/StickyFilterBar';
 import { useProductsColorsBatch } from '@/hooks/products/useProductsColorsBatch';
 import { useStockVelocityPrefetch } from '@/hooks/intelligence';
+import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 import type { VirtualizedProductGridProps } from './VirtualizedProductGrid.types';
 
 function VirtualizedProductGridInner({
@@ -46,14 +47,19 @@ function VirtualizedProductGridInner({
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   // In list mode, always 1 column; in grid mode use columns prop
-  const effectiveColumns = viewMode === 'list' ? 1 : columns;
+  // No celular a escolha de colunas (mínimo 3) espremia o card; mesma regra das outras grades.
+  const isPhone = useMediaQuery('(max-width: 639px)');
+  const isTinyPhone = useMediaQuery('(max-width: 359px)');
+  const maxColumns = isTinyPhone ? 1 : isPhone ? 2 : columns;
+  const effectiveColumns = viewMode === 'list' ? 1 : Math.min(columns, maxColumns);
 
   // Column gap varies by density, row gap is always consistent
   const colGapPx = useMemo(() => {
+    if (isPhone) return 12;
     if (effectiveColumns >= 8) return 16;
     if (effectiveColumns >= 6) return 24;
     return 32;
-  }, [effectiveColumns]);
+  }, [effectiveColumns, isPhone]);
   const rowGapPx = viewMode === 'list' ? 8 : 32;
 
   // Hidrata cores nos cards cujo fetch principal (lightweight) nao trouxe `colors`.
@@ -354,7 +360,7 @@ function VirtualizedProductGridInner({
                         gridTemplateColumns: `repeat(${effectiveColumns}, minmax(0, 1fr))`,
                         columnGap: `${colGapPx}px`,
                         paddingLeft: '0.5rem',
-                        paddingRight: '1.5rem',
+                        paddingRight: isPhone ? '0.5rem' : '1.5rem',
                         paddingBottom: `${rowGapPx}px`,
                         isolation: 'isolate',
                       }),
