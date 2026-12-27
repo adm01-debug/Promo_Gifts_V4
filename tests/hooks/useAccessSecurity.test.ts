@@ -32,6 +32,26 @@ describe("useAccessSecurity", () => {
     expect(result.current.blockedLogs).toEqual([]);
   });
 
+  it("lê e grava nas tabelas que o login consulta (fn_check_login_allowed)", async () => {
+    const { result } = renderHookWithProviders(() => useAccessSecurity());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(mockedFrom.mock.calls.map(([t]) => t)).toEqual([
+      "access_security_settings",
+      "ip_whitelist",
+      "city_whitelist",
+      "access_blocked_log",
+    ]);
+
+    mockedFrom.mockClear();
+    mockedFrom.mockReturnValueOnce(makeChain({
+      data: { id: "c1", city_name: "São Paulo", state: "SP", country_code: "BR", is_active: true, created_at: "" },
+      error: null,
+    }));
+    await act(async () => { await result.current.addCity("São Paulo", "SP"); });
+    expect(mockedFrom).toHaveBeenCalledWith("city_whitelist");
+    expect(result.current.cities).toHaveLength(1);
+  });
+
   it("addIp insere e retorna true em sucesso", async () => {
     const { result } = renderHookWithProviders(() => useAccessSecurity());
     await waitFor(() => expect(result.current.isLoading).toBe(false));

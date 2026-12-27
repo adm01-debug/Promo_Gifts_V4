@@ -11,16 +11,17 @@ import {
 import { ShieldAlert } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { describeBlockReason } from '@/lib/security/blockedAccess';
 
 interface BlockedLog {
   id: string;
   created_at: string;
-  user_email: string | null;
-  ip_address: unknown;
-  error_message: string | null;
-  operation: string;
-  table_name: string;
-  user_agent: string | null;
+  email: string | null;
+  ip_address: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  block_reason: string;
 }
 
 interface BlockedLogsTabProps {
@@ -31,16 +32,16 @@ export function BlockedLogsTab({ logs }: BlockedLogsTabProps) {
   return (
     <Card className="border-border/50">
       <CardHeader>
-        <CardTitle className="text-base">Últimos Acessos Negados (RLS)</CardTitle>
+        <CardTitle className="text-base">Últimos Acessos Bloqueados</CardTitle>
         <CardDescription>
-          Registro das últimas 50 negações de acesso pelo Row Level Security
+          Registro das últimas 50 tentativas de entrada barradas pelas travas de login
         </CardDescription>
       </CardHeader>
       <CardContent>
         {logs.length === 0 ? (
           <div className="py-8 text-center text-muted-foreground">
             <ShieldAlert className="mx-auto mb-2 h-8 w-8 opacity-40" />
-            Nenhum acesso negado registrado
+            Nenhum acesso bloqueado registrado
           </div>
         ) : (
           <Table>
@@ -48,9 +49,9 @@ export function BlockedLogsTab({ logs }: BlockedLogsTabProps) {
               <TableRow>
                 <TableHead>Data/Hora</TableHead>
                 <TableHead>Usuário</TableHead>
-                <TableHead>Operação</TableHead>
-                <TableHead>Tabela</TableHead>
-                <TableHead>Erro</TableHead>
+                <TableHead>IP</TableHead>
+                <TableHead>Localização</TableHead>
+                <TableHead>Motivo</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -59,15 +60,15 @@ export function BlockedLogsTab({ logs }: BlockedLogsTabProps) {
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {format(new Date(log.created_at), 'dd/MM/yyyy HH:mm:ss', { locale: ptBR })}
                   </TableCell>
-                  <TableCell className="text-sm">{log.user_email || '—'}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="font-mono text-xs">
-                      {log.operation}
-                    </Badge>
+                  <TableCell className="text-sm">{log.email || '—'}</TableCell>
+                  <TableCell className="font-mono text-xs">{log.ip_address || '—'}</TableCell>
+                  <TableCell className="text-sm">
+                    {[log.city, log.state, log.country].filter(Boolean).join(', ') || '—'}
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{log.table_name}</TableCell>
-                  <TableCell className="max-w-48 truncate text-xs text-muted-foreground">
-                    {log.error_message || '—'}
+                  <TableCell>
+                    <Badge variant="outline" className="text-xs">
+                      {describeBlockReason(log.block_reason).label}
+                    </Badge>
                   </TableCell>
                 </TableRow>
               ))}

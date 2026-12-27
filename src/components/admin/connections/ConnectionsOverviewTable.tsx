@@ -60,6 +60,7 @@ const TYPE_META: Record<string, { label: string; Icon: typeof Database }> = {
   n8n: { label: 'n8n', Icon: Workflow },
   mcp: { label: 'MCP', Icon: Plug },
   webhook_outbound: { label: 'Webhook', Icon: Webhook },
+  promo_champions: { label: 'Promo Champions', Icon: Webhook },
 };
 
 interface BulkProgress {
