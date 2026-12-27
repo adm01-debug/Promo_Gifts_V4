@@ -6,7 +6,7 @@
  * round-trip snake_case ↔ camelCase.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 // ============================================================================
 // In-memory "Supabase" — cobre o subset usado por magazineService

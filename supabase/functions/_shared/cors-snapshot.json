@@ -1,5 +1,6 @@
 {
 <<<<<<< HEAD
+<<<<<<< HEAD
   "generated_at": "2026-12-22T15:18:52.634Z",
   "total": 112,
 =======
@@ -8,6 +9,12 @@
 >>>>>>> origin/claude/feat-enviar-orcamento-cliente-261226
   "counts": {
     "shared": 110,
+=======
+  "generated_at": "2026-12-27T03:39:03.694Z",
+  "total": 117,
+  "counts": {
+    "shared": 111,
+>>>>>>> origin/claude/feat-orcamento-codigo-261227-0150
     "inline": 0,
     "none": 6
   },
@@ -726,6 +733,14 @@
     },
     {
       "name": "quote-sync-promo-champions",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "quotes-lifecycle",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
