@@ -7,7 +7,10 @@
 -- diferente do catalogo (catalog_name_mode) e gravacao (engraving_price_mode). As tres nascem em 'livre': aplicar nao muda
 -- nada ate alguem ligar. Rascunho e sempre livre; a regra vale ao finalizar.
 -- O que passou na conferencia fica guardado (quote_price_checks): mudanca de nome no catalogo ou de preco na tabela nao
--- trava orcamento ja finalizado. Trocar o conteudo derruba a dispensa.
+-- trava orcamento ja finalizado. O que a gestao finalizou tambem dispensa a conferencia do desconto, para o vendedor
+-- responsavel conseguir anotar e enviar.
+-- So pede de novo o que muda preco, quantidade, produto, tecnica, tamanho da gravacao, desconto ou cliente. Texto livre
+-- (observacao, descricao, local, contato) nao pede.
 -- Usa o caminho de aprovacao que ja existe (discount_approval_requests), agora com o motivo gravado no pedido.
 -- A gravacao e reconhecida pela area do produto (technique_id = print_area_techniques.id), e nao mais so pelo texto
 -- da observacao: se o valor bate com a tabela oficial, passa sem pedir nada, venha da tela, do simulador, do modelo ou
@@ -15,8 +18,8 @@
 -- tecnica (ou do menor preco geral, se a tecnica nao estiver na tabela). Quem e da gestao finaliza direto.
 -- Nome ou codigo diferente do catalogo pede aprovacao, e fn_quote_itens_a_conferir mostra os dois lado a lado. Diferenca
 -- so de maiuscula, acento ou espaco nao conta.
--- A aprovacao vale para o que foi aprovado: nome, descricao e detalhes da gravacao entram na impressao do orcamento, e
--- desconto, limite e motivos do pedido sao preenchidos pelo servidor.
+-- A impressao do orcamento passa a ser um json inteiro, com o nome do item (que e o produto, no item a mao), a tecnica e
+-- o tamanho da gravacao. Desconto, limite e motivos do pedido sao preenchidos pelo servidor.
 -- Tambem: pedido aberto nao se resolve trocando o vendedor; o coordenador e avisado do pedido; so se pede aprovacao do
 -- proprio orcamento; e a quantidade minima vale para item marcado como parte de kit.
 -- Depende de 20270103100100, 20270103205600 e 20270103213000. Nao muda dado. Reaplicavel.
@@ -49,6 +52,7 @@ comment on column public.quote_commercial_rules.engraving_price_mode is
 create table if not exists public.quote_price_checks (
   quote_id      uuid primary key references public.quotes(id) on delete cascade,
   snapshot_hash text not null,
+  by_management boolean not null default false,
   checked_at    timestamptz not null default now()
 );
 comment on table public.quote_price_checks is 'Conteudo do orcamento que ja passou na conferencia de preco ao finalizar.';
@@ -56,17 +60,18 @@ alter table public.quote_price_checks enable row level security;
 revoke all on public.quote_price_checks from public, anon, authenticated;
 grant all on public.quote_price_checks to service_role;
 
-create or replace function public.fn_quote_marcar_conferido(p_quote_id uuid, p_snapshot text)
+create or replace function public.fn_quote_marcar_conferido(p_quote_id uuid, p_snapshot text, p_gestao boolean)
 returns void
 language sql
 security definer
 set search_path = pg_catalog, pg_temp
 as $$
-  insert into public.quote_price_checks as c (quote_id, snapshot_hash) values (p_quote_id, p_snapshot)
-  on conflict (quote_id) do update set snapshot_hash = excluded.snapshot_hash, checked_at = now()
-   where c.snapshot_hash is distinct from excluded.snapshot_hash;
+  insert into public.quote_price_checks as c (quote_id, snapshot_hash, by_management) values (p_quote_id, p_snapshot, p_gestao)
+  on conflict (quote_id) do update
+     set snapshot_hash = excluded.snapshot_hash, by_management = excluded.by_management, checked_at = now()
+   where c.snapshot_hash is distinct from excluded.snapshot_hash or (excluded.by_management and not c.by_management);
 $$;
-revoke all on function public.fn_quote_marcar_conferido(uuid, text) from public, anon, authenticated;
+revoke all on function public.fn_quote_marcar_conferido(uuid, text, boolean) from public, anon, authenticated;
 
 alter table public.discount_approval_requests add column if not exists reasons text[] not null default '{}';
 comment on column public.discount_approval_requests.reasons is
@@ -286,60 +291,25 @@ create policy dar_insert_scope on public.discount_approval_requests for insert t
 
 CREATE OR REPLACE FUNCTION public.compute_quote_snapshot_hash(_quote_id uuid)
  RETURNS text
- LANGUAGE plpgsql
+ LANGUAGE sql
  STABLE
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
-DECLARE
-  _hash_input text;
-  _quote_data text;
-  _items_data text;
-  _personalizations_data text;
-BEGIN
-  SELECT 
-    COALESCE(client_id::text, '') || '|' ||
-    COALESCE(client_name, '') || '|' ||
-    COALESCE(subtotal::text, '0') || '|' ||
-    COALESCE(discount_percent::text, '0') || '|' ||
-    COALESCE(discount_amount::text, '0') || '|' ||
-    COALESCE(negotiation_markup_percent::text, '0') || '|' ||
-    COALESCE(total::text, '0')
-  INTO _quote_data
-  FROM public.quotes
-  WHERE id = _quote_id;
-
-  -- FIX QBP-02: usa product_id + sort_order como chave estável (sem qi.id volátil)
-  SELECT COALESCE(string_agg(
-    COALESCE(qi.product_id::text, '') || ':' ||
-    COALESCE(qi.product_sku, '') || ':' ||
-    COALESCE(qi.quantity::text, '0') || ':' ||
-    COALESCE(qi.unit_price::text, '0') || ':' ||
-    COALESCE(qi.subtotal::text, '0') || ':' ||
-    jsonb_build_array(qi.product_name, qi.product_description)::text,
-    '|' ORDER BY qi.sort_order, qi.product_id
-  ), '') INTO _items_data
-  FROM public.quote_items qi
-  WHERE qi.quote_id = _quote_id;
-
-  -- FIX QBP-02: personalizations sem qip.id
-  SELECT COALESCE(string_agg(
-    COALESCE(qip.technique_id::text, '') || ':' ||
-    COALESCE(qip.colors_count::text, '0') || ':' ||
-    COALESCE(qip.positions_count::text, '0') || ':' ||
-    COALESCE(qip.total_cost::text, '0') || ':' ||
-    jsonb_build_array(qip.technique_name, qip.notes, qip.location_code, qip.width_cm, qip.height_cm, qip.personalized_quantity)::text,
-    '|' ORDER BY qi.sort_order, qip.technique_id, qip.location_code, qip.notes, qip.total_cost
-  ), '') INTO _personalizations_data
-  FROM public.quote_item_personalizations qip
-  JOIN public.quote_items qi ON qi.id = qip.quote_item_id
-  WHERE qi.quote_id = _quote_id;
-
-  _hash_input := COALESCE(_quote_data, '') || '||' || 
-                 COALESCE(_items_data, '') || '||' || 
-                 COALESCE(_personalizations_data, '');
-
-  RETURN encode(extensions.digest(_hash_input, 'sha1'), 'hex');
-END;
+  -- json inteiro: texto digitado num campo nao se passa por outro campo
+  SELECT encode(extensions.digest(jsonb_build_object(
+    'orcamento', (SELECT jsonb_build_array(q.client_id, CASE WHEN q.client_id IS NULL THEN q.client_name END,
+                         coalesce(q.subtotal, 0), coalesce(q.discount_percent, 0), coalesce(q.discount_amount, 0),
+                         coalesce(q.negotiation_markup_percent, 0), coalesce(q.total, 0))
+                    FROM public.quotes q WHERE q.id = _quote_id),
+    'itens', (SELECT jsonb_agg(x.j ORDER BY x.j::text) FROM (
+                SELECT jsonb_build_array(qi.product_id, qi.product_variant_id, qi.product_name, coalesce(qi.product_sku, ''),
+                         qi.quantity, qi.unit_price, coalesce(qi.subtotal, 0),
+                         (SELECT jsonb_agg(g.j ORDER BY g.j::text) FROM (
+                            SELECT jsonb_build_array(p.technique_id, coalesce(p.technique_name, ''), p.colors_count, p.positions_count,
+                                     p.width_cm, p.height_cm, p.personalized_quantity, coalesce(p.total_cost, 0)) AS j
+                              FROM public.quote_item_personalizations p WHERE p.quote_item_id = qi.id) g)) AS j
+                  FROM public.quote_items qi WHERE qi.quote_id = _quote_id) x)
+  )::text, 'sha1'), 'hex');
 $function$;
 
 CREATE OR REPLACE FUNCTION public.assert_quote_discount_integrity(_quote_id uuid)
@@ -379,8 +349,15 @@ BEGIN
   END IF;
 
   -- Finalizado pela gestao vale como conferido.
-  IF _q.status NOT IN ('draft', 'pending_approval') AND public.is_supervisor_or_above(auth.uid()) THEN
-    PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot);
+  IF _q.status NOT IN ('draft', 'pending_approval') THEN
+    IF public.is_supervisor_or_above(auth.uid()) THEN
+      PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot, true);
+    ELSIF EXISTS (
+      SELECT 1 FROM public.quote_price_checks c
+      WHERE c.quote_id = _quote_id AND c.snapshot_hash = _snapshot AND c.by_management
+    ) THEN
+      RETURN;
+    END IF;
   END IF;
 
   -- Quem e da gestao finaliza direto. Vendedor segue a regra mesmo que o orcamento esteja no nome de um gestor.
@@ -414,7 +391,7 @@ BEGIN
   END IF;
   IF NOT _excede AND cardinality(_motivos) = 0 THEN
     IF _q.status NOT IN ('draft', 'pending_approval') THEN
-      PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot);
+      PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot, false);
     END IF;
     RETURN;
   END IF;
@@ -447,7 +424,7 @@ BEGIN
       AND dar.requested_discount_percent >= COALESCE(_q.real_discount_percent, 0)
       AND dar.quote_snapshot_hash = _snapshot
   ) THEN
-    PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot);
+    PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot, false);
     RETURN;
   END IF;
 
