@@ -16,8 +16,8 @@ export function UploadScanKeyCard() {
       <CardHeader>
         <CardTitle className="text-base">Antivírus de arquivos (VirusTotal)</CardTitle>
         <CardDescription>
-          Sem esta chave o sistema recusa o envio de imagens. Gere em virustotal.com, no menu da sua
-          conta, em “API key”.
+          Sem esta chave o envio passa só pela conferência local, sem antivírus. Gere em
+          virustotal.com, no menu da sua conta, em “API key”.
         </CardDescription>
       </CardHeader>
       <CardContent className="max-w-2xl">

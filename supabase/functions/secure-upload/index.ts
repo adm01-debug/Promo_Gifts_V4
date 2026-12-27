@@ -5,6 +5,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { getCredential } from "../_shared/credentials.ts";
 import { z } from "../_shared/zod-validate.ts";
+import { checkLocally } from "./local-check.ts";
 
 interface ScanLog {
   user_id: string;
@@ -17,6 +18,9 @@ interface ScanLog {
 
 // Mesmo teto dos buckets de destino (`personalization-images` e `quarantine`).
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+/** Aceitos só com a conferência local (sem antivírus configurado). */
+const LOCAL_ONLY_MIME = new Set(["application/pdf", "image/svg+xml"]);
 
 /** Tipos que seguem quando o arquivo não consta na base de verificação. */
 const RELEASABLE_UNKNOWN_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -63,6 +67,9 @@ function sniffMimeType(bytes: Uint8Array): string | null {
       bytes[7] === 0x70 && ((bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69 &&
       bytes[11] === 0x66) || (bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69 &&
       bytes[11] === 0x73))) return "image/avif";
+  if (bytes.length >= 5 && new TextDecoder().decode(bytes.slice(0, 5)) === "%PDF-") {
+    return "application/pdf";
+  }
   const head = new TextDecoder().decode(bytes.slice(0, 512)).trimStart().toLowerCase();
   // Detecta SVG mesmo sem estar em ALLOWED_MIME: quem declarar outro
   // tipo com conteúdo SVG cai no mismatch e é rejeitado do mesmo jeito.
@@ -102,11 +109,12 @@ Deno.serve(async (req) => {
     file_size: null,
     mime_type: null,
   };
+  let scanProvider = "virustotal";
   const insertScanLog = async (entry: Partial<ScanLog>) => {
     const statusCode = entry.status_code ?? 500;
     const details = entry.scan_result ?? {};
     const verdict = statusCode === 200
-      ? (details.not_in_database ? "not_in_database" : "clean")
+      ? (details.antivirus ?? (details.not_in_database ? "not_in_database" : "clean"))
       : details.pending_review
       ? "pending_review"
       : details.error
@@ -118,7 +126,7 @@ Deno.serve(async (req) => {
       file_size: scanMeta.file_size,
       file_hash: entry.hash && entry.hash !== "not_computed" ? entry.hash : null,
       mime_type: scanMeta.mime_type,
-      scan_provider: "virustotal",
+      scan_provider: scanProvider,
       scan_result: verdict,
       scan_response: { ...details, status_code: statusCode, bucket: entry.bucket ?? null },
       storage_path: entry.path ?? null,
@@ -228,7 +236,14 @@ Deno.serve(async (req) => {
 
     const declaredMime = (file.type || "").toLowerCase().replace("image/jpg", "image/jpeg");
     const sniffedMime = sniffMimeType(new Uint8Array(fileBuffer.slice(0, 512)));
-    if (!ALLOWED_MIME.has(declaredMime) || sniffedMime !== declaredMime) {
+    // fix: ssot-bypass — credential vault
+    const vtApiKey = await getCredential("VIRUSTOTAL_API_KEY");
+    if (!vtApiKey) {
+      scanProvider = "sem antivírus";
+      log.error("vt_key_missing", { user_id: auth.userId });
+    }
+    const allowedType = ALLOWED_MIME.has(declaredMime) || (!vtApiKey && LOCAL_ONLY_MIME.has(declaredMime));
+    if (!allowedType || sniffedMime !== declaredMime) {
       log.warn("upload_blocked_bad_type", {
         declared: file.type,
         sniffed: sniffedMime,
@@ -264,15 +279,29 @@ Deno.serve(async (req) => {
     };
     let targetBucket = "personalization-images";
     let targetPrefix = "verified";
-    // fix: ssot-bypass — credential vault
-    const vtApiKey = await getCredential("VIRUSTOTAL_API_KEY");
 
     // Só a impressão digital (SHA-256) sai daqui: o arquivo nunca é enviado a
     // serviço externo. Sem veredito, a regra por tipo abaixo decide.
     let notInDatabase = false;
+
     if (!vtApiKey) {
-      log.error("vt_key_missing", { user_id: auth.userId });
-      notInDatabase = true;
+      const local = await checkLocally(new Uint8Array(fileBuffer), declaredMime, file.name);
+      scanDetails = { source: "local", checked_at: scanDetails.checked_at, antivirus: "sem antivírus" };
+      if (!local.ok) {
+        await insertScanLog({
+          ...auditData,
+          path: `rejected/${folder}/${safeName}`,
+          status_code: 415,
+          scan_result: { ...scanDetails, error: true, reason: local.reason },
+        });
+        return log.respond(
+          new Response(JSON.stringify({ error: local.reason, request_id: requestId }), {
+            status: 415,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }),
+        );
+      }
+      scanDetails.reason = "Conferência local, sem antivírus";
     }
     if (vtApiKey) {
       try {
@@ -356,6 +385,22 @@ Deno.serve(async (req) => {
       .from(targetBucket)
       .upload(fileName, fileBuffer, { contentType: declaredMime, upsert: false });
 
+    // O bucket tem a própria lista de tipos (hoje sem PDF nem AVIF).
+    if (uploadError && /mime type/i.test(uploadError.message)) {
+      const reason = "Este tipo de arquivo ainda não pode ser guardado. Envie a imagem em PNG, JPG ou WebP.";
+      await insertScanLog({
+        ...auditData,
+        path: `rejected/${folder}/${safeName}`,
+        status_code: 415,
+        scan_result: { ...scanDetails, error: true, reason },
+      });
+      return log.respond(
+        new Response(JSON.stringify({ error: reason, request_id: requestId }), {
+          status: 415,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }),
+      );
+    }
     if (uploadError) throw uploadError;
 
     auditData.path = uploadData.path;
