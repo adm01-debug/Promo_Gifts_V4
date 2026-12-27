@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
+import { untypedFrom } from '@/lib/supabase-untyped';
 
 export interface KitArtworkHistoryEntry {
   /** `kit`: já está no bucket das artes. `mockup`: precisa ser copiada para lá. */
@@ -15,6 +16,12 @@ export interface KitArtworkHistoryEntry {
 }
 
 const HISTORY_LIMIT = 24;
+
+interface MockupLogoRow {
+  client_name: string | null;
+  logo_asset_path: string | null;
+  logo_url: string | null;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -39,8 +46,8 @@ export async function fetchKitArtworkHistory(userId: string): Promise<KitArtwork
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
       .limit(50),
-    supabase
-      .from('generated_mockups')
+    // `logo_asset_path` existe no banco e ainda não está em `types.ts`.
+    untypedFrom('generated_mockups')
       .select('logo_asset_path, logo_url, client_name')
       .eq('user_id', userId)
       .is('deleted_at', null)
@@ -58,7 +65,8 @@ export async function fetchKitArtworkHistory(userId: string): Promise<KitArtwork
       }
     }
   }
-  for (const row of mockups.data ?? []) {
+  const logos: MockupLogoRow[] = mockups.data ?? [];
+  for (const row of logos) {
     const path = row.logo_asset_path || extractMockupStoragePath(row.logo_url);
     if (path && !entries.has(path)) {
       const label = row.client_name ? `Logo de ${row.client_name}` : 'Logo de um mockup';

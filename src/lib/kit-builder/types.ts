@@ -2,6 +2,7 @@
  * Kit Builder Types
  * Tipos para o sistema de montagem de kits de brindes
  */
+import { mmToCm as freightMmToCm } from '@/lib/freight/units';
 
 // ============================================
 // TIPOS BASE
@@ -415,6 +416,8 @@ export interface ExternalProductForKit {
   length_mm?: number | null;
   width_mm?: number | null;
   height_mm?: number | null;
+  /** Capacidade em ml (squeeze, caneca). Serve só para barrar ml lido como cm. */
+  capacity_ml?: number | null;
   // Dimensões diretas em cm
   length_cm?: number | null;
   width_cm?: number | null;
@@ -447,6 +450,7 @@ export interface ExternalProductForKit {
 // ============================================
 
 export function mmToCm(mm: number | null | undefined): number | null {
-  if (mm === null || mm === undefined || mm <= 0) return null;
-  return mm / 10;
+  // Conversão única do sistema (`lib/freight/units`); no kit, zero é "sem medida".
+  const cm = freightMmToCm(mm);
+  return cm ? cm : null;
 }

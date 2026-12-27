@@ -40,7 +40,7 @@ export const KIT_PACKAGING_SELECT =
 // o alias `category_name:leaf_category_name` mantém a chave que
 // useKitBuilderTransformers.ts já lê, sem tocar no transformer/tipo.
 export const KIT_ITEM_SELECT =
-  'id, name, sku, sale_price, primary_image_url, images, dimensions, category_id, category_name:leaf_category_name, weight_g, materials, width_cm, height_cm, length_cm, colors, packing_classification, packing_type, product_type, allows_personalization, tags';
+  'id, name, sku, sale_price, primary_image_url, images, dimensions, category_id, category_name:leaf_category_name, weight_g, materials, width_cm, height_cm, length_cm, capacity_ml, colors, packing_classification, packing_type, product_type, allows_personalization, tags';
 
 export function isCanonicalPackagingProduct(product: ExternalProductForKit): boolean {
   return product.product_type === 'packaging';
