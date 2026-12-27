@@ -32,6 +32,22 @@
     "20261227151000": {
       "por": ["20270102090000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
+    },
+    "20261227160500": {
+      "por": ["(banco do Departamento Pessoal)"],
+      "motivo": "o destino é o projeto do DP, não o do Gifts; aqui a tabela colaboradores não existe"
+    },
+    "20270103180000": {
+      "por": ["20261226103000"],
+      "motivo": "era 20261226090000, número da indice_hash_das_fotos_volta; a trava de MFA já está em produção pela versão aplicada e este arquivo difere por uma linha, que libera v_mfa_pendencias para authenticated (comparado em 27/12/2026)"
+    },
+    "20270103181000": {
+      "por": ["20261225160000"],
+      "motivo": "era 20261227140000, número repetido; os mesmos itens já estão em produção pela versão aplicada, muda só a âncora usada para incluir CI_VITALITY_SECRET (comparado em 27/12/2026)"
+    },
+    "20270103182000": {
+      "por": ["20261225100000", "20261227152000"],
+      "motivo": "era 20261225240000, com hora 24 inválida; mesmo SQL da 20261225100000, já registrada no banco (comparado em 27/12/2026)"
     }
   }
 }
