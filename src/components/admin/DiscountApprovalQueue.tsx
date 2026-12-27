@@ -14,6 +14,7 @@ import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { createRespondToApproval } from '@/hooks/quotes/discountApprovalResponder';
+import { DiscountMarginAlert } from '@/components/admin/DiscountMarginAlert';
 import { useQuoteSellers } from '@/hooks/quotes/useQuoteSellers';
 import { pedidoEhMeu } from '@/lib/quotes/discountDecision';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +24,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, XCircle, ShieldAlert } from 'lucide-react';
 import { DiscountApprovalAuditTrail } from './DiscountApprovalAuditTrail';
-import { DiscountMarginAlert } from './DiscountMarginAlert';
 import {
   DiscountApprovalFilterBar,
   EMPTY_FILTERS,

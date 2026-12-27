@@ -4963,11 +4963,41 @@
         "manual"
       ],
       "reason": "replay local da cadeia de migrations em cluster descartavel; sem chamador no repo, uso manual"
+    },
+    {
+      "id": "check-migrations",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-migrations.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-migrations.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Conferencia manual de migrations (o gate de CI usa check-migrations-sync-log-gate). Roda na raiz do sistema, sem gatilho automatico por decisao registrada."
+    },
+    {
+      "id": "check-promo-tarefas",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Reprova edicao local da copia vendor do promo-tarefas. Roda na raiz de um sistema que recebeu a copia, com --kit apontando o checkout; uso manual, sem gatilho automatico."
     }
   ],
   "ci": [
     {
-      "file": ".github/workflows/deploy-gates.yml",
+      "file": ".github/workflows/static-checks.yml",
       "events": [
         "PR",
         "pushmain"

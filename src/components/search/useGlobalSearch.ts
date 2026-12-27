@@ -444,42 +444,32 @@ export function useGlobalSearch() {
 
       if (intent.type === 'quote' || intent.type === 'mixed') {
         try {
-          // Orcamentos ficam no banco do app (nao no CRM externo); a RLS limita o escopo.
-          const safe = (v: string) => v.replace(/[%_\(),*"]/g, '').trim();
-          // ilike isolado so precisa remover curingas; virgula e parenteses fazem parte de nomes.
-          const clientName = String(intent.filters.clientName ?? '')
-            .replace(/[%_\\*]/g, '')
-            .trim();
-          // Numeracao gerada: N/AA a partir de 10001. Menos que isso e medida ou ano.
-          const number = /\b\d{1,9}\/\d{2}\b|\b\d{5,9}\b/.exec(searchQuery)?.[0] ?? '';
-          const typed = intent.type === 'mixed' ? safe(searchQuery) : '';
-          // Busca mista sem texto aproveitavel nao lista orcamentos aleatorios.
-          if (intent.type === 'quote' || clientName || number || typed) {
-            let builder = supabase
-              .from('quotes') // rls-allow: quotes_select_scope limita vendedor aos proprios
-              .select('id, quote_number, client_name, status, total')
-              .order('created_at', { ascending: false })
-              .limit(5);
-            if (intent.filters.status)
-              builder = builder.eq('status', String(intent.filters.status));
-            if (number) builder = builder.ilike('quote_number', `%${number}%`);
-            else if (clientName) builder = builder.ilike('client_name', `%${clientName}%`);
-            else if (typed)
-              builder = builder.or(`quote_number.ilike.%${typed}%,client_name.ilike.%${typed}%`);
-            const { data, error } = await builder;
-            if (error) throw error;
-            (data ?? []).forEach((q) => {
-              allResults.push({
-                id: q.id,
-                title: q.quote_number,
-                subtitle: `${q.client_name || 'Sem cliente'} - ${q.status} - ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(q.total || 0)}`,
-                type: 'quote',
-                href: `/orcamentos/${q.id}`,
-              });
-            });
+          const { selectCrm } = await import('@/lib/crm-db');
+          const filters: Record<string, unknown> = {};
+          if (intent.filters.status) filters.status = intent.filters.status;
+          const quotes = await selectCrm<Record<string, unknown>>('quotes', {
+            filters,
+            orderBy: { column: 'created_at', ascending: false },
+            limit: 5,
+          });
+          let filteredQuotes = quotes || [];
+          if (intent.filters.clientName) {
+            const cLower = intent.filters.clientName.toLowerCase();
+            filteredQuotes = filteredQuotes.filter((q) =>
+              (q.client_name as string)?.toLowerCase().includes(cLower),
+            );
           }
-        } catch (err) {
-          logger.warn('[global-search] busca de orcamentos falhou:', err);
+          filteredQuotes.forEach((q) => {
+            allResults.push({
+              id: q.id as string,
+              title: q.quote_number as string,
+              subtitle: `${q.client_name || 'Sem cliente'} • ${q.status} • ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((q.total as number) || 0)}`,
+              type: 'quote',
+              href: `/orcamentos/${q.id}`,
+            });
+          });
+        } catch {
+          /* silent */
         }
       }
 
