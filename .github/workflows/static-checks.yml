@@ -139,6 +139,28 @@ jobs:
             console.log(`✅ Allowlist estática válida: ${b.functions.length} funções documentadas (${at})`);
           EOF
 
+      # ── ex-ci.yml (desligado em 14/11/2026) ─────────────────────────────────
+      # Só ele rodava estas seis. Nenhuma usa banco nem segredo; juntas levam segundos.
+      # Todas rodam mesmo que uma reprove, para o vermelho mostrar tudo de uma vez.
+      - name: Segurança — migrations, chave de serviço e edge functions
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          set -uo pipefail
+          falhou=0
+          for conferencia in \
+            check-no-db-push \
+            check-security-definer-hardening \
+            check-service-role-rpc-consumers \
+            check-edge-cors-headers \
+            check-edge-request-id-propagation \
+            check-edge-structured-logging
+          do
+            echo "::group::${conferencia}"
+            node "scripts/${conferencia}.mjs" || { falhou=1; echo "::error::${conferencia} reprovou"; }
+            echo "::endgroup::"
+          done
+          exit "$falhou"
+
       # ── ex-automation-local.yml ─────────────────────────────────────────────
       # scripts/automation.config.json (`ci`) aponta para este arquivo: o doctor
       # exige gatilho PR + push em main e o comando abaixo numa linha `run:`.

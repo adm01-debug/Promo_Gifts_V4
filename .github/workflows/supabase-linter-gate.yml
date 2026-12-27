@@ -12,7 +12,7 @@ on:
       - 'src/integrations/supabase/**'
       - 'scripts/*supabase*'
       - 'package*.json'
-      - '.security/lint-0029-allowlist.json'
+      - '.security/*.json'
       - '.github/workflows/supabase-linter-gate.yml'
   schedule:
     # Roda diariamente às 06:57 UTC para detectar drift fora de PR
@@ -34,7 +34,10 @@ defaults:
 jobs:
   linter:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8  # E103: 3x retry no fetch (15s+5s+20s+10s+25s) + catalog checks + overhead
+    permissions:
+      contents: read
+      issues: write  # aviso [falha-main]: sem ele a diária reprovou 14 dias seguidos sem ninguém ver
+    timeout-minutes: 10  # E103: 3x retry no fetch (15s+5s+20s+10s+25s) + catalog checks + overhead
     # E27: SUPABASE_ACCESS_TOKEN não deve chegar a PRs de forks
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     steps:
@@ -81,6 +84,30 @@ jobs:
           set -euo pipefail
           node scripts/check-supabase-linter.mjs
           echo "lint_passed=true" >> "$GITHUB_OUTPUT"
+
+      # Uma issue só: abre quando reprova na main, atualiza o link da rodada e fecha quando
+      # volta a passar. O texto é neutro de propósito: o repositório é público.
+      - name: Aviso de falha na main
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RESULTADO: ${{ steps.live_check.outcome }}
+        with:
+          script: |
+            const titulo = '[falha-main] Supabase Linter Gate falhou na main';
+            const { owner, repo } = context.repo;
+            const rodada = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const abertas = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', creator: 'github-actions[bot]', per_page: 100 });
+            const atual = abertas.find((i) => !i.pull_request && i.title === titulo);
+            if (process.env.RESULTADO === 'success') {
+              if (!atual) return;
+              await github.rest.issues.createComment({ owner, repo, issue_number: atual.number, body: `Voltou a passar: ${rodada}` });
+              await github.rest.issues.update({ owner, repo, issue_number: atual.number, state: 'closed' });
+              return;
+            }
+            const body = `A conferência diária de permissões do banco reprovou na main.\n\nRodada mais recente: ${rodada}\n\nEsta issue é atualizada a cada falha e fecha sozinha quando a conferência voltar a passar.`;
+            if (atual) await github.rest.issues.update({ owner, repo, issue_number: atual.number, body });
+            else await github.rest.issues.create({ owner, repo, title: titulo, body });
 
       - name: Upload allowlist artifact
         if: always()
