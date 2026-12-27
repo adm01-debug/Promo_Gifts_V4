@@ -1,8 +1,8 @@
--- Coordenador comercial: decide pedido de desconto, abre esses orcamentos e troca o vendedor deles. Nada alem disso.
+-- Coordenador comercial: decide pedido de desconto e abre e redistribui os orcamentos da empresa dele. Nada alem disso.
 --
 -- Rollback: supabase/rollbacks/20270103207000_rollback.sql
 --
--- Le (so le) o orcamento da empresa dele que tem pedido de desconto, com itens, gravacoes, versoes, historico e linha do tempo.
+-- Le (so le) os orcamentos da empresa dele, com itens, gravacoes, versoes, historico e linha do tempo.
 -- Nao decide pedido de orcamento em que ele e vendedor, autor ou responsavel, nao passa esse orcamento a outro nem
 -- toma orcamento para si (o limite de desconto segue o vendedor), e nao edita orcamento dos outros.
 -- No aviso de margem ve apenas se a venda fica abaixo de 2x o custo, sem os numeros, e so enquanto o pedido esta aberto.
@@ -38,14 +38,11 @@ security definer
 set search_path = pg_catalog, pg_temp
 as $$
   select coalesce(public.has_role(auth.uid(), 'coordenador'::public.app_role), false)
-     and exists (select 1
-                   from public.quotes q
-                   join public.discount_approval_requests r on r.quote_id = q.id
-                  where q.id = p_quote_id and public.user_is_org_member(q.organization_id)
-                    and r.seller_id is distinct from auth.uid());
+     and exists (select 1 from public.quotes q
+                  where q.id = p_quote_id and public.user_is_org_member(q.organization_id));
 $$;
 comment on function public.coordenador_ve_orcamento(uuid) is
-  'Coordenador logado, orcamento da empresa dele e com pedido de desconto feito por outra pessoa?';
+  'Quem esta logado e coordenador e o orcamento e da empresa dele?';
 
 create or replace function public.quote_trocar_vendedor(p_quote_id uuid, p_vendedor uuid)
 returns void
@@ -312,7 +309,7 @@ begin
   if auth.uid() is not null and not public.is_coord_or_above(auth.uid())
      and (new.created_by is distinct from old.created_by or not public.is_gestao_comercial()
           or coalesce(auth.uid() in (old.seller_id, old.created_by, old.assigned_to, new.seller_id), false)) then
-    raise exception 'Só a gestão comercial pode trocar o vendedor de um orçamento.'
+    raise exception 'Só a gestão comercial troca o vendedor de um orçamento, e o coordenador nunca o do próprio nem para si.'
       using errcode = '42501', hint = 'vendedor_do_orcamento';
   end if;
   return new;
@@ -348,9 +345,10 @@ BEGIN
   RETURN NEW;
 END; $function$;
 
+-- na propria tabela de orcamentos a empresa e conferida na linha, sem consultar a tabela de novo
 drop policy if exists coordenador_le on public.quotes;
 create policy coordenador_le on public.quotes for select to authenticated
-  using ((select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(id));
+  using ((select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.user_is_org_member(organization_id));
 drop policy if exists coordenador_le on public.quote_items;
 create policy coordenador_le on public.quote_items for select to authenticated
   using ((select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id));

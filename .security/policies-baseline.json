@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T13:25:19.000Z",
+  "generated_at": "2026-12-27T13:29:07.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "9bc31f0deca20123ac4259e721621a40acb528aa2cd832f39835b3cf9391c61f",
+  "sha256": "b85e68d4d2b0c70ddc498ea7f384d5ce27793964e0cd38dd207ca47850d88633",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -8493,7 +8493,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(id))",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND user_is_org_member(organization_id))",
       "with_check": ""
     },
     {
