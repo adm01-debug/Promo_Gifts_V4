@@ -8,6 +8,11 @@ BEGIN
         FROM pg_proc p
         JOIN pg_namespace n ON p.pronamespace = n.oid
         WHERE n.nspname = 'public'
+          -- AJUSTE 2026-12-12: o loop abortava em public.pg_relpages (funcao da extensao
+          -- pg_repack, owner supabase_admin) com 'must be owner of function'. Só se pode
+          -- ALTER FUNCTION em objeto cujo owner o current_user alcanca.
+        AND pg_has_role(p.proowner, 'USAGE')
+        AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype IN ('e','x'))
     ) LOOP
         EXECUTE format('ALTER FUNCTION %I.%I(%s) SET search_path = public', r.nspname, r.proname, r.arg_types);
     END LOOP;

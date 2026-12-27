@@ -12,23 +12,13 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 1. Secure get_favorite_list_counts
 -- ─────────────────────────────────────────────────────────────────────────────
-CREATE OR REPLACE FUNCTION public.get_favorite_list_counts(_user_id uuid)
-RETURNS TABLE(list_id uuid, item_count bigint)
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-  -- Caller must be _user_id. Prevents horizontal privilege escalation where
-  -- any authenticated user could query another user's list counts.
-  SELECT fi.list_id, COUNT(*)::bigint AS item_count
-    FROM public.favorite_items fi
-   WHERE fi.user_id = _user_id
-     AND _user_id = auth.uid()
-   GROUP BY fi.list_id;
-$$;
+-- get_favorite_list_counts: NAO reaplicar o corpo deste arquivo. Medido em
+-- 2026-12-12, a funcao viva e SUPERIOR a esta e ja contem a correcao descrita no
+-- cabecalho: assinatura (_user_id uuid DEFAULT NULL), LEFT JOIN para devolver
+-- listas vazias e guard `_user_id = auth.uid() OR is_admin_or_above(auth.uid())`.
+-- Reaplicar aqui removeria o DEFAULT (cannot remove parameter defaults) e
+-- degradaria o resultado (inner join). O item 1 deste arquivo ja esta cumprido.
 
-GRANT EXECUTE ON FUNCTION public.get_favorite_list_counts(uuid) TO authenticated;
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 2. Atomic position for favorite_lists
