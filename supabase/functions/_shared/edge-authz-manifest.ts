@@ -156,6 +156,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "magazine-import-local": { category: "authenticated", rationale: "Import do próprio usuário com JWT e RLS", enforcedBy: "custom" },
   "product-visual-search": { category: "scoped", rationale: "JWT de usuário (bypass de simulação removido em T38)", enforcedBy: "custom" },
   "quote-sync-promo-champions": { category: "authenticated", rationale: "JWT e ownership do orçamento antes do sync", enforcedBy: "custom" },
+  "champions-cadencias": { category: "authenticated", rationale: "Proxy de cad?ncias do Champions ? exige JWT via authenticateRequest antes de repassar ao servi?o externo", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
   "magazine-public-view": { category: "public", rationale: "Leitura por public_token publicado", enforcedBy: "custom", skipAnonBypassTest: true },

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useHomeHighlights } from '@/hooks/products/useHomeHighlights';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrencyOrUnavailable } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /**
@@ -86,7 +86,7 @@ export function HomeHighlights({ className }: { className?: string }) {
                 <p className="truncate text-[11px] text-muted-foreground">{item.product_sku}</p>
               )}
               <p className="text-sm font-semibold text-primary">
-                {formatCurrency(item.sale_price ?? 0)}
+                {formatCurrencyOrUnavailable(item.sale_price)}
               </p>
             </div>
           </Link>
