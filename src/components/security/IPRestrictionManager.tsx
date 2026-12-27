@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/ui';
 import { useAllowedIPs } from '@/hooks/admin';
+import { ipEntryMatches, isValidIpEntry } from '@/lib/security/ipEntry';
 
 interface IPRestrictionManagerProps {
   targetUserId?: string;
@@ -47,8 +48,8 @@ export function IPRestrictionManager({
   const selfLockout =
     !targetUserId &&
     hasIPRestriction &&
-    Boolean(currentIP) &&
-    !allowedIPs.some((ip) => ip.is_active && ip.ip_address === currentIP);
+    currentIP !== null &&
+    !allowedIPs.some((ip) => ip.is_active && ipEntryMatches(ip.ip_address, currentIP));
 
   const handleAddCurrentIP = () => {
     if (currentIP) {
@@ -60,13 +61,10 @@ export function IPRestrictionManager({
   const handleAddIP = async () => {
     if (!newIP.trim()) return;
 
-    // Validação básica de IP
-    const ipRegex =
-      /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-    if (!ipRegex.test(newIP.trim())) {
+    if (!isValidIpEntry(newIP)) {
       toast({
         title: 'IP Inválido',
-        description: 'Por favor, digite um endereço IP válido.',
+        description: 'Digite um endereço (203.0.113.9) ou uma faixa (203.0.113.0/24).',
         variant: 'destructive',
       });
       return;
