@@ -177,6 +177,10 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 8. **Lovable (`gpt-engineer-app[bot]`) commita direto em `main`** — após cada commit do bot,
    rodar `validate-supabase-config.mjs` (Gate 0) e `check-product-type-fields.mjs` (Gate 1.1).
 
+9. **Material ao cliente não sai do Gifts por link público; sai por Promo Champions e Zapp**
+   (decisão do dono, 27/12/2026). Por isso não existem página de aprovação de orçamento, página de kit
+   por token nem atalho de contato comercial no montador. Não recriar.
+
 ---
 
 ## 9. Dúvidas em aberto
