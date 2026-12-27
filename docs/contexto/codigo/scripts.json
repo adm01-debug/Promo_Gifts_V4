@@ -1060,7 +1060,7 @@
   {
    "arquivo": "scripts/check-no-db-push.mjs",
    "descricao": "* Bloqueia commits que reintroduzem `supabase db push` como instrução operacional.",
-   "linhas": 203,
+   "linhas": 231,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -1134,7 +1134,7 @@
   {
    "arquivo": "scripts/check-orphan-labels.mjs",
    "descricao": "* A11y gate — Labels sem htmlFor (orphan labels).",
-   "linhas": 204,
+   "linhas": 221,
    "env": [
     "UPDATE_BASELINE"
    ],

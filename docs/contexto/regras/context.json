@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "41658d4950936a4e707e1d95cde3b25628de8dd0",
+  "sha": "f8d10ee30249b34e7acfca590284b659c03a33a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-27 00:24 UTC",
-  "files_total": 13325,
-  "code_files": 10998,
-  "code_lines": 1576666
+  "generated_at": "2026-12-27 12:42 UTC",
+  "files_total": 13323,
+  "code_files": 10996,
+  "code_lines": 1576718
  },
  "version": "1.3.2",
- "facts_hash": "520911843d8e933c",
+ "facts_hash": "a1675b826ca0dc79",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1190,7 +1190,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4285,
+   ".sql": 4283,
    ".ts": 3745,
    ".tsx": 2463,
    ".mjs": 472,
@@ -99671,7 +99671,6 @@
    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
    "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
-   "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
    "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
    "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
    "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
@@ -100180,7 +100179,6 @@
    "supabase/rollbacks/20261225210000_rollback.sql",
    "supabase/rollbacks/20261225220000_rollback.sql",
    "supabase/rollbacks/20261225230000_rollback.sql",
-   "supabase/rollbacks/20261225240000_rollback.sql",
    "supabase/rollbacks/20261226000100_rollback.sql",
    "supabase/rollbacks/20261226010000_rollback.sql",
    "supabase/rollbacks/20261226020100_rollback.sql",
@@ -148312,7 +148310,7 @@
   {
    "module": "scripts",
    "files": 323,
-   "lines": 71267,
+   "lines": 71312,
    "tables": [
     "a",
     "b",
@@ -148551,7 +148549,7 @@
   {
    "module": "src/components",
    "files": 1786,
-   "lines": 336179,
+   "lines": 336233,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -149495,7 +149493,7 @@
   {
    "module": "src/pages",
    "files": 498,
-   "lines": 105947,
+   "lines": 105958,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -150546,8 +150544,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3490,
-   "lines": 303398,
+   "files": 3489,
+   "lines": 303354,
    "tables": [
     "...",
     "admin_audit_log",
@@ -150662,8 +150660,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 484,
-   "lines": 39030,
+   "files": 483,
+   "lines": 39016,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -163086,6 +163084,26 @@
     "file": "src/components/admin/suppliers-manager/SupplierFormDialog.tsx",
     "field": "sup-priority",
     "rules": "type=number"
+   },
+   {
+    "file": "src/components/admin/telemetry/BridgeAlertsCard.tsx",
+    "field": "id",
+    "rules": "type=number, min=min"
+   },
+   {
+    "file": "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
+    "field": "pfa-threshold-503",
+    "rules": "type=number, min=0, max=100, step=0.5"
+   },
+   {
+    "file": "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
+    "field": "pfa-threshold-coldstart",
+    "rules": "type=number, min=0, max=100, step=0.5"
+   },
+   {
+    "file": "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
+    "field": "pfa-min-samples",
+    "rules": "min, type=number, min=1, step=1, min"
    },
    {
     "file": "src/components/admin/telemetry/RecurringErrorsCard.tsx",
@@ -453145,7 +453163,7 @@
   },
   "scripts/check-no-db-push.mjs": {
    "path": "scripts/check-no-db-push.mjs",
-   "lines": 203,
+   "lines": 231,
    "params": [
     {
      "name": "PATTERN",
@@ -453155,7 +453173,9 @@
    "rule_comments": [
     "Use para pastas de DOCUMENTAÇÃO onde nada é executável (apenas .md).",
     "─── Diretórios de DOCUMENTAÇÃO (apenas .md, nada executável) ──",
+    "Regra do repo: DDL só pelo workflow db-apply-migration.yml. Estes arquivos",
     "em comentário deve forçar o autor a justificar e pedir entrada explícita.",
+    "(\"NAO APLICAR por supabase db push nem por MCP: somente pelo workflow",
     "─── Diretórios de planos e arquivo (apenas .md, documentam a proibição) ──"
    ],
    "doc": "!/usr/bin/env node"
@@ -453223,7 +453243,7 @@
   },
   "scripts/check-orphan-labels.mjs": {
    "path": "scripts/check-orphan-labels.mjs",
-   "lines": 204,
+   "lines": 221,
    "env": [
     "UPDATE_BASELINE"
    ],
@@ -460109,7 +460129,7 @@
   },
   "src/components/admin/categories-manager/CategoriesManager.tsx": {
    "path": "src/components/admin/categories-manager/CategoriesManager.tsx",
-   "lines": 292,
+   "lines": 296,
    "exports": [
     "function CategoriesManager"
    ],
@@ -460293,7 +460313,7 @@
   },
   "src/components/admin/classification-audit/ClassificationAuditManager.tsx": {
    "path": "src/components/admin/classification-audit/ClassificationAuditManager.tsx",
-   "lines": 273,
+   "lines": 276,
    "exports": [
     "function ClassificationAuditManager"
    ],
@@ -463121,7 +463141,7 @@
   },
   "src/components/admin/faqs/FaqFormDialog.tsx": {
    "path": "src/components/admin/faqs/FaqFormDialog.tsx",
-   "lines": 247,
+   "lines": 248,
    "exports": [
     "function FaqFormDialog"
    ]
@@ -464179,7 +464199,7 @@
   },
   "src/components/admin/products/CategorySelect.tsx": {
    "path": "src/components/admin/products/CategorySelect.tsx",
-   "lines": 322,
+   "lines": 325,
    "exports": [
     "function CategorySelect"
    ]
@@ -465448,7 +465468,7 @@
   },
   "src/components/admin/products/kit-components/ComponentForm.tsx": {
    "path": "src/components/admin/products/kit-components/ComponentForm.tsx",
-   "lines": 367,
+   "lines": 370,
    "exports": [
     "function ComponentForm"
    ],
@@ -468279,9 +468299,15 @@
   },
   "src/components/admin/telemetry/BridgeAlertsCard.tsx": {
    "path": "src/components/admin/telemetry/BridgeAlertsCard.tsx",
-   "lines": 256,
+   "lines": 282,
    "exports": [
     "function BridgeAlertsCard"
+   ],
+   "html_constraints": [
+    {
+     "field": "id",
+     "rules": "type=number, min=min"
+    }
    ],
    "doc": "Card de alertas configuráveis por bridge no /admin/telemetria. - Lista alertas ativos (warn/crit) calculados a partir das amostras client-side já coletadas em bridgeCallMetrics. - Permite o admin editar limiares de p95 (ms) e tamanho médio de resposta (KB) por bridge — persistidos em localStorage. - …"
   },
@@ -468448,12 +468474,26 @@
   },
   "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx": {
    "path": "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
-   "lines": 189,
+   "lines": 196,
    "exports": [
     "function PlatformFailureAlertBanner"
    ],
    "errors": [
     ";\nimport { Badge } from "
+   ],
+   "html_constraints": [
+    {
+     "field": "pfa-threshold-503",
+     "rules": "type=number, min=0, max=100, step=0.5"
+    },
+    {
+     "field": "pfa-threshold-coldstart",
+     "rules": "type=number, min=0, max=100, step=0.5"
+    },
+    {
+     "field": "pfa-min-samples",
+     "rules": "min, type=number, min=1, step=1, min"
+    }
    ],
    "rule_comments": [
     "ultrapassa o limite configurado, mostra um alerta destacado com"
@@ -485585,7 +485625,7 @@
   },
   "src/components/quotes/QuoteSendToClientButton.tsx": {
    "path": "src/components/quotes/QuoteSendToClientButton.tsx",
-   "lines": 327,
+   "lines": 330,
    "exports": [
     "function QuoteSendToClientButton"
    ],
@@ -485679,7 +485719,7 @@
   },
   "src/components/quotes/QuoteTemplateForm.tsx": {
    "path": "src/components/quotes/QuoteTemplateForm.tsx",
-   "lines": 313,
+   "lines": 314,
    "exports": [
     "function QuoteTemplateForm"
    ],
@@ -485771,7 +485811,7 @@
   },
   "src/components/quotes/QuoteValidityDaysField.tsx": {
    "path": "src/components/quotes/QuoteValidityDaysField.tsx",
-   "lines": 48,
+   "lines": 51,
    "exports": [
     "function QuoteValidityDaysField"
    ],
@@ -530226,7 +530266,7 @@
   },
   "src/pages/admin/AdminDatasComemorativasPage.tsx": {
    "path": "src/pages/admin/AdminDatasComemorativasPage.tsx",
-   "lines": 380,
+   "lines": 384,
    "exports": [
     "function AdminDatasComemorativasPage"
    ],
@@ -538131,7 +538171,7 @@
   },
   "src/pages/quotes/QuoteBuilderPage.tsx": {
    "path": "src/pages/quotes/QuoteBuilderPage.tsx",
-   "lines": 790,
+   "lines": 796,
    "exports": [
     "function QuoteBuilderPage"
    ],
@@ -539017,7 +539057,7 @@
   },
   "src/pages/quotes/components/QuoteBuilderNotesCard.tsx": {
    "path": "src/pages/quotes/components/QuoteBuilderNotesCard.tsx",
-   "lines": 99,
+   "lines": 100,
    "exports": [
     "function toTemplateItems",
     "function QuoteBuilderNotesCard"
@@ -576275,10 +576315,6 @@
    ],
    "uses_service_role": true
   },
-  "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql": {
-   "path": "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
-   "lines": 44
-  },
   "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql": {
    "path": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
    "lines": 175,
@@ -578558,10 +578594,6 @@
     "AND COALESCE(site_enqueued_at, now() - interval '2 hours')",
     "AND COALESCE(updated_at, created_at) < now() - interval '60 minutes';"
    ]
-  },
-  "supabase/rollbacks/20261225240000_rollback.sql": {
-   "path": "supabase/rollbacks/20261225240000_rollback.sql",
-   "lines": 14
   },
   "supabase/rollbacks/20261226000100_rollback.sql": {
    "path": "supabase/rollbacks/20261226000100_rollback.sql",
@@ -606349,10 +606381,47 @@
   }
  },
  "git": {
-  "sha": "41658d4950936a4e707e1d95cde3b25628de8dd0",
+  "sha": "f8d10ee30249b34e7acfca590284b659c03a33a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f8d10ee",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)",
+    "files": [
+     ".migration-refs-baseline.json",
+     "docs/agentes/ci-gates.md",
+     "docs/security/ALLOWLISTS_MEMORY.md",
+     "scripts/check-no-db-push.mjs",
+     "scripts/check-orphan-labels.mjs",
+     "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+     "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
+     "src/components/admin/auto-tag-rules/AutoTagRuleDialog.tsx",
+     "src/components/admin/categories-manager/CategoriesManager.tsx",
+     "src/components/admin/classification-audit/ClassificationAuditManager.tsx",
+     "src/components/admin/faqs/FaqFormDialog.tsx",
+     "src/components/admin/products/CategorySelect.tsx",
+     "src/components/admin/products/kit-components/ComponentForm.tsx",
+     "src/components/admin/telemetry/BridgeAlertsCard.tsx",
+     "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
+     "src/components/collections/ShareCollectionPublicDialog.tsx",
+     "src/components/quotes/QuoteSendToClientButton.tsx",
+     "src/components/quotes/QuoteTemplateForm.tsx",
+     "src/components/quotes/QuoteValidityDaysField.tsx",
+     "src/pages/admin/AdminDatasComemorativasPage.tsx",
+     "src/pages/quotes/QuoteBuilderPage.tsx",
+     "src/pages/quotes/components/QuoteBuilderNotesCard.tsx",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
+     "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
+     "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+     "supabase/migrations/20261227140000_category_external_aliases.sql",
+     "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+     "supabase/rollbacks/20261225240000_rollback.sql"
+    ]
+   },
    {
     "sha": "41658d4",
     "date": "2026-12-26",
@@ -606843,15 +606912,6 @@
      "src/components/intelligence/__tests__/Opportunities.test.tsx",
      "src/pages/bi/CommercialIntelligencePage.tsx"
     ]
-   },
-   {
-    "sha": "34ca36f",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): login repete uma vez quando o gateway de auth cai (5912)",
-    "files": [
-     "e2e/helpers/auth.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -606860,8 +606920,48 @@
     4
    ],
    [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    3
+   ],
+   [
     "package-lock.json",
     3
+   ],
+   [
+    "src/components/quotes/QuoteSendToClientButton.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteTemplateForm.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteValidityDaysField.tsx",
+    2
+   ],
+   [
+    "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261227140000_category_external_aliases.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+    2
+   ],
+   [
+    "supabase/rollbacks/20261225240000_rollback.sql",
+    2
    ],
    [
     "supabase/functions/_shared/edge-authz-manifest.ts",
@@ -606888,51 +606988,11 @@
     2
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    2
-   ],
-   [
     "src/pages/tools/VisualSearchPage.tsx",
     2
    ],
    [
-    "scripts/check-edge-cors-headers.mjs",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    1
-   ],
-   [
-    "src/hooks/quotes/usePublicQuoteApproval.ts",
-    1
-   ],
-   [
-    "src/hooks/quotes/useQuotePublicPortal.ts",
-    1
-   ],
-   [
-    "src/lib/quotes/issuerCompany.ts",
-    1
-   ],
-   [
-    "src/lib/quotes/quotesLifecycleCall.ts",
-    1
-   ],
-   [
-    "src/services/quoteLifecycleService.ts",
-    1
-   ],
-   [
-    "supabase/functions/quotes-lifecycle/index.ts",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/GlobalOverlay.quickQuoteProduct.test.tsx",
-    1
-   ],
-   [
-    "src/pages/products/product-detail/__tests__/buildProductJsonLd.test.ts",
+    ".migration-refs-baseline.json",
     1
    ]
   ]

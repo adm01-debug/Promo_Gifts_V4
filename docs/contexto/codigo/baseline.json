@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "41658d4950936a4e707e1d95cde3b25628de8dd0",
+  "commit": "f8d10ee30249b34e7acfca590284b659c03a33a3",
   "branch": "main",
-  "data_commit": "2026-12-26T18:33:20-03:00",
+  "data_commit": "2026-12-27T09:25:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f8d10ee3",
+    "data": "2026-12-27",
+    "assunto": "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)"
+   },
    {
     "sha": "41658d49",
     "data": "2026-12-26",
@@ -126,18 +131,13 @@
     "sha": "35bb90e0",
     "data": "2026-12-26",
     "assunto": "fix(secure-upload): arte do cliente fica na pasta do próprio dono (#5954)"
-   },
-   {
-    "sha": "d4f75070",
-    "data": "2026-12-26",
-    "assunto": "feat(crm): negocio sem orcamento - substitui a abertura manual do Bitrix (5911)"
    }
   ],
-  "arquivos_mudados_7d": 608,
+  "arquivos_mudados_7d": 625,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 543
+    "mudancas": 553
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 148
+    "mudancas": 151
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 136
+    "mudancas": 137
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -185,11 +185,11 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "pasta": "src/pages/quotes",
-    "mudancas": 88
+    "mudancas": 90
    },
    {
     "pasta": "src/components/mockup",
@@ -199,15 +199,15 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 44
+    "mudancas": 43
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13392,
+  "arquivos_total": 13390,
   "arquivos_codigo": 6716,
-  "linhas_codigo": 1222679,
+  "linhas_codigo": 1222789,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 811,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3493,
+  "migrations": 3492,
   "cron_jobs": 195,
   "testes": 3228,
   "workflows": 94,
@@ -1300,7 +1300,7 @@
   },
   "scripts/check-no-db-push.mjs": {
    "arquivos": 1,
-   "linhas": 203
+   "linhas": 231
   },
   "scripts/check-no-followup-frontend.mjs": {
    "arquivos": 1,
@@ -1324,7 +1324,7 @@
   },
   "scripts/check-orphan-labels.mjs": {
    "arquivos": 1,
-   "linhas": 204
+   "linhas": 221
   },
   "scripts/check-outline-none.mjs": {
    "arquivos": 1,
@@ -2008,7 +2008,7 @@
   },
   "src/components": {
    "arquivos": 1786,
-   "linhas": 336180
+   "linhas": 336234
   },
   "src/config": {
    "arquivos": 1,
@@ -2052,7 +2052,7 @@
   },
   "src/pages": {
    "arquivos": 498,
-   "linhas": 105947
+   "linhas": 105958
   },
   "src/routes": {
    "arquivos": 19,

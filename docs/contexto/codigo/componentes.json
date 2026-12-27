@@ -2648,7 +2648,7 @@
     "CategoriesManager"
    ],
    "export_default": null,
-   "linhas": 292,
+   "linhas": 296,
    "dominio": "components/admin",
    "hooks_locais": [
     "useExternalCategoriesQuery"
@@ -2801,7 +2801,7 @@
     "ClassificationAuditManager"
    ],
    "export_default": null,
-   "linhas": 273,
+   "linhas": 276,
    "dominio": "components/admin",
    "hooks_locais": [
     "useApplyClassificationSuggestions",
@@ -4444,7 +4444,7 @@
     "FaqFormDialog"
    ],
    "export_default": null,
-   "linhas": 247,
+   "linhas": 248,
    "dominio": "components/admin",
    "hooks_locais": [
     "useSimilarityProductSearch"
@@ -5136,7 +5136,7 @@
     "CategorySelect"
    ],
    "export_default": null,
-   "linhas": 322,
+   "linhas": 325,
    "dominio": "components/admin",
    "hooks_locais": [
     "useExternalCategoriesQuery"
@@ -5326,7 +5326,7 @@
     "ComponentForm"
    ],
    "export_default": null,
-   "linhas": 367,
+   "linhas": 370,
    "dominio": "components/admin",
    "hooks_locais": [
     "useKitComponentTypes"
@@ -7005,7 +7005,7 @@
     "BridgeAlertsCard"
    ],
    "export_default": "BridgeAlertsCard",
-   "linhas": 256,
+   "linhas": 282,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -7198,7 +7198,7 @@
     "PlatformFailureAlertBanner"
    ],
    "export_default": null,
-   "linhas": 189,
+   "linhas": 196,
    "dominio": "components/admin",
    "hooks_locais": [
     "usePlatformFailureAlert"
@@ -17154,7 +17154,7 @@
     "QuoteSendToClientButton"
    ],
    "export_default": null,
-   "linhas": 327,
+   "linhas": 330,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useAuth",
@@ -17250,7 +17250,7 @@
     "QuoteTemplateForm"
    ],
    "export_default": null,
-   "linhas": 313,
+   "linhas": 314,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useQuoteTemplates"
@@ -17325,7 +17325,7 @@
     "QuoteValidityDaysField"
    ],
    "export_default": null,
-   "linhas": 48,
+   "linhas": 51,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -20472,7 +20472,7 @@
     "AdminDatasComemorativasPage"
    ],
    "export_default": "AdminDatasComemorativasPage",
-   "linhas": 380,
+   "linhas": 384,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAuth",
@@ -23643,7 +23643,7 @@
     "QuoteBuilderNotesCard"
    ],
    "export_default": null,
-   "linhas": 99,
+   "linhas": 100,
    "dominio": "pages/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -23763,7 +23763,7 @@
     "QuoteBuilderPage"
    ],
    "export_default": "QuoteBuilderPage",
-   "linhas": 790,
+   "linhas": 796,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useQuoteBuilderState",

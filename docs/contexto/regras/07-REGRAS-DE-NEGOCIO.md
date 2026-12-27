@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `41658d4950` · branch `main` · 2026-12-27 00:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f8d10ee302` · branch `main` · 2026-12-27 12:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3348,6 +3348,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `sup-min-order` | min, type=number, min | `src/components/admin/suppliers-manager/SupplierFormDialog.tsx` |
 | `sup-prazo` | type=number | `src/components/admin/suppliers-manager/SupplierFormDialog.tsx` |
 | `sup-priority` | type=number | `src/components/admin/suppliers-manager/SupplierFormDialog.tsx` |
+| `id` | type=number, min=min | `src/components/admin/telemetry/BridgeAlertsCard.tsx` |
+| `pfa-threshold-503` | type=number, min=0, max=100, step=0.5 | `src/components/admin/telemetry/PlatformFailureAlertBanner.tsx` |
+| `pfa-threshold-coldstart` | type=number, min=0, max=100, step=0.5 | `src/components/admin/telemetry/PlatformFailureAlertBanner.tsx` |
+| `pfa-min-samples` | min, type=number, min=1, step=1, min | `src/components/admin/telemetry/PlatformFailureAlertBanner.tsx` |
 | `recurring-errors-min` | min, type=number, min=1 | `src/components/admin/telemetry/RecurringErrorsCard.tsx` |
 | `create-email` | type=email | `src/components/admin/users/CreateUserDialog.tsx` |
 | `avatar-upload` | accept=image/*, disabled=isUploading | `src/components/admin/users/EditUserDialog.tsx` |

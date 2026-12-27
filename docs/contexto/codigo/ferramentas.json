@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (6208)",
-   "SQL (4285)",
+   "SQL (4283)",
    "Markdown (1762)",
    "JavaScript (479)",
    "JSON (170)",
@@ -5831,7 +5831,7 @@
    },
    {
     "papel": "group",
-    "ocorrencias": 38
+    "ocorrencias": 39
    },
    {
     "papel": "user",

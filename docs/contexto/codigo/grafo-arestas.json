@@ -10292,6 +10292,7 @@
    "src/hooks/common/useTransactionalEmail.ts",
    "src/hooks/quotes/index.ts",
    "src/hooks/quotes/useSendQuoteToClient.ts",
+   "src/lib/security/sanitize-message.ts",
    "src/lib/zapp-web.ts"
   ],
   "src/components/quotes/QuoteSignaturePad.tsx": [

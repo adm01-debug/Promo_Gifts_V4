@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)",
    "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)",
    "chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)",
    "chore(deps)(deps): bump the production-minor-patch group with 35 updates (#5617)",
-   "chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates (#5890)",
-   "fix(seo): produto sem preco nao declara oferta de R$ 0,00 no Google (#6024)"
+   "chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates (#5890)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
