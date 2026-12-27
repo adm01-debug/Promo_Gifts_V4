@@ -66,9 +66,12 @@ jobs:
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          # Segredo base32 do fator TOTP da conta admin de teste: AdminRoute exige MFA (AAL2).
+          E2E_ADMIN_TOTP_SECRET: ${{ secrets.E2E_ADMIN_TOTP_SECRET }}
           # /admin/status esta' sob DevRoute: exige o papel dev.
           E2E_DEV_EMAIL: ${{ secrets.E2E_DEV_EMAIL }}
           E2E_DEV_PASSWORD: ${{ secrets.E2E_DEV_PASSWORD }}
+          E2E_DEV_TOTP_SECRET: ${{ secrets.E2E_DEV_TOTP_SECRET }}
         # Sem --reporter: um override de CLI SUBSTITUI a lista inteira do config
         # (playwright/lib/common/index.js:544, takeFirst), o que derrubaria o
         # reporter obrigatorio ./e2e/reporters/redact-secrets.ts — e este repo e

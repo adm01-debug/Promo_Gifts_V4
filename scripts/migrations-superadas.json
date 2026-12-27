@@ -70,6 +70,11 @@
       "arquivo": "qa/migrations-draft/_archived/superadas/20270103110000_envio_orcamento_com_cadencia.sql",
       "por": ["20270103110100"],
       "motivo": "nunca aplicada; a versão com o número novo é a aceita pelo aplicador oficial, com o mesmo comportamento"
+    },
+    "20270103120000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
+      "por": ["(sem efeito no banco real)"],
+      "motivo": "a permissão que ela dá já existe no banco e não faz a tela abrir: a visão roda com a permissão de quem lê (conferido em 27/12/2026)"
     }
   }
 }

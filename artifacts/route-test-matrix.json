@@ -326,7 +326,7 @@
         "tests/hooks/useAllowedIPs.test.ts",
         "tests/hooks/useBridgeMetricsCleanup.test.ts",
         "tests/hooks/useBridgeMetricsPerformance.test.ts",
-        "tests/hooks/useBridgeStatusBanner.test.ts",
+        "tests/__deprecated__/bridge/useBridgeStatusBanner.contract-isolated.test.ts",
         "tests/hooks/useBulkSelection-extended.test.ts",
         "tests/hooks/useBulkSelection.test.ts",
         "tests/hooks/useCategories.test.tsx",
