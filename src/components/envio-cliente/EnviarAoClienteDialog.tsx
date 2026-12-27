@@ -63,6 +63,7 @@ export interface EnviarAoClienteProps {
   /** Por que o arquivo ainda não pode ser gerado. */
   aguarde?: string | null;
   linkImpressao?: string;
+  onEnviado?: () => void;
 }
 
 export function EnviarAoClienteDialog({
@@ -77,6 +78,7 @@ export function EnviarAoClienteDialog({
   arquivo,
   aguarde,
   linkImpressao,
+  onEnviado,
 }: EnviarAoClienteProps) {
   const [empresaId, setEmpresaId] = useState(empresaInicial ?? '');
   const [contatoId, setContatoId] = useState(contatoInicial ?? '');
@@ -151,6 +153,7 @@ export function EnviarAoClienteDialog({
       return;
     }
     setRegistrado(assinatura);
+    onEnviado?.();
     toast.success('Pedido de envio registrado', {
       description: 'A situação de cada canal aparece nesta tela.',
     });
