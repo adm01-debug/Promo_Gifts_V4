@@ -20,7 +20,12 @@ function data(mockupPaths?: string[]): ProposalTemplateData {
   };
 }
 
-const png = () => new Response(new Blob(['x'], { type: 'image/png' }), { status: 200 });
+// O `Response` do jsdom/node descarta o `type` do Blob e serializa o corpo como
+// texto, então a resposta é montada já com o blob que o código consome.
+const png = () => {
+  const blob = new Blob(['x'], { type: 'image/png' });
+  return Object.assign(Promise.resolve({ ok: true, status: 200, blob: async () => blob }), {});
+};
 
 describe('mockups do item na proposta', () => {
   beforeEach(() => {
@@ -38,7 +43,7 @@ describe('mockups do item na proposta', () => {
   });
 
   it('assina o caminho na hora e embute a imagem', async () => {
-    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(png()));
+    const fetchMock = vi.fn().mockImplementation(() => png());
     vi.stubGlobal('fetch', fetchMock);
 
     const result = await embedProposalMockups(data(['u1/mockups/a.png']));
@@ -54,7 +59,9 @@ describe('mockups do item na proposta', () => {
       vi
         .fn()
         .mockImplementation((url: string) =>
-          Promise.resolve(url.includes('sumiu') ? new Response('', { status: 404 }) : png()),
+          url.includes('sumiu')
+            ? Promise.resolve({ ok: false, status: 404, blob: async () => new Blob([]) })
+            : png(),
         ),
     );
 

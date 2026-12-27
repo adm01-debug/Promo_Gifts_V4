@@ -1,10 +1,22 @@
 /**
  * Reconfigurar uma gravação vinda de modelo antigo (sem local) substitui, não duplica.
  */
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { QuoteProductCustomization } from '../QuoteProductCustomization';
 import type { PersonalizationItem } from '@/types/customization';
+
+// O componente lê catálogo via react-query; cada render recebe um client isolado.
+const render = (ui: ReactNode) =>
+  rtlRender(ui, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        {children}
+      </QueryClientProvider>
+    ),
+  });
 
 vi.mock('@/components/products/ProductCustomizationOptions', () => ({
   ProductCustomizationOptions: ({
