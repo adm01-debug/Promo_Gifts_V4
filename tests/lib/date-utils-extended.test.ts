@@ -15,7 +15,7 @@ import {
 // Skipado em fix(test): eliminate 88 test failures. Origem: revert 06-07/mai/2026.
 // Fixar em PR separado quando ownership for retomada.
 
-describe.skip('formatDate — extended', () => {
+describe('formatDate — extended', () => {
   it('formats Date object dd/MM/yyyy', () => {
     expect(formatDate(new Date(2025, 11, 25))).toBe('25/12/2025');
   });
