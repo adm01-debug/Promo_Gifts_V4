@@ -485,9 +485,8 @@ async function upsertProducts(
       );
 
       // Resolução de categoria do catálogo próprio, em ordem de confiança:
-      //   1. alias de origem externa (category_external_aliases) — substitui o lookup
-      //      que dependia de categories.bitrix_id;
-      //   2. nome normalizado da categoria (category_name / subcategory do payload).
+      //   nome normalizado da categoria (category_name / subcategory do payload).
+      //   O apelido de origem externa volta quando a tabela dele existir no banco (20270103121000).
       // categories.bitrix_id continua consultado só como último recurso, para não perder
       // produtos de emissores antigos que ainda mandam o id numérico.
       const legacyCategoryIds = Array.from(
@@ -500,7 +499,6 @@ async function upsertProducts(
       const rawCategoryNames = collectCategoryNames(rawChunk);
 
       const categoryByLegacyId = new Map<number, string>();
-      const categoryByAlias = new Map<string, string>();
       const categoryByName = new Map<string, string>();
 
       if (legacyCategoryIds.length > 0) {
@@ -519,47 +517,23 @@ async function upsertProducts(
       }
 
       if (rawCategoryNames.length > 0) {
-        type AliasRow = { source: string; external_key: string; category_id: string };
-        const aliasQuery = supabase
-          .from('category_external_aliases' as never)
-          .select('source,external_key,category_id')
-          .in('external_key', rawCategoryNames);
-        const { data: aliasRows, error: aliasError } = (await aliasQuery) as {
-          data: AliasRow[] | null;
-          error: { message: string } | null;
-        };
+        const { data: nameRows, error: nameError } = await supabase
+          .from('categories')
+          .select('id,name')
+          .in('name', rawCategoryNames)
+          .is('deleted_at', null);
         chunkRoundtrips += 1;
-        if (aliasError) {
-          // Tabela ainda não aplicada em algum ambiente: degrada para busca por nome.
-          errors.push(`alias de categoria indisponível: ${aliasError.message}`);
-        } else {
-          for (const row of aliasRows ?? []) {
-            if (row.external_key && !categoryByAlias.has(row.external_key)) {
-              categoryByAlias.set(row.external_key as string, row.category_id as string);
-            }
-          }
-        }
-
-        const unmatched = rawCategoryNames.filter((name) => !categoryByAlias.has(name));
-        if (unmatched.length > 0) {
-          const { data: nameRows, error: nameError } = await supabase
-            .from('categories')
-            .select('id,name')
-            .in('name', unmatched)
-            .is('deleted_at', null);
-          chunkRoundtrips += 1;
-          if (nameError) throw nameError;
-          for (const row of nameRows ?? []) {
-            if (row.name && !categoryByName.has(row.name)) {
-              categoryByName.set(row.name, row.id);
-            }
+        if (nameError) throw nameError;
+        for (const row of nameRows ?? []) {
+          if (row.name && !categoryByName.has(row.name)) {
+            categoryByName.set(row.name, row.id);
           }
         }
       }
 
       const resolveCategory = (raw: (typeof rawChunk)[number]): string | null =>
         resolveCategoryId(raw, {
-          byAlias: categoryByAlias,
+          byAlias: new Map(),
           byName: categoryByName,
           byLegacyId: categoryByLegacyId,
         });
