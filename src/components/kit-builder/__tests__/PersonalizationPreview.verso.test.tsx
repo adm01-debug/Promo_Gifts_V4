@@ -57,7 +57,7 @@ describe('previa de personalizacao - verso sem foto real', () => {
       />,
     );
     expect(
-      screen.getByText(/Imagem ilustrativa: o cat[a-z?]*logo n[a-z?]*o tem foto do verso/),
+      screen.getByText(/Imagem ilustrativa: o catálogo não tem foto do verso/),
     ).toBeTruthy();
   });
 
