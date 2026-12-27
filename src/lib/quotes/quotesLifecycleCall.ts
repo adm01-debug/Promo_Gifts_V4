@@ -11,7 +11,7 @@
  * serviço no servidor e mantém a autorização: JWT obrigatório nas ações do
  * vendedor (as RPCs ainda revalidam dono/gestão) e token de aprovação no portal.
  */
-import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
 export type QuotesLifecycleOp =
   | 'convert_quote_to_order'
@@ -43,9 +43,11 @@ export async function callQuotesLifecycle<T>(
   op: QuotesLifecycleOp,
   params: Record<string, unknown>,
 ): Promise<QuotesLifecycleResult<T>> {
-  const { data, error } = await invokeEdge<Resposta>('quotes-lifecycle', {
+  const { data, error } = await invokeEdge<Resposta<T>>('quotes-lifecycle', {
     body: { op, params },
     op: `quotes-lifecycle.${op}`,
+    // São escritas e a edge não deduplica: repetir sozinho poderia gravar duas vezes.
+    maxRetries: 1,
   });
 
   if (error) {
