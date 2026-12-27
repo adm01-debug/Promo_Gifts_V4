@@ -50,8 +50,8 @@ export function loginErrorCopy(error: {
     copy.description =
       'Detectamos muitas tentativas seguidas. Por segurança, sua conta foi bloqueada por alguns minutos.';
     // Extrai o tempo de espera da mensagem do Supabase (ex: "after 47 seconds")
-    const secondsMatch = /after (\d+) seconds?/i.exec(error.message);
-    copy.waitSeconds = error.waitSeconds ?? (secondsMatch ? parseInt(secondsMatch[1], 10) : 60);
+    const seconds = /after (\d+) seconds?/i.exec(error.message)?.[1];
+    copy.waitSeconds = error.waitSeconds ?? (seconds ? parseInt(seconds, 10) : 60);
     copy.hint = `Aguarde ${formatWait(copy.waitSeconds)} antes de tentar novamente.`;
   } else if (
     error.status === 0 ||
