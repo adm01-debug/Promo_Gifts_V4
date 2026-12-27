@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T19:11:37.000Z",
+  "generated_at": "2026-12-27T20:38:15.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "595ed37c192e8d25eacc63d6dca99a6fee5e409714cd420113ed1620013e802d",
+  "sha256": "64c45f04328d6282881eb9a64c64e4056cf0bf63d5bbd90fd43ab050ec8b0bb5",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -8344,6 +8344,16 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(EXISTS ( SELECT 1\n   FROM quotes\n  WHERE ((quotes.id = quote_history.quote_id) AND (quotes.seller_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_item_confirmations",
+      "policyname": "quote_item_confirmations_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
