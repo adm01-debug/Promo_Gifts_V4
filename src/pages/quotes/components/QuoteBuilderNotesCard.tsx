@@ -21,14 +21,17 @@ export function toTemplateItems(items: QuoteItem[]): QuoteTemplateItem[] {
     unitPrice: baseUnitPrice(item),
     colorName: item.color_name,
     colorHex: item.color_hex,
-    personalizations: item.personalizations?.map((p) => ({
-      techniqueId: p.technique_id,
-      techniqueName: p.technique_name ?? '',
-      colorsCount: p.colors_count,
-      positionsCount: p.positions_count,
-      unitCost: p.unit_cost,
-      setupCost: p.setup_cost,
-    })),
+    // A gravação do fornecedor não é cobrança nossa: fora do modelo, a regra a repõe.
+    personalizations: item.personalizations
+      ?.filter((p) => !p.supplier_engraved)
+      .map((p) => ({
+        techniqueId: p.technique_id,
+        techniqueName: p.technique_name ?? '',
+        colorsCount: p.colors_count,
+        positionsCount: p.positions_count,
+        unitCost: p.unit_cost,
+        setupCost: p.setup_cost,
+      })),
   }));
 }
 

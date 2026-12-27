@@ -69,7 +69,12 @@ export function QuoteProductCustomization({
         // Replace existing by same locationCode
         const existingIdx = updated.findIndex((m) => m.location_code === newP.location_code);
         if (existingIdx >= 0) {
-          updated[existingIdx] = newP;
+          const previous = updated[existingIdx];
+          // Recalcular o preço não desfaz de quem é a gravação; trocar a técnica, sim.
+          updated[existingIdx] =
+            previous?.technique_id === newP.technique_id && previous.supplier_engraved !== undefined
+              ? { ...newP, supplier_engraved: previous.supplier_engraved }
+              : newP;
         } else {
           updated.push(newP);
         }

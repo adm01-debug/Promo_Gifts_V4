@@ -3,7 +3,7 @@
  * fornecedor. Fora do quoteService, que está no limite de tamanho.
  */
 import { supabase } from '@/integrations/supabase/client';
-import { fetchStoredItemEngraving } from '@/lib/engraving-supply/api';
+import { fetchStoredItemEngraving, fetchSupplierEngravedFlags } from '@/lib/engraving-supply/api';
 
 export async function fetchQuoteItemDetails(itemIds: string[]) {
   let personalizations: Array<Record<string, unknown>> = [];
@@ -19,5 +19,12 @@ export async function fetchQuoteItemDetails(itemIds: string[]) {
   }
   // Sem as colunas no banco, volta vazio e o item fica como sempre foi.
   const engraving = await fetchStoredItemEngraving(itemIds);
-  return { personalizations, engraving };
+  const flags = await fetchSupplierEngravedFlags(itemIds);
+  return {
+    personalizations: personalizations.map((p) => {
+      const flag = flags.get(String(p.id));
+      return flag === undefined ? p : { ...p, supplier_engraved: flag };
+    }),
+    engraving,
+  };
 }

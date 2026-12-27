@@ -7,6 +7,7 @@ import { PackageCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SupplierEngravingList } from './SupplierEngravingList';
 import { useItemEngraving } from '@/hooks/quotes/useSupplierEngraving';
 import {
   applySupplierEngraving,
@@ -86,11 +87,13 @@ function ByOutsideForm({
 }
 
 export function SupplierEngravingNotice({ item, onChange }: SupplierEngravingNoticeProps) {
-  const { result, includedText, leadDays, isError, refetch } = useItemEngraving(item);
+  const { result, askedGroup, isError, refetch } = useItemEngraving(item);
   const [choosing, setChoosing] = useState(false);
   const source = item.engraving_source ?? null;
   const applicable = !!result && isSupplierApplicable(result);
-  const removesOwn = !!item.personalizations?.length;
+  const hasOwn = !!item.personalizations?.length;
+  const terms = item.engraving_terms ?? null;
+  const leadDays = terms?.supplier_lead_days ?? null;
 
   const useSupplier = result && applicable && (
     <>
@@ -99,12 +102,14 @@ export function SupplierEngravingNotice({ item, onChange }: SupplierEngravingNot
         size="sm"
         variant="outline"
         className="h-7 text-xs"
-        onClick={() => onChange(applySupplierEngraving(item, result))}
+        onClick={() => onChange(applySupplierEngraving(item, result, askedGroup))}
       >
         Usar a gravação do fornecedor
       </Button>
-      {removesOwn && (
-        <p className="text-muted-foreground">Isso tira a gravação configurada neste item.</p>
+      {hasOwn && (
+        <p className="text-muted-foreground">
+          As gravações que o fornecedor faz deixam de ser cobradas; as demais seguem com a Promo.
+        </p>
       )}
     </>
   );
@@ -114,11 +119,15 @@ export function SupplierEngravingNotice({ item, onChange }: SupplierEngravingNot
       <div role="status" className={BOX}>
         <p className="flex items-start gap-1.5 font-medium">
           <PackageCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <span>Gravação inclusa pelo fornecedor{includedText ? `: ${includedText}` : ''}</span>
+          <span>
+            Gravação inclusa pelo fornecedor
+            {item.engraving_included_text ? `: ${item.engraving_included_text}` : ''}
+          </span>
         </p>
         {leadDays !== null && (
           <p className="text-muted-foreground">Prazo do fornecedor: {leadDays} dias úteis.</p>
         )}
+        <SupplierEngravingList item={item} onChange={onChange} />
         {choosing ? (
           <ByOutsideForm
             onCancel={() => setChoosing(false)}

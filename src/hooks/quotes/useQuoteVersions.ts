@@ -7,7 +7,7 @@ import { useQuotes, type Quote } from '@/hooks/quotes/useQuotes';
 import { logger } from '@/lib/logger';
 import { hasIds } from '@/lib/supabase/empty-in-guard';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
-import { engravingPayload } from '@/lib/engraving-supply/item';
+import { engravingPayload, personalizationEngravingPayload } from '@/lib/engraving-supply/item';
 export interface QuoteVersion {
   id: string;
   quote_number: string;
@@ -198,6 +198,7 @@ export function useQuoteVersions(quoteId?: string) {
               unit_cost: p.unit_cost,
               total_cost: p.total_cost,
               notes: p.notes,
+              ...personalizationEngravingPayload(p),
             })),
           })) ?? [];
 

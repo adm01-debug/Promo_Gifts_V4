@@ -42,6 +42,18 @@ function Result({ result }: { result: ItemEngraving }) {
           <dd>{result.supplier_lead_days} dias úteis</dd>
         </>
       )}
+      {result.mode === 'inclusa' && (
+        <>
+          <dt className="text-muted-foreground">Gravações inclusas</dt>
+          <dd>{result.max_engravings}</dd>
+          <dt className="text-muted-foreground">Limite de cores</dt>
+          <dd>{result.max_colors ?? 'sem limite'}</dd>
+          <dt className="text-muted-foreground">Tamanho máximo</dt>
+          <dd>
+            {result.max_width_cm ?? 'sem limite'} × {result.max_height_cm ?? 'sem limite'} cm
+          </dd>
+        </>
+      )}
       {result.min_quantity !== null && (
         <>
           <dt className="text-muted-foreground">Quantidade mínima</dt>
@@ -67,16 +79,36 @@ export function SupplierEngravingPreview({
   const [product, setProduct] = useState<{ id: string; name: string } | null>(null);
   const [quantity, setQuantity] = useState('100');
   const [technique, setTechnique] = useState('');
+  const [art, setArt] = useState({ colors: '', width: '', height: '' });
+  const optional = (value: string) => {
+    const parsed = Number(value.trim().replace(',', '.'));
+    return parsed > 0 ? parsed : null;
+  };
+  const colors = optional(art.colors);
+  const widthCm = optional(art.width);
+  const heightCm = optional(art.height);
   const parsedQuantity = Number(quantity);
   const ready = !!product && Number.isInteger(parsedQuantity) && parsedQuantity > 0;
   const preview = useQuery({
-    queryKey: ['supplier-engraving-item', product?.id, null, technique || null, parsedQuantity],
+    queryKey: [
+      'supplier-engraving-item',
+      product?.id,
+      null,
+      technique || null,
+      parsedQuantity,
+      colors,
+      widthCm,
+      heightCm,
+    ],
     queryFn: () =>
       fetchItemEngraving({
         productId: product?.id ?? '',
         variantId: null,
         techniqueGroup: technique || null,
         quantity: parsedQuantity,
+        colors,
+        widthCm,
+        heightCm,
       }),
     enabled: ready,
   });
@@ -85,7 +117,10 @@ export function SupplierEngravingPreview({
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="text-base">Prévia em um produto</CardTitle>
-        <p className="text-xs text-muted-foreground">Mostra o resultado das regras já salvas.</p>
+        <p className="text-xs text-muted-foreground">
+          Mostra o resultado das regras já salvas. Com a chave geral desligada, é sempre o cálculo
+          da Promo.
+        </p>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -133,6 +168,25 @@ export function SupplierEngravingPreview({
               ))}
             </select>
           </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              ['preview-colors', 'Cores (opcional)', 'colors'],
+              ['preview-width', 'Largura em cm (opcional)', 'width'],
+              ['preview-height', 'Altura em cm (opcional)', 'height'],
+            ] as const
+          ).map(([id, label, key]) => (
+            <div key={id} className="space-y-1">
+              <Label htmlFor={id}>{label}</Label>
+              <Input
+                id={id}
+                inputMode="decimal"
+                value={art[key]}
+                onChange={(e) => setArt((prev) => ({ ...prev, [key]: e.target.value }))}
+              />
+            </div>
+          ))}
         </div>
         <SupplierProductPicker
           id="preview-product"

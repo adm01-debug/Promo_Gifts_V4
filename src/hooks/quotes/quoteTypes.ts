@@ -22,6 +22,8 @@ export interface QuoteItemPersonalization {
   unit_cost?: number;
   total_cost?: number;
   notes?: string;
+  /** Esta gravação já vem do fornecedor: a Promo não cobra. */
+  supplier_engraved?: boolean;
 }
 
 export interface QuoteItem extends EngravingFields {

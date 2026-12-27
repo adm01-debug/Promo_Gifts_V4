@@ -15,6 +15,7 @@ const FIELD_LABELS = new Map([
   ['included_text', 'o que vem gravado'],
   ['is_active', 'ligada'],
   ['max_colors', 'máximo de cores'],
+  ['max_engravings', 'gravações inclusas'],
   ['max_height_cm', 'altura máxima'],
   ['max_width_cm', 'largura máxima'],
   ['min_quantity', 'quantidade mínima'],

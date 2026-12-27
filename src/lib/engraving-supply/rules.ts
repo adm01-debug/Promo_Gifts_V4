@@ -1,5 +1,5 @@
 /** Regras puras da administração: nível, precedência, conflito e campos do formulário. */
-import { formatIsoDate } from '@/lib/lead-time/formatDate';
+import { formatIsoDate, todayInSaoPaulo } from '@/lib/lead-time/formatDate';
 import { RULE_LEVELS, type RuleLevel, type SupplyRule, type SupplyRuleInput } from './types';
 
 type RuleTarget = Pick<
@@ -100,6 +100,7 @@ export interface RuleForm {
   priceSource: NonNullable<SupplyRule['price_source']>;
   pricePercent: string;
   minQuantity: string;
+  maxEngravings: string;
   leadDays: string;
   maxColors: string;
   maxWidth: string;
@@ -123,11 +124,12 @@ export function ruleToForm(rule: SupplyRule | null, supplierId: string): RuleFor
     priceSource: rule?.price_source ?? 'fornecedor',
     pricePercent: str(rule?.price_percent ?? null),
     minQuantity: str(rule?.min_quantity ?? null),
+    maxEngravings: String(rule?.max_engravings ?? 1),
     leadDays: str(rule?.supplier_lead_days ?? null),
     maxColors: str(rule?.max_colors ?? null),
     maxWidth: str(rule?.max_width_cm ?? null),
     maxHeight: str(rule?.max_height_cm ?? null),
-    validFrom: rule?.valid_from ?? '',
+    validFrom: rule?.valid_from ?? todayInSaoPaulo(),
     validUntil: rule?.valid_until ?? '',
     note: rule?.note ?? '',
   };
@@ -152,15 +154,20 @@ export function parseRuleForm(
     return { error: 'Escolha o grupo de produtos.' };
   const inclusa = form.mode === 'inclusa';
   const includedText = form.includedText.trim();
-  if (inclusa && !includedText) return { error: 'Diga o que vem gravado.' };
   if (includedText.length > 300)
     return { error: 'O texto do que vem gravado passa de 300 letras.' };
 
   const percent = inclusa && form.priceSource === 'percentual';
   const pricePercent = percent ? optionalNumber(form.pricePercent, false) : null;
-  if (percent && !pricePercent) return { error: 'Informe o percentual, maior que zero.' };
+  if (percent && (!pricePercent || pricePercent > 100)) {
+    return { error: 'Informe o percentual, de mais de 0 até 100.' };
+  }
+  const maxEngravings = optionalNumber(form.maxEngravings, true);
+  if (!maxEngravings || maxEngravings > 10) {
+    return { error: 'O número de gravações inclusas vai de 1 a 10.' };
+  }
   const minQuantity = optionalNumber(form.minQuantity, true);
-  const leadDays = optionalNumber(form.leadDays, true);
+  const leadDays = form.leadDays.trim() === '0' ? 0 : optionalNumber(form.leadDays, true);
   const maxColors = optionalNumber(form.maxColors, true);
   const maxWidth = optionalNumber(form.maxWidth, false);
   const maxHeight = optionalNumber(form.maxHeight, false);
@@ -175,7 +182,9 @@ export function parseRuleForm(
       error: 'Quantidade, prazo e cores são números inteiros; medidas, números maiores que zero.',
     };
   }
-  if (form.validFrom && form.validUntil && form.validUntil < form.validFrom) {
+  if (leadDays !== null && leadDays > 365) return { error: 'O prazo vai até 365 dias úteis.' };
+  if (!form.validFrom) return { error: 'Informe a partir de quando vale.' };
+  if (form.validUntil && form.validUntil < form.validFrom) {
     return { error: 'O fim da validade é antes do começo.' };
   }
 
@@ -186,15 +195,17 @@ export function parseRuleForm(
       product_group_id: form.scope === 'grupo' ? form.productGroupId : null,
       technique_group: form.techniqueGroup || null,
       mode: form.mode,
-      included_text: inclusa ? includedText : null,
-      price_source: inclusa ? form.priceSource : null,
+      included_text: inclusa ? includedText || null : null,
+      // A coluna não aceita vazio e só tem percentual quando a origem é percentual.
+      price_source: inclusa ? form.priceSource : 'fornecedor',
       price_percent: pricePercent ?? null,
       min_quantity: minQuantity,
+      max_engravings: maxEngravings,
       supplier_lead_days: leadDays,
       max_colors: maxColors,
       max_width_cm: maxWidth,
       max_height_cm: maxHeight,
-      valid_from: form.validFrom || null,
+      valid_from: form.validFrom,
       valid_until: form.validUntil || null,
       is_active: isActive,
       note: form.note.trim() || null,

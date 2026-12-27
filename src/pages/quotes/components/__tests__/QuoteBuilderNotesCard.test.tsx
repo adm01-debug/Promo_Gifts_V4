@@ -111,8 +111,10 @@ describe('modelo a partir de item com gravação do fornecedor', () => {
         unit_price: 21.5,
         engraving_source: 'fornecedor',
         engraving_sale_unit_extra: 1.5,
+        personalizations: [{ technique_id: 't1', supplier_engraved: true }],
       },
     ]);
     expect(saved?.unitPrice).toBe(20);
+    expect(saved?.personalizations).toEqual([]);
   });
 });
