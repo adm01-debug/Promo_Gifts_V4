@@ -1,5 +1,5 @@
 {
-  "_descricao": "Migrations da main que NÃO devem ser aplicadas: outra versão, já aplicada, entrega o mesmo e está mais nova. Lida por scripts/preflight-migration-apply.mjs (E194).",
+  "_descricao": "Migrations da main que NÃO devem ser aplicadas: outra versão, já aplicada, entrega o mesmo e está mais nova, ou o que ela faz foi retirado. Lida por scripts/preflight-migration-apply.mjs (E194).",
   "versoes": {
     "20261225163000": {
       "por": ["20261227145000"],
@@ -25,6 +25,10 @@
       "por": ["20261227170000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
+    "20261227100000": {
+      "por": ["(retirada)"],
+      "motivo": "nunca aplicada; os links públicos deixaram de existir por decisão de 27/12/2026"
+    },
     "20261227140000": {
       "por": ["20261227154000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo, que ainda mantém o acesso do service_role (comparado em 26/12/2026)"
@@ -32,6 +36,18 @@
     "20261227151000": {
       "por": ["20270102090000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
+    },
+    "20270103100000": {
+      "por": ["20270103100100"],
+      "motivo": "nunca aplicada; a versão com o número novo é a aceita pelo aplicador oficial e traz a validade como parâmetro"
+    },
+    "20270103110000": {
+      "por": ["20270103110100"],
+      "motivo": "nunca aplicada; a versão com o número novo é a aceita pelo aplicador oficial, com o mesmo comportamento"
+    },
+    "20270103120000": {
+      "por": ["(sem efeito no banco real)"],
+      "motivo": "a permissão que ela dá já existe no banco e não faz a tela abrir: a visão roda com a permissão de quem lê (conferido em 27/12/2026)"
     }
   }
 }
