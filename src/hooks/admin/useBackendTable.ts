@@ -99,7 +99,9 @@ export function useBackendTableColumns(config: BackendDataTable | undefined) {
   return useQuery({
     queryKey: [BACKEND_TABLE_KEY, 'colunas', config?.tabela],
     queryFn: async (): Promise<ColunaInfo[]> => {
-      const { data, error } = await untypedFrom(config!.tabela).select('*').limit(1);
+      const { data, error } = await untypedFrom(config!.tabela)
+        .select(config!.colunas?.join(',') ?? '*')
+        .limit(1);
       if (error) throw new Error(error.message);
       const amostra = paraLinhas(data)[0];
       if (!amostra) return [];

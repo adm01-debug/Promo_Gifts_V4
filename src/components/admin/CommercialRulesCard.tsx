@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type MinOrderMode, useCommercialRules } from '@/hooks/quotes/useCommercialRules';
+import type { FreePriceMode } from '@/lib/quotes/priceApproval';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
 export function CommercialRulesCard() {
@@ -24,6 +25,7 @@ export function CommercialRulesCard() {
   const [minValue, setMinValue] = useState('');
   const [mode, setMode] = useState<MinOrderMode>('avisar');
   const [validity, setValidity] = useState('');
+  const [freePrice, setFreePrice] = useState<FreePriceMode>('pede_aprovacao');
 
   useEffect(() => {
     if (!saved) return;
@@ -31,6 +33,7 @@ export function CommercialRulesCard() {
     setMinValue(String(saved.minOrderValue));
     setMode(saved.minOrderMode);
     setValidity(String(saved.validityDays));
+    setFreePrice(saved.freePriceMode);
   }, [saved]);
 
   const next = {
@@ -38,6 +41,7 @@ export function CommercialRulesCard() {
     minOrderValue: Number(minValue),
     minOrderMode: mode,
     validityDays: Number(validity),
+    freePriceMode: freePrice,
   };
   const valid =
     percent.trim() !== '' &&
@@ -53,7 +57,8 @@ export function CommercialRulesCard() {
     (next.defaultDiscountPercent !== saved.defaultDiscountPercent ||
       next.minOrderValue !== saved.minOrderValue ||
       next.minOrderMode !== saved.minOrderMode ||
-      next.validityDays !== saved.validityDays);
+      next.validityDays !== saved.validityDays ||
+      next.freePriceMode !== saved.freePriceMode);
 
   return (
     <Card data-testid="commercial-rules-card">
@@ -132,6 +137,21 @@ export function CommercialRulesCard() {
                 <SelectContent>
                   <SelectItem value="avisar">Só avisar o vendedor</SelectItem>
                   <SelectItem value="bloquear">Só a gestão comercial envia</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="rules-free-price">Item à mão ou gravação fora da tabela</Label>
+              <Select
+                value={freePrice}
+                onValueChange={(v) => setFreePrice(v === 'livre' ? 'livre' : 'pede_aprovacao')}
+              >
+                <SelectTrigger id="rules-free-price" className="w-72">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pede_aprovacao">Pede aprovação para finalizar</SelectItem>
+                  <SelectItem value="livre">O vendedor finaliza sem pedir</SelectItem>
                 </SelectContent>
               </Select>
             </div>

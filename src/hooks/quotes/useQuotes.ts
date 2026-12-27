@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
+import { isPriceApprovalRequired, priceApprovalRefusal } from '@/lib/quotes/priceApproval';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
@@ -143,6 +144,7 @@ export function useQuotes() {
       toast.success('Orçamento criado!', { description: `Número: ${newQuote.quote_number}` });
     },
     onError: (err: unknown) => {
+      if (isPriceApprovalRequired(err)) return; // a tela abre o pedido de aprovação
       toast.error('Erro ao criar orçamento', { description: getErrorMessage(err) });
     },
   });
@@ -171,6 +173,7 @@ export function useQuotes() {
       toast.success('Orçamento atualizado!');
     },
     onError: (err: unknown) => {
+      if (isPriceApprovalRequired(err)) return; // a tela abre o pedido de aprovação
       toast.error('Erro ao atualizar orçamento', { description: getErrorMessage(err) });
     },
   });
@@ -369,5 +372,7 @@ export function useQuotes() {
     duplicateQuote,
     fetchTechniques,
     logQuoteHistory,
+    /** O servidor recusou a última gravação porque ela precisa de aprovação. */
+    approvalRefusal: priceApprovalRefusal(createMutation) ?? priceApprovalRefusal(updateMutation),
   };
 }

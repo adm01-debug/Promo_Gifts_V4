@@ -6986,6 +6986,7 @@ export type Database = {
           max_allowed_percent: number
           quote_id: string
           quote_snapshot_hash: string | null
+          reasons: string[]
           requested_discount_percent: number
           responded_at: string | null
           seller_id: string
@@ -7003,6 +7004,7 @@ export type Database = {
           max_allowed_percent: number
           quote_id: string
           quote_snapshot_hash?: string | null
+          reasons?: string[]
           requested_discount_percent: number
           responded_at?: string | null
           seller_id: string
@@ -7020,6 +7022,7 @@ export type Database = {
           max_allowed_percent?: number
           quote_id?: string
           quote_snapshot_hash?: string | null
+          reasons?: string[]
           requested_discount_percent?: number
           responded_at?: string | null
           seller_id?: string
@@ -35880,6 +35883,7 @@ export type Database = {
       quote_commercial_rules: {
         Row: {
           default_discount_percent: number
+          free_price_mode: string
           id: string
           min_order_mode: string
           min_order_value: number
@@ -35890,6 +35894,7 @@ export type Database = {
         }
         Insert: {
           default_discount_percent?: number
+          free_price_mode?: string
           id?: string
           min_order_mode?: string
           min_order_value?: number
@@ -35900,6 +35905,7 @@ export type Database = {
         }
         Update: {
           default_discount_percent?: number
+          free_price_mode?: string
           id?: string
           min_order_mode?: string
           min_order_value?: number

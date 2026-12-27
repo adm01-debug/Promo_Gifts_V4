@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, XCircle, ShieldAlert } from 'lucide-react';
 import { DiscountApprovalAuditTrail } from './DiscountApprovalAuditTrail';
 import { DiscountMarginAlert } from './DiscountMarginAlert';
+import { PriceReasons } from '@/components/quotes/PriceReasons';
 import {
   DiscountApprovalFilterBar,
   EMPTY_FILTERS,
@@ -276,6 +277,7 @@ export function DiscountApprovalQueue() {
                     </p>
                   </div>
                 )}
+                <PriceReasons reasons={req.reasons} />
                 {req.seller_notes && (
                   <p className="rounded bg-muted/40 p-2 text-sm">📝 {req.seller_notes}</p>
                 )}

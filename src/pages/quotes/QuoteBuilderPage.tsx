@@ -53,6 +53,7 @@ import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLead
 
 import { QuoteBuilderProductSearch } from '@/components/quotes/QuoteBuilderProductSearch';
 import { useQuoteBuilderState } from '@/hooks/quotes';
+import { usePriceApproval } from '@/hooks/quotes/usePriceApproval';
 import { useUnsavedChangesGuard } from '@/hooks/common';
 import { UnsavedChangesDialog } from '@/components/common/UnsavedChangesDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -100,6 +101,8 @@ export default function QuoteBuilderPage() {
   if (s.loadingQuote) {
     return <QuoteBuilderSkeleton />;
   }
+
+  const priceApproval = usePriceApproval(s.items, s.approvalRefusal);
 
   // FIX-E04: wrap handleSaveQuote to signal QuoteAutoSave when a server save succeeds.
   const handleSaveQuoteWithSignal = async (...args: Parameters<typeof s.handleSaveQuote>) => {
@@ -669,6 +672,7 @@ export default function QuoteBuilderPage() {
             isDiscountExceeded={s.isDiscountExceeded}
             maxApprovalPercent={s.maxApprovalPercent}
             isDiscountBeyondApproval={s.isDiscountBeyondApproval}
+            priceApproval={priceApproval}
             negotiationMarkup={s.negotiationMarkup}
             setNegotiationMarkup={s.setNegotiationMarkup}
             realSubtotal={s.realSubtotal}
