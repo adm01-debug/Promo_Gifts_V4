@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -40,17 +41,18 @@ export function BoxFinishSelect({
   onFiltersChange,
 }: BoxFinishSelectProps) {
   const counts = countByFinish(catalog, filters);
+  const labelId = useId();
 
   return (
     <div className="space-y-2">
-      <Label className="text-xs text-muted-foreground">Acabamento</Label>
+      <Label id={labelId} className="text-xs text-muted-foreground">Acabamento</Label>
       <Select
         value={filters.finish || '_all'}
         onValueChange={(value) =>
           onFiltersChange({ ...filters, finish: value === '_all' ? undefined : value })
         }
       >
-        <SelectTrigger className="w-full">
+        <SelectTrigger className="w-full" aria-labelledby={labelId}>
           <SelectValue placeholder="Todos os acabamentos" />
         </SelectTrigger>
         <SelectContent>
