@@ -395,4 +395,4 @@ drop function if exists public.fn_quote_itens_a_conferir(uuid);
 drop function if exists public.fn_quote_itens_fora_do_catalogo(uuid);
 drop function if exists public.fn_menor_preco_de_gravacao(text, text);
 drop function if exists public.fn_texto_sem_enfeite(text);
-drop function if exists public.fn_quote_marcar_conferido(uuid, text);
+drop function if exists public.fn_quote_marcar_conferido(uuid, text, boolean);
