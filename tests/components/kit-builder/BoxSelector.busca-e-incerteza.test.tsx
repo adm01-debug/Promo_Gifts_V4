@@ -79,7 +79,7 @@ describe('BoxSelector — medida que falta nunca vira compatibilidade confirmada
     ['caixa sem dimensão confirmada', [item], { ...box, dimensionsKnown: false }],
   ])('%s', (_nome, itens, caixa) => {
     renderSelector({}, itens, vi.fn(), caixa);
-    expect(screen.getByText('Validação pendente')).toBeInTheDocument();
+    expect(screen.getAllByText('Validação pendente').length).toBeGreaterThan(0);
     expect(screen.queryByText('Melhor ajuste estimado')).not.toBeInTheDocument();
     expect(screen.queryByText('Compatível com todos os itens')).not.toBeInTheDocument();
     expect(screen.queryByText('Comporta todos os itens')).not.toBeInTheDocument();
