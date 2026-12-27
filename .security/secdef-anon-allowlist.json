@@ -57,6 +57,18 @@
     {
       "fn": "public.mark_quote_token_viewed(_token text)",
       "reason": "SECDEF necessario: carimba quote_approval_tokens.viewed_at e quotes.view_count, colunas que anon nao pode atualizar via RLS. anon precisa de EXECUTE: e chamada quando o cliente abre o link publico de aprovacao. search_path vazio, unico parametro tipado (_token text), efeito idempotente (so grava na primeira abertura com viewed_at IS NULL) e nao devolve dados. Introduzido em 2026-12-09."
+    },
+    {
+      "fn": "public.get_colecao_publica(p_token text)",
+      "reason": "SECDEF necessario: monta a colecao compartilhada em /colecao-publica/:token a partir de collections, collection_items e products, que anon nao le direto (collections guarda cliente e dono). anon precisa de EXECUTE: o cliente abre o link sem login. search_path fixo (pg_catalog, pg_temp), parametro unico tipado, igualdade no token, NULL para token curto/expirado/nao publico, projecao fixa sem cliente, dono ou custo. Migration 20270102100000."
+    },
+    {
+      "fn": "public.get_kit_public_by_token(_token text)",
+      "reason": "SECDEF necessario: devolve o kit compartilhado em /kit/:token a partir de kit_share_tokens e custom_kits, sem SELECT para anon. anon precisa de EXECUTE: o cliente abre o link sem login. search_path fixo (public, pg_temp), parametro unico tipado, so token ativo e nao expirado, projecao fixa sem estoque nem dados do vendedor. Migration 20261227100000."
+    },
+    {
+      "fn": "public.mark_kit_viewed(_token text)",
+      "reason": "SECDEF necessario: carimba kit_share_tokens.viewed_at na primeira abertura do link, coluna que anon nao atualiza. search_path fixo (public, pg_temp), parametro unico tipado, efeito idempotente (so viewed_at IS NULL), devolve apenas boolean. Migration 20261227100000."
     }
   ]
 }

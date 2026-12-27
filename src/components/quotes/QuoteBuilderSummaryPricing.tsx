@@ -15,6 +15,7 @@ import {
   NegotiationPriceComparison,
 } from '@/components/quotes/NegotiationMarkupCard';
 import { MarginInsightBadge } from '@/components/quotes/MarginInsightBadge';
+import { MinOrderNotice } from '@/components/quotes/MinOrderNotice';
 import { getDiscountValidationMessage } from '@/lib/quotes/discount-validation-messages';
 
 interface QuoteBuilderSummaryPricingProps {
@@ -255,6 +256,10 @@ export function QuoteBuilderSummaryPricing({
           </div>
         )}
       </div>
+
+      {items.length > 0 && (
+        <MinOrderNotice value={presentedSubtotal - discountAmount} className="mx-4 mt-3" />
+      )}
 
       {realSubtotal > 0 && (
         <div className="px-4 pt-3">

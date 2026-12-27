@@ -7,6 +7,8 @@
  * um CNPJ chegar ao rodape e a linha cadastrada em `issuer_companies`.
  */
 
+import { maskCnpj } from '@/utils/masks';
+
 /** Linha de `public.issuer_companies` como o rodape precisa dela. */
 export interface IssuerCompanyRow {
   id: string;
@@ -52,5 +54,5 @@ export function toProposalIssuer(row: IssuerCompanyRow | null | undefined): Prop
 /** Texto do rodape ("Razao Social — CNPJ 00.000.000/0000-00") ou `null` sem empresa. */
 export function issuerFooterText(issuer: ProposalIssuer | null | undefined): string | null {
   if (!issuer) return null;
-  return `${issuer.legalName} — CNPJ ${formatIssuerCnpj(issuer.cnpj)}`;
+  return `${issuer.legalName} — CNPJ ${maskCnpj(issuer.cnpj)}`;
 }
