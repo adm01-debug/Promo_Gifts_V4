@@ -6,6 +6,7 @@ import { EnhancedErrorBoundary } from '@/components/errors/EnhancedErrorBoundary
 import { EmptyState } from '@/components/common/EmptyState';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { isDismissed, clearIfElevated } from '@/lib/security/mfaChallengeDismissal';
+import { ehCoordenador } from '@/lib/roles';
 import { isCoordenadorPath } from '@/lib/navigation/restricted-routes';
 import { resolveSafeReturnPath, getLastInternalRoute } from '@/lib/security/lastInternalRoute';
 import { trackMfaGuardDismissedRedirect } from '@/lib/analytics/mfaNavigationAnalytics';
@@ -40,9 +41,9 @@ interface AdminRouteProps {
  *  - Com MFA mas sessão em aal1 → abre challenge para elevar sessão
  */
 export function AdminRoute({ children }: AdminRouteProps) {
-  const { user, canManage, isCoordenador, isLoading, currentAAL, hasMFA, mfaRequired } = useAuth();
+  const { user, canManage, roles, isLoading, currentAAL, hasMFA, mfaRequired } = useAuth();
   const location = useLocation();
-  const canEnter = canManage || (isCoordenador && isCoordenadorPath(location.pathname));
+  const canEnter = canManage || (ehCoordenador(roles) && isCoordenadorPath(location.pathname));
   const [enrollOpen, setEnrollOpen] = useState(false);
 
   useEffect(() => {
