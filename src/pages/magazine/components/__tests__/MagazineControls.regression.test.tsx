@@ -36,6 +36,16 @@ vi.mock('@/hooks/products/useProducts', () => ({
   },
 }));
 vi.mock('@/lib/crm-db', () => ({
+  invokeCrmBatch: (queries: Array<{ search?: { term: string } }>) =>
+    Promise.resolve(
+      queries.map(({ search }) => ({
+        success: true,
+        data: {
+          records: search?.term.startsWith('Beta') ? [{ id: 'b', razao_social: 'Beta' }] : [],
+          count: 0,
+        },
+      })),
+    ),
   selectCrm: (_table: string, options: Record<string, unknown>) => {
     fixtures.lastCrmOptions = options;
     return Promise.resolve([
