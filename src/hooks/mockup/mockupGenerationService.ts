@@ -12,6 +12,7 @@ import { untypedFrom } from '@/lib/supabase-untyped';
 import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
 import { toast } from 'sonner';
 import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
+import { areaPhoto } from '@/components/mockup/areaPhoto';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 
 import { logger } from '@/lib/logger';
@@ -64,7 +65,6 @@ export interface GeneratedMockup {
 }
 
 import { getTechniquePrompt } from './techniquePrompts';
-
 export { getTechniquePrompt };
 
 // T8 FIX: limit to 200 records (invalid `limit` falls back to it) to prevent unbounded payload.
@@ -367,7 +367,7 @@ function buildMockupPayload(params: GenerateMockupParams, area: PersonalizationA
   const isDataUrl = logo.startsWith('data:');
   const logoPayload = isDataUrl ? { logoBase64: logo } : { logoUrl: logo };
   return {
-    productImageUrl: params.productImage,
+    productImageUrl: areaPhoto(area, params.productImage) ?? params.productImage,
     productName: params.productName,
     techniqueName: params.technique.name,
     techniquePrompt: getTechniquePrompt(params.technique),

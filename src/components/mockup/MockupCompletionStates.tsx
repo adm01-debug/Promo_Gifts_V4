@@ -12,7 +12,15 @@
  * mesma imagem — gerar outra custaria uma chamada de IA à toa.
  */
 import type { ReactNode } from 'react';
-import { AlertCircle, CheckCircle2, CloudOff, ImageIcon, Loader2, RotateCcw } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  CloudOff,
+  FileText,
+  ImageIcon,
+  Loader2,
+  RotateCcw,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +49,13 @@ const PROJECT_SAVE_LABELS: CompletionLabels = {
   running: 'Salvando o projeto...',
   done: 'Projeto salvo',
   error: 'O projeto não foi salvo',
+};
+
+const SHEET_LABELS: CompletionLabels = {
+  idle: 'Ficha de aprovação ainda não gerada',
+  running: 'Preparando a ficha...',
+  done: 'Ficha de aprovação pronta',
+  error: 'A ficha não foi gerada',
 };
 
 interface CompletionIndicatorProps {
@@ -119,6 +134,8 @@ export interface MockupCompletionStatesProps {
   onRetryImage?: () => void;
   /** Persistência do projeto no histórico. */
   projectSave?: MockupCompletionState;
+  /** Ficha de aprovação gravada junto do projeto. */
+  sheet?: MockupCompletionState;
 }
 
 export function MockupCompletionStates({
@@ -126,6 +143,7 @@ export function MockupCompletionStates({
   imageError,
   onRetryImage,
   projectSave,
+  sheet,
 }: MockupCompletionStatesProps) {
   return (
     <section
@@ -154,6 +172,15 @@ export function MockupCompletionStates({
         retryTestId="retry-project-save"
         onRetry={projectSave?.onRetry}
       />
+      {sheet && (
+        <CompletionIndicator
+          testId="completion-sheet"
+          status={sheet.status}
+          labels={SHEET_LABELS}
+          idleIcon={<FileText className="h-3.5 w-3.5" />}
+          error={sheet.error}
+        />
+      )}
     </section>
   );
 }
