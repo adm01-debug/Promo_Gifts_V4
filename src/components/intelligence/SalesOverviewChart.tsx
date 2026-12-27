@@ -17,6 +17,7 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Loader2, ShoppingCart, FileText, DollarSign, Users, Target, Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
@@ -30,7 +31,7 @@ interface Props {
 }
 
 export function SalesOverviewChart({ days = 30, productId }: Props) {
-  const { data, isLoading } = useSalesHistoryMacro(days, productId ?? undefined);
+  const { data, isLoading, isError, refetch } = useSalesHistoryMacro(days, productId ?? undefined);
 
   const chartData = useMemo(() => {
     if (!data?.daily?.length) return [];
@@ -51,6 +52,21 @@ export function SalesOverviewChart({ days = 30, productId }: Props) {
       <Card>
         <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError && !hasData) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert" className="text-sm text-muted-foreground">
+            Não foi possível carregar as vendas internas.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
         </CardContent>
       </Card>
     );
