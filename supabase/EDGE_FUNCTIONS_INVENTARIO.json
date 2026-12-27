@@ -108,6 +108,8 @@
     "word-magic"
   ],
   "pendentes_de_deploy": {
+    "web-push": "Nova: avisos Web Push. Precisa das tabelas push_devices/push_deliveries e dos segredos VAPID_*.",
+    "site-watch": "Nova: vigia do site e da publicacao. Precisa das tabelas ops_watch_state/ops_watch_events.",
     "app-vitals-ingest": "Deploy disparado (run 517), parado no portao Production. Chamada por src/lib/telemetry/vitalsIngest.ts:77.",
     "ci-vitality-monitor": "Deploy disparado (run 521), na fila. Chamada pelo cron da migration 20261224170000.",
     "freight-quote": "Mergeada na #5272 e nunca deployada. Chamada por src/services/freightQuoteService.ts:92 — cotacao de frete esta morta em producao.",

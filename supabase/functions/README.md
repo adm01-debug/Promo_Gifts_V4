@@ -124,6 +124,8 @@ _Total potencialmente órfãs: **7**_
 | `quote-followup-reminders`  | pg_cron — followup orçamentos     |  93 | — (não chamada do front por design) |
 | `send-digest`               | pg_cron — digest semanal          |  64 | — (não chamada do front por design) |
 | `send-notification`         | Disparo interno entre edges       |  86 | — (não chamada do front por design) |
+| `site-watch`                | pg_cron + tela — vigia do site    | 170 |                                   1 |
+| `web-push`                  | pg_cron + tela — avisos Web Push  | 240 |                                   1 |
 | `send-scheduled-reports`    | pg_cron — envio batch             | 185 | — (não chamada do front por design) |
 
 ## 🎫 Scoped (auth custom) (5)

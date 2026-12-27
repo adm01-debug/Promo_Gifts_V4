@@ -55,6 +55,8 @@ export interface AuthzEntry {
 }
 
 export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
+  "web-push": { category: "authenticated", rationale: "Avisos Web Push: cron com x-cron-secret em `dispatch`; demais ações com JWT e só sobre o que é do usuário" },
+  "site-watch": { category: "dev", rationale: "Vigia do site: cron com x-cron-secret em `run`; `status` exige dev via shared-authorize" },
   // ---------------- Públicas por design ----------------
   "cors-audit": { category: "dev", rationale: "Auditoria CORS — dev only via shared-authorize" },
   "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos - assinatura HMAC, recusa POST sem assinatura valida", enforcedBy: "custom", skipAnonBypassTest: true },
