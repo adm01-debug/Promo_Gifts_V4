@@ -20,6 +20,7 @@ import { QuotaExceededError } from '../_shared/ai-usage.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { safeErrorResponse } from '../_shared/error-response.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
+import { createStructuredLogger } from '../_shared/structured-logger.ts';
 
 /** Nome da função no roteador de modelos (`v_ai_function_routing_effective`). */
 export const AI_FUNCTION_NAME = 'mockup-assistant';
@@ -107,6 +108,7 @@ export async function handleMockupAssistantRequest(
   corsHeaders: Record<string, string>,
   requestId: string,
 ): Promise<Response> {
+  const log = createStructuredLogger({ fn: AI_FUNCTION_NAME, requestId, req });
   if (req.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405, corsHeaders);
 
   // Erros de auth do _shared (401/403) sobem para o limite HTTP, que os traduz.
@@ -145,15 +147,14 @@ export async function handleMockupAssistantRequest(
   } catch (err) {
     // Cota mensal do usuário (acquire_ai_quota no roteador): erro claro, não "indisponível".
     if (err instanceof QuotaExceededError) {
-      console.warn('[mockup-assistant] quota_exceeded', { request_id: requestId });
+      log.warn('quota_exceeded');
       throw { status: 429, message: QUOTA_ERROR_MESSAGE };
     }
     // NÃO engole: relança como erro de borda (o limite HTTP traduz para 502 com
     // mensagem genérica). O erro cru do provedor pode ecoar o prompt do usuário,
     // então o log leva só nome/código/status — nunca o texto.
     const fields = safeErrorFields(err);
-    console.warn('[mockup-assistant] provider_error', {
-      request_id: requestId,
+    log.warn('provider_error', {
       error_name: fields.name,
       error_code: fields.code,
       error_status: fields.status,
@@ -164,14 +165,13 @@ export async function handleMockupAssistantRequest(
   // Defesa em profundidade da regra "só Flash": o modelo vem da linha de roteamento
   // (banco); se ela apontar para outro modelo, a resposta NÃO chega ao usuário.
   if (!isFlashModel(result.used_model_name)) {
-    console.warn('[mockup-assistant] model_not_allowed', { request_id: requestId, model: result.used_model_name });
+    log.warn('model_not_allowed', { model: result.used_model_name });
     throw { status: 502, message: PROVIDER_ERROR_MESSAGE };
   }
 
   // Resposta vazia (ex.: finish_reason "length") NÃO é sucesso: o chamador recebe erro, nunca `answer: ""`.
   if (typeof result.content !== 'string' || result.content.trim() === '') {
-    console.warn('[mockup-assistant] empty_answer', {
-      request_id: requestId,
+    log.warn('empty_answer', {
       model: result.used_model_name,
       finish_reason: result.finish_reason,
     });
@@ -179,8 +179,7 @@ export async function handleMockupAssistantRequest(
   }
 
   // Log sem conteúdo do cliente: apenas metadados.
-  console.log('[mockup-assistant] ai_ok', {
-    request_id: requestId,
+  log.info('ai_ok', {
     answer_length: result.content.length,
     model: result.used_model_name,
   });
