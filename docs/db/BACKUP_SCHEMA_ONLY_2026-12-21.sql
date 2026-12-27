@@ -1,6 +1,6 @@
 -- =============================================================================
--- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20261224231000
--- Gerado em 2026-12-15T22:45:06.535Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
+-- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20261226070000
+-- Gerado em 2026-12-21T07:00:30.999Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
 -- Uso exclusivo: ponto de partida do replay do db-schema-drift-check.
 -- NÃO é migration: não aplicar em produção, não copiar para supabase/migrations/.
 -- Não contém: dados, jobs do pg_cron, storage, vault, schema auth, publications,
@@ -8299,7 +8299,7 @@ COMMENT ON FUNCTION "public"."cleanup_rate_limits"() IS 'DUPLICATA (2026-12-09):
 
 CREATE OR REPLACE FUNCTION "public"."cleanup_security_logs"() RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   _token_failures_deleted      int := 0;
@@ -8320,14 +8320,8 @@ BEGIN
   )
   SELECT count(*) INTO _bot_log_deleted FROM d;
 
-  -- admin_audit_log: retenção harmonizada para 90 dias (era 365d — inconsistente)
-  WITH d AS (
-    DELETE FROM public.admin_audit_log 
-    WHERE created_at < now() - INTERVAL '90 days'
-      AND action != 'client_error'
-    RETURNING 1
-  )
-  SELECT count(*) INTO _audit_log_deleted FROM d;
+  -- admin_audit_log: auditoria nunca é apagada por idade (regra do dono). A chave
+  -- admin_audit_log_deleted continua no retorno, sempre 0.
 
   -- client_error: retenção agressiva de 7 dias (ruído de dev)
   WITH d AS (
@@ -15121,6 +15115,7 @@ BEGIN
                 v_fn := p_transform_config->>'function';
                 v_op := p_transform_config->>'op';
                 CASE
+                    WHEN v_fn = 'fn_parse_peso_g'                THEN v_result := public.fn_parse_peso_g(p_value)::TEXT;
                     WHEN v_fn = 'fn_parse_capacity_ml'           THEN v_result := public.fn_parse_capacity_ml(p_value)::TEXT;
                     WHEN v_fn = 'fn_convert_box_dimension_to_cm' THEN v_result := public.fn_convert_box_dimension_to_cm(p_value)::TEXT;
                     WHEN v_fn = 'fn_clean_spot_name'             THEN v_result := public.fn_clean_spot_name(p_value);
@@ -15224,7 +15219,13 @@ BEGIN
                     -- 1. Strip label prefix (letras sem dígitos antes de ":")
                     v_dim_str := regexp_replace(v_dim_str, '^[^:0-9]*:\s*', '');
                     -- 2. First component
-                    v_dim_str := split_part(v_dim_str, '/', 1);
+                    -- trecho que so traz volume ("270 ml") nao e medida: vale o primeiro com dimensao
+                    v_dim_str := COALESCE(
+                      (SELECT regexp_replace(btrim(t.s), '^[^:0-9]*:\s*', '')
+                         FROM unnest(string_to_array(v_dim_str, '/')) WITH ORDINALITY AS t(s, o)
+                        WHERE NOT (t.s ~* '\d\s*(ml|l|litros?)\M' AND t.s !~* '\d\s*[xX]\s*\d')
+                        ORDER BY t.o LIMIT 1),
+                      '');
                     v_dim_str := TRIM(v_dim_str);
                     -- 3. Strip trailing unit
                     v_dim_str := REGEXP_REPLACE(v_dim_str, '\s*(mm|cm|m)\s*(?:\(.*?\))?$', '', 'i');
@@ -17142,8 +17143,9 @@ BEGIN
   DELETE FROM _asia_fs WHERE raw_id IS NULL OR qty IS NULL;
   UPDATE _asia_fs
      SET main_qty  = LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty),
-         other_qty = qty - LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty);
-  UPDATE _asia_fs SET main_qty = GREATEST(main_qty, 0), other_qty = GREATEST(other_qty, 0);
+         other_qty = qty - LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty)
+   WHERE true;
+  UPDATE _asia_fs SET main_qty = GREATEST(main_qty, 0), other_qty = GREATEST(other_qty, 0) WHERE true;
 
   SELECT count(*) INTO v_aplicados FROM _asia_fs WHERE variant_id IS NOT NULL;
   SELECT count(*) INTO v_por_sku FROM _asia_fs WHERE via_sku;
@@ -19149,6 +19151,8 @@ BEGIN
       'submit_quote_response', 'get_quote_token_by_value', 'check_login_rate_limit',
       -- Revista: link por cliente (2026-12-13) — abertura e progresso públicos
       'magazine_recipient_open', 'magazine_recipient_progress',
+      -- "Esqueci a senha" (2026-12-15): a tela de login chama sem sessão
+      'request_password_reset',
       -- Color matching
       'fn_match_canonical_color',
       -- *** FAVORITOS — adicionados 2026-06-22 ***
@@ -23723,6 +23727,59 @@ COMMENT ON FUNCTION "public"."fn_compute_and_record_drift"("p_lovable_signatures
 
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer DEFAULT 1500) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_n integer;
+BEGIN
+  -- Origem automatica: nao trava campo (fn_products_capture_manual_edits) e o modo lote poupa os gatilhos pesados.
+  PERFORM set_config('app.write_source', 'derivado', true);
+  PERFORM set_config('app.bulk_import_mode', 'true', true);
+
+  WITH l AS (
+    SELECT r.product_id AS pid, max(r.updated_at) AS u
+      FROM public.supplier_products_raw r
+     WHERE r.product_id IS NOT NULL AND r.updated_at > now() - interval '3 days'
+     GROUP BY 1
+    UNION ALL
+    SELECT v.product_id, max(r.updated_at)
+      FROM public.supplier_products_raw r
+      JOIN public.product_variants v ON v.supplier_sku = r.supplier_sku
+      JOIN public.products p ON p.id = v.product_id AND p.supplier_id = r.supplier_id
+     WHERE r.updated_at > now() - interval '3 days'
+     GROUP BY 1
+  ), u AS (
+    SELECT pid, least(max(u), now()) AS u FROM l GROUP BY 1
+  ), alvo AS (
+    SELECT p.id, u.u
+      FROM public.products p
+      JOIN u ON u.pid = p.id
+     WHERE p.is_active AND p.is_deleted IS NOT TRUE
+       AND (p.price_updated_at IS NULL OR u.u > p.price_updated_at + interval '20 hours')
+     ORDER BY p.price_updated_at NULLS FIRST
+     LIMIT greatest(p_limite, 0)
+  )
+  UPDATE public.products p
+     SET price_updated_at  = a.u,
+         price_verified_at = greatest(COALESCE(p.price_verified_at, a.u), a.u)
+    FROM alvo a
+   WHERE p.id = a.id;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+
+  RETURN jsonb_build_object('confirmados', v_n, 'ts', now());
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) IS 'Marca como conferido o preco do produto que a API do fornecedor entregou nos ultimos 3 dias. Chamador: cron preco-conferido-api.';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_consent_logs_append_only"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
@@ -26276,6 +26333,139 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer DEFAULT 200) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $_$
+DECLARE
+  c_max_por_produto constant integer := 10;
+  v_produtos integer;
+  v_imagens  integer;
+  v_cor_produtos integer;
+  v_cor_imagens  integer;
+BEGIN
+  -- 1a parte (XBZ): uma foto por cor, com a variacao informada, para cor sem foto propria. Se o produto ainda nao tem
+  -- nenhuma foto, a primeira cor vira a foto principal. Entram produtos inteiros (todas as cores juntas).
+  WITH cor AS (
+    SELECT DISTINCT ON (v.product_id, v.color_id)
+           v.product_id, v.id AS variant_id, p.sku, p.supplier_id, btrim(r.raw_data ->> 'ImageLink') AS url,
+           (EXISTS (SELECT 1 FROM public.product_images i WHERE i.product_id = p.id AND i.is_active)
+            OR EXISTS (SELECT 1 FROM public.xbz_gallery_staging g WHERE g.product_id = p.id AND g.status <> 'error')) AS tem_foto
+      FROM public.product_variants v
+      JOIN public.products p  ON p.id = v.product_id
+      JOIN public.suppliers s ON s.id = p.supplier_id AND s.code = 'XBZ'
+      JOIN public.supplier_products_raw r ON r.supplier_id = p.supplier_id AND r.supplier_sku = v.supplier_sku
+     WHERE v.is_active AND v.color_id IS NOT NULL
+       AND p.is_active AND p.is_deleted IS NOT TRUE
+       AND btrim(r.raw_data ->> 'ImageLink') ~* '^https?://[a-z0-9][^[:space:]]*\.(jpe?g|png|webp)$'
+       AND NOT EXISTS (SELECT 1 FROM public.product_images i
+                        WHERE i.product_id = p.id AND i.is_active
+                          AND (i.variant_id = v.id OR i.color_id = v.color_id
+                               OR i.url_original = btrim(r.raw_data ->> 'ImageLink')))
+       AND NOT EXISTS (SELECT 1 FROM public.xbz_gallery_staging g
+                        WHERE g.product_id = p.id AND g.source_url = btrim(r.raw_data ->> 'ImageLink'))
+     ORDER BY v.product_id, v.color_id, v.id
+  ), ordem AS (
+    SELECT c.*,
+           row_number() OVER (PARTITION BY c.product_id ORDER BY c.url) AS rn,
+           dense_rank() OVER (ORDER BY c.tem_foto, c.product_id) AS lote
+      FROM cor c
+  ), ins2 AS (
+    INSERT INTO public.xbz_gallery_staging
+           (sku, source_url, product_id, supplier_id, variant_id, image_type, is_primary, display_order,
+            status, source, cf_custom_id, cf_filename)
+    SELECT o.sku, o.url, o.product_id, o.supplier_id, o.variant_id,
+           CASE WHEN NOT o.tem_foto AND o.rn = 1 THEN 'main' ELSE 'gallery' END,
+           NOT o.tem_foto AND o.rn = 1,
+           CASE WHEN o.tem_foto THEN 99 + o.rn ELSE o.rn - 1 END,
+           'pending', 'api',
+           'xbz-' || trim(both '-' from regexp_replace(lower(o.sku), '[^a-z0-9]+', '-', 'g'))
+             || '-cor-' || left(md5(o.variant_id::text || o.url), 12),
+           NULL
+      FROM ordem o
+     WHERE o.lote <= greatest(p_limit, 0)
+    ON CONFLICT DO NOTHING
+    RETURNING product_id
+  )
+  SELECT count(DISTINCT product_id), count(*) INTO v_cor_produtos, v_cor_imagens FROM ins2;
+
+  -- 2a parte (como antes): produto sem foto que a 1a parte nao cobriu (a fila de 'api' do produto o exclui).
+  WITH alvo AS (
+    SELECT p.id, p.sku, p.supplier_id, s.code, p.primary_image_url
+      FROM public.products p
+      JOIN public.suppliers s ON s.id = p.supplier_id
+     WHERE p.is_active
+       AND p.is_deleted IS NOT TRUE
+       AND s.code IN ('XBZ', 'SOMARCAS', 'ASIA')
+       -- ASIA tem fila propria (asia_image_import_queue); so entra aqui o que ela nao resolveu em 2 dias.
+       AND (s.code <> 'ASIA' OR p.created_at < now() - interval '2 days')
+       AND NOT EXISTS (SELECT 1 FROM public.product_images i WHERE i.product_id = p.id AND i.is_active)
+       AND NOT EXISTS (SELECT 1 FROM public.xbz_gallery_staging g WHERE g.product_id = p.id AND g.source = 'api')
+  ), bruto AS (
+    SELECT a.id, a.sku, a.supplier_id, a.code, f.url, f.prioridade
+      FROM alvo a
+     CROSS JOIN LATERAL (
+       SELECT btrim(a.primary_image_url) AS url, 0 AS prioridade
+       UNION ALL
+       SELECT btrim(r.raw_data ->> (CASE a.code WHEN 'XBZ' THEN 'ImageLink' WHEN 'SOMARCAS' THEN 'url_foto' ELSE 'imagem' END)), 1
+         FROM public.supplier_products_raw r
+        WHERE r.product_id = a.id
+       UNION ALL
+       SELECT btrim(m), 2
+         FROM public.supplier_products_raw r
+        CROSS JOIN LATERAL regexp_split_to_table(r.raw_data ->> 'matriz_de_fotos_adicionais', '\|') AS m
+        WHERE r.product_id = a.id AND a.code = 'SOMARCAS'
+       UNION ALL
+       SELECT btrim(g), 2
+         FROM public.supplier_products_raw r
+        CROSS JOIN LATERAL jsonb_array_elements_text(
+                CASE WHEN jsonb_typeof(r.raw_data -> 'galeria') = 'array' THEN r.raw_data -> 'galeria' ELSE '[]'::jsonb END) AS g
+        WHERE r.product_id = a.id AND a.code = 'ASIA'
+     ) f
+     -- Exige arquivo de imagem: a XBZ manda links como https://cdn.xbzbrindes.com.br/12214, que sao pagina.
+     WHERE f.url ~* '^https?://[a-z0-9][^[:space:]]*\.(jpe?g|png|webp)$'
+  ), unico AS (
+    SELECT b.id, b.sku, b.supplier_id, b.code, b.url, min(b.prioridade) AS prioridade
+      FROM bruto b
+     GROUP BY b.id, b.sku, b.supplier_id, b.code, b.url
+  ), ordenado AS (
+    SELECT u.*,
+           row_number() OVER (PARTITION BY u.id ORDER BY u.prioridade, u.url) AS ordem,
+           dense_rank() OVER (ORDER BY u.id) AS lote
+      FROM unico u
+  ), ins AS (
+    INSERT INTO public.xbz_gallery_staging
+           (sku, source_url, product_id, supplier_id, image_type, is_primary, display_order,
+            status, source, cf_custom_id, cf_filename)
+    SELECT o.sku, o.url, o.id, o.supplier_id,
+           CASE WHEN o.ordem = 1 THEN 'main' ELSE 'gallery' END,
+           o.ordem = 1,
+           o.ordem - 1,
+           'pending', 'api',
+           lower(o.code) || '-' || trim(both '-' from regexp_replace(lower(o.sku), '[^a-z0-9]+', '-', 'g'))
+             || '-api-' || left(md5(o.id::text || o.url), 12),
+           NULL
+      FROM ordenado o
+     WHERE o.lote <= greatest(p_limit, 0)
+       AND o.ordem <= c_max_por_produto
+    ON CONFLICT DO NOTHING
+    RETURNING product_id
+  )
+  SELECT count(DISTINCT product_id), count(*) INTO v_produtos, v_imagens FROM ins;
+
+  RETURN jsonb_build_object('produtos', v_produtos, 'imagens', v_imagens,
+                            'cores_produtos', v_cor_produtos, 'cores_imagens', v_cor_imagens, 'ts', now());
+END;
+$_$;
+
+
+ALTER FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) IS 'Poe na esteira xbz_gallery_staging (source=api) as fotos que a API do fornecedor manda, para produto ativo sem foto (XBZ, SOMARCAS, ASIA). Chamador: cron fotos-api-enfileirar.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() RETURNS "trigger"
@@ -35585,6 +35775,7 @@ DECLARE
   v_sqf             int;
   v_sp              boolean;
   v_asp             boolean;
+  v_amostra         jsonb := '[]'::jsonb;
 BEGIN
   FOR v_produto IN SELECT * FROM jsonb_array_elements(p_produtos)
   LOOP
@@ -35631,7 +35822,8 @@ BEGIN
             OR raw_data->>'referencia' = v_sku
             OR (raw_data->>'referencia' IS NOT NULL
                 AND raw_data->>'referencia' != ''
-                AND v_sku LIKE (raw_data->>'referencia') || '%')
+                AND v_sku = (raw_data->>'referencia') || 'P')
+            OR supplier_sku || 'P' = v_sku
           )
       )
       UPDATE supplier_products_raw spr SET
@@ -35656,7 +35848,8 @@ BEGIN
             OR raw_data->>'referencia' = v_sku
             OR (raw_data->>'referencia' IS NOT NULL
                 AND raw_data->>'referencia' != ''
-                AND v_sku LIKE (raw_data->>'referencia') || '%')
+                AND v_sku = (raw_data->>'referencia') || 'P')
+            OR supplier_sku || 'P' = v_sku
           )
       ) THEN
         v_nao_encontrados := v_nao_encontrados + 1;
@@ -35664,6 +35857,9 @@ BEGIN
 
     EXCEPTION WHEN OTHERS THEN
       v_erros := v_erros + 1;
+      IF jsonb_array_length(v_amostra) < 5 THEN
+        v_amostra := v_amostra || jsonb_build_object('sku', v_sku, 'erro', left(SQLERRM, 200));
+      END IF;
     END;
   END LOOP;
 
@@ -35671,6 +35867,7 @@ BEGIN
     'atualizados',     v_atualizados,
     'nao_encontrados', v_nao_encontrados,
     'erros',           v_erros,
+    'amostra_erros',   v_amostra,
     'total_input',     jsonb_array_length(p_produtos)
   );
 END;
@@ -36522,10 +36719,10 @@ COMMENT ON FUNCTION "public"."fn_is_admin_user"("p_user_id" "uuid") IS 'LEGADO (
 
 CREATE OR REPLACE FUNCTION "public"."fn_is_bulk_import_mode"() RETURNS boolean
     LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
     SELECT COALESCE(
-        current_setting('app.bulk_import_mode', true)::boolean,
+        NULLIF(current_setting('app.bulk_import_mode', true), '')::boolean,
         false
     );
 $$;
@@ -40958,6 +41155,22 @@ $$;
 ALTER FUNCTION "public"."fn_parse_paper_weight"("p_description" "text") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") RETURNS integer
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+  SELECT CASE
+           WHEN v IS NULL THEN NULL
+           WHEN p_texto ~* '\d\s*kg' THEN round(v * 1000)::integer
+           ELSE round(v)::integer
+         END
+    FROM (SELECT NULLIF(replace(regexp_replace(substring(p_texto FROM '\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?'), '\.(?=\d{3})', '', 'g'), ',', '.'), '')::numeric AS v) x;
+$$;
+
+
+ALTER FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" IMMUTABLE
     SET "search_path" TO 'public'
@@ -41374,6 +41587,67 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $_$
+DECLARE
+  v_ld     text;
+  v_sid    text := substring(p_source_url FROM '/([0-9]+)/produto/');
+  v_video  text;
+  v_spec   text;
+  v_fotos  jsonb;
+  v_relac  jsonb;
+BEGIN
+  -- So o bloco de produto: a pagina tambem cita codigos e fotos de outros produtos.
+  SELECT m[1] INTO v_ld
+    FROM regexp_matches(p_html, '<script type="application/ld\+json">(.*?)</script>', 'g') m
+   WHERE m[1] ~ '"@type"\s*:\s*"Product"'
+   LIMIT 1;
+
+  IF v_ld IS NULL THEN
+    RETURN jsonb_build_object('error', 'pagina_sem_produto', 'len', length(COALESCE(p_html, '')));
+  END IF;
+
+  v_video := substring(v_ld FROM 'youtube\.com/embed/([A-Za-z0-9_-]{6,15})');
+  IF v_video IS NULL THEN
+    v_video := substring(p_html FROM 'youtube\.com/(?:embed/|watch\?v=)([A-Za-z0-9_-]{6,15})');
+  END IF;
+
+  -- Link do botao "Especificacoes Tecnicas": o ultimo href antes do rotulo.
+  v_spec := substring(
+    substring(p_html FROM '^(.*)<span>\s*Especificações Técnicas') FROM '.*href=["'']([^"'']+)["'']');
+  IF v_spec !~* '^https://[^\s]+\.(png|jpe?g|webp|pdf)$' THEN v_spec := NULL; END IF;
+
+  SELECT jsonb_agg(f.url ORDER BY f.ordem) INTO v_fotos
+    FROM (SELECT m[1] AS url, min(ord) AS ordem
+            FROM regexp_matches(substring(v_ld FROM '"image"\s*:\s*\[(.*?)\]'), '"(https?://[^"]+)"', 'g')
+                 WITH ORDINALITY AS r(m, ord)
+           GROUP BY 1) f;
+
+  SELECT jsonb_agg(jsonb_build_object('site_id', r.site_id, 'slug', r.slug) ORDER BY r.site_id) INTO v_relac
+    FROM (SELECT DISTINCT ON (m[1]) m[1]::int AS site_id, m[2] AS slug
+            FROM regexp_matches(p_html, 'href=["''](?:https://www\.somarcas\.com\.br)?/([0-9]{1,9})/produto/([a-z0-9][a-z0-9-]+)', 'g') m
+           WHERE m[1] IS DISTINCT FROM v_sid
+           ORDER BY m[1]) r;
+
+  RETURN jsonb_strip_nulls(jsonb_build_object(
+    'codigo',           NULLIF(upper(btrim(substring(v_ld FROM '"sku"\s*:\s*"([^"]*)"'))), ''),
+    'video_url',        'https://www.youtube.com/watch?v=' || v_video,
+    'spec_tecnica_url', v_spec,
+    'fotos_cdn',        v_fotos,
+    'relacionados',     v_relac,
+    'is_authenticated', false,
+    'source_url',       p_source_url,
+    'scraped_at',       now()
+  ));
+END;
+$_$;
+
+
+ALTER FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_parse_sm_site_markdown"("p_md" "text", "p_source_url" "text" DEFAULT NULL::"text") RETURNS "jsonb"
@@ -45386,7 +45660,7 @@ p_batch_size: limite por execução (default 500)';
 CREATE OR REPLACE FUNCTION "public"."fn_promote_padronizacao"("p_id" "uuid") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
-    AS $$
+    AS $_$
 DECLARE
   s        public.produtos_padronizacao%ROWTYPE;
   v_pid    uuid;
@@ -45497,7 +45771,7 @@ BEGIN
     ipi_rate           = CASE WHEN 'ipi_rate'           = ANY(v_locked) THEN p.ipi_rate           ELSE COALESCE(s.ipi_rate,           p.ipi_rate)           END,
     engraving_type     = CASE WHEN 'engraving_type'     = ANY(v_locked) THEN p.engraving_type     ELSE COALESCE(v_tec, s.engraving_type, p.engraving_type) END,
     colors             = CASE WHEN 'colors'             = ANY(v_locked) THEN p.colors             ELSE COALESCE(s.colors,             p.colors)             END,
-    combined_sizes     = CASE WHEN 'combined_sizes'     = ANY(v_locked) THEN p.combined_sizes     ELSE COALESCE(s.combined_sizes,     p.combined_sizes)     END,
+    combined_sizes     = CASE WHEN 'combined_sizes'     = ANY(v_locked) THEN p.combined_sizes     ELSE COALESCE(CASE WHEN length(s.combined_sizes) > 200 THEN regexp_replace(left(s.combined_sizes, 200), '\s*;[^;]*$', '') ELSE s.combined_sizes END, p.combined_sizes) END,
     box_image          = CASE WHEN 'box_image'          = ANY(v_locked) THEN p.box_image          ELSE COALESCE(s.box_image,          p.box_image)          END,
     is_textil          = CASE WHEN 'is_textil'          = ANY(v_locked) THEN p.is_textil          ELSE COALESCE(s.is_textil,          p.is_textil)          END,
     category_id        = CASE WHEN 'category_id'        = ANY(v_locked) THEN p.category_id        ELSE COALESCE(v_cat_id, v_existing_cat, p.category_id)     END,
@@ -45544,7 +45818,7 @@ BEGIN
 
   RETURN jsonb_build_object('success', true, 'created', v_is_new, 'product_id', v_pid);
 END;
-$$;
+$_$;
 
 
 ALTER FUNCTION "public"."fn_promote_padronizacao"("p_id" "uuid") OWNER TO "postgres";
@@ -45836,7 +46110,7 @@ BEGIN
     -- (chk_vss_cost_price_not_zero aceita NULL, nao 0). organization_id e NOT NULL na VSS: produto sem organizacao nao ganha VSS.
     IF v_org IS NOT NULL THEN
       INSERT INTO public.variant_supplier_sources (organization_id, variant_id, supplier_id, cost_price, supplier_sku, supplier_color_code, supplier_color_name, is_active, source, last_synced_at,
-                                                   quantity, supplier_thumbnail, supplier_images, supplier_videos, sale_multiplier, cost_price_2,
+                                                   quantity, supplier_thumbnail, supplier_images, supplier_videos, sale_multiplier, cost_price_2, supplier_ipi_rate,
                                                    min_qty_1, min_qty_2, min_qty_3, min_qty_4, min_qty_5,
                                                    next_quantity_1, next_quantity_2, next_quantity_3, next_quantity_4, next_quantity_5, next_quantity_6, next_date_1, next_date_2, next_date_3, next_date_4, next_date_5, next_date_6)
       VALUES (v_org, v_vid, p_supplier_id, v_cost, pv.supplier_sku, pv.color_code, pv.color_name, true, 'silver', now(),
@@ -45844,7 +46118,7 @@ BEGIN
               -- cache de estoque do produto no gatilho da VSS. Nunca le o estoque da Prata. Em conflito (fonte existente) nao e usada.
               CASE WHEN EXISTS (SELECT 1 FROM public.variant_supplier_sources o WHERE o.variant_id = v_vid AND o.is_active)
                    THEN 0 ELSE COALESCE((SELECT x.stock_quantity FROM public.product_variants x WHERE x.id = v_vid), 0) END,
-              v_thumb, COALESCE(v_imgs, '[]'::jsonb), COALESCE(v_vids, '[]'::jsonb), COALESCE(v_mult, 1), v_cp2,
+              v_thumb, COALESCE(v_imgs, '[]'::jsonb), COALESCE(v_vids, '[]'::jsonb), COALESCE(v_mult, 1), v_cp2, pv.supplier_ipi_rate,
               v_mq1, v_mq2, v_mq3, v_mq4, v_mq5,
               v_nq[1], v_nq[2], v_nq[3], v_nq[4], v_nq[5], v_nq[6], v_nd[1], v_nd[2], v_nd[3], v_nd[4], v_nd[5], v_nd[6])
       ON CONFLICT (variant_id, supplier_id) DO UPDATE SET
@@ -45860,6 +46134,7 @@ BEGIN
         supplier_videos     = COALESCE(v_vids, variant_supplier_sources.supplier_videos),
         sale_multiplier     = COALESCE(v_mult, variant_supplier_sources.sale_multiplier),
         cost_price_2        = COALESCE(v_cp2, variant_supplier_sources.cost_price_2),
+        supplier_ipi_rate   = COALESCE(pv.supplier_ipi_rate, variant_supplier_sources.supplier_ipi_rate),
         min_qty_1           = COALESCE(v_mq1, variant_supplier_sources.min_qty_1),
         min_qty_2           = COALESCE(v_mq2, variant_supplier_sources.min_qty_2),
         min_qty_3           = COALESCE(v_mq3, variant_supplier_sources.min_qty_3),
@@ -51753,6 +52028,8 @@ BEGIN
         CROSS JOIN LATERAL public.classify_xbz_category(upper(COALESCE(s.name,''))) xcat
         WHERE xcat.confidence IN ('high','medium') AND xcat.category_id IS NOT NULL
           AND xcat.category_name<>'NÃO CLASSIFICADO' AND s.name IS NOT NULL
+          -- quem decide categoria e a Prata; esta regra antiga so socorre produto sem nenhuma
+          AND NOT EXISTS (SELECT 1 FROM public.product_category_assignments a WHERE a.product_id = s.product_id)
         ON CONFLICT (product_id, category_id) DO NOTHING;
     GET DIAGNOSTICS v_xcat=ROW_COUNT;
 
@@ -52191,6 +52468,13 @@ BEGIN
   WHERE status = 'processing'
     AND COALESCE(updated_at, created_at) < now() - interval '60 minutes';
 
+  -- O mapa do site e relido uma vez por dia: e dele que saem os enderecos dos produtos novos
+  UPDATE sm_category_pages
+     SET status = 'pending', attempts = 0, fetch_req_id = NULL
+   WHERE slug = 'sitemap-xml'
+     AND status IN ('done', 'failed')
+     AND updated_at < now() - interval '20 hours';
+
   -- Enfileira apenas categorias COM site_url (não usa Jina Search)
   FOR rec IN
     SELECT id, name, slug, category_id, site_url
@@ -52202,8 +52486,10 @@ BEGIN
     LIMIT p_limit
   LOOP
     SELECT net.http_get(
-      url                  := 'https://r.jina.ai/' || rec.site_url,
-      headers              := v_headers,
+      url                  := CASE rec.slug
+                                WHEN 'sitemap-xml' THEN 'https://www.somarcas.com.br/STMP_NEW/nsitemap.xml'
+                                ELSE rec.site_url END,
+      headers              := jsonb_build_object('User-Agent', 'PromoGifts-catalogo/1.0'),
       timeout_milliseconds := 55000
     ) INTO v_req;
 
@@ -52947,15 +53233,37 @@ BEGIN
        OR position('Enable JavaScript' IN v_body) > 0 THEN
       v_err := 'cloudflare_challenge';
     ELSE
-      v_payload := public.fn_parse_sm_site_markdown(v_body, rec.source_url);
+      v_payload := public.fn_parse_sm_site_html(v_body, rec.source_url);
 
       IF v_payload ? 'error' THEN
         v_err := 'parse_error:' || (v_payload->>'error');
-      -- Aceitar se há pelo menos fotos CDN OU relacionados (sem exigir codigo)
-      ELSIF (v_payload->'fotos_cdn') IS NULL
-         AND (v_payload->'relacionados') IS NULL
-         AND (v_payload->>'video_url') IS NULL THEN
+      ELSIF (v_payload->>'codigo') IS NULL THEN
         v_err := 'pagina_nao_produto';
+      -- GUARD: dado do site so entra no item cujo codigo a propria pagina declara
+      ELSIF v_payload->>'codigo' <> upper(btrim(rec.codigo)) THEN
+        v_err := 'codigo_diferente:' || (v_payload->>'codigo');
+
+        INSERT INTO public.sm_site_url_map AS t
+          (supplier_id, codigo, site_id, slug, source, confidence, last_verified_at)
+        SELECT v_sup,
+               COALESCE((SELECT b.raw_data->>'codigo' FROM public.supplier_products_raw b
+                          WHERE b.supplier_id = v_sup
+                            AND upper(btrim(b.raw_data->>'codigo')) = v_payload->>'codigo' LIMIT 1),
+                        v_payload->>'codigo'),
+               u.m[1]::int, u.m[2], 'category_scrape', 'high', now()
+          FROM regexp_match(rec.source_url, '/([0-9]+)/produto/([^/?#]+)') AS u(m)
+         WHERE u.m IS NOT NULL
+        ON CONFLICT (supplier_id, codigo) DO UPDATE
+          SET site_id = EXCLUDED.site_id, slug = EXCLUDED.slug, source = EXCLUDED.source,
+              confidence = EXCLUDED.confidence, last_verified_at = EXCLUDED.last_verified_at
+          WHERE t.site_id IS NULL;
+
+        -- Endereco deduzido pelo titulo e errado: solta para o mapa do site oferecer o proximo
+        UPDATE public.sm_site_url_map
+           SET site_id = NULL
+         WHERE supplier_id = v_sup AND codigo = rec.codigo
+           AND source IN ('category_scrape', 'jina_search')
+           AND site_url = rec.source_url;
       END IF;
     END IF;
 
@@ -53105,9 +53413,9 @@ BEGIN
 
   -- Label do endpoint para rastreabilidade
   IF p_with_auth AND v_sm_cookie IS NOT NULL THEN
-    v_endpoint := 'r.jina.ai/somarcas.com.br[auth]';
+    v_endpoint := 'somarcas.com.br/produto';
   ELSE
-    v_endpoint := 'r.jina.ai/somarcas.com.br[public]';
+    v_endpoint := 'somarcas.com.br/produto';
   END IF;
 
   -- 5. Iterar produtos elegíveis (têm site_id no URL map)
@@ -53127,6 +53435,9 @@ BEGIN
       AND (
             spr.site_status = 'pending'
          OR (spr.site_status = 'failed'    AND COALESCE(spr.site_attempts, 0) < 5)
+         -- esgotou as tentativas ou foi pulado: nova chance a cada 30 dias
+         OR (spr.site_status IN ('failed', 'skipped')
+             AND COALESCE(spr.site_enqueued_at, '2000-01-01'::timestamptz) < now() - interval '30 days')
          OR (spr.site_status = 'processed'
              AND COALESCE(spr.site_scraped_at, '2000-01-01'::timestamptz)
                  < now() - make_interval(days => p_stale_days))
@@ -53138,8 +53449,8 @@ BEGIN
   LOOP
     -- Disparo assíncrono via pg_net
     SELECT net.http_get(
-      url                  := 'https://r.jina.ai/' || rec.site_url,
-      headers              := v_headers,
+      url                  := rec.site_url,
+      headers              := jsonb_build_object('Accept', 'text/html', 'User-Agent', 'PromoGifts-catalogo/1.0'),
       timeout_milliseconds := 55000
     ) INTO v_req;
 
@@ -53972,6 +54283,9 @@ BEGIN
       u->>'slug'           AS slug
     FROM jsonb_array_elements(p_urls) u
     WHERE (u->>'site_id')::int > 0 AND u->>'slug' IS NOT NULL
+      -- endereco que ja e de um codigo nao e oferecido a outro de mesmo titulo
+      AND NOT EXISTS (SELECT 1 FROM public.sm_site_url_map t
+                       WHERE t.supplier_id = v_sup AND t.site_id = (u->>'site_id')::int)
     ORDER BY u->>'slug', (u->>'site_id')::int DESC
   )
   INSERT INTO public.sm_site_url_map
@@ -57973,6 +58287,7 @@ DECLARE
   v_nq1 int;    v_nq2 int;    v_nq3 int;
   v_nd1 date;   v_nd2 date;   v_nd3 date;
   v_mult        int;
+  v_ipi         numeric;
   v_thumb       text;
   v_images      jsonb;
   v_videos      jsonb;
@@ -58104,8 +58419,10 @@ BEGIN
     BEGIN v_videos:=CASE WHEN (r.site_data->'video'->>'indicador')::boolean=true AND r.site_data->'video'->>'embed_id' IS NOT NULL
         THEN jsonb_build_array(jsonb_build_object('embed_id',r.site_data->'video'->>'embed_id','embed_url',r.site_data->'video'->>'embed_url','watch_url',r.site_data->'video'->>'watch_url','plataforma','youtube','indicador',true))
         ELSE NULL END; EXCEPTION WHEN OTHERS THEN v_videos:=NULL; END;
-    v_nd1:=CASE WHEN r.raw_data->>'ReposicaoDataPrevista' IS NOT NULL AND LEFT(r.raw_data->>'ReposicaoDataPrevista',4)!='0001' THEN LEFT(r.raw_data->>'ReposicaoDataPrevista',10)::date ELSE NULL END;
-    v_nq1:=CASE WHEN r.raw_data->>'QuantidadeDisponivelEstoquePrincipal' IS NOT NULL AND GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivel'),0))>GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivelEstoquePrincipal'),0)) THEN GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivel'),0)-GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivelEstoquePrincipal'),0))) ELSE NULL END;
+    -- Proxima chegada informada pelo fornecedor (containers). Sem ela, vale a data do catalogo e quantidade NULL.
+    v_nd1:=CASE WHEN r.raw_data->>'ProximaChegadaData' ~ '^\d{4}-\d{2}-\d{2}' THEN LEFT(r.raw_data->>'ProximaChegadaData',10)::date
+                WHEN r.raw_data->>'ReposicaoDataPrevista' IS NOT NULL AND LEFT(r.raw_data->>'ReposicaoDataPrevista',4)!='0001' THEN LEFT(r.raw_data->>'ReposicaoDataPrevista',10)::date ELSE NULL END;
+    v_nq1:=NULLIF(GREATEST(public.fn_safe_int(r.raw_data->>'ProximaChegadaQtd'),0),0);
 
   ELSIF r.supplier_id = v_ASIA THEN
     v_cname:=r.raw_data->>'var_cor_nome'; v_chex:=r.raw_data->>'var_cor_hex';
@@ -58148,6 +58465,10 @@ BEGIN
   -- estoque negativo não existe no domínio; custo fora de (0, 999999.9999]
   -- (teto do VSS numeric(10,4)) é lixo de feed e não entra na Silver.
   v_stock := GREATEST(0, v_stock);
+  -- IPI (%) da variacao: de-para ativo do fornecedor; senao a chave do feed. Fora de [0, 100] nao entra na Prata.
+  v_ipi := public.fn_safe_num(COALESCE(NULLIF(TRIM(v_vss_assigns->>'supplier_ipi_rate'),''),
+             CASE r.supplier_id WHEN v_XBZ THEN r.raw_data->>'IpiTaxa' WHEN v_SM THEN r.raw_data->>'ipi' END));
+  IF v_ipi IS NOT NULL AND (v_ipi < 0 OR v_ipi > 100) THEN v_ipi := NULL; END IF;
   IF v_cost  IS NOT NULL AND (v_cost  < 0 OR v_cost  > 999999.9999) THEN v_cost  := NULL; END IF;
   IF v_cp1   IS NOT NULL AND (v_cp1   < 0 OR v_cp1   > 999999.9999) THEN v_cp1   := NULL; END IF;
   IF v_cp2   IS NOT NULL AND (v_cp2   < 0 OR v_cp2   > 999999.9999) THEN v_cp2   := NULL; END IF;
@@ -58209,7 +58530,7 @@ BEGIN
     min_qty_1,min_qty_2,min_qty_3,min_qty_4,min_qty_5,
     next_quantity_1,next_quantity_2,next_quantity_3,next_date_1,next_date_2,next_date_3,
     sale_multiplier,supplier_thumbnail,supplier_images,supplier_videos,
-    size_code,size_length_cm,size_width_cm
+    size_code,size_length_cm,size_width_cm,supplier_ipi_rate
   ) VALUES (
     r.id,r.supplier_id,v_parent,r.supplier_reference,v_sku,v_supplier_sku,v_fname,v_fcode,v_fhex,v_canonical_id,
     v_stock,v_cost,true,'standardized'::public.produtos_padronizacao_status,v_cap_ml,
@@ -58217,7 +58538,7 @@ BEGIN
     v_mq1,v_mq2,v_mq3,v_mq4,v_mq5,
     v_nq1,v_nq2,v_nq3,v_nd1,v_nd2,v_nd3,
     v_mult,v_thumb,v_images,v_videos,
-    v_size_code,v_slen,v_swid
+    v_size_code,v_slen,v_swid,v_ipi
   )
   ON CONFLICT (supplier_id,variant_reference) DO UPDATE SET
     raw_id=EXCLUDED.raw_id,parent_reference=EXCLUDED.parent_reference,sku=EXCLUDED.sku,supplier_sku=EXCLUDED.supplier_sku,
@@ -58241,6 +58562,7 @@ BEGIN
     size_code=COALESCE(EXCLUDED.size_code, pv.size_code),
     size_length_cm=COALESCE(EXCLUDED.size_length_cm, pv.size_length_cm),
     size_width_cm=COALESCE(EXCLUDED.size_width_cm, pv.size_width_cm),
+    supplier_ipi_rate=COALESCE(EXCLUDED.supplier_ipi_rate, pv.supplier_ipi_rate),
     updated_at=now()
   RETURNING pv.id INTO v_var_id;
 
@@ -59183,27 +59505,36 @@ COMMENT ON FUNCTION "public"."fn_sync_derived_product_flags"() IS 'Sincroniza fl
 CREATE OR REPLACE FUNCTION "public"."fn_sync_dimensions_display"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
-    AS $$
+    AS $_$
+DECLARE
+    v_curto text := NEW.dimensions_display;
 BEGIN
-    -- Se dimensions_display foi atualizado → espelhar em combined_sizes
-    IF TG_OP = 'UPDATE' AND NEW.dimensions_display IS DISTINCT FROM OLD.dimensions_display THEN
-        NEW.combined_sizes := NEW.dimensions_display;
+    -- products.combined_sizes aceita 200 caracteres: guarda as pecas completas que cabem
+    IF TG_TABLE_NAME = 'products' AND length(v_curto) > 200 THEN
+        v_curto := regexp_replace(left(v_curto, 200), '\s*;[^;]*$', '');
     END IF;
-    -- Se combined_sizes foi atualizado → espelhar em dimensions_display
-    IF TG_OP = 'UPDATE' AND NEW.combined_sizes IS DISTINCT FROM OLD.combined_sizes THEN
-        NEW.dimensions_display := NEW.combined_sizes;
-    END IF;
+
+    IF TG_OP = 'UPDATE' THEN
+        -- Se dimensions_display foi atualizado → espelhar em combined_sizes
+        IF NEW.dimensions_display IS DISTINCT FROM OLD.dimensions_display THEN
+            NEW.combined_sizes := v_curto;
+        -- Se combined_sizes foi atualizado → espelhar em dimensions_display, menos quando ele ja e o
+        -- proprio dimensions_display encurtado
+        ELSIF NEW.combined_sizes IS DISTINCT FROM OLD.combined_sizes
+          AND NEW.combined_sizes IS DISTINCT FROM v_curto THEN
+            NEW.dimensions_display := NEW.combined_sizes;
+        END IF;
     -- INSERT: garantir que ambos estejam alinhados
-    IF TG_OP = 'INSERT' THEN
+    ELSIF TG_OP = 'INSERT' THEN
         IF NEW.dimensions_display IS NOT NULL AND NEW.combined_sizes IS NULL THEN
-            NEW.combined_sizes := NEW.dimensions_display;
+            NEW.combined_sizes := v_curto;
         ELSIF NEW.combined_sizes IS NOT NULL AND NEW.dimensions_display IS NULL THEN
             NEW.dimensions_display := NEW.combined_sizes;
         END IF;
     END IF;
     RETURN NEW;
 END;
-$$;
+$_$;
 
 
 ALTER FUNCTION "public"."fn_sync_dimensions_display"() OWNER TO "postgres";
@@ -64801,7 +65132,8 @@ BEGIN
     FOR v_img IN
         SELECT xgs.id, xgs.sku, xgs.display_order, xgs.source_url,
                xgs.product_id, xgs.cf_custom_id,
-               xgs.image_type
+               xgs.image_type,
+               COALESCE((SELECT s.code FROM public.suppliers s WHERE s.id = xgs.supplier_id), 'XBZ') AS supplier_code
         FROM public.xbz_gallery_staging xgs
         JOIN public.products p ON p.id=xgs.product_id AND p.is_active=true
         WHERE xgs.status='pending'
@@ -64821,7 +65153,7 @@ BEGIN
                         'source_url', v_img.source_url,
                         'custom_id',  v_img.cf_custom_id,
                         'metadata',   jsonb_build_object(
-                            'supplier','xbz','image_type',v_img.image_type,
+                            'supplier',lower(v_img.supplier_code),'image_type',v_img.image_type,
                             'sku',v_img.sku,'display_order',v_img.display_order
                         )
                     )
@@ -65449,8 +65781,9 @@ DECLARE
 BEGIN
     FOR v_rec IN
         SELECT m.request_id, m.staging_id, m.cf_custom_id,
-               xgs.product_id, xgs.display_order, xgs.source_url, xgs.image_type,
+               xgs.product_id, xgs.display_order, xgs.source_url, xgs.image_type, xgs.variant_id,
                r.status_code,
+               COALESCE((SELECT s.code FROM public.suppliers s WHERE s.id = xgs.supplier_id), 'XBZ') AS supplier_code,
                (r.content::jsonb)->'result'->'content'->0->>'text' AS inner_text
         FROM public.xbz_upload_mapping m
         JOIN net._http_response r  ON r.id=m.request_id
@@ -65490,12 +65823,12 @@ BEGIN
                 v_dup := v_dup + 1;
             ELSE
                 INSERT INTO public.product_images (
-                    product_id, cloudflare_image_id, url_cdn, url_original,
+                    product_id, variant_id, cloudflare_image_id, url_cdn, url_original,
                     filename, image_type, image_type_id,
                     is_primary, display_order, source_supplier, supplier_code,
                     applies_to_color, is_active, organization_id
                 ) VALUES (
-                    v_rec.product_id, v_rec.cf_custom_id, v_cf_url, v_rec.source_url,
+                    v_rec.product_id, v_rec.variant_id, v_rec.cf_custom_id, v_cf_url, v_rec.source_url,
                     v_rec.cf_custom_id||'.jpg',
                     v_rec.image_type,
                     CASE v_rec.image_type
@@ -65507,7 +65840,7 @@ BEGIN
                         ELSE c_tid_gallery
                     END,
                     v_rec.display_order=0, v_rec.display_order,
-                    'XBZ','XBZ', false, true, c_org
+                    v_rec.supplier_code, v_rec.supplier_code, false, true, c_org
                 )
                 ON CONFLICT (product_id, filename) WHERE (is_active=true AND filename IS NOT NULL)
                 DO UPDATE SET cloudflare_image_id=EXCLUDED.cloudflare_image_id,
@@ -65557,6 +65890,123 @@ END $$;
 
 
 ALTER FUNCTION "public"."fn_xbz_harvest_image_batch"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
+    AS $$
+DECLARE
+  c_sup constant uuid := 'd6718a29-e954-4c1b-bd84-03ea24884900';
+  c_num constant text := '[0-9]+(?:[.,][0-9]+)?';
+  v_recebidos integer;
+  v_linhas    integer;
+  v_prata     integer;
+  v_codigos   text[];
+BEGIN
+  IF jsonb_typeof(p_itens) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'p_itens deve ser uma lista';
+  END IF;
+
+  CREATE TEMP TABLE _ficha ON COMMIT DROP AS
+  WITH i AS (
+    SELECT DISTINCT ON (btrim(x ->> 'codigo')) btrim(x ->> 'codigo') AS codigo, x
+      FROM jsonb_array_elements(p_itens) x
+     WHERE btrim(COALESCE(x ->> 'codigo', '')) <> '' AND btrim(COALESCE(x ->> 'nome', '')) <> ''
+     ORDER BY btrim(x ->> 'codigo')
+  ), n AS (
+    SELECT i.codigo, i.x,
+           NULLIF(replace(substring(x ->> 'peso'            FROM c_num), ',', '.')::numeric, 0) AS peso,
+           NULLIF(replace(substring(x ->> 'altura'          FROM c_num), ',', '.')::numeric, 0) AS altura,
+           NULLIF(replace(substring(x ->> 'largura'         FROM c_num), ',', '.')::numeric, 0) AS largura,
+           NULLIF(replace(substring(x ->> 'profundidade'    FROM c_num), ',', '.')::numeric, 0) AS profundidade,
+           NULLIF(replace(substring(x ->> 'diametro'        FROM c_num), ',', '.')::numeric, 0) AS diametro,
+           NULLIF(replace(substring(x ->> 'circunferencia'  FROM c_num), ',', '.')::numeric, 0) AS circunferencia,
+           NULLIF(btrim(x ->> 'gravacaoMedida'), '') AS gravacao,
+           substring(x ->> 'videoUrl' FROM '(?:v=|youtu\.be/|embed/|shorts/)([A-Za-z0-9_-]{11})') AS video
+      FROM i
+  )
+  SELECT codigo,
+         jsonb_strip_nulls(jsonb_build_object(
+           'codigo', codigo,
+           'nome', btrim(x ->> 'nome'),
+           'descricao', NULLIF(btrim(x ->> 'descricao'), ''),
+           'modo_de_uso', NULLIF(btrim(x ->> 'modoDeUso'), ''),
+           'peso_g', round(peso)::integer)) AS simples,
+         jsonb_strip_nulls(jsonb_build_object(
+           'altura_cm', altura, 'largura_cm', largura, 'profundidade_cm', profundidade,
+           'diametro_cm', diametro, 'circunferencia_cm', circunferencia)) AS dimensoes,
+         -- caneta com mais de 30 cm e virgula perdida pelo fornecedor (141 no lugar de 14,1): a medida nao entra
+         COALESCE(x ->> 'nome' ~* 'caneta|l[aá]pis' AND x ->> 'nome' !~* 'kit|conjunto|porta' AND altura > 30, false) AS altura_errada,
+         CASE WHEN gravacao IS NOT NULL THEN jsonb_strip_nulls(jsonb_build_object(
+           'medida_texto', gravacao,
+           'comprimento_cm', replace(substring(gravacao FROM '^(' || c_num || ')'), ',', '.')::numeric,
+           'largura_cm', replace(substring(gravacao FROM '[xX]\s*(' || c_num || ')'), ',', '.')::numeric,
+           'local', NULLIF(btrim(substring(gravacao FROM '\(([^)]+)\)')), ''))) END AS gravacao,
+         CASE WHEN video IS NOT NULL THEN jsonb_build_object(
+           'indicador', true, 'plataforma', 'youtube', 'embed_id', video,
+           'embed_url', 'https://www.youtube.com/embed/' || video,
+           'watch_url', 'https://www.youtube.com/watch?v=' || video) END AS video,
+         NULLIF(btrim(x ->> 'url'), '') AS url
+    FROM n;
+
+  SELECT count(*), array_agg(codigo) INTO v_recebidos, v_codigos FROM _ficha;
+
+  WITH alvo AS (
+    SELECT r.id, r.site_data AS antigo,
+           COALESCE(r.site_data, '{}'::jsonb) || f.simples
+           || jsonb_build_object(
+                'url',       COALESCE(r.site_data ->> 'url', f.url, ''),
+                'dimensoes', (COALESCE(r.site_data -> 'dimensoes', '{}'::jsonb) || f.dimensoes)
+                             - CASE WHEN f.altura_errada THEN ARRAY['altura_cm', 'largura_cm'] ELSE ARRAY[]::text[] END,
+                'gravacao',  COALESCE(f.gravacao, r.site_data -> 'gravacao', '{}'::jsonb),
+                'video',     COALESCE(f.video, r.site_data -> 'video', '{"indicador": false}'::jsonb),
+                '_meta',     jsonb_build_object('scraper_version', 'api-1.0', 'fonte', 'mxbzConsultaEstoque.siteIntegracao')) AS novo
+      FROM public.supplier_products_raw r
+      JOIN _ficha f ON f.codigo = btrim(r.raw_data ->> 'CodigoAmigavel')
+     WHERE r.supplier_id = c_sup
+  )
+  UPDATE public.supplier_products_raw r
+     SET site_data = a.novo,
+         site_hash = encode(extensions.digest((a.novo - '_meta')::text, 'sha256'), 'hex'),
+         site_status = 'processed',
+         site_scraped_at = now(),
+         site_processed_at = now(),
+         site_attempts = 0,
+         site_last_error = NULL,
+         site_fetch_req_id = NULL
+    FROM alvo a
+   WHERE r.id = a.id
+     AND (r.site_status <> 'processed' OR a.antigo IS DISTINCT FROM a.novo);
+  GET DIAGNOSTICS v_linhas = ROW_COUNT;
+
+  -- A Prata so e tocada onde falta dado. O SET repete o proprio valor: quem preenche e o gatilho
+  -- trg_xbz_enrich_from_site, e a reabertura para a Ouro fica com trg_zz_pad_f23_valida_e_reabre.
+  UPDATE public.produtos_padronizacao p
+     SET weight_g = p.weight_g
+    FROM _ficha f
+   WHERE p.supplier_id = c_sup
+     AND p.supplier_reference = f.codigo
+     AND ((COALESCE(p.weight_g, 0) = 0         AND f.simples ? 'peso_g')
+       OR (COALESCE(p.height_cm, 0) = 0        AND f.dimensoes ? 'altura_cm' AND NOT f.altura_errada)
+       OR (COALESCE(p.width_cm, 0) = 0         AND f.dimensoes ? 'largura_cm')
+       OR (p.length_cm IS NULL                 AND f.dimensoes ? 'profundidade_cm')
+       OR (p.circumference_cm IS NULL          AND f.dimensoes ? 'circunferencia_cm')
+       OR (p.description IS NULL               AND f.simples ? 'descricao')
+       OR (p.engraving_type IS NULL            AND f.gravacao IS NOT NULL));
+  GET DIAGNOSTICS v_prata = ROW_COUNT;
+
+  DROP TABLE IF EXISTS _ficha;
+  RETURN jsonb_build_object('recebidos', v_recebidos, 'linhas_bronze', v_linhas, 'prata_completada', v_prata, 'ts', now());
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") IS 'Grava na Bronze (site_data) a ficha que a segunda API da XBZ entrega, juntando com o que o site ja trouxe. Chamador: n8n XBZ - GESTAO DE PRODUTOS, em lotes.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_xbz_link_images_to_colors"("p_dry_run" boolean DEFAULT true) RETURNS "jsonb"
@@ -66364,11 +66814,12 @@ CREATE OR REPLACE FUNCTION "public"."fn_xbz_site_tick"("p_enqueue" integer DEFAU
     AS $$
 DECLARE v_coll jsonb; v_enq int; v_silver jsonb; v_guard jsonb; v_gold jsonb;
 BEGIN
-  v_coll   := public.fn_xbz_site_collect(p_collect);                    -- 1. coleta HTML
-  v_enq    := public.fn_xbz_site_enqueue(p_enqueue, p_stale_days, p_api_key); -- 2. enfileira mais
+  -- 1 e 2. A ficha chega pela segunda API (fn_xbz_ingest_ficha_api); o site nao e mais lido.
+  v_coll   := jsonb_build_object('fonte', 'segunda API');
+  v_enq    := 0;
   v_silver := public.fn_site_to_silver_all();                            -- 3. padroniza novos
   v_guard  := public.fn_site_flag_divergent();                           -- 4. guarda integridade
-  v_gold   := public.fn_site_promote_to_gold(p_only_new => true);       -- 5. promove apenas novos
+  v_gold   := public.fn_site_promote_to_gold(p_limit => 300, p_only_new => true);       -- 5. promove apenas novos
   RETURN jsonb_build_object(
     'coleta',v_coll,'enfileirados',v_enq,
     'silver',v_silver,'guard',v_guard,'gold',v_gold,'ts',now()
@@ -66549,6 +67000,28 @@ BEGIN
   -- e liga o modo em lote (os gatilhos por linha de swatches pulam; o rebuild é feito no passo 4).
   PERFORM set_config('app.write_source', 'pipeline', true);
   PERFORM set_config('app.bulk_import_mode', 'true', true);
+
+  -- PASSO 0: o numero vivo do fornecedor e raw_data.QuantidadeDisponivel (catalogo diario). Traz para
+  -- stock_data.Quantity, que os passos seguintes leem. So numero JSON e so linha vista nos ultimos 7 dias.
+  -- Ate 4.000 linhas por rodada (cron de hora em hora), para a primeira carga nao estourar o tempo limite.
+  UPDATE public.supplier_products_raw spr
+     SET stock_data      = COALESCE(spr.stock_data, '{}'::jsonb) || jsonb_build_object('Quantity', n.qty),
+         stock_synced_at = now()
+    FROM (
+      SELECT x.id, x.qty
+        FROM (
+          SELECT r.id, r.stock_data->'Quantity' AS gravado,
+                 LEAST(GREATEST(round((r.raw_data->>'QuantidadeDisponivel')::numeric), 0), 2000000000)::bigint AS qty
+            FROM public.supplier_products_raw r
+           WHERE r.supplier_id = p_supplier_id
+             AND jsonb_typeof(r.raw_data->'QuantidadeDisponivel') = 'number'
+             AND r.updated_at > now() - interval '7 days'
+        ) x
+       WHERE x.gravado IS DISTINCT FROM to_jsonb(x.qty)
+       ORDER BY x.id
+       LIMIT 4000
+    ) n
+   WHERE spr.id = n.id;
 
   -- PASSO 1: Bronze (stock_data.Quantity) -> Prata (produtos_padronizacao_variantes).
   -- Quantity ausente, JSON null, vazio ou não numérico: a linha fica de fora (nunca zera estoque).
@@ -87509,6 +87982,33 @@ COMMENT ON TABLE "archive"."conversation_delivery_status" IS 'Estado de entrega 
 
 
 
+CREATE TABLE IF NOT EXISTS "archive"."cores_regra_20261216" (
+    "tabela" "text",
+    "id" "uuid",
+    "color_id_antes" "uuid",
+    "color_id_depois" "uuid",
+    "ativo_antes" boolean,
+    "principal_antes" boolean,
+    "confianca_antes" integer,
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."cores_regra_20261216" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "archive"."cores_unificadas_20261216" (
+    "tabela" "text",
+    "id" "uuid",
+    "color_id_antes" "uuid",
+    "color_id_depois" "uuid",
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."cores_unificadas_20261216" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "archive"."favorite_item_reactions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "item_id" "uuid" NOT NULL,
@@ -87527,6 +88027,19 @@ ALTER TABLE "archive"."favorite_item_reactions" OWNER TO "postgres";
 
 COMMENT ON TABLE "archive"."favorite_item_reactions" IS 'Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas.';
 
+
+
+CREATE TABLE IF NOT EXISTS "archive"."foto_area_cor_20261216" (
+    "id" "uuid",
+    "var_antes" "uuid",
+    "cor_antes" "uuid",
+    "var_depois" "uuid",
+    "cor_depois" "uuid",
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."foto_area_cor_20261216" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "archive"."magic_up_comments" (
@@ -87611,6 +88124,23 @@ ALTER TABLE "archive"."order_item_personalizations" OWNER TO "postgres";
 
 COMMENT ON TABLE "archive"."order_item_personalizations" IS 'Detalhes de personalização associados a uma linha de pedido: técnica, local, imagem/texto e ajuste de preço. order_item_id identifica a linha comercial.';
 
+
+
+CREATE TABLE IF NOT EXISTS "archive"."pesos_medidas_20261216" (
+    "camada" "text",
+    "id" "uuid",
+    "supplier_id" "uuid",
+    "supplier_reference" character varying,
+    "weight_g" integer,
+    "height_cm" numeric,
+    "width_cm" numeric,
+    "length_cm" numeric,
+    "locked_fields" "text"[],
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."pesos_medidas_20261216" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "archive"."product_search_logs" (
@@ -87717,6 +88247,19 @@ ALTER TABLE "archive"."seo_audit_log" OWNER TO "postgres";
 
 COMMENT ON TABLE "archive"."seo_audit_log" IS 'Histórico de auditorias SEO para tracking de melhorias ao longo do tempo.';
 
+
+
+CREATE TABLE IF NOT EXISTS "archive"."sm_site_402_20261216" (
+    "id" "uuid",
+    "site_status" "public"."supplier_raw_status",
+    "site_attempts" integer,
+    "site_last_error" "text",
+    "site_enqueued_at" timestamp with time zone,
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."sm_site_402_20261216" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "archive"."sm_worker_partitions" (
@@ -99029,6 +99572,7 @@ CREATE TABLE IF NOT EXISTS "public"."produtos_padronizacao_variantes" (
     "stock_main_warehouse" integer,
     "stock_other_warehouses" integer,
     "stock_reliability" "text",
+    "supplier_ipi_rate" numeric(5,2),
     CONSTRAINT "chk_padvar_color_id_requer_nome" CHECK ((("color_id" IS NULL) OR ("length"(TRIM(BOTH FROM COALESCE("color_name", ''::"text"))) > 0))),
     CONSTRAINT "chk_padvar_color_origem" CHECK ((("color_origem" IS NULL) OR ("color_origem" = ANY (ARRAY['regra'::"text", 'fornecedor'::"text", 'humano'::"text", 'legado'::"text"])))),
     CONSTRAINT "chk_padvar_custo_nao_negativo" CHECK ((("cost_price" IS NULL) OR ("cost_price" >= (0)::numeric))),
@@ -99111,6 +99655,10 @@ COMMENT ON COLUMN "public"."produtos_padronizacao_variantes"."stock_other_wareho
 
 
 COMMENT ON COLUMN "public"."produtos_padronizacao_variantes"."stock_reliability" IS 'Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor, ex.: "100%"). Nulo = não informada. Medallion 1.3 / seção 0.A.';
+
+
+
+COMMENT ON COLUMN "public"."produtos_padronizacao_variantes"."supplier_ipi_rate" IS 'IPI (%) informado pelo fornecedor para a variacao. Vai para variant_supplier_sources.supplier_ipi_rate.';
 
 
 
@@ -119460,7 +120008,7 @@ CREATE OR REPLACE TRIGGER "trg_auto_classify_kit" BEFORE INSERT OR UPDATE OF "na
 
 
 
-CREATE OR REPLACE TRIGGER "trg_auto_classify_product" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id")))) EXECUTE FUNCTION "public"."fn_trigger_auto_classify_product"();
+CREATE OR REPLACE TRIGGER "trg_auto_classify_product" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id")))) EXECUTE FUNCTION "public"."fn_trigger_auto_classify_product"();
 
 
 
@@ -119754,7 +120302,7 @@ CREATE OR REPLACE TRIGGER "trg_ensure_seller_discount_limit" AFTER INSERT OR UPD
 
 
 
-CREATE OR REPLACE TRIGGER "trg_extract_materials_from_name" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND (("new"."materials" IS NULL) OR ("new"."materials" = '[]'::"jsonb")) AND ("new"."name" IS NOT NULL))) EXECUTE FUNCTION "public"."fn_trigger_extract_materials_from_name"();
+CREATE OR REPLACE TRIGGER "trg_extract_materials_from_name" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND (("new"."materials" IS NULL) OR ("new"."materials" = '[]'::"jsonb")) AND ("new"."name" IS NOT NULL))) EXECUTE FUNCTION "public"."fn_trigger_extract_materials_from_name"();
 
 
 
@@ -120210,7 +120758,7 @@ CREATE OR REPLACE TRIGGER "trg_prod_tgt_updated" BEFORE UPDATE ON "public"."prod
 
 
 
-CREATE OR REPLACE TRIGGER "trg_product_automation" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN ((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false))) EXECUTE FUNCTION "public"."fn_trigger_product_automation"();
+CREATE OR REPLACE TRIGGER "trg_product_automation" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN ((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false))) EXECUTE FUNCTION "public"."fn_trigger_product_automation"();
 
 
 
@@ -120306,7 +120854,7 @@ CREATE OR REPLACE TRIGGER "trg_product_views_insert" AFTER INSERT ON "public"."p
 
 
 
-CREATE OR REPLACE TRIGGER "trg_products_auto_materials" AFTER UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND ("old"."materials" IS DISTINCT FROM "new"."materials") AND ("new"."materials" IS NOT NULL) AND ("new"."materials" <> '[]'::"jsonb"))) EXECUTE FUNCTION "public"."trg_auto_process_product_materials"();
+CREATE OR REPLACE TRIGGER "trg_products_auto_materials" AFTER UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND ("old"."materials" IS DISTINCT FROM "new"."materials") AND ("new"."materials" IS NOT NULL) AND ("new"."materials" <> '[]'::"jsonb"))) EXECUTE FUNCTION "public"."trg_auto_process_product_materials"();
 
 
 
@@ -120326,7 +120874,7 @@ CREATE OR REPLACE TRIGGER "trg_products_search_vector" BEFORE INSERT OR UPDATE O
 
 
 
-CREATE OR REPLACE TRIGGER "trg_products_seo_autofill" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id") OR ("old"."meta_title" IS DISTINCT FROM "new"."meta_title")))) EXECUTE FUNCTION "public"."trg_products_seo_autofill"();
+CREATE OR REPLACE TRIGGER "trg_products_seo_autofill" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id") OR ("old"."meta_title" IS DISTINCT FROM "new"."meta_title")))) EXECUTE FUNCTION "public"."trg_products_seo_autofill"();
 
 
 
@@ -132991,6 +133539,11 @@ GRANT ALL ON FUNCTION "public"."fn_compute_and_record_drift"("p_lovable_signatur
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) TO "service_role";
+
+
+
 GRANT ALL ON FUNCTION "public"."fn_consent_logs_append_only"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_consent_logs_append_only"() TO "service_role";
 
@@ -133306,6 +133859,11 @@ GRANT ALL ON FUNCTION "public"."fn_ema_coverage_stats"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) TO "service_role";
 
 
 
@@ -134936,6 +135494,12 @@ GRANT ALL ON FUNCTION "public"."fn_parse_paper_weight"("p_description" "text") T
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") TO "service_role";
@@ -134953,6 +135517,11 @@ GRANT ALL ON FUNCTION "public"."fn_parse_product_weight"("p_weight" numeric, "p_
 REVOKE ALL ON FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") TO "service_role";
 
 
 
@@ -137351,6 +137920,11 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_harvest_image_batch"() TO "authenticated"
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_xbz_link_images_to_colors"("p_dry_run" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_link_images_to_colors"("p_dry_run" boolean) TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_xbz_link_images_to_colors"("p_dry_run" boolean) TO "authenticated";
@@ -139587,6 +140161,7 @@ GRANT ALL ON FUNCTION "public"."request_discount_approval_transactional"("_quote
 REVOKE ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "service_role";
 GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "anon";
 
 
 
