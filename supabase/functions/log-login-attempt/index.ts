@@ -8,6 +8,17 @@ import { createStructuredLogger, type StructuredLogger } from "../_shared/struct
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { getRealClientIp } from "../_shared/client-ip.ts";
 
+const LoginAttemptSchema = z.object({
+  email: z.string().email().max(255).transform((e) => e.trim().toLowerCase()),
+  user_id: z.string().uuid().nullish(),
+  // Aceito por compatibilidade com clientes antigos, mas IGNORADO —
+  // qualquer valor vindo do body é forjável. O IP gravado é o da conexão.
+  ip_address: z.string().max(45).optional(),
+  success: z.boolean(),
+  failure_reason: z.string().max(500).nullish(),
+  user_agent: z.string().max(512).nullish(),
+});
+
 // O lockout é por (e-mail, IP): precisa ser o MESMO IP que check-login consulta.
 function extractIP(req: Request): string {
   return getRealClientIp(req) ?? "unknown";
