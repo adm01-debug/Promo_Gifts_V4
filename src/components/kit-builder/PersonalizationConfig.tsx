@@ -17,7 +17,6 @@ import {
   ZoomIn,
   ZoomOut,
   Maximize2,
-  Images,
   Sparkles,
   HelpCircle,
 } from 'lucide-react';
@@ -102,7 +101,12 @@ import { generateMockupApi } from '@/hooks/mockup/mockupGenerationService';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
-import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
+import { ArtworkColorPicker } from '@/components/kit-builder/ArtworkColorPicker';
+import { KitArtworkLibrary } from '@/components/kit-builder/KitArtworkLibrary';
+import {
+  artworkRecipients,
+  useApplyArtworkToTargets,
+} from '@/hooks/kit-builder/useApplyArtworkToTargets';
 
 interface PersonalizationConfigProps {
   box: KitBox | null;
@@ -642,33 +646,10 @@ function ItemPersonalizationCard({
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Cores da arte</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {['#ffffff', '#111827', '#2563eb', '#dc2626', '#16a34a', '#f59e0b'].map(
-                      (color) => {
-                        const selected = personalization.artworkColors?.includes(color);
-                        return (
-                          <button
-                            key={color}
-                            type="button"
-                            aria-label={`Cor ${color}`}
-                            aria-pressed={selected}
-                            onClick={() => toggleArtworkColor(color)}
-                            className={cn(
-                              'h-8 w-8 rounded-full border-2 shadow-sm',
-                              selected ? 'border-primary ring-2 ring-primary/30' : 'border-border',
-                            )}
-                            style={{ backgroundColor: color }}
-                          />
-                        );
-                      },
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    A quantidade selecionada alimenta o cálculo; a produção valida as cores finais.
-                  </p>
-                </div>
+                <ArtworkColorPicker
+                  value={personalization.artworkColors ?? []}
+                  onToggle={toggleArtworkColor}
+                />
 
                 {/* Dimensões — somente se técnica usa dimensão */}
                 {currentTech?.usa_dimensao && (
@@ -834,6 +815,8 @@ interface PersonalizationPreviewProps {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   savedArtworkUrls?: string[];
+  otherTargetsCount?: number;
+  onApplyArtworkToOthers?: () => void;
   /** Medidas máximas da área de gravação (cm), quando a técnica as informa. */
   maxWidthCm?: number | null;
   maxHeightCm?: number | null;
@@ -846,6 +829,8 @@ export function PersonalizationPreview({
   personalization,
   onChange,
   savedArtworkUrls = [],
+  otherTargetsCount,
+  onApplyArtworkToOthers,
   maxWidthCm,
   maxHeightCm,
 }: PersonalizationPreviewProps) {
@@ -1114,30 +1099,15 @@ export function PersonalizationPreview({
             : 'Gerar personalização'}
       </Button>
 
-      {savedArtworkUrls.length > 0 && (
-        <div className="space-y-2">
-          <p className="flex items-center gap-1 text-xs font-medium">
-            <Images className="h-3.5 w-3.5" /> Artes usadas neste kit
-          </p>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {/* `personalization-images` é bucket privado: o endpoint
-                /object/public/ devolve 404 incondicional
-                (useSignedPersonalizationImageUrl.ts:9-17), então o <img src={url}>
-                cru que havia aqui nunca mostrava a miniatura. O thumbnail assina a
-                URL — é componente próprio porque o hook roda por item do .map(). */}
-            {savedArtworkUrls.map((url) => (
-              <SavedArtworkThumbnail
-                key={url}
-                url={url}
-                selected={personalization.artworkUrl === url}
-                onClick={() =>
-                  onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
-                }
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      <KitArtworkLibrary
+        currentArtworkUrl={personalization.artworkUrl}
+        savedArtworkUrls={savedArtworkUrls}
+        onPick={(artworkUrl) =>
+          onChange({ ...personalization, artworkUrl, generatedMockupUrl: undefined })
+        }
+        otherTargetsCount={otherTargetsCount}
+        onApplyToOthers={onApplyArtworkToOthers}
+      />
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Prévia indicativa. A arte, a área e a técnica serão validadas antes da produção.
@@ -1161,6 +1131,7 @@ interface PersonalizationTarget {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   isBox: boolean;
+  allowsArtwork: boolean;
   quantity: number;
 }
 
@@ -1276,6 +1247,7 @@ export function PersonalizationConfig({
             personalization: boxPersonalization,
             onChange: onBoxPersonalizationChange,
             isBox: true,
+            allowsArtwork: true,
             quantity: kitQuantity,
           },
         ]
@@ -1292,6 +1264,7 @@ export function PersonalizationConfig({
           itemPersonalizations[item.id] ?? { enabled: false },
         onChange: (config: KitItemPersonalization) => onItemPersonalizationChange(lineId, config),
         isBox: false,
+        allowsArtwork: item.allowsPersonalization !== false,
         quantity: item.quantity * kitQuantity,
       };
     }),
@@ -1307,6 +1280,7 @@ export function PersonalizationConfig({
         .filter((url): url is string => Boolean(url)),
     ),
   );
+  const applyArtworkToOthers = useApplyArtworkToTargets(targets);
   const backgroundPriceTargets = targets
     .filter((target) => {
       if (target.key === activeTarget?.key || !target.personalization.enabled) return false;
@@ -1481,6 +1455,8 @@ export function PersonalizationConfig({
               personalization={activeTarget.personalization}
               onChange={activeTarget.onChange}
               savedArtworkUrls={savedArtworkUrls}
+              otherTargetsCount={artworkRecipients(targets, activeTarget.key).length}
+              onApplyArtworkToOthers={() => applyArtworkToOthers(activeTarget.key)}
             />
           </div>
           <PersonalizationSummaryPanel targets={targets} />
