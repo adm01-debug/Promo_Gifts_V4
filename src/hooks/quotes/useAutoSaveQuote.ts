@@ -1,6 +1,16 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
+import { format } from 'date-fns';
 import { logger } from '@/lib/logger';
+import {
+  CHAVE_BASE,
+  descartarRascunhoDaAba,
+  escolherRascunho,
+  marcarRascunhoGravado,
+  outrosRascunhos,
+  rascunhoParaGravar,
+  rascunhoParaRecuperar,
+} from '@/hooks/quotes/draftSlots';
 
 // Versao atual do schema do payload de AutoSave
 const AUTOSAVE_SCHEMA_VERSION = 2;
@@ -70,7 +80,8 @@ export function cleanOldQuoteDrafts(olderThanDays = STALE_DRAFT_DAYS): number {
   let removed = 0;
   const keys = Object.keys(localStorage);
   for (const k of keys) {
-    if (!k.startsWith('quote_draft_') && k !== 'quote_builder_autosave') continue;
+    if (!k.startsWith('quote_draft_') && k !== CHAVE_BASE && !k.startsWith(`${CHAVE_BASE}:`))
+      continue;
     try {
       const raw = localStorage.getItem(k);
       if (!raw) continue;
@@ -100,6 +111,29 @@ export function freeDraftHistory(currentKey: string): number {
   return history.length + cleanOldQuoteDrafts();
 }
 
+function avisarOutrosRascunhos(chaveAtual: string | null): void {
+  const outros = outrosRascunhos(chaveAtual);
+  const [recente] = outros;
+  if (!recente) return;
+  const quando = recente.salvoEm ? ` de ${format(recente.salvoEm, "dd/MM 'às' HH:mm")}` : '';
+  toast.warning(
+    outros.length === 1
+      ? 'Há outro rascunho de orçamento neste navegador'
+      : `Há ${outros.length} outros rascunhos de orçamento neste navegador`,
+    {
+      description: `O mais recente${quando} tem ${recente.itens} item(ns). Nada foi apagado.`,
+      duration: 10000,
+      action: {
+        label: 'Abrir',
+        onClick: () => {
+          escolherRascunho(recente.chave);
+          window.location.reload();
+        },
+      },
+    },
+  );
+}
+
 /**
  * Hook para persistencia automatica de rascunhos no LocalStorage com versionamento.
  */
@@ -109,7 +143,7 @@ export function useAutoSaveQuote<T>({
   data,
   onRestore,
   debounceMs = 2000,
-  key = 'quote_builder_autosave',
+  key = CHAVE_BASE,
   validate,
 }: AutoSaveOptions<T>) {
   const lastSavedRef = useRef<string>('');
@@ -128,8 +162,12 @@ export function useAutoSaveQuote<T>({
     if (!restoreEnabled || hasRestoredRef.current) return;
     hasRestoredRef.current = true;
 
-    const saved = localStorage.getItem(key);
-    if (saved) {
+    const porAba = key === CHAVE_BASE;
+    const chave = porAba ? rascunhoParaRecuperar() : key;
+    if (porAba) avisarOutrosRascunhos(chave);
+
+    const saved = chave ? localStorage.getItem(chave) : null;
+    if (chave && saved) {
       try {
         const payload = JSON.parse(saved);
         const migrated = migratePayload<T>(payload);
@@ -153,7 +191,7 @@ export function useAutoSaveQuote<T>({
         // was lost. Now we notify and purge the corrupted entry so it isn't retried.
         logger.error('Failed to parse/migrate autosave data', e);
         try {
-          localStorage.removeItem(key);
+          localStorage.removeItem(chave);
         } catch {
           /* ignore */
         }
@@ -194,15 +232,19 @@ export function useAutoSaveQuote<T>({
 
       const serialized = JSON.stringify(payload);
 
+      const porAba = key === CHAVE_BASE;
+      const chave = porAba ? rascunhoParaGravar() : key;
+      if (!chave) return;
+
       // FIX-E03: Handle QuotaExceededError — clean stale drafts then retry once.
       try {
-        localStorage.setItem(key, serialized);
+        localStorage.setItem(chave, serialized);
       } catch (err) {
         if (err instanceof DOMException && err.name === 'QuotaExceededError') {
-          const removed = freeDraftHistory(key);
+          const removed = freeDraftHistory(chave);
           logger.warn(`[AutoSave] Quota exceeded — cleaned ${removed} draft(s), retrying`);
           try {
-            localStorage.setItem(key, serialized);
+            localStorage.setItem(chave, serialized);
           } catch (retryErr) {
             logger.error(
               '[AutoSave] Quota exceeded even after cleanup — draft NOT saved',
@@ -216,6 +258,7 @@ export function useAutoSaveQuote<T>({
         }
       }
 
+      if (porAba) marcarRascunhoGravado(chave);
       lastSavedRef.current = stringData;
       logger.debug(`[AutoSave] Quote saved to localStorage (v${AUTOSAVE_SCHEMA_VERSION})`);
     }, debounceMs);
@@ -230,7 +273,8 @@ export function useAutoSaveQuote<T>({
    * Callers que a usavam em deps de useEffect recebiam nova referencia a cada render.
    */
   const clearAutoSave = useCallback(() => {
-    localStorage.removeItem(key);
+    if (key === CHAVE_BASE) descartarRascunhoDaAba();
+    else localStorage.removeItem(key);
     lastSavedRef.current = '';
   }, [key]);
 
