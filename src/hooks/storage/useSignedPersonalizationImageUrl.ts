@@ -20,21 +20,23 @@ export function extractPersonalizationImagePath(value: string): string {
   return match ? match[1] : value;
 }
 
+export async function signPersonalizationImageUrl(value: string | null | undefined) {
+  if (!value) return null;
+  const path = extractPersonalizationImagePath(value);
+  const { data: signed, error } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
+  if (error || !signed?.signedUrl) {
+    logger.warn('[useSignedPersonalizationImageUrl] Falha ao assinar imagem', { path, error });
+    return null;
+  }
+  return signed.signedUrl;
+}
+
 export function useSignedPersonalizationImageUrl(value: string | null | undefined) {
   const { data, isLoading } = useQuery({
     queryKey: ['signed-personalization-image-url', value],
-    queryFn: async () => {
-      if (!value) return null;
-      const path = extractPersonalizationImagePath(value);
-      const { data: signed, error } = await supabase.storage
-        .from(BUCKET)
-        .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
-      if (error || !signed?.signedUrl) {
-        logger.warn('[useSignedPersonalizationImageUrl] Falha ao assinar imagem', { path, error });
-        return null;
-      }
-      return signed.signedUrl;
-    },
+    queryFn: () => signPersonalizationImageUrl(value),
     enabled: !!value,
     staleTime: (SIGNED_URL_TTL_SECONDS - 60) * 1000,
     gcTime: SIGNED_URL_TTL_SECONDS * 1000,

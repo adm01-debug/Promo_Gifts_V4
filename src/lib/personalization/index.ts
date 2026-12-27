@@ -18,4 +18,3 @@ export {
 export { transformRawToTecnicas, transformRawToTabelas } from './transformers';
 
 export { PriceTableRepository } from './repositories/priceTable.repository';
-export { PricingService } from './services/pricing.service';

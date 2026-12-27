@@ -39,6 +39,8 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [factorId, setFactorId] = useState<string | null>(null);
+  const [factorError, setFactorError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
   // Trava sincrona contra double-submit: o state (loading) atualiza de forma assincrona,
@@ -50,10 +52,12 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
     if (!open) {
       setCode('');
       setFactorId(null);
+      setFactorError(null);
       setVerified(false);
       inFlightRef.current = false;
       return;
     }
+    setFactorError(null);
     (async () => {
       // Antes: um erro de rede aqui deixava factorId nulo e o diálogo travado
       // sem explicação. safeMfaCall dá timeout, retry e mensagem.
@@ -63,12 +67,14 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
       if (res.kind === 'err') {
         toast.error(mfaErrorTitle(res.errorKind), { description: res.userMessage });
         setFactorId(null);
+        setFactorError('Não foi possível carregar o seu autenticador.');
         return;
       }
       const verifiedFactor = res.data?.totp?.find((f) => f.status === 'verified');
       setFactorId(verifiedFactor?.id ?? null);
+      if (!verifiedFactor) setFactorError('Nenhum autenticador verificado foi encontrado.');
     })();
-  }, [open]);
+  }, [open, loadAttempt]);
 
   async function verify() {
     // Gate idempotente: bloqueia codigo invalido, requisicao em andamento e pos-sucesso.
@@ -227,13 +233,33 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
               if (e.key === 'Enter' && code.length === 6 && !loading && !verified) verify();
             }}
           />
+          {factorError ? (
+            <div role="alert" className="flex items-center justify-between gap-2">
+              <p className="text-sm text-destructive">{factorError}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLoadAttempt((n) => n + 1)}
+                data-testid="mfa-challenge-retry"
+              >
+                Tentar novamente
+              </Button>
+            </div>
+          ) : (
+            !factorId && (
+              <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Carregando autenticador…
+              </p>
+            )
+          )}
           <div className="flex justify-between">
             <Button variant="ghost" onClick={handleGoBack} data-testid="mfa-challenge-go-back">
               Voltar
             </Button>
             <Button
               onClick={verify}
-              disabled={loading || verified || code.length !== 6}
+              disabled={!factorId || loading || verified || code.length !== 6}
               data-testid="mfa-challenge-verify"
             >
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
