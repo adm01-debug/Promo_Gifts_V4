@@ -9,6 +9,7 @@ import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // `set_connection_failure_window_minutes`, default 30min) to suppress flapping.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
+import { staleSecretNames } from "./stale-secrets.ts";
 
 const DEDUPE_WINDOW_HOURS = 4;
 const STALE_SECRET_DAYS = 90;
@@ -104,19 +105,30 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 2) Stale secrets (>90d sem rotação)
+    // 2) Stale secrets (>90d sem rotação): registro de rotação + credenciais salvas
     const cutoff = new Date(Date.now() - STALE_SECRET_DAYS * 24 * 60 * 60 * 1000).toISOString();
-    const { data: stale } = await service
-      .from("secret_rotation_log")
-      .select("secret_name, rotated_at")
-      .lt("rotated_at", cutoff);
-    // Aggregate by secret_name (most recent rotation per name)
-    const lastBySecret = new Map<string, string>();
-    for (const s of stale ?? []) {
-      const prev = lastBySecret.get(s.secret_name);
-      if (!prev || s.rotated_at > prev) lastBySecret.set(s.secret_name, s.rotated_at);
-    }
-    for (const [secret_name] of lastBySecret) {
+    const [{ data: rotations }, { data: credentials }] = await Promise.all([
+      service
+        .from("secret_rotation_log")
+        .select("secret_name, rotated_at")
+        .order("rotated_at", { ascending: false })
+        .limit(1000),
+      service
+        .from("integration_credentials")
+        .select("secret_name, updated_at")
+        .eq("is_active", true),
+    ]);
+    const secretDates = [
+      ...(rotations ?? []).map((r: { secret_name: string; rotated_at: string }) => ({
+        secret_name: r.secret_name,
+        changed_at: r.rotated_at,
+      })),
+      ...(credentials ?? []).map((c: { secret_name: string; updated_at: string | null }) => ({
+        secret_name: c.secret_name,
+        changed_at: c.updated_at,
+      })),
+    ];
+    for (const secret_name of staleSecretNames(secretDates, cutoff)) {
       incidents.push({
         key: `stale_secret:${secret_name}`,
         title: "Secret precisa ser rotacionado",
