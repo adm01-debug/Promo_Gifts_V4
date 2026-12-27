@@ -139,6 +139,7 @@ function artworkRefs(config: { artworkUrl?: string; generatedMockupUrl?: string 
   return [config.artworkUrl, extractMockupStoragePath(mockup) ?? mockup].filter(
     (ref): ref is string => Boolean(ref),
   );
+}
 
 /** Comentário do orçamento: só a equipe vê, e não entra na proposta. */
 async function copyInternalNote(quoteId: string, userId: string, note: string) {

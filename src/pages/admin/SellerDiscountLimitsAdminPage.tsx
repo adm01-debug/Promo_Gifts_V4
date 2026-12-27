@@ -46,11 +46,7 @@ interface ExceededRequest {
 
 export default function SellerDiscountLimitsAdminPage() {
   const qc = useQueryClient();
-<<<<<<< HEAD
   const { isSupervisorOrAbove, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
-=======
-  const { isAdmin, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
->>>>>>> origin/main
   const [edits, setEdits] = useState<
     Record<
       string,
