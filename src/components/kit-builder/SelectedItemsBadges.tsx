@@ -89,7 +89,7 @@ function SortableItemBadge({
   });
   // L16 (anexo A, kit-maker linha 16): o `-` com quantidade 1 removia o item e
   // tudo o que estava configurado nele (grava??o, cor, tamanho) sem aviso. A
-  // confirmação só aparece quando existe algo a perder além da própria linha.
+  // confirma??o s? aparece quando existe algo a perder al?m da pr?pria linha.
   const [removeConfirm, setRemoveConfirm] = useState(false);
 
   const style = {
@@ -192,7 +192,7 @@ function SortableItemBadge({
         open={removeConfirm}
         onOpenChange={setRemoveConfirm}
         title="Remover este item do kit?"
-        description="Ele é a última unidade desta linha. Remover apaga também o que foi configurado nela."
+        description="Ele ? a ?ltima unidade desta linha. Remover apaga tamb?m o que foi configurado nela."
         confirmLabel="Remover item"
         cancelLabel="Manter no kit"
         variant="destructive"

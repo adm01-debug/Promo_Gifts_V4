@@ -44,18 +44,3 @@ export const typeConfig: Record<string, { label: string; color: string; icon: Lu
   media: { label: 'Mídia', color: 'bg-rose-500', icon: ImageIcon },
   command: { label: 'Comando', color: 'bg-slate-700', icon: Terminal },
 };
-
-/**
- * Como o cmdk casa cada resultado com o texto digitado. O servidor já filtrou o orçamento
- * (por cliente ou número); sem `keywords` o cmdk esconderia a busca por cliente.
- */
-export function paletteMatchProps(
-  type: string,
-  result: { id: string; title: string },
-  query: string,
-) {
-  return {
-    value: `${type}-${result.id}-${result.title}`,
-    keywords: type === 'quote' ? [query] : undefined,
-  };
-}

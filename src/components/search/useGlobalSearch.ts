@@ -14,7 +14,6 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { searchCache } from './searchCache';
-import { searchQuotes } from './searchQuotes';
 import { useQuickSuggestions } from './useQuickSuggestions';
 import { pushRecentSearch } from './EmptySearchState';
 import { useDebounce, useSearchHistory } from '@/hooks/common';
@@ -445,15 +444,32 @@ export function useGlobalSearch() {
 
       if (intent.type === 'quote' || intent.type === 'mixed') {
         try {
-          const found = await searchQuotes({
-            intentType: intent.type,
-            status: intent.filters.status,
-            clientName: intent.filters.clientName,
-            text: searchQuery,
+          const { selectCrm } = await import('@/lib/crm-db');
+          const filters: Record<string, unknown> = {};
+          if (intent.filters.status) filters.status = intent.filters.status;
+          const quotes = await selectCrm<Record<string, unknown>>('quotes', {
+            filters,
+            orderBy: { column: 'created_at', ascending: false },
+            limit: 5,
           });
-          allResults.push(...found);
-        } catch (err) {
-          logger.warn('[global-search] busca de orçamentos falhou:', err);
+          let filteredQuotes = quotes || [];
+          if (intent.filters.clientName) {
+            const cLower = intent.filters.clientName.toLowerCase();
+            filteredQuotes = filteredQuotes.filter((q) =>
+              (q.client_name as string)?.toLowerCase().includes(cLower),
+            );
+          }
+          filteredQuotes.forEach((q) => {
+            allResults.push({
+              id: q.id as string,
+              title: q.quote_number as string,
+              subtitle: `${q.client_name || 'Sem cliente'} • ${q.status} • ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((q.total as number) || 0)}`,
+              type: 'quote',
+              href: `/orcamentos/${q.id}`,
+            });
+          });
+        } catch {
+          /* silent */
         }
       }
 

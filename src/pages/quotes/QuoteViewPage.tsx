@@ -92,7 +92,9 @@ export default function QuoteViewPage() {
   // Acesso direto a createQuote para o fluxo de Desfazer da exclusão individual.
   const { createQuote } = useQuotes();
 
-  // Itens com a margem de negociação já aplicada (espelha o PDF): é o que o cliente vê.
+  // Itens com a margem de negociação já aplicada (espelha o PDF). Os componentes
+  // de tabela/totais recalculam a partir dos itens, então recebem os valores já
+  // inflados e permanecem coerentes entre si e com o total persistido.
   const displayItems = useMemo(
     () => applyNegotiationMarkup(quote?.items || [], quote?.negotiation_markup_percent),
     [quote],
@@ -183,12 +185,18 @@ export default function QuoteViewPage() {
               />
             )}
 
-            <QuoteSendToClientButton status={quote.status} />
+            <QuoteSendToClientButton
+              quote={quote}
+              items={displayItems}
+              onSent={(patch) => setQuote((prev) => (prev ? { ...prev, ...patch } : prev))}
+            />
             <QuoteConvertToOrderButton quote={quote} />
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
-                {/* Clique principal envia aos dois CRMs proprios; o caret escolhe um destino. */}
+                {/* Split button: clique principal envia aos dois CRMs proprios;
+                    o caret escolhe um destino. O Bitrix24 saiu daqui na
+                    substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
                 <Button
                   variant="outline"
                   onClick={handleSyncAll}
@@ -445,7 +453,9 @@ export default function QuoteViewPage() {
           if (!quote?.id || isDeleting) return;
           setIsDeleting(true);
           try {
-            // Snapshot ANTES do DELETE, como em `useQuotesListPage.handleDelete`.
+            // Snapshot da tela individual: já temos `quote` (com items) em memória.
+            // Espelha o padrão de `useQuotesListPage.handleDelete` — snapshot ANTES
+            // do DELETE + showUndoToast com contador de 8s. Sem toast.success extra.
             const snapshot = quote;
             if (!(await deleteQuote(quote.id))) return; // RLS negou: toast de erro já saiu no onError
             setDeleteOpen(false);

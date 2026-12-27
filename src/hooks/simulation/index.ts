@@ -14,4 +14,5 @@ export {
   useTechniquePricingOptions,
   type SizeOption,
 } from '@/hooks/simulation/useTechniquePricingOptions';
+export * from '@/hooks/simulation/useTechniqueRecommendations';
 export * from '@/hooks/simulation/useTecnicasUnificadas';

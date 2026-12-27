@@ -126,7 +126,11 @@ export function QuoteAutoSave({
   }, [serverSavedAt]);
 
   const saveDraft = useCallback(() => {
-    // O rascunho é local: sem internet ele é justamente a única cópia, então grava sempre.
+    if (!navigator.onLine) {
+      setStatus('offline');
+      return;
+    }
+
     setStatus('saving');
 
     try {
@@ -180,10 +184,6 @@ export function QuoteAutoSave({
 
       if (!mountedRef.current) return;
       setLastSaved(new Date());
-      if (!navigator.onLine) {
-        setStatus('offline');
-        return;
-      }
       setStatus('saved');
 
       // Reset para idle após 2s

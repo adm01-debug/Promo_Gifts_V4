@@ -99,11 +99,8 @@ export function QuoteItemEditorSheet({
           // Capture-phase intercept: fires before native element handling and before
           // Radix's document listener. Works cross-browser including Firefox, where
           // input elements may absorb ESC without propagating to Radix's layer system.
-          // Portal dialogs (ConfirmDialog etc.) são filhos React deste painel, então a
-          // captura passa por aqui ANTES deles: Esc dentro de outro diálogo é dele.
-          const alvo = e.target instanceof Element ? e.target : null;
-          const dialogo = alvo?.closest('[role="dialog"],[role="alertdialog"]');
-          if (dialogo && dialogo !== e.currentTarget) return;
+          // ConfirmDialog and other portal dialogs capture ESC in their own subtree
+          // before this fires, so nested dialogs are not affected.
           if (e.key === 'Escape' && hasUnsavedChanges) {
             e.stopPropagation();
             e.preventDefault();
