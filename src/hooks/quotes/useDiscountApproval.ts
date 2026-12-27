@@ -348,7 +348,7 @@ export function useDiscountApproval() {
 
   // Decisão admin — implementação extraída para discountApprovalResponder.ts
   // (file-size ratchet). Recebe `expectedVersion` da linha exibida; a RPC
-  // rejeita (40001) se a solicitação mudou entre a leitura e a decisão.
+  // rejeita (PT409) se a solicitação mudou entre a leitura e a decisão.
   const respondToApproval = useMemo(
     () => createRespondToApproval({ user, invalidateWidget }),
     [user, invalidateWidget],

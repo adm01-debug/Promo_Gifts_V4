@@ -24,6 +24,7 @@ import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
 import { sanitizeQuoteStatus } from './quoteService.status';
 import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
+import { isVersionConflict } from '@/lib/db/version-conflict';
 import { logger } from '@/lib/logger';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 const log = createClientLogger('quotes_service');
@@ -332,6 +333,9 @@ export const quoteService = {
       } as never,
     );
 
+    if (isVersionConflict(error)) {
+      throw new Error('Outra pessoa mudou este orçamento. Abra de novo para ver a versão atual.');
+    }
     if (error) {
       const message = sanitizeMessage(error, {
         fallback:

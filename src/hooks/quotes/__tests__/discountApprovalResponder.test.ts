@@ -70,8 +70,8 @@ describe('createRespondToApproval', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Desconto rejeitado');
   });
 
-  it('corrida 40001 explica que a solicitacao mudou e registra a negativa', async () => {
-    const error = { code: '40001', message: 'version mismatch' };
+  it.each(['PT409', '40001'])('corrida %s explica que a solicitacao mudou e registra a negativa', async (code) => {
+    const error = { code, message: 'version mismatch' };
     rpcMock.mockResolvedValue({ error });
     const { respond, invalidateWidget } = makeResponder();
     expect(await respond('r1', true, undefined, 1)).toBe(false);
