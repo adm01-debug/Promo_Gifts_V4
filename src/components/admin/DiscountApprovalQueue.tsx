@@ -14,6 +14,8 @@ import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { createRespondToApproval } from '@/hooks/quotes/discountApprovalResponder';
+import { useQuoteSellers } from '@/hooks/quotes/useQuoteSellers';
+import { pedidoEhMeu } from '@/lib/quotes/discountDecision';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -28,6 +30,7 @@ import {
   applyDiscountApprovalFilters,
   type DiscountApprovalFilters,
 } from './DiscountApprovalFilterBar';
+import { ehCoordenador } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -41,6 +44,9 @@ type DiscountApprovalQueueRow =
   Database['public']['Tables']['discount_approval_requests']['Row'] & {
     quotes?: {
       quote_number?: string;
+      seller_id?: string | null;
+      created_by?: string | null;
+      assigned_to?: string | null;
       client_name?: string;
       client_company?: string;
       total?: number;
@@ -54,7 +60,11 @@ type DiscountApprovalQueueRow =
   };
 
 export function DiscountApprovalQueue() {
-  const { isAdmin, rolesLoaded, user } = useAuth();
+  const { isAdmin, roles, rolesLoaded, user } = useAuth();
+  const isCoordenador = ehCoordenador(roles);
+  const podeVer = isAdmin || isCoordenador;
+  // O coordenador não lê a tabela de perfis: o nome vem da lista de vendedores.
+  const { data: vendedores } = useQuoteSellers(isCoordenador);
   const qc = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -80,7 +90,7 @@ export function DiscountApprovalQueue() {
         // rls-allow: admin-only via has_role; RLS filtra
         .from('discount_approval_requests')
         .select(
-          '*, quotes:quote_id(quote_number, client_name, client_company, total, subtotal, discount_percent, negotiation_markup_percent, real_subtotal, real_discount_percent), seller:seller_id(full_name, email)',
+          '*, quotes:quote_id(quote_number, client_name, client_company, total, subtotal, discount_percent, negotiation_markup_percent, real_subtotal, real_discount_percent, seller_id, created_by, assigned_to), seller:seller_id(full_name, email)',
         )
         .order('created_at', { ascending: false })
         .limit(PAGE_SIZE);
@@ -93,7 +103,7 @@ export function DiscountApprovalQueue() {
       lastPage.length === PAGE_SIZE
         ? (lastPage[lastPage.length - 1] as { created_at: string }).created_at
         : undefined,
-    enabled: rolesLoaded && Boolean(isAdmin),
+    enabled: rolesLoaded && podeVer,
     retry: 0,
     retryOnMount: false,
   });
@@ -107,12 +117,16 @@ export function DiscountApprovalQueue() {
         seller_id: string;
         seller?: { full_name?: string | null; email?: string | null } | null;
       }) => {
-        const label = r.seller?.full_name || r.seller?.email || r.seller_id.slice(0, 8);
+        const label =
+          r.seller?.full_name ||
+          r.seller?.email ||
+          vendedores?.find((v) => v.user_id === r.seller_id)?.nome ||
+          r.seller_id.slice(0, 8);
         if (!map.has(r.seller_id)) map.set(r.seller_id, label);
       },
     );
     return Array.from(map.entries()).map(([id, label]) => ({ id, label }));
-  }, [flat]);
+  }, [flat, vendedores]);
 
   const filteredData = useMemo(() => applyDiscountApprovalFilters(flat, filters), [flat, filters]);
 
@@ -166,7 +180,7 @@ export function DiscountApprovalQueue() {
     );
   }
 
-  if (!isAdmin) return null;
+  if (!podeVer) return null;
 
   const totalCount = flat.length;
   const filteredCount = filteredData.length;
@@ -201,6 +215,7 @@ export function DiscountApprovalQueue() {
           const realPct = Number(quote?.real_discount_percent ?? req.requested_discount_percent);
           const hasMarkup = markup > 0;
           const isHighlighted = highlightedId === req.id;
+          const meuPedido = !isAdmin && pedidoEhMeu(req, user?.id);
           return (
             <Card
               key={req.id}
@@ -264,7 +279,14 @@ export function DiscountApprovalQueue() {
                 {req.seller_notes && (
                   <p className="rounded bg-muted/40 p-2 text-sm">📝 {req.seller_notes}</p>
                 )}
-                {req.status === 'pending' && <DiscountMarginAlert quoteId={quoteId} />}
+                {req.status === 'pending' && !meuPedido && (
+                  <DiscountMarginAlert quoteId={quoteId} />
+                )}
+                {req.status === 'pending' && meuPedido && (
+                  <p className="text-sm text-muted-foreground">
+                    Este orçamento é seu: outra pessoa da gestão precisa decidir o desconto.
+                  </p>
+                )}
                 <Textarea
                   placeholder="Notas (opcional)"
                   value={notes[req.id] ?? ''}
@@ -277,14 +299,14 @@ export function DiscountApprovalQueue() {
                     variant="outline"
                     className="border-destructive/50 text-destructive hover:bg-destructive/10"
                     onClick={() => respond.mutate({ id: req.id, quoteId, approved: false })}
-                    disabled={processingId === req.id || req.status !== 'pending'}
+                    disabled={processingId === req.id || req.status !== 'pending' || meuPedido}
                     data-testid={`discount-reject-${req.id}`}
                   >
                     <XCircle className="mr-2 h-4 w-4" /> Recusar
                   </Button>
                   <Button
                     onClick={() => respond.mutate({ id: req.id, quoteId, approved: true })}
-                    disabled={processingId === req.id || req.status !== 'pending'}
+                    disabled={processingId === req.id || req.status !== 'pending' || meuPedido}
                     data-testid={`discount-approve-${req.id}`}
                   >
                     <CheckCircle2 className="mr-2 h-4 w-4" /> Aprovar

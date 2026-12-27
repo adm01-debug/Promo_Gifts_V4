@@ -3,7 +3,7 @@
 // BUG-EF-011 FIXED: Import Zod padronizado para npm:zod@3.23.8.
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 
 const BodySchema = z.object({
   // token_hash: gerado pelo Supabase no link de verificação de email
@@ -32,23 +32,13 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    let rawBody: unknown;
-    try {
-      rawBody = await req.json();
-    } catch {
-      return new Response(
-        JSON.stringify({ error: 'JSON inválido no corpo da requisição' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: parsed.error.issues[0]?.message || 'Dados inválidos' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      legacy: {
+        json: { error: 'JSON inválido no corpo da requisição' },
+        validation: (e) => ({ error: e.issues[0]?.message || 'Dados inválidos' }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
 
     const { token_hash, type } = parsed.data;
 

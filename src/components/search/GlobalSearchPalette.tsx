@@ -362,6 +362,8 @@ export function GlobalSearchPalette() {
                     <CommandItem
                       key={result.id}
                       value={`${type}-${result.id}-${result.title}`}
+                      // O servidor já filtrou o orçamento; sem isso o cmdk esconde a busca por cliente.
+                      keywords={type === 'quote' ? [s.query] : undefined}
                       onSelect={() => s.handleSelect(result.href)}
                       className={cn(
                         'mx-2 flex items-center gap-3.5 rounded-xl px-3 py-3 duration-200 animate-in fade-in-0 slide-in-from-bottom-1',
