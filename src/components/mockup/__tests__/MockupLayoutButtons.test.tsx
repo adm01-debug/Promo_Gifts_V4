@@ -27,7 +27,7 @@ const baseProps = {
   generatedMockup: null as string | null,
   product: { name: 'Caneca' },
   technique: { name: 'Silk' },
-  client: null,
+  client: { id: 'c1', name: 'ACME' },
   seller: null,
   activeArea: {
     logoWidth: 3,
@@ -117,6 +117,16 @@ describe('MockupLayoutButtons — Gerar Mockup / Gerar documento', () => {
   it('Gerar Mockup fica desabilitado durante a geração', () => {
     setup({ isGeneratingMockup: true });
     expect(btn(/Gerar Mockup/)).toBeDisabled();
+  });
+
+  it('sem cliente gera o mockup, mas não o documento timbrado', async () => {
+    const { onGenerateMockup } = setup({
+      client: null,
+      generatedMockup: 'https://cdn.example/mockup.png',
+    });
+    expect(btn(/Gerar documento/)).toBeDisabled();
+    fireEvent.click(btn(/Gerar Mockup/));
+    await waitFor(() => expect(onGenerateMockup).toHaveBeenCalledTimes(1));
   });
 
   it('composição estática (Gerar Layout) continua disponível', () => {

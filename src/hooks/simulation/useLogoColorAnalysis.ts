@@ -16,6 +16,8 @@ export interface DetectedColor {
   pantoneMatch: PantoneMatch;
   /** User can override the Pantone selection */
   selectedPantone: string;
+  /** O vendedor confirmou o Pantone; sem isso ele é só sugestão. */
+  confirmed?: boolean;
 }
 
 export interface LogoColorAnalysisResult {
@@ -145,7 +147,9 @@ export function useLogoColorAnalysis() {
 
   const updatePantone = useCallback((index: number, pantoneCode: string) => {
     setColors((prev) =>
-      prev.map((c, i) => (i === index ? { ...c, selectedPantone: pantoneCode } : c)),
+      prev.map((c, i) =>
+        i === index ? { ...c, selectedPantone: pantoneCode, confirmed: true } : c,
+      ),
     );
   }, []);
 

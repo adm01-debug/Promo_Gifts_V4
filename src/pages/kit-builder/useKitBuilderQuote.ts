@@ -17,6 +17,7 @@ import {
 } from '@/lib/kit-builder';
 import { KIT_UNPRICED_PERSONALIZATION_MESSAGE } from '@/lib/kit-builder/pricing-availability';
 import { roundMoney } from '@/lib/kit-builder/money';
+import { resolveKitQuoteDiscount } from '@/lib/kit-builder/quantity-discount-quote';
 import type { Json } from '@/integrations/supabase/types';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { validateKitStockForQuote } from '@/hooks/kit-builder/useKitStockValidation';
@@ -132,7 +133,7 @@ function itemPersonalizationCost(
 }
 
 export function useKitBuilderQuote() {
-  const { user } = useAuth();
+  const { user, isSupervisorOrAbove } = useAuth();
   const navigate = useNavigate();
   const [isCreatingQuote, setIsCreatingQuote] = useState(false);
   // State changes are asynchronous. This ref closes the interval between a
@@ -175,6 +176,18 @@ export function useKitBuilderQuote() {
       if (!pricing.personalizationPriced) {
         throw new KitQuoteValidationError(KIT_UNPRICED_PERSONALIZATION_MESSAGE);
       }
+      const discount = await resolveKitQuoteDiscount({
+        kitType: kitState.kitType,
+        kitQuantity,
+        subtotal: pricing.subtotal,
+        userId: user.id,
+        unlimited: isSupervisorOrAbove,
+      }).catch((error: unknown) => {
+        logger.error('[Kit Quote] Quantity discount unavailable:', error);
+        throw new KitQuoteValidationError(
+          'Não foi possível conferir o desconto por quantidade. Nenhum orçamento foi criado.',
+        );
+      });
       const quotePayload = {
         seller_id: user.id,
         status: 'draft',
@@ -187,9 +200,9 @@ export function useKitBuilderQuote() {
         client_phone: client.client_phone?.trim() || null,
         client_cnpj: client.client_cnpj?.trim() || null,
         subtotal: pricing.subtotal,
-        discount_percent: 0,
-        discount_amount: 0,
-        total: pricing.total,
+        discount_percent: discount?.percent ?? 0,
+        discount_amount: discount?.amount ?? 0,
+        total: discount?.total ?? pricing.total,
         negotiation_markup_percent: 0,
         notes: `Kit: ${kitObservationNote}`,
         // internal_notes removido: campo descontinuado na UI.
@@ -197,8 +210,10 @@ export function useKitBuilderQuote() {
           source: 'kit-builder',
           kit_name: kitLabel,
           kit_quantity: kitQuantity,
+          kit_type: kitState.kitType,
           kit_identity_tag: kitState.identity?.tag ?? null,
           source_custom_kit_id: sourceKitId ?? null,
+          ...(discount ? { kit_tier_discount_percent: discount.tierPercent } : {}),
         },
       };
 
@@ -431,7 +446,8 @@ export function useKitBuilderQuote() {
         // O servidor recusa (SQLSTATE 23514) quando algum preço enviado não
         // confere com o catálogo; a mensagem já diz qual item mudou, então ela
         // vai para o vendedor em vez do texto genérico.
-        if (quoteError.code === '23514') {
+        // KM2-099 é a revalidação física do kit: a mensagem diz o que o banco recusou.
+        if (quoteError.code === '23514' || quoteError.message?.includes('KM2-099')) {
           throw new KitQuoteValidationError(quoteError.message);
         }
         throw quoteError;

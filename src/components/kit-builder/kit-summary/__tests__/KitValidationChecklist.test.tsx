@@ -71,7 +71,7 @@ describe('KitValidationChecklist', () => {
     renderChecklist(makeState({ box: null, items: [], isValid: false }));
 
     expect(
-      lineOf('Itens compatíveis com a caixa (encaixe, volume e peso)').querySelector('svg'),
+      lineOf('Itens compatíveis com a caixa (encaixe e volume)').querySelector('svg'),
     ).toHaveClass('text-muted-foreground');
   });
 
@@ -99,7 +99,7 @@ describe('KitValidationChecklist', () => {
     expect(cadastral.querySelector('svg')).toHaveClass('text-warning');
     expect(cadastral).toHaveTextContent('Selecione uma caixa');
 
-    const fisica = lineOf('Itens compatíveis com a caixa (encaixe, volume e peso)');
+    const fisica = lineOf('Itens compatíveis com a caixa (encaixe e volume)');
     expect(fisica.querySelector('svg')).toHaveClass('text-success');
 
     const personalizacao = lineOf('Personalização com técnica e área definidas');
