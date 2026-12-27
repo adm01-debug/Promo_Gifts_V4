@@ -206,4 +206,16 @@ describe('MockupHistoryPage', () => {
     expect(columns).not.toMatch(/(^|, )area_config(,|$)/);
     expect(columns).toContain('cfg_logo_width:area_config->logoWidth');
   });
+
+  it('busca por SKU com ponto mantém o ponto, entre aspas', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Caneta');
+    await user.type(screen.getByPlaceholderText(/Buscar/), '94297-7.1');
+    await waitFor(() =>
+      expect(builder.or).toHaveBeenLastCalledWith(
+        'product_name.ilike."%94297-7.1%",product_sku.ilike."%94297-7.1%",technique_name.ilike."%94297-7.1%"',
+      ),
+    );
+  });
 });

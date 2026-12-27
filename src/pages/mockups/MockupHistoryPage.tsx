@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -41,9 +41,10 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-// Remove caracteres que alteram a semântica de .or()/.ilike() do PostgREST
-// (mesma regra do useGlobalSearch): % _ \ ( ) , . *
-const sanitizeSearchTerm = (raw: string) => raw.replace(/[%_\\(),.*]/g, '').trim();
+// Remove caracteres que alteram a semântica de .or()/.ilike() do PostgREST: % _ \ ( ) , * "
+// O ponto fica (SKU como 94297-7.1); com ele o padrão vai entre aspas.
+const sanitizeSearchTerm = (raw: string) => raw.replace(/[%_\\(),*"]/g, '').trim();
+const ilikeAny = (term: string) => (term.includes('.') ? `"%${term}%"` : `%${term}%`);
 
 const annotationTexts = (value: unknown): string[] =>
   Array.isArray(value)
@@ -79,6 +80,7 @@ interface GeneratedMockup {
 export default function MockupHistoryPage() {
   const { user } = useAuth();
   const userId = user?.id;
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 400);
@@ -107,7 +109,9 @@ export default function MockupHistoryPage() {
       const term = sanitizeSearchTerm(debouncedSearch);
       if (term) {
         query = query.or(
-          `product_name.ilike.%${term}%,product_sku.ilike.%${term}%,technique_name.ilike.%${term}%`,
+          ['product_name', 'product_sku', 'technique_name']
+            .map((column) => `${column}.ilike.${ilikeAny(term)}`)
+            .join(','),
         );
       }
 
@@ -115,7 +119,7 @@ export default function MockupHistoryPage() {
       const clientTerm = sanitizeSearchTerm(debouncedClient);
       if (clientTerm) {
         query = query.or(
-          `client_name.ilike.%${clientTerm}%,area_config->>clientName.ilike.%${clientTerm}%`,
+          `client_name.ilike.${ilikeAny(clientTerm)},area_config->>clientName.ilike.${ilikeAny(clientTerm)}`,
         );
       }
       const since = historyPeriodStart(period);
@@ -166,6 +170,8 @@ export default function MockupHistoryPage() {
       Math.ceil(Math.max(0, (data?.totalCount ?? 0) - 1) / pageSize),
     );
     const nextPage = Math.min(page, nextTotalPages);
+    // Outras páginas e filtros em cache ainda têm o item e a contagem antiga.
+    queryClient.removeQueries({ queryKey: ['mockup-history'], type: 'inactive' });
     if (nextPage !== page) setPage(nextPage);
     else refetch();
   };
