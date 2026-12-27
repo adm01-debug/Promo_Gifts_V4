@@ -98,7 +98,7 @@ describe('BoxSelector', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'SlidersHorizontal' }));
+    fireEvent.click(screen.getByRole('button', { name: /filtros avançados/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/mínimo não pode ser maior/i);
   });
 
