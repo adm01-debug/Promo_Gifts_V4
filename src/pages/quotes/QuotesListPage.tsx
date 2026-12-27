@@ -372,7 +372,11 @@ export default function QuotesListPage() {
                     const ok = await updateQuoteStatus(id, status as QuoteStatus);
                     if (ok) successCount++;
                   }
-                  toast.success(`${successCount} orçamento(s) atualizado(s)`);
+                  if (successCount > 0) {
+                    toast.success(`${successCount} orçamento(s) atualizado(s)`);
+                  } else {
+                    toast.error('Nenhum orçamento foi atualizado');
+                  }
                   if (status === 'approved' && successCount > 0) {
                     confetti({
                       disableForReducedMotion: true,
@@ -439,7 +443,7 @@ export default function QuotesListPage() {
           bulkDeleteProgress={bulkDeleteProgress}
           cancelBulkDelete={cancelBulkDelete}
           handleBulkDelete={handleBulkDelete}
-          filteredQuotes={filteredQuotes}
+          quotes={quotes}
         />
       </TooltipProvider>
     </>
