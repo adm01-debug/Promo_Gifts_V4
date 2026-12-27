@@ -375,6 +375,7 @@ export default function QuotesListPage() {
                   toast.success(`${successCount} orçamento(s) atualizado(s)`);
                   if (status === 'approved' && successCount > 0) {
                     confetti({
+                      disableForReducedMotion: true,
                       particleCount: 80,
                       spread: 60,
                       origin: { y: 0.7 },

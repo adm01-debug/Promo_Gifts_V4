@@ -11,10 +11,13 @@ import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credenti
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { acquireAiQuota, logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
 import { aiRateLimit } from '../_shared/ai-rate-limit.ts';
+import { buildKitAiResponse } from './response.ts';
+import { reportServerError } from '../_shared/error-report.ts';
 // ============================================================
 // EDGE FUNCTION: kit-ai-builder
 // Recebe um prompt natural e devolve uma sugestão estruturada de kit
 // (box keywords, item keywords, kit_type, justificativa).
+// Modelo híbrido: candidatos e preços saem do catálogo no cliente (response.ts).
 // Usa Lovable AI Gateway com tool-calling para JSON estrito.
 // ============================================================
 
@@ -242,6 +245,12 @@ Use português do Brasil. Seja conciso e prático.`;
         issues: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')),
       });
       await logCall({ status: 'error', errorMessage: 'schema_validation_failed' });
+      reportServerError({
+        fn: 'kit-ai-builder',
+        status: 502,
+        error: new Error('resposta da IA não pôde ser validada'),
+        extra: { campos: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')) },
+      });
       return new Response(JSON.stringify({ error: 'Resposta da IA não pôde ser validada' }), {
         status: 502,
         headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
@@ -250,7 +259,7 @@ Use português do Brasil. Seja conciso e prático.`;
 
     const tokens = extractTokensFromResponse(aiJson);
     await logCall({ status: 'success', inputTokens: tokens.input, outputTokens: tokens.output });
-    return new Response(JSON.stringify({ suggestion: parsedSuggestion.data }), {
+    return new Response(JSON.stringify(buildKitAiResponse(parsedSuggestion.data)), {
       status: 200,
       headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
     });

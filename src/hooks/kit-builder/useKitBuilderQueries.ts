@@ -20,7 +20,8 @@ import {
   transformToKitBox,
   transformToKitItem,
 } from '@/hooks/kit-builder/useKitBuilderTransformers';
-import { fetchKitStockVariants, evaluateKitStock } from '@/hooks/kit-builder/useKitStockValidation';
+import { fetchKitStockVariants } from '@/hooks/kit-builder/useKitStockValidation';
+import { applyItemStock } from '@/hooks/kit-builder/applyItemStock';
 import { logger } from '@/lib/logger';
 import { fetchAllowedVariantsByProduct, withAllowedVariants } from '@/lib/kit-builder/allowed-variants';
 
@@ -40,7 +41,7 @@ export const KIT_PACKAGING_SELECT =
 // o alias `category_name:leaf_category_name` mantém a chave que
 // useKitBuilderTransformers.ts já lê, sem tocar no transformer/tipo.
 export const KIT_ITEM_SELECT =
-  'id, name, sku, sale_price, primary_image_url, images, dimensions, category_id, category_name:leaf_category_name, weight_g, materials, width_cm, height_cm, length_cm, colors, packing_classification, packing_type, product_type, allows_personalization, tags';
+  'id, name, sku, sale_price, primary_image_url, images, dimensions, category_id, category_name:leaf_category_name, weight_g, materials, width_cm, height_cm, length_cm, capacity_ml, colors, packing_classification, packing_type, product_type, allows_personalization, tags';
 
 export function isCanonicalPackagingProduct(product: ExternalProductForKit): boolean {
   return product.product_type === 'packaging';
@@ -359,28 +360,10 @@ export function useKitBuilderQueries() {
     retry: 1,
   });
 
-  // `null` (desconhecido) e `0` (sem estoque) nunca podem ser confundidos —
-  // mesma semântica já validada em `evaluateKitStock`/`useKitStockValidation`.
-  // Quando as retries se esgotam, a query erra e `itemStockData` nunca chega
-  // a existir; sem tratar isso à parte, `stock` ficaria `undefined` (lido
-  // pelo StockBadge como "carregando") para sempre, mesmo sem requisição em
-  // andamento — precisa virar `null` (desconhecido) assim que a busca falhar.
-  const completeItemCatalog = useMemo(() => {
-    if (itemStockErrored) {
-      return rawItemCatalog.map((item) => ({ ...item, stock: null }));
-    }
-    if (!itemStockData) return rawItemCatalog;
-    const { stockByProduct, unknownProductIds } = evaluateKitStock(
-      itemStockData,
-      rawItemCatalog,
-      null,
-      1,
-    );
-    return rawItemCatalog.map((item) => ({
-      ...item,
-      stock: unknownProductIds.has(item.id) ? null : (stockByProduct.get(item.id) ?? 0),
-    }));
-  }, [rawItemCatalog, itemStockData, itemStockErrored]);
+  const completeItemCatalog = useMemo(
+    () => applyItemStock(rawItemCatalog, itemStockData, itemStockErrored),
+    [rawItemCatalog, itemStockData, itemStockErrored],
+  );
 
   // Selector filters are projections over the complete cached catalogs. The
   // AI resolver receives the unfiltered arrays below, so a previous human

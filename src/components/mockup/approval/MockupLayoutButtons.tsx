@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { toast } from 'sonner';
 import { detectProductBounds } from '@/lib/product-bounds-detector';
 import { cmParaPx } from '@/lib/mockup-geometry';
+import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 import { MockupApprovalPreview } from './MockupApprovalPreview';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { MockupClient } from '@/components/mockup/MockupConfigPanel';
@@ -189,6 +190,10 @@ export function MockupLayoutButtons({
   }, [onGenerateMockup]);
 
   const handleLayoutStatic = useCallback(async () => {
+    if (product && !isRealProductPhoto(product.imageUrl)) {
+      toast.error(NO_REAL_PHOTO_MESSAGE);
+      return;
+    }
     if (!product?.imageUrl || !activeArea?.logoPreview) {
       toast.error('Selecione um produto e faça upload do logo primeiro.');
       return;

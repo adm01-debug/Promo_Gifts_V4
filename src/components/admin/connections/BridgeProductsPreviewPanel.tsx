@@ -26,11 +26,8 @@ const fmtCurrency = (n?: number) =>
     : '—';
 
 /**
- * Painel de revisão rápida dos produtos retornados pelo `external-db-bridge`
- * (operação `select` na tabela `products`). Permite filtrar por busca livre,
- * ativos/inativos, faixa de preço e estoque mínimo, com paginação server-side
- * (limit/offset) e contagem exata para revisar o catálogo externo sem precisar
- * acessar o BD diretamente.
+ * Revisão rápida da tabela `products` do banco do sistema, por leitura direta (a ponte
+ * `external-db-bridge` foi desligada). Busca, filtros e paginação rodam no servidor.
  */
 export function BridgeProductsPreviewPanel() {
   const { data, count, isLoading, error, fetchAll } = useExternalProducts();
@@ -58,7 +55,7 @@ export function BridgeProductsPreviewPanel() {
     return Math.max(1, Math.ceil(count / pageSize));
   }, [count, pageSize]);
 
-  // Monta o objeto de filtros no formato suportado pelo external-db-bridge
+  // Monta o objeto de filtros no formato aceito pela leitura do catálogo
   const buildFilters = useCallback((): Record<string, unknown> => {
     const f: Record<string, unknown> = {};
     if (appliedSearch.trim() !== '') f._search = appliedSearch.trim();
@@ -135,11 +132,11 @@ export function BridgeProductsPreviewPanel() {
               <Boxes className="h-5 w-5 text-primary" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle className="text-base">Produtos preenchidos (external-db-bridge)</CardTitle>
+              <CardTitle className="text-base">Produtos do catálogo</CardTitle>
               <CardDescription className="text-xs">
                 Pré-visualização paginada da tabela{' '}
-                <code className="rounded bg-muted px-1">products</code> retornada pela edge
-                function. Filtros e paginação são aplicados server-side.
+                <code className="rounded bg-muted px-1">products</code> do banco do sistema.
+                Filtros e paginação são aplicados no servidor.
               </CardDescription>
             </div>
           </div>
@@ -298,7 +295,7 @@ export function BridgeProductsPreviewPanel() {
         {/* ---- Resultados ---- */}
         {error ? (
           <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-            Falha ao consultar a edge function: {error}
+            Falha ao consultar os produtos: {error}
           </div>
         ) : null}
 

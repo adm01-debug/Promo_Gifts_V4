@@ -854,7 +854,22 @@ export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
   }),
 ]);
 
+// ===========================================================================
+// material-arquivo: espelho do Pedido de supabase/functions/material-arquivo/index.ts
+// ===========================================================================
+export const MaterialArquivoSchemaV1 = z.object({
+  gifts_envio_id: uuidSchema,
+  ref: z.string().min(1).max(500),
+});
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
+  "material-arquivo": {
+    endpoint: "material-arquivo",
+    description: "O Zapp busca, com assinatura HMAC, o arquivo de um envio ao cliente",
+    versions: { v1: MaterialArquivoSchemaV1 },
+    defaultVersion: "v1",
+  },
+
   "run-workflow": {
     endpoint: "run-workflow",
     description: "Executa um workflow de agentes (steps agent/condition/output/tool)",

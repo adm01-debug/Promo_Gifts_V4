@@ -36,16 +36,16 @@ test.describe("Future Stock Modal (Estoque Futuro)", () => {
       });
     });
 
-    // Mock External DB (Variant Supplier Sources)
-    await page.route("**/functions/v1/external-db", async (route) => {
-      const body = route.request().postDataJSON();
-      
-      if (body?.table === 'product_variants' && body?.filters?.product_id === productId) {
+    // Variantes com a previsão de reposição (useProductVariantsWithStock, PostgREST)
+    await page.route("**/rest/v1/product_variants*", async (route) => {
+      const url = decodeURIComponent(route.request().url());
+
+      if (url.includes('variant_supplier_sources') && url.includes(`product_id=eq.${productId}`)) {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({
-            records: [
+          body: JSON.stringify(
+            [
               {
                 id: "var-blue-1",
                 product_id: productId,
@@ -103,7 +103,7 @@ test.describe("Future Stock Modal (Estoque Futuro)", () => {
                 ]
               }
             ]
-          })
+          )
         });
       } else {
         await route.continue();

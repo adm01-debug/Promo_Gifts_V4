@@ -1,4 +1,4 @@
-import { Database, Trophy, Workflow, Plug } from 'lucide-react';
+import { Database, Trophy, Workflow, Plug, ShieldCheck } from 'lucide-react';
 
 /**
  * Contrato canônico de chaves esperadas por feature.
@@ -33,25 +33,26 @@ export type FeatureGroup = {
 export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: 'catalog',
-    label: 'Catálogo Promobrind',
-    description: 'Banco externo que alimenta toda a listagem de produtos, variantes e imagens.',
+    label: 'Banco externo antigo (Promobrind)',
+    description:
+      'A listagem de produtos lê o banco do próprio sistema. Estas chaves só servem a funções de apoio que ainda consultam o banco antigo.',
     Icon: Database,
-    uiSurfaces: ['/catalogo', '/produto/:slug', 'Kit Maker', 'Comparador', 'Busca semântica'],
+    uiSurfaces: ['Categorias e materiais', 'Datas comemorativas', 'Chat especialista'],
     keys: [
       {
         name: 'EXTERNAL_PROMOBRIND_URL',
-        severity: 'required',
-        impact: 'Sem URL, a edge function external-db-bridge não conecta — catálogo fica vazio.',
+        severity: 'recommended',
+        impact: 'Sem a URL, as funções de apoio que consultam o banco antigo podem falhar.',
       },
       {
         name: 'EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY',
-        severity: 'required',
-        impact: 'Sem service role, queries falham com 401 — produtos/variantes não carregam.',
+        severity: 'recommended',
+        impact: 'Sem a chave, essas mesmas funções recebem 401.',
       },
       {
         name: 'EXTERNAL_PROMOBRIND_ANON_KEY',
-        severity: 'recommended',
-        impact: 'Necessária apenas se usarmos o client público no futuro — hoje é fallback.',
+        severity: 'optional',
+        impact: 'Reservada; hoje nenhuma função usa.',
       },
     ],
   },
@@ -129,6 +130,20 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         name: 'MCP_SHARED_SECRET',
         severity: 'recommended',
         impact: 'Necessário apenas se MCP estiver ativado. Sem ele, o canal é rejeitado.',
+      },
+    ],
+  },
+  {
+    id: 'upload_scan',
+    label: 'Antivírus de arquivos',
+    description: 'VirusTotal confere cada arquivo antes de guardá-lo.',
+    Icon: ShieldCheck,
+    uiSurfaces: ['Envio de imagens (secure-upload)'],
+    keys: [
+      {
+        name: 'VIRUSTOTAL_API_KEY',
+        severity: 'required',
+        impact: 'Sem a chave, o envio de imagens é recusado (503).',
       },
     ],
   },

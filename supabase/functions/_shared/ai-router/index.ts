@@ -92,17 +92,10 @@ const CACHE_TTL_MS = 60_000;
 let _serviceClient: SupabaseClient | null = null;
 function getServiceClient(): SupabaseClient {
   if (_serviceClient) return _serviceClient;
-  // Routing/providers/models tables live in the canonical external DB.
-  // Fallback to internal SUPABASE_URL if external is not configured.
-  const url =
-    Deno.env.get("EXTERNAL_SUPABASE_URL") ??
-    Deno.env.get("EXTERNAL_PROMOBRIND_URL") ??
-    Deno.env.get("SUPABASE_URL")!;
-  const key =
-    Deno.env.get("EXTERNAL_SUPABASE_SERVICE_ROLE_KEY") ??
-    Deno.env.get("EXTERNAL_SUPABASE_SERVICE_KEY") ??
-    Deno.env.get("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY") ??
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  // Rotas, provedores e credenciais de IA ficam no banco do próprio projeto:
+  // é nele que /admin/conexoes grava.
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   _serviceClient = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

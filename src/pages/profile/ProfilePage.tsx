@@ -17,6 +17,7 @@ import { DoNotDisturbCard } from '@/components/notifications/DoNotDisturbCard';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { resetPasswordSchema, type ResetPasswordFormData } from '@/lib/validations/authSchema';
+import { ProfileSecurityCard } from '@/pages/profile/ProfileSecurityCard';
 import { authService } from '@/services/authService';
 
 const NAME_MAX = 200;
@@ -205,6 +206,8 @@ export default function ProfilePage() {
         <DoNotDisturbCard />
 
         <PasswordCard />
+
+        <ProfileSecurityCard />
 
         <WithdrawConsentCard />
 

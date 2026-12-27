@@ -1,4 +1,3 @@
-import { hasKnownKitPrices } from '@/lib/kit-builder/pricing-availability';
 /**
  * Kit Summary — Refactored orchestrator
  * Sub-components extracted to ./kit-summary/
@@ -14,7 +13,6 @@ import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { DiscontinuedItemsAlert } from './DiscontinuedItemsAlert';
 import { useKitStockValidation, type KitStockStatus } from '@/hooks/kit-builder';
 import {
-  calculateTotalKitPrice,
   getKitItemLineId,
   type KitIdentity,
   type KitState,
@@ -24,7 +22,7 @@ import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 import { useKitFreightPlan, type LeadTimeQuoteItemInput } from '@/hooks/freight';
 import type { FreightKit } from '@/lib/freight/fromKit';
-import { useKitQuantityDiscount } from '@/hooks/kit-builder/useKitQuantityDiscount';
+import { useKitFinalPricing } from '@/hooks/kit-builder/useKitFinalPricing';
 import type { KitPdfExtras } from '@/utils/kitPdfGenerator';
 import { KitIdentificationCard } from './kit-summary/KitIdentificationCard';
 import { KitStatsCards } from './kit-summary/KitStatsCards';
@@ -65,6 +63,9 @@ interface KitSummaryProps {
   onEditBox?: () => void;
   /** Navega ao passo onde a pendência do checklist é corrigida. */
   onFixIssue?: (target: KitValidationTarget) => void;
+  /** Troca uma linha que saiu do catálogo. */
+  onReplaceLine?: (line: { isBox: boolean; lineId: string }) => void;
+  onRemoveItem?: (lineId: string) => void;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
   priceRefresh?: KitPriceRefresh;
@@ -92,24 +93,19 @@ export function KitSummary({
   onNotesChange,
   onEditBox,
   onFixIssue,
+  onReplaceLine,
+  onRemoveItem,
   onSaveDraft,
   isSavingDraft,
   priceRefresh,
 }: KitSummaryProps) {
   const { box, items, personalization } = kitState;
-  const pricesKnown = hasKnownKitPrices(kitState);
-  const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
-  const { discountFor, isError: discountError } = useKitQuantityDiscount(kitState.kitType);
-  const discount =
-    pricesKnown && pricing.personalizationPriced
-      ? discountFor(kitQuantity, pricing.subtotal)
-      : null;
-  const finalTotal = discount?.total ?? pricing.total;
+  const { pricesKnown, pricing, discount, discountFor, discountError, finalTotal, finalUnitPrice } =
+    useKitFinalPricing(kitState, kitQuantity);
   // A apresentação ao cliente mostra o mesmo investimento do orçamento.
   const presentedState = discount
     ? { ...kitState, totalPrice: kitState.totalPrice - discount.amount }
     : kitState;
-  const finalUnitPrice = discount ? finalTotal / (kitQuantity || 1) : pricing.unitPrice;
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const freightKit = useMemo<FreightKit>(
     () => ({
@@ -181,6 +177,8 @@ export function KitSummary({
             stockByProduct={stockByProduct}
             onEditBox={onEditBox}
             onEditItems={onFixIssue && (() => onFixIssue('items'))}
+            onReplaceItem={onReplaceLine && ((lineId) => onReplaceLine({ isBox: false, lineId }))}
+            onRemoveItem={onRemoveItem}
           />
           {onNotesChange && (
             <Card>
@@ -201,7 +199,7 @@ export function KitSummary({
             </Card>
           )}
           <KitConflictAlerts kitState={kitState} />
-          <DiscontinuedItemsAlert items={items} box={kitState.box} />
+          <DiscontinuedItemsAlert items={items} box={kitState.box} onReplace={onReplaceLine} />
           <KitStockCheckedAt
             checkedAt={stockCheckedAt}
             isRefreshing={isRefreshingStock}
@@ -209,7 +207,7 @@ export function KitSummary({
           />
 
           {stockStatus === 'checking' && (
-            <Card className="border-warning bg-warning/5">
+            <Card className="border-warning bg-warning/5" aria-live="polite">
               <CardContent className="pt-6">
                 <h4 className="mb-1 flex items-center gap-2 font-medium text-warning">
                   <AlertTriangle className="h-4 w-4" /> Verificando estoque
@@ -222,7 +220,7 @@ export function KitSummary({
           )}
 
           {stockStatus === 'unknown' && (
-            <Card className="border-destructive bg-destructive/5">
+            <Card className="border-destructive bg-destructive/5" role="alert">
               <CardContent className="pt-6">
                 <h4 className="mb-1 flex items-center gap-2 font-medium text-destructive">
                   <AlertTriangle className="h-4 w-4" /> Não foi possível validar o estoque

@@ -17,6 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { KitEnrichmentPanel } from '@/components/admin/KitEnrichmentPanel';
 import { TrendingUp, Package, Award } from 'lucide-react';
 import { formatCurrency } from '@/lib/kit-builder';
 
@@ -215,6 +216,8 @@ export default function KitTemplatesMetricsPage() {
             )}
           </CardContent>
         </Card>
+
+        <KitEnrichmentPanel />
 
         {/* Heatmap items */}
         <Card>

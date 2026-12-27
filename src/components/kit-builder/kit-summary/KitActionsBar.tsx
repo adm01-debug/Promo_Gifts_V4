@@ -77,6 +77,7 @@ export function KitActionsBar({
         variant="outline"
         className="border-primary/50 text-primary hover:bg-primary/10 dark:text-primary"
         disabled={!pricesKnown || !isValid}
+        aria-describedby="kit-whatsapp-note"
         onClick={() => {
           const kitLabel = kitName || 'Kit Personalizado';
           const title = kitTag ? `*${kitLabel} — ${kitTag}*` : `*${kitLabel}*`;
@@ -88,6 +89,12 @@ export function KitActionsBar({
         <MessageCircle className="mr-2 h-4 w-4" />
         WhatsApp
       </Button>
+      <p
+        id="kit-whatsapp-note"
+        className="text-center text-xs text-muted-foreground sm:col-span-full sm:text-right"
+      >
+        O WhatsApp envia só o texto, sem as fotos.
+      </p>
     </div>
   );
 }

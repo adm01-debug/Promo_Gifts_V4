@@ -359,6 +359,7 @@ export function useQuotesListPage() {
     const ok = await updateQuoteStatus(id, 'approved');
     if (ok) {
       confetti({
+        disableForReducedMotion: true,
         particleCount: 80,
         spread: 60,
         origin: { y: 0.7 },

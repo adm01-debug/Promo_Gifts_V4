@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-27T16:30:22.260Z",
-  "total": 117,
+  "generated_at": "2026-12-27T16:55:27.808Z",
+  "total": 121,
   "counts": {
-    "shared": 111,
+    "shared": 114,
     "inline": 0,
-    "none": 6
+    "none": 7
   },
   "functions": [
     {
@@ -328,6 +328,14 @@
       "allowOrigin": null
     },
     {
+      "name": "envio-canais",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "eventos-despachante",
       "mode": "none",
       "allowHeaders": [],
@@ -578,6 +586,14 @@
     {
       "name": "market-intelligence-insights",
       "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "material-arquivo",
+      "mode": "none",
       "allowHeaders": [],
       "exposeHeaders": [],
       "allowMethods": null,
@@ -840,6 +856,14 @@
       "allowOrigin": null
     },
     {
+      "name": "site-watch",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "step-up-verify",
       "mode": "shared",
       "allowHeaders": [],
@@ -913,6 +937,14 @@
     },
     {
       "name": "voice-transcribe",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "web-push",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

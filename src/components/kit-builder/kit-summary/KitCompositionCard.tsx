@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Package, Gift, Palette, Image } from 'lucide-react';
+import { KitLineMenu } from './KitLineMenu';
 import {
   formatCurrency,
   formatDimensions,
@@ -21,6 +22,8 @@ interface KitCompositionCardProps {
   /** Navigates back to the box step, preserving state. */
   onEditBox?: () => void;
   onEditItems?: () => void;
+  onReplaceItem?: (lineId: string) => void;
+  onRemoveItem?: (lineId: string) => void;
 }
 
 export function KitCompositionCard({
@@ -29,8 +32,11 @@ export function KitCompositionCard({
   stockByProduct,
   onEditBox,
   onEditItems,
+  onReplaceItem,
+  onRemoveItem,
 }: KitCompositionCardProps) {
   const navigate = useNavigate();
+  const hasLineMenu = !!(onEditItems || onReplaceItem || onRemoveItem);
   const { box, items, personalization } = kitState;
   const personalizedCount =
     (personalization.box.enabled ? 1 : 0) +
@@ -120,6 +126,11 @@ export function KitCompositionCard({
                 <th className="py-2 text-center font-medium">Qtd. por kit</th>
                 <th className="py-2 text-right font-medium">Preço unitário</th>
                 <th className="py-2 text-right font-medium">Total no kit</th>
+                {hasLineMenu && (
+                  <th className="w-10 py-2">
+                    <span className="sr-only">Ações</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -197,7 +208,7 @@ export function KitCompositionCard({
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    aria-label="Imagem"
+                                    aria-label={`Gerar mockup de ${item.name}`}
                                     className="h-6 w-6 text-muted-foreground hover:text-primary"
                                     onClick={() =>
                                       handleOpenMockup(
@@ -223,6 +234,16 @@ export function KitCompositionCard({
                     <td className="py-2 text-right font-medium">
                       {formatKitLinePrice(item, item.quantity)}
                     </td>
+                    {hasLineMenu && (
+                      <td className="py-2 text-right">
+                        <KitLineMenu
+                          itemName={item.name}
+                          onAdjust={onEditItems}
+                          onReplace={onReplaceItem && (() => onReplaceItem(getKitItemLineId(item)))}
+                          onRemove={onRemoveItem && (() => onRemoveItem(getKitItemLineId(item)))}
+                        />
+                      </td>
+                    )}
                   </tr>
                 );
               })}
@@ -239,6 +260,7 @@ export function KitCompositionCard({
                       ? formatCurrency(personalizationPerKit)
                       : 'Preço pendente'}
                   </td>
+                  {hasLineMenu && <td />}
                 </tr>
               )}
               {box && (
@@ -247,6 +269,7 @@ export function KitCompositionCard({
                   <td className="py-2 text-center">1x</td>
                   <td className="py-2 text-right">{formatKitLinePrice(box)}</td>
                   <td className="py-2 text-right font-medium">{formatKitLinePrice(box)}</td>
+                  {hasLineMenu && <td />}
                 </tr>
               )}
             </tbody>

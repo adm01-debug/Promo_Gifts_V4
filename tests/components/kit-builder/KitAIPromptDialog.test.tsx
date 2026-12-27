@@ -261,18 +261,33 @@ describe('mapKitAiErrorMessage — 3 erros de negócio (etapa 18)', () => {
     );
   });
 
-  it('rate-limit: HTTP 429 ou errorKind timeout → tente novamente em 1 minuto', () => {
-    const expected = 'Muitas tentativas em pouco tempo. Tente novamente em 1 minuto.';
-    expect(mapKitAiErrorMessage(429, 'ratelimit')).toBe(expected);
-    expect(mapKitAiErrorMessage(0, 'timeout')).toBe(expected);
+  it('rate-limit: HTTP 429 → tente novamente em 1 minuto', () => {
+    expect(mapKitAiErrorMessage(429, 'ratelimit')).toBe(
+      'Muitas tentativas em pouco tempo. Tente novamente em 1 minuto.',
+    );
   });
 
-  it('provider indisponível: HTTP 503 sem código ou HTTP 504 → serviço temporariamente indisponível', () => {
-    const expected = 'Serviço temporariamente indisponível. Tente novamente em alguns minutos.';
-    // Circuit breaker aberto devolve 503 sem ai_not_configured — não é rate-limit.
-    expect(mapKitAiErrorMessage(503, 'server')).toBe(expected);
+  it('demora: timeout do navegador ou 504 da edge não vira "muitas tentativas"', () => {
+    const expected = 'A IA demorou para responder. Tente gerar novamente.';
+    expect(mapKitAiErrorMessage(0, 'timeout')).toBe(expected);
     // Timeout de 20s no gateway de IA (kit-ai-builder/index.ts) devolve 504.
     expect(mapKitAiErrorMessage(504, 'server')).toBe(expected);
+  });
+
+  it('sessão expirada e perfil sem acesso têm mensagem própria', () => {
+    expect(mapKitAiErrorMessage(401, 'credential')).toBe(
+      'Sua sessão expirou. Entre novamente para gerar sugestões.',
+    );
+    expect(mapKitAiErrorMessage(403, 'credential')).toBe(
+      'Seu perfil não tem acesso à IA do Kit Maker.',
+    );
+  });
+
+  it('provider indisponível: HTTP 503 sem código → serviço temporariamente indisponível', () => {
+    // Circuit breaker aberto devolve 503 sem ai_not_configured — não é rate-limit.
+    expect(mapKitAiErrorMessage(503, 'server')).toBe(
+      'Serviço temporariamente indisponível. Tente novamente em alguns minutos.',
+    );
   });
 
   it('mantém o fallback genérico para erros não mapeados', () => {

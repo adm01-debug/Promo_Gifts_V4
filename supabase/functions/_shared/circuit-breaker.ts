@@ -10,6 +10,7 @@
  *   if (!breaker.canRequest()) throw new Error("circuit_open");
  *   try { ...; breaker.recordSuccess(); } catch (e) { breaker.recordFailure(); throw e; }
  */
+import { reportServerError } from "./error-report.ts";
 
 type State = "CLOSED" | "OPEN" | "HALF_OPEN";
 
@@ -67,6 +68,12 @@ class CircuitBreaker {
       this.state = "OPEN";
       this.openedAt = now;
       console.warn(`[circuit-breaker:${this.name}] OPEN — ${this.failures.length} failures`);
+      // A regra "aberto há mais de 5 min" fica no painel do rastreador.
+      reportServerError({
+        fn: `circuit-breaker:${this.name}`,
+        status: 503,
+        error: new Error(`breaker_open: ${this.failures.length} falhas na janela`),
+      });
     }
   }
 

@@ -55,16 +55,23 @@ avalie o módulo no próprio teste, como em `crm-db-bridge.test.ts`.
 
 ## Mapeamento P0 → Arquivo
 
-| Cenário RUNBOOK                          | Vitest                              | Playwright                           |
-|------------------------------------------|-------------------------------------|--------------------------------------|
-| Edge functions com falha typecheck       | `edge-functions-failing.test.ts`    | —                                    |
-| Webhooks (Bitrix, n8n) caídos / 5xx      | `webhooks-resilience.test.ts`       | —                                    |
-| Integrações externas (CRM, Cloudflare)   | `external-integrations.test.tsx`, `crm-db-bridge.test.ts` | —                                    |
-| RLS exposto / dados corrompidos          | `rls-data-integrity.test.ts`        | —                                    |
-| Auth quebrado / sessão inválida          | `auth-recovery.test.ts`             | `01-auth-recovery.spec.ts`           |
-| Primeiro login de dispositivo novo       | `detect-new-device.test.ts`         | —                                    |
-| Cron de teste de conexões                | `connections-auto-test.test.ts`     | —                                    |
-| Catálogo bloqueado (DB externo offline)  | —                                   | `02-catalog-degraded.spec.ts`        |
-| Orçamento bloqueado                      | —                                   | `03-quote-blocked.spec.ts`           |
-| Checkout bloqueado                       | —                                   | `04-checkout-blocked.spec.ts`        |
-| Admin / governança fora do ar            | —                                   | `05-admin-down.spec.ts`              |
+`fora do escopo` = o cenário acontece no servidor (cron, webhook, edge, typecheck) e não tem
+tela para o Playwright percorrer: o Vitest é a cobertura.
+
+| Cenário RUNBOOK | Vitest | Playwright (`e2e/flows/p0/`) |
+|---|---|---|
+| Edge functions com falha typecheck | `edge-functions-failing.test.ts` | fora do escopo |
+| Webhooks (Bitrix, n8n) caídos / 5xx | `webhooks-resilience.test.ts`, `webhook-dispatcher-allowlist.test.ts`, `webhook-dispatcher-timeout.test.ts` | fora do escopo |
+| Integrações externas (CRM, Cloudflare) | `external-integrations.test.tsx`, `crm-db-bridge.test.ts` | `02-catalog-degraded.spec.ts` (vídeo), `03-quote-blocked.spec.ts` (CRM) |
+| RLS exposto / dados corrompidos | `rls-data-integrity.test.ts` | `07-rls-enforcement.spec.ts` |
+| Auth quebrado / sessão inválida | `auth-recovery.test.ts` | `01-auth-recovery.spec.ts`, `06-auth-lifecycle.spec.ts`, `09-auth-session-expiration.spec.ts` |
+| Recuperação de senha | `src/pages/auth/__tests__/ResetPassword*.test.tsx` | `08-password-recovery.spec.ts` |
+| Primeiro login de dispositivo novo | `detect-new-device.test.ts` | fora do escopo |
+| Cron de teste de conexões | `connections-auto-test.test.ts` | fora do escopo |
+| Relatório agendado marcado como enviado sem envio | `scheduled-reports-nao-falso-enviado.test.ts` | fora do escopo |
+| Catálogo bloqueado (dados offline) | — | `02-catalog-degraded.spec.ts` |
+| Orçamento bloqueado | — | `03-quote-blocked.spec.ts` |
+| Checkout bloqueado | — | `04-checkout-blocked.spec.ts` |
+| Admin / governança fora do ar | — | `05-admin-down.spec.ts` |
+
+`critical-audit-validation.spec.ts` não é cenário do RUNBOOK (regressão de layout e navegação).

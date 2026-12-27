@@ -61,7 +61,7 @@ describe('MockupHistoryPage', () => {
     auth.user = { id: 'user-1' };
     vi.mocked(toast.error).mockClear();
     restoreMock.mockReset().mockResolvedValue(undefined);
-    for (const k of ['select', 'is', 'not', 'eq', 'order', 'range', 'or']) {
+    for (const k of ['select', 'is', 'not', 'eq', 'gte', 'order', 'range', 'or']) {
       builder[k] = vi.fn(() => builder);
     }
     builder.then = (resolve: (v: unknown) => unknown) =>
@@ -167,5 +167,34 @@ describe('MockupHistoryPage', () => {
     expect(arg).toBe(
       'product_name.ilike.%abcd%,product_sku.ilike.%abcd%,technique_name.ilike.%abcd%',
     );
+  });
+
+  it('filtra cliente e período na consulta ao servidor', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Caneta');
+    await user.type(screen.getByLabelText('Filtrar por cliente'), 'acme');
+    await waitFor(() =>
+      expect(builder.or).toHaveBeenLastCalledWith(
+        'client_name.ilike.%acme%,area_config->>clientName.ilike.%acme%',
+      ),
+    );
+    await user.click(screen.getByRole('tab', { name: '7 dias' }));
+    await waitFor(() => expect(builder.gte).toHaveBeenCalledWith('created_at', expect.any(String)));
+  });
+
+  it('amplia o mockup e alterna entre a imagem e a ficha', async () => {
+    builder.then = (resolve: (v: unknown) => unknown) =>
+      resolve({
+        data: [{ ...row, mockup_url: 'https://x/img.png', layout_url: 'https://x/ficha.jpg' }],
+        error: null,
+        count: 1,
+      });
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Ampliar mockup de Caneta' }));
+    expect(screen.getByAltText('Imagem de Caneta')).toHaveAttribute('src', 'https://x/img.png');
+    await user.click(screen.getByRole('tab', { name: 'Ficha' }));
+    expect(screen.getByAltText('Ficha de Caneta')).toHaveAttribute('src', 'https://x/ficha.jpg');
   });
 });

@@ -60,6 +60,7 @@ _Total potencialmente órfãs: **7**_
 | `comparison-ai-advisor`        | Conselheiro IA na comparação                                                                                                               |  146 |               1 |
 | `elevenlabs-scribe-token`      | Token TTS do user                                                                                                                          |   74 |               1 |
 | `elevenlabs-tts`               | TTS do user                                                                                                                                |  137 |        **0 ⚠️** |
+| `envio-canais`                 | Canais do vendedor no Zapp antes de enviar                                                                                                 |  110 |               1 |
 | `expert-chat`                  | Chat IA do user                                                                                                                            | 1302 |        **0 ⚠️** |
 | `external-db-bridge`           | Bridge para BD externo (RBAC interno)                                                                                                      | 1909 |              89 |
 | `force-global-logout`          | Logout global do próprio user                                                                                                              |  109 |               1 |
@@ -128,11 +129,12 @@ _Total potencialmente órfãs: **7**_
 | `web-push`                  | pg_cron + tela — avisos Web Push  | 240 |                                   1 |
 | `send-scheduled-reports`    | pg_cron — envio batch             | 185 | — (não chamada do front por design) |
 
-## 🎫 Scoped (auth custom) (5)
+## 🎫 Scoped (auth custom) (6)
 
 | Função               | Propósito                              |  LOC |                     Callers (front) |
 | -------------------- | -------------------------------------- | ---: | ----------------------------------: |
 | `crm-db-bridge`      | JWT + RBAC custom interno              | 1003 |                                   4 |
+| `material-arquivo`   | O Zapp busca o arquivo de um envio (HMAC) |  170 | — (não chamada do front por design) |
 | `mcp-server`         | Token MCP com escopos read/write/admin |  505 | — (não chamada do front por design) |
 | `product-webhook`    | HMAC (timestamp + nonce + payload)     |  299 | — (não chamada do front por design) |
 | `webhook-dispatcher` | Disparo via service-role / cron        |  256 |                                   2 |

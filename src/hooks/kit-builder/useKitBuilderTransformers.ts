@@ -13,6 +13,7 @@ import {
   estimateDefaultDimensions,
   isKnownItemWeight,
 } from '@/lib/kit-builder';
+import { dropCapacityAsMeasure } from '@/lib/kit-builder/dimension-guard';
 
 // Local equivalents of the external-db helpers, typed against ExternalProductForKit.
 // (The shared helpers require the full PromobrindProduct shape, which the kit-builder
@@ -127,7 +128,7 @@ export function transformToKitItem(
     dimensions = { width: wMm, height: hMm, depth: lMm };
   }
 
-  if (!dimensions) dimensions = extractProductDimensions(product);
+  if (!dimensions) dimensions = extractProductDimensions(dropCapacityAsMeasure(product));
   const dimensionsKnown = dimensions !== null;
   if (!dimensions) dimensions = estimateDefaultDimensions(resolvedCategory);
 

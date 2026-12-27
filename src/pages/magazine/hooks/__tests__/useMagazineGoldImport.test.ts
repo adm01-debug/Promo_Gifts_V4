@@ -91,9 +91,16 @@ vi.mock('@/lib/telemetry/structuredLogger', () => ({
 
 // --- Mock supabase lazy client (auth.getSession) ---
 let sessionToken: string | null = 'valid-access-token';
+const telemetry = vi.hoisted(() => [] as Array<{ name: string; metadata: unknown }>);
 vi.mock('@/integrations/supabase/client', () => ({
   // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
   supabase: {
+    from: () => ({
+      insert: (row: { name: string; metadata: unknown }) => {
+        telemetry.push(row);
+        return Promise.resolve({ error: null });
+      },
+    }),
     auth: {
       // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise
       getSession: async () => ({
@@ -131,6 +138,7 @@ function resetAll() {
   fetchCalls.length = 0;
   toastCalls.length = 0;
   capturedLogs.length = 0;
+  telemetry.length = 0;
   fetchMock.mockClear();
   importReply = { kind: 'ok', body: { results: [] } };
   importReplyFactory = null;
@@ -408,5 +416,21 @@ describe('useMagazineGoldImport — conclusão integral e batches', () => {
     expect(failedLog?.fields?.status).toBe(401);
     // request_id vem do header quando body falha
     expect(failedLog?.fields?.request_id).toBe('req-header-only');
+  });
+});
+
+describe('useMagazineGoldImport — evento consultável', () => {
+  it('grava o desfecho em frontend_telemetry, sem dado da revista', async () => {
+    localStorage.setItem(LEGACY_KEY, JSON.stringify([makeLegacyMagazine()]));
+    importReply = { kind: 'status', status: 503, body: { error: 'indisponivel' } };
+
+    renderHook(() => useMagazineGoldImport(USER_ID));
+
+    await waitFor(() => expect(telemetry.length).toBeGreaterThan(0));
+    expect(telemetry[0]).toMatchObject({
+      name: 'magazine.gold-import:failed',
+      metadata: { status: 503, error_code: 'indisponivel', batch_offset: 0 },
+    });
+    expect(JSON.stringify(telemetry)).not.toContain('Revista Legada');
   });
 });
