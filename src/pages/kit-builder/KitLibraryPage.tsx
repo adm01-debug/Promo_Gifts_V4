@@ -39,6 +39,7 @@ import {
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
 import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
 import { customKitCoverImage } from '@/lib/kit-library/cover-image';
+import { readKitOrigin } from '@/lib/kit-builder/origin';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { cn } from '@/lib/utils';
@@ -377,6 +378,7 @@ export default function KitLibraryPage() {
       isPinned: k.is_pinned,
       coverImageUrl: customKitCoverImage(k),
       clientName: extractDraftClientName(k.personalization_data),
+      origin: readKitOrigin(k.personalization_data),
       updatedAt: k.updated_at,
       isDraft: k.status === 'draft',
       badge: getKitStatusBadge(k.status),

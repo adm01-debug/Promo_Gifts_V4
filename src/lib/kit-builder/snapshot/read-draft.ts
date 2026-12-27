@@ -8,6 +8,7 @@ import type {
   KitIdentity,
   KitType,
 } from '../types';
+import { readKitOrigin } from '../origin';
 import { isKitSnapshotSupported } from './format';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -223,6 +224,7 @@ export function toSavedKitSnapshot(row: SavedKitSource) {
     notes: readDraftNotes(personalization.data),
     flow: readDraftFlow(personalization.data),
     step: readDraftStep(personalization.data),
+    origin: readKitOrigin(personalization.data),
     aiBriefing: readDraftAIBriefing(personalization.data),
     kitQuantity:
       typeof row.kit_quantity === 'number' &&

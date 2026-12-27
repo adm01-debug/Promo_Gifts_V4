@@ -613,6 +613,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       flow?: KitBuilderFlow;
       /** Etapa gravada no rascunho; sem ela o kit abre no resumo. */
       step?: KitBuilderStep;
+      origin?: KitOrigin;
     }) => {
       setKitName(data.name);
       setKitType(data.kitType);
@@ -650,6 +651,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setFlow(data.flow);
       }
       markReviewed();
+      // Recarga de preços não traz origem: a que já está no kit fica.
+      if (data.origin) setKitOrigin(data.origin);
       setCurrentStep(data.step ?? 'summary');
     },
     [markReviewed],
@@ -688,6 +691,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setKitQuantityState(requestedQuantity);
       }
       resetReview();
+      setKitOrigin('ai');
       setFlow('items-first');
       setCurrentStep('items');
     },

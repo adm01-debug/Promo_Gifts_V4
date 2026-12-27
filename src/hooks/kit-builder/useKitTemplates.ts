@@ -107,7 +107,10 @@ export function useKitTemplates() {
             ? (structuredClone(template.box_data) as unknown as Json)
             : null,
           items_data: structuredClone(template.items_data) as unknown as Json,
-          personalization_data: structuredClone(template.personalization_data) as unknown as Json,
+          personalization_data: {
+            ...(templatePersonalization ?? {}),
+            __draft: { version: 1, origin: 'template' },
+          } as unknown as Json,
           kit_quantity: 1,
           box_price: price.boxPrice,
           items_price: price.itemsPrice,

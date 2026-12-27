@@ -153,6 +153,7 @@ export function buildKitPersistencePayload(
           }
         : {}),
       ...(kitState.notes !== undefined ? { notes: kitState.notes } : {}),
+      ...(kitState.origin !== undefined ? { origin: kitState.origin } : {}),
       ...(context.flow !== undefined ? { flow: context.flow } : {}),
       ...(context.step !== undefined ? { step: context.step } : {}),
       ...(context.aiBriefing !== undefined
