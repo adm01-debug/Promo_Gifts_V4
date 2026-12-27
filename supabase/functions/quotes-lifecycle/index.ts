@@ -1,19 +1,31 @@
 /**
- * quotes-lifecycle — porta de servidor para a conversão de orçamento em pedido,
- * que só `service_role` pode executar.
+ * quotes-lifecycle — porta de servidor para as RPCs de orçamento que só
+ * `service_role` pode executar.
  *
- * `convert_quote_to_order` tem EXECUTE concedido apenas a `service_role` (o
- * baseline de grants é a fonte). O navegador roda como `authenticated`, então a
- * chamada direta morre em `permission denied`.
+ * Problema que isto resolve: `convert_quote_to_order`, `create_quote_approval_link`,
+ * `sign_quote_response` e `submit_quote_response` têm EXECUTE concedido apenas a
+ * `service_role` (o baseline de grants é a fonte). O navegador roda como
+ * `authenticated`, então toda chamada daquelas telas morria em `permission denied`
+ * — a conversão em pedido, a geração do link de aprovação e a resposta pública do
+ * cliente nunca funcionaram pela UI.
  *
  * Aqui a credencial de `service_role` fica só no servidor, e a autorização
- * continua sendo provada: JWT obrigatório e a própria RPC revalida dono/gestão
- * da empresa antes de escrever.
+ * continua sendo provada em cada caminho:
+ *   - `convert_quote_to_order` / `create_quote_approval_link`: JWT obrigatório e
+ *     as próprias RPCs revalidam dono/gestão da empresa antes de escrever.
+ *   - `sign_quote_response` / `submit_quote_response`: sem JWT (é o portal público);
+ *     a prova é o token de aprovação, que as RPCs conferem (expirado, já usado).
  *
  * Contrato:
  *   POST /functions/v1/quotes-lifecycle
- *   Headers: authorization: Bearer <JWT>
+ *   Headers: authorization: Bearer <JWT>   (só nas duas ações de vendedor)
  *   Body: { op: "convert_quote_to_order", params: { p_quote_id, p_seller_id, p_organization_id? } }
+ *         { op: "create_quote_approval_link", params: { _quote_id } }
+ *         { op: "sign_quote_response", params: { _token, _response, ... } }
+ *         { op: "submit_quote_response", params: { _token, _response, _response_notes? } }
+ *
+ * Deploy com verify_jwt = false: quem exige JWT ou não é cada ação, não a porta,
+ * porque o portal público do cliente também entra por aqui.
  */
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { z } from 'npm:zod@3.23.8';
@@ -24,6 +36,10 @@ import { RateLimiter } from '../_shared/rate-limiter.ts';
 
 const CORS = buildPublicCorsHeaders();
 
+/** Só as quatro RPCs que a UI precisa e que hoje são `service_role`-only. */
+const ACOES_DO_VENDEDOR = ['convert_quote_to_order', 'create_quote_approval_link'] as const;
+const ACOES_DO_PORTAL = ['sign_quote_response', 'submit_quote_response'] as const;
+
 const Body = z.discriminatedUnion('op', [
   z.object({
     op: z.literal('convert_quote_to_order'),
@@ -31,6 +47,29 @@ const Body = z.discriminatedUnion('op', [
       p_quote_id: z.string().uuid(),
       p_seller_id: z.string().uuid(),
       p_organization_id: z.string().uuid().nullish(),
+    }),
+  }),
+  z.object({
+    op: z.literal('create_quote_approval_link'),
+    params: z.object({ _quote_id: z.string().uuid() }),
+  }),
+  z.object({
+    op: z.literal('sign_quote_response'),
+    params: z.object({
+      _token: z.string().min(8).max(512),
+      _response: z.string().min(1).max(64),
+      _response_notes: z.string().max(4000).nullish(),
+      _signer_name: z.string().max(200).nullish(),
+      _signer_document: z.string().max(64).nullish(),
+      _signature_hash: z.string().max(256).nullish(),
+    }),
+  }),
+  z.object({
+    op: z.literal('submit_quote_response'),
+    params: z.object({
+      _token: z.string().min(8).max(512),
+      _response: z.string().min(1).max(64),
+      _response_notes: z.string().max(4000).nullish(),
     }),
   }),
 ]);
@@ -42,9 +81,22 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-/** Nome literal na chamada: é assim que o catálogo de referências confere se a RPC existe. */
+/** Nome literal em cada chamada: é assim que o catálogo de referências confere se a RPC existe. */
 function chamarRpc(servico: SupabaseClient, corpo: z.infer<typeof Body>) {
-  return servico.rpc('convert_quote_to_order', corpo.params);
+  switch (corpo.op) {
+    case 'convert_quote_to_order':
+      return servico.rpc('convert_quote_to_order', corpo.params);
+    case 'create_quote_approval_link':
+      return servico.rpc('create_quote_approval_link', corpo.params);
+    case 'sign_quote_response':
+      return servico.rpc('sign_quote_response', corpo.params);
+    case 'submit_quote_response':
+      return servico.rpc('submit_quote_response', corpo.params);
+  }
+}
+
+function ehAcaoDoPortal(op: string): boolean {
+  return (ACOES_DO_PORTAL as readonly string[]).includes(op);
 }
 
 /**
@@ -70,7 +122,7 @@ export function criarHandler(deps: {
 
     const { op } = parsed.data;
 
-    // Rate-limit por IP, antes de qualquer consulta ao Auth.
+    // Rate-limit por IP: o portal público é alcançável por anônimo.
     const ip =
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       req.headers.get('cf-connecting-ip') ||
@@ -88,10 +140,13 @@ export function criarHandler(deps: {
 
     const servico = deps.servico();
 
-    const autorizado = await deps.autorizar(req, servico);
-    if (!autorizado) {
-      log.warn('quotes_lifecycle_unauthorized', { op });
-      return log.respond(json(401, { error: 'unauthorized' }));
+    // Ações de vendedor exigem JWT válido; as do portal provam pelo token.
+    if (!ehAcaoDoPortal(op)) {
+      const autorizado = await deps.autorizar(req, servico);
+      if (!autorizado) {
+        log.warn('quotes_lifecycle_unauthorized', { op });
+        return log.respond(json(401, { error: 'unauthorized' }));
+      }
     }
 
     const { data, error } = await chamarRpc(servico, parsed.data);
@@ -126,3 +181,5 @@ if (import.meta.main) {
     }),
   );
 }
+
+export { ACOES_DO_VENDEDOR, ACOES_DO_PORTAL };
