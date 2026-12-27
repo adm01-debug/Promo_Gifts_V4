@@ -3,8 +3,11 @@
 --
 -- Rollback: supabase/rollbacks/20270103214000_rollback.sql
 --
--- Uma chave so, em quote_commercial_rules.free_price_mode: 'pede_aprovacao' ou 'livre'. Nasce em 'pede_aprovacao' como
--- valor provisorio, que a gestao troca na tela de regras. Rascunho continua livre; a regra vale ao finalizar.
+-- Tres chaves em quote_commercial_rules, que a gestao liga na tela de regras: item a mao (manual_item_mode), nome ou codigo
+-- diferente do catalogo (catalog_name_mode) e gravacao (engraving_price_mode). As tres nascem em 'livre': aplicar nao muda
+-- nada ate alguem ligar. Rascunho e sempre livre; a regra vale ao finalizar.
+-- O que passou na conferencia fica guardado (quote_price_checks): mudanca de nome no catalogo ou de preco na tabela nao
+-- trava orcamento ja finalizado. Trocar o conteudo derruba a dispensa.
 -- Usa o caminho de aprovacao que ja existe (discount_approval_requests), agora com o motivo gravado no pedido.
 -- A gravacao e reconhecida pela area do produto (technique_id = print_area_techniques.id), e nao mais so pelo texto
 -- da observacao: se o valor bate com a tabela oficial, passa sem pedir nada, venha da tela, do simulador, do modelo ou
@@ -25,13 +28,45 @@ begin
   end if;
 end $$;
 
-alter table public.quote_commercial_rules add column if not exists free_price_mode text not null default 'pede_aprovacao';
-alter table public.quote_commercial_rules drop constraint if exists quote_commercial_rules_free_price_mode_check;
-alter table public.quote_commercial_rules add constraint quote_commercial_rules_free_price_mode_check
-  check (free_price_mode in ('livre', 'pede_aprovacao'));
-grant update (free_price_mode) on public.quote_commercial_rules to authenticated;
-comment on column public.quote_commercial_rules.free_price_mode is
-  'Item digitado a mao, gravacao sem custo ou fora da tabela oficial: livre, ou pede_aprovacao para finalizar.';
+do $$
+declare c text;
+begin
+  foreach c in array array['manual_item_mode', 'catalog_name_mode', 'engraving_price_mode'] loop
+    execute format('alter table public.quote_commercial_rules add column if not exists %I text not null default %L', c, 'livre');
+    execute format('alter table public.quote_commercial_rules drop constraint if exists %I', 'quote_commercial_rules_' || c || '_check');
+    execute format('alter table public.quote_commercial_rules add constraint %I check (%I in (%L, %L))',
+                   'quote_commercial_rules_' || c || '_check', c, 'livre', 'pede_aprovacao');
+  end loop;
+end $$;
+grant update (manual_item_mode, catalog_name_mode, engraving_price_mode) on public.quote_commercial_rules to authenticated;
+comment on column public.quote_commercial_rules.manual_item_mode is 'Item digitado a mao: livre, ou pede_aprovacao para finalizar.';
+comment on column public.quote_commercial_rules.catalog_name_mode is
+  'Item do catalogo com nome ou codigo diferente: livre, ou pede_aprovacao para finalizar.';
+comment on column public.quote_commercial_rules.engraving_price_mode is
+  'Gravacao de graca, fora da tabela ou abaixo do menor preco dela: livre, ou pede_aprovacao para finalizar.';
+
+-- impressao do conteudo que ja passou na conferencia ao finalizar; so o servidor le e grava
+create table if not exists public.quote_price_checks (
+  quote_id      uuid primary key references public.quotes(id) on delete cascade,
+  snapshot_hash text not null,
+  checked_at    timestamptz not null default now()
+);
+comment on table public.quote_price_checks is 'Conteudo do orcamento que ja passou na conferencia de preco ao finalizar.';
+alter table public.quote_price_checks enable row level security;
+revoke all on public.quote_price_checks from public, anon, authenticated;
+grant all on public.quote_price_checks to service_role;
+
+create or replace function public.fn_quote_marcar_conferido(p_quote_id uuid, p_snapshot text)
+returns void
+language sql
+security definer
+set search_path = pg_catalog, pg_temp
+as $$
+  insert into public.quote_price_checks as c (quote_id, snapshot_hash) values (p_quote_id, p_snapshot)
+  on conflict (quote_id) do update set snapshot_hash = excluded.snapshot_hash, checked_at = now()
+   where c.snapshot_hash is distinct from excluded.snapshot_hash;
+$$;
+revoke all on function public.fn_quote_marcar_conferido(uuid, text) from public, anon, authenticated;
 
 alter table public.discount_approval_requests add column if not exists reasons text[] not null default '{}';
 comment on column public.discount_approval_requests.reasons is
@@ -118,11 +153,14 @@ set search_path = pg_catalog, public, pg_temp
 as $$
   with precos as (
     select greatest(f.preco_unitario * (1 + coalesce(t.markup_percent, 0) / 100), coalesce(t.preco_minimo_unitario, 0)) as preco,
-           (public.fn_texto_sem_enfeite(p_tecnica) <> '' and public.fn_texto_sem_enfeite(p_tecnica) in (
-              public.fn_texto_sem_enfeite(t.nome), public.fn_texto_sem_enfeite(t.nome_grupo), public.fn_texto_sem_enfeite(t.grupo_tecnica)))
+           (n.tecnica <> '' and n.tecnica in (
+              regexp_replace(public.fn_texto_sem_enfeite(t.nome), '[^a-z0-9]', '', 'g'),
+              regexp_replace(public.fn_texto_sem_enfeite(t.nome_grupo), '[^a-z0-9]', '', 'g'),
+              regexp_replace(public.fn_texto_sem_enfeite(t.grupo_tecnica), '[^a-z0-9]', '', 'g')))
              or (t.codigo_tabela <> '' and coalesce(p_observacao, '') like '%' || t.codigo_tabela || '%') as da_tecnica
       from public.tabela_preco_gravacao_oficial t
       join public.tabela_preco_gravacao_oficial_faixa f on f.tabela_preco_gravacao_id = t.id
+     cross join (select regexp_replace(public.fn_texto_sem_enfeite(p_tecnica), '[^a-z0-9]', '', 'g') as tecnica) n
      where t.ativo and f.preco_unitario > 0
   )
   select coalesce(min(preco) filter (where da_tecnica), min(preco)) from precos;
@@ -137,19 +175,22 @@ security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
 declare
+  v_regras public.quote_commercial_rules%rowtype;
   v_motivos text[] := '{}';
   v_codigo text;
   v_area uuid;
   v_preco jsonb;
   r record;
 begin
-  if (select free_price_mode from public.quote_commercial_rules limit 1) = 'livre' then
-    return v_motivos;
-  end if;
+  select * into v_regras from public.quote_commercial_rules limit 1;
   select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}')
     into v_motivos
     from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x
-    join public.quote_items i on i.id = x.item_id;
+    join public.quote_items i on i.id = x.item_id
+   where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao';
+  if v_regras.engraving_price_mode is distinct from 'pede_aprovacao' then
+    return (select coalesce(array_agg(distinct m order by m), '{}') from unnest(v_motivos) m);
+  end if;
 
   for r in
     select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_count,
@@ -223,6 +264,12 @@ begin
     from public.quotes q
     left join public.seller_discount_limits l on l.user_id = coalesce(q.seller_id, q.created_by)
    where q.id = new.quote_id;
+  -- por fora da tela so entra pedido que tem o que decidir
+  if auth.uid() is not null and cardinality(new.reasons) = 0
+     and new.requested_discount_percent <= least(new.max_allowed_percent,
+           coalesce(public.quote_discount_approval_threshold(new.seller_id), new.max_allowed_percent)) then
+    raise exception 'Este orçamento não precisa de aprovação.' using errcode = '23514';
+  end if;
   return new;
 end;
 $$;
@@ -331,6 +378,11 @@ BEGIN
       USING ERRCODE = '23514', HINT = 'pedido_pendente';
   END IF;
 
+  -- Finalizado pela gestao vale como conferido.
+  IF _q.status NOT IN ('draft', 'pending_approval') AND public.is_supervisor_or_above(auth.uid()) THEN
+    PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot);
+  END IF;
+
   -- Quem e da gestao finaliza direto. Vendedor segue a regra mesmo que o orcamento esteja no nome de um gestor.
   _owner_id := COALESCE(_q.seller_id, _q.created_by);
   IF _owner_id IS NULL OR public.is_supervisor_or_above(_owner_id) THEN
@@ -354,10 +406,16 @@ BEGIN
       OR (_approval_above IS NOT NULL AND _q.real_discount_percent > _approval_above);
   END IF;
 
-  IF _q.status <> 'draft' AND NOT public.is_supervisor_or_above(auth.uid()) THEN
+  -- O mesmo conteudo nao e conferido duas vezes: catalogo e tabela mudam depois de finalizado.
+  IF _q.status <> 'draft' AND NOT public.is_supervisor_or_above(auth.uid()) AND NOT EXISTS (
+    SELECT 1 FROM public.quote_price_checks c WHERE c.quote_id = _quote_id AND c.snapshot_hash = _snapshot
+  ) THEN
     _motivos := public.fn_quote_motivos_de_aprovacao(_quote_id);
   END IF;
   IF NOT _excede AND cardinality(_motivos) = 0 THEN
+    IF _q.status NOT IN ('draft', 'pending_approval') THEN
+      PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot);
+    END IF;
     RETURN;
   END IF;
 
@@ -389,6 +447,7 @@ BEGIN
       AND dar.requested_discount_percent >= COALESCE(_q.real_discount_percent, 0)
       AND dar.quote_snapshot_hash = _snapshot
   ) THEN
+    PERFORM public.fn_quote_marcar_conferido(_quote_id, _snapshot);
     RETURN;
   END IF;
 
