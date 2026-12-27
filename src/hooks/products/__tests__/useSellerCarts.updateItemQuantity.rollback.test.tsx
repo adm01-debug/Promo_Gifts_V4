@@ -94,6 +94,7 @@ describe('useSellerCarts — falha ao gravar', () => {
 
     act(() => result.current.updateItemQuantity.mutate({ itemId: 'item-1', quantity: 25 }));
     await waitFor(() => expect(quantityOf(result)).toBe(25));
+    await waitFor(() => expect(writes).toHaveLength(1));
 
     await act(async () => answer({ data: null, error: { message: 'sem permissão' } }));
     await waitFor(() => expect(result.current.updateItemQuantity.isError).toBe(true));
