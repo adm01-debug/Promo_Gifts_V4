@@ -1,6 +1,6 @@
 -- Coordenador comercial: decide pedido de desconto e abre e redistribui os orcamentos da empresa dele. Nada alem disso.
 --
--- Rollback: supabase/rollbacks/20270103207000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103205600_rollback.sql
 --
 -- Le (so le) os orcamentos da empresa dele, com itens, gravacoes, versoes, historico e linha do tempo.
 -- Nao decide pedido de orcamento em que ele e vendedor, autor ou responsavel, nao passa esse orcamento a outro nem
