@@ -9,7 +9,7 @@
  *
  * Tags: @freight @simulator @e2e
  */
-import { test, expect } from '../fixtures/test-base';
+import { test, expect, requireAuth } from '../fixtures/test-base';
 import { gotoAndSettle } from '../helpers/nav';
 
 test.describe('Simulador de Volumes de Frete @freight', () => {
