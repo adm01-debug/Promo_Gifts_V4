@@ -7,16 +7,16 @@
 -- Usa o caminho de aprovacao que ja existe (discount_approval_requests), agora com o motivo gravado no pedido.
 -- A gravacao e reconhecida pela area do produto (technique_id = print_area_techniques.id), e nao mais so pelo texto
 -- da observacao: se o valor bate com a tabela oficial, passa sem pedir nada, venha da tela, do simulador, do modelo ou
--- do kit. Quem e da gestao finaliza direto, como antes.
+-- do kit. Produto sem area de gravacao cadastrada nao pede aprovacao por isso. Quem e da gestao finaliza direto.
 -- Tambem: pedido aberto nao se resolve trocando o vendedor; o coordenador e avisado do pedido; so se pede aprovacao do
 -- proprio orcamento; e a quantidade minima vale para item marcado como parte de kit.
 -- Orcamento criado antes desta migration nao entra na regra (free_price_since).
--- Depende de 20270103100100, 20270103207000 e 20270103213000. Nao muda dado. Reaplicavel.
+-- Depende de 20270103100100, 20270103205600 e 20270103213000. Nao muda dado. Reaplicavel.
 
 do $$
 begin
   if to_regclass('public.quote_commercial_rules') is null or to_regprocedure('public.is_gestao_comercial()') is null then
-    raise exception 'aplique antes a 20270103100100 e a 20270103207000';
+    raise exception 'aplique antes a 20270103100100 e a 20270103205600';
   end if;
 end $$;
 
@@ -97,6 +97,9 @@ begin
        order by (a.location_code is not distinct from nullif(r.location_code, '')) desc, a.location_order, a.id
        limit 1;
     end if;
+    -- produto sem area cadastrada: a tela avisa e o vendedor segue
+    continue when v_area is null and not exists (
+      select 1 from public.print_area_techniques a where a.product_id = r.product_id and a.is_active);
     v_preco := case when v_area is not null then
       public.fn_get_customization_price(v_area, r.quantity, coalesce(r.colors_count, 1), r.width_cm, r.height_cm) end;
     if v_preco is null or (v_preco ->> 'success')::boolean is not true
@@ -406,8 +409,10 @@ CREATE OR REPLACE FUNCTION public.notify_discount_approval_request()
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
 AS $function$
-DECLARE seller_name TEXT; quote_num TEXT; admin_user RECORD; pedido TEXT;
+DECLARE seller_name TEXT; quote_num TEXT; admin_user RECORD; pedido TEXT; so_motivo BOOLEAN;
 BEGIN
+  -- pedido sem desconto acima do limite: o aviso fala do motivo, nao de "0%"
+  so_motivo := cardinality(NEW.reasons) > 0 AND NEW.requested_discount_percent <= NEW.max_allowed_percent;
   IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN
     SELECT full_name INTO seller_name FROM public.profiles WHERE user_id = NEW.seller_id;
     SELECT quote_number INTO quote_num FROM public.quotes WHERE id = NEW.quote_id;
@@ -435,14 +440,14 @@ BEGIN
     SELECT quote_number INTO quote_num FROM public.quotes WHERE id = NEW.quote_id;
     IF NEW.status = 'approved' THEN
       INSERT INTO public.workspace_notifications (user_id, title, message, type, category, action_url, metadata)
-      VALUES (NEW.seller_id, 'Desconto aprovado!',
-        'Seu desconto de ' || NEW.requested_discount_percent || '% no orcamento ' || COALESCE(quote_num, '') || ' foi aprovado.',
+      VALUES (NEW.seller_id, CASE WHEN so_motivo THEN 'Pedido aprovado!' ELSE 'Desconto aprovado!' END,
+        CASE WHEN so_motivo THEN 'Seu pedido (' || public.fn_quote_motivos_texto(NEW.reasons) || ')' ELSE 'Seu desconto de ' || NEW.requested_discount_percent || '%' END || ' no orcamento ' || COALESCE(quote_num, '') || ' foi aprovado.',
         'success', 'quotes', '/orcamentos',
         jsonb_build_object('request_id', NEW.id, 'quote_id', NEW.quote_id, 'quote_number', quote_num));
     ELSE
       INSERT INTO public.workspace_notifications (user_id, title, message, type, category, action_url, metadata)
-      VALUES (NEW.seller_id, 'Desconto recusado',
-        'Seu desconto de ' || NEW.requested_discount_percent || '% no orcamento ' || COALESCE(quote_num, '') || ' foi recusado.' || COALESCE(' Motivo: ' || NEW.admin_notes, ''),
+      VALUES (NEW.seller_id, CASE WHEN so_motivo THEN 'Pedido recusado' ELSE 'Desconto recusado' END,
+        CASE WHEN so_motivo THEN 'Seu pedido (' || public.fn_quote_motivos_texto(NEW.reasons) || ')' ELSE 'Seu desconto de ' || NEW.requested_discount_percent || '%' END || ' no orcamento ' || COALESCE(quote_num, '') || ' foi recusado.' || COALESCE(' Motivo: ' || NEW.admin_notes, ''),
         'warning', 'quotes', '/orcamentos',
         jsonb_build_object('request_id', NEW.id, 'quote_id', NEW.quote_id, 'quote_number', quote_num));
     END IF;
@@ -454,9 +459,9 @@ BEGIN
     VALUES (NEW.seller_id, 'Pedido de desconto expirou',
       CASE
         WHEN OLD.status = 'approved' THEN
-          'A aprovacao de ' || NEW.requested_discount_percent || '% no orcamento ' || COALESCE(quote_num, '') || ' venceu em ' || to_char(COALESCE(NEW.valid_until, now()), 'DD/MM/YYYY') || '. Solicite novamente se ainda precisar do desconto.'
+          'A aprovacao ' || CASE WHEN so_motivo THEN 'do pedido' ELSE 'de ' || NEW.requested_discount_percent || '%' END || ' no orcamento ' || COALESCE(quote_num, '') || ' venceu em ' || to_char(COALESCE(NEW.valid_until, now()), 'DD/MM/YYYY') || '. Solicite novamente se ainda precisar.'
         ELSE
-          'Seu pedido de ' || NEW.requested_discount_percent || '% no orcamento ' || COALESCE(quote_num, '') || ' expirou sem resposta do supervisor. Solicite novamente.'
+          'Seu pedido ' || CASE WHEN so_motivo THEN '' ELSE 'de ' || NEW.requested_discount_percent || '% ' END || 'no orcamento ' || COALESCE(quote_num, '') || ' expirou sem resposta do supervisor. Solicite novamente.'
       END,
       'warning', 'quotes', '/orcamentos',
       jsonb_build_object('request_id', NEW.id, 'quote_id', NEW.quote_id, 'quote_number', quote_num,

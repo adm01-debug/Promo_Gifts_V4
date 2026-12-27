@@ -1,7 +1,7 @@
 -- O custo da gravacao da embalagem inclusa sai da leitura direta (so por fn_custos_embalagem_inclusa), e o preco que o
 -- fornecedor cobra pela embalagem (supplier_packagings.unit_price) fica so com o servidor.
 --
--- Rollback: supabase/rollbacks/20270103216000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103215500_rollback.sql
 -- Aplicar depois do site que usa a funcao da 20270103215000 e le as duas tabelas por coluna. Nao muda dado. Reaplicavel.
 
 revoke select on public.included_packaging_techniques from public, anon, authenticated;
