@@ -188,13 +188,13 @@ test.describe("Editor (Manager) Permissions Suite", () => {
 
       // 2. Tenta fazer uma chamada direta via request API para um endpoint restrito
       // Usamos endpoints que sabemos que exigem autenticação/permissões específicas
-      const restrictedEndpoints = [
-        '/functions/v1/log-login-attempt',
-        '/functions/v1/bridge-metrics', // Exemplo de endpoint técnico
-      ];
+      const supabaseUrl = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
+      expect(supabaseUrl, 'VITE_SUPABASE_URL').toBeTruthy();
+      // Edges com verify_jwt ligado, só para gestão.
+      const restrictedEndpoints = ['secrets-manager', 'manage-users'];
 
       for (const endpoint of restrictedEndpoints) {
-        const response = await request.post(endpoint, {
+        const response = await request.post(`${supabaseUrl}/functions/v1/${endpoint}`, {
           data: { test: true }
         });
         

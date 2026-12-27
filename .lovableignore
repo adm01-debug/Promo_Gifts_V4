@@ -154,3 +154,12 @@ supabase/MIGRATIONS_SYNC_LOG.md
 # Sobrescrever anula proteção do Gate 1.2 (drift estrutural de types.ts).
 docs/TYPES_INVENTORY_REMOVAL_ALLOWLIST.json
 
+# ============================================================
+# Governança dos agentes e ferramentas de contexto — só por PR
+# ============================================================
+CLAUDE.md
+AGENTS.md
+scripts/ai-context/
+scripts/regras_negocio/
+scripts/supabase_snapshot/
+scripts/build-cors-snapshot.mjs

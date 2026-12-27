@@ -291,6 +291,7 @@ export function BoxSelector({
       filters={filters}
       onFiltersChange={onFiltersChange}
       boxes={materialFilteredBoxes}
+      catalog={stableBoxCatalog}
       boxTypes={boxTypes}
       finishes={finishes}
       materials={materials}

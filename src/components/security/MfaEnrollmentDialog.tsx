@@ -27,12 +27,15 @@ interface MfaEnrollmentDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Quando true, fechar diálogo desloga o usuário (uso em gate de admin) */
   enforce?: boolean;
+  /** Para onde ir depois de ativar. */
+  redirectTo?: string;
 }
 
 export function MfaEnrollmentDialog({
   open,
   onOpenChange,
   enforce = false,
+  redirectTo = '/admin',
 }: MfaEnrollmentDialogProps) {
   const { refreshAAL, signOut } = useAuth();
   const navigate = useNavigate();
@@ -141,11 +144,13 @@ export function MfaEnrollmentDialog({
       }
 
       toast.success('MFA ativado com sucesso!', {
-        description: 'A partir de agora seu acesso administrativo está protegido.',
+        description: enforce
+          ? 'A partir de agora seu acesso administrativo está protegido.'
+          : 'A partir de agora a sua conta pede o código ao entrar.',
       });
       await refreshAAL();
       onOpenChange(false);
-      navigate('/admin', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch {
       toast.error('Código inválido', {
         description: 'O código informado não confere. Tente novamente.',

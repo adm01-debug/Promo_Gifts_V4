@@ -3,14 +3,16 @@
  * Falha na leitura avisa e oferece nova tentativa; só segura o acesso de quem este aparelho sabe
  * que retirou.
  */
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { SecondFactorGate } from '@/components/security/SecondFactorGate';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConsentWithdrawal } from '@/hooks/legal/useConsentWithdrawal';
+import { adotarRascunhosDoUsuario } from '@/hooks/quotes/draftOwner';
 import { hasWithdrawalMarker } from '@/lib/legal/consentWithdrawal';
 import { logger } from '@/lib/logger';
 
@@ -29,6 +31,11 @@ export function ConsentWithdrawalGate({ children }: { children: ReactNode }) {
   const userId = user?.id ?? null;
   const consent = useConsentWithdrawal(userId);
   const [checked, setChecked] = useState(false);
+
+  // Layout effect: roda antes de qualquer tela protegida ler um rascunho.
+  useLayoutEffect(() => {
+    if (userId) adotarRascunhosDoUsuario(userId);
+  }, [userId]);
 
   const leave = () => {
     signOut().catch((err) => logger.warn('[consent] falha ao sair', err));
@@ -124,7 +131,7 @@ export function ConsentWithdrawalGate({ children }: { children: ReactNode }) {
           {retryButton}
         </div>
       )}
-      {children}
+      <SecondFactorGate>{children}</SecondFactorGate>
     </>
   );
 }

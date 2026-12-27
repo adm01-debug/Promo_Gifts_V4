@@ -43,6 +43,8 @@ const ALLOWED_SECRETS = new Set<string>([
   // cadastradas/rotacionadas em /admin/conexoes.
   "PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL",
   "QUOTE_SYNC_API_KEY",
+  // Antivírus do envio de arquivos (secure-upload recusa tudo sem ela).
+  "VIRUSTOTAL_API_KEY",
 ]);
 
 const ALLOWED_PREFIXES = [

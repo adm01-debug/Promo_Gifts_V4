@@ -149,7 +149,8 @@ export function ClientSelector({ value, onChange, className }: ClientSelectorPro
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="absolute right-1 top-1/2 h-5 w-5 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
+                        aria-label={`Remover ${item.label} do histórico`}
+                        className="absolute right-1 top-1/2 h-5 w-5 -translate-y-1/2 opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
                         onClick={(e) => {
                           e.stopPropagation();
                           removeFromHistory(item.id);

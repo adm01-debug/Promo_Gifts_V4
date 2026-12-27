@@ -26,10 +26,11 @@ const COLORS = [
 ];
 
 const formatNumber = (val: number) => val.toLocaleString('pt-BR');
+const formatCost = (val: number) => `$${val.toFixed(4)}`;
 
 interface AiChartsProps {
   byDay: Array<{ date: string; count: number }>;
-  byFunction: Array<{ name: string; count: number }>;
+  byFunction: Array<{ name: string; count: number; cost: number }>;
   isLoading: boolean;
 }
 
@@ -85,25 +86,39 @@ export function AiCharts({ byDay, byFunction, isLoading }: AiChartsProps) {
           {isLoading ? (
             <Skeleton className="h-[200px] w-full" />
           ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie
-                  data={byFunction}
-                  dataKey="count"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={70}
-                  label={({ name, count }) => `${name.replace(/^(generate-|ai-)/, '')} (${count})`}
-                  labelLine={false}
-                >
-                  {byFunction.map((_, i) => (
-                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                  ))}
-                </Pie>
-                <RechartsTooltip formatter={(val: number) => [formatNumber(val), 'Chamadas']} />
-              </PieChart>
-            </ResponsiveContainer>
+            <>
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie
+                    data={byFunction}
+                    dataKey="count"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={70}
+                    label={({ name, count }) =>
+                      `${name.replace(/^(generate-|ai-)/, '')} (${count})`
+                    }
+                    labelLine={false}
+                  >
+                    {byFunction.map((_, i) => (
+                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip formatter={(val: number) => [formatNumber(val), 'Chamadas']} />
+                </PieChart>
+              </ResponsiveContainer>
+              <ul aria-label="Chamadas e custo por função" className="mt-2 space-y-1 text-xs">
+                {byFunction.map((f) => (
+                  <li key={f.name} className="flex justify-between gap-3">
+                    <span className="truncate">{f.name}</span>
+                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                      {formatNumber(f.count)} chamadas · {formatCost(f.cost)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </CardContent>
       </Card>
