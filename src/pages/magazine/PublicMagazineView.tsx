@@ -43,6 +43,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { paginateMagazine } from './pagination';
 import { MagazinePageRenderer } from './components/MagazinePageRenderer';
 import { PublicMagazineToc } from './components/PublicMagazineToc';
+import { PublicMagazineUnavailable } from './components/PublicMagazineUnavailable';
 import { MagazineMiniMap } from './components/MagazineMiniMap';
 import { KeyboardHelpOverlay } from './components/KeyboardHelpOverlay';
 import { useMagazineReaderState } from './hooks/useMagazineReaderState';
@@ -389,25 +390,7 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
       </div>
     );
   }
-  if (!magazine) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-neutral-950 p-6 text-center text-white">
-        <div>
-          <div className="mb-2 text-2xl font-semibold">Revista indisponível</div>
-          <div className="max-w-md text-sm opacity-80">
-            {loadFailed
-              ? 'Não foi possível carregar a revista agora. Verifique a conexão e tente novamente.'
-              : 'O link expirou ou a revista foi despublicada. Peça um novo link ao remetente.'}
-          </div>
-          {loadFailed && (
-            <Button className="mt-4" onClick={() => window.location.reload()}>
-              Tentar novamente
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  }
+  if (!magazine) return <PublicMagazineUnavailable loadFailed={loadFailed} />;
 
   return (
     <div

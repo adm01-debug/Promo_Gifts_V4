@@ -36,7 +36,8 @@ import type { Product } from '@/types/product-catalog';
 import { type MagazineDatabase, magazineDb } from '@/integrations/supabase/magazine-schema';
 import type { Json } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
-import { newRequestId, REQUEST_ID_HEADER } from '@/lib/telemetry/requestId';
+import { newRequestId } from '@/lib/telemetry/requestId';
+import { callPublicView, type PublicViewPayload } from './magazinePublicViewClient';
 
 // ---------------------------------------------------------------------------
 // Row shapes derivadas do schema tipado do BD Gold
@@ -366,51 +367,6 @@ async function hydrate(id: string): Promise<Magazine | null> {
 // ---------------------------------------------------------------------------
 // Public-view edge
 // ---------------------------------------------------------------------------
-
-interface PublicViewPayload {
-  id: string;
-  title: string;
-  subtitle: string | null;
-  templateId: MagazineTemplateId;
-  branding: MagazineClientBranding;
-  content: MagazineContentSettings;
-  pageOrder: MagazinePageOrder;
-  status: Magazine['status'];
-  items: Array<{
-    id: string;
-    productId: string;
-    productSnapshot: MagazineProductSnapshot;
-    variantColorName: string | null;
-    position: number;
-    pageNumber: number | null;
-    overrides: Partial<MagazineContentSettings>;
-  }>;
-}
-
-async function callPublicView(token: string): Promise<PublicViewPayload | 'unavailable' | null> {
-  const base = (import.meta.env.VITE_SUPABASE_URL as string) ?? '';
-  const anonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) ?? '';
-  if (!base) return 'unavailable';
-  try {
-    const url = `${base}/functions/v1/magazine-public-view?token=${encodeURIComponent(token)}`;
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: {
-        [REQUEST_ID_HEADER]: newRequestId(),
-        ...(anonKey ? { apikey: anonKey } : {}),
-      },
-    });
-    if (!res.ok) {
-      await res.text().catch(() => '');
-      // 429/5xx = falha momentânea; os demais 4xx = link inválido, expirado ou despublicado.
-      return res.status === 429 || res.status >= 500 ? 'unavailable' : null;
-    }
-    return (await res.json()) as PublicViewPayload;
-  } catch (err) {
-    logger.warn('[magazineService] callPublicView failed:', err);
-    return 'unavailable';
-  }
-}
 
 function publicPayloadToMagazine(token: string, p: PublicViewPayload): Magazine {
   return {
