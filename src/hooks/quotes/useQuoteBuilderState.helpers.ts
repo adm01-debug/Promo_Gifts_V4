@@ -29,6 +29,7 @@ import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFre
 import { parseStoredFreightPlan, type FreightPlan, type MixMode } from '@/lib/freight';
 import { defaultQuoteValidUntil } from '@/lib/quotes/validity';
 import { parseStoredDeliveryDate } from '@/lib/quotes/deliveryDate';
+
 import { syncValidityDaysFromDate } from './useQuoteBuilderState.validity';
 
 export { syncValidityDaysFromDate };
@@ -615,13 +616,9 @@ export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
   const storedPlan = parseStoredFreightPlan(quote.freight_plan);
   s.setFreightPlanValue(storedPlan.status === 'ok' ? storedPlan.plan : null);
   if (quote.delivery_time) {
-    if (quote.delivery_time.startsWith('date:')) {
-      s.setDeliveryMode('data');
-      const date = parseStoredDeliveryDate(quote.delivery_time);
-      if (date) s.setDeliveryDate(date);
-    } else {
-      s.setDeliveryMode('prazo');
-    }
+    const date = parseStoredDeliveryDate(quote.delivery_time);
+    s.setDeliveryMode(quote.delivery_time.startsWith('date:') ? 'data' : 'prazo');
+    if (date) s.setDeliveryDate(date);
     s.setDeliveryTime(quote.delivery_time);
   }
   // Prazo de produção calculado/ajustado no orçamento (dias úteis).

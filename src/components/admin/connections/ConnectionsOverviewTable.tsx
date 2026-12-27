@@ -23,16 +23,7 @@ import {
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { supabase } from '@/integrations/supabase/client';
-import {
-  RefreshCw,
-  Plug,
-  Loader2,
-  PlayCircle,
-  Clock,
-  Info,
-  AlertTriangle,
-  X,
-} from 'lucide-react';
+import { RefreshCw, Plug, Loader2, PlayCircle, Clock, Info, AlertTriangle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ConnectionStatusBadge } from './ConnectionStatusBadge';
 import { LatencyBadge } from './LatencyBadge';

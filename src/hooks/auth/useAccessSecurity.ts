@@ -68,19 +68,23 @@ export function useAccessSecurity() {
     setIsLoading(true);
     try {
       const [settingsRes, ipsRes, citiesRes, logsRes] = await Promise.all([
-        supabase.from('access_security_settings')
+        supabase
+          .from('access_security_settings')
           .select(
             'id, ip_whitelist_enabled, city_whitelist_enabled, block_unknown_locations, max_failed_attempts, lockout_duration_minutes',
           )
           .limit(1)
           .maybeSingle(),
-        supabase.from('ip_whitelist')
+        supabase
+          .from('ip_whitelist')
           .select('id, ip_address, label, is_active, created_at')
           .order('created_at', { ascending: false }),
-        supabase.from('city_whitelist')
+        supabase
+          .from('city_whitelist')
           .select('id, city_name, state, country_code, is_active, created_at')
           .order('city_name', { ascending: true }),
-        supabase.from('access_blocked_log')
+        supabase
+          .from('access_blocked_log')
           .select(
             'id, email, ip_address, city, state, country, block_reason, user_agent, created_at',
           )
@@ -90,7 +94,18 @@ export function useAccessSecurity() {
 
       if (!mountedRef.current) return;
 
-      if (settingsRes.data) setSettings(settingsRes.data);
+      const row = settingsRes.data;
+      if (row) {
+        // Coluna vazia vale o mesmo padrão de fn_check_login_allowed.
+        setSettings({
+          id: row.id,
+          ip_whitelist_enabled: row.ip_whitelist_enabled ?? false,
+          city_whitelist_enabled: row.city_whitelist_enabled ?? false,
+          block_unknown_locations: row.block_unknown_locations ?? false,
+          max_failed_attempts: row.max_failed_attempts ?? 5,
+          lockout_duration_minutes: row.lockout_duration_minutes ?? 30,
+        });
+      }
 
       if (ipsRes.data) setIps(ipsRes.data);
       if (citiesRes.data) setCities(citiesRes.data);
@@ -109,7 +124,8 @@ export function useAccessSecurity() {
 
   const updateSettings = async (updates: Partial<AccessSecuritySettings>) => {
     if (!settings) return;
-    const { error } = await supabase.from('access_security_settings')
+    const { error } = await supabase
+      .from('access_security_settings')
       .update(updates)
       .eq('id', settings.id);
     if (error) {
@@ -121,7 +137,8 @@ export function useAccessSecurity() {
   };
 
   const addIp = async (ipAddress: string, label?: string) => {
-    const { data, error } = await supabase.from('ip_whitelist')
+    const { data, error } = await supabase
+      .from('ip_whitelist')
       .insert({ ip_address: ipAddress, label: label || null })
       .select('id, ip_address, label, is_active, created_at')
       .single();
@@ -146,7 +163,10 @@ export function useAccessSecurity() {
   };
 
   const toggleIp = async (id: string, isActive: boolean) => {
-    const { error } = await supabase.from('ip_whitelist').update({ is_active: isActive }).eq('id', id);
+    const { error } = await supabase
+      .from('ip_whitelist')
+      .update({ is_active: isActive })
+      .eq('id', id);
     if (error) {
       toast.error('Erro ao atualizar IP');
       return;
@@ -155,7 +175,8 @@ export function useAccessSecurity() {
   };
 
   const addCity = async (cityName: string, state?: string, countryCode = 'BR') => {
-    const { data, error } = await supabase.from('city_whitelist')
+    const { data, error } = await supabase
+      .from('city_whitelist')
       .insert({ city_name: cityName, state: state || null, country_code: countryCode })
       .select('id, city_name, state, country_code, is_active, created_at')
       .single();
@@ -180,7 +201,8 @@ export function useAccessSecurity() {
   };
 
   const toggleCity = async (id: string, isActive: boolean) => {
-    const { error } = await supabase.from('city_whitelist')
+    const { error } = await supabase
+      .from('city_whitelist')
       .update({ is_active: isActive })
       .eq('id', id);
     if (error) {

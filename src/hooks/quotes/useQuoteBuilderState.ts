@@ -549,7 +549,7 @@ export function useQuoteBuilderState() {
         `Produto "${productName}" adicionado ao orçamento${colorName ? ` — ${colorName}` : ''}`,
       );
     }
-    cleanPrefillUrl(productId);
+    cleanPrefillUrl(location.pathname, productId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
