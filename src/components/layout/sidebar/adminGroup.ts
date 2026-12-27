@@ -200,6 +200,13 @@ export const adminGroup: NavGroup = {
       tooltip: 'Ajuste como a IA responde para deixar o atendimento com a sua cara.',
     },
     {
+      icon: Gauge,
+      label: 'Consumo de IA',
+      href: '/admin/consumo-ia',
+      devOnly: true,
+      tooltip: 'Veja quanto cada pessoa usou de IA e ajuste a cota antes que ela acabe.',
+    },
+    {
       icon: Workflow,
       label: 'Workflows IA',
       href: '/admin/workflows',

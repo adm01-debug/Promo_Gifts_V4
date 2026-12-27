@@ -55,6 +55,11 @@ export function isDimensionsUnverified(item: KitItem): boolean {
   );
 }
 
+/** Código do produto: é por ele que o vendedor confere com o fornecedor. */
+function SkuLine({ sku }: { sku: string }) {
+  return <p className="truncate font-mono text-[11px] text-muted-foreground">{sku}</p>;
+}
+
 /**
  * `undefined` (catálogo carregando o agregado de estoque, etapa 13),
  * `null` (produto não encontrado nas variantes — desconhecido) e `0`
@@ -233,6 +238,7 @@ export function ItemCard({
           </div>
           <div className="min-w-0 flex-1">
             <h4 className="truncate text-sm font-medium">{item.name}</h4>
+            {item.sku && <SkuLine sku={item.sku} />}
             {attributes.length > 0 && (
               <p className="truncate text-xs text-muted-foreground">{attributes.join(' · ')}</p>
             )}
@@ -295,6 +301,7 @@ export function ItemCard({
       </div>
       <CardContent className="flex flex-1 flex-col p-3">
         <h4 className="truncate text-sm font-medium">{item.name}</h4>
+        {item.sku && <SkuLine sku={item.sku} />}
         {attributes.length > 0 && (
           <p className="truncate text-xs text-muted-foreground">{attributes.join(' · ')}</p>
         )}

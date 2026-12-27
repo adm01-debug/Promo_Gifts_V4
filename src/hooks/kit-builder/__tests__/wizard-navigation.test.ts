@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canAdvanceFromStep,
   canGoToStep,
+  getStepBlockReason,
   getWizardSteps,
   type StepAdvanceContext,
 } from '../wizard-navigation';
@@ -35,12 +36,7 @@ describe('getWizardSteps', () => {
   });
 
   it('itens-primeiro troca só os dois primeiros passos, sem perder nenhum', () => {
-    expect(getWizardSteps('items-first')).toEqual([
-      'items',
-      'box',
-      'personalization',
-      'summary',
-    ]);
+    expect(getWizardSteps('items-first')).toEqual(['items', 'box', 'personalization', 'summary']);
     expect([...getWizardSteps('items-first')].sort()).toEqual([...ALL_STEPS].sort());
   });
 });
@@ -76,7 +72,10 @@ describe('canAdvanceFromStep', () => {
 
   it('itens com caixa escolhida também exigem volume e compatibilidade', () => {
     expect(
-      canAdvanceFromStep('items', context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 101 })),
+      canAdvanceFromStep(
+        'items',
+        context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 101 }),
+      ),
     ).toBe(false);
     expect(
       canAdvanceFromStep(
@@ -85,7 +84,10 @@ describe('canAdvanceFromStep', () => {
       ),
     ).toBe(false);
     expect(
-      canAdvanceFromStep('items', context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 100 })),
+      canAdvanceFromStep(
+        'items',
+        context({ selectedItemsCount: 2, hasBox: true, volumeUsagePercent: 100 }),
+      ),
     ).toBe(true);
   });
 
@@ -101,6 +103,32 @@ describe('canAdvanceFromStep', () => {
   it('resumo trava por qualquer pendência', () => {
     expect(canAdvanceFromStep('summary', context())).toBe(true);
     expect(canAdvanceFromStep('summary', context({ hasPersonalizationIssue: true }))).toBe(false);
-    expect(canAdvanceFromStep('summary', context({ hasNonPersonalizationIssue: true }))).toBe(false);
+    expect(canAdvanceFromStep('summary', context({ hasNonPersonalizationIssue: true }))).toBe(
+      false,
+    );
+  });
+});
+
+describe('getStepBlockReason — motivo do "Continuar" desabilitado', () => {
+  const kit = { items: [], validationIssues: [], volumeUsagePercent: 0 };
+
+  it('diz o que falta em cada passo', () => {
+    expect(getStepBlockReason('box', kit)).toBe('Escolha uma caixa para continuar.');
+    expect(getStepBlockReason('items', kit)).toContain('pelo menos um item');
+  });
+
+  it('usa a mensagem da pendência de personalização', () => {
+    const reason = getStepBlockReason('personalization', {
+      ...kit,
+      validationIssues: [
+        {
+          code: 'box_dimensions_unknown',
+          category: 'personalizacao',
+          message: 'Informe a técnica da caneca.',
+          target: 'personalization',
+        },
+      ],
+    });
+    expect(reason).toBe('Informe a técnica da caneca.');
   });
 });

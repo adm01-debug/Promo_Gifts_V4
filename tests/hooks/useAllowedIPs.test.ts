@@ -1,22 +1,19 @@
 /**
  * useAllowedIPs — testes funcionais.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import "../components/render-helpers";
 import { act, waitFor } from "@testing-library/react";
 import { renderHookWithProviders } from "./_helpers/render-hook-providers";
 import { mockFromOnce, resetSupabaseMocks } from "./_helpers/mock-supabase-builder";
 import { useAllowedIPs } from "@/hooks/admin/useAllowedIPs";
 
+const invokeEdge = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/edge/safeInvokeCall", () => ({ invokeEdge }));
+
 beforeEach(() => {
   resetSupabaseMocks();
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
-    json: () => Promise.resolve({ ip: "9.9.9.9" }),
-  }));
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
+  invokeEdge.mockReset().mockResolvedValue({ data: { ip: "9.9.9.9" }, error: null });
 });
 
 describe("useAllowedIPs", () => {
@@ -62,9 +59,10 @@ describe("useAllowedIPs", () => {
     expect(r!.error).toContain("já está cadastrado");
   });
 
-  it("currentIP é populado pelo ipify", async () => {
+  it("currentIP é o IP que o servidor enxerga (get-visitor-info)", async () => {
     mockFromOnce({ data: [], error: null });
     const { result } = renderHookWithProviders(() => useAllowedIPs());
     await waitFor(() => expect(result.current.currentIP).toBe("9.9.9.9"));
+    expect(invokeEdge).toHaveBeenCalledWith("get-visitor-info", expect.anything());
   });
 });
