@@ -137,6 +137,11 @@ export function useIPValidation() {
           } else if (result.reason === 'city_not_whitelisted') {
             const details = result.details || {};
             errorMsg = `Acesso negado: sua localização (${details.detected_city || 'desconhecida'}) não está autorizada.`;
+          } else if (result.reason === 'user_ip_not_allowed') {
+            errorMsg = `Sua conta só pode ser usada em endereços autorizados, e este (${currentIP}) não está na lista. Fale com o administrador.`;
+          } else if (result.reason === 'country_not_allowed') {
+            const country = result.details?.detected_country;
+            errorMsg = `Acesso negado: o sistema não aceita login a partir deste país${typeof country === 'string' ? ` (${country})` : ''}.`;
           } else if (result.reason === 'too_many_attempts') {
             const details = result.details || {};
             errorMsg = `IP bloqueado temporariamente por excesso de tentativas. Tente novamente em ${details.lockout_minutes || 15} minutos.`;

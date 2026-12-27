@@ -58,6 +58,12 @@ export const BLOCK_REASON_CATALOG: Record<string, BlockReasonInfo> = {
     description: 'Whitelist de IP ativa e o IP de origem não está em ip_whitelist.',
     severity: 'critico',
   },
+  user_ip_not_allowed: {
+    label: 'IP fora da lista da pessoa',
+    description:
+      'A conta tem endereços autorizados em Segurança > IPs (user_ip_allowlist) e o IP de origem não está entre eles.',
+    severity: 'critico',
+  },
   ip_blocked: {
     label: 'IP bloqueado manualmente',
     description: 'IP presente na lista de bloqueio (ip_access_control / block-ip-temporarily).',
