@@ -50,6 +50,7 @@ import { useMockupAreaRetry } from '@/hooks/mockup/useMockupAreaRetry';
 import { useMockupEntryParams } from '@/hooks/mockup/useMockupEntryParams';
 import { useMockupTechniquesLoad } from '@/hooks/mockup/useMockupTechniquesLoad';
 import { useSavedMockupProject } from '@/hooks/mockup/useSavedMockupProject';
+import { areaLimits, useAreaTechniqueLimits } from '@/hooks/mockup/useAreaTechniqueLimits';
 import { usePersistMockupAnnotations } from '@/hooks/mockup/usePersistMockupAnnotations';
 import {
   MAX_BATCH_AREAS,
@@ -60,6 +61,7 @@ import {
   logoLimitWarnings,
   saveBatchResults,
   failedAreaErrors,
+  withProvisionalLogo,
   type BatchMockupResult,
   type MockupGenerationOutcome,
 } from '@/hooks/mockup/mockupGeneratorModel';
@@ -167,9 +169,9 @@ export function useMockupGenerator() {
   );
   const missingDimensions = !!selectedProduct && !hasRealProductDimensions(productDimensions);
   const filteredTechniques = useFilteredTechniques(techniques, selectedProduct);
-  const { data: customizationOptions } = useProductCustomizationOptionsForMockup(
-    selectedProduct?.id,
-  );
+  const customization = useProductCustomizationOptionsForMockup(selectedProduct?.id);
+  // Trocando de produto, a consulta ainda devolve o cadastro do anterior: não serve.
+  const customizationOptions = customization.isPlaceholderData ? undefined : customization.data;
   const hasLogo = personalizationAreas.some((a) => !!a.logoPreview);
   useEffect(() => () => generationAbortRef.current?.abort(), [productSelection]);
 
@@ -179,20 +181,11 @@ export function useMockupGenerator() {
     if (!customizationOptions?.locations?.length) return null;
     return customizationOptions.locations.map((loc) => {
       const opts = loc.options || [];
-      const widths = opts
-        .map((o: CustomizationOption) => o.efetiva_largura_max || o.max_width || 0)
-        .filter(Boolean);
-      const heights = opts
-        .map((o: CustomizationOption) => o.efetiva_altura_max || o.max_height || 0)
-        .filter(Boolean);
-      const colors = opts.map((o: CustomizationOption) => o.max_cores || 0).filter(Boolean);
       return {
         code: loc.location_code,
         name: loc.location_name,
         order: loc.location_order,
-        maxWidthCm: widths.length ? Math.max(...widths) : null,
-        maxHeightCm: heights.length ? Math.max(...heights) : null,
-        maxColors: colors.length ? Math.max(...colors) : null,
+        ...areaLimits(opts),
         isCurved: opts.some((o: CustomizationOption) => o.is_curved),
         techniquesAvailable: opts.length,
       };
@@ -222,12 +215,13 @@ export function useMockupGenerator() {
         isCurved: loc.isCurved,
         techniquesAvailable: loc.techniquesAvailable,
       }));
-    if (newAreas.length > 0) {
-      setPersonalizationAreas(newAreas);
-      setActiveAreaId(newAreas[0].id);
+    const areas = withProvisionalLogo(newAreas, areasProductIdRef.current, personalizationAreas);
+    if (areas[0]) {
+      setPersonalizationAreas(areas);
+      setActiveAreaId(areas[0].id);
       areasProductIdRef.current = productId;
     }
-  }, [productLocations, hasDraftRestored, selectedProduct]);
+  }, [productLocations, hasDraftRestored, selectedProduct, personalizationAreas]);
 
   useEffect(() => {
     if (!activeAreaId && personalizationAreas.length > 0)
@@ -243,6 +237,13 @@ export function useMockupGenerator() {
     const resolved = resolveTechnique(filteredTechniques, selectedTechnique);
     if (resolved?.id !== selectedTechnique.id) setSelectedTechnique(resolved);
   }, [filteredTechniques, selectedTechnique]);
+
+  useAreaTechniqueLimits(
+    customizationOptions?.locations,
+    selectedTechnique?.name,
+    personalizationAreas,
+    setPersonalizationAreas,
+  );
 
   useEffect(() => {
     if (!selectedTechnique) return;
@@ -496,7 +497,7 @@ export function useMockupGenerator() {
   );
 
   // Erro por área do último lote + regerar só a área que falhou (estado próprio).
-  const { areaErrors, setAreaErrors, retryingAreaIds, retryArea } = useMockupAreaRetry({
+  const { areaErrors, setAreaErrors, retryingAreaIds, retryArea, isBusy } = useMockupAreaRetry({
     isGeneratingRef,
     personalizationAreas,
     getProductImage,
@@ -504,6 +505,7 @@ export function useMockupGenerator() {
     selectedProduct,
     productDimensions,
     saveMockupToHistory,
+    savedProject,
     fetchHistory,
     setGeneratedBatchMockups,
     setGeneratedMockup,
@@ -512,7 +514,7 @@ export function useMockupGenerator() {
   const generateMockup = useCallback(async (): Promise<MockupGenerationOutcome | undefined> => {
     // Re-entrancy guard (see isGeneratingRef): block a second concurrent generation
     // that slips through before the isLoading-driven `disabled` re-render commits.
-    if (isGeneratingRef.current) return;
+    if (isGeneratingRef.current || isBusy()) return;
     const areasWithLogos = personalizationAreas.filter((a) => a.logoPreview);
     // Cliente é opcional para gerar: só o documento timbrado exige.
     if (!productSelection || !selectedTechnique || areasWithLogos.length === 0) {

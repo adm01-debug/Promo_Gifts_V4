@@ -179,6 +179,9 @@ export function MockupCompletionStates({
           labels={SHEET_LABELS}
           idleIcon={<FileText className="h-3.5 w-3.5" />}
           error={sheet.error}
+          retryLabel="Gerar a ficha de novo"
+          retryTestId="retry-sheet"
+          onRetry={sheet.onRetry}
         />
       )}
     </section>

@@ -34,6 +34,9 @@ export function MockupAnnotations({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
+  // O resultado já aparece logo acima: a cópia com marcadores só abre quando é usada.
+  const [showPins, setShowPins] = useState(false);
+  const imageVisible = isAnnotating || (showPins && annotations.length > 0);
 
   const addPin = useCallback(
     (x: number, y: number) => {
@@ -47,6 +50,7 @@ export function MockupAnnotations({
       setEditingId(newAnnotation.id);
       setEditText('');
       setIsAnnotating(false);
+      setShowPins(true);
     },
     [annotations, onAnnotationsChange],
   );
@@ -103,91 +107,104 @@ export function MockupAnnotations({
           </Button>
         )}
         {annotations.length > 0 && (
-          <Badge variant="secondary" className="text-xs">
-            {annotations.length} {annotations.length === 1 ? 'nota' : 'notas'}
-          </Badge>
+          <>
+            <Badge variant="secondary" className="text-xs">
+              {annotations.length} {annotations.length === 1 ? 'nota' : 'notas'}
+            </Badge>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={imageVisible}
+              disabled={isAnnotating}
+              onClick={() => setShowPins(!showPins)}
+            >
+              {imageVisible ? 'Ocultar marcações' : 'Ver marcações'}
+            </Button>
+          </>
         )}
       </div>
 
       {/* Image with annotations */}
-      <div
-        ref={containerRef}
-        className={cn(
-          'relative rounded-lg border',
-          isAnnotating && 'cursor-crosshair ring-2 ring-primary',
-        )}
-        onClick={handleClick}
-      >
-        <img
-          src={imageUrl}
-          alt="Mockup com anotações"
-          className="w-full object-contain"
-          draggable={false}
-          loading="lazy"
-        />
+      {imageVisible && (
+        <div
+          ref={containerRef}
+          className={cn(
+            'relative rounded-lg border',
+            isAnnotating && 'cursor-crosshair ring-2 ring-primary',
+          )}
+          onClick={handleClick}
+        >
+          <img
+            src={imageUrl}
+            alt="Mockup com anotações"
+            className="w-full object-contain"
+            draggable={false}
+            loading="lazy"
+          />
 
-        {/* Annotation pins */}
-        {annotations.map((ann, idx) => (
-          <div
-            key={ann.id}
-            className="group absolute z-10"
-            style={{ left: `${ann.x}%`, top: `${ann.y}%`, transform: 'translate(-50%, -100%)' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Pin */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-label={`Editar anotação ${idx + 1}${ann.text ? `: ${ann.text}` : ''}`}
-                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onClick={() => {
-                  setEditingId(ann.id);
-                  setEditText(ann.text);
-                }}
-              >
-                {idx + 1}
-              </button>
-              {/* Tooltip */}
-              {ann.text && editingId !== ann.id && (
-                <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 max-w-[200px] -translate-x-1/2 whitespace-pre-wrap rounded-md border bg-background/95 px-2 py-1 text-xs opacity-0 shadow-md backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                  {ann.text}
-                </div>
-              )}
-              {/* Edit form */}
-              {editingId === ann.id && (
-                <div
-                  className="absolute left-1/2 top-full z-20 mt-1 min-w-[200px] -translate-x-1/2 rounded-lg border bg-background p-2 shadow-lg"
-                  onClick={(e) => e.stopPropagation()}
+          {/* Annotation pins */}
+          {annotations.map((ann, idx) => (
+            <div
+              key={ann.id}
+              className="group absolute z-10"
+              style={{ left: `${ann.x}%`, top: `${ann.y}%`, transform: 'translate(-50%, -100%)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Pin */}
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label={`Editar anotação ${idx + 1}${ann.text ? `: ${ann.text}` : ''}`}
+                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  onClick={() => {
+                    setEditingId(ann.id);
+                    setEditText(ann.text);
+                  }}
                 >
-                  <Input
-                    aria-label="Texto da anotação"
-                    value={editText}
-                    onChange={(e) => setEditText(e.target.value)}
-                    placeholder="Ex: ajustar 1cm à esquerda"
-                    className="mb-2 h-8 text-xs"
-                    autoFocus
-                    onKeyDown={(e) => e.key === 'Enter' && saveAnnotationText()}
-                  />
-                  <div className="flex gap-1">
-                    <Button size="sm" className="h-7 flex-1 text-xs" onClick={saveAnnotationText}>
-                      <Save aria-hidden="true" className="mr-1 h-3 w-3" /> Salvar
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      className="h-7 w-7 p-0"
-                      aria-label="Remover anotação"
-                      onClick={() => removeAnnotation(ann.id)}
-                    >
-                      <Trash2 aria-hidden="true" className="h-3 w-3" />
-                    </Button>
+                  {idx + 1}
+                </button>
+                {/* Tooltip */}
+                {ann.text && editingId !== ann.id && (
+                  <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 max-w-[200px] -translate-x-1/2 whitespace-pre-wrap rounded-md border bg-background/95 px-2 py-1 text-xs opacity-0 shadow-md backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                    {ann.text}
                   </div>
-                </div>
-              )}
+                )}
+                {/* Edit form */}
+                {editingId === ann.id && (
+                  <div
+                    className="absolute left-1/2 top-full z-20 mt-1 min-w-[200px] -translate-x-1/2 rounded-lg border bg-background p-2 shadow-lg"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Input
+                      aria-label="Texto da anotação"
+                      value={editText}
+                      onChange={(e) => setEditText(e.target.value)}
+                      placeholder="Ex: ajustar 1cm à esquerda"
+                      className="mb-2 h-8 text-xs"
+                      autoFocus
+                      onKeyDown={(e) => e.key === 'Enter' && saveAnnotationText()}
+                    />
+                    <div className="flex gap-1">
+                      <Button size="sm" className="h-7 flex-1 text-xs" onClick={saveAnnotationText}>
+                        <Save aria-hidden="true" className="mr-1 h-3 w-3" /> Salvar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="h-7 w-7 p-0"
+                        aria-label="Remover anotação"
+                        onClick={() => removeAnnotation(ann.id)}
+                      >
+                        <Trash2 aria-hidden="true" className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Annotations list */}
       {annotations.length > 0 && (

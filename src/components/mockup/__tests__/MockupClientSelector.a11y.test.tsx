@@ -42,7 +42,9 @@ const { COMPANIES, crm } = vi.hoisted(() => {
 });
 
 // A busca real vai ao CRM externo — mockamos só o hook e o bridge; a fuzzy roda de verdade.
-vi.mock('@/lib/crm-db', () => ({ searchCrm: vi.fn(() => crm.search()) }));
+vi.mock('@/lib/crm-db', () => ({
+  invokeCrmDb: vi.fn(() => crm.search().then((data) => ({ data }))),
+}));
 vi.mock('@/hooks/crm', () => ({
   useCrmInfiniteCompanySelector: () => ({
     data: { pages: [{ records: crm.records }] },

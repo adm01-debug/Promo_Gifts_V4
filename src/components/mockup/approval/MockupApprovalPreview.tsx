@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Download, FileText, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { MockupApprovalTemplate } from './MockupApprovalTemplate';
+import { saveMockupPdf } from '@/lib/mockup-pdf';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 
 import { logger } from '@/lib/logger';
@@ -135,38 +136,21 @@ export function MockupApprovalPreview({
     setIsExporting(true);
 
     try {
-      const { jsPDF } = await import('jspdf');
-
       const canvas = await captureTemplate(2);
       if (!canvas) return;
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.92);
-      const pdf = new jsPDF('portrait', 'mm', 'a4');
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      const canvasAspect = canvas.width / canvas.height;
-      const pageAspect = pageWidth / pageHeight;
-
-      let imgWidth: number;
-      let imgHeight: number;
-      let offsetX = 0;
-      let offsetY = 0;
-
-      if (canvasAspect > pageAspect) {
-        imgWidth = pageWidth;
-        imgHeight = pageWidth / canvasAspect;
-        offsetY = 0;
-      } else {
-        imgHeight = pageHeight;
-        imgWidth = pageHeight * canvasAspect;
-        offsetX = (pageWidth - imgWidth) / 2;
-      }
-
-      pdf.addImage(imgData, 'JPEG', offsetX, offsetY, imgWidth, imgHeight);
-
-      const filename = `mockup-aprovacao-${data.documentNumber.replace(/[/\s]/g, '-')}.pdf`;
-      pdf.save(filename);
+      await saveMockupPdf(
+        {
+          data: canvas.toDataURL('image/jpeg', 0.92),
+          format: 'JPEG',
+          width: canvas.width,
+          height: canvas.height,
+        },
+        {
+          fileName: `mockup-aprovacao-${data.documentNumber.replace(/[/\s]/g, '-')}.pdf`,
+          align: 'top',
+        },
+      );
       toast.success('PDF exportado com sucesso!');
     } catch (err) {
       logger.error('PDF export error:', err);

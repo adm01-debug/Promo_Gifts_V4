@@ -161,6 +161,12 @@ export const AreaCard = memo(
           )}
         </div>
 
+        {area.needsSizeCheck && area.logoPreview && (
+          <span className="flex-shrink-0 rounded border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
+            conferir tamanho
+          </span>
+        )}
+
         {/* Logo indicator / upload button */}
         {area.logoPreview ? (
           <div className="flex flex-shrink-0 items-center gap-1">

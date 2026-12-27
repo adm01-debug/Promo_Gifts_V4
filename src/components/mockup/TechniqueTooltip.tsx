@@ -55,7 +55,7 @@ const TECHNIQUE_INFO: Record<
     colors: 'Cores sólidas (uma tela por cor)',
     bestFor: 'Camisetas, sacolas, uniformes',
     visualStyle: 'Cores sólidas e vibrantes',
-    gradient: 'from-blue-500 to-cyan-600',
+    gradient: 'from-info to-info/80',
   },
   dtf: {
     description: 'Transfer digital com detalhes fotográficos',
@@ -71,7 +71,7 @@ const TECHNIQUE_INFO: Record<
     colors: 'Monocromático',
     bestFor: 'Metal, acrílico, madeira',
     visualStyle: 'Elegante e discreto',
-    gradient: 'from-gray-500 to-slate-700',
+    gradient: 'from-muted-foreground to-muted-foreground/80',
   },
   sublimacao: {
     description: 'A tinta penetra no material poliéster',
@@ -79,7 +79,7 @@ const TECHNIQUE_INFO: Record<
     colors: 'Ilimitadas (CMYK)',
     bestFor: 'Poliéster branco, canecas, mousepads',
     visualStyle: 'Integrado ao tecido',
-    gradient: 'from-success to-teal-600',
+    gradient: 'from-success to-success/80',
   },
   hot_stamping: {
     description: 'Aplicação de foil metálico com calor',
@@ -95,7 +95,7 @@ const TECHNIQUE_INFO: Record<
     colors: 'Poucas cores',
     bestFor: 'Canetas, brindes pequenos',
     visualStyle: 'Preciso em curvas',
-    gradient: 'from-indigo-500 to-violet-600',
+    gradient: 'from-chart-4 to-chart-4/80',
   },
   uv: {
     description: 'Impressão UV com secagem instantânea',

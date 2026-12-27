@@ -36,6 +36,8 @@ const MIGRATED_FLAG_KEY = 'promobrind.magazines.migratedToGold.v1';
 const IMPORT_ENDPOINT_PATH = '/functions/v1/magazine-import-local';
 const IMPORT_TIMEOUT_MS = 10_000;
 export const IMPORT_BATCH_SIZE = 200;
+/** Teto de itens por revista na edge: uma maior recusaria o lote inteiro. */
+const IMPORT_MAX_ITEMS = 500;
 
 interface ImportResultItem {
   localId: string;
@@ -172,8 +174,17 @@ export function useMagazineGoldImport(userId: string | undefined): {
 
         const allResults: ImportResultItem[] = [];
         let allComplete = true;
-        for (let offset = 0; offset < localMagazines.length; offset += IMPORT_BATCH_SIZE) {
-          const batch = localMagazines.slice(offset, offset + IMPORT_BATCH_SIZE);
+        const sendable = localMagazines.filter((m) => (m.items?.length ?? 0) <= IMPORT_MAX_ITEMS);
+        const oversized = localMagazines.length - sendable.length;
+        if (oversized > 0) {
+          allComplete = false;
+          toast.warning(
+            `${oversized} revista(s) com mais de ${IMPORT_MAX_ITEMS} produtos não foram migradas.`,
+            { description: 'As demais seguem. Nada foi apagado deste navegador.' },
+          );
+        }
+        for (let offset = 0; offset < sendable.length; offset += IMPORT_BATCH_SIZE) {
+          const batch = sendable.slice(offset, offset + IMPORT_BATCH_SIZE);
           const res = await withTimeout(
             fetch(endpoint, {
               method: 'POST',
