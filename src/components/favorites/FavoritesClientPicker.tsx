@@ -136,6 +136,7 @@ export function FavoritesClientPicker({ selectedClientId, selectedClientName, on
           variant="ghost"
           size="icon"
           className="h-7 w-7 shrink-0"
+          aria-label="Limpar cliente selecionado"
           onClick={() => onSelect(null)}
         >
           <X className="h-3.5 w-3.5" />
