@@ -78,7 +78,8 @@ export function BoxComparisonDialog({
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {recommendations.map((recommendation) => {
             const { box, status, usagePercent, compatibility, compositionWeight } = recommendation;
-            const isRecommended = box.id === recommendedBoxId;
+            // Empate total não elege vencedora: o aviso acima diz com quem empata.
+            const isRecommended = box.id === recommendedBoxId && ties.length === 0;
             const overweight = Boolean(
               box.maxWeight && compositionWeight && compositionWeight > box.maxWeight,
             );
