@@ -226,10 +226,10 @@ describe('useGlobalSearch', () => {
     h.searchCrm.mockResolvedValue([
       { id: 'c1', razao_social: 'ACME LTDA', nome_fantasia: '', ramo: '' },
     ]);
+    h.selectCrm.mockResolvedValue([
+      { id: 'q1', quote_number: 'ORC-1', client_name: 'Acme', status: 'draft', total: 100 },
+    ]);
     h.state.tableData = {
-      quotes: [
-        { id: 'q1', quote_number: 'ORC-1', client_name: 'Acme', status: 'draft', total: 100 },
-      ],
       collections: [{ id: 'col1', name: 'Natal', description: 'Coleção', icon: '🎄' }],
       expert_conversations: [{ id: 'conv1', title: 'Conversa caneca' }],
       category_icons: [
@@ -382,12 +382,11 @@ describe('useGlobalSearch', () => {
         filters: { clientName: 'acme', status: 'sent' },
       }),
     );
-    h.state.tableData = {
-      quotes: [
-        { id: 'q1', quote_number: 'ORC-1', client_name: 'Acme SA', status: 'sent', total: 10 },
-        { id: 'q2', quote_number: 'ORC-2', client_name: 'Acme Brasil', status: 'sent', total: 20 },
-      ],
-    };
+    h.selectCrm.mockResolvedValue([
+      { id: 'q1', quote_number: 'ORC-1', client_name: 'Acme SA', status: 'sent', total: 10 },
+      { id: 'q2', quote_number: 'ORC-2', client_name: 'Acme Brasil', status: 'sent', total: 20 },
+      { id: 'q3', quote_number: 'ORC-3', client_name: 'Outra', status: 'sent', total: 30 },
+    ]);
     h.state.rerank = [
       { id: 'q1', score: 0.1 },
       { id: 'q2', score: 0.9 },
@@ -395,13 +394,10 @@ describe('useGlobalSearch', () => {
     const { result } = renderHook(() => useGlobalSearch());
     await runSearch(result, 'orcamento acme');
 
-    const quoteCalls = h.state.calls.filter((c) => c.table === 'quotes');
-    expect(quoteCalls).toContainEqual({ table: 'quotes', method: 'eq', args: ['status', 'sent'] });
-    expect(quoteCalls).toContainEqual({
-      table: 'quotes',
-      method: 'ilike',
-      args: ['client_name', '%acme%'],
-    });
+    expect(h.selectCrm).toHaveBeenCalledWith(
+      'quotes',
+      expect.objectContaining({ filters: { status: 'sent' } }),
+    );
     expect(result.current.results.map((r) => r.id)).toEqual(['q2', 'q1']);
     expect(supabase.rpc).toHaveBeenCalledWith('search_records_rerank', expect.anything());
   });
@@ -487,35 +483,6 @@ describe('useGlobalSearch', () => {
     ]);
   });
 
-  it('número digitado filtra o orçamento pelo número, sem passar pelo CRM', async () => {
-    h.invokeEdge.mockResolvedValue(intentResponse({ type: 'quote', keywords: ['orcamento'] }));
-    const { result } = renderHook(() => useGlobalSearch());
-    await runSearch(result, 'orcamento 1234/26');
-    expect(h.state.calls).toContainEqual({
-      table: 'quotes',
-      method: 'ilike',
-      args: ['quote_number', '%1234/26%'],
-    });
-    expect(h.selectCrm).not.toHaveBeenCalled();
-  });
-
-  it('medida ou ano não viram número de orçamento', async () => {
-    const { result } = renderHook(() => useGlobalSearch());
-    await runSearch(result, 'garrafa 500ml 2026');
-    const calls = h.state.calls.filter((c) => c.table === 'quotes');
-    expect(calls.some((c) => c.method === 'ilike')).toBe(false);
-    expect(calls.some((c) => c.method === 'or')).toBe(true);
-  });
-
-  it('busca mista só traz orçamento que casa com o texto, sem injetar filtro', async () => {
-    const { result } = renderHook(() => useGlobalSearch());
-    await runSearch(result, 'acme),id.neq.(x');
-    const or = h.state.calls.find((c) => c.table === 'quotes' && c.method === 'or');
-    expect(or?.args).toEqual([
-      'quote_number.ilike.%acmeid.neq.x%,client_name.ilike.%acmeid.neq.x%',
-    ]);
-  });
-
   it('falhas de fontes individuais são silenciosas e erro de rede vira searchError', async () => {
     h.fetchPromobrindProducts.mockRejectedValue(new Error('down'));
     h.searchCrm.mockRejectedValue(new Error('down'));
@@ -525,7 +492,6 @@ describe('useGlobalSearch', () => {
       'custom_kits',
       'generated_mockups',
       'component_media',
-      'quotes',
     ]);
     h.invokeEdge.mockResolvedValue({ data: null, error: new Error('edge') });
     const { result } = renderHook(() => useGlobalSearch());

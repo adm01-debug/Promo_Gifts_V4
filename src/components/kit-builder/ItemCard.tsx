@@ -33,26 +33,11 @@ interface ItemCardProps {
 function getItemAttributes(item: KitItem): string[] {
   const attributes: string[] = [];
   if (item.material) attributes.push(item.material);
-  if (!isDimensionsUnverified(item)) {
+  if (item.width > 0 && item.height > 0 && item.depth > 0 && item.dimensionsKnown !== false) {
     attributes.push(formatDimensions(item.width, item.height, item.depth));
-  } else if (item.dimensionsKnown === false) {
-    // Medida estimada pela UI não pode virar "L × A × P cm" — parece catálogo
-    // e não é. O rótulo abaixo é o único sinal que separa os dois casos na tela.
-    attributes.push('Medidas a confirmar');
   }
   if (item.category) attributes.push(item.category);
   return attributes.slice(0, 3);
-}
-
-/**
- * Verdadeiro quando o card não tem as três medidas de catálogo. Vale para a
- * estimativa da UI (`dimensionsKnown === false`) e para item sem medida alguma.
- * O atributo `data-dimensions-known` exposto no card deriva daqui.
- */
-export function isDimensionsUnverified(item: KitItem): boolean {
-  return (
-    item.dimensionsKnown === false || !(item.width > 0 && item.height > 0 && item.depth > 0)
-  );
 }
 
 /**
@@ -200,13 +185,11 @@ export function ItemCard({
   const fits = item.compatibility?.fits !== false;
   const cantFit = boxSelected && !fits;
   const attributes = getItemAttributes(item);
-  const dimensionsUnverified = isDimensionsUnverified(item);
 
   if (view === 'list') {
     return (
       <Card
         data-testid="item-option"
-        data-dimensions-known={dimensionsUnverified ? 'false' : 'true'}
         onClick={() => !cantFit && onAdd(item)}
         className={cn(
           'group rounded-xl transition-all duration-200',
@@ -261,7 +244,6 @@ export function ItemCard({
   return (
     <Card
       data-testid="item-option"
-      data-dimensions-known={dimensionsUnverified ? 'false' : 'true'}
       onClick={() => !cantFit && onAdd(item)}
       className={cn(
         'group flex flex-col overflow-hidden rounded-xl transition-all duration-200 will-change-transform',

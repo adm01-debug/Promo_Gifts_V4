@@ -36,7 +36,7 @@ import {
 
 import { cn } from '@/lib/utils';
 import { useGlobalSearch } from './useGlobalSearch';
-import { paletteMatchProps, typeConfig } from './search-types';
+import { typeConfig } from './search-types';
 import { GlobalSearchIdleState } from './GlobalSearchIdleState';
 import {
   paletteItemStateClass,
@@ -361,7 +361,7 @@ export function GlobalSearchPalette() {
                   {(items ?? []).map((result, i) => (
                     <CommandItem
                       key={result.id}
-                      {...paletteMatchProps(type, result, s.query)}
+                      value={`${type}-${result.id}-${result.title}`}
                       onSelect={() => s.handleSelect(result.href)}
                       className={cn(
                         'mx-2 flex items-center gap-3.5 rounded-xl px-3 py-3 duration-200 animate-in fade-in-0 slide-in-from-bottom-1',
