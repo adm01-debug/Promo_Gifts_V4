@@ -523,8 +523,7 @@ async function upsertProducts(
         const aliasQuery = supabase
           .from('category_external_aliases' as never)
           .select('source,external_key,category_id')
-          .in('external_key', rawCategoryNames)
-          .is('deleted_at', null);
+          .in('external_key', rawCategoryNames);
         const { data: aliasRows, error: aliasError } = (await aliasQuery) as {
           data: AliasRow[] | null;
           error: { message: string } | null;

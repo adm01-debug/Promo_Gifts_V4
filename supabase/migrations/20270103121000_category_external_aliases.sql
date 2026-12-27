@@ -26,8 +26,7 @@ COMMENT ON COLUMN public.category_external_aliases.external_key IS
   'Chave como chega no payload (nome da categoria, código ou id numérico em texto).';
 
 CREATE INDEX IF NOT EXISTS category_external_aliases_category_id_idx
-  ON public.category_external_aliases (category_id)
-  WHERE deleted_at IS NULL;
+  ON public.category_external_aliases (category_id);
 
 ALTER TABLE public.category_external_aliases ENABLE ROW LEVEL SECURITY;
 
