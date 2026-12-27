@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Layers, ChevronDown, ChevronUp, Copy, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { Clickable } from '@/components/shared/Clickable';
 import { AreaCard } from './AreaCard';
 
 export interface PersonalizationArea {
@@ -127,31 +128,24 @@ export function MultiAreaManager({
     >
       <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
         <CardHeader className="pb-3">
-          <CollapsibleTrigger asChild>
-            <div
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return;
-                e.preventDefault();
-                setIsExpanded((open) => !open);
-              }}
-              className="flex cursor-pointer items-center justify-between rounded-sm hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
-                <CardTitle className="text-base">Áreas de Personalização</CardTitle>
-                <Badge variant="secondary" className="text-xs">
-                  {areas.length} {areas.length === 1 ? 'área' : 'áreas'}
-                </Badge>
-              </div>
-              {isExpanded ? (
-                <ChevronUp className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              )}
+          <Clickable
+            onClick={() => setIsExpanded((open) => !open)}
+            isExpanded={isExpanded}
+            className="flex items-center justify-between rounded-sm hover:opacity-80"
+          >
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
+              <CardTitle className="text-base">Áreas de Personalização</CardTitle>
+              <Badge variant="secondary" className="text-xs">
+                {areas.length} {areas.length === 1 ? 'área' : 'áreas'}
+              </Badge>
             </div>
-          </CollapsibleTrigger>
+            {isExpanded ? (
+              <ChevronUp className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            )}
+          </Clickable>
           <CardDescription className="text-xs">
             {isDraggingOver
               ? '🎯 Solte a imagem para aplicar como logo'
