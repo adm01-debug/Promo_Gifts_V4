@@ -48,8 +48,8 @@ const ROW = {
   scheduled_for: '2026-06-20T09:00:10.013Z',
   is_completed: false,
   completed_at: null,
-  title: 'Orcamento 1234 sem visualizacao',
-  notes: 'Cliente ACME ainda nao abriu o link.',
+  title: 'Orcamento 1234 sem retorno',
+  notes: 'Cliente ACME ainda nao respondeu.',
   created_at: '2026-06-20T09:00:10.013Z',
 };
 
@@ -80,7 +80,7 @@ describe('FollowUpsPage', () => {
     expect(screen.getByTestId('page-title-follow-ups')).toBeInTheDocument();
     expect(screen.getByTestId('kpi-atrasados')).toHaveTextContent('1');
     expect(screen.getByTestId('kpi-a-fazer')).toHaveTextContent('0');
-    expect(screen.getByText('Cliente não abriu')).toBeInTheDocument();
+    expect(screen.getByText('Enviado, sem resposta')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /abrir orçamento/i })).toHaveAttribute(
       'href',
       '/orcamentos/q1',
@@ -137,6 +137,6 @@ describe('helpers reexportados na tela', () => {
     const lista = [mapReminder(ROW as never)];
     expect(isOverdue(lista[0], now)).toBe(true);
     expect(summarize(lista, now).atrasados).toBe(1);
-    expect(reminderTypeLabel(lista[0].reminderType)).toBe('Cliente não abriu');
+    expect(reminderTypeLabel(lista[0].reminderType)).toBe('Enviado, sem resposta');
   });
 });
