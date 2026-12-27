@@ -22,8 +22,7 @@ export function SkeletonMonitor({
   const thresholdMs = manualThresholdMs || getSkeletonThreshold(name);
   const startTime = useRef<number>(performance.now());
   const [elapsed, setElapsed] = useState(0);
-  const { isAdmin, isDev: isDevRole } = useAuth();
-  const isDev = isAdmin || isDevRole;
+  const { isDev } = useAuth();
 
   useEffect(() => {
     logger.warn(`[Skeleton-Trace] Rendering: ${name} (Path: ${window.location.pathname})`);

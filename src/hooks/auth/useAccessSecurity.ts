@@ -194,18 +194,16 @@ export function useAccessSecurity() {
   return {
     settings,
     ips,
-    countries,
-    cities: countries,
+    cities,
     blockedLogs,
     isLoading,
     updateSettings,
     addIp,
     removeIp,
     toggleIp,
-    addCity: (cityName: string, state?: string, countryCode = 'BR') =>
-      addCountry(countryCode, cityName + (state ? `, ${state}` : '')),
-    removeCity: removeCountry,
-    toggleCity: toggleCountry,
+    addCity,
+    removeCity,
+    toggleCity,
     refetch: fetchAll,
   };
 }
