@@ -25,20 +25,20 @@ Resultado: **118 arquivos candidatos** — 15 em caminho de preço,
 | Arquivo | 1º `await` | `setState` no arquivo | Veredicto |
 | --- | --- | --- | --- |
 | `src/components/admin/DiscountManagementPanel.tsx` | :95 | 103, 113, 115, 129, 268, 344, … | — a triar |
-| `src/components/pricing/simulator/MultiEngravingResult.tsx` | :74 | 68, 72, 101, 102, 105, 140, … | — a triar |
+| `src/components/pricing/simulator/MultiEngravingResult.tsx` | :74 | 68, 72, 101, 102, 105, 140, … | Falso positivo: o efeito já descarta o resultado superado (`cancelled`); corrigido só o indicador que ficava ligado ao remover tudo. |
 | `src/components/quotes/AdminTemplatesManager.tsx` | :84 | 85, 92, 93, 94, 119, 168, … | — a triar |
 | `src/components/quotes/PdfGenerationDialog.tsx` | :114 | 107, 108, 109, 113, 115, 117, … | — a triar |
 | `src/components/quotes/QuoteCommentsSection.tsx` | :37 | 35, 37, 40, 85, 231, 235, … | — a triar |
 | `src/components/quotes/QuoteTemplateForm.tsx` | :64 | 60, 80, 84, 92 | — a triar |
 | `src/components/quotes/QuoteTemplatesList.tsx` | :115 | 116, 124, 125, 126, 150, 151, … | — a triar |
-| `src/components/quotes/QuoteVersionCompare.tsx` | :145 | 130, 131, 142, 143, 156, 159, … | — a triar |
+| `src/components/quotes/QuoteVersionCompare.tsx` | :145 | 130, 131, 142, 143, 156, 159, … | Corrigido: resposta atrasada sobrescrevia a comparação das versões escolhidas depois. |
 | `src/components/quotes/QuoteVersionHistory.tsx` | :41 | 40, 42, 85 | — a triar |
 | `src/hooks/quotes/useQuoteBuilderState.helpers.ts` | :92 | 272, 289, 314, 514, 515, 516, … | — a triar |
-| `src/hooks/quotes/useQuoteHistory.ts` | :40 | 38, 49, 55 | — a triar |
+| `src/hooks/quotes/useQuoteHistory.ts` | :40 | 38, 49, 55 | Corrigido: histórico de um orçamento anterior podia sobrescrever o atual. |
 | `src/hooks/quotes/useQuoteTemplates.ts` | :101 | 92, 93, 98, 99, 108, 111, … | — a triar |
 | `src/hooks/quotes/useQuoteVersions.ts` | :44 | 41, 100, 104, 117, 263 | — a triar |
 | `src/hooks/simulation/useCustomizationPrice.ts` | :57 | 40, 41, 62, 65, 72, 73, … | Ação do usuário, não fetch de montagem; estado afetado é só `loading`/`error` — baixo impacto. |
-| `src/hooks/useQuoteComments.ts` | :49 | 46, 47, 86, 90, 95, 101, … | — a triar |
+| `src/hooks/useQuoteComments.ts` | :49 | 46, 47, 86, 90, 95, 101, … | Falso positivo: já descarta resposta superada (`requestId`). |
 
 ## Impacto: estoque (5)
 
