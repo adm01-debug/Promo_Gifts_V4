@@ -18,7 +18,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { canNavigateTo, isAdminOnlyPath, isDevOnlyPath } from '@/lib/navigation/restricted-routes';
+import {
+  canNavigateTo,
+  IS_ADMIN_ROUTE_PREFIXES,
+  isAdminOnlyPath,
+  isDevOnlyPath,
+  isStrictAdminPath,
+} from '@/lib/navigation/restricted-routes';
 
 const ABRE_BLOCO = /^ {4}<Route element=\{<(AdminRoute|DevRoute) \/>\}>\s*$/;
 const FECHA_BLOCO = /^ {4}<\/Route>\s*$/;
@@ -84,7 +90,9 @@ describe('rotas administrativas e técnicas nascem com guarda de papel', () => {
 
   it('AdminRoute exige gestor e segundo fator; DevRoute exige papel dev e segundo fator', () => {
     const adminRoute = readFileSync('src/components/layout/AdminRoute.tsx', 'utf8');
-    expect(adminRoute).toContain('if (!canManage) {');
+    expect(adminRoute).toContain(
+      'if (!canManage || (!isAdmin && isStrictAdminPath(location.pathname))) {',
+    );
     expect(adminRoute).toContain('data-testid="app-access-denied"');
     expect(adminRoute).toContain('if (!hasMFA) {');
     expect(adminRoute).toContain("currentAAL !== 'aal2'");
@@ -103,5 +111,22 @@ describe('rotas administrativas e técnicas nascem com guarda de papel', () => {
     expect(canNavigateTo('/admin/usuarios', { isDev: false, isAdmin: true })).toBe(true);
     expect(canNavigateTo('/admin/usuarios', { isDev: false, isAdmin: false })).toBe(false);
     expect(canNavigateTo('/tendencias', { isDev: false, isAdmin: false })).toBe(true);
+  });
+
+  // Migration 20261224230000: supervisor não passa em is_admin(). Entra na área admin,
+  // mas não nas telas que o banco só libera para admin.
+  it('supervisor vê a área admin, mas não as telas que dependem de is_admin()', () => {
+    const supervisor = { isDev: false, isAdmin: false, isSupervisorOrAbove: true };
+    const adminRoles = { isDev: false, isAdmin: true, isSupervisorOrAbove: true };
+    const vendedor = { isDev: false, isAdmin: false, isSupervisorOrAbove: false };
+    for (const path of IS_ADMIN_ROUTE_PREFIXES) {
+      expect(isStrictAdminPath(path)).toBe(true);
+      expect(canNavigateTo(path, supervisor)).toBe(false);
+      expect(canNavigateTo(path, adminRoles)).toBe(true);
+      expect(canNavigateTo(path, vendedor)).toBe(false);
+    }
+    expect(canNavigateTo('/admin/usuarios', supervisor)).toBe(true);
+    expect(canNavigateTo('/admin/limites-desconto', supervisor)).toBe(true);
+    expect(canNavigateTo('/admin/usuarios', vendedor)).toBe(false);
   });
 });

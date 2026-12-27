@@ -26,6 +26,7 @@ function authMock(overrides: Record<string, unknown> = {}) {
     isDev: false,
     isSupervisor: false,
     isSupervisorOrAbove: false,
+    isAdmin: false,
     isAgente: true,
     signOut: vi.fn(),
     ...overrides,
@@ -47,6 +48,7 @@ describe("useRBAC", () => {
         isDev: true,
         isSupervisor: true,
         isSupervisorOrAbove: true,
+        isAdmin: true,
         isAgente: false,
       }) as never
     );
@@ -54,7 +56,7 @@ describe("useRBAC", () => {
 
     const { result } = renderHookWithProviders(() => useRBAC());
     expect(result.current.isDev).toBe(true);
-    expect(result.current.isAdmin).toBe(true); // alias legado
+    expect(result.current.isAdmin).toBe(true); // = is_admin(): dev é admin
     expect(result.current.hasPermission("delete", "anything")).toBe(true);
     expect(result.current.hasPermissionByCode("any_code")).toBe(true);
   });
@@ -110,6 +112,9 @@ describe("useRBAC", () => {
     expect(result.current.meetsRequiredRole("supervisor")).toBe(true);
     expect(result.current.meetsRequiredRole("dev")).toBe(false);
     expect(result.current.meetsRequiredRole("agente")).toBe(true);
+    // Migration 20261224230000: supervisor não é admin (is_admin() = dev/admin/manager).
+    expect(result.current.isAdmin).toBe(false);
+    expect(result.current.isSupervisorOrAbove).toBe(true);
   });
 
   it("erro na query → permissions = [] (sem crash)", async () => {
