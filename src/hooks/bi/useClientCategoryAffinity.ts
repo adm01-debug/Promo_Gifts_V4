@@ -21,6 +21,17 @@ export interface ClientTopProductRow {
   total_revenue: number;
   avg_unit_price: number;
   last_quoted_at: string | null;
+  /** Categoria cadastrada no produto; sem ela vale a leitura pelo nome. */
+  category_name?: string | null;
+}
+
+/** Junta a categoria real de cada produto. Falha na leitura não derruba a afinidade. */
+async function withRealCategory(rows: ClientTopProductRow[]): Promise<ClientTopProductRow[]> {
+  const ids = rows.flatMap((r) => (r.product_id ? [r.product_id] : []));
+  if (ids.length === 0) return rows;
+  const { data } = await supabase.from('products').select('id, category_name').in('id', ids);
+  const names = new Map((data ?? []).map((p) => [p.id, p.category_name]));
+  return rows.map((r) => ({ ...r, category_name: names.get(r.product_id ?? '') ?? null }));
 }
 
 export interface CategoryAggregate {
@@ -113,7 +124,7 @@ export function useClientCategoryAffinity(clientId?: string) {
         _limit: 50,
       });
       if (error) return [];
-      return (Array.isArray(data) ? data : []) as ClientTopProductRow[];
+      return withRealCategory((Array.isArray(data) ? data : []) as ClientTopProductRow[]);
     },
   });
 
@@ -128,9 +139,12 @@ export function useClientCategoryAffinity(clientId?: string) {
     const previousCutoff = now - 2 * NINETY_DAYS;
 
     const byCat = new Map<string, CategoryAggregate>();
+    // "Outros" só leva nome próprio quando reúne uma categoria cadastrada.
+    const otherLabels = new Set<string>();
     for (const r of rows) {
-      const meta = resolveBICategory(r.product_name);
+      const meta = resolveBICategory(r.product_name, r.category_name);
       const key = meta.slug;
+      if (key === 'outros') otherLabels.add(meta.label);
       const cur =
         byCat.get(key) ??
         ({
@@ -190,6 +204,7 @@ export function useClientCategoryAffinity(clientId?: string) {
           topProducts: c.topProducts.sort((a, b) => b.revenue - a.revenue).slice(0, 5),
         };
       })
+      .map((c) => (c.slug === 'outros' && otherLabels.size > 1 ? { ...c, label: 'Outros' } : c))
       .sort((a, b) => b.totalRevenue - a.totalRevenue);
 
     return {
