@@ -117,6 +117,8 @@ function parseSomarcas(raw: Record<string, unknown>): SomarcasPipelineHealth {
   const urlMap = rec(raw.url_map);
   const gold = rec(raw.gold);
   const jobs = Array.isArray(raw.cron_jobs) ? raw.cron_jobs : [];
+  const urlTotal = num(urlMap.total);
+  const urlWithUrl = num(urlMap.with_url);
   return {
     ts: str(raw.ts),
     vault: {
@@ -130,9 +132,9 @@ function parseSomarcas(raw: Record<string, unknown>): SomarcasPipelineHealth {
       lastScrapedAt: str(bronze.last_scraped_at),
     },
     urlMap: {
-      total: num(urlMap.total),
-      withUrl: num(urlMap.with_url),
-      coveragePct: numOrNull(urlMap.coverage_pct),
+      total: urlTotal,
+      withUrl: urlWithUrl,
+      coveragePct: urlTotal > 0 ? Math.round((urlWithUrl / urlTotal) * 1000) / 10 : null,
     },
     gold: { totalProducts: num(gold.total_products), withSiteUrl: num(gold.with_site_url) },
     cronJobs: jobs.flatMap((job) =>

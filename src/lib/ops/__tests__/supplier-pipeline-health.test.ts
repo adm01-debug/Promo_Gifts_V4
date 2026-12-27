@@ -52,6 +52,14 @@ describe('parseSupplierPipelineHealth', () => {
     expect(parsed.somarcas.data?.bronze.lastScrapedAt).toBe('2026-07-30T09:14:00Z');
   });
 
+  it('calcula a cobertura do mapa de URLs sobre o próprio mapa, não a do banco', () => {
+    const urlMap = (raw: unknown) =>
+      parseSupplierPipelineHealth({ somarcas: { ...smRaw, url_map: raw } }).somarcas.data?.urlMap;
+
+    expect(urlMap({ total: 1517, with_url: 1488, coverage_pct: 103.4 })?.coveragePct).toBe(98.1);
+    expect(urlMap({ total: 0, with_url: 0, coverage_pct: 0 })?.coveragePct).toBeNull();
+  });
+
   it('isola o erro de um fornecedor sem derrubar o outro', () => {
     const parsed = parseSupplierPipelineHealth({ xbz: { error: 'boom' }, somarcas: smRaw });
     expect(parsed.xbz).toEqual({ data: null, error: 'boom' });

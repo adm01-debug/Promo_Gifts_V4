@@ -10,7 +10,7 @@
 
 export interface AuditRowForPdf {
   event: 'approved' | 'cancelled' | 'expired' | 'rejected' | 'requested' | 'superseded';
-  actor_role: 'admin' | 'seller' | 'supervisor' | 'system';
+  actor_role: 'admin' | 'coordenador' | 'seller' | 'supervisor' | 'system';
   actor_name?: string | null;
   actor_email?: string | null;
   requested_discount_percent: number | null;
