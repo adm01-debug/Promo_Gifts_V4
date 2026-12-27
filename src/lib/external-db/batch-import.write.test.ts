@@ -16,19 +16,12 @@ vi.mock('@/lib/db/postgrest', () => ({
   dbInvoke: (opts: unknown) => dbInvokeMock(opts),
 }));
 
-const rpcMock = vi.fn();
-vi.mock('@/lib/supabase-untyped', () => ({
-  untypedRpc: (...args: unknown[]) => rpcMock(...args),
-}));
-
 import { executeBatchImport, type ImportRow } from './batch-import';
 
 const ORG = '5db5aee1-064b-4ef4-9193-345dcd8274ea';
 
 beforeEach(() => {
   dbInvokeMock.mockReset();
-  rpcMock.mockReset();
-  rpcMock.mockResolvedValue({ data: 1, error: null });
   dbInvokeMock.mockResolvedValue({ records: [{ id: '1', sku: 'A', name: 'A' }], count: 1 });
 });
 
@@ -68,36 +61,27 @@ describe('executeBatchImport', () => {
     expect(opts.data[0].organization_id).toBe(ORG);
   });
 
-  it('upsert manda o custo pela RPC e nunca apaga o custo de linha sem custo', async () => {
+  it('upsert grava o custo na linha e nunca apaga o custo de linha sem custo', async () => {
     const rows: ImportRow[] = [
       { sku: 'A', name: 'A', sale_price: 5, cost_price: 2.5 },
       { sku: 'B', name: 'B', sale_price: 5, cost_price: null },
+      { sku: 'C', name: 'C', sale_price: 5 },
+      { sku: 'D', name: 'D', sale_price: 5, cost_price: 0 },
     ];
     await executeBatchImport(rows, 'upsert');
 
-    const { data } = dbInvokeMock.mock.calls[0][0] as { data: Array<Record<string, unknown>> };
-    expect(data).toHaveLength(2);
-    expect(data.some((row) => 'cost_price' in row)).toBe(false);
-    expect(rpcMock).toHaveBeenCalledWith('fn_gravar_custo_importado', {
-      p_itens: [{ sku: 'A', cost_price: 2.5 }],
-    });
+    const pedidos = dbInvokeMock.mock.calls.map(
+      (c) => (c[0] as { data: Array<Record<string, unknown>> }).data,
+    );
+    expect(pedidos.map((p) => p.map((d) => d.sku))).toEqual([['A'], ['B', 'C', 'D']]);
+    expect(pedidos[0][0].cost_price).toBe(2.5);
+    expect(pedidos[1].some((row) => 'cost_price' in row)).toBe(false);
   });
 
   it('insert mantém o custo na linha', async () => {
     await executeBatchImport([{ sku: 'A', name: 'A', sale_price: 5, cost_price: 2.5 }], 'insert');
     const { data } = dbInvokeMock.mock.calls[0][0] as { data: Array<Record<string, unknown>> };
     expect(data[0].cost_price).toBe(2.5);
-    expect(rpcMock).not.toHaveBeenCalled();
-  });
-
-  it('avisa quando o custo não é gravado', async () => {
-    rpcMock.mockResolvedValue({ data: null, error: { message: 'x' } });
-    const r = await executeBatchImport(
-      [{ sku: 'A', name: 'A', sale_price: 5, cost_price: 2.5 }],
-      'upsert',
-    );
-    expect(r.succeeded).toBe(1);
-    expect(r.errors[0].message).toMatch(/custo não foi atualizado/);
   });
 
   it('does not overwrite an explicit primary_image_url with image_url', async () => {

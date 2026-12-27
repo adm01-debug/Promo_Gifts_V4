@@ -41,6 +41,8 @@ export async function callQuotesLifecycle(
   const { data, error } = await invokeEdge('quotes-lifecycle', {
     body: { op, params },
     op: `quotes-lifecycle.${op}`,
+    // São escritas e a edge não deduplica: repetir sozinho poderia gravar duas vezes.
+    maxRetries: 1,
   });
   if (error) {
     return { data: null, error: { message: error.message, code: 'edge_invoke_failed' } };

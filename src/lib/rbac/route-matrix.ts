@@ -781,7 +781,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: false,
     category: 'public',
     notes:
-      'link p?blico gerado pelo dono da cole??o; leitura por token, nada de dado de outro tenant.',
+      'link publico gerado pelo dono da colecao; leitura por token, nada de dado de outro tenant.',
   },
   {
     path: '/kit/:token',

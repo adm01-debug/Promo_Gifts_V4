@@ -234,7 +234,6 @@ export default function DiscountRequestDetailPage() {
                 <CardTitle className="text-base">Decisão</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <DiscountMarginAlert quoteId={data.quote_id} />
                 <Textarea
                   placeholder="Notas para o vendedor (opcional)"
                   value={adminNotes}

@@ -15,7 +15,6 @@ import {
   NegotiationPriceComparison,
 } from '@/components/quotes/NegotiationMarkupCard';
 import { MarginInsightBadge } from '@/components/quotes/MarginInsightBadge';
-import { MinOrderNotice } from '@/components/quotes/MinOrderNotice';
 import { getDiscountValidationMessage } from '@/lib/quotes/discount-validation-messages';
 
 interface QuoteBuilderSummaryPricingProps {
