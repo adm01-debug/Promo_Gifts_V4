@@ -42,9 +42,28 @@ function json(status: number, body: unknown): Response {
   });
 }
 
+<<<<<<< HEAD
 /** Nome literal na chamada: é assim que o catálogo de referências confere se a RPC existe. */
 function chamarRpc(servico: SupabaseClient, corpo: z.infer<typeof Body>) {
   return servico.rpc('convert_quote_to_order', corpo.params);
+=======
+/** Nome literal em cada chamada: é assim que o catálogo de referências confere se a RPC existe. */
+function chamarRpc(servico: SupabaseClient, corpo: z.infer<typeof Body>) {
+  switch (corpo.op) {
+    case 'convert_quote_to_order':
+      return servico.rpc('convert_quote_to_order', corpo.params);
+    case 'create_quote_approval_link':
+      return servico.rpc('create_quote_approval_link', corpo.params);
+    case 'sign_quote_response':
+      return servico.rpc('sign_quote_response', corpo.params);
+    case 'submit_quote_response':
+      return servico.rpc('submit_quote_response', corpo.params);
+  }
+}
+
+function ehAcaoDoPortal(op: string): boolean {
+  return (ACOES_DO_PORTAL as readonly string[]).includes(op);
+>>>>>>> origin/main
 }
 
 /**

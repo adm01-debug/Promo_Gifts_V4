@@ -573,18 +573,29 @@ async function upsertProducts(
           .is('deleted_at', null);
         chunkRoundtrips += 1;
         if (nameError) throw nameError;
+<<<<<<< HEAD
         const ambiguous = new Set<string>();
         for (const row of nameRows ?? []) {
           if (!row.name) continue;
           if (categoryByName.has(row.name)) ambiguous.add(row.name);
           categoryByName.set(row.name, row.id);
+=======
+        for (const row of nameRows ?? []) {
+          if (row.name && !categoryByName.has(row.name)) {
+            categoryByName.set(row.name, row.id);
+          }
+>>>>>>> origin/main
         }
         // Duas categorias com o mesmo nome em ramos diferentes: não adivinha.
         for (const name of ambiguous) categoryByName.delete(name);
       }
 
       const resolveCategory = (raw: (typeof rawChunk)[number]): string | null =>
+<<<<<<< HEAD
         resolveCategoryId({ ...raw, category_id: legacyCategoryId(raw.category_id) }, {
+=======
+        resolveCategoryId(raw, {
+>>>>>>> origin/main
           byAlias: new Map(),
           byName: categoryByName,
           byLegacyId: categoryByLegacyId,
