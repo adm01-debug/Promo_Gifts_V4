@@ -22,6 +22,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DeliveryModeToggle } from '@/pages/quotes/components/DeliveryModeToggle';
 import { QuoteBuilderNotesCard } from '@/pages/quotes/components/QuoteBuilderNotesCard';
+import { QuotePaymentMethodField } from '@/pages/quotes/components/QuotePaymentMethodField';
 import { QuoteProductionLeadTimeSection } from '@/pages/quotes/components/QuoteProductionLeadTimeSection';
 import { QuoteTemplateSelector } from '@/components/quotes/QuoteTemplateSelector';
 
@@ -312,46 +313,11 @@ export default function QuoteBuilderPage() {
                         }}
                       />
 
-                      {/* Forma | Pagamento */}
-                      <div className="space-y-1.5">
-                        <Label
-                          htmlFor="payment-method-select"
-                          className={cn(
-                            'text-xs',
-                            s.validationErrors.includes('forma_pagamento')
-                              ? 'text-destructive'
-                              : 'text-muted-foreground',
-                          )}
-                        >
-                          Forma | Pagamento{' '}
-                          {s.validationErrors.includes('forma_pagamento') && (
-                            <span className="ml-1">*</span>
-                          )}
-                        </Label>
-                        <Select
-                          data-testid="payment-method-select-root"
-                          value={s.paymentMethod}
-                          onValueChange={s.setPaymentMethod}
-                        >
-                          <SelectTrigger
-                            id="payment-method-select"
-                            data-testid="payment-method-select"
-                            className={cn(
-                              'h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none',
-                              s.validationErrors.includes('forma_pagamento') &&
-                                'border-destructive',
-                            )}
-                          >
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="boleto">Boleto Bancário</SelectItem>
-                            <SelectItem value="pix_transferencia">
-                              Transferência Bancária / Pix
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <QuotePaymentMethodField
+                        value={s.paymentMethod}
+                        onChange={s.setPaymentMethod}
+                        invalid={s.validationErrors.includes('forma_pagamento')}
+                      />
 
                       {/* Prazo | Pagamento */}
                       <div className="space-y-1.5">

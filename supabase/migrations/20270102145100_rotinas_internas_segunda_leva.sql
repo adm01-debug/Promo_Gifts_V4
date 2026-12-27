@@ -1,6 +1,6 @@
 -- Segunda leva das rotinas internas: mais 96 funcoes sem tela passam a ser executadas so pelo servidor.
 --
--- Rollback: supabase/rollbacks/20270102146000_rollback.sql
+-- Rollback: supabase/rollbacks/20270102145100_rollback.sql
 --
 -- Continuacao da 20270102145000, com a mesma lista protegida e a mesma verificacao em toda PR. Ficam de fora as que tem tela,
 -- politica ou gatilho que as chama com o acesso do usuario, e as que ja conferem a permissao por dentro.
@@ -19,7 +19,7 @@ alter function public.trg_fn_update_preferred_on_stock_change() set search_path 
 revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
 
 insert into public.esteira_rpcs_protegidas (assinatura, motivo)
-select s, 'rotina interna, sem tela (20270102146000)'
+select s, 'rotina interna, sem tela (20270102145100)'
   from unnest(array[
   'public.calculate_seo_score(uuid)',
   'public.check_edge_rate_limit(text,integer,integer)',
