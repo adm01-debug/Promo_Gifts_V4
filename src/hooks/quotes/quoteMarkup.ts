@@ -17,7 +17,7 @@ import { roundMoney } from '@/lib/money';
 import type { QuoteItem } from './quoteTypes';
 
 /** Mesmo teto usado em quoteHelpers.calculateQuoteTotals / clampMarkup. */
-const MARKUP_MAX_PERCENT = 50;
+export const MARKUP_MAX_PERCENT = 50;
 
 /** Fator multiplicativo (1 + markup/100), com o markup saneado para [0, 50]. */
 export const negotiationMarkupFactor = (markupPercent?: number | null): number => {

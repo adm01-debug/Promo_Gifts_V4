@@ -14,7 +14,8 @@ import {
 } from '@/hooks/quotes/useQuoteTemplates';
 import { Save, X } from 'lucide-react';
 import { textoDoSubtotalDoItem, textoDoTotal } from '@/lib/quotes/templateTotal';
-import { DEFAULT_QUOTE_VALIDITY_DAYS, MAX_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { quoteValidityDays } from '@/lib/quotes/validity';
+import { useCommercialRules } from '@/hooks/quotes/useCommercialRules';
 
 interface QuoteTemplateFormProps {
   template?: QuoteTemplate | null;
@@ -34,6 +35,7 @@ export function QuoteTemplateForm({
 }: QuoteTemplateFormProps) {
   const { createTemplate, updateTemplate } = useQuoteTemplates();
   const [saving, setSaving] = useState(false);
+  const validityMax = useCommercialRules().rules.validityDays;
 
   const [formData, setFormData] = useState<CreateTemplateInput>({
     name: template?.name || '',
@@ -47,8 +49,8 @@ export function QuoteTemplateForm({
     payment_terms: template?.payment_terms ?? initialValues?.payment_terms ?? '',
     delivery_time: template?.delivery_time ?? initialValues?.delivery_time ?? '',
     validity_days: Math.min(
-      template?.validity_days ?? initialValues?.validity_days ?? DEFAULT_QUOTE_VALIDITY_DAYS,
-      MAX_QUOTE_VALIDITY_DAYS,
+      template?.validity_days ?? initialValues?.validity_days ?? quoteValidityDays(),
+      quoteValidityDays(),
     ),
   });
 
@@ -133,15 +135,12 @@ export function QuoteTemplateForm({
                 id="validity"
                 type="number"
                 min={1}
-                max={MAX_QUOTE_VALIDITY_DAYS}
+                max={validityMax}
                 value={formData.validity_days}
                 onChange={(e) =>
                   updateField(
                     'validity_days',
-                    Math.min(
-                      parseInt(e.target.value) || DEFAULT_QUOTE_VALIDITY_DAYS,
-                      MAX_QUOTE_VALIDITY_DAYS,
-                    ),
+                    Math.min(parseInt(e.target.value) || quoteValidityDays(), quoteValidityDays()),
                   )
                 }
               />
