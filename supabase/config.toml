@@ -175,3 +175,14 @@ verify_jwt = true
 # (identidade revalidada in-code via authorize — nunca anonimiza outro user).
 [functions.anonymize-user]
 verify_jwt = true
+
+# Barramento de eventos do ecossistema (kit promo-tarefas).
+# eventos-inbox nao usa JWT: recusa qualquer POST sem assinatura HMAC valida
+# (PROMO_EVENTOS_WEBHOOK_SECRETS).
+[functions.eventos-inbox]
+verify_jwt = false
+
+# eventos-despachante so e chamado pelo cron, com x-cron-secret conferido pela
+# RPC eventos_cron_valido; JWT impediria o cron de alcancar a edge.
+[functions.eventos-despachante]
+verify_jwt = false

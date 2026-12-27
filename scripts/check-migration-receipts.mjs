@@ -10,12 +10,14 @@
  *
  * Modo live (com SUPABASE_ACCESS_TOKEN + SUPABASE_PROJECT_REF):
  *   - Consulta schema_migrations via Management API
- *   - Falha (exit 1) se versão aplicada há >24h não tem recibo no log
+ *   - Falha (exit 1) se versão no escopo do gate não tem recibo no log. Entra no
+ *     escopo quem tem data real de aplicação há >24h E TAMBÉM quem não tem data
+ *     real nenhuma (fail-closed) — ver isOlderThan24h.
  *
  * Exit codes: 0 (ok/static-pass), 1 (falta recibo), 2 (erro)
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
@@ -29,6 +31,7 @@ import { hasLiveSupabaseConfig, querySupabaseReadOnly } from './supabase-read-on
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SYNC_LOG_PATH = path.join(ROOT, 'supabase/MIGRATIONS_SYNC_LOG.md');
+const FIRST_SEEN_PATH = path.join(ROOT, 'supabase/baseline/ledger-first-seen.json');
 
 const argv = process.argv.slice(2);
 const GATE_MODE = argv.includes('--gate');
@@ -38,7 +41,8 @@ const fromFileArg = argv.find((a) => a.startsWith('--from-file='));
 // SQL: migrations aplicadas no ledger.
 // NOTA: supabase_migrations.schema_migrations NÃO tem coluna `inserted_at`.
 // Colunas reais: version, statements, name, created_by, idempotency_key, rollback.
-// O filtro de ">24h" é feito em JS parseando os 14 dígitos do version (YYYYMMDDHHMMSS).
+// Como o banco não guarda QUANDO a migration foi aplicada, a janela de 24h usa o
+// mapa versionado supabase/baseline/ledger-first-seen.json (ver loadFirstSeenMap).
 const SQL = `
   SELECT version::text
   FROM supabase_migrations.schema_migrations
@@ -46,25 +50,60 @@ const SQL = `
   LIMIT 200;
 `.trim();
 
-/** Retorna true se version (formato YYYYMMDDHHMMSS, 14 dígitos) foi aplicada há >24h. */
-function isOlderThan24h(version) {
-  if (typeof version !== 'string' || version.length < 14) return true;
-  const y = version.slice(0, 4);
-  const mo = version.slice(4, 6);
-  const d = version.slice(6, 8);
-  const h = version.slice(8, 10);
-  const mi = version.slice(10, 12);
-  const s = version.slice(12, 14);
-  const vDate = new Date(`${y}-${mo}-${d}T${h}:${mi}:${s}Z`);
-  return !Number.isNaN(vDate.getTime()) && Date.now() - vDate.getTime() > 24 * 60 * 60 * 1000;
+/**
+ * Mapa { version: ISO } com a data REAL em que cada version apareceu no ledger.
+ * Fonte: supabase/baseline/ledger-first-seen.json, gerado por
+ * scripts/gen-ledger-first-seen.mjs a partir do histórico da branch `contexto`.
+ * O gate só LÊ este arquivo (o job roda com `contents: read`). Arquivo ausente,
+ * ilegível ou com JSON inválido ⇒ mapa vazio ⇒ tudo cai no fail-closed abaixo.
+ */
+export function loadFirstSeenMap(filePath = FIRST_SEEN_PATH) {
+  try {
+    if (!existsSync(filePath)) return {};
+    const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
+    const firstSeen = parsed && typeof parsed === 'object' ? parsed.first_seen : null;
+    return firstSeen && typeof firstSeen === 'object' ? firstSeen : {};
+  } catch {
+    return {};
+  }
 }
 
-function loadSyncLog() {
+/**
+ * A version está no escopo do gate (= precisa de recibo)?
+ *
+ * CORRIGIDO (2026-12-24): antes a janela de 24h era calculada parseando os 14 dígitos
+ * do NOME da version. O nome é escolhido por quem cria o arquivo, então errava nos dois
+ * sentidos — e o lado perigoso era o nome no FUTURO: a `20261227000000` foi aplicada em
+ * produção em 2026-12-22 e só entraria no radar do gate em 28/12 (medido: 28 versions do
+ * top-200 com nome futuro, até 87,5h de cegueira). Agora a janela só vale para quem tem
+ * data REAL em `firstSeen`; sem data real a version entra no escopo (fail-closed).
+ *
+ * Fail-closed preservado: version malformada (sem data real possível) continua exigindo
+ * recibo, como antes.
+ */
+export function isOlderThan24h(version, firstSeen = {}) {
+  const key = typeof version === 'string' ? version : String(version ?? '');
+  const realDate = firstSeen && typeof firstSeen === 'object' ? firstSeen[key] : undefined;
+  if (typeof realDate === 'string') {
+    const appliedAt = Date.parse(realDate);
+    if (!Number.isNaN(appliedAt)) {
+      // Data no FUTURO não é data de aplicação: trata como ausente (fail-closed).
+      // Sem isto, uma data futura no JSON tiraria a version do gate para sempre —
+      // o arquivo viraria allowlist.
+      if (appliedAt > Date.now()) return true;
+      return Date.now() - appliedAt > 24 * 60 * 60 * 1000;
+    }
+  }
+  // Sem data real confiável: entra no escopo. Esconder é pior que cobrar recibo cedo.
+  return true;
+}
+
+export function loadSyncLog() {
   if (!existsSync(SYNC_LOG_PATH)) return null;
   return readFileSync(SYNC_LOG_PATH, 'utf8');
 }
 
-function validateSyncLogIntegrity(content) {
+export function validateSyncLogIntegrity(content) {
   if (!content || content.trim().length === 0) {
     return ['arquivo MIGRATIONS_SYNC_LOG.md está vazio'];
   }
@@ -113,7 +152,7 @@ function declaraNaoAplicada(line) {
   return celulas.some((c) => STATUS_NAO_FINAL.test(normalizeCell(c)));
 }
 
-function hasReceiptForVersion(logContent, version) {
+export function hasReceiptForVersion(logContent, version) {
   // Usa word-boundary numérico para evitar falso positivo por substring.
   // Ex: versão "2026091615572" (13 dígitos) não faz match em "20260916155725".
   // version é escapado porque pode vir de --from-file ou de dados do ledger
@@ -159,9 +198,10 @@ async function fetchLiveVersions() {
   if (result.kind !== 'live') {
     return { ...result, maskedUrl: maskUrl(result.target) };
   }
-  // Filtra lado JS: só versões aplicadas há >24h (sem `inserted_at` no schema).
+  // Filtra lado JS: só versões no escopo do gate (sem `inserted_at` no schema).
+  const firstSeen = loadFirstSeenMap();
   const allVersions = result.rows.map((r) => r.version).filter(Boolean);
-  const versions = allVersions.filter(isOlderThan24h);
+  const versions = allVersions.filter((v) => isOlderThan24h(v, firstSeen));
   return {
     kind: 'live',
     source: result.source,
@@ -248,7 +288,7 @@ async function main() {
 
   if (missing.length > 0) {
     process.stderr.write(
-      `❌ migration-receipts: ${missing.length} versão(ões) aplicada(s) há >24h sem recibo em MIGRATIONS_SYNC_LOG.md:\n` +
+      `❌ migration-receipts: ${missing.length} versão(ões) no escopo do gate (aplicada há >24h, ou sem data real de aplicação) sem recibo em MIGRATIONS_SYNC_LOG.md:\n` +
         missing.slice(0, 20).map((v) => `   - ${v}`).join('\n') +
         (missing.length > 20 ? `\n   ... e mais ${missing.length - 20}` : '') +
         '\n\nCorrija: registrar o recibo via scripts/append-migration-receipt.mjs ou pelo workflow db-apply-migration.yml\n',
@@ -263,7 +303,27 @@ async function main() {
   process.exit(0);
 }
 
-main().catch((err) => {
-  process.stderr.write(`[migration-receipts] erro inesperado: ${err.message}\n`);
-  process.exit(2);
-});
+// main() só roda quando o script é EXECUTADO. Sem esta guarda, importar o módulo
+// (é o que os testes das funções puras fazem) dispararia o gate — e concludeCheck
+// chama process.exit, derrubando o runner no meio da coleta.
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  const resolve = (p) => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return p;
+    }
+  };
+  // realpath nos DOIS lados: import.meta.url já vem resolvido pelo loader ESM, então
+  // comparar com argv[1] cru faz o gate sair calado (exit 0) quando o caminho de
+  // invocação passa por symlink.
+  return resolve(fileURLToPath(import.meta.url)) === resolve(path.resolve(process.argv[1]));
+})();
+
+if (isMain) {
+  main().catch((err) => {
+    process.stderr.write(`[migration-receipts] erro inesperado: ${err.message}\n`);
+    process.exit(2);
+  });
+}

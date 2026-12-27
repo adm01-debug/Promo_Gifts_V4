@@ -302,15 +302,17 @@ export default function CrmDealDetailPage() {
               <RefreshCw className={`mr-1.5 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
               Atualizar
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate(`/orcamentos/${deal.quote_id}`)}
-              data-testid="crm-deal-open-quote"
-            >
-              <FileText className="mr-1.5 h-4 w-4" />
-              Abrir orçamento
-            </Button>
+            {deal.quote_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/orcamentos/${deal.quote_id}`)}
+                data-testid="crm-deal-open-quote"
+              >
+                <FileText className="mr-1.5 h-4 w-4" />
+                Abrir orçamento
+              </Button>
+            )}
             {deal.pdf_url && (
               <Button size="sm" asChild>
                 <a
@@ -378,7 +380,7 @@ export default function CrmDealDetailPage() {
                 </span>
               </InfoRow>
               <InfoRow label="Orçamento de origem">
-                {deal.quote_number ? (
+                {deal.quote_number && deal.quote_id ? (
                   <button
                     type="button"
                     className="text-primary underline-offset-4 hover:underline"
@@ -387,7 +389,7 @@ export default function CrmDealDetailPage() {
                     {deal.quote_number}
                   </button>
                 ) : (
-                  '—'
+                  <span data-testid="crm-deal-no-quote">Negócio aberto no CRM (sem orçamento)</span>
                 )}
               </InfoRow>
               <InfoRow label="Origem">{getCrmDealSourceLabel(deal)}</InfoRow>

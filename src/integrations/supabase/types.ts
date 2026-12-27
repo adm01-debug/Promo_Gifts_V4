@@ -11803,7 +11803,9 @@ export type Database = {
           expires_at?: string | null
           id?: string
           kit_id: string
-          seller_id: string
+          // NOT NULL no banco, mas `trg_owner__kit_share_tokens__seller_id`
+          // preenche `auth.uid()` no INSERT: o cliente nunca informa o vendedor.
+          seller_id?: string
           status?: string
           token?: string
           updated_at?: string
@@ -35875,6 +35877,44 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_commercial_rules: {
+        Row: {
+          default_discount_percent: number
+          id: string
+          min_order_mode: string
+          min_order_value: number
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          default_discount_percent?: number
+          id?: string
+          min_order_mode?: string
+          min_order_value?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          default_discount_percent?: number
+          id?: string
+          min_order_mode?: string
+          min_order_value?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_commercial_rules_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       quote_comments: {
         Row: {
           content: string
@@ -38415,6 +38455,7 @@ export type Database = {
           set_by: string | null
           updated_at: string
           user_id: string
+          uses_default: boolean
         }
         Insert: {
           approval_required_above?: number | null
@@ -38426,6 +38467,7 @@ export type Database = {
           set_by?: string | null
           updated_at?: string
           user_id: string
+          uses_default?: boolean
         }
         Update: {
           approval_required_above?: number | null
@@ -38437,6 +38479,7 @@ export type Database = {
           set_by?: string | null
           updated_at?: string
           user_id?: string
+          uses_default?: boolean
         }
         Relationships: [
           {
@@ -60353,6 +60396,17 @@ export type Database = {
         }
         Returns: string
       }
+      enviar_orcamento_ao_cliente: {
+        Args: {
+          p_cadencia_id?: string
+          p_cadencia_nome?: string
+          p_canais: string[]
+          p_quote_id: string
+          p_simular?: boolean
+          p_validade?: string
+        }
+        Returns: Json
+      }
       ensure_default_favorite_list: {
         Args: { _user_id: string }
         Returns: string
@@ -65159,6 +65213,7 @@ export type Database = {
       purge_old_crm_callback_events: { Args: never; Returns: number }
       purge_old_login_attempts: { Args: never; Returns: number }
       purge_old_rate_limits: { Args: never; Returns: number }
+      quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
       rate_limit_check: {
         Args: {
           _endpoint: string

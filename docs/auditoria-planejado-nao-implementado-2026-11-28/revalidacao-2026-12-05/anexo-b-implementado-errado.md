@@ -301,12 +301,30 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P0 — P0 #56 — alçada máxima de desconto (approval_required_above) dada como resolvida, mas só o front a respeita
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+> **Status 2026-12-17:** `resolvido`. O quadro abaixo ("1b32f408 ... a trava só no front") está desatualizado.
+> Medido no corpo das funções em produção: `fn_quotes_validate_discount`,
+> `request_discount_approval_transactional` e `assert_quote_discount_integrity` já chamam
+> `public.quote_discount_approval_threshold(...)` e tratam `approval_required_above` separadamente de
+> `max_discount_percent`. `fn_ensure_seller_discount_limit` não decide desconto (só cria o limite zero ao virar
+> vendedor), então não ter a alçada é o comportamento correto.
 
 ### P0 — P0 #61 e #62 — validação de preço no servidor incompleta
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+> **Status 2026-12-17:** `resolvido`. Medido em produção (`doufsxqlfjyuvxuezpln`) com `pg_proc`:
+> `fn_quote_assert_server_price(jsonb)` e `fn_kit_quote_assert_server_price(jsonb, jsonb)` existem, e ambos
+> os fluxos as chamam — `create_quote_transactional`/`update_quote_transactional` para o orçamento normal e
+> `create_kit_quote_transactional` para o de kit (`usa_kit_assert = t`). As funções têm `REVOKE ... FROM PUBLIC`
+> e `FROM anon`, com `EXECUTE` só para `authenticated` e `service_role` (`20261130013904`, linhas 104-106).
+- Impacto: o preço do item não vem do cliente; a RPC compara com `products.sale_price` do banco e recusa divergência.
 
 ### P0 — P0 #41 — webhooks-resilience dado como resolvido com 2 casos ainda it.todo
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+> **Status 2026-12-17:** `resolvido`. Medido em produção: existe fila de retry real (`public.webhook_outbox`
+> com `attempts`, `max_attempts`, `next_attempt_at`, `error_message`, `sent_at`), processada por
+> `fn_process_webhook_outbox_batch` com `FOR UPDATE SKIP LOCKED`, backoff `POWER(2, LEAST(attempts+1,5))`
+> minutos e promoção a `dead_letter`. A premissa do `it.todo` ("não existe fila no repo") era falsa; o todo foi
+> substituído por comentário com a evidência e a regra passou a ser provada em
+> `tests/sql/webhook-outbox/` (6 cenários, `npm run test:webhook-outbox:postgres`).
 
 ## Efeito real dos commits mergeados de 28/11 a 05/12
 

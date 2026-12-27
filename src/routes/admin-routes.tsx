@@ -55,6 +55,7 @@ import {
   RolePermissionsPage,
   RolesPage,
   SellerDiscountLimitsAdminPage,
+  MfaPendenciasPage,
   AuditSuitePage,
   SidebarQAPage,
   StorageTestPage,
@@ -75,6 +76,7 @@ import {
   AdminCurvaAbcPage,
   AdminFilaImagensAsiaPage,
   AdminCategoriaRevisarPage,
+  AdminPortaoPublicacaoPage,
 } from './lazy-pages';
 
 /**
@@ -96,6 +98,7 @@ export const adminRoutes = (
       <Route path="/admin/vinculos-vendedor-crm" element={<AdminCrmSellerLinksPage />} />
       <Route path="/admin/limites-desconto" element={<SellerDiscountLimitsAdminPage />} />
       <Route path="/admin/rls-denials" element={<RlsDenialsAdminPage />} />
+      <Route path="/admin/mfa-pendencias" element={<MfaPendenciasPage />} />
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/colaboradores" element={<AdminColaboradoresPage />} />
@@ -136,6 +139,7 @@ export const adminRoutes = (
       <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
       <Route path="/admin/fila-imagens-asia" element={<AdminFilaImagensAsiaPage />} />
       <Route path="/admin/categoria-a-revisar" element={<AdminCategoriaRevisarPage />} />
+      <Route path="/admin/portao-publicacao" element={<AdminPortaoPublicacaoPage />} />
 
       <Route
         path="/admin/performance"

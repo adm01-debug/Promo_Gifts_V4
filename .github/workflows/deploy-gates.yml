@@ -618,6 +618,30 @@ jobs:
       # destino mais fundo, codigos ignorados, nunca rebaixa, locked_fields, WARNING em erro e painel.
       - name: Validate category de-para engine on isolated PG17
         run: npm run test:depara-categoria:postgres
+      # Suites SQL reais que existiam em tests/sql/ mas nenhum workflow executava
+      # (o script npm ja existia em parte; as tres restantes nem tinham script).
+      # Cada runner sobe o proprio PostgreSQL 17 em container com --network none e
+      # sai com missing_prerequisite (exit 0) quando o Docker nao esta disponivel.
+      - name: Validate kit quote transactional RPC on isolated PG17
+        run: npm run test:kit-quote:postgres
+      - name: Validate kit fit parity TS x SQL on isolated PG17
+        run: npm run test:kit-fit-parity:postgres
+      - name: Validate quote comments contract on isolated PG17
+        run: npm run test:quote-comments:postgres
+      - name: Validate SPOT customization ingest on isolated PG17
+        run: npm run test:spot-customization-ingest:postgres
+      - name: Validate custom kits RLS on isolated PG17
+        run: npm run test:custom-kits-rls:postgres
+      - name: Validate quote status transitions on isolated PG17
+        run: npm run test:quote-transitions:postgres
+      - name: Validate quote discount invariant on isolated PG17
+        run: npm run test:quote-discount-invariant:postgres
+      - name: Validate promo code contract on isolated PG17
+        run: npm run test:promo-code:postgres
+      - name: Validate anon supplier code exposure on isolated PG17
+        run: npm run test:anon-codigo-fornecedor:postgres
+      - name: Validate SPOT catalog sync on isolated PG17
+        run: npm run test:spot-catalog-sync:postgres
       - name: Block frontend promotion until canonical quote RPC contract is live
         run: npm run check:quote-rpc:canonical -- --require-live
         env:

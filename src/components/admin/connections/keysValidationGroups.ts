@@ -1,4 +1,4 @@
-import { Database, Briefcase, Trophy, Workflow, Plug } from 'lucide-react';
+import { Database, Trophy, Workflow, Plug } from 'lucide-react';
 
 /**
  * Contrato canônico de chaves esperadas por feature.
@@ -80,38 +80,9 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     ],
   },
   {
-    id: 'bitrix24',
-    label: 'Bitrix24',
-    description: 'Integração CRM Bitrix24 (sync de orçamentos, deals e contatos).',
-    Icon: Briefcase,
-    uiSurfaces: ['Sync de orçamentos → Bitrix24', '/admin/conexoes › Bitrix24'],
-    keys: [
-      {
-        name: 'BITRIX24_WEBHOOK_URL',
-        severity: 'required',
-        impact: 'Sem webhook, nenhum payload é entregue ao Bitrix24.',
-      },
-      {
-        name: 'BITRIX24_DOMAIN',
-        severity: 'required',
-        impact: 'Necessário para construir URLs e validar tenant.',
-      },
-      {
-        name: 'BITRIX24_USER_ID',
-        severity: 'required',
-        impact: 'Identifica o usuário-bot que cria os registros.',
-      },
-      {
-        name: 'BITRIX24_TOKEN',
-        severity: 'required',
-        impact: 'Token de autenticação do webhook Bitrix24.',
-      },
-    ],
-  },
-  {
     id: 'promo_champions',
     label: 'Promo Champions',
-    description: 'CRM interno (sucessor do Bitrix24) que recebe orçamentos, itens e gravações.',
+    description: 'CRM interno que recebe orçamentos, itens e gravações.',
     Icon: Trophy,
     uiSurfaces: ['Enviar ao CRM', '/admin/conexoes › Promo Champions'],
     keys: [
@@ -123,7 +94,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       {
         name: 'QUOTE_SYNC_API_KEY',
         severity: 'required',
-        impact: 'Sem a chave, o quote-sync-promo-champions responde 503 e o Champions rejeita com 401.',
+        impact:
+          'Sem a chave, o quote-sync-promo-champions responde 503 e o Champions rejeita com 401.',
       },
     ],
   },
@@ -161,4 +133,3 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     ],
   },
 ];
-

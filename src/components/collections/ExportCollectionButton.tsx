@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import type { Product } from '@/hooks/products';
-import { formatCurrency } from '@/lib/format';
+import { formatProductPrice } from '@/lib/format';
 import { toErrorMessage } from '@/lib/to-error-message';
 
 interface Props {
@@ -175,7 +175,7 @@ export function ExportCollectionButton({ products, variantMap, notesMap, collect
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(20);
         doc.setFontSize(11);
-        doc.text(formatCurrency(p.price ?? 0), x + 4, y + cellH * 0.6 + 22);
+        doc.text(formatProductPrice(p.price), x + 4, y + cellH * 0.6 + 22);
 
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7);

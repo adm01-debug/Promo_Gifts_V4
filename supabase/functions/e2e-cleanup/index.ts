@@ -21,6 +21,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
 import { E2eCleanupSchemas } from "../_shared/contracts/schemas/e2e-cleanup.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
+import { compatErrorResponse } from '../_shared/contracts/legacy-compat.ts';
 
 type E2ERateLimitRow = {
   allowed: boolean;
@@ -200,9 +201,10 @@ Deno.serve(async (req: Request) => {
         name_filter_prefix: nameFilterPrefix,
         duration_ms: Date.now() - startMs,
       });
-      return jsonResponse(
-        { ok: false, error: 'nameFilterPrefix must be a canonical [E2E] prefix' },
-        400,
+      const message = 'nameFilterPrefix must be a canonical [E2E] prefix';
+      return compatErrorResponse(
+        'validation_failed', { ..._reqCorsHeaders, ...contractResponseHeaders }, { ok: false, error: message },
+        [{ path: 'nameFilterPrefix', code: 'invalid_string', message }], message,
       );
     }
 

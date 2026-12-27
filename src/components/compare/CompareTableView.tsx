@@ -29,6 +29,7 @@ import type { CompareVariantInfo } from '@/stores/useComparisonStore';
 // Runtime/UI Product (from useProducts) — distinct from src/types/product.ts (DB-oriented).
 import type { Product } from '@/types/product-catalog';
 import { leadTimeProxy, leadTimeLabel } from '@/lib/comparison-utils';
+import { formatProductPrice } from '@/lib/format';
 
 export interface CompareEntry {
   product: Product;
@@ -60,6 +61,7 @@ export function CompareTableView({
   differencesOnly = false,
 }: CompareTableViewProps) {
   const navigate = useNavigate();
+  const priceFormatter = (v: number) => formatProductPrice(v, formatCurrency);
   const headerSentinelRef = useRef<HTMLDivElement | null>(null);
   const [headerStuck, setHeaderStuck] = useState(false);
   const [hoveredVariant, setHoveredVariant] = useState<Record<number, string | null>>({});
@@ -135,7 +137,9 @@ export function CompareTableView({
                     {entry.product.name}
                   </span>
                   <span className="text-xs font-bold tabular-nums text-primary">
-                    {formatCurrency(entry.product.price)}
+                    {Number.isFinite(entry.product.price) && entry.product.price > 0
+                      ? formatCurrency(entry.product.price)
+                      : 'Sob consulta'}
                   </span>
                 </div>
               ))}
@@ -232,15 +236,17 @@ export function CompareTableView({
               <HighlightedNumberRow
                 label="Preço unitário"
                 products={products}
-                valueFn={(p) => p.price}
-                renderFn={(v) => formatCurrency(v)}
+                valueFn={(p) => (p.price > 0 ? p.price : NaN)}
+                renderFn={(v) =>
+                  Number.isFinite(v) && v > 0 ? formatCurrency(v) : 'Sob consulta'
+                }
                 mode="lower-is-better"
                 renderExtra={(p, idx) => (
                   <HistoricalPriceOverlay
                     productId={p.id}
                     variantId={variantIdByIndex[idx]}
                     currentPrice={p.price}
-                    formatCurrency={formatCurrency}
+                    formatCurrency={priceFormatter}
                   />
                 )}
               />
@@ -270,8 +276,13 @@ export function CompareTableView({
               <HighlightedNumberRow
                 label="Custo total (qtd. mín.)"
                 products={products}
-                valueFn={(p) => Number(p.price ?? 0) * Number(p.minQuantity ?? 1)}
-                renderFn={(v) => formatCurrency(v)}
+                valueFn={(p) => {
+                  const total = Number(p.price ?? 0) * Number(p.minQuantity ?? 1);
+                  return total > 0 ? total : NaN;
+                }}
+                renderFn={(v) =>
+                  Number.isFinite(v) && v > 0 ? formatCurrency(v) : 'Sob consulta'
+                }
                 mode="lower-is-better"
                 subtitle="TCO"
               />
@@ -462,7 +473,7 @@ export function CompareTableView({
                 </TableCell>
                 {products.map((p, idx) => (
                   <TableCell key={`alt-${idx}`} className="align-top">
-                    <OtherSuppliersRow product={p} formatCurrency={formatCurrency} />
+                    <OtherSuppliersRow product={p} formatCurrency={priceFormatter} />
                   </TableCell>
                 ))}
               </TableRow>
