@@ -7,10 +7,12 @@ const mocks = vi.hoisted(() => ({
   selects: [] as string[],
   filtros: [] as string[],
   resposta: { data: [] as unknown, error: null as unknown },
+  rpc: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    rpc: mocks.rpc,
     from: (tabela: string) => ({
       select: (cols: string) => {
         mocks.selects.push(`${tabela}|${cols}`);
@@ -127,15 +129,33 @@ describe('useProductIncludedPackagings', () => {
     expect(result.current.data?.[0].print_areas).toHaveLength(2);
   });
 
-  it('pede setup_cost e unit_cost só com includeCosts', async () => {
+  it('sem includeCosts não pede custo a ninguém', async () => {
+    mocks.resposta = { data: [LINHA], error: null };
+    const { result } = renderHook(() => useProductIncludedPackagings('prod-1'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it('com includeCosts, o custo vem da função do banco e casa pela técnica', async () => {
+    const tecnica = LINHA.included_packaging_techniques[0];
+    mocks.rpc.mockResolvedValue({
+      data: [
+        { technique_id: tecnica.id, has_custom_pricing: true, setup_cost: 50, unit_cost: 1.5 },
+      ],
+      error: null,
+    });
     mocks.resposta = { data: [LINHA], error: null };
     const { result } = renderHook(
       () => useProductIncludedPackagings('prod-1', { includeCosts: true }),
       { wrapper },
     );
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mocks.selects[0]).toContain('setup_cost');
-    expect(mocks.selects[0]).toContain('unit_cost');
+    expect(mocks.rpc).toHaveBeenCalledWith('fn_custos_embalagem_inclusa', {
+      p_product_id: 'prod-1',
+    });
+    expect(mocks.selects[0]).not.toContain('unit_cost');
+    const lida = result.current.data?.[0].techniques.find((t) => t.id === tecnica.id);
+    expect(lida).toMatchObject({ setup_cost: 50, unit_cost: 1.5 });
   });
 
   it('propaga erro do banco', async () => {

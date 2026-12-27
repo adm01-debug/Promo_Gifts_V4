@@ -71,7 +71,6 @@ const AREA_COLUMNS =
 
 const TECHNIQUE_COLUMNS =
   'id, technique_name, is_recommended, min_quantity, max_colors, display_order, active';
-const TECHNIQUE_COST_COLUMNS = `${TECHNIQUE_COLUMNS}, has_custom_pricing, setup_cost, unit_cost`;
 
 function byOrder<T extends { display_order: number | null }>(a: T, b: T): number {
   return (a.display_order ?? 9999) - (b.display_order ?? 9999);
@@ -121,10 +120,14 @@ export function useProductIncludedPackagings(
     gcTime: 10 * 60_000,
     retry: 1,
     queryFn: async (): Promise<IncludedPackaging[]> => {
+      // O custo não sai pela leitura da tabela: vem de uma função que confere quem pode ver.
+      const custos = includeCosts
+        ? supabase.rpc('fn_custos_embalagem_inclusa', { p_product_id: productId! })
+        : null;
       const { data, error } = await supabase
         .from('product_included_packagings')
         .select(
-          `${BASE_COLUMNS}, included_packaging_print_areas(${AREA_COLUMNS}), included_packaging_techniques(${includeCosts ? TECHNIQUE_COST_COLUMNS : TECHNIQUE_COLUMNS})`,
+          `${BASE_COLUMNS}, included_packaging_print_areas(${AREA_COLUMNS}), included_packaging_techniques(${TECHNIQUE_COLUMNS})`,
         )
         .eq('product_id', productId!)
         .eq('active', true)
@@ -132,7 +135,15 @@ export function useProductIncludedPackagings(
         .order('created_at', { ascending: true })
         .overrideTypes<RawPackaging[], { merge: false }>();
       if (error) throw error;
-      return mapIncludedPackagings(data ?? []);
+      const pacotes = mapIncludedPackagings(data ?? []);
+      if (!custos) return pacotes;
+      const { data: linhas, error: erroCusto } = await custos;
+      if (erroCusto) throw erroCusto;
+      const porTecnica = new Map(linhas.map(({ technique_id, ...custo }) => [technique_id, custo]));
+      return pacotes.map((p) => ({
+        ...p,
+        techniques: p.techniques.map((t) => ({ ...t, ...porTecnica.get(t.id) })),
+      }));
     },
   });
 }

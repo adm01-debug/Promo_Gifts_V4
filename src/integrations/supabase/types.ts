@@ -65227,6 +65227,15 @@ export type Database = {
       purge_old_login_attempts: { Args: never; Returns: number }
       purge_old_rate_limits: { Args: never; Returns: number }
       quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
+      fn_custos_embalagem_inclusa: {
+        Args: { p_product_id: string }
+        Returns: {
+          has_custom_pricing: boolean
+          setup_cost: number
+          technique_id: string
+          unit_cost: number
+        }[]
+      }
       quote_trocar_vendedor: {
         Args: { p_quote_id: string; p_vendedor: string }
         Returns: undefined
