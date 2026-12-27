@@ -193,6 +193,8 @@ function installFetchStub(opts: {
   rateLimitStore?: Map<string, RateLimitRow>;
   championsUrl?: string;
   championsThrows?: boolean;
+  /** fn_item_fora_confirmacao por item; ausente = o banco respondeu erro. */
+  confirmacoes?: Record<string, string>;
 }): {
   captured: CapturedRequest[];
   postgrest: CapturedRequest[];
@@ -283,6 +285,15 @@ function installFetchStub(opts: {
         } catch { /* ignore */ }
         return new Response(null, { status: 204, headers: { "content-type": "application/json" } });
       }
+    }
+
+    if (url.includes("/rest/v1/rpc/fn_item_fora_confirmacao")) {
+      const id = JSON.parse(body).p_quote_item_id;
+      const situacao = opts.confirmacoes?.[id];
+      return new Response(JSON.stringify(situacao ?? { message: "fora do ar" }), {
+        status: situacao ? 200 : 500,
+        headers: { "content-type": "application/json" },
+      });
     }
 
     // PostgREST: quote_items (com gravações embutidas)
@@ -1112,5 +1123,51 @@ Deno.test("buildChampionsQuote: fornecedor grava, mas falta a técnica ou o loca
     ]);
     assertEquals(r.ok, false);
     if (!r.ok) assertEquals(r.missing, ["items[0].gravacao_do_fornecedor"]);
+  }
+});
+
+Deno.test("buildChampionsQuote: diz se o valor de cada item está confirmado", () => {
+  const [caneca] = defaultItems();
+  const fora = (confirmacao: string | null, unit_price: number) => ({
+    ...caneca, id: `fora-${confirmacao}`, product_id: null, sourced_item_id: "s1", confirmacao,
+    unit_price, subtotal: unit_price * 100, quote_item_personalizations: [],
+  });
+  const r = buildChampionsQuote({ ...defaultQuoteRow(), shipping_type: "fob_pre", shipping_cost: 10 }, [
+    caneca, fora("confirmado", 10), fora("falta_custo", 0), fora("falta_confirmar", 10), fora("custo_subiu", 10), fora(null, 10),
+    { ...caneca, id: "zerado", unit_price: 0, subtotal: 0 },
+  ] as never);
+  assert(r.ok, JSON.stringify(r));
+  const itens = (r.quote as { items: Record<string, unknown>[] }).items;
+  assertEquals(itens.map((i) => [i.valor_situacao, i.a_confirmar_motivo]), [
+    ["confirmado", undefined],
+    ["confirmado", undefined],
+    ["a_confirmar", "sem_valor"],
+    ["a_confirmar", "falta_confirmar"],
+    ["a_confirmar", "custo_subiu"],
+    ["a_confirmar", "falta_confirmar"], // sem resposta do banco nunca é "confirmado"
+    [undefined, undefined], // zero sem explicação: o Champions trata como a confirmar
+    ["confirmado", undefined], // frete
+  ]);
+  assertEquals(itens.filter((i) => i.valor_situacao === "a_confirmar").every((i) => !!i.a_confirmar_texto), true);
+});
+
+Deno.test({ name: "envio: pergunta ao banco se Compras confirmou; sem resposta, não diz que sim", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const [caneca] = defaultItems();
+  const itens = ["a", "b"].map((id) => ({ ...caneca, id, product_id: null, sourced_item_id: "s1", quote_item_personalizations: [] }));
+  const stub = installFetchStub({
+    championsResponse: { status: 200, body: { ok: true } },
+    items: itens as never,
+    confirmacoes: { a: "confirmado" },
+  });
+  try {
+    const res = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
+    assertEquals(res.status, 200);
+    const enviados = JSON.parse(stub.captured[0].body).quote.items as Record<string, unknown>[];
+    assertEquals(enviados.map((i) => [i.valor_situacao, i.a_confirmar_motivo]), [
+      ["confirmado", undefined],
+      ["a_confirmar", "falta_confirmar"],
+    ]);
+  } finally {
+    stub.restore();
   }
 });
