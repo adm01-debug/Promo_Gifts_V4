@@ -30,6 +30,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { BoxFinishSelect } from '@/components/kit-builder/BoxFinishSelect';
 import {
   Select,
   SelectContent,
@@ -702,30 +703,12 @@ export function BoxSelector({
                 )}
 
                 {finishes.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">Acabamento</Label>
-                    <Select
-                      value={filters.finish || '_all'}
-                      onValueChange={(value) =>
-                        onFiltersChange({
-                          ...filters,
-                          finish: value === '_all' ? undefined : value,
-                        })
-                      }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Todos os acabamentos" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="_all">Todos os acabamentos</SelectItem>
-                        {finishes.map((finish) => (
-                          <SelectItem key={finish} value={finish}>
-                            {finish}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <BoxFinishSelect
+                    finishes={finishes}
+                    catalog={stableBoxCatalog}
+                    filters={filters}
+                    onFiltersChange={onFiltersChange}
+                  />
                 )}
               </div>
 
