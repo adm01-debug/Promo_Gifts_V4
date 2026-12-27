@@ -29,6 +29,21 @@
       "por": ["20261227154000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo, que ainda mantém o acesso do service_role (comparado em 26/12/2026)"
     },
+    "20261227160500": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261227160500_dp_colaboradores_schema_real.sql",
+      "por": ["(banco do Departamento Pessoal)"],
+      "motivo": "o destino é o projeto do DP, não o do Gifts; aqui a tabela colaboradores não existe"
+    },
+    "20270103180000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103180000_mfa_aal2_supervisor_policies.sql",
+      "por": ["20261226103000"],
+      "motivo": "era 20261226090000, número da indice_hash_das_fotos_volta; o objetivo já está em produção pela versão aplicada, que é a que vale (comparado em 27/12/2026)"
+    },
+    "20270103181000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103181000_rotinas_que_falham_em_silencio.sql",
+      "por": ["20261225160000"],
+      "motivo": "era 20261227140000, número repetido; os mesmos itens já estão em produção pela versão aplicada, muda só a âncora usada para incluir CI_VITALITY_SECRET (comparado em 27/12/2026)"
+    },
     "20261227151000": {
       "por": ["20270102090000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
