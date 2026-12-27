@@ -42,17 +42,10 @@ export async function fetchProductIntelligenceAll(): Promise<{
   rows: ProductIntelligenceRanking[];
   error: { message?: string } | null;
 }> {
-  // Explicit return type avoids TS2589 from ReturnType<typeof supabase.rpc> deep instantiation.
-  type RpcPage = { data: unknown; error: { message?: string } | null };
-  type AnyRpc = (fn: string) => {
-    order: (
-      column: string,
-      options: { ascending: boolean },
-    ) => { range: (from: number, to: number) => PromiseLike<RpcPage> };
-  };
   const rows: ProductIntelligenceRanking[] = [];
   for (let from = 0; ; from += POSTGREST_PAGE_SIZE) {
-    const page = await (supabase.rpc as unknown as AnyRpc)('fn_get_product_intelligence_all')
+    const page = await supabase
+      .rpc('fn_get_product_intelligence_all')
       .order('product_id', { ascending: true })
       .range(from, from + POSTGREST_PAGE_SIZE - 1);
     if (page.error) return { rows, error: page.error };
