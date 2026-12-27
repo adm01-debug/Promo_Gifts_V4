@@ -23,6 +23,18 @@
 5. Pendências: audit_log da troca é automático em `integration_credentials`;
    para GitHub Secrets anotar a data em `docs/SECURITY.md` §rotação.
 
+## Cadastrar um segredo externo (POP)
+
+1. Na edge, ler sempre por `resolveCredential('NOME')` (`_shared/credentials.ts`): banco primeiro
+   (`integration_credentials`), ambiente da edge como reserva. Nunca `Deno.env.get` direto em código novo.
+2. Para aparecer em `/admin/conexoes`, o nome entra na lista `ALLOWED_SECRETS` de
+   `supabase/functions/secrets-manager/index.ts` (PR + deploy da função).
+3. Gravar o valor pela tela `/admin/conexoes` (audita em `secret_rotation_log`). Se o nome não estiver na lista:
+   Supabase → Edge Functions → Secrets. Nunca por SQL nem em arquivo versionado.
+4. Testar a conexão pela própria tela e registrar dono e cadência na tabela abaixo.
+
+`EXTERNAL_CRM_*` já segue esse caminho. A cópia antiga no ambiente da edge só sai depois de conferida no painel.
+
 ## Armadilhas conhecidas
 
 - Senha do Postgres Supabase tem que bater com `PGPASSWORD` no GitHub — trocar
