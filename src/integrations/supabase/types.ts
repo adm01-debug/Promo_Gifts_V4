@@ -65227,6 +65227,18 @@ export type Database = {
       purge_old_login_attempts: { Args: never; Returns: number }
       purge_old_rate_limits: { Args: never; Returns: number }
       quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
+      quote_trocar_vendedor: {
+        Args: { p_quote_id: string; p_vendedor: string }
+        Returns: undefined
+      }
+      quote_vendedores: {
+        Args: never
+        Returns: {
+          ativo: boolean
+          nome: string
+          user_id: string
+        }[]
+      }
       rate_limit_check: {
         Args: {
           _endpoint: string

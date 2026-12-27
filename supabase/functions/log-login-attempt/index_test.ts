@@ -40,6 +40,8 @@ let currentMock: MockConfig = {
   rateLimitMode: { kind: "allow", remaining: 9 },
 };
 
+let lastInsertBody = "";
+
 async function startMockServer(): Promise<{ url: string; shutdown: () => Promise<void> }> {
   const controller = new AbortController();
   const server = Deno.serve(
@@ -72,7 +74,7 @@ async function startMockServer(): Promise<{ url: string; shutdown: () => Promise
       if (url.pathname === "/rest/v1/login_attempts") {
         const m = currentMock.insertMode;
         // Drain body — o cliente Supabase espera o corpo consumido.
-        await req.text().catch(() => "");
+        lastInsertBody = await req.text().catch(() => "");
         switch (m.kind) {
           case "ok":
             return new Response("[]", { status: 201, headers: { "Content-Type": "application/json" } });
@@ -342,6 +344,22 @@ for (const s of CLIENT_PAYLOAD_SQLSTATES) {
     assertEquals((last.body as { error: string }).error, "Payload rejeitado pelo banco");
   });
 }
+
+/* \u0000 e surrogate solto (emoji cortado) são recusados pelo banco/PostgREST:
+   têm de ser limpos antes do insert, para a tentativa ser gravada. */
+t("texto com \\u0000 e surrogate solto é limpo antes do insert", async () => {
+  withMock({ insertMode: { kind: "ok" }, rateLimitMode: { kind: "allow" } });
+  const { status } = await callHandler(makeReq({
+    email: "u@e.com",
+    success: false,
+    failure_reason: "senha\u0000 errada \ud800",
+    user_agent: "ua\udc00\u0000 \ud83d\ude00",
+  }));
+  assertEquals(status, 200);
+  const row = JSON.parse(lastInsertBody);
+  assertEquals(row.failure_reason, "senha errada \ufffd");
+  assertEquals(row.user_agent, "ua\ufffd \ud83d\ude00");
+});
 
 t("PostgREST 500 → 200 fallback db_insert_failed", async () => {
   withMock({ insertMode: { kind: "http_5xx", status: 500 }, rateLimitMode: { kind: "allow" } });

@@ -65,9 +65,7 @@ globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
   record(input, init);
   if (nextReply.throw) throw nextReply.throw;
   const body =
-    nextReply.bodyText !== undefined
-      ? nextReply.bodyText
-      : JSON.stringify(nextReply.body ?? {});
+    nextReply.bodyText !== undefined ? nextReply.bodyText : JSON.stringify(nextReply.body ?? {});
   return new Response(body, {
     status: nextReply.status,
     headers: { 'Content-Type': 'application/json' },
@@ -262,5 +260,22 @@ describe('magazineService.getPublicByToken — token fuzz (30 casos)', () => {
     expect(call.url).toContain(`token=${encodeURIComponent(tok)}`);
     // nunca vaza authorization
     expect(call.headers.authorization).toBeUndefined();
+  });
+});
+
+describe('loadPublicByToken separa link inválido de falha momentânea', () => {
+  it.each([401, 404, 410])('HTTP %i → null (link inválido)', async (status) => {
+    nextReply = { status, body: {} };
+    expect(await magazineService.loadPublicByToken('tok')).toBeNull();
+  });
+
+  it.each([429, 500, 503])('HTTP %i → unavailable (tentar de novo)', async (status) => {
+    nextReply = { status, body: {} };
+    expect(await magazineService.loadPublicByToken('tok')).toBe('unavailable');
+  });
+
+  it('sem rede → unavailable', async () => {
+    nextReply = { status: 200, throw: new Error('Failed to fetch') };
+    expect(await magazineService.loadPublicByToken('tok')).toBe('unavailable');
   });
 });

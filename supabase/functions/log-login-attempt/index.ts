@@ -111,6 +111,9 @@ function recordBreakerFailure(now: number = Date.now()): void {
 /* ------------------------------------------------------------------ */
 const CLIENT_PAYLOAD_SQLSTATES = new Set(["23503", "23514", "22P02"]);
 
+// \u0000 e surrogate solto fazem o banco recusar o insert; limpos, a tentativa é gravada.
+const textoLivre = (s: string) => s.toWellFormed().replaceAll("\u0000", "");
+
 /** Test-only reset (nunca chamado em produção). */
 export function __resetBreakerForTests(): void {
   breaker.failures = [];
@@ -230,8 +233,8 @@ export async function handleLogLoginAttempt(req: Request): Promise<Response> {
       ip_address,
       success,
       verified,
-      failure_reason: failure_reason || null,
-      user_agent: user_agent || null,
+      failure_reason: failure_reason ? textoLivre(failure_reason) : null,
+      user_agent: user_agent ? textoLivre(user_agent) : null,
     });
 
     if (error) {

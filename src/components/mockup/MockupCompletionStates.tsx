@@ -8,9 +8,8 @@
  * "Salvo" só aparece com persistência CONFIRMADA pelo dono do estado (a
  * existência da imagem não conta como salvo): quem chama informa `done`.
  *
- * Repetição: só a imagem tem repetição aqui, porque só ela tem produtor de
- * erro hoje (useMockupGenerator.ts:625). A gravação ainda não expõe erro
- * próprio, então não recebe botão que nunca apareceria.
+ * Repetição: a imagem se gera de novo e a gravação se repete sozinha, com a
+ * mesma imagem — gerar outra custaria uma chamada de IA à toa.
  */
 import type { ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, CloudOff, ImageIcon, Loader2, RotateCcw } from 'lucide-react';
@@ -24,6 +23,8 @@ export interface MockupCompletionState {
   status: MockupCompletionStatus;
   /** Mensagem daquela condição. Um erro aqui nunca esconde nenhuma outra condição. */
   error?: string | null;
+  /** Repetir só esta condição. */
+  onRetry?: () => void;
 }
 
 type CompletionLabels = Record<MockupCompletionStatus, string>;
@@ -149,6 +150,9 @@ export function MockupCompletionStates({
         labels={PROJECT_SAVE_LABELS}
         idleIcon={<CloudOff className="h-3.5 w-3.5" />}
         error={projectSave?.error}
+        retryLabel="Salvar de novo"
+        retryTestId="retry-project-save"
+        onRetry={projectSave?.onRetry}
       />
     </section>
   );

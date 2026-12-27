@@ -1,64 +1,25 @@
--- Rollback de 20261227120000_bitrix_tabelas_congeladas.sql
--- Restaura exatamente as policies que a migration substituiu (estado da main em 23/12/2026).
+-- Rollback de 20261227120000_catalogo_funcoes_de_gatilho_orfas
 --
--- ATENCAO: isto REABRE o furo de seguranca que a migration fechou. As policies abaixo
--- ("Service can manage clients/deals/sync logs", criadas em 20251214185703) sao FOR ALL
--- SEM `TO`, portanto valem tambem para `authenticated`, com USING (true) e WITH CHECK (true):
--- qualquer usuario logado consegue INSERT/UPDATE/DELETE nas tabelas bitrix_*.
--- Só rode isto se a migration precisar ser desfeita por um motivo maior que esse risco.
+-- Restaura os COMMENT das 5 funcoes exatamente como estavam em producao antes da migration
+-- (lidos de obj_description(oid,'pg_proc') em 18/12/2026). Duas nao tinham comentario nenhum:
+-- notify_new_order e log_mcp_key_changes, que voltam a NULL.
+--
+-- A migration so gravou texto em COMMENT: reverter nao mexe em corpo, assinatura, gatilho, GRANT,
+-- tabela ou dado, e nao religa nenhuma funcao. O unico efeito de reverter e perder o laudo e fazer
+-- o proximo agente refazer a analise (ou apagar por engano o que o dono mandou manter).
 
-DO $$
-BEGIN
-  IF to_regclass('public.bitrix_clients') IS NULL THEN RETURN; END IF;
+COMMENT ON FUNCTION public.notify_new_order() IS NULL;
 
-  DROP POLICY IF EXISTS bitrix_clients_select_congelado ON public.bitrix_clients;
-  DROP POLICY IF EXISTS bitrix_clients_service_escreve ON public.bitrix_clients;
+COMMENT ON FUNCTION public.log_mcp_key_changes() IS NULL;
 
-  DROP POLICY IF EXISTS org_members_view_clients ON public.bitrix_clients;
-  CREATE POLICY org_members_view_clients ON public.bitrix_clients
-    FOR SELECT TO authenticated USING (public.user_is_org_member(organization_id));
-  DROP POLICY IF EXISTS org_admins_manage_clients ON public.bitrix_clients;
-  CREATE POLICY org_admins_manage_clients ON public.bitrix_clients
-    FOR ALL TO authenticated
-    USING (public.is_org_owner_or_admin(organization_id))
-    WITH CHECK (public.is_org_owner_or_admin(organization_id));
-  DROP POLICY IF EXISTS "Authenticated users can view clients" ON public.bitrix_clients;
-  CREATE POLICY "Authenticated users can view clients" ON public.bitrix_clients
-    FOR SELECT TO authenticated USING (true);
-  DROP POLICY IF EXISTS "Service can manage clients" ON public.bitrix_clients;
-  CREATE POLICY "Service can manage clients" ON public.bitrix_clients
-    FOR ALL USING (true) WITH CHECK (true);
-END
-$$;
+COMMENT ON FUNCTION public.audit_mcp_api_keys_changes() IS
+  'Trigger de auditoria de MCP API keys. Executável apenas pelo trigger owner. T28 piloto Fase 3.';
 
-DO $$
-BEGIN
-  IF to_regclass('public.bitrix_deals') IS NULL THEN RETURN; END IF;
+COMMENT ON FUNCTION public.audit_mcp_key_insert() IS
+  'Trigger de auditoria de MCP key INSERT. service_role apenas. T28 piloto Fase 3.';
 
-  DROP POLICY IF EXISTS bitrix_deals_select_congelado ON public.bitrix_deals;
-  DROP POLICY IF EXISTS bitrix_deals_service_escreve ON public.bitrix_deals;
+COMMENT ON FUNCTION public.trg_update_is_thermal() IS
+  'Trigger para atualizar is_thermal quando properties mudam';
 
-  DROP POLICY IF EXISTS "Authenticated users can view deals" ON public.bitrix_deals;
-  CREATE POLICY "Authenticated users can view deals" ON public.bitrix_deals
-    FOR SELECT TO authenticated USING (true);
-  DROP POLICY IF EXISTS "Service can manage deals" ON public.bitrix_deals;
-  CREATE POLICY "Service can manage deals" ON public.bitrix_deals
-    FOR ALL USING (true) WITH CHECK (true);
-END
-$$;
-
-DO $$
-BEGIN
-  IF to_regclass('public.bitrix_sync_logs') IS NULL THEN RETURN; END IF;
-
-  DROP POLICY IF EXISTS bitrix_sync_logs_select_congelado ON public.bitrix_sync_logs;
-  DROP POLICY IF EXISTS bitrix_sync_logs_service_escreve ON public.bitrix_sync_logs;
-
-  DROP POLICY IF EXISTS "Authenticated users can view sync logs" ON public.bitrix_sync_logs;
-  CREATE POLICY "Authenticated users can view sync logs" ON public.bitrix_sync_logs
-    FOR SELECT TO authenticated USING (true);
-  DROP POLICY IF EXISTS "Service can manage sync logs" ON public.bitrix_sync_logs;
-  CREATE POLICY "Service can manage sync logs" ON public.bitrix_sync_logs
-    FOR ALL USING (true) WITH CHECK (true);
-END
-$$;
+-- system_error_logs nao tinha COMMENT antes da migration (obj_description = NULL).
+COMMENT ON TABLE public.system_error_logs IS NULL;

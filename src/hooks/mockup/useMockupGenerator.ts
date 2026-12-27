@@ -570,12 +570,7 @@ export function useMockupGenerator() {
       if (result.singleUrl && result.batchResults.length === 0) {
         setGeneratedMockup(result.singleUrl);
         const recordId = await saveMockupToHistory(result.singleUrl, areasWithLogos[0]);
-        if (recordId) {
-          savedProject.setLastSavedMockupUrl(result.singleUrl);
-          savedProject.setLastSavedLayoutMode('ai');
-          savedProject.setLastSavedArea(areasWithLogos[0]);
-          savedProject.setLastSavedRecordId(recordId);
-        }
+        savedProject.recordSave(result.singleUrl, areasWithLogos[0], recordId);
         showMockupSuccessToast({
           mockupUrl: result.singleUrl,
           productName: selectedProduct?.name ?? '',
@@ -592,11 +587,11 @@ export function useMockupGenerator() {
         // Áreas que não voltaram no lote ficam com erro próprio + regerar individual.
         const failed = failedAreaErrors(result.batchResults, areasWithLogos);
         if (failed) setAreaErrors(failed);
-        if (savedLast) {
-          savedProject.setLastSavedMockupUrl(savedLast.url);
-          savedProject.setLastSavedLayoutMode('ai');
-          savedProject.setLastSavedArea(savedLast.area);
-          savedProject.setLastSavedRecordId(savedLast.recordId);
+        if (savedLast) savedProject.recordSave(savedLast.url, savedLast.area, savedLast.recordId);
+        const shown = result.batchResults[0];
+        if (shown && savedLast?.url !== shown.url) {
+          const area = areasWithLogos.find((a) => a.id === shown.areaId) ?? areasWithLogos[0];
+          savedProject.recordSave(shown.url, area, null);
         }
         setGeneratedMockup(result.batchResults[0]?.url || result.singleUrl || null);
         setGeneratedBatchMockups(result.batchResults);

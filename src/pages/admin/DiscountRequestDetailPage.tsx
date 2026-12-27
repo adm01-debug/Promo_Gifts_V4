@@ -18,15 +18,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { ArrowLeft, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
-import { toast } from 'sonner';
-import { sanitizeError } from '@/lib/security/sanitize-error';
 import { DiscountApprovalAuditTrail } from '@/components/admin/DiscountApprovalAuditTrail';
 import { DiscountMarginAlert } from '@/components/admin/DiscountMarginAlert';
-import {
-  assertDiscountApprovalTransition,
-  darDecisionTarget,
-} from '@/lib/discount-approval-status-config';
-import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
+import { createRespondToApproval } from '@/hooks/quotes/discountApprovalResponder';
+import { useQuoteSellers } from '@/hooks/quotes/useQuoteSellers';
+import { ehCoordenador } from '@/lib/roles';
+import { pedidoEhMeu } from '@/lib/quotes/discountDecision';
 
 interface RequestRow {
   id: string;
@@ -39,7 +36,11 @@ interface RequestRow {
   status: 'approved' | 'pending' | 'rejected';
   created_at: string;
   responded_at: string | null;
+  version?: number;
   quotes?: {
+    seller_id?: string | null;
+    created_by?: string | null;
+    assigned_to?: string | null;
     quote_number?: string | null;
     client_name?: string | null;
     client_company?: string | null;
@@ -61,7 +62,8 @@ const STATUS_LABEL: Record<
 export default function DiscountRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { isAdmin, rolesLoaded } = useAuth();
+  const { user, isAdmin, roles, rolesLoaded } = useAuth();
+  const isCoordenador = ehCoordenador(roles);
   const qc = useQueryClient();
   const [adminNotes, setAdminNotes] = useState('');
 
@@ -73,58 +75,48 @@ export default function DiscountRequestDetailPage() {
         // rls-allow: admin via has_role; RLS filtra
         .from('discount_approval_requests')
         .select(
-          '*, quotes:quote_id(quote_number, client_name, client_company, total, real_discount_percent), seller:seller_id(full_name, email)',
+          '*, quotes:quote_id(quote_number, client_name, client_company, total, real_discount_percent, seller_id, created_by, assigned_to), seller:seller_id(full_name, email)',
         )
         .eq('id', id)
         .maybeSingle();
       if (error) throw error;
       return row as RequestRow | null;
     },
-    enabled: Boolean(id) && rolesLoaded && Boolean(isAdmin),
+    enabled: Boolean(id) && rolesLoaded && Boolean(isAdmin || isCoordenador),
   });
 
+  // Mesma rotina da fila: o banco confere quem decide, a versão lida e grava pedido e
+  // orçamento juntos. Mensagens de sucesso e de erro saem do próprio responder.
+  const respondToApproval = useMemo(
+    () =>
+      createRespondToApproval({
+        user,
+        invalidateWidget: () => {
+          qc.invalidateQueries({ queryKey: ['discount-approval-detail', id] });
+          qc.invalidateQueries({ queryKey: ['discount-approval-queue'] });
+        },
+      }),
+    [user, qc, id],
+  );
   const respond = useMutation({
     mutationFn: async (approved: boolean) => {
       if (!id || !data) return;
-      // Máquina do DAR: só pending -> approved/rejected (ver
-      // src/lib/discount-approval-status-config.ts).
-      const targetStatus = darDecisionTarget(approved);
-      assertDiscountApprovalTransition(data.status, targetStatus);
-      const { data: u } = await supabase.auth.getUser();
-      const { error } = await supabase
-        .from('discount_approval_requests') // rls-allow: admin (admin-routes); decisão de desconto; RLS admin policy
-        .update({
-          status: targetStatus,
-          admin_id: u.user?.id ?? null,
-          admin_notes: adminNotes || null,
-          responded_at: new Date().toISOString(),
-          valid_until: approved
-            ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-            : null,
-        })
-        .eq('id', id);
-      if (error) throw error;
-      // Etapa 098 (ACH-086): a escrita de status do orçamento vinculado passa
-      // pelo caminho único, que lê o status atual, valida o par no mapa do FE e
-      // só então faz o UPDATE (erro do banco vira mensagem legível no toast).
-      await updateQuoteStatusSafely({
-        quoteId: data.quote_id,
-        to: approved ? 'pending' : 'draft',
-        source: 'ui',
-      });
+      const ok = await respondToApproval(id, approved, adminNotes, data.version);
+      if (!ok) throw new Error('discount-approval-respond-failed');
     },
-    onSuccess: () => {
-      toast.success('Decisão registrada');
-      qc.invalidateQueries({ queryKey: ['discount-approval-detail', id] });
-      qc.invalidateQueries({ queryKey: ['discount-approval-queue'] });
-    },
-    onError: (e: unknown) => toast.error(sanitizeError(e)),
   });
 
+  const { data: vendedores } = useQuoteSellers(isCoordenador);
   const sellerLabel = useMemo(
-    () => data?.seller?.full_name || data?.seller?.email || data?.seller_id?.slice(0, 8) || '—',
-    [data],
+    () =>
+      data?.seller?.full_name ||
+      data?.seller?.email ||
+      vendedores?.find((v) => v.user_id === data?.seller_id)?.nome ||
+      data?.seller_id?.slice(0, 8) ||
+      '—',
+    [data, vendedores],
   );
+  const meuPedido = !isAdmin && !!data && pedidoEhMeu(data, user?.id);
 
   return (
     <>
@@ -138,7 +130,7 @@ export default function DiscountRequestDetailPage() {
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-64 w-full" />
         </div>
-      ) : !isAdmin ? (
+      ) : !isAdmin && !isCoordenador ? (
         <div
           className="container mx-auto max-w-3xl p-6"
           data-testid="app-access-denied"
@@ -176,7 +168,9 @@ export default function DiscountRequestDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate('/admin/usuarios?tab=discounts')}
+              onClick={() =>
+                navigate(isAdmin ? '/admin/usuarios?tab=discounts' : '/admin/aprovacoes-desconto')
+              }
             >
               <ArrowLeft className="mr-2 h-4 w-4" /> Fila de aprovações
             </Button>
@@ -228,7 +222,13 @@ export default function DiscountRequestDetailPage() {
             </CardContent>
           </Card>
 
-          {data.status === 'pending' && (
+          {data.status === 'pending' && meuPedido && (
+            <p className="text-sm text-muted-foreground" data-testid="discount-request-own">
+              Este orçamento é seu: outra pessoa da gestão precisa decidir o desconto.
+            </p>
+          )}
+
+          {data.status === 'pending' && !meuPedido && (
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Decisão</CardTitle>

@@ -51,7 +51,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-edge-functions-v2-${{ github.ref }}
+  # O grupo inclui a função alvo. Com um grupo único por ref, dois dispatches
+  # seguidos caíam no mesmo grupo e o GitHub mantinha só a última run PENDENTE,
+  # cancelando as anteriores — `cancel-in-progress: false` protege quem já está
+  # rodando, não quem está na fila. Como todo deploy espera o portão
+  # `Production`, a fila é a regra e não a exceção: perdemos assim as runs
+  # 514-516 (17/12) e 518-520 (18/12), nove deploys no total, em silêncio.
+  # Separando por função, cada uma espera o próprio portão em vez de derrubar a
+  # anterior; duas runs da MESMA função continuam no mesmo grupo, que é o que
+  # R2/E19 quis proteger.
+  group: deploy-edge-functions-v2-${{ github.ref }}-${{ inputs.functions_json || inputs.function_name || 'todas' }}
   cancel-in-progress: false  # R2/E19: deploy em push/main nunca deve ser cancelado
 
 

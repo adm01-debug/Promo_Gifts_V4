@@ -864,7 +864,6 @@ Deno.test("buildChampionsQuote: margem + desconto + frete FOB — itens + frete 
     shipping_cost: 80,
     total: 1370.05,
     client_id: "empresa-singu-1",
-    contact_id: "contato-singu-1",
     client_cnpj: "12.345.678/0001-90",
   };
   const r = buildChampionsQuote(quote, defaultItems());
@@ -880,7 +879,6 @@ Deno.test("buildChampionsQuote: margem + desconto + frete FOB — itens + frete 
   assertEquals(q.discount_amount, 67.9);
   assertEquals(q.client_id, "empresa-singu-1");
   assertEquals(q.singu_empresa_id, "empresa-singu-1");
-  assertEquals(q.singu_contato_id, "contato-singu-1");
   assertEquals(q.client_cnpj, "12.345.678/0001-90");
   // Margem nunca sai em separado (BUG-043)
   assertEquals(JSON.stringify(q).includes("markup"), false);
@@ -1030,4 +1028,48 @@ Deno.test("buildChampionsQuote: orçamento sem contato não inventa singu_contat
   const r = buildChampionsQuote({ ...defaultQuoteRow(), client_id: "empresa-singu-1" }, defaultItems());
   assert(r.ok);
   assertEquals("singu_contato_id" in (r.quote as Record<string, unknown>), false);
+});
+
+Deno.test("buildChampionsQuote: item vai completo (variante, tamanho, NCM, fornecimento, arquivos e gravação)", () => {
+  const [caneca] = defaultItems();
+  const item = {
+    ...caneca,
+    product_variant_id: "var-1",
+    size_code: "G",
+    color_hex: "#fff",
+    artwork_urls: ["https://x/arte.pdf", ""],
+    mockup_urls: [],
+    product: { ncm_code: "69120000", supply_mode: "fabricado_personalizado" },
+    quote_item_personalizations: [{
+      ...caneca.quote_item_personalizations![0],
+      location_code: "LADO-A",
+      width_cm: "3",
+      height_cm: 5.2,
+      notes: "Lado A — FIBER-PL-01 | 3×5.2cm",
+    }],
+  };
+  const area = (id: string, codigo: string, location_code = "LADO-A", product_id = PRODUCT_ID) => ({
+    id, product_id, location_code, tabela: { codigo_tabela: codigo },
+  });
+  const r = buildChampionsQuote(defaultQuoteRow(), [item], [
+    area("outro-local", "FIBER-PL-01", "LADO-B"),
+    area("curto", "FIBER-PL-0"),
+    area("certa", "FIBER-PL-01"),
+    area("outro-produto", "FIBER-PL-01", "LADO-A", "p2"),
+  ]);
+  assert(r.ok);
+  const [enviado] = (r.quote as { items: Record<string, unknown>[] }).items;
+  assertEquals(enviado.gifts_variante_id, "var-1");
+  assertEquals(enviado.tamanho, "G");
+  assertEquals(enviado.ncm, "69120000");
+  assertEquals(enviado.fornecimento, "fabricado");
+  assertEquals(enviado.artwork_urls, ["https://x/arte.pdf"]);
+  assertEquals("mockup_urls" in enviado, false);
+  const [gravacao] = enviado.personalizations as Record<string, unknown>[];
+  assertEquals(gravacao.gifts_area_id, "certa");
+  assertEquals(gravacao.codigo_tabela, "FIBER-PL-01");
+  assertEquals(gravacao.width_cm, 3);
+  assertEquals(gravacao.height_cm, 5.2);
+  // custo de gravação e de fornecedor nunca saem
+  assertEquals(/cost|custo/i.test(JSON.stringify(r.quote)), false);
 });
