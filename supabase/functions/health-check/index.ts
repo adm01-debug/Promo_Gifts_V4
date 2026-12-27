@@ -51,17 +51,22 @@ function getExternalClient(): Promise<SupabaseClient | null> {
         auth: { persistSession: false, autoRefreshToken: false },
       });
     })();
-    // Race the credential fetch against a timeout so a hung vault doesn't stall the handler.
-    // On timeout, reset the singleton so the next invocation retries.
+    // Cofre travado conta como falha (não como "sem credenciais"); a próxima chamada tenta de novo.
+    let timer: ReturnType<typeof setTimeout> | undefined;
     externalClientPromise = Promise.race([
       p,
-      new Promise<null>((resolve) =>
-        setTimeout(() => {
-          externalClientPromise = null;
-          resolve(null);
-        }, CREDENTIAL_TIMEOUT_MS),
-      ),
-    ]);
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`credential timeout after ${CREDENTIAL_TIMEOUT_MS}ms`)),
+          CREDENTIAL_TIMEOUT_MS,
+        );
+      }),
+    ])
+      .catch((e: unknown) => {
+        externalClientPromise = null;
+        throw e;
+      })
+      .finally(() => clearTimeout(timer));
   }
   return externalClientPromise;
 }
