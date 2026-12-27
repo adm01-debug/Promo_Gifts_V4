@@ -50,6 +50,7 @@ import { useMockupAreaRetry } from '@/hooks/mockup/useMockupAreaRetry';
 import { useMockupEntryParams } from '@/hooks/mockup/useMockupEntryParams';
 import { useMockupTechniquesLoad } from '@/hooks/mockup/useMockupTechniquesLoad';
 import { useSavedMockupProject } from '@/hooks/mockup/useSavedMockupProject';
+import { areaLimits, useAreaTechniqueLimits } from '@/hooks/mockup/useAreaTechniqueLimits';
 import { usePersistMockupAnnotations } from '@/hooks/mockup/usePersistMockupAnnotations';
 import {
   MAX_BATCH_AREAS,
@@ -179,20 +180,11 @@ export function useMockupGenerator() {
     if (!customizationOptions?.locations?.length) return null;
     return customizationOptions.locations.map((loc) => {
       const opts = loc.options || [];
-      const widths = opts
-        .map((o: CustomizationOption) => o.efetiva_largura_max || o.max_width || 0)
-        .filter(Boolean);
-      const heights = opts
-        .map((o: CustomizationOption) => o.efetiva_altura_max || o.max_height || 0)
-        .filter(Boolean);
-      const colors = opts.map((o: CustomizationOption) => o.max_cores || 0).filter(Boolean);
       return {
         code: loc.location_code,
         name: loc.location_name,
         order: loc.location_order,
-        maxWidthCm: widths.length ? Math.max(...widths) : null,
-        maxHeightCm: heights.length ? Math.max(...heights) : null,
-        maxColors: colors.length ? Math.max(...colors) : null,
+        ...areaLimits(opts),
         isCurved: opts.some((o: CustomizationOption) => o.is_curved),
         techniquesAvailable: opts.length,
       };
@@ -243,6 +235,13 @@ export function useMockupGenerator() {
     const resolved = resolveTechnique(filteredTechniques, selectedTechnique);
     if (resolved?.id !== selectedTechnique.id) setSelectedTechnique(resolved);
   }, [filteredTechniques, selectedTechnique]);
+
+  useAreaTechniqueLimits(
+    customizationOptions?.locations,
+    selectedTechnique?.name,
+    personalizationAreas,
+    setPersonalizationAreas,
+  );
 
   useEffect(() => {
     if (!selectedTechnique) return;
