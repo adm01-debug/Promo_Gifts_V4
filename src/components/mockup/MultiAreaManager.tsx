@@ -20,6 +20,8 @@ export interface PersonalizationArea {
   logoPreview: string | null;
   /** File handle for the logo (used during upload, before persistence). */
   logoFile?: File | null;
+  /** Vista própria da área; `base` é a foto da seleção em que ela foi escolhida. */
+  photo?: { url: string; base: string };
   // ─── Metadata vinda do RPC fn_get_product_customization_options ───
   /** Largura máxima de gravação na área (cm) */
   maxWidthCm?: number | null;

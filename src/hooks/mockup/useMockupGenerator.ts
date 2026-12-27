@@ -11,6 +11,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { toast } from 'sonner';
 import { needsConversion, ensureSupportedFormat } from '@/lib/image-converter';
 import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
+import { areaPhoto } from '@/components/mockup/areaPhoto';
 import { getCdnUrl } from '@/utils/image-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -439,13 +440,14 @@ export function useMockupGenerator() {
     [logoColorAnalysis],
   );
 
-  const getProductImage = useCallback((): string | null => {
-    if (productSelection?.imageUrl) {
-      const url = productSelection.imageUrl;
-      return getCdnUrl(url, 'public');
-    }
-    return selectedProduct?.images?.[0] || null;
-  }, [productSelection, selectedProduct]);
+  const getProductImage = useCallback(
+    (area?: PersonalizationArea | null): string | null => {
+      const url = productSelection?.imageUrl;
+      const base = url ? getCdnUrl(url, 'public') : selectedProduct?.images?.[0] || null;
+      return areaPhoto(area, base) ?? base;
+    },
+    [productSelection, selectedProduct],
+  );
 
   const saveMockupToHistory = useCallback(
     async (
@@ -464,7 +466,9 @@ export function useMockupGenerator() {
         extra,
       });
       // Histórico sem coluna para variante/foto: guarda a seleção junto do registro.
-      mockupSelection.saveForHistory(user.id, recordId, mockupSelection.snapshot(productSelection));
+      const areaImage = areaPhoto(area, getCdnUrl(productSelection?.imageUrl, 'public'));
+      const selection = mockupSelection.snapshot(productSelection, areaImage);
+      mockupSelection.saveForHistory(user.id, recordId, selection);
       if (recordId) rememberRecord(mockupUrl, recordId);
       return recordId;
     },
@@ -544,7 +548,7 @@ export function useMockupGenerator() {
     setAreaErrors({});
     setGenerationError(null);
     setMockupAnnotations([]);
-    setBeforeImage(productImage);
+    setBeforeImage(getProductImage(areasWithLogos[0]));
     const controller = new AbortController();
     generationAbortRef.current = controller;
     try {
