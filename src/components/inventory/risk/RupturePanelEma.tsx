@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isFeatureEnabled } from '@/lib/feature-flags';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   useRuptureAlerts,
   type RuptureAlertRow,
@@ -43,6 +44,8 @@ import {
 import { useRuptureKpiSummary } from '@/hooks/stock/useRuptureKpiSummary';
 import { useSupplierRiskBreakdown } from '@/hooks/stock/useSupplierRiskBreakdown';
 import { RuptureLevelBadge } from './RuptureLevelBadge';
+import { OptInEmpty, RuptureRestricted } from './RuptureNotices';
+import { RuptureProductCell } from './RuptureProductCell';
 import { RuptureSparkline } from './RuptureSparkline';
 import { useRuptureViewSync, type RuptureTableFilters } from './useRuptureViewSync';
 import { PurchaseOrderModal } from '@/components/inventory/PurchaseOrderModal';
@@ -109,20 +112,6 @@ function buildWhatsAppLink(row: RuptureAlertRow): string {
   return `https://wa.me/?text=${msg}`;
 }
 
-function OptInEmpty() {
-  return (
-    <Card className="border-dashed">
-      <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-        <Activity className="h-8 w-8 text-muted-foreground" />
-        <p className="font-semibold">Motor EMA desativado</p>
-        <p className="mt-1 max-w-md text-sm text-muted-foreground">
-          Ative a feature flag <code>useEmaRupture</code> para acessar o painel preditivo.
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
-
 interface Props {
   focusedLevel?: string | null;
   /** View salva sendo aplicada; troque o objeto para aplicar de novo. */
@@ -137,6 +126,8 @@ export function RupturePanelEma(props: Props = {}) {
 
 function RupturePanelEmaInner({ focusedLevel, applied, onFiltersChange }: Props) {
   const { alerts, isLoading, error } = useRuptureAlerts();
+  const { isSupervisorOrAbove } = useAuth();
+  const restricted = !isSupervisorOrAbove && !isLoading && alerts.length === 0;
   const kpiQuery = useRuptureKpiSummary(false);
   const kpis = kpiQuery.data;
   const kpisLoading = kpiQuery.isLoading;
@@ -196,8 +187,10 @@ function RupturePanelEmaInner({ focusedLevel, applied, onFiltersChange }: Props)
   const kpiByLevel = useMemo(() => {
     const m = new Map<RuptureLevel, number>();
     for (const k of kpis ?? []) m.set(k.nivel_alerta, k.total_variantes);
+    // Sem o resumo do servidor (restrito), conta as próprias linhas carregadas.
+    if (!kpis) for (const a of alerts) m.set(a.nivel_alerta, (m.get(a.nivel_alerta) ?? 0) + 1);
     return m;
-  }, [kpis]);
+  }, [kpis, alerts]);
 
   function toggleLevel(lvl: RuptureLevel) {
     setActiveLevels((prev) => {
@@ -239,7 +232,7 @@ function RupturePanelEmaInner({ focusedLevel, applied, onFiltersChange }: Props)
             >
               <RuptureLevelBadge level={lvl} />
               <div className="text-2xl font-bold tabular-nums">
-                {kpisLoading ? '…' : count.toLocaleString('pt-BR')}
+                {kpisLoading ? '…' : restricted ? '—' : count.toLocaleString('pt-BR')}
               </div>
               <div className="text-xs text-muted-foreground">variações</div>
             </button>
@@ -315,6 +308,8 @@ function RupturePanelEmaInner({ focusedLevel, applied, onFiltersChange }: Props)
             <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
               <AlertTriangle className="h-4 w-4" /> Não foi possível carregar alertas EMA.
             </div>
+          ) : restricted ? (
+            <RuptureRestricted />
           ) : filtered.length === 0 ? (
             <div className="py-10 text-center text-sm text-muted-foreground">
               Nenhum alerta nos níveis selecionados.
@@ -373,7 +368,7 @@ function RuptureTable({
             <th className="px-2 py-1.5">Nível</th>
             <th className="px-2 py-1.5">Score</th>
             <th className="px-2 py-1.5">Fornecedor</th>
-            <th className="px-2 py-1.5">SKU</th>
+            <th className="px-2 py-1.5">Produto</th>
             <th className="px-2 py-1.5 text-right">Estoque</th>
             <th className="px-2 py-1.5 text-right">EMA/d</th>
             <th className="px-2 py-1.5 text-right">Cob.</th>
@@ -429,8 +424,8 @@ function RuptureTable({
               <td className="max-w-[120px] truncate px-2 py-1.5 text-foreground">
                 {row.supplier_name ?? '—'}
               </td>
-              <td className="px-2 py-1.5 font-mono text-xs text-muted-foreground">
-                {row.supplier_sku ?? `${row.variant_id.slice(0, 8)}…`}
+              <td className="px-2 py-1.5">
+                <RuptureProductCell variantId={row.variant_id} sku={row.supplier_sku} />
               </td>
               <td className="px-2 py-1.5 text-right tabular-nums">{fmt(row.stock_total, 0)}</td>
               <td className="px-2 py-1.5 text-right tabular-nums">{fmt(row.ema_diaria, 2)}</td>
