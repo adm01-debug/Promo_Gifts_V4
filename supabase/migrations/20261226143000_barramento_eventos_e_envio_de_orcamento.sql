@@ -1,24 +1,32 @@
--- =============================================================================
--- Adoção do kit de EVENTOS do promo-tarefas (RB-004) no Estoki V2.
+-- Migration: 20261226143000_barramento_eventos_e_envio_de_orcamento
+-- Rollback: supabase/rollbacks/20261226143000_rollback.sql
 --
--- Cópia de `sql/promo_eventos_modelo.sql` do adm01-debug/Promo_Tarefas_Integra-o_Sistemas
--- na versão 0.15.4 (commit 5384e79), como o próprio modelo manda: "Cada sistema copia
--- este arquivo para supabase/migrations/<versão>_promo_eventos.sql na PR de adoção".
--- Não edite o trecho copiado: mudança no modelo vem do kit, numa nova migration.
+-- CAUSA (ordem do dono de 16/12/2026; tarefa do coordenador no mural, 16/12 17:07):
+--   todo orcamento enviado ao cliente tem de aparecer no cadastro do Singu e no Champions (evento 7 da
+--   matriz, contrato orcamento.enviado@1 do kit promo-tarefas). O Gifts nao tinha a malha de eventos e
+--   nao gravava o envio ao cliente: o WhatsApp so abre wa.me e o e-mail nao deixa rastro ligado ao orcamento.
+--   O canal (whatsapp/email), que o contrato exige, nao existia em lugar nenhum.
 --
--- Por que esta migration existe: medido no banco ookjbflsnoefnsixrspc em 13/12/2026,
--- o Estoki não tem nenhuma peça do barramento (nenhuma tabela outbox/inbox/evento_*,
--- nenhuma função eventos_*; última migration aplicada 20261219091000). Sem ela o
--- Estoki não recebe `compra.emitida` do Supply (lote previsto) nem publica
--- `triagem.ok` para o Finance (PLANO-CORRENTE-COMPRA-TRIAGEM, PR 3 e PR 4).
--- Nenhuma tabela existente do Estoki é tocada aqui.
+-- O QUE MUDA
+--   PARTE 1 - malha de eventos do kit promo-tarefas 0.19.28 (copia fiel de supabase/promo-tarefas/
+--             promo_eventos_modelo.sql): evento_destinos, outbox, outbox_entregas, evento_inbox,
+--             evento_publicacao_falha, funcoes eventos_* (so service_role) e a view evento_fila_saude.
+--   PARTE 2 - public.quote_client_sends: um registro por envio do orcamento ao cliente, com o canal.
+--             public.registrar_envio_orcamento(quote, canal): grava o envio e publica orcamento.enviado@1
+--             na mesma transacao. Quem pode: quem pode alterar o orcamento (mesma regra da policy
+--             quotes_update_scope).
+--   PARTE 3 - destinos 'champions' e 'singu' cadastrados DESLIGADOS (ativo = false). Enquanto estiverem
+--             desligados, o fato fica guardado em evento_publicacao_falha (motivo sem_destino) e volta
+--             para a fila com eventos_republicar_sem_destino quando o destino for ligado.
 --
--- Acréscimo do Estoki, DEPOIS da cópia: uma policy explícita `TO service_role` em
--- cada tabela do kit. Não muda o acesso (service_role já ignora RLS; anon e
--- authenticated seguem sem linha nenhuma), mas o `scripts/rls-audit.mjs` deste repo
--- reprova tabela de `public` sem nenhuma `CREATE POLICY`.
--- =============================================================================
+-- O QUE NAO MUDA
+--   status, sent_at e last_sent_at de quotes; webhook_outbox e os webhooks de saida que ja existem.
+--   Nenhum agendamento (pg_cron) e criado aqui: o despachante so e agendado depois que os segredos
+--   PROMO_EVENTOS_* existirem, em migration propria.
 
+-- =============================================================================
+-- PARTE 1 - kit de eventos (copia de supabase/promo-tarefas/promo_eventos_modelo.sql, kit 0.19.28)
+-- =============================================================================
 -- =============================================================================
 -- promo-tarefas — kit de EVENTOS, migration-MODELO (RB-004 · Parte 7 §3)
 --
@@ -45,10 +53,13 @@
 -- 1. Destinos (quem assina quais tipos). O SEGREDO nunca fica no banco: só o
 --    NOME da variável de ambiente da edge que guarda o segredo daquele destino.
 -- -----------------------------------------------------------------------------
-create table if not exists public.evento_destinos (
-  -- soft-delete-exempt: cadastro de assinantes do barramento; destino sai de circulacao por ativo=false, sem exclusao de linha
+create table if not exists public.evento_destinos ( -- soft-delete-exempt: cadastro de destino do barramento; desativar e a coluna `ativo` (o historico de entrega aponta para o id, apagar quebraria a auditoria).
   nome          text primary key,                     -- ex.: 'finance.tarefas'
-  url           text not null check (url ~ '^https?://'),
+  -- Destino externo (outro projeto Supabase) declara so o project-ref e a URL e
+  -- montada em eventos_reservar_lote(). Nenhum ref fica cravado em SQL executavel
+  -- (gate E064b): o ref sai do banco, nao do arquivo de migration.
+  projeto_ref   text check (projeto_ref is null or projeto_ref ~ '^[a-z0-9]{20}$'),
+  url           text not null default '' check (url ~ '^$|^https?://'),
   tipos         text[] not null default '{}',         -- tipos assinados; '*' = todos
   -- só variáveis com o prefixo do kit (a edge recusa ler qualquer outra)
   segredo_env   text not null check (segredo_env ~ '^PROMO_EVENTOS_[A-Z0-9_]+$'),
@@ -62,6 +73,9 @@ create table if not exists public.evento_destinos (
 );
 -- Reaplicação em banco que já tinha a tabela (o create acima não mexe nela).
 alter table public.evento_destinos add column if not exists nome_chave text not null default 'ativa';
+alter table public.evento_destinos add column if not exists projeto_ref text;
+alter table public.evento_destinos alter column url drop not null;
+alter table public.evento_destinos alter column url set default '';
 -- E016: 7 tentativas (1, 2, 4, 8, 16, 32 min) e a 7a falha mata a entrega. Linha
 -- que ja existe mantem o valor dela: so o padrao de destino novo muda.
 alter table public.evento_destinos alter column max_tentativas set default 7;
@@ -69,8 +83,7 @@ alter table public.evento_destinos alter column max_tentativas set default 7;
 -- -----------------------------------------------------------------------------
 -- 2. Outbox: o evento nasce na MESMA transação do fato (um INSERT, barato).
 -- -----------------------------------------------------------------------------
-create table if not exists public.outbox (
-  -- soft-delete-exempt: append-only: registro imutavel de eventos publicados, nunca editado nem excluido
+create table if not exists public.outbox ( -- soft-delete-exempt: fila de saida append-only; estado terminal e `publicado_em`/status, nao exclusao.
   evento_id    uuid primary key default gen_random_uuid(),
   tipo         text not null check (tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'),
   versao       int not null default 1,
@@ -104,8 +117,7 @@ do $$ begin
 end $$;
 
 -- Uma linha por (evento, destino): um destino fora do ar não segura os outros.
-create table if not exists public.outbox_entregas (
-  -- soft-delete-exempt: fila de entrega por (evento,destino); encerra por status e vai para fila morta, sem exclusao
+create table if not exists public.outbox_entregas ( -- soft-delete-exempt: livro de tentativas de entrega por (evento, destino); append-only por contrato e fonte da view evento_fila_saude.
   evento_id            uuid not null references public.outbox(evento_id),
   destino              text not null references public.evento_destinos(nome),
   -- 'pendente' nunca saiu | 'enviando' reservada | 'erro' falhou e espera a vez
@@ -132,18 +144,16 @@ do $$ begin
 end $$;
 -- O índice da vez passa a cobrir 'erro' (o `if not exists` não corrige o antigo).
 drop index if exists public.outbox_entregas_vez_idx;
--- (evento_id) atende a FK outbox_entregas_evento_id_fkey: sem indice, cada exclusao de
--- linha em `outbox` varre `outbox_entregas` inteira para achar as filhas.
-create index if not exists outbox_entregas_evento_idx on public.outbox_entregas (evento_id);
 create index if not exists outbox_entregas_vez_idx on public.outbox_entregas (proxima_tentativa_em)
   where status in ('pendente', 'enviando', 'erro');
+-- A chave primária começa por evento_id; destino precisa do próprio índice (0.19.14).
+create index if not exists outbox_entregas_destino_idx on public.outbox_entregas (destino);
 
 -- -----------------------------------------------------------------------------
 -- 3. Inbox genérica do recebedor (o inbox de tarefas tem a sua: tarefa_inbox).
 --    Cada sistema liga o que fazer com cada tipo por gatilho nesta tabela.
 -- -----------------------------------------------------------------------------
-create table if not exists public.evento_inbox (
-  -- soft-delete-exempt: append-only: log de eventos recebidos com PK evento_id (dedupe), nunca editado nem excluido
+create table if not exists public.evento_inbox ( -- soft-delete-exempt: caixa de entrada do recebedor; append-only, deduplicada por chave do envelope — apagar esconderia o evento de quem ainda vai processar.
   evento_id    uuid primary key,                      -- trava contra duplicata
   tipo         text not null,
   origem       text,
@@ -161,8 +171,7 @@ create index if not exists evento_inbox_tipo_idx on public.evento_inbox (tipo, r
 --     entregas, erro nenhum, e o evento ficava lá para sempre. Agora a tentativa
 --     fica registrada aqui e a view evento_fila_saude a mostra.
 -- -----------------------------------------------------------------------------
-create table if not exists public.evento_publicacao_falha (
-  -- soft-delete-exempt: log append-only de falhas de publicacao, so cresce
+create table if not exists public.evento_publicacao_falha ( -- soft-delete-exempt: log de falha de publicacao; append-only, existe justamente para nao perder o registro do que falhou.
   id             bigserial primary key,
   evento_id      uuid,                                -- null: nem chegou à outbox
   tipo           text not null,
@@ -173,6 +182,18 @@ create table if not exists public.evento_publicacao_falha (
 );
 create index if not exists evento_publicacao_falha_vez_idx
   on public.evento_publicacao_falha (criado_em desc);
+-- 0.19.1: a tentativa guardava só tipo e chave; o FATO (dados e ids) ia embora, e
+-- quem publicou antes de o destino existir não tinha como reenviar. Agora o
+-- conteúdo fica junto e eventos_republicar_sem_destino() o devolve para a fila
+-- quando o destino passa a existir. Linhas anteriores a esta versão ficam com
+-- `dados` nulo: continuam contadas, mas não há o que republicar.
+alter table public.evento_publicacao_falha
+  add column if not exists versao         int,
+  add column if not exists dados          jsonb,
+  add column if not exists ids            jsonb,
+  add column if not exists republicado_em timestamptz;
+create index if not exists evento_publicacao_falha_aberta_idx
+  on public.evento_publicacao_falha (tipo, id) where republicado_em is null;
 
 -- -----------------------------------------------------------------------------
 -- 4. Funções
@@ -220,8 +241,9 @@ begin
     select 1 from public.evento_destinos d
      where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos))
   ) then
-    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
-    values (p_tipo, v_chave, p_origem, 'sem_destino');
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo, versao, dados, ids)
+    values (p_tipo, v_chave, p_origem, 'sem_destino', p_versao,
+            coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb));
     raise warning 'sem_destino_ativo: %', p_tipo;
     return null;
   end if;
@@ -279,7 +301,10 @@ begin
            'evento_id', r.evento_id,
            'destino', r.destino,
            'tentativas', r.tentativas,
-           'url', d.url,
+           'url', coalesce(nullif(d.url, ''),
+                          case when d.projeto_ref is not null
+                               then 'https://' || d.projeto_ref || '.supabase.co/functions/v1/eventos-inbox'
+                          end),
            'segredo_env', d.segredo_env,
            'nome_chave', d.nome_chave,
            'envelope', jsonb_build_object(
@@ -446,9 +471,119 @@ $$;
 revoke all on function public.eventos_reenviar_janela(text, timestamptz, timestamptz) from public, anon, authenticated;
 grant execute on function public.eventos_reenviar_janela(text, timestamptz, timestamptz) to service_role;
 
+-- Publicação que ficou sem destino (seção 3.1) volta para a fila quando o destino
+-- passa a existir: sistema novo entrando, destino reativado, tipo acrescentado à
+-- assinatura. Republica pelo mesmo eventos_publicar, então a chave de negócio
+-- continua valendo: a mesma tentativa registrada duas vezes vira UM evento. Só
+-- pega o que já tem destino ativo; o resto fica esperando. Devolve quantos
+-- registros foram resolvidos. p_tipo nulo = todos os tipos.
+create or replace function public.eventos_republicar_sem_destino(
+  p_tipo text default null,
+  p_limite int default 500
+)
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  r record;
+  v_id uuid;
+  v_n int := 0;
+begin
+  if p_limite is null or p_limite < 1 then
+    raise exception 'limite_invalido' using errcode = '22023';
+  end if;
+  for r in
+    select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao
+      from public.evento_publicacao_falha f
+     where f.motivo = 'sem_destino'
+       and f.republicado_em is null
+       and f.dados is not null
+       and (p_tipo is null or f.tipo = p_tipo)
+       and exists (select 1 from public.evento_destinos d
+                    where d.ativo and (f.tipo = any (d.tipos) or '*' = any (d.tipos)))
+     order by f.id
+     limit p_limite
+       for update of f skip locked
+  loop
+    v_id := public.eventos_publicar(r.tipo, r.origem, r.dados, r.ids, r.chave_negocio, coalesce(r.versao, 1));
+    if v_id is not null then
+      update public.evento_publicacao_falha
+         set republicado_em = now(), evento_id = v_id
+       where id = r.id;
+      v_n := v_n + 1;
+    end if;
+  end loop;
+  return v_n;
+end;
+$$;
+revoke all on function public.eventos_republicar_sem_destino(text, int) from public, anon, authenticated;
+grant execute on function public.eventos_republicar_sem_destino(text, int) to service_role;
+
+-- -----------------------------------------------------------------------------
+-- 4.1b Segredo do cron do despachante conferido no Vault. O job do pg_cron manda
+--      o valor de `promo_eventos_cron_secret` em `x-cron-secret`; a edge pergunta
+--      aqui se vale. O segredo fica num lugar só (sem cópia em env var da edge
+--      para sair de sincronia) e o valor nunca sai do banco: só o booleano.
+--      Sem o Vault (ou sem o segredo), devolve false — a edge cai na env var.
+-- -----------------------------------------------------------------------------
+create or replace function public.eventos_cron_valido(p_token text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if p_token is null or length(p_token) < 32 or to_regclass('vault.decrypted_secrets') is null then
+    return false;
+  end if;
+  return exists (
+    select 1 from vault.decrypted_secrets s
+     where s.name = 'promo_eventos_cron_secret' and s.decrypted_secret = p_token
+  );
+end;
+$$;
+revoke all on function public.eventos_cron_valido(text) from public, anon, authenticated;
+grant execute on function public.eventos_cron_valido(text) to service_role;
+
+-- -----------------------------------------------------------------------------
+-- 4.1c Segredo de destino lido do Vault. Para o projeto que não consegue gravar
+--      env var na edge: o segredo do destino fica no Vault com o nome
+--      lower(segredo_env) (ex.: PROMO_EVENTOS_HMAC_CHAMPIONS ->
+--      promo_eventos_hmac_champions). Só devolve segredo de um nome que algum
+--      destino de fato usa, e só para service_role (a própria edge).
+-- -----------------------------------------------------------------------------
+create or replace function public.eventos_segredo_destino(p_nome text)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v text;
+begin
+  if p_nome is null or p_nome !~ '^PROMO_EVENTOS_[A-Z0-9_]+$'
+     or to_regclass('vault.decrypted_secrets') is null
+     or not exists (select 1 from public.evento_destinos d where d.segredo_env = p_nome) then
+    return null;
+  end if;
+  select s.decrypted_secret into v
+    from vault.decrypted_secrets s
+   where s.name = lower(p_nome)
+   limit 1;
+  return v;
+end;
+$$;
+revoke all on function public.eventos_segredo_destino(text) from public, anon, authenticated;
+grant execute on function public.eventos_segredo_destino(text) to service_role;
+
 -- -----------------------------------------------------------------------------
 -- 4.2 Saúde da fila (E016): uma linha por destino. `sem_destino` é o total de
---     publicações que não tinham destino ativo — essas não têm destino por
+--     publicações que não tinham destino ativo e ainda não foram republicadas
+--     (eventos_republicar_sem_destino) — essas não têm destino por
 --     definição, então o número repete em todas as linhas de propósito.
 --     `idade_minutos` é a idade da mensagem mais velha ainda por entregar.
 -- -----------------------------------------------------------------------------
@@ -458,7 +593,7 @@ select d.nome                                                           as desti
        count(*) filter (where e.status = 'pendente')                    as pendentes,
        count(*) filter (where e.status in ('erro', 'enviando') and e.ultimo_erro is not null) as com_erro,
        count(*) filter (where e.status = 'morto')                       as mortos,
-       (select count(*) from public.evento_publicacao_falha f where f.motivo = 'sem_destino') as sem_destino,
+       (select count(*) from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null) as sem_destino,
        coalesce(round(extract(epoch from (now() - min(o.ocorrido_em)
          filter (where e.status in ('pendente', 'erro', 'enviando')))) / 60.0, 2), 0) as idade_minutos
   from public.evento_destinos d
@@ -485,43 +620,136 @@ grant all on public.evento_destinos, public.outbox, public.outbox_entregas, publ
 grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 -- Sem policy para anon/authenticated = nenhuma linha (deny por padrão); service_role ignora RLS.
 
--- -----------------------------------------------------------------------------
--- Acréscimo do Estoki (fora do modelo): policy explícita só para service_role.
--- -----------------------------------------------------------------------------
-drop policy if exists evento_destinos_service_role on public.evento_destinos;
-create policy evento_destinos_service_role on public.evento_destinos
-  for all to service_role using (true) with check (true);
-drop policy if exists outbox_service_role on public.outbox;
-create policy outbox_service_role on public.outbox
-  for all to service_role using (true) with check (true);
-drop policy if exists outbox_entregas_service_role on public.outbox_entregas;
-create policy outbox_entregas_service_role on public.outbox_entregas
-  for all to service_role using (true) with check (true);
-drop policy if exists evento_inbox_service_role on public.evento_inbox;
-create policy evento_inbox_service_role on public.evento_inbox
-  for all to service_role using (true) with check (true);
-drop policy if exists evento_publicacao_falha_service_role on public.evento_publicacao_falha;
-create policy evento_publicacao_falha_service_role on public.evento_publicacao_falha
-  for all to service_role using (true) with check (true);
+-- =============================================================================
+-- PARTE 2 - envio do orcamento ao cliente
+-- =============================================================================
+create table if not exists public.quote_client_sends ( -- soft-delete-exempt: log de envio do orcamento ao cliente (prova de envio/reentrega); append-only, nada no produto exclui um envio.
+  id              uuid primary key default gen_random_uuid(),
+  -- o envio e historico: apagar o orcamento nao apaga o registro do envio
+  quote_id        uuid references public.quotes(id) on delete set null,
+  quote_number    text not null,
+  organization_id uuid not null references public.organizations(id),
+  canal           text not null check (canal in ('whatsapp', 'email')),
+  sent_by         uuid not null,
+  sent_at         timestamptz not null default now(),
+  -- id do evento na outbox; nulo quando o fato ficou guardado sem destino ativo ou sem empresa
+  evento_id       uuid
+);
+create index if not exists quote_client_sends_quote_idx on public.quote_client_sends (quote_id, sent_at desc);
+create index if not exists quote_client_sends_org_idx on public.quote_client_sends (organization_id, sent_at desc);
 
--- -----------------------------------------------------------------------------
--- Prova do que esta migration criou. Falha a transação se faltar objeto do kit.
--- -----------------------------------------------------------------------------
-do $prova$
+comment on table public.quote_client_sends is
+  'Um registro por envio do orcamento ao cliente (WhatsApp ou e-mail). Gravado so por registrar_envio_orcamento.';
+
+alter table public.quote_client_sends enable row level security;
+revoke all on public.quote_client_sends from public, anon, authenticated;
+grant select on public.quote_client_sends to authenticated;
+grant all on public.quote_client_sends to service_role;
+
+drop policy if exists quote_client_sends_select_scope on public.quote_client_sends;
+create policy quote_client_sends_select_scope on public.quote_client_sends
+  for select to authenticated
+  using (
+    public.user_is_org_member(organization_id)
+    and (
+      public.is_coord_or_above((select auth.uid()))
+      or sent_by = (select auth.uid())
+      or exists (
+        select 1 from public.quotes q
+         where q.id = quote_client_sends.quote_id
+           and ((select auth.uid()) in (q.seller_id, q.created_by, q.assigned_to))
+      )
+    )
+  );
+
+create or replace function public.registrar_envio_orcamento(p_quote_id uuid, p_canal text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
 declare
-  faltam text[] := '{}';
-  obj    text;
+  v_uid     uuid := auth.uid();
+  v_quote   public.quotes%rowtype;
+  v_envio   uuid;
+  v_evento  uuid;
+  v_agora   timestamptz := now();
+  v_ids     jsonb;
+  v_dados   jsonb;
 begin
-  foreach obj in array array['evento_destinos','evento_inbox','evento_publicacao_falha','outbox','outbox_entregas','evento_fila_saude'] loop
-    if to_regclass('public.'||obj) is null then faltam := faltam || obj; end if;
-  end loop;
-  foreach obj in array array['eventos_finalizar','eventos_publicar','eventos_receber','eventos_reenfileirar','eventos_reenviar_janela','eventos_reprocessar_entrada','eventos_reservar_lote'] loop
-    if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                   where n.nspname = 'public' and p.proname = obj) then faltam := faltam || obj; end if;
-  end loop;
-  if array_length(faltam, 1) is not null then
-    raise exception 'kit de eventos incompleto, faltam: %', array_to_string(faltam, ', ');
+  if v_uid is null then
+    raise exception 'nao_autenticado' using errcode = '42501';
   end if;
-  raise notice 'receptor do barramento aplicado em Promo_Gifts_V4';
-end
-$prova$;
+  if p_canal is null or p_canal not in ('whatsapp', 'email') then
+    raise exception 'canal_invalido' using errcode = '22023';
+  end if;
+
+  select * into v_quote from public.quotes where id = p_quote_id;
+  -- mesma regra da policy quotes_update_scope; orcamento inexistente e sem acesso respondem igual
+  if not found
+     or not public.user_is_org_member(v_quote.organization_id)
+     or not (
+       public.is_coord_or_above(v_uid)
+       -- created_by e assigned_to podem ser nulos: sem o coalesce o teste viraria NULL e deixaria passar
+       or coalesce(v_uid in (v_quote.seller_id, v_quote.created_by, v_quote.assigned_to), false)
+     ) then
+    raise exception 'orcamento_nao_encontrado' using errcode = '42501';
+  end if;
+
+  insert into public.quote_client_sends (quote_id, quote_number, organization_id, canal, sent_by, sent_at)
+  values (v_quote.id, v_quote.quote_number, v_quote.organization_id, p_canal, v_uid, v_agora)
+  returning id into v_envio;
+
+  if v_quote.client_id is null then
+    -- o contrato exige a empresa do Singu: sem ela o evento seria recusado no destino
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values ('orcamento.enviado', 'orcamento:' || v_quote.id || ':enviado:' || v_envio, 'gifts', 'sem_empresa_do_singu');
+    return v_envio;
+  end if;
+
+  v_ids := jsonb_strip_nulls(jsonb_build_object(
+    'gifts_orcamento_id', v_quote.id::text,
+    'singu_empresa_id',   v_quote.client_id::text,
+    'singu_contato_id',   v_quote.contact_id::text
+  ));
+  v_dados := jsonb_strip_nulls(jsonb_build_object(
+    'numero',      v_quote.quote_number,
+    'canais',      jsonb_build_array(p_canal),
+    'enviado_em',  to_char(v_agora at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+    -- valid_until e uma data: vale ate o fim daquele dia em Brasilia
+    'validade',    to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')
+                           at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+    'valor_total', v_quote.total
+  ));
+
+  -- cada envio e um fato novo (reenviar pelo outro canal ou de novo no mesmo publica outro evento)
+  v_evento := public.eventos_publicar(
+    'orcamento.enviado', 'gifts', v_dados, v_ids,
+    'orcamento:' || v_quote.id || ':enviado:' || v_envio, 1
+  );
+  if v_evento is not null then
+    update public.quote_client_sends set evento_id = v_evento where id = v_envio;
+  end if;
+  return v_envio;
+end;
+$$;
+
+comment on function public.registrar_envio_orcamento(uuid, text) is
+  'Registra o envio do orcamento ao cliente por um canal (whatsapp|email) e publica orcamento.enviado@1.';
+
+revoke all on function public.registrar_envio_orcamento(uuid, text) from public, anon;
+revoke execute on function public.registrar_envio_orcamento(uuid, text) from anon;
+grant execute on function public.registrar_envio_orcamento(uuid, text) to authenticated, service_role;
+
+-- =============================================================================
+-- PARTE 3 - destinos (desligados ate os segredos existirem)
+-- =============================================================================
+insert into public.evento_destinos (nome, projeto_ref, tipos, segredo_env, ativo)
+values
+  -- A URL e montada a partir de projeto_ref em eventos_reservar_lote(); o ref de
+  -- cada assinante e cadastrado no banco (nunca em arquivo de migration — gate E064b).
+  ('champions', null,
+   array['orcamento.enviado'], 'PROMO_EVENTOS_CHAMPIONS', false),
+  ('singu', null,
+   array['orcamento.enviado'], 'PROMO_EVENTOS_SINGU', false)
+on conflict (nome) do nothing;

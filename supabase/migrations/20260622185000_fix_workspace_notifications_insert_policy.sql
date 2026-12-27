@@ -28,7 +28,6 @@
 
 DROP POLICY IF EXISTS "Authenticated can insert notifications" ON public.workspace_notifications;
 
-DROP POLICY IF EXISTS "Authenticated can insert own notifications" ON public.workspace_notifications;
 CREATE POLICY "Authenticated can insert own notifications"
 ON public.workspace_notifications
 FOR INSERT

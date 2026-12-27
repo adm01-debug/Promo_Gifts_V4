@@ -31,8 +31,6 @@
 -- Rollback: supabase/rollbacks/20261227140000_rollback.sql
 
 -- 1) Cópias de rollback: RLS ligada e nenhum privilégio para cliente.
---    O grant de service_role (usado pelos rollbacks) fica na
---    20261227090000_linter_views_e_backups.sql, que trata as duas tabelas.
 do $$
 declare
   t text;
@@ -47,7 +45,6 @@ begin
     end if;
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on table public.%I from public, anon, authenticated', t);
-    execute format('grant select, insert, update, delete on table public.%I to service_role', t);
   end loop;
 end $$;
 

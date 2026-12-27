@@ -1,4 +1,4 @@
--- Migration: 20261227160500_dp_colaboradores_schema_real
+-- Migration: 20261227160000_dp_colaboradores_schema_real
 --
 -- Corrige promo_colaboradores_publicos contra o schema REAL do banco do DP
 -- (frjbfeamybqsejlvmqbl). A versao de 20261206140000 usava colunas que nao
