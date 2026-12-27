@@ -63,7 +63,7 @@ Edges `authenticated` ou `supervisor` com **zero invocações no front** (`funct
 | `quote-sync-promo-champions` | authenticated | JWT e ownership do orçamento antes do sync |
 | `quotes-lifecycle` | authenticated | Porta de servidor da conversão de orçamento em pedido (RPC service_role-only). Exige JWT válido (validado no Auth) e a RPC revalida dono/gestão em cada escrita. Rate-limit por IP |
 | `run-workflow` | supervisor | Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth |
-| `secure-upload` | authenticated | Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) |
+| `secure-upload` | authenticated | Envio de arquivo com conferência (tipo real, tamanho, extensão dupla e conteúdo ativo em SVG/PDF) — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) |
 | `send-digest` | authenticated | Digest do próprio user |
 | `send-notification` | authenticated | Notificação do próprio user |
 | `send-scheduled-reports` | authenticated | Relatórios agendados do user |
@@ -86,7 +86,7 @@ _Total potencialmente órfãs: **55**_
 | Função | Propósito | LOC | Callers (front) |
 |---|---|---:|---:|
 | `categories-api` | Catálogo de categorias público | 321 | — (não chamada do front por design) |
-| `check-login` | Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn() | 182 | — (não chamada do front por design) |
+| `check-login` | Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn() | 186 | — (não chamada do front por design) |
 | `cnpj-lookup` | Lookup CNPJ via API pública | 185 | — (não chamada do front por design) |
 | `commemorative-dates` | Calendário público | 145 | — (não chamada do front por design) |
 | `detect-new-device` | Detecção de novo dispositivo no login | 152 | — (não chamada do front por design) |
@@ -96,7 +96,7 @@ _Total potencialmente órfãs: **55**_
 | `eventos-despachante` | Despachante do barramento — chamado só pelo cron com x-cron-secret conferido na RPC eventos_cron_valido; verify_jwt false | 42 | — (não chamada do front por design) |
 | `eventos-inbox` | Receptor do barramento de eventos — assinatura HMAC, recusa POST sem assinatura válida | 34 | — (não chamada do front por design) |
 | `get-visitor-info` | Geo/IP do visitante para anti-fraude | 64 | — (não chamada do front por design) |
-| `health-check` | Health endpoint para uptime monitors | 230 | — (não chamada do front por design) |
+| `health-check` | Health endpoint para uptime monitors | 235 | — (não chamada do front por design) |
 | `image-proxy` | Proxy de imagens (anti-hotlink CDN externos) | 213 | — (não chamada do front por design) |
 | `log-login-attempt` | Telemetria de login (anti-bruteforce) | 314 | — (não chamada do front por design) |
 | `magazine-public-react` | Reação anônima limitada por public_token | 135 | — (não chamada do front por design) |
@@ -109,7 +109,7 @@ _Total potencialmente órfãs: **55**_
 | `rate-limit-check` | Rate-limit consult anonymous | 90 | — (não chamada do front por design) |
 | `semantic-search` | Busca semântica — rate-limited, sem dados sensíveis | 449 | — (não chamada do front por design) |
 | `verify-email` | Verificação de email no signup público | 90 | — (não chamada do front por design) |
-| `webhook-inbound` | Webhook inbound — assinatura HMAC | 535 | — (não chamada do front por design) |
+| `webhook-inbound` | Webhook inbound — assinatura HMAC | 532 | — (não chamada do front por design) |
 
 ## 🔐 Autenticadas (qualquer user logado) (53)
 
@@ -127,21 +127,21 @@ _Total potencialmente órfãs: **55**_
 | `comparison-ai-advisor` | Conselheiro IA na comparação | 169 | **0 ⚠️** |
 | `comparison-price-watcher` | Watcher de preços para comparação | 198 | **0 ⚠️** |
 | `connections-auto-test` | Teste automático de conexões do user | 192 | **0 ⚠️** |
-| `connections-health-check` | Health check das conexões do user | 245 | **0 ⚠️** |
+| `connections-health-check` | Health check das conexões do user | 265 | **0 ⚠️** |
 | `connections-hub-audit` | Auditoria de conexões do user | 242 | **0 ⚠️** |
 | `dp-colaboradores-bridge` | Lista reduzida de colaboradores do Departamento Pessoal (promo_colaboradores_publicos, sem CPF/salário/banco): exige Bearer e valida com auth.getUser() antes de usar a chave do DP | 120 | **0 ⚠️** |
 | `envio-canais` | Pergunta ao Zapp quais canais estão prontos para o vendedor logado; exige JWT válido via authenticateRequest, envia só o dp_colaborador_id dele, assinado | 108 | **0 ⚠️** |
 | `expert-chat` | Chat com expert — JWT user | 1506 | **0 ⚠️** |
 | `external-db-bridge` | Bridge para DB externo do user | 40 | 5 |
 | `favorites-watcher` | Watcher de favoritos do user | 146 | **0 ⚠️** |
-| `force-global-logout` | Logout global do próprio user | 110 | **0 ⚠️** |
+| `force-global-logout` | Logout global do próprio user | 114 | **0 ⚠️** |
 | `freight-quote` | Cotacao de frete do vendedor: JWT valido + rate limit 60/min; a x-service-key da Loggi fica so no servidor | 206 | **0 ⚠️** |
 | `generate-ad-image` | Geração de imagem de anúncio | 436 | **0 ⚠️** |
 | `generate-ad-prompt` | Geração de prompt para anúncio | 247 | **0 ⚠️** |
 | `generate-mockup` | Geração de mockup (compositor canvas) — authenticateRequest (JWT obrigatório) | 582 | **0 ⚠️** |
 | `generate-product-seo` | SEO de produto | 198 | **0 ⚠️** |
 | `intelligence-substitute-applied` | Telemetria de substituição — JWT obrigatório via helper compartilhado | 154 | **0 ⚠️** |
-| `kit-ai-builder` | Builder de kit por IA | 286 | **0 ⚠️** |
+| `kit-ai-builder` | Builder de kit por IA | 295 | **0 ⚠️** |
 | `kit-identity-suggest` | Sugestão de identidade do kit | 154 | **0 ⚠️** |
 | `magazine-import-local` | Import do próprio usuário com JWT e RLS | 148 | **0 ⚠️** |
 | `magic-up-score` | Scoring criativo do user | 244 | **0 ⚠️** |
@@ -153,12 +153,12 @@ _Total potencialmente órfãs: **55**_
 | `quote-followup-reminders` | Lembretes de follow-up de cotações | 109 | **0 ⚠️** |
 | `quote-sync-promo-champions` | JWT e ownership do orçamento antes do sync | 596 | **0 ⚠️** |
 | `quotes-lifecycle` | Porta de servidor da conversão de orçamento em pedido (RPC service_role-only). Exige JWT válido (validado no Auth) e a RPC revalida dono/gestão em cada escrita. Rate-limit por IP | 129 | **0 ⚠️** |
-| `secure-upload` | Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) | 413 | **0 ⚠️** |
+| `secure-upload` | Envio de arquivo com conferência (tipo real, tamanho, extensão dupla e conteúdo ativo em SVG/PDF) — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) | 304 | **0 ⚠️** |
 | `send-digest` | Digest do próprio user | 104 | **0 ⚠️** |
 | `send-notification` | Notificação do próprio user | 149 | **0 ⚠️** |
 | `send-scheduled-reports` | Relatórios agendados do user | 205 | **0 ⚠️** |
 | `send-transactional-email` | Envio de e-mail trans (user logado) | 232 | **0 ⚠️** |
-| `step-up-verify` | MFA step-up — quem está fazendo | 432 | **0 ⚠️** |
+| `step-up-verify` | MFA step-up — quem está fazendo | 439 | **0 ⚠️** |
 | `trends-insights` | Insights do BI | 280 | **0 ⚠️** |
 | `validate-access` | Validação de acesso pós-login | 317 | **0 ⚠️** |
 | `verify-2fa-token` | Verificação TOTP server-side — JWT Bearer obrigatório (verify_jwt: true) | 253 | **0 ⚠️** |
@@ -166,7 +166,7 @@ _Total potencialmente órfãs: **55**_
 | `voice-agent` | Voice agent do user | 123 | **0 ⚠️** |
 | `voice-transcribe` | Transcreve a fala do assistente no DeepSeek; limite por pessoa e sem gravar audio | 112 | **0 ⚠️** |
 | `web-push` | Avisos Web Push: cron com x-cron-secret em `dispatch`; demais ações com JWT e só sobre o que é do usuário | 284 | **0 ⚠️** |
-| `webhook-dispatcher` | Dispatcher de webhooks com autenticação | 483 | **0 ⚠️** |
+| `webhook-dispatcher` | Dispatcher de webhooks com autenticação | 492 | **0 ⚠️** |
 | `word-magic` | Geração de copy via IA — authenticateRequest (JWT obrigatório) | 439 | **0 ⚠️** |
 
 ## 👑 Supervisor / Admin (5)
@@ -175,7 +175,7 @@ _Total potencialmente órfãs: **55**_
 |---|---|---:|---:|
 | `block-ip-temporarily` | Bloqueio de IP — has_role inline | 82 | **0 ⚠️** |
 | `crm-callback-reprocess` | Reprocessamento de dead-letter — JWT admin/dev inline | 174 | 2 |
-| `manage-users` | Gestão de usuários via has_role inline | 545 | **0 ⚠️** |
+| `manage-users` | Gestão de usuários via has_role inline | 562 | **0 ⚠️** |
 | `ownership-repair` | Reparo de órfãos — has_role(admin|dev) dentro da RPC repair_ownership_orphans + JWT exigido no handler | 101 | **0 ⚠️** |
 | `run-workflow` | Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth | 315 | **0 ⚠️** |
 
@@ -191,7 +191,7 @@ _Total potencialmente órfãs: **55**_
 | `connection-tester` | is_dev() inline check | 331 | **0 ⚠️** |
 | `contract-check` | Verificacao de contrato das bridges internas; authorize(requireRole: dev) | 123 | **0 ⚠️** |
 | `cors-audit` | Auditoria CORS — dev only via shared-authorize | 152 | **0 ⚠️** |
-| `e2e-cleanup` | Cleanup E2E — JWT + service-role + e2e-shared-secret | 577 | **0 ⚠️** |
+| `e2e-cleanup` | Cleanup E2E — JWT + service-role + e2e-shared-secret | 599 | **0 ⚠️** |
 | `ema-pipeline-health` | Saúde técnica EMA — JWT dev e fontes service-role canônicas | 76 | **0 ⚠️** |
 | `external-db-inspect` | is_dev() inline check | 200 | **0 ⚠️** |
 | `full-op-diagnostics` | Diagnóstico — has_role(dev) inline | 333 | **0 ⚠️** |
@@ -205,7 +205,7 @@ _Total potencialmente órfãs: **55**_
 | `rls-audit` | Auditoria de RLS cria/apaga dados com service_role; authorize(dev) + validação server-side | 348 | **0 ⚠️** |
 | `rls-integration-tests` | Testes RLS — dev/cron only | 322 | **0 ⚠️** |
 | `rls-matrix-export` | Export matriz — has_role inline | 258 | **0 ⚠️** |
-| `secrets-manager` | is_dev() inline check | 436 | 1 |
+| `secrets-manager` | is_dev() inline check | 434 | 1 |
 | `simulation-orchestrator` | Orquestrador de simulacoes — JWT dev via authorize compartilhado | 182 | **0 ⚠️** |
 | `site-watch` | Vigia do site: cron com x-cron-secret em `run`; `status` exige dev via shared-authorize | 162 | **0 ⚠️** |
 | `test-inventory-orchestrator` | Teste de inventario — authorize(dev), oráculo fechado (E027) | 72 | **0 ⚠️** |
@@ -239,12 +239,12 @@ _Total potencialmente órfãs: **55**_
 | `expert-chat` | 1506 | authenticated |
 | `crm-db-bridge` | 1087 | scoped |
 | `product-webhook` | 814 | public |
+| `e2e-cleanup` | 599 | dev |
 | `visual-search` | 599 | authenticated |
 | `quote-sync-promo-champions` | 596 | authenticated |
 | `generate-mockup` | 582 | authenticated |
-| `e2e-cleanup` | 577 | dev |
+| `manage-users` | 562 | supervisor |
 | `product-visual-search` | 556 | scoped |
-| `manage-users` | 545 | supervisor |
 | `mcp-server` | 542 | scoped |
 
 ## 🔥 Top 10 funções mais invocadas (no front)
