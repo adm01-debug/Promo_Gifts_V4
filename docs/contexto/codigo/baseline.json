@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f8d10ee30249b34e7acfca590284b659c03a33a3",
+  "commit": "22504659d630f223ada0dc3fc1093064e6bf0508",
   "branch": "main",
-  "data_commit": "2026-12-27T09:25:35-03:00",
+  "data_commit": "2026-12-27T09:42:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "22504659",
+    "data": "2026-12-27",
+    "assunto": "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)"
+   },
    {
     "sha": "f8d10ee3",
     "data": "2026-12-27",
@@ -126,18 +131,13 @@
     "sha": "fced3daf",
     "data": "2026-12-26",
     "assunto": "feat(quotes): barramento de eventos e envio de orcamento (#5959)"
-   },
-   {
-    "sha": "35bb90e0",
-    "data": "2026-12-26",
-    "assunto": "fix(secure-upload): arte do cliente fica na pasta do próprio dono (#5954)"
    }
   ],
-  "arquivos_mudados_7d": 625,
+  "arquivos_mudados_7d": 628,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 553
+    "mudancas": 555
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -168,12 +168,12 @@
     "mudancas": 127
    },
    {
-    "pasta": "src/pages/magazine",
-    "mudancas": 106
+    "pasta": "src/hooks/admin",
+    "mudancas": 107
    },
    {
-    "pasta": "src/hooks/admin",
-    "mudancas": 105
+    "pasta": "src/pages/magazine",
+    "mudancas": 106
    },
    {
     "pasta": "src/hooks/quotes",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 43
+    "mudancas": 42
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "package.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13390,
   "arquivos_codigo": 6716,
-  "linhas_codigo": 1222789,
+  "linhas_codigo": 1222819,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2008,7 +2008,7 @@
   },
   "src/components": {
    "arquivos": 1786,
-   "linhas": 336234
+   "linhas": 336253
   },
   "src/config": {
    "arquivos": 1,
@@ -2032,7 +2032,7 @@
   },
   "src/hooks": {
    "arquivos": 767,
-   "linhas": 124050
+   "linhas": 124060
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2040,7 +2040,7 @@
   },
   "src/lib": {
    "arquivos": 573,
-   "linhas": 83403
+   "linhas": 83404
   },
   "src/logic": {
    "arquivos": 5,
@@ -3167,6 +3167,7 @@
    "kit-ai-builder",
    "load-test",
    "magic-up-score",
+   "manage-users",
    "market-intelligence-insights",
    "mcp-keys-issue",
    "mcp-keys-revoke",
@@ -3176,11 +3177,14 @@
    "mockup-assistant",
    "notify-quote-client-response",
    "ownership-repair",
+   "product-visual-search",
    "product-webhook",
    "quote-sync-promo-champions",
+   "quotes-lifecycle",
    "rate-limit-check",
    "rls-audit",
    "rls-integration-tests",
+   "run-workflow",
    "secure-upload",
    "semantic-search",
    "simulation-orchestrator",

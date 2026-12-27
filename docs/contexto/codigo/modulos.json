@@ -237,7 +237,7 @@
    "modulo": "components/admin",
    "arquivos": 419,
    "testes": 87,
-   "linhas": 90096,
+   "linhas": 90115,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -828,10 +828,8 @@
     "crm-db-bridge",
     "elevenlabs-tts",
     "image-proxy",
-    "manage-users",
     "materials-api",
     "mcp-server",
-    "product-visual-search",
     "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
@@ -1117,7 +1115,6 @@
    "diretos": {
     "edges": [
      "crm-db-bridge",
-     "manage-users",
      "mcp-server",
      "receive-quote-webhook",
      "secrets-manager",
@@ -10606,11 +10603,8 @@
     "elevenlabs-tts",
     "expert-chat",
     "image-proxy",
-    "manage-users",
     "materials-api",
     "mcp-server",
-    "product-visual-search",
-    "quotes-lifecycle",
     "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
@@ -12196,11 +12190,8 @@
     "elevenlabs-tts",
     "expert-chat",
     "image-proxy",
-    "manage-users",
     "materials-api",
     "mcp-server",
-    "product-visual-search",
-    "quotes-lifecycle",
     "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
@@ -15811,7 +15802,6 @@
     "elevenlabs-tts",
     "expert-chat",
     "materials-api",
-    "quotes-lifecycle",
     "voice-agent"
    ],
    "tabelas": [
@@ -18510,9 +18500,7 @@
     "useWorkflows"
    ],
    "hooks_definidos": [],
-   "edges": [
-    "run-workflow"
-   ],
+   "edges": [],
    "tabelas": [
     "ai_workflow_runs",
     "ai_workflows"
@@ -19402,7 +19390,7 @@
    "modulo": "hooks/admin",
    "arquivos": 71,
    "testes": 30,
-   "linhas": 8695,
+   "linhas": 8705,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19665,9 +19653,7 @@
     "useXbzImageStaging"
    ],
    "edges": [
-    "crm-callback-reprocess",
-    "product-visual-search",
-    "run-workflow"
+    "crm-callback-reprocess"
    ],
    "tabelas": [
     "admin_settings",
@@ -19758,9 +19744,7 @@
    "papeis": [],
    "diretos": {
     "edges": [
-     "crm-callback-reprocess",
-     "product-visual-search",
-     "run-workflow"
+     "crm-callback-reprocess"
     ],
     "tabelas": [
      "admin_settings",
@@ -25354,7 +25338,6 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
-    "quotes-lifecycle",
     "voice-agent"
    ],
    "tabelas": [
@@ -27395,11 +27378,8 @@
     "elevenlabs-tts",
     "expert-chat",
     "image-proxy",
-    "manage-users",
     "materials-api",
     "mcp-server",
-    "product-visual-search",
-    "quotes-lifecycle",
     "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
@@ -29109,6 +29089,7 @@
     "lib/analytics",
     "lib/auth",
     "lib/external-db",
+    "lib/quotes",
     "lib/telemetry",
     "pages",
     "pages/admin",
@@ -30502,7 +30483,7 @@
    "modulo": "lib/quotes",
    "arquivos": 17,
    "testes": 17,
-   "linhas": 1878,
+   "linhas": 1879,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30833,7 +30814,6 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
-    "quotes-lifecycle",
     "voice-agent"
    ],
    "tabelas": [
@@ -30961,9 +30941,7 @@
     "supervisor"
    ],
    "diretos": {
-    "edges": [
-     "quotes-lifecycle"
-    ],
+    "edges": [],
     "tabelas": [
      "products",
      "quotes"
@@ -30988,6 +30966,7 @@
     "integrations/supabase",
     "lib",
     "lib/customization",
+    "lib/edge",
     "lib/freight",
     "lib/security",
     "lib/telemetry",
@@ -33520,14 +33499,11 @@
     "crm-db-bridge",
     "elevenlabs-tts",
     "image-proxy",
-    "manage-users",
     "materials-api",
     "mcp-keys-update",
     "mcp-server",
-    "product-visual-search",
     "receive-quote-webhook",
     "rls-matrix-export",
-    "run-workflow",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -39563,9 +39539,7 @@
     "useQuotePublicPortal"
    ],
    "hooks_definidos": [],
-   "edges": [
-    "quotes-lifecycle"
-   ],
+   "edges": [],
    "tabelas": [],
    "rpcs": [
     "get_quote_public_portal",
@@ -40016,7 +39990,6 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
-    "quotes-lifecycle",
     "voice-agent"
    ],
    "tabelas": [
@@ -42101,15 +42074,11 @@
     "image-proxy",
     "magazine-import-local",
     "magazine-public-view",
-    "manage-users",
     "materials-api",
     "mcp-keys-update",
     "mcp-server",
-    "product-visual-search",
-    "quotes-lifecycle",
     "receive-quote-webhook",
     "rls-matrix-export",
-    "run-workflow",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -42724,8 +42693,7 @@
    "hooks_definidos": [],
    "edges": [
     "magazine-public-view",
-    "materials-api",
-    "quotes-lifecycle"
+    "materials-api"
    ],
    "tabelas": [
     "business_calendar",

@@ -2569,12 +2569,10 @@
     "structured-logger.ts",
     "supabase-client-adapter.ts"
    ],
-   "chamada_pelo_front": [
-    "src/components/admin/users/useUserManagement.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 3
   },
   {
@@ -3152,12 +3150,10 @@
     "structured-logger.ts",
     "zod-validate.ts"
    ],
-   "chamada_pelo_front": [
-    "src/hooks/admin/useProductVisualSearch.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 1
   },
   {
@@ -3293,12 +3289,10 @@
     "request-id.ts",
     "structured-logger.ts"
    ],
-   "chamada_pelo_front": [
-    "src/lib/quotes/quotesLifecycleCall.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -3484,12 +3478,10 @@
     "log-safety.ts",
     "rate-limiter.ts"
    ],
-   "chamada_pelo_front": [
-    "src/hooks/admin/useWorkflows.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 1
   },
   {

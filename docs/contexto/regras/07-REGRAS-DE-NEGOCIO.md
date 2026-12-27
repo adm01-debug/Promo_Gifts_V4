@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f8d10ee302` · branch `main` · 2026-12-27 12:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `22504659d6` · branch `main` · 2026-12-27 14:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -7669,16 +7669,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `invoke(` | `src/components/admin/connections/DataSourceDebugTab.tsx` |
 | `invoke(` | `src/components/admin/products/kit-components/api.ts` |
 | `enqueue(` | `src/components/admin/telemetry/OptimizationQueuePanel.tsx` |
-| `invoke(` | `src/components/admin/users/useUserManagement.ts` |
 | `notifyRouteChange` | `src/components/common/RouteScrollReset.tsx` |
 | `.add('compare-focus-mode'` | `src/components/compare/FocusModeToggle.tsx` |
 | `.add('opacity-100'` | `src/components/quotes/QuoteBuilderProductSearch.tsx` |
 | `notify` | `src/components/quotes/QuoteProductColorSelector.tsx` |
 | `invoke(` | `src/contexts/DevChallengeContext.tsx` |
 | `.add('dark'` | `src/contexts/ThemeContext.tsx` |
-| `invoke(` | `src/hooks/admin/useProductVisualSearch.ts` |
 | `invoke(` | `src/hooks/admin/useV4Callbacks.ts` |
-| `invoke(` | `src/hooks/admin/useWorkflows.ts` |
 | `invoke(` | `src/hooks/intelligence/useExternalDatabase.ts` |
 | `invoke(` | `src/hooks/products/useCategoriesTree.ts` |
 | `invoke(` | `src/hooks/products/useColorSystem.ts` |
@@ -7690,7 +7687,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `.add('theme-transitioning'` | `src/lib/theme-presets.ts` |
 | `notify` | `src/lib/access/log-access-denied.ts` |
 | `notify` | `src/lib/edge/invokeTelemetrySink.ts` |
-| `invoke(` | `src/lib/quotes/quotesLifecycleCall.ts` |
 | `invoke(` | `src/lib/security/sanitize-error.ts` |
 | `notify` | `src/lib/telemetry/instrumentationControl.ts` |
 | `notifyRouteChange` | `src/lib/telemetry/navigationMetrics.ts` |

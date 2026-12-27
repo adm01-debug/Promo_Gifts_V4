@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3488,
- "arestas": 13784,
+ "arestas": 13786,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 589
+   "importado_por": 586
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -101,6 +101,10 @@
    "importado_por": 82
   },
   {
+   "arquivo": "src/lib/edge/safeInvokeCall.ts",
+   "importado_por": 80
+  },
+  {
    "arquivo": "src/hooks/intelligence/index.ts",
    "importado_por": 78
   },
@@ -110,10 +114,6 @@
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 75
-  },
-  {
-   "arquivo": "src/lib/edge/safeInvokeCall.ts",
    "importado_por": 75
   },
   {
@@ -699,6 +699,11 @@
    "importado_por": 26
   },
   {
+   "modulo": "lib/edge",
+   "depende_de": 3,
+   "importado_por": 34
+  },
+  {
    "modulo": "services",
    "depende_de": 15,
    "importado_por": 22
@@ -707,11 +712,6 @@
    "modulo": "components/quotes",
    "depende_de": 28,
    "importado_por": 8
-  },
-  {
-   "modulo": "lib/edge",
-   "depende_de": 3,
-   "importado_por": 33
   },
   {
    "modulo": "hooks/ui",

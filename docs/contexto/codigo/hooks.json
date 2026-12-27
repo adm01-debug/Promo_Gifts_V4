@@ -5524,16 +5524,14 @@
    "hooks_exportados": [
     "useUserManagement"
    ],
-   "linhas": 321,
+   "linhas": 339,
    "dominio": "components/admin",
    "tabelas": [
     "profiles",
     "user_roles"
    ],
    "rpcs": [],
-   "edges": [
-    "manage-users"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useCallback",
     "useState"
@@ -7982,13 +7980,11 @@
    "hooks_exportados": [
     "useProductVisualSearch"
    ],
-   "linhas": 161,
+   "linhas": 166,
    "dominio": "hooks/admin",
    "tabelas": [],
    "rpcs": [],
-   "edges": [
-    "product-visual-search"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useMutation"
    ],
@@ -8520,16 +8516,14 @@
    "hooks_exportados": [
     "useWorkflows"
    ],
-   "linhas": 321,
+   "linhas": 326,
    "dominio": "hooks/admin",
    "tabelas": [
     "ai_workflow_runs",
     "ai_workflows"
    ],
    "rpcs": [],
-   "edges": [
-    "run-workflow"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useCallback",
     "useMemo",

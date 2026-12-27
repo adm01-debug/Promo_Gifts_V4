@@ -200781,15 +200781,11 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
-              "hits": 2
-            },
-            {
               "file": "supabase/migrations/20261227152000_spot_harvest_janela_de_leitura_90min.sql",
               "hits": 3
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 7,
           "cron": [
             "599:spot-stock-collect-harvest"
           ],

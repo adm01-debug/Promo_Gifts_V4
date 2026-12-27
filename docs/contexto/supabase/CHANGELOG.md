@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 14:50 UTC
+
+- **functions** alterado (1): `public.fn_spot_stock_collect_harvest()`
+
 ## 2026-12-27 06:23 UTC
 
 - **functions** adicionado (2): `public.fn_fontes_custo_produto(p_product_id uuid)`, `public.get_colecao_publica(p_token text)`

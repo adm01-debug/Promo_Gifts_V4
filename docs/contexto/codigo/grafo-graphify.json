@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "f8d10ee30249b34e7acfca590284b659c03a33a3",
+ "commit_do_grafo": "22504659d630f223ada0dc3fc1093064e6bf0508",
  "grafo_atual": true,
  "nos": 59671,
- "arestas": 101859,
+ "arestas": 101857,
  "comunidades_total": 3257,
  "relacoes": {
   "calls": 9911,
@@ -18,7 +18,7 @@
   "extends": 2,
   "implements": 7,
   "imports": 9656,
-  "imports_from": 24540,
+  "imports_from": 24538,
   "indirect_call": 757,
   "inherits": 62,
   "method": 601,
@@ -27,7 +27,7 @@
   "references": 5299
  },
  "origem": {
-  "EXTRACTED": 96408,
+  "EXTRACTED": 96406,
   "INFERRED": 5451
  },
  "comunidades": [
@@ -1329,7 +1329,7 @@
    "id": "ref_lib",
    "rotulo": "ref_lib",
    "arquivo": null,
-   "grau": 1984,
+   "grau": 1985,
    "comunidade": "ref_lib"
   },
   {
@@ -1378,7 +1378,7 @@
    "id": "ref_integrations",
    "rotulo": "ref_integrations",
    "arquivo": null,
-   "grau": 610,
+   "grau": 607,
    "comunidade": "ref_integrations"
   },
   {

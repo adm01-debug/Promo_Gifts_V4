@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f8d10ee30249b34e7acfca590284b659c03a33a3` (2026-12-27T09:25:35-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `22504659d630f223ada0dc3fc1093064e6bf0508` (2026-12-27T09:42:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13390 |
 | arquivos_codigo | 6716 |
-| linhas_codigo | 1222789 |
+| linhas_codigo | 1222819 |
 | rotas | 181 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -71,7 +71,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|---|---|---|---|---|
 | api | 0 | 5 | 5 | 0 | 0 | 0 |
 | components/access | 1 | 1 | 2 | 0 | 0 | 1 |
-| components/admin | 0 | 0 | 419 | 533 | 12 | 143 |
+| components/admin | 0 | 0 | 419 | 533 | 10 | 143 |
 | components/audit | 1 | 1 | 3 | 21 | 0 | 9 |
 | components/auth | 0 | 0 | 7 | 17 | 0 | 5 |
 | components/bi | 0 | 0 | 22 | 296 | 4 | 45 |
@@ -91,7 +91,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/inventory | 0 | 0 | 48 | 340 | 5 | 56 |
 | components/kit-builder | 0 | 0 | 55 | 335 | 4 | 61 |
 | components/kit-library | 0 | 0 | 10 | 33 | 0 | 10 |
-| components/layout | 4 | 4 | 22 | 604 | 14 | 140 |
+| components/layout | 4 | 4 | 22 | 604 | 11 | 140 |
 | components/magic-up | 0 | 0 | 18 | 283 | 4 | 45 |
 | components/mockup | 0 | 0 | 48 | 290 | 4 | 45 |
 | components/notifications | 0 | 0 | 7 | 32 | 0 | 9 |
@@ -99,7 +99,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/pdf | 0 | 0 | 15 | 0 | 0 | 0 |
 | components/pricing | 0 | 0 | 19 | 283 | 4 | 45 |
 | components/products | 0 | 0 | 118 | 339 | 5 | 58 |
-| components/quotes | 0 | 0 | 76 | 355 | 6 | 66 |
+| components/quotes | 0 | 0 | 76 | 355 | 5 | 66 |
 | components/replenishments | 0 | 0 | 9 | 318 | 5 | 50 |
 | components/search | 0 | 0 | 27 | 310 | 5 | 52 |
 | components/security | 0 | 0 | 10 | 52 | 0 | 18 |
@@ -107,10 +107,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/simulator | 0 | 0 | 26 | 64 | 0 | 11 |
 | components/system | 0 | 0 | 18 | 38 | 0 | 7 |
 | components/ui | 0 | 0 | 58 | 35 | 1 | 8 |
-| components/workflows | 0 | 0 | 5 | 2 | 1 | 2 |
+| components/workflows | 0 | 0 | 5 | 2 | 0 | 2 |
 | contexts | 0 | 0 | 10 | 319 | 4 | 53 |
 | hooks | 0 | 0 | 9 | 17 | 0 | 6 |
-| hooks/admin | 0 | 0 | 71 | 130 | 3 | 42 |
+| hooks/admin | 0 | 0 | 71 | 130 | 1 | 42 |
 | hooks/auth | 0 | 0 | 11 | 13 | 0 | 5 |
 | hooks/bi | 0 | 0 | 13 | 46 | 0 | 8 |
 | hooks/collections | 0 | 0 | 5 | 293 | 4 | 50 |
@@ -124,7 +124,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/kit-builder | 0 | 0 | 28 | 31 | 0 | 9 |
 | hooks/mockup | 0 | 0 | 17 | 284 | 4 | 45 |
 | hooks/products | 0 | 0 | 120 | 381 | 4 | 79 |
-| hooks/quotes | 0 | 0 | 40 | 335 | 5 | 58 |
+| hooks/quotes | 0 | 0 | 40 | 335 | 4 | 58 |
 | hooks/simulation | 0 | 0 | 17 | 47 | 0 | 6 |
 | hooks/simulator | 0 | 0 | 8 | 54 | 0 | 7 |
 | hooks/stock | 0 | 0 | 18 | 47 | 0 | 14 |
@@ -132,7 +132,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/ui | 0 | 0 | 18 | 32 | 0 | 9 |
 | hooks/voice | 0 | 0 | 9 | 1 | 2 | 1 |
 | integrations/supabase | 0 | 0 | 7 | 4 | 0 | 2 |
-| lib | 0 | 0 | 65 | 591 | 14 | 138 |
+| lib | 0 | 0 | 65 | 591 | 11 | 138 |
 | lib/access | 0 | 0 | 6 | 4 | 0 | 3 |
 | lib/auth | 0 | 0 | 21 | 13 | 0 | 5 |
 | lib/backend-data | 0 | 0 | 12 | 7 | 0 | 2 |
@@ -146,14 +146,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/ops | 0 | 0 | 8 | 0 | 0 | 0 |
 | lib/personalization | 0 | 0 | 16 | 47 | 0 | 6 |
 | lib/products | 0 | 0 | 5 | 2 | 0 | 3 |
-| lib/quotes | 0 | 0 | 17 | 319 | 5 | 56 |
+| lib/quotes | 0 | 0 | 17 | 319 | 4 | 56 |
 | lib/security | 0 | 0 | 13 | 4 | 0 | 2 |
 | lib/system | 0 | 0 | 7 | 4 | 0 | 2 |
 | lib/telemetry | 0 | 0 | 17 | 1 | 0 | 1 |
 | lib/validations | 0 | 0 | 5 | 0 | 0 | 0 |
 | pages | 11 | 8 | 8 | 364 | 5 | 68 |
 | pages/__visual | 0 | 9 | 9 | 302 | 4 | 54 |
-| pages/admin | 97 | 69 | 95 | 646 | 16 | 182 |
+| pages/admin | 97 | 69 | 95 | 646 | 13 | 182 |
 | pages/auth | 7 | 7 | 12 | 13 | 0 | 4 |
 | pages/bi | 5 | 3 | 3 | 319 | 4 | 49 |
 | pages/clients | 3 | 3 | 3 | 296 | 5 | 45 |
@@ -168,12 +168,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | pages/mockups | 5 | 2 | 10 | 294 | 5 | 45 |
 | pages/orders | 1 | 1 | 1 | 1 | 0 | 2 |
 | pages/products | 15 | 10 | 34 | 371 | 5 | 68 |
-| pages/public | 1 | 1 | 1 | 1 | 1 | 0 |
-| pages/quotes | 12 | 10 | 24 | 362 | 5 | 66 |
+| pages/public | 1 | 1 | 1 | 1 | 0 | 0 |
+| pages/quotes | 12 | 10 | 24 | 362 | 4 | 66 |
 | pages/system | 4 | 3 | 4 | 312 | 4 | 49 |
 | pages/tools | 11 | 8 | 9 | 314 | 5 | 58 |
-| routes | 0 | 0 | 10 | 813 | 20 | 212 |
-| services | 0 | 0 | 27 | 47 | 3 | 31 |
+| routes | 0 | 0 | 10 | 813 | 16 | 212 |
+| services | 0 | 0 | 27 | 47 | 2 | 31 |
 | stores | 0 | 0 | 9 | 0 | 0 | 2 |
 | types | 0 | 0 | 19 | 6 | 0 | 2 |
 | utils | 0 | 0 | 36 | 302 | 5 | 48 |
@@ -454,7 +454,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `magazine-reader-state-read` (verify_jwt=false) — tabelas: magazine_reader_state, magazines; chamada por 0 arquivo(s) do front
 - `magazine-reader-state-write` (verify_jwt=false) — tabelas: magazine_reader_state, magazines; chamada por 0 arquivo(s) do front
 - `magic-up-score` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `manage-users` — tabelas: admin_audit_log, profiles, user_roles; chamada por 1 arquivo(s) do front
+- `manage-users` — tabelas: admin_audit_log, profiles, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `market-intelligence-insights` — tabelas: ai_insights_cache, ai_usage_events, order_items, orders, quotes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `materials-api` — tabelas: material_groups, material_types, mv_material_group_stats, product_materials; chamada por 1 arquivo(s) do front
 - `mcp-keys-issue` — tabelas: mcp_api_keys, step_up_audit_log; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -470,17 +470,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `ownership-repair` — tabelas: ownership_repair_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `process-queue` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front, por SQL/cron
 - `process-scheduled-reports` (verify_jwt=false) — tabelas: orders, quotes, scheduled_reports; chamada por 0 arquivo(s) do front, por SQL/cron
-- `product-visual-search` — tabelas: categories, product_images, products; chamada por 1 arquivo(s) do front
+- `product-visual-search` — tabelas: categories, product_images, products; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `product-webhook` — tabelas: categories, category_external_aliases, product_sync_logs, products, webhook_request_nonces; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `quote-followup-reminders` (verify_jwt=false) — tabelas: follow_up_reminders, quotes; chamada por 0 arquivo(s) do front, por SQL/cron
 - `quote-sync-promo-champions` — tabelas: quote_items, quotes, request_rate_limits; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `quotes-lifecycle` — tabelas: -; chamada por 1 arquivo(s) do front
+- `quotes-lifecycle` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `rate-limit-check` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `receive-crm-callback` (verify_jwt=false) — tabelas: crm_callback_events; chamada por 0 arquivo(s) do front
 - `rls-audit` — tabelas: discount_approval_requests, orders, quotes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `rls-integration-tests` — tabelas: user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `rls-matrix-export` — tabelas: -; chamada por 1 arquivo(s) do front
-- `run-workflow` — tabelas: ai_workflow_runs, ai_workflows; chamada por 1 arquivo(s) do front
+- `run-workflow` — tabelas: ai_workflow_runs, ai_workflows; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `secrets-manager` — tabelas: admin_audit_log, integration_credentials, secret_rotation_log, user_roles; chamada por 2 arquivo(s) do front
 - `secure-upload` — tabelas: file_scan_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `semantic-search` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -716,7 +716,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 2 — ex.: /kit-builder, /montar-kit
 - componentes_ambiguos: 0
 - menu_sem_destino: 18 — ex.: Ação -> #fab, AI Router -> ai-router, Bem-vindo ao Promo Brindes! -> welcome
-- edges_orfas: 53 — ex.: anonymize-user, app-vitals-ingest, audit-suite
+- edges_orfas: 57 — ex.: anonymize-user, app-vitals-ingest, audit-suite
 - edges_chamadas_sem_pasta: 5 — ex.: cadencias-para-gifts, quote-sync, receive-quote-sync
 - tabelas_sem_rls: 31 — ex.: _backup_quotes_orgid_null_20260614, _bkp_asia_raw_pre_fix_referencia, _bkp_products_padronizacao_id_20261221
 - tabelas_usadas_sem_definicao: 20 — ex.: ai_models, auto_tag_rules, categories_tree_visual
@@ -730,15 +730,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59671 nós · 101859 arestas · 3257 comunidades · grafo do commit `f8d10ee3`
+- 59671 nós · 101857 arestas · 3257 comunidades · grafo do commit `22504659`
 - comunidades maiores: vitest (1028), ref_components (1007), ref_integrations (787), ref_hooks (558), ref_lib (532), ref_node_child_process (508), react-router-dom (493), ref_node_fs (471), react (457), @tanstack/react-query (457), ref_types (452), sonner (441)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (91)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (43)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (22)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (42)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (21)
 - package.json (18)
 - package-lock.json (16)
 - src/integrations/supabase/types.ts (11)
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-27 `22504659` fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)
 - 2026-12-27 `f8d10ee3` fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)
 - 2026-12-26 `41658d49` fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)
 - 2026-12-26 `140d7868` chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `66b5b09f` feat(db): fecha custo de produto por coluna e colecao publica por token (#6016)
 - 2026-12-26 `5df7f407` feat(quotes): regras comerciais do orcamento (#6015)
 - 2026-12-26 `ddd9c3e1` feat(quotes): botao de enviar orcamento ao cliente com cadencia (#6012)
-- 2026-12-26 `1f84d8b3` fix(edge-fn): vendedor do CRM por vinculo canonico (#6009)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

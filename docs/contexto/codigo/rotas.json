@@ -4040,7 +4040,6 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
-    "product-visual-search",
     "voice-agent"
    ],
    "canais_realtime": [
@@ -12535,7 +12534,6 @@
    "edges": [
     "ai-recommendations",
     "elevenlabs-tts",
-    "manage-users",
     "materials-api",
     "voice-agent"
    ],
@@ -12615,9 +12613,7 @@
     "get_profile_and_roles",
     "log_user_logout"
    ],
-   "edges": [
-    "manage-users"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -14186,9 +14182,7 @@
     "ai_workflows"
    ],
    "rpcs": [],
-   "edges": [
-    "run-workflow"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -14197,7 +14191,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 32
   },
   {
    "protegida": false,
@@ -14335,13 +14329,11 @@
    ],
    "tabelas": [],
    "rpcs": [],
-   "edges": [
-    "quotes-lifecycle"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -14371,15 +14363,13 @@
     "get_quote_public_portal",
     "mark_quote_token_viewed"
    ],
-   "edges": [
-    "quotes-lifecycle"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "note"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -32392,7 +32382,6 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
-    "quotes-lifecycle",
     "voice-agent"
    ],
    "canais_realtime": [
@@ -33209,7 +33198,6 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
-    "quotes-lifecycle",
     "voice-agent"
    ],
    "canais_realtime": [],
@@ -36477,7 +36465,6 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
-    "quotes-lifecycle",
     "voice-agent"
    ],
    "canais_realtime": [

@@ -4631,7 +4631,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/integrations/supabase/client.ts",
+   "src/lib/edge/safeInvokeCall.ts",
    "src/lib/to-error-message.ts"
   ],
   "src/components/admin/security/ForceGlobalLogoutDialog.tsx": [
@@ -5307,6 +5307,7 @@
    "src/components/admin/users/types.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/auth/is-duplicate-account-error.ts",
+   "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts",
    "src/lib/security/file-validation.ts",
    "src/lib/storage-assets.ts"
@@ -11752,7 +11753,7 @@
    "src/lib/db/postgrest.ts"
   ],
   "src/hooks/admin/useProductVisualSearch.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/lib/edge/safeInvokeCall.ts",
    "src/lib/security/file-validation.ts"
   ],
   "src/hooks/admin/usePublicContract.ts": [
@@ -11845,6 +11846,7 @@
    "src/components/workflows/workflowModel.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts"
   ],
   "src/hooks/admin/useXbzImageStaging.ts": [
@@ -14869,7 +14871,7 @@
    "src/hooks/quotes/quoteTypes.ts"
   ],
   "src/lib/quotes/quotesLifecycleCall.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/lib/edge/safeInvokeCall.ts"
   ],
   "src/lib/quotes/status-transition.ts": [
    "src/integrations/supabase/client.ts",
