@@ -24,7 +24,8 @@ describe('números escolhidos no briefing da IA', () => {
   });
 
   it('a faixa escolhida prevalece sobre a do modelo', () => {
-    expect(applyChosenBudget(brief, 'Até R$ 150').target_price_brl).toEqual({ min: 150, max: 150 });
+    expect(applyChosenBudget(brief, 'Até R$ 150').target_price_brl).toEqual({ min: 0, max: 150 });
+    expect(applyChosenBudget(brief, 'Até R$ 250').target_price_brl).toEqual({ min: 180, max: 250 });
     expect(applyChosenBudget(brief, 'Acima de R$ 250').target_price_brl).toEqual({
       min: 250,
       max: 500,

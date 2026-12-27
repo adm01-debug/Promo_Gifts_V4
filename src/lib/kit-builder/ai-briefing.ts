@@ -113,7 +113,8 @@ export function applyChosenBudget(
   const { min, max } = suggestion.target_price_brl;
   const target =
     range.max !== undefined
-      ? { min: Math.min(min, range.max), max: range.max }
+      ? // Piso do modelo acima do teto escolhido não serve: sem piso, para não zerar o resultado.
+        { min: min < range.max ? min : 0, max: range.max }
       : { min: range.min ?? min, max: Math.max(max, (range.min ?? min) * 2) };
   return { ...suggestion, target_price_brl: target };
 }
