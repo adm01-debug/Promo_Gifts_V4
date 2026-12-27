@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS public.category_external_aliases (
   category_id uuid NOT NULL REFERENCES public.categories(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz DEFAULT NULL,
   CONSTRAINT category_external_aliases_unique UNIQUE (source, external_key)
 );
 
@@ -25,7 +26,8 @@ COMMENT ON COLUMN public.category_external_aliases.external_key IS
   'Chave como chega no payload (nome da categoria, código ou id numérico em texto).';
 
 CREATE INDEX IF NOT EXISTS category_external_aliases_category_id_idx
-  ON public.category_external_aliases (category_id);
+  ON public.category_external_aliases (category_id)
+  WHERE deleted_at IS NULL;
 
 ALTER TABLE public.category_external_aliases ENABLE ROW LEVEL SECURITY;
 
