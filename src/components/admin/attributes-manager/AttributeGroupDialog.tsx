@@ -99,12 +99,12 @@ export function AttributeGroupDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="attr-group-icon">Ícone</Label>
+            <Label>Ícone</Label>
             <Select
               value={values.icon}
               onValueChange={(icon) => setValues((v) => ({ ...v, icon }))}
             >
-              <SelectTrigger id="attr-group-icon">
+              <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -444,16 +444,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
   },
   {
-    path: '/admin/mfa-pendencias',
-    label: 'Pendências de MFA',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_supervisor_or_above em v_mfa_pendencias',
-    category: 'admin',
-    notes: 'quem ainda opera sem AAL2 e quem esta liberado por excecao.',
-  },
-  {
     path: '/admin/limites-desconto',
     label: 'Limites de desconto',
     guard: 'AdminRoute',

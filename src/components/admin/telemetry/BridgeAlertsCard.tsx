@@ -189,9 +189,8 @@ function ThresholdEditor({
   t: ReturnType<typeof getThresholds>[BridgeName];
 }) {
   const update = (patch: Partial<typeof t>) => setThresholds(bridge, patch);
-  const numInput = (val: number, onChange: (n: number) => void, min = 0, id?: string) => (
+  const numInput = (val: number, onChange: (n: number) => void, min = 0) => (
     <Input
-      id={id}
       type="number"
       value={val}
       min={min}
@@ -218,49 +217,24 @@ function ThresholdEditor({
 
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <Label className="text-[11px] text-muted-foreground" htmlFor={`bridge-p95-warn-${bridge}`}>
-            p95 aviso (ms)
-          </Label>
-          {numInput(t.p95WarnMs, (n) => update({ p95WarnMs: n }), 0, `bridge-p95-warn-${bridge}`)}
+          <Label className="text-[11px] text-muted-foreground">p95 aviso (ms)</Label>
+          {numInput(t.p95WarnMs, (n) => update({ p95WarnMs: n }))}
         </div>
         <div className="space-y-1">
-          <Label className="text-[11px] text-muted-foreground" htmlFor={`bridge-p95-crit-${bridge}`}>
-            p95 crítico (ms)
-          </Label>
-          {numInput(t.p95CritMs, (n) => update({ p95CritMs: n }), 0, `bridge-p95-crit-${bridge}`)}
+          <Label className="text-[11px] text-muted-foreground">p95 crítico (ms)</Label>
+          {numInput(t.p95CritMs, (n) => update({ p95CritMs: n }))}
         </div>
         <div className="space-y-1">
-          <Label className="text-[11px] text-muted-foreground" htmlFor={`bridge-resp-warn-${bridge}`}>
-            resp. aviso (KB)
-          </Label>
-          {numInput(
-            respWarnKb,
-            (n) => update({ avgRespWarnBytes: n * 1024 }),
-            0,
-            `bridge-resp-warn-${bridge}`,
-          )}
+          <Label className="text-[11px] text-muted-foreground">resp. aviso (KB)</Label>
+          {numInput(respWarnKb, (n) => update({ avgRespWarnBytes: n * 1024 }))}
         </div>
         <div className="space-y-1">
-          <Label className="text-[11px] text-muted-foreground" htmlFor={`bridge-resp-crit-${bridge}`}>
-            resp. crítico (KB)
-          </Label>
-          {numInput(
-            respCritKb,
-            (n) => update({ avgRespCritBytes: n * 1024 }),
-            0,
-            `bridge-resp-crit-${bridge}`,
-          )}
+          <Label className="text-[11px] text-muted-foreground">resp. crítico (KB)</Label>
+          {numInput(respCritKb, (n) => update({ avgRespCritBytes: n * 1024 }))}
         </div>
         <div className="col-span-2 space-y-1">
-          <Label className="text-[11px] text-muted-foreground" htmlFor={`bridge-min-samples-${bridge}`}>
-            amostras mínimas
-          </Label>
-          {numInput(
-            t.minSamples,
-            (n) => update({ minSamples: Math.max(1, n) }),
-            1,
-            `bridge-min-samples-${bridge}`,
-          )}
+          <Label className="text-[11px] text-muted-foreground">amostras mínimas</Label>
+          {numInput(t.minSamples, (n) => update({ minSamples: Math.max(1, n) }), 1)}
         </div>
       </div>
 
