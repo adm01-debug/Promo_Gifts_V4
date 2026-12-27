@@ -1,6 +1,6 @@
 import type { BoxFilters, KitBox, KitItem } from '@/lib/kit-builder';
 
-export type BoxSortMode = 'occupancy' | 'price' | 'score';
+export type BoxSortMode = 'name' | 'occupancy' | 'price' | 'score' | 'size';
 export type BoxViewMode = 'grid' | 'list';
 
 export interface BoxSelectorProps {

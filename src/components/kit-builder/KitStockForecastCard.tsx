@@ -3,6 +3,7 @@
  * com base nas previsões de reposição dos itens em deficit.
  */
 import { parseISO } from 'date-fns';
+import { Link } from 'react-router-dom';
 import { CalendarClock, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -19,13 +20,18 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
 
   if (isLoading || !data) return null;
 
+  const kits = `${kitQuantity} kit${kitQuantity === 1 ? '' : 's'}`;
+
   if (data.ready) {
     return (
       <Card className="border-success/50 bg-success/5">
         <CardContent className="flex items-center gap-3 p-4">
           <CheckCircle2 className="h-5 w-5 text-success" />
           <div className="text-sm">
-            <p className="font-medium text-success">Estoque suficiente para fechamento imediato</p>
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Estoque
+            </h4>
+            <p className="font-medium text-success">Estoque suficiente para {kits}</p>
             <p className="text-xs text-muted-foreground">
               Todos os itens disponíveis na quantidade necessária.
             </p>
@@ -49,7 +55,7 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
           <CalendarClock className="h-4 w-4 text-warning" />
-          Previsão de Fechamento
+          Estoque
           {data.idealClosingDate && (
             <Badge variant="outline" className="ml-auto">
               {formatDate(data.idealClosingDate)}
@@ -58,6 +64,7 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
+        <p className="text-sm font-medium">Falta estoque para {kits}</p>
         {data.idealClosingDate ? (
           <p className="text-xs text-muted-foreground">
             Data ideal de fechamento considera reposição prevista + buffer de {data.bufferDays}{' '}
@@ -69,12 +76,17 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
           </p>
         )}
         <ul className="space-y-1">
-          {data.itemsAtRisk.map((it) => (
+          {data.itemsAtRisk.map((it, index) => (
             <li
-              key={it.itemId}
+              key={`${it.itemId}:${index}`}
               className="flex items-center justify-between rounded bg-muted/40 px-2 py-1 text-xs"
             >
-              <span className="flex-1 truncate">{it.itemName}</span>
+              <Link
+                to={`/produto/${it.itemId}`}
+                className="min-w-0 flex-1 truncate underline underline-offset-2 hover:text-primary"
+              >
+                {it.itemName}
+              </Link>
               <span className="ml-2 font-medium text-destructive">−{it.deficit}</span>
               <span className="ml-2 text-muted-foreground">→ {formatDate(it.nextEntryDate)}</span>
             </li>

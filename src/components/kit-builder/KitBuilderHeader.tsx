@@ -11,7 +11,6 @@ import {
   Undo2,
   Redo2,
   Check,
-  Library,
   Sparkles,
   Package,
   Gift,
@@ -55,6 +54,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { KitAIPromptDialog } from '@/components/kit-builder/KitAIPromptDialog';
+import { KitHeaderContext } from '@/components/kit-builder/KitHeaderContext';
+import { KitHeaderSecondaryActions } from '@/components/kit-builder/KitHeaderSecondaryActions';
 import { KitIdentityPicker } from '@/components/kit-builder/KitIdentityPicker';
 import { IdentitySuggestionButton } from '@/components/kit-builder/IdentitySuggestionButton';
 import { useRBAC } from '@/hooks/auth';
@@ -63,6 +64,7 @@ import type {
   KitAIComposition,
   KitAISuggestionBrief,
   KitBox,
+  KitBuilderFlow,
   KitBuilderStep,
   KitIdentity,
   KitItem,
@@ -137,6 +139,9 @@ interface KitBuilderHeaderProps {
   currentKitId?: string;
   /** Passo atual do wizard — alimenta o breadcrumb "Início > Kit Maker > <passo>". */
   currentStep: KitBuilderStep;
+  flow?: KitBuilderFlow;
+  onSwitchFlow?: (flow: KitBuilderFlow) => void;
+  onOpenGuide?: () => void;
 }
 
 export function KitBuilderHeader({
@@ -168,6 +173,9 @@ export function KitBuilderHeader({
   templateId,
   currentKitId,
   currentStep,
+  flow,
+  onSwitchFlow,
+  onOpenGuide,
 }: KitBuilderHeaderProps) {
   const navigate = useNavigate();
   const { isAdmin } = useRBAC();
@@ -208,9 +216,15 @@ export function KitBuilderHeader({
           </BreadcrumbList>
         </Breadcrumb>
         <BackButton fallbackPath="/meus-kits" className="mb-2" />
+        <KitHeaderContext
+          currentStep={currentStep}
+          flow={flow}
+          onSwitchFlow={onSwitchFlow}
+          onOpenGuide={onOpenGuide}
+        />
 
         {/* TIER 1 — Identity */}
-        <div className="mb-3 flex items-center gap-3">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
           <div
             className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-colors"
             style={{
@@ -313,7 +327,7 @@ export function KitBuilderHeader({
           </div>
 
           {/* TIER 2 — Primary actions */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -365,75 +379,17 @@ export function KitBuilderHeader({
               }
             />
 
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => navigate('/meus-kits')}
-                    className="gap-2"
-                    aria-label="Abrir biblioteca de kits"
-                  >
-                    <Library className="h-4 w-4" />
-                    <span className="hidden md:inline">Biblioteca</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Abrir biblioteca de kits</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
-            {currentKitId && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCollaborationOpen(true)}
-                      className="gap-2"
-                      aria-label="Abrir colaboração do kit"
-                      data-testid="kit-collaboration-trigger"
-                    >
-                      <Users className="h-4 w-4" />
-                      <span className="hidden md:inline">Colaboração</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Convidar colaboradores e ver comentários</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-
-            {(isAdmin || templateId) && kitState && hasContent && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => saveAsTemplate({ kitState, templateId })}
-                      disabled={isSavingTemplate}
-                      className="gap-2 border-primary/40 text-primary hover:bg-primary/10"
-                      aria-label="Salvar como template do sistema"
-                    >
-                      {isSavingTemplate ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Sparkles className="h-4 w-4" />
-                      )}
-                      <span className="hidden md:inline">
-                        {templateId ? 'Atualizar template' : 'Salvar como template'}
-                      </span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {templateId
-                      ? 'Atualizar template do sistema'
-                      : 'Salvar este kit como template do sistema (admin)'}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
+            <KitHeaderSecondaryActions
+              onOpenLibrary={() => navigate('/meus-kits')}
+              onOpenCollaboration={currentKitId ? () => setCollaborationOpen(true) : undefined}
+              onSaveTemplate={
+                (isAdmin || templateId) && kitState && hasContent
+                  ? () => saveAsTemplate({ kitState, templateId })
+                  : undefined
+              }
+              isSavingTemplate={isSavingTemplate}
+              editingTemplate={!!templateId}
+            />
 
             <Button
               variant={isValid && hasContent ? 'default' : 'outline'}

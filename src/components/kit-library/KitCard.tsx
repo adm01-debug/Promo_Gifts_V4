@@ -24,6 +24,8 @@ import { formatCurrency } from '@/lib/kit-builder';
 import { formatDateRelative } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { getKitTemplateIcon } from '@/components/kit-library/kit-template-icons';
+import { KIT_ORIGIN_LABELS } from '@/lib/kit-builder/origin';
+import type { KitOrigin } from '@/lib/kit-builder/types';
 
 export interface KitCardData {
   id: string;
@@ -42,6 +44,8 @@ export interface KitCardData {
   usageBadge?: string;
   /** Optional canonical image from a template or the saved kit snapshot. */
   coverImageUrl?: string | null;
+  /** Como o kit nasceu; kit antigo não informa. */
+  origin?: KitOrigin;
   /** Client name from the quote draft, when one was saved with the kit. */
   clientName?: string | null;
   /** ISO timestamp — powers "Editado há X". */
@@ -252,6 +256,7 @@ export function KitCard({
             </span>
           )}
           {data.status === null && <span>Status não informado</span>}
+          {data.origin && <span>Origem: {KIT_ORIGIN_LABELS[data.origin]}</span>}
           {variant === 'mine' && data.clientName && (
             <span className="flex items-center gap-1">
               <Building2 className="h-3 w-3" />

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DiscontinuedItemsAlert } from '../DiscontinuedItemsAlert';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
@@ -31,11 +31,11 @@ const box: KitBox = {
   internalVolume: 8000,
 };
 
-function renderAlert() {
+function renderAlert(onReplace?: (line: { isBox: boolean; lineId: string }) => void) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <DiscontinuedItemsAlert items={[item]} box={box} />
+      <DiscontinuedItemsAlert items={[item]} box={box} onReplace={onReplace} />
     </QueryClientProvider>,
   );
 }
@@ -50,6 +50,18 @@ describe('DiscontinuedItemsAlert', () => {
     expect(await screen.findByText('1 produto fora do catálogo')).toBeInTheDocument();
     expect(screen.getByText('Caixa kraft')).toBeInTheDocument();
     expect(screen.queryByText('Caneca')).not.toBeInTheDocument();
+  });
+
+  it('oferece a troca em cada linha e diz qual linha trocar', async () => {
+    dbInvoke.mockResolvedValue({ records: [] });
+    const onReplace = vi.fn();
+    renderAlert(onReplace);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Trocar Caneca' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar Caixa kraft' }));
+
+    expect(onReplace).toHaveBeenNthCalledWith(1, { isBox: false, lineId: 'item-1:base' });
+    expect(onReplace).toHaveBeenNthCalledWith(2, { isBox: true, lineId: 'box-1' });
   });
 
   it('fica em silêncio quando tudo continua ativo', async () => {

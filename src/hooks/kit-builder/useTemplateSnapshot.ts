@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import type { KitState } from '@/lib/kit-builder';
+import { withKitSnapshotVersion } from '@/lib/kit-builder/snapshot/format';
+import { invalidateTemplateViews } from './invalidate-kit-views';
 
 export interface SnapshotInput {
   kitState: KitState;
@@ -28,7 +30,7 @@ export function buildTemplatePersonalizationSnapshot(
     __draft?: unknown;
   };
   delete snapshot.__draft;
-  return snapshot;
+  return withKitSnapshotVersion(snapshot);
 }
 
 export function useTemplateSnapshot() {
@@ -73,7 +75,7 @@ export function useTemplateSnapshot() {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-kit-templates'] });
+      invalidateTemplateViews(queryClient);
       queryClient.invalidateQueries({ queryKey: ['kit-templates'] });
       toast.success('Template do sistema salvo!');
     },
