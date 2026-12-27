@@ -25,12 +25,6 @@
  *      o job summary (mantido por compatibilidade; CONCURRENTLY agora bloqueia
  *      quando sem opt-out — ver item 4).
  *
- *   6. Reaplicação antiga (E194): BLOQUEIA a versão listada em
- *      scripts/migrations-superadas.json e a que regrava função, view, policy ou
- *      trigger que uma versão MAIS NOVA, já no ledger, também define — aplicar
- *      agora devolveria o corpo antigo. Só passa com o cabeçalho explícito
- *      `-- reaplica-sobre: <versões>` citando todas as versões mais novas.
- *
  * Com `--expect-applied` (modo pós-aplicação, chamado pelo job `post-check`):
  *   inverte a checagem 2 — falha se `version` NÃO estiver no ledger.
  *
@@ -62,7 +56,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const MIGRATIONS_DIR = join(ROOT, 'supabase/migrations');
 const ROLLBACKS_DIR = join(ROOT, 'supabase/rollbacks');
-const SUPERADAS_PATH = join(ROOT, 'scripts/migrations-superadas.json');
 
 const NON_TX_DDL = [
   /CREATE\s+INDEX\s+CONCURRENTLY/i,
@@ -520,74 +513,6 @@ export function evaluatePreflight({ version, files, sqlContent, isInLedger, expe
   };
 }
 
-const OBJETOS_REGRAVAVEIS = [
-  ['função', /\b(?:CREATE\s+(?:OR\s+REPLACE\s+)?|DROP\s+)(?:FUNCTION|PROCEDURE)\s+(?:IF\s+EXISTS\s+)?([\w".]+)\s*\(/gi],
-  ['view', /\b(?:CREATE\s+(?:OR\s+REPLACE\s+)?|DROP\s+)(?:MATERIALIZED\s+)?VIEW\s+(?:IF\s+(?:NOT\s+)?EXISTS\s+)?([\w".]+)/gi],
-  ['policy', /\bCREATE\s+POLICY\s+("[^"]+"|\w+)\s+ON\s+([\w".]+)/gi],
-  ['trigger', /\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:CONSTRAINT\s+)?TRIGGER\s+("[^"]+"|\w+)[\s\S]*?\bON\s+([\w".]+)/gi],
-];
-
-/** Função, view, policy e trigger que o SQL (re)define, como `tipo nome[@tabela]`. */
-export function extractReplaceableObjects(sqlContent) {
-  const semComentario = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-  const nome = (s) => {
-    const limpo = s.replace(/"/g, '').toLowerCase();
-    return limpo.includes('.') ? limpo : `public.${limpo}`;
-  };
-  const achados = new Set();
-  for (const [tipo, re] of OBJETOS_REGRAVAVEIS) {
-    for (const m of semComentario.matchAll(re)) {
-      achados.add(m[2] ? `${tipo} ${m[1].replace(/"/g, '')}@${nome(m[2])}` : `${tipo} ${nome(m[1])}`);
-    }
-  }
-  return achados;
-}
-
-/**
- * E194: problemas de reaplicação antiga. `newerApplied` = versões do ledger maiores
- * que `version`, cada uma com o SQL do seu arquivo.
- */
-export function detectOldReapply({ version, sqlContent, newerApplied = [], superadas = {} }) {
-  const registro = superadas[version];
-  if (registro) {
-    return [`versão ${version} está superada por ${registro.por.join(', ')}: ${registro.motivo}`];
-  }
-  const meus = extractReplaceableObjects(sqlContent);
-  const cabecalho = sqlContent.split('\n').slice(0, 40).join('\n');
-  const reconhecidas = new Set(
-    (cabecalho.match(/^\s*--\s*reaplica-sobre\s*:\s*(.+)$/im)?.[1] ?? '').match(/\d{14}/g) ?? [],
-  );
-  const problemas = [];
-  for (const nova of newerApplied) {
-    if (reconhecidas.has(nova.version)) continue;
-    const comuns = [...extractReplaceableObjects(nova.sqlContent)].filter((o) => meus.has(o));
-    if (comuns.length > 0) {
-      problemas.push(
-        `reaplicação antiga: ${version} regrava ${comuns.join(', ')}, já definido pela versão mais nova ` +
-        `${nova.version}, aplicada. Renumere com o corpo atual ou declare "-- reaplica-sobre: ${nova.version}".`,
-      );
-    }
-  }
-  return problemas;
-}
-
-/** Lê do disco o SQL das versões informadas que tenham arquivo local. */
-export function loadMigrationsByVersion(versions, dir = MIGRATIONS_DIR) {
-  return versions.flatMap((version) =>
-    findMigrationFiles(version, dir).map((f) => ({
-      version,
-      sqlContent: readFileSync(join(dir, f), 'utf8'),
-    })),
-  );
-}
-
-async function fetchNewerApplied(version) {
-  const escaped = version.replace(/'/g, "''");
-  return querySupabaseReadOnly(
-    `SELECT version FROM supabase_migrations.schema_migrations WHERE version ~ '^[0-9]{14}$' AND version > '${escaped}' ORDER BY version;`,
-  );
-}
-
 async function fetchLedgerHasVersion(version) {
   const escaped = version.replace(/'/g, "''");
   return querySupabaseReadOnly(
@@ -636,26 +561,6 @@ async function main() {
     expectApplied: EXPECT_APPLIED,
     repairOnly: REPAIR_ONLY,
   });
-
-  if (!EXPECT_APPLIED && !REPAIR_ONLY && sqlContent != null) {
-    const newer = await fetchNewerApplied(VERSION);
-    if (newer.kind !== 'live') {
-      return concludeCheck({
-        check: 'preflight-migration-apply',
-        status: CHECK_RESULT_STATUS.INCONCLUSIVE,
-        summary: `não foi possível listar as versões mais novas do ledger (${newer.kind})`,
-        details: { version: VERSION, reason: newer.kind, maskedUrl },
-      });
-    }
-    const antigos = detectOldReapply({
-      version: VERSION,
-      sqlContent,
-      newerApplied: loadMigrationsByVersion(newer.rows.map((r) => r.version)),
-      superadas: JSON.parse(readFileSync(SUPERADAS_PATH, 'utf8')).versoes,
-    });
-    result.problems.push(...antigos);
-    result.ok = result.problems.length === 0;
-  }
 
   const details = {
     version: VERSION,

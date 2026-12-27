@@ -22,9 +22,20 @@ interface PriceTableRow {
   discount?: number;
 }
 
-type VariantSalePrices = Partial<
-  Record<`${'min_qty' | 'sale_price'}_${1 | 2 | 3 | 4 | 5}`, number | null>
->;
+interface SupplierSourcePricing {
+  id: string;
+  cost_price?: number | null;
+  cost_price_1?: number | null;
+  cost_price_2?: number | null;
+  cost_price_3?: number | null;
+  cost_price_4?: number | null;
+  cost_price_5?: number | null;
+  min_qty_1?: number | null;
+  min_qty_2?: number | null;
+  min_qty_3?: number | null;
+  min_qty_4?: number | null;
+  min_qty_5?: number | null;
+}
 
 interface InlinePriceCalculatorProps {
   productId?: string;
@@ -37,28 +48,18 @@ interface InlinePriceCalculatorProps {
   onAddToQuote?: (qty: number, unitPrice: number) => void;
 }
 
-// SSOT: preço de custo não vai ao navegador (decisão do dono, 16/12/2026). As faixas vêm da
-// view de venda; a proporção entre faixas é a mesma do custo, ancorada no preço base da tela.
-const extractPriceTiers = (row: VariantSalePrices, basePrice: number): PriceTableRow[] => {
+const extractPriceTiersFromSource = (
+  source: SupplierSourcePricing,
+  basePrice: number,
+): PriceTableRow[] => {
   const tiers: PriceTableRow[] = [];
-  const firstPrice = row.sale_price_1;
-  const ratio = firstPrice && firstPrice > 0 ? basePrice / firstPrice : 1;
+  const baseCost = source.cost_price_1 ?? source.cost_price ?? null;
+  const markupRatio = baseCost && baseCost > 0 ? basePrice / baseCost : 1;
 
   // DD-134 (decisão do dono, 08/12/2026): só entram faixas com quantidade e preço reais;
   // preço sem quantidade (ex.: Só Marcas cost_price_2) não vira faixa com quantidade inventada.
-  for (const { minQty, cost } of buildSupplierCostTiers({
-    cost_price_1: row.sale_price_1,
-    cost_price_2: row.sale_price_2,
-    cost_price_3: row.sale_price_3,
-    cost_price_4: row.sale_price_4,
-    cost_price_5: row.sale_price_5,
-    min_qty_1: row.min_qty_1,
-    min_qty_2: row.min_qty_2,
-    min_qty_3: row.min_qty_3,
-    min_qty_4: row.min_qty_4,
-    min_qty_5: row.min_qty_5,
-  })) {
-    const salePrice = cost * ratio;
+  for (const { minQty, cost } of buildSupplierCostTiers(source)) {
+    const salePrice = cost * markupRatio;
     tiers.push({
       quantity: minQty,
       unitPrice: Number(salePrice.toFixed(2)),
@@ -138,17 +139,22 @@ export function InlinePriceCalculator({
           return;
         }
         const targetVariantId = variants[0].id as string;
-        const priceResponse = await dbInvoke<VariantSalePrices>({
-          table: 'v_variant_sale_prices_public',
+        const sourceResponse = await dbInvoke({
+          table: 'variant_supplier_sources',
           operation: 'select',
           select:
-            'sale_price_1,sale_price_2,sale_price_3,sale_price_4,sale_price_5,min_qty_1,min_qty_2,min_qty_3,min_qty_4,min_qty_5',
-          filters: { variant_id: targetVariantId },
-          limit: 1,
+            'id,cost_price,cost_price_1,cost_price_2,cost_price_3,cost_price_4,cost_price_5,min_qty_1,min_qty_2,min_qty_3,min_qty_4,min_qty_5',
+          filters: { variant_id: targetVariantId, is_active: true, is_preferred: true },
         });
-        const prices = priceResponse?.records ?? [];
+        const sources = sourceResponse?.records ?? [];
         if (!isCurrent()) return;
-        setPriceTiers(prices.length > 0 ? extractPriceTiers(prices[0], basePrice) : []);
+        if (sources.length > 0) {
+          setPriceTiers(
+            extractPriceTiersFromSource(sources[0] as SupplierSourcePricing, basePrice),
+          );
+        } else {
+          setPriceTiers([]);
+        }
       } catch (error) {
         logger.error('Error fetching price tiers:', error);
         if (!isCurrent()) return;

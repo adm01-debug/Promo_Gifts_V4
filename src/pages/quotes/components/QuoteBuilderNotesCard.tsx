@@ -64,9 +64,8 @@ export function QuoteBuilderNotesCard({
         Observações
       </h3>
       <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground" htmlFor="quote-notes-input">Para o cliente</Label>
+        <Label className="text-xs text-muted-foreground">Para o cliente</Label>
         <Textarea
-          id="quote-notes-input"
           data-testid="quote-notes-input"
           value={notes || ''}
           onChange={(e) => setNotes(e.target.value)}

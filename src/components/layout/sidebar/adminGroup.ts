@@ -91,13 +91,6 @@ export const adminGroup: NavGroup = {
     },
     {
       icon: ShieldAlert,
-      label: 'Pendências de MFA',
-      href: '/admin/mfa-pendencias',
-      adminOnly: true,
-      tooltip: 'Quem ainda entra sem segundo fator e quem já está liberado por exceção.',
-    },
-    {
-      icon: ShieldAlert,
       label: 'Acessos Negados',
       href: '/admin/rls-denials',
       adminOnly: true,

@@ -15,7 +15,7 @@
  */
 import { useMutation } from '@tanstack/react-query';
 
-import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { supabase } from '@/integrations/supabase/client';
 import { validarImagem } from '@/lib/security/file-validation';
 
 /** Teto do contrato da edge function (`imageBase64.max(10_000_000)`). */
@@ -147,13 +147,8 @@ export function useProductVisualSearch() {
         throw new Error('Imagem grande demais (limite ~7,15 MB). Use uma foto menor.');
       }
 
-      // A edge devolve `{ error: … }` em 400 (imagem inválida); sem
-      // `preserveErrorData` a mensagem que o comprador precisa ver se perderia.
-      const { data, error } = await invokeEdge<RawResult>('product-visual-search', {
+      const { data, error } = await supabase.functions.invoke('product-visual-search', {
         body: { imageBase64 },
-        op: 'product-visual-search.buscar',
-        preserveErrorData: true,
-        timeoutMs: 30_000,
       });
 
       if (error) throw new Error(error.message);
