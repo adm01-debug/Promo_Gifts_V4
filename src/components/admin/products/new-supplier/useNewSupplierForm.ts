@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { validarImagem } from '@/lib/security/file-validation';
 import { validateCnpj, maskCep, normalizeCnpj } from '@/utils/masks';
 import { assertPersistableCnpj } from '@/utils/cnpj-schema';
-import { assertPersistableCep, assertPersistablePhoneBr } from '@/utils/br-schemas';
+import { assertPersistableCepFor, assertPersistablePhoneFor } from '@/utils/br-schemas';
 import { cnpjErrorHaystack, mapCnpjError } from '@/utils/cnpj-errors';
 import { fetchAddressByCep } from '@/utils/viacep';
 import { fetchCnpjData } from '@/utils/cnpj-lookup';
@@ -416,9 +416,11 @@ export function useNewSupplierForm(onCreated: (id: string) => void) {
       try {
         persistableCnpj = assertPersistableCnpj(cnpj);
         // Mesmo contrato do CNPJ: normaliza ou bloqueia o save.
-        cepDigits = assertPersistableCep(cep);
-        phone1 = assertPersistablePhoneBr(foneFixo1.trim() || contacts[0]?.phone?.trim() || null);
-        phone2 = assertPersistablePhoneBr(foneFixo2.trim() || null);
+        cepDigits = assertPersistableCepFor(cep, pais);
+        phone1 = assertPersistablePhoneFor(foneFixo1.trim() || contacts[0]?.phone?.trim() || null, {
+          country: pais,
+        });
+        phone2 = assertPersistablePhoneFor(foneFixo2.trim() || null, { country: pais });
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Dado inválido';
         const cnpjMsg = /cnpj/i.test(cnpjErrorHaystack(err)) ? mapCnpjError(err).message : null;

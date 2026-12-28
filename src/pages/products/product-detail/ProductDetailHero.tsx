@@ -585,6 +585,7 @@ export function ProductDetailHero({
             selectedVariant={
               selectedVariation
                 ? {
+                    variantId: selectedVariation.id,
                     variantName: selectedVariation.color?.name,
                     colorHex: selectedVariation.color?.hex,
                     thumbnailUrl: selectedVariation.images?.[0] || selectedVariation.image,
