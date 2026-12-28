@@ -1,5 +1,17 @@
--- Rollback de 20270103229500_item_recolocado_no_orcamento.sql
--- Rodar antes da volta da 20270103223000.
+-- Orcamento: remover um produto e colocar o mesmo de novo, ou somar uma segunda linha igual, fazia o salvamento falhar.
+--
+-- Rollback: supabase/rollbacks/20270103224200_rollback.sql
+--
+-- A tela ja manda o id de cada linha que ficou e a lista das removidas. O casamento por produto, cor e tamanho, feito para telas
+-- antigas, so vale para quem nao manda essa lista. Depende de 20270103223000, que tambem regrava a funcao. Reaplicavel.
+
+do $$
+begin
+  if position('sourced_item_id' in pg_get_functiondef('public.update_quote_transactional(uuid,jsonb,jsonb,integer)'::regprocedure)) = 0 then
+    raise exception 'aplique antes a 20270103223000';
+  end if;
+end $$;
+
 CREATE OR REPLACE FUNCTION public.update_quote_transactional(_quote_id uuid, _quote_patch jsonb, _items jsonb, _expected_version integer DEFAULT NULL::integer)
  RETURNS quotes
  LANGUAGE plpgsql
@@ -109,7 +121,8 @@ BEGIN
       SELECT * INTO _existing FROM public.quote_items
       WHERE id=_item_id AND quote_id=_quote_id FOR UPDATE;
       IF NOT FOUND THEN RAISE EXCEPTION 'Item id does not belong to this quote' USING ERRCODE='22023'; END IF;
-    ELSE
+    -- Quem manda _removed_item_ids ja manda o id de cada linha que ficou: sem id e linha nova, mesmo igual a outra.
+    ELSIF NOT (coalesce(_quote_patch,'{}'::jsonb) ? '_removed_item_ids') THEN
       SELECT count(*) INTO _matches FROM public.quote_items qi
       WHERE qi.quote_id=_quote_id
         AND qi.product_id::text IS NOT DISTINCT FROM nullif(_item->>'product_id','')

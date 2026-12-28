@@ -1,4 +1,23 @@
--- Rollback de 20270103229000_consertos_de_revisao.sql
+-- Tres consertos achados na releitura das revisoes antigas, cada um confirmado no banco vivo em 27/12/2026.
+--
+-- Rollback: supabase/rollbacks/20270103224100_rollback.sql
+--
+-- 1) Compras: v_compras_catalogo mostrava, na linha de cada cor, o identificador do produto no lugar do da variante. Na XBZ isso
+--    atinge 9.623 das 14.245 linhas, e e por esse numero que o Supply poe a peca no carrinho do fornecedor. Conferido com o
+--    retorno do fornecedor: o da variante casa com a referencia da cor. A cor sem identificador proprio fica sem nenhum, em vez
+--    de mostrar o de outra (37 linhas hoje, todas sem estoque): o carrinho do Supply nao aceita linha sem ele.
+-- 2) Previsao de ruptura: contava como futura a que ja aconteceu (5.041 de 7.978 em 30 dias), e dava por resolvida com qualquer
+--    entrega, mesmo de uma peca.
+-- 3) Mensagens com acento quebrado em fn_revoke_sessions_on_deactivate.
+-- Aplicar depois da 20270102120000, que tambem regrava a visao. Reaplicavel.
+
+do $$
+begin
+  if to_regprocedure('public.fn_custos_visiveis()') is null then
+    raise exception 'aplique antes a 20270102120000';
+  end if;
+end $$;
+
 create or replace view public.v_compras_catalogo with (security_invoker=on) as
 SELECT p.id AS pim_product_id,
     v.id AS pim_variant_id,
@@ -9,7 +28,9 @@ SELECT p.id AS pim_product_id,
     s.code AS supplier_code,
     s.name AS supplier_name,
     COALESCE(v.supplier_sku, p.supplier_reference) AS supplier_reference,
-    p.supplier_external_id,
+    COALESCE(v.supplier_external_id, CASE WHEN NOT EXISTS (
+        SELECT 1 FROM product_variants o WHERE o.product_id = p.id AND o.supplier_external_id = p.supplier_external_id AND o.id <> v.id
+      ) THEN p.supplier_external_id END) AS supplier_external_id,
     (c_.cost_price)::numeric(10,2) AS cost_price,
     p.sale_price,
     p.suggested_price,
@@ -43,7 +64,7 @@ CREATE OR REPLACE FUNCTION public.fn_ruptura_forecast_7_15_30()
  RETURNS TABLE(horizonte_dias integer, novos_ruptura bigint, com_restock bigint, net_ruptura bigint, score_medio numeric, gap_total_un bigint)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
- SET search_path TO 'public', 'pg_catalog'
+ SET search_path TO 'public', 'pg_catalog', 'pg_temp'
 AS $function$
 BEGIN
   IF NOT public.is_admin() THEN
@@ -73,16 +94,18 @@ BEGIN
   FROM (VALUES (7), (15), (30)) AS h(horizonte_dias)
   CROSS JOIN LATERAL (
     SELECT COUNT(*)::bigint AS novos_ruptura,
-           COUNT(*) FILTER (WHERE EXISTS (
-             SELECT 1 FROM restock r, generate_subscripts(r.qtys, 1) AS s(i)
+           -- so conta como resolvido se o que chega no prazo cobre a falta
+           COUNT(*) FILTER (WHERE (
+             SELECT sum(r.qtys[s.i]) FROM restock r, generate_subscripts(r.qtys, 1) AS s(i)
              WHERE r.vss_id = alert.vss_id
                AND r.qtys[s.i] > 0
                AND r.dates[s.i] BETWEEN CURRENT_DATE AND CURRENT_DATE + h.horizonte_dias
-           ))::bigint AS com_restock,
+           ) >= greatest(alert.gap_unidades, 1))::bigint AS com_restock,
            ROUND(AVG(alert.score_composto), 1) AS score_medio,
            COALESCE(SUM(alert.gap_unidades), 0)::bigint AS gap_total_un
     FROM alert
-    WHERE alert.cobertura_dias <= h.horizonte_dias
+    -- o que ja acabou nao e previsao
+    WHERE alert.cobertura_dias > 0 AND alert.cobertura_dias <= h.horizonte_dias
   ) c
   ORDER BY h.horizonte_dias;
 END;
@@ -100,7 +123,7 @@ DECLARE
   _sessions integer;
 BEGIN
   IF _caller IS NULL THEN
-    RAISE EXCEPTION 'insufficient_privilege: chamada sem usu�rio autenticado'
+    RAISE EXCEPTION 'insufficient_privilege: chamada sem usuário autenticado'
       USING ERRCODE = '42501';
   END IF;
 
@@ -122,7 +145,7 @@ BEGIN
   END IF;
 
   IF _target_active IS TRUE THEN
-    RAISE EXCEPTION 'target_still_active: esta fun��o s� revoga sess�o de usu�rio j� desativado'
+    RAISE EXCEPTION 'target_still_active: esta função só revoga sessão de usuário já desativado'
       USING ERRCODE = '42501';
   END IF;
 
