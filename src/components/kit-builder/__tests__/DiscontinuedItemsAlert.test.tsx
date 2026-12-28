@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DiscontinuedItemsAlert } from '../DiscontinuedItemsAlert';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
 
@@ -31,8 +31,21 @@ const box: KitBox = {
   internalVolume: 8000,
 };
 
+let activeClient: QueryClient | null = null;
+
+// `clear()` no `afterEach`: a query key e a falha ficavam no cache do módulo
+// entre casos e o teste de erro reprovava por "unhandled rejection" herdada.
+afterEach(() => {
+  cleanup();
+  activeClient?.clear();
+  activeClient = null;
+});
+
 function renderAlert(onReplace?: (line: { isBox: boolean; lineId: string }) => void) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  activeClient = client;
   return render(
     <QueryClientProvider client={client}>
       <DiscontinuedItemsAlert items={[item]} box={box} onReplace={onReplace} />
@@ -78,13 +91,15 @@ describe('DiscontinuedItemsAlert', () => {
   });
 
   it('diz que não conferiu quando a consulta falha', async () => {
-    dbInvoke.mockRejectedValue(new Error('offline'));
+    dbInvoke.mockResolvedValue(Promise.reject(new Error('offline')));
     renderAlert();
 
-    expect(
-      await screen.findByText(
-        'Não foi possível conferir se os produtos do kit continuam no catálogo.',
-      ),
-    ).toBeInTheDocument();
+    // `waitFor` drena o ciclo da query ANTES do fim do teste; sem isso o
+    // Vitest reprova a rejeição como erro não tratado (config do repo).
+    await waitFor(() =>
+      expect(
+        screen.getByText('Não foi possível conferir se os produtos do kit continuam no catálogo.'),
+      ).toBeInTheDocument(),
+    );
   });
 });
