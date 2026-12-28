@@ -165,3 +165,29 @@ Deno.test('o dia vira à meia-noite de Brasília', () => {
     { hoje: 5, inicial: 3 },
   );
 });
+
+Deno.test('sem certificação o pedido proíbe a palavra; no Só Marcas o campo é garantia', () => {
+  const semNada = montarMensagens(ctx, {})[1]?.content ?? '';
+  assert(semNada.includes('Não há certificação informada'));
+  const somarcas = {
+    ...ctx,
+    supplier_code: 'SOMARCAS',
+    certificates: ['contra defeitos de fabricação'],
+  };
+  assert((montarMensagens(somarcas, {})[1]?.content ?? '').includes('chame de garantia'));
+  const dados = dadosDoProduto(somarcas, {});
+  assertEquals(
+    conferirTexto(texto('Com garantia contra defeitos de fabricação.'), dados, produto),
+    [],
+  );
+});
+
+Deno.test('recusa característica que os dados não trazem e limpa o marcador do cadastro', () => {
+  assertEquals(conferir('Compartimento interno acolchoado e impermeável.'), [
+    'acolchoado',
+    'impermeável',
+  ]);
+  const pedido =
+    montarMensagens({ ...ctx, materials: ['Plástico Genérico'] }, {})[1]?.content ?? '';
+  assert(pedido.includes('Materiais: Plástico\n'), pedido);
+});

@@ -171,6 +171,10 @@ export interface Mensagem {
   content: string;
 }
 
+/** No Só Marcas o campo de certificações traz a garantia do fabricante. */
+const certificadoEhGarantia = (ctx: Record<string, unknown>): boolean =>
+  ctx.supplier_code === 'SOMARCAS' && texto(ctx.certificates) !== '';
+
 const texto = (v: unknown): string => {
   if (typeof v === 'string') return v;
   if (typeof v === 'number') return String(v);
@@ -185,16 +189,27 @@ export function montarMensagens(
 ): Mensagem[] {
   const medidas = texto(ctx.dimensions_display);
   const capacidade = texto(ctx.capacity);
+  // "Plástico Genérico" é marcador do cadastro, não vai para texto de venda.
+  const materiais = texto(ctx.materials).replace(/\s+gen[eé]ric[oa]\b/giu, '');
+  const limpo = materiais ? { ...ctx, materials: materiais } : ctx;
   const linhas = [
     medidas ? `- Medidas: ${medidas}` : '',
     capacidade ? `- Capacidade: ${capacidade}` : '',
   ].filter(Boolean);
+  const semCertificacao = !texto(ctx.certificates) || certificadoEhGarantia(ctx);
   const regras = [
     ...(linhas.length ? ['Dados medidos do produto:', ...linhas, ''] : []),
     'Regras que valem sobre tudo acima:',
     '- Cite somente números, medidas, materiais, certificações, prazos e garantia que aparecem nos dados do produto. Se um dado não aparece, não o mencione.',
-    '- Não converta nem arredonde medidas. Não invente faixa de quantidade nem preço.',
+    '- Não converta nem arredonde medidas. Não conte partes, funções ou pontos de gravação que os dados não contam.',
+    '- "50–10.000 unidades" descreve o público, não o produto: não cite faixa de quantidade nem preço.',
     '- Não cite o fornecedor nem código de referência.',
+    ...(semCertificacao
+      ? ['- Não há certificação informada: não escreva "certificação" nem "certificado".']
+      : []),
+    ...(certificadoEhGarantia(ctx)
+      ? ['- O que está em "Certificações" é a garantia do fabricante: chame de garantia.']
+      : []),
     ...(ctx.min_quantity ? [] : ['- A quantidade mínima não foi informada: não cite quantidade.']),
     ...(motivoAnterior
       ? [`- A tentativa anterior foi recusada (${motivoAnterior}). Corrija.`]
@@ -202,7 +217,7 @@ export function montarMensagens(
   ];
   return [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: `${buildPrompt(ctx, config)}\n\n${regras.join('\n')}` },
+    { role: 'user', content: `${buildPrompt(limpo, config)}\n\n${regras.join('\n')}` },
   ];
 }
 
@@ -411,6 +426,14 @@ const AFIRMACOES: Array<[RegExp, RegExp, string]> = [
   [/pronta[- ]entrega/, /pronta[- ]entrega/, 'pronta entrega'],
   [/entrega (imediata|rapida|expressa)/, /entrega (imediata|rapida|expressa)/, 'prazo de entrega'],
   [/dias uteis/, /dias uteis/, 'prazo em dias úteis'],
+  [/\bacolchoad/, /acolchoad|almofadad/, 'acolchoado'],
+  [/\bimpermeavel\b|prova d.agua/, /impermeavel|prova d.agua/, 'impermeável'],
+  [/resistente a agua/, /resistente a agua|impermeavel|prova d.agua/, 'resistente à água'],
+  [/\btermic[oa]s?\b/, /termic|parede dupla|temperatura/, 'isolamento térmico'],
+  [/\bdobravel\b/, /dobravel|retratil/, 'dobrável'],
+  [/\brecarregavel\b/, /recarregavel|bateria|mah/, 'recarregável'],
+  [/antiderrapante/, /antiderrapante/, 'antiderrapante'],
+  [/micro-?ondas|lava-?loucas/, /micro-?ondas|lava-?loucas/, 'uso em micro-ondas ou lava-louças'],
 ];
 
 const FORNECEDORES = /\b(xbz|asia import|so marcas|stricker)\b/;
@@ -432,7 +455,7 @@ export function dadosDoProduto(
     ctx.engraving_areas,
     ctx.packaging_info,
     ctx.min_quantity,
-    ctx.certificates,
+    certificadoEhGarantia(ctx) ? `Garantia: ${texto(ctx.certificates)}` : ctx.certificates,
     ctx.capacity,
     ctx.dimensions_display,
     config.ocasioes,
