@@ -27,7 +27,6 @@ import {
   MoreHorizontal,
   RotateCcw,
   Save,
-  Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
@@ -252,7 +251,7 @@ export default function MagazineEditorPage() {
     try {
       if (magazine.status === 'published') {
         await editor.unpublish();
-        toast.success('Revista despublicada e liberada para edição.');
+        toast.success('Revista reaberta para edição.');
       } else {
         await editor.reactivate();
         toast.success('Revista reativada como rascunho.');
@@ -302,7 +301,7 @@ export default function MagazineEditorPage() {
 
   const safePreviewIdx = Math.min(previewIdx, Math.max(0, pages.length - 1));
   const canPrev = currentIdx > 0;
-  // "Existe próximo passo" e "pode avançar" são coisas diferentes: bloqueado não vira Publicar.
+  // "Existe próximo passo" e "pode avançar" são coisas diferentes: bloqueado não vira Finalizar.
   const hasNext = currentIdx < STEPS.length - 1;
   const canNext = hasNext && validation.blocks.length === 0;
   const isReadOnly = !canEdit;
@@ -325,11 +324,11 @@ export default function MagazineEditorPage() {
     >
       {publishing ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Publicando…
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Finalizando…
         </>
       ) : (
         <>
-          <Send className="mr-2 h-4 w-4" aria-hidden /> {label}
+          <Check className="mr-2 h-4 w-4" aria-hidden /> {label}
         </>
       )}
     </Button>
@@ -494,14 +493,14 @@ export default function MagazineEditorPage() {
                 ) : (
                   <RotateCcw className="mr-2 h-4 w-4" aria-hidden />
                 )}
-                {magazine.status === 'published' ? 'Despublicar e editar' : 'Reativar rascunho'}
+                {magazine.status === 'published' ? 'Reabrir para editar' : 'Reativar rascunho'}
               </Button>
             )}
 
             {/*
              * Botões do header mudam por etapa (§24):
-             *   identity / layout  → Preview | PDF | Publicar | ⋯
-             *   products / content / design → PDF | Ver preview | Salvar rascunho | Publicar | Continuar →
+             *   identity / layout  → Preview | PDF | Finalizar | ⋯
+             *   products / content / design → PDF | Ver preview | Salvar rascunho | Finalizar | Continuar →
              */}
             {step === 'products' || step === 'content' || step === 'design' ? (
               <>
@@ -551,7 +550,7 @@ export default function MagazineEditorPage() {
                   <Save className="mr-2 h-4 w-4" aria-hidden /> Salvar rascunho
                 </Button>
 
-                {publishButton('Publicar')}
+                {publishButton('Finalizar')}
 
                 {/* Continuar → */}
                 {canNext && (
@@ -596,7 +595,7 @@ export default function MagazineEditorPage() {
                 >
                   <Download className="mr-2 h-4 w-4" aria-hidden /> PDF
                 </Button>
-                {publishButton('Publicar')}
+                {publishButton('Finalizar')}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -693,7 +692,7 @@ export default function MagazineEditorPage() {
             <p>
               {editor.isOwner
                 ? magazine.status === 'published'
-                  ? 'Esta revista está publicada. Despublique-a antes de alterar conteúdo, produtos ou layout.'
+                  ? 'Esta revista está finalizada. Reabra para alterar conteúdo, produtos ou layout.'
                   : magazine.status === 'archived'
                     ? 'Esta revista está arquivada. Reative o rascunho antes de editar.'
                     : 'Esta revista está em modo somente leitura.'
@@ -853,7 +852,7 @@ export default function MagazineEditorPage() {
               Continuar <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
             </Button>
           ) : (
-            publishButton('Publicar revista')
+            publishButton('Finalizar revista')
           )}
         </div>
       </div>

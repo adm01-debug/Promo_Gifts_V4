@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Share2, Users, FileText, Monitor } from 'lucide-react';
+import { Heart, Users, FileText, Monitor } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -91,11 +91,6 @@ export function FavoritesViewHeader({
               {list?.is_default && (
                 <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
                   padrão
-                </Badge>
-              )}
-              {list?.shared_token && (
-                <Badge variant="secondary" className="h-4 gap-1 px-1.5 py-0 text-[10px]">
-                  <Share2 className="h-2.5 w-2.5" /> compartilhada
                 </Badge>
               )}
               {list?.client_name && (

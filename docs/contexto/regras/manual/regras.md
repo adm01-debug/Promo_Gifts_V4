@@ -202,7 +202,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | Aprovação de desconto | vale 30 dias | `respond_discount_approval_transactional` |
 | Expirar proposta enviada sem resposta em 30 dias | **não existe no código**; vale `valid_until` | divergência: decisão do dono |
 | Expirar rascunho após 90 dias | **não existe no código** (rascunho fica fora da rotina) | divergência: decisão do dono |
-| Link público de magazine expirar em 60 dias | **não existe**: `magazines` não tem data de validade | divergência: decisão do dono |
+| Link público de magazine | **removido** (decisão do dono, 27/12/2026); ver regra 9 | `src/routes/public-routes.tsx` |
 | Partições de `supplier_products_raw_history` | criadas até `p2027_12`; criar 2028 antes de dez/2027 | banco canônico |
 | Rotação de `PGPASSWORD` e segredos `service_role` | A cada 6 meses | SEGREDOS.md |
 | Rate limit E2E cleanup | `E2E_CLEANUP_RATE_LIMIT_MAX` e `E2E_CLEANUP_RATE_LIMIT_WINDOW_SECONDS` | edge `e2e-cleanup` |
@@ -256,7 +256,9 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 
 9. **Material ao cliente não sai do Gifts por link público; sai por Promo Champions e Zapp**
    (decisão do dono, 27/12/2026). Por isso não existem página de aprovação de orçamento, página de kit
-   por token nem atalho de contato comercial no montador. Não recriar.
+   por token nem atalho de contato comercial no montador. A mesma regra vale para revista, coleção,
+   favoritos e comparação: não há link público nem link por cliente. A revista é "Finalizada" e vai
+   ao cliente em PDF por "Enviar PDF ao cliente". Endereço antigo mostra só o aviso. Não recriar.
 
 ---
 
