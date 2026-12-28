@@ -81,6 +81,7 @@ export function QuoteTemplatesList({
     cloneTemplateToSeller,
     isAdmin,
     error,
+    userId,
   } = useQuoteTemplates();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
@@ -221,136 +222,158 @@ export function QuoteTemplatesList({
         </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredTemplates.map((template) => (
-            <Card
-              key={template.id}
-              className={`group transition-shadow hover:shadow-md ${
-                selectionMode ? 'cursor-pointer hover:border-primary' : ''
-              }`}
-              onClick={() => selectionMode && aplicarTemplate(template)}
-            >
-              <CardHeader className="pb-2">
-                <div className="flex items-start justify-between">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <CardTitle className="truncate text-base">{template.name}</CardTitle>
-                      {template.is_default && (
-                        <Badge variant="secondary" className="shrink-0">
-                          <Star className="mr-1 h-3 w-3 fill-current" />
-                          Padrão
-                        </Badge>
+          {filteredTemplates.map((template) => {
+            // O banco só deixa o autor alterar ou excluir o modelo.
+            const ehMeu = !userId || template.created_by === userId;
+            return (
+              <Card
+                key={template.id}
+                className={`group transition-shadow hover:shadow-md ${
+                  selectionMode ? 'cursor-pointer hover:border-primary' : ''
+                }`}
+                onClick={() => selectionMode && aplicarTemplate(template)}
+              >
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <CardTitle className="truncate text-base">{template.name}</CardTitle>
+                        {template.is_default && (
+                          <Badge variant="secondary" className="shrink-0">
+                            <Star className="mr-1 h-3 w-3 fill-current" />
+                            Padrão
+                          </Badge>
+                        )}
+                      </div>
+                      {template.description && (
+                        <CardDescription className="mt-1 line-clamp-2">
+                          {template.description}
+                        </CardDescription>
                       )}
                     </div>
-                    {template.description && (
-                      <CardDescription className="mt-1 line-clamp-2">
-                        {template.description}
-                      </CardDescription>
-                    )}
-                  </div>
-                  {!selectionMode && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label="Mais opções"
-                          className="h-8 w-8 opacity-0 group-hover:opacity-100"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {onApplyTemplate && (
-                          <DropdownMenuItem onClick={() => onApplyTemplate(template)}>
-                            <FileText className="mr-2 h-4 w-4" />
-                            Usar Template
+                    {!selectionMode && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Mais opções"
+                            className="h-8 w-8 opacity-0 group-hover:opacity-100"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {onApplyTemplate && (
+                            <DropdownMenuItem onClick={() => aplicarTemplate(template)}>
+                              <FileText className="mr-2 h-4 w-4" />
+                              Usar Template
+                            </DropdownMenuItem>
+                          )}
+                          {onEditTemplate && ehMeu && (
+                            <DropdownMenuItem onClick={() => onEditTemplate(template)}>
+                              <Edit className="mr-2 h-4 w-4" />
+                              Editar
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem onClick={() => duplicateTemplate(template.id)}>
+                            <Copy className="mr-2 h-4 w-4" />
+                            Duplicar
                           </DropdownMenuItem>
-                        )}
-                        {onEditTemplate && (
-                          <DropdownMenuItem onClick={() => onEditTemplate(template)}>
-                            <Edit className="mr-2 h-4 w-4" />
-                            Editar
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuItem onClick={() => duplicateTemplate(template.id)}>
-                          <Copy className="mr-2 h-4 w-4" />
-                          Duplicar
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => setDefaultTemplate(template.id)}
-                          disabled={template.is_default}
-                        >
-                          {template.is_default ? (
+                          {ehMeu && (
+                            <DropdownMenuItem
+                              onClick={() => setDefaultTemplate(template.id)}
+                              disabled={template.is_default}
+                            >
+                              {template.is_default ? (
+                                <>
+                                  <StarOff className="mr-2 h-4 w-4" />
+                                  Já é padrão
+                                </>
+                              ) : (
+                                <>
+                                  <Star className="mr-2 h-4 w-4" />
+                                  Definir como Padrão
+                                </>
+                              )}
+                            </DropdownMenuItem>
+                          )}
+                          {isAdmin && sellers.length > 0 && (
                             <>
-                              <StarOff className="mr-2 h-4 w-4" />
-                              Já é padrão
-                            </>
-                          ) : (
-                            <>
-                              <Star className="mr-2 h-4 w-4" />
-                              Definir como Padrão
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => openCloneDialog(template.id)}>
+                                <UserPlus className="mr-2 h-4 w-4" />
+                                Clonar para Vendedor
+                              </DropdownMenuItem>
                             </>
                           )}
-                        </DropdownMenuItem>
-                        {isAdmin && sellers.length > 0 && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => openCloneDialog(template.id)}>
-                              <UserPlus className="mr-2 h-4 w-4" />
-                              Clonar para Vendedor
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => exportSingleTemplate(template)}>
+                            <Download className="mr-2 h-4 w-4" />
+                            Exportar JSON
+                          </DropdownMenuItem>
+                          {ehMeu && (
+                            <DropdownMenuItem
+                              onClick={() => setDeleteConfirmId(template.id)}
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Excluir
                             </DropdownMenuItem>
-                          </>
-                        )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => exportSingleTemplate(template)}>
-                          <Download className="mr-2 h-4 w-4" />
-                          Exportar JSON
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => setDeleteConfirmId(template.id)}
-                          className="text-destructive focus:text-destructive"
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Excluir
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Package className="h-3.5 w-3.5" />
-                      {template.items.length} {template.items.length === 1 ? 'item' : 'itens'}
-                    </span>
-                    <span className="font-medium text-foreground">
-                      {textoDoTotal(template, formatCurrency)}
-                    </span>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Package className="h-3.5 w-3.5" />
+                        {template.items.length} {template.items.length === 1 ? 'item' : 'itens'}
+                      </span>
+                      <span className="font-medium text-foreground">
+                        {textoDoTotal(template, formatCurrency)}
+                      </span>
+                    </div>
 
-                  {(template.discount_percent > 0 || template.discount_amount > 0) && (
-                    <Badge variant="outline" className="text-xs">
-                      Desconto:{' '}
-                      {template.discount_percent > 0
-                        ? `${template.discount_percent}%`
-                        : formatCurrency(template.discount_amount)}
-                    </Badge>
-                  )}
+                    {(template.discount_percent > 0 || template.discount_amount > 0) && (
+                      <Badge variant="outline" className="text-xs">
+                        Desconto:{' '}
+                        {template.discount_percent > 0
+                          ? `${template.discount_percent}%`
+                          : formatCurrency(template.discount_amount)}
+                      </Badge>
+                    )}
 
-                  <div className="border-t pt-2 text-xs text-muted-foreground">
-                    Atualizado em{' '}
-                    {/* `updated_at` e nullable no schema: sem data, nao invente uma. */}
-                    {template.updated_at
-                      ? format(new Date(template.updated_at), 'dd/MM/yyyy', { locale: ptBR })
-                      : '—'}
+                    <div className="border-t pt-2 text-xs text-muted-foreground">
+                      Atualizado em{' '}
+                      {/* `updated_at` e nullable no schema: sem data, nao invente uma. */}
+                      {template.updated_at
+                        ? format(new Date(template.updated_at), 'dd/MM/yyyy', { locale: ptBR })
+                        : '—'}
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  {selectionMode && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full"
+                      aria-label={`Aplicar template ${template.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        aplicarTemplate(template);
+                      }}
+                    >
+                      Aplicar
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 

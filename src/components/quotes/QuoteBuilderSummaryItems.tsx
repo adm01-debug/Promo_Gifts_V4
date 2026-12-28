@@ -28,6 +28,7 @@ import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
 import { EngravingBadge } from './EngravingBadge';
+import { EngravingShareNotice } from './EngravingShareNotice';
 import { SortableSummaryCard } from './SortableSummaryCard';
 
 interface QuoteBuilderSummaryItemsProps {
@@ -378,6 +379,9 @@ export function QuoteBuilderSummaryItems({
                                 )}
                               </div>
                             )}
+                          </div>
+                          <div className="px-3 pb-2 empty:hidden">
+                            <EngravingShareNotice item={item} />
                           </div>
                           {!isCollapsed &&
                             item.personalizations &&

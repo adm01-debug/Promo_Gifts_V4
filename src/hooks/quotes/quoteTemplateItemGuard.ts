@@ -34,13 +34,15 @@ function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 
-/** Campo ausente passa; presente tem de bater com o predicado. */
+/** Campo ausente (ou `null`, como o banco devolve o vazio) passa; presente tem de bater. */
 function optionalFieldMatches(
   value: Record<string, unknown>,
   fields: readonly string[],
   predicate: (entry: unknown) => boolean,
 ): boolean {
-  return fields.every((field) => value[field] === undefined || predicate(value[field]));
+  return fields.every(
+    (field) => value[field] === undefined || value[field] === null || predicate(value[field]),
+  );
 }
 
 export function isQuoteTemplateItem(value: unknown): value is QuoteTemplateItem {
@@ -61,7 +63,7 @@ export function isQuoteTemplateItem(value: unknown): value is QuoteTemplateItem 
   ) {
     return false;
   }
-  if (value.personalizations === undefined) return true;
+  if (value.personalizations === undefined || value.personalizations === null) return true;
   return (
     Array.isArray(value.personalizations) &&
     value.personalizations.every(
