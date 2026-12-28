@@ -186,13 +186,14 @@ function comparable(snapshot: {
   ]);
 }
 
-/** Aceita tanto o snapshot da tela quanto o rascunho recuperado do storage. */
-type CamposDeContexto = Partial<
-  Pick<QuoteDraftSnapshot, 'companyInfo' | 'contactInfo' | 'deliveryMode' | 'validityDays'>
-> & { deliveryDate?: Date | string | null };
-
-const comoContexto = (v: QuoteDraftSnapshot | RecoveredQuoteDraft): CamposDeContexto =>
-  v as CamposDeContexto;
+/** Aceita a tela (tipos do construtor) e o rascunho lido (que pode trazer `null` e texto). */
+interface CamposDeContexto {
+  companyInfo?: QuoteDraftSnapshot['companyInfo'];
+  contactInfo?: QuoteDraftSnapshot['contactInfo'];
+  deliveryDate?: Date | string | null;
+  deliveryMode?: string | null;
+  validityDays?: string | null;
+}
 
 function chaveDoContexto(campo: keyof CamposDeContexto, fonte: CamposDeContexto): string {
   if (campo === 'deliveryDate') {
@@ -227,7 +228,7 @@ export function draftDiffersFromCurrent(
   return CAMPOS_DE_CONTEXTO.some(
     (campo) =>
       draft[campo] !== undefined &&
-      chaveDoContexto(campo, comoContexto(draft)) !== chaveDoContexto(campo, comoContexto(current)),
+      chaveDoContexto(campo, draft) !== chaveDoContexto(campo, current),
   );
 }
 
