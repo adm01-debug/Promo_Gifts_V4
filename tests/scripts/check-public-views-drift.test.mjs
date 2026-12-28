@@ -17,6 +17,7 @@
 // complementa testando a lógica pura unitariamente, sem custo de spawn.
 import { describe, expect, it } from 'vitest';
 import {
+  diffAnonExposure,
   diffAnonTables,
   diffLive,
   findUnacknowledgedSensitiveColumns,
@@ -218,5 +219,20 @@ describe('baseline de tabelas legíveis por anon (.security/anon-tables-baseline
       ],
     });
     expect(errors).toHaveLength(3);
+  });
+});
+
+describe('diffAnonExposure — acesso parcial', () => {
+  const linha = (anon_columns) => [{ relname: 'v', relkind: 'v', anon_select: false, columns: ['a', 'b', 'c'], anon_columns }];
+  const semLista = { objects: [] };
+
+  it('acusa coluna do contrato que o anon perdeu', () => {
+    const contrato = { views: { v: { columns: ['a', 'b'] } } };
+    expect(diffAnonExposure(contrato, semLista, linha(['a', 'c'])).join(' ')).toContain('perdeu SELECT em coluna do contrato: b');
+  });
+
+  it('grant por coluna declarado em anon_columns passa', () => {
+    const contrato = { views: { v: { columns: ['a', 'b', 'c'], anon_columns: ['a'] } } };
+    expect(diffAnonExposure(contrato, semLista, linha(['a']))).toEqual([]);
   });
 });
