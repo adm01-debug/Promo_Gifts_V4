@@ -260,17 +260,6 @@ export const AdminPortaoPublicacaoPage = lazyWithRetry(
 export const PublicCollectionPage = lazyWithRetry(
   () => import('@/pages/collections/PublicCollectionPage'),
 );
-
-
-// Portais públicos por token: o cliente abre sem sessão, a leitura é toda por
-// RPC SECURITY DEFINER liberada para anon.
-export const PublicQuoteApprovalPage = lazyWithRetry(
-  () => import('@/pages/public/PublicQuoteApprovalPage'),
-);
-export const QuoteApprovalPortalPage = lazyWithRetry(
-  () => import('@/pages/public/QuoteApprovalPortalPage'),
-);
-export const KitPublicPage = lazyWithRetry(() => import('@/pages/public/KitPublicPage'));
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );

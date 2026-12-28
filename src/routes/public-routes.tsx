@@ -12,9 +12,6 @@ import {
   RecipientMagazineView,
   MagazinePrintPage,
   PublicCollectionPage,
-  PublicQuoteApprovalPage,
-  QuoteApprovalPortalPage,
-  KitPublicPage,
 } from './lazy-pages';
 import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
 
@@ -66,9 +63,6 @@ export const publicRoutes = (
         em CollectionDetailHeader e o cliente abre sem login. A autorizacao e a
         RLS por share_token; ver usePublicCollection. */}
     <Route path="/colecao-publica/:token" element={<PublicCollectionPage />} />
-    <Route path="/aprovacao/:token" element={<PublicQuoteApprovalPage />} />
-    <Route path="/aprovar/:token" element={<QuoteApprovalPortalPage />} />
-    <Route path="/kit/:token" element={<KitPublicPage />} />
     <Route
       path="/magazine/print"
       element={
