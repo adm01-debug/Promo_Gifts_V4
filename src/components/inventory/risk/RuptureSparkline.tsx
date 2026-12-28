@@ -2,6 +2,7 @@
  * RuptureSparkline — Mini gráfico de barras de depleção 7d inline.
  * Onda 2 / Melhoria 10. Usa SVG puro (sem dependência extra).
  */
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -24,9 +25,29 @@ interface Props {
   height?: number;
 }
 
+/** A tabela tem até 500 linhas: só consulta o gráfico da linha que aparece na tela. */
+function useBecameVisible() {
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (visible || !node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setVisible(true);
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node, visible]);
+  return { ref: setNode, visible };
+}
+
 export function RuptureSparkline({ variantId, days = 7, width = 56, height = 24 }: Props) {
+  const { ref, visible } = useBecameVisible();
   const { data = [] } = useQuery({
     queryKey: ['sparkline', variantId, days],
+    enabled: visible,
     staleTime: 10 * 60_000,
     queryFn: async (): Promise<SparkRow[]> => {
       const { data: rpcData, error } = await (supabase.rpc as unknown as AnyRpc)(
@@ -38,7 +59,13 @@ export function RuptureSparkline({ variantId, days = 7, width = 56, height = 24 
     },
   });
 
-  if (data.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+  if (data.length === 0) {
+    return (
+      <span ref={ref} className="text-xs text-muted-foreground">
+        —
+      </span>
+    );
+  }
 
   const maxVal = Math.max(...data.map((d) => d.units_depleted), 1);
   const barW = Math.floor(width / data.length) - 1;

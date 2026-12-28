@@ -17,11 +17,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVariantStock } from '@/hooks/products/useVariantStock';
-import { useStockVelocity } from '@/hooks/stock/useStockVelocity';
+import { useStockVelocity, useStockVelocitySearch } from '@/hooks/stock/useStockVelocity';
+import { useDebounce } from '@/hooks/common/useDebounce';
 import {
   VELOCITY_BAND_LABELS,
   buildVelocityIdentityMap,
   buildVelocityViews,
+  formatRate,
   filterVelocityViews,
   sortVelocityViews,
   summarizeVelocity,
@@ -37,13 +39,6 @@ const BAND_CLASS: Record<VelocityBand, string> = {
   parada: 'border-muted-foreground/30 bg-muted text-muted-foreground',
 };
 
-function formatRate(value: number): string {
-  if (!Number.isFinite(value) || value <= 0) return '—';
-  if (value >= 100) return value.toFixed(0);
-  if (value >= 1) return value.toFixed(1).replace(/\.0$/, '');
-  return value.toFixed(2);
-}
-
 export function StockVelocityPanel() {
   const [search, setSearch] = useState('');
   const [bands, setBands] = useState<VelocityBand[]>([]);
@@ -54,9 +49,20 @@ export function StockVelocityPanel() {
     () => buildVelocityViews(rows, buildVelocityIdentityMap(productStocks)),
     [rows, productStocks],
   );
+  const term = useDebounce(search, 400);
+  const searched = useStockVelocitySearch(term);
+  // Os contadores continuam sobre o recorte principal; a busca só acrescenta linhas à tabela.
+  const searchable = useMemo(() => {
+    const extra = (searched.data ?? []).filter(
+      (row) => !rows.some((r) => r.variant_id === row.variant_id),
+    );
+    return extra.length === 0
+      ? views
+      : [...views, ...buildVelocityViews(extra, buildVelocityIdentityMap(productStocks))];
+  }, [views, rows, searched.data, productStocks]);
   const visible = useMemo(
-    () => sortVelocityViews(filterVelocityViews(views, { search, bands })),
-    [views, search, bands],
+    () => sortVelocityViews(filterVelocityViews(searchable, { search, bands })),
+    [searchable, search, bands],
   );
   const summary = useMemo(() => summarizeVelocity(views), [views]);
 
@@ -131,6 +137,11 @@ export function StockVelocityPanel() {
               className="h-8 text-xs"
               aria-label="Filtrar giro por variante"
             />
+            {searched.isError && (
+              <p role="alert" className="text-xs text-destructive">
+                Não foi possível buscar fora dos produtos de maior giro.
+              </p>
+            )}
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs" aria-label="Giro por variante">

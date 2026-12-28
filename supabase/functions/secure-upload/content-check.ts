@@ -1,9 +1,9 @@
 /**
- * Conferência local do envio, usada quando não há antivírus disponível: tipo do
- * nome x conteúdo, extensão dupla e conteúdo ativo em SVG e PDF. Não é antivírus.
- * Tipo real e tamanho são conferidos antes, em index.ts.
+ * Conferência do conteúdo do arquivo enviado: extensão do nome x conteúdo,
+ * extensão dupla e conteúdo ativo em SVG e PDF. Tipo real e tamanho são
+ * conferidos antes, em index.ts.
  */
-export type LocalCheck = { ok: true } | { ok: false; reason: string };
+export type ContentCheck = { ok: true } | { ok: false; reason: string };
 
 const EXTENSIONS: Record<string, readonly string[]> = {
   'application/pdf': ['pdf'],
@@ -21,9 +21,9 @@ const RUNNABLE =
 
 const INFLATE_LIMIT = 20 * 1024 * 1024;
 
-const refuse = (reason: string): LocalCheck => ({ ok: false, reason });
+const refuse = (reason: string): ContentCheck => ({ ok: false, reason });
 
-function checkName(fileName: string, mime: string): LocalCheck {
+function checkName(fileName: string, mime: string): ContentCheck {
   const parts = fileName
     .toLowerCase()
     .split('.')
@@ -54,7 +54,7 @@ const SVG_ACTIVE: readonly RegExp[] = [
   /@import/i,
 ];
 
-function checkSvg(bytes: Uint8Array): LocalCheck {
+function checkSvg(bytes: Uint8Array): ContentCheck {
   let text: string;
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
@@ -95,7 +95,7 @@ async function inflate(data: Uint8Array<ArrayBuffer>, limit: number): Promise<Ui
   return new Uint8Array(await new Blob(chunks).arrayBuffer());
 }
 
-async function checkPdf(bytes: Uint8Array<ArrayBuffer>): Promise<LocalCheck> {
+async function checkPdf(bytes: Uint8Array<ArrayBuffer>): Promise<ContentCheck> {
   // latin1 mantém um caractere por byte: os índices valem para o arquivo.
   const text = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
   const active = refuse('PDF com conteúdo ativo ou anexo não é aceito');
@@ -130,11 +130,11 @@ async function checkPdf(bytes: Uint8Array<ArrayBuffer>): Promise<LocalCheck> {
   return { ok: true };
 }
 
-export async function checkLocally(
+export async function checkContent(
   bytes: Uint8Array<ArrayBuffer>,
   mime: string,
   fileName: string,
-): Promise<LocalCheck> {
+): Promise<ContentCheck> {
   const name = checkName(fileName, mime);
   if (!name.ok) return name;
   if (mime === 'image/svg+xml') return checkSvg(bytes);

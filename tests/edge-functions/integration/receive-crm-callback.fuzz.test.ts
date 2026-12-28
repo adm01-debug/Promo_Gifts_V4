@@ -129,7 +129,7 @@ describe("SOURCE PARITY — código de produção contém as funções esperadas
   });
 
   it("CORS inclui x-api-key nos headers permitidos", () => {
-    expect(EDGE_SRC).toMatch(/extraAllowHeaders:\s*\["x-api-key"\]/);
+    expect(EDGE_SRC).toMatch(/extraAllowHeaders:\s*\["x-api-key", "accept-version"\]/);
   });
 
   it("idempotência: detecta código 23505 do Postgres (unique_violation)", () => {

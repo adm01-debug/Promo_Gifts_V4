@@ -27,6 +27,7 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { resolveNoveltyDaysRemaining } from '@/lib/products/novelty-days';
 import { ProductStatusBadge } from './ProductStatusBadge';
+import { useDateBadge } from '@/lib/dates/dateBadgeLoader';
 import { cn } from '@/lib/utils';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { deriveOriginalUrl, getProxiedImageUrl } from '@/utils/imageProxy';
@@ -142,7 +143,10 @@ export const ProductCardImage = memo(
     const hasSetHover = Boolean(setImageSrc) && !hasMultipleVariants && !selectedColorImage;
 
     // Derive badge flags from the product object
-    const featured = product.featured;
+    const bestseller = product.isBestseller === true;
+    // Quem é só campeão de venda leva "Mais vendido", não "Destaque".
+    const featured = bestseller ? product.isHighlighted === true : product.featured;
+    const seasonLabel = useDateBadge(product.id);
     const newArrival = product.newArrival;
     const isKit = isProductKit(product, { categoryName, categoryPath });
     const onSale = product.onSale;
@@ -269,6 +273,10 @@ export const ProductCardImage = memo(
                 onClick={() => onStatusClick?.('featured')}
               />
             )}
+
+            {bestseller && <ProductStatusBadge type="bestseller" size="sm" />}
+
+            {seasonLabel && <ProductStatusBadge type="season" value={seasonLabel} size="sm" />}
 
             {(() => {
               // Compute days remaining from product.created_at when explicit
