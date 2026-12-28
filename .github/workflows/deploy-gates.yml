@@ -1064,12 +1064,19 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
       - name: Run gitleaks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
           # E172: bloqueante — falha se encontrar segredo
-          if [ -f .gitleaks.toml ]; then
-            gitleaks detect --source . --config .gitleaks.toml --exit-code 1 --no-git
-          else
-            gitleaks detect --source . --exit-code 1 --no-git
+          CONFIG=()
+          [ -f .gitleaks.toml ] && CONFIG=(--config .gitleaks.toml)
+          gitleaks detect --source . "${CONFIG[@]}" --exit-code 1 --no-git
+          # A árvore final não basta: o que entrou e saiu dentro da própria PR fica no histórico.
+          if [ -n "$BASE_SHA" ]; then
+            git cat-file -e "${HEAD_SHA}^{commit}"
+            gitleaks detect --source . "${CONFIG[@]}" --exit-code 1 --log-opts="${BASE_SHA}..${HEAD_SHA}"
           fi
 
   deploy-ready:
