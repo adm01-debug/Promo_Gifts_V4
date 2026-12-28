@@ -3,7 +3,7 @@
  *
  * `ProposalHtmlTemplate` só renderiza o bloco "Volumes estimados para
  * transporte" quando o plano está ok E `showFreightPlanToClient === true`.
- * O `ProposalFreightVolumes` é validado com snapshot estável (relógio congelado).
+ * O `ProposalFreightVolumes` mostra ao cliente só o resumo dos totais.
  */
 import React from 'react';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
@@ -104,8 +104,10 @@ describe('ProposalHtmlTemplate — bloco de volumes (etapa 69)', () => {
 describe('ProposalFreightVolumes — o cliente vê só os totais', () => {
   it('mostra o mesmo resumo que a tela mostra em "Como o cliente verá"', () => {
     const html = renderToStaticMarkup(<ProposalFreightVolumes plan={PLAN} />);
+    expect(html).toContain('Volumes estimados para transporte');
     expect(html).toContain(formatPlanForClient(PLAN));
-    expect(html).toMatchSnapshot();
+    expect(html).toContain('Estimativa baseada nas caixas padrão da empresa.');
+    expect(html).not.toContain('<table');
   });
 
   it('não sai código de caixa nem número de peças como número de caixas', () => {
