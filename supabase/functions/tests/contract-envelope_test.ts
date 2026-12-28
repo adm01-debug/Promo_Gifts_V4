@@ -73,6 +73,7 @@ const RPC: Record<string, unknown> = {
   check_ip_access: "none",
   fn_check_login_allowed: { allowed: true },
   is_dev: true,
+  is_supervisor_or_above: true,
   has_role: true,
   can_grant_mcp_full: true,
 };
@@ -643,6 +644,38 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["force_regenerate", "sim"],
     vazio: ["product_id", ""],
   },
+
+  // Login, usuários e cofre
+  "secrets-manager": {
+    valido: { action: "status", names: ["N8N_BASE_URL"] },
+    obrigatorios: ["action"],
+    tipoErrado: ["names", "N8N_BASE_URL"],
+    vazio: ["action", ""],
+  },
+  "check-login": {
+    valido: { email: "e2e@example.com" },
+    obrigatorios: ["email"],
+    tipoErrado: ["turnstile_token", 1],
+    vazio: ["email", ""],
+  },
+  "log-login-attempt": {
+    valido: { email: "e2e@example.com", success: false },
+    obrigatorios: ["email", "success"],
+    tipoErrado: ["success", "sim"],
+    vazio: ["email", ""],
+  },
+  "manage-users": {
+    valido: { action: "revoke_sessions", user_id: UUID },
+    obrigatorios: ["action", "user_id"],
+    tipoErrado: ["user_id", 1],
+    vazio: ["user_id", ""],
+  },
+  "verify-2fa-token": {
+    valido: { action: "verify", token: "123456" },
+    obrigatorios: ["action"],
+    tipoErrado: ["is_admin_bypass", "sim"],
+    vazio: ["action", ""],
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -768,16 +801,12 @@ for (const [nome, c] of Object.entries(CONTRATOS)) {
 /** Funções que leem corpo e validam com Zod, mas ainda respondem fora do formato único. */
 const FORA_DO_FORMATO: Record<string, string> = {
   "freight-quote": "status 400 combinado com a tela (QUOTE_ERROR_CODES); o corpo já leva code e fields",
-  "check-login": "em alteração na PR 5868",
-  "log-login-attempt": "em alteração na PR 5868",
-  "manage-users": "em alteração na PR 5868",
-  "validate-access": "em alteração na PR 5868",
-  "verify-2fa-token": "em alteração na PR 5868",
-  "connection-tester": "em alteração na PR 5869",
-  "secrets-manager": "em alteração na PR 5869",
-  "expert-chat": "em alteração na PR 5798",
-  "secure-upload": "em alteração na PR 5820",
-  "quote-sync-promo-champions": "em alteração na PR 5851",
+  "validate-access": "ip/userAgent fora do padrão são ignorados de propósito: recusar desligaria a checagem de IP na tela",
+  "connection-tester": "padronização pendente: ainda responde 400",
+  "expert-chat": "em alteração na PR 6029",
+  "secure-upload": "padronização pendente: recebe multipart e responde 400",
+  "quote-sync-promo-champions": "em alteração na PR 6032",
+  "quotes-lifecycle": "em alteração nas PRs 6029 e 6032",
 };
 
 const LE_CORPO =
@@ -803,6 +832,20 @@ Deno.test("função fora do formato único ainda valida o corpo com Zod", () => 
   for (const nome of Object.keys(FORA_DO_FORMATO)) {
     const codigo = Deno.readTextFileSync(new URL(`../${nome}/index.ts`, import.meta.url));
     assert(/\.safeParse\(|\bparse(Contract|BodyWithSchema)\(/.test(codigo), `${nome} lê corpo sem validar`);
+  }
+});
+
+teste("validate-access: recusa corpo quebrado, tolera ip/userAgent", async () => {
+  CONTRATOS["validate-access"] = { valido: {}, tipoErrado: ["", null] };
+  try {
+    conferirErro(await enviar("validate-access", ""), 400, "missing_body");
+    conferirErro(await enviar("validate-access", "{ quebrado"), 400, "invalid_json");
+    conferirErro(await enviar("validate-access", "[]"), 422, "validation_failed");
+    const tolerado = await enviar("validate-access", JSON.stringify({ ip: 1, userAgent: "x".repeat(600) }));
+    conferirAceito(tolerado);
+    assertEquals([tolerado.status, tolerado.json.allowed], [200, true]);
+  } finally {
+    delete CONTRATOS["validate-access"];
   }
 });
 

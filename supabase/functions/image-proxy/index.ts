@@ -2,6 +2,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { z } from '../_shared/zod-validate.ts';
+import { validationErrorResponse } from '../_shared/contracts/errors.ts';
 
 // BUG-A04 FIX (26/05/2026): Expanded ALLOWED_DOMAINS to include all active suppliers.
 // Previously only 'spotgifts.com.br' was allowed — XBZ, Asia Import, Só Marcas and
@@ -95,17 +96,18 @@ Deno.serve(async (req) => {
     const imageUrl = url.searchParams.get('url');
 
     if (!imageUrl) {
-      return new Response(JSON.stringify({ error: 'Missing url parameter' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return validationErrorResponse(
+        [{ path: 'url', message: 'Missing url parameter', code: 'invalid_type' }],
+        { corsHeaders, legacy: { error: 'Missing url parameter' } },
+      );
     }
 
-    if (!urlParamSchema.safeParse(imageUrl).success) {
-      return new Response(JSON.stringify({ error: 'Invalid URL' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    const parsedParam = urlParamSchema.safeParse(imageUrl);
+    if (!parsedParam.success) {
+      return validationErrorResponse(
+        parsedParam.error.issues.map((i) => ({ path: 'url', message: i.message, code: i.code })),
+        { corsHeaders, legacy: { error: 'Invalid URL' } },
+      );
     }
     const parsedUrl = new URL(imageUrl);
 
