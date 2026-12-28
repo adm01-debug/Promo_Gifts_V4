@@ -66,25 +66,29 @@ interface Result {
 
 const NONE = new Set<string>();
 
+function pickAttributeFilters(filters: AttributeFilters): AttributeFilters {
+  return {
+    capacityMinMl: filters.capacityMinMl,
+    capacityMaxMl: filters.capacityMaxMl,
+    isThermal: filters.isThermal,
+    notebookMinSheets: filters.notebookMinSheets,
+    notebookRulings: filters.notebookRulings,
+    notebookPaperColors: filters.notebookPaperColors,
+    notebookPaperWeights: filters.notebookPaperWeights,
+  };
+}
+
 export function useProductsByAttributes(filters: AttributeFilters = {}): Result {
   const hasFilter = countAttributeFilters(filters) > 0;
-  const key = hasFilter
-    ? JSON.stringify([
-        filters.capacityMinMl,
-        filters.capacityMaxMl,
-        filters.isThermal,
-        filters.notebookMinSheets,
-        filters.notebookRulings,
-        filters.notebookPaperColors,
-        filters.notebookPaperWeights,
-      ])
-    : '';
+  // O objeto de filtros muda a cada render; a chave em texto só muda quando um valor muda.
+  const key = hasFilter ? JSON.stringify(pickAttributeFilters(filters)) : '';
   const [state, setState] = useState({ key: '', ids: NONE, error: null as unknown });
 
   useEffect(() => {
     if (!key) return;
     let alive = true;
-    fetchAttributeProductIds(filters).then(
+    const current: AttributeFilters = JSON.parse(key);
+    fetchAttributeProductIds(current).then(
       (ids) => alive && setState({ key, ids, error: null }),
       (error: unknown) => {
         logger.error('[useProductsByAttributes] consulta falhou', error);
@@ -94,8 +98,6 @@ export function useProductsByAttributes(filters: AttributeFilters = {}): Result 
     return () => {
       alive = false;
     };
-    // `key` resume os campos usados; o objeto de filtros muda a cada render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   const ready = state.key === key;

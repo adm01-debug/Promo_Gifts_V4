@@ -27,7 +27,7 @@ Base da rodada de hardening: `80cf74ecc8daff4b7da54d6306dc4a9d19bf3abe`
 > “Remediação executada após a auditoria”. Essa seção é a fonte mais recente
 > para clear-all atômico, recuperação local, catálogo/CRM paginados, favoritos,
 > fontes/assets, impressão e busca. A contração RPC-only foi consolidada no draft
-> `qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql`, passou em
+> `qa/migrations-draft/_archived/2026-09-09_magazine_rpc_only_contract.sql`, passou em
 > PostgreSQL 17 descartável, mas **não foi promovida nem aplicada ao Supabase
 > canônico**. Isso respeita o gate do projeto, que só aceita migration versionada
 > acompanhada do recibo de aplicação real.
@@ -78,7 +78,7 @@ policies de partição, sem remover tabela, coluna ou dado.
 | Produção Vercel   | Baseline saudável, hardening pendente  | O baseline `80cf74e` respondia 200 em `/api/health`, `/api/ready`, `/magazine` e `/sitemap.xml`; isso não valida o código desta rodada.                                                                                                                           |
 
 A contração restritiva está separada em
-`qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql`. Em 28/09 o draft
+`qa/migrations-draft/_archived/2026-09-09_magazine_rpc_only_contract.sql`. Em 28/09 o draft
 foi ampliado, submetido ao preflight E15 e aplicado duas vezes apenas em
 PostgreSQL 17 descartável. Ele só pode ser promovido e aplicado depois de
 autorização explícita para esse objeto e com o frontend correspondente pronto
