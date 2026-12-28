@@ -1,4 +1,4 @@
--- Rollback de 20270103226000_destaque_automatico.sql
+-- Rollback de 20270103225400_destaque_automatico.sql
 -- Desliga a rotina e devolve os selos da carga antiga, com o prazo que tinham. As escolhas feitas na tela ficam na tabela.
 select cron.alter_job(jobid, active := false) from cron.job where jobname = 'escolher-destaques';
 drop trigger if exists trg_products_selo_pela_tela on public.products;

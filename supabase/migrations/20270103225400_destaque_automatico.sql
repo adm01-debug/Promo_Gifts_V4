@@ -1,6 +1,6 @@
 -- Selo "Destaque" escolhido toda madrugada pelo sistema.
 --
--- Rollback: supabase/rollbacks/20270103226000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103225400_rollback.sql
 --
 -- Pedido do dono em 27/12/2026. Hoje 2.147 dos 8.147 produtos ativos tem o selo, todos da mesma carga, vencendo em 22/06/2027.
 -- A rotina escolhe 200 por procura (orcamento e visita), novidade e estoque, ate 4 por categoria e 35% por fornecedor.
@@ -135,4 +135,4 @@ grant execute on function public.fn_escolher_destaques(integer, integer, integer
 
 -- antes da rotina que tira o vencido (02:23)
 select cron.alter_job(cron.schedule('escolher-destaques', '13 2 * * *',
-  $cmd$select public.fn_cron_safe_run(20270103226000::bigint, 'select public.fn_escolher_destaques();', 110000, 'escolher-destaques');$cmd$), active := true);
+  $cmd$select public.fn_cron_safe_run(20270103225400::bigint, 'select public.fn_escolher_destaques();', 110000, 'escolher-destaques');$cmd$), active := true);
