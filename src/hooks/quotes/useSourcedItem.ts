@@ -133,8 +133,7 @@ export function useSourcedItemSync(
         );
       } catch (error) {
         toast.error(UPDATE_FAILED, {
-          description: toSourcedItemError(error, 'Use "Atualizar valor" na linha do item.')
-            .message,
+          description: toSourcedItemError(error, 'Use "Atualizar valor" na linha do item.').message,
         });
       }
     };

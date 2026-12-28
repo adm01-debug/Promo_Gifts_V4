@@ -46,6 +46,10 @@ if [[ ! -d "$SRC_DIR" ]]; then
   exit 2
 fi
 
+# Item fora do catálogo: aguardam a migration 20270103223000; a tela trata a falta como
+# "ainda não disponível". Remover quando types.ts for regenerado.
+ALLOWLIST+=(sourced_item_cost_sellers sourced_item_costs sourced_item_requests sourced_item_settings)
+
 tmp_called=$(mktemp)
 tmp_schema=$(mktemp)
 tmp_missing=$(mktemp)

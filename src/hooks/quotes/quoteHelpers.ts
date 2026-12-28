@@ -1,6 +1,7 @@
 /**
  * quoteHelpers — Cálculos e payloads reutilizáveis de orçamentos
  */
+import { sourcedPayload } from '@/lib/sourced-item/item';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { roundMoney, sumMoney } from '@/lib/money';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
@@ -294,6 +295,7 @@ export function buildItemsInsertPayload(
       item.bitrix_product_id !== null && item.bitrix_product_id !== undefined
         ? String(item.bitrix_product_id)
         : null,
+    ...sourcedPayload(item),
   }));
 }
 

@@ -20,6 +20,9 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { showUndoToast } from '@/utils/undoToast';
 
 import { SupplierEngravingNotice } from './SupplierEngravingNotice';
+import { SourcedItemLineStatus } from './sourced-item/SourcedItemLineStatus';
+import { SourcedItemTag } from './sourced-item/SourcedItemTag';
+import { isOnRequest, isSourcedItem, lineAmount } from '@/lib/sourced-item/item';
 import { type QuoteItem } from '@/hooks/quotes/quoteTypes';
 import type { EngravingPatch } from '@/lib/engraving-supply/item';
 import { findItemsBelowMinQuantity } from '@/lib/validations';
@@ -34,6 +37,8 @@ interface QuoteItemsListProps {
   onConfirmPrice?: (index: number) => void;
   /** Liga o aviso e a troca da gravação feita pelo fornecedor. */
   onEngravingChange?: (index: number, patch: EngravingPatch) => void;
+  /** Liga "Atualizar valor" e "Pedir cotação" nas linhas de item cotado. */
+  onSourcedChange?: (index: number, patch: Partial<QuoteItem>) => void;
   expandedItems?: Set<number>;
   renderPersonalization?: (item: QuoteItem, index: number) => React.ReactNode;
   formatCurrency: (value: number) => string;
@@ -49,6 +54,7 @@ interface QuoteItemRowProps {
   onTogglePersonalization?: () => void;
   onConfirmPrice?: () => void;
   onEngravingChange?: (patch: EngravingPatch) => void;
+  onSourcedChange?: (patch: Partial<QuoteItem>) => void;
   renderPersonalization?: () => React.ReactNode;
   formatCurrency: (value: number) => string;
 }
@@ -63,6 +69,7 @@ function QuoteItemRow({
   onTogglePersonalization: _onTogglePersonalization,
   onConfirmPrice,
   onEngravingChange,
+  onSourcedChange,
   renderPersonalization,
   formatCurrency,
 }: QuoteItemRowProps) {
@@ -210,6 +217,16 @@ function QuoteItemRow({
             </div>
           )}
 
+          {isSourcedItem(item) && (
+            <div className="mt-2">
+              {onSourcedChange ? (
+                <SourcedItemLineStatus item={item} onChange={onSourcedChange} />
+              ) : (
+                <SourcedItemTag onRequest={isOnRequest(item)} />
+              )}
+            </div>
+          )}
+
           {/* Inputs Row — single line, compact on mobile */}
           <div
             className="mt-2 grid grid-cols-[auto_1fr_auto] items-end gap-x-3 min-[360px]:gap-x-4"
@@ -267,12 +284,12 @@ function QuoteItemRow({
               <div className="flex h-7 items-center gap-1">
                 <span
                   data-testid="quote-item-price-display"
-                  aria-label={`Valor unitário (somente leitura, não editável): ${formatCurrency(item.unit_price)}`}
+                  aria-label={`Valor unitário (somente leitura, não editável): ${lineAmount(item, item.unit_price, formatCurrency)}`}
                   aria-readonly="true"
                   title="Preço definido pelo catálogo — somente leitura, não editável aqui"
                   className="cursor-not-allowed select-none whitespace-nowrap font-display text-xs font-medium tabular-nums text-muted-foreground min-[360px]:text-sm"
                 >
-                  {formatCurrency(item.unit_price)}
+                  {lineAmount(item, item.unit_price, formatCurrency)}
                 </span>
 
                 <span className="hidden sm:inline-flex">
@@ -294,7 +311,7 @@ function QuoteItemRow({
                 Subtotal
               </span>
               <span className="flex h-7 items-center whitespace-nowrap font-display text-sm font-bold tabular-nums text-foreground min-[360px]:text-base">
-                {formatCurrency(itemTotal)}
+                {lineAmount(item, itemTotal, formatCurrency)}
               </span>
             </div>
           </div>
@@ -322,6 +339,7 @@ export function QuoteItemsList({
   onTogglePersonalization,
   onConfirmPrice,
   onEngravingChange,
+  onSourcedChange,
   expandedItems = new Set(),
   renderPersonalization,
   formatCurrency,
@@ -372,6 +390,7 @@ export function QuoteItemsList({
             onEngravingChange={
               onEngravingChange ? (patch) => onEngravingChange(index, patch) : undefined
             }
+            onSourcedChange={onSourcedChange ? (patch) => onSourcedChange(index, patch) : undefined}
             renderPersonalization={
               renderPersonalization ? () => renderPersonalization(item, index) : undefined
             }

@@ -13,6 +13,7 @@ import {
   FolderOpen,
   Gauge,
   ImagePlus,
+  PackagePlus,
   Percent,
   Plug,
   Receipt,
@@ -178,6 +179,13 @@ export const adminGroup: NavGroup = {
       href: '/admin/frete',
       adminOnly: true,
       tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
+    },
+    {
+      icon: PackagePlus,
+      label: 'Item Fora do Catálogo',
+      href: '/admin/item-fora-do-catalogo',
+      adminOnly: true,
+      tooltip: 'Ligue o item fora do catálogo, libere vendedores e ajuste as regras.',
     },
     {
       icon: Boxes,

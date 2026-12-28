@@ -8,6 +8,8 @@ import { logger } from '@/lib/logger';
 import { hasIds } from '@/lib/supabase/empty-in-guard';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
 import { engravingPayload, personalizationEngravingPayload } from '@/lib/engraving-supply/item';
+import { useCurrentOrgId } from '@/hooks/common/useCurrentOrgId';
+import { sourcedCopy } from '@/lib/sourced-item/lines';
 export interface QuoteVersion {
   id: string;
   quote_number: string;
@@ -32,6 +34,7 @@ export interface QuoteVersion {
 export function useQuoteVersions(quoteId?: string) {
   const { user } = useAuth();
   const { fetchQuote, createQuote, logQuoteHistory } = useQuotes();
+  const organizationId = useCurrentOrgId();
   const [versions, setVersions] = useState<QuoteVersion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -173,8 +176,12 @@ export function useQuoteVersions(quoteId?: string) {
         }
 
         // Create new version via duplicate
+        const context = { organizationId, userId: user?.id ?? null };
+        const copies = await Promise.all(
+          (original.items ?? []).map((item) => sourcedCopy(item, context)),
+        );
         const items =
-          original.items?.map((item) => ({
+          original.items?.map((item, index) => ({
             product_id: item.product_id,
             product_name: item.product_name,
             product_sku: item.product_sku,
@@ -186,6 +193,7 @@ export function useQuoteVersions(quoteId?: string) {
             color_hex: item.color_hex,
             notes: item.notes,
             bitrix_product_id: item.bitrix_product_id,
+            ...copies[index],
             personalizations: item.personalizations?.map((p) => ({
               technique_id: p.technique_id,
               technique_name: p.technique_name,
@@ -267,7 +275,7 @@ export function useQuoteVersions(quoteId?: string) {
         setIsLoading(false);
       }
     },
-    [user, fetchQuote, createQuote, logQuoteHistory, fetchVersions],
+    [user, organizationId, fetchQuote, createQuote, logQuoteHistory, fetchVersions],
   );
 
   return {

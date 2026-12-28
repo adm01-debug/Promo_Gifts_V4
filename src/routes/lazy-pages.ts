@@ -107,6 +107,9 @@ export const AdminDescontinuadosPage = lazyWithRetry(
 export const AdminFreteSettingsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFreteSettingsPage'),
 );
+export const AdminSourcedItemPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSourcedItemPage'),
+);
 export const AdminPromptsIAPage = lazyWithRetry(() => import('@/pages/admin/AdminPromptsIAPage'));
 export const AdminProductFormPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProductFormPage'),
