@@ -13,7 +13,10 @@ Antes deste pacote (auditoria 2026-05-21):
 - HTTP 400 era retornado tanto para JSON quebrado quanto para falha semântica do schema.
 - Nenhum endpoint tinha versionamento — qualquer mudança quebrava clientes em produção.
 
-Este pacote resolve isso com **uma porta de entrada única**: `parseContract`.
+Este pacote resolve isso com duas portas de entrada, que respondem erro no mesmo formato:
+
+- `parseContract` (`_shared/contracts/`): webhooks e funções com contrato versionado.
+- `parseBodyWithSchema` (`_shared/zod-validate.ts`): funções sem versão.
 
 ## Estrutura
 
@@ -25,6 +28,7 @@ supabase/functions/_shared/contracts/
 ├── parse.ts          # parseContract(req, schemas) — orquestrador
 └── schemas/          # schemas por endpoint, sempre múltiplas versões
     ├── product-webhook.ts
+    ├── receive-crm-callback.ts
     ├── webhook-inbound.ts
     └── webhook-dispatcher.ts
 ```
@@ -69,6 +73,20 @@ Códigos possíveis:
 | `validation_failed`           | 422  | JSON OK mas campos inválidos        |
 | `unsupported_version`         | 406  | `accept-version` fora de `supported`|
 
+Todas essas respostas levam também o header `X-Error-Code` com o mesmo `code`.
+
+### Chaves antigas
+
+Funções que já tinham clientes publicados continuam devolvendo as chaves antigas
+(`error`, `details`…) ao lado de `code`/`message`/`fields`. Elas são declaradas na
+opção `legacy` e nunca sobrescrevem `code` nem `fields`. Cliente novo deve ler só o
+formato canônico.
+
+### Exceção de status
+
+`freight-quote` responde **400** (não 422) para pedido inválido, porque a tela de frete
+decide a mensagem por esse status. O corpo já traz `code` e `fields`.
+
 Path notation em `fields[].path`:
 
 - Objetos aninhados: `product.sku`, `endpoint.config.timeout`
@@ -105,6 +123,7 @@ mesma declarada nos schemas de `_shared/contracts/schemas/`.
 | Base | `product-webhook` | v1 | v1 | 2026-08-31 |
 | Base | `webhook-inbound` | v2 | v1 | 2026-06-30 |
 | Base | `webhook-dispatcher` | v1 | v1 | 2026-09-30 |
+| Base | `receive-crm-callback` | v1 | v1 | 2027-06-30 |
 | P0 | `send-transactional-email` | v1 | v1 | 2026-10-31 |
 | P0 | `kit-ai-builder` | v1 | v1 | 2026-10-31 |
 | P0 | `bi-copilot` | v1 | v1 | 2026-10-31 |
@@ -118,6 +137,9 @@ mesma declarada nos schemas de `_shared/contracts/schemas/`.
 | P2 | `force-global-logout` | v1 | v1 | 2026-12-31 |
 | P2 | `e2e-cleanup` | v1 | v1 | 2026-12-31 |
 | P2 | `block-ip-temporarily` | v1 | v1 | 2026-12-31 |
+
+A data de sunset é um aviso ao cliente: nada desliga sozinho. A v1 só sai quando for
+removida do schema, depois de confirmado que ninguém mais a usa.
 
 Notas P1 v2:
 
@@ -164,6 +186,15 @@ configurado no `vitest.config.ts`:
 
 ```ts
 { find: /^https:\/\/esm\.sh\/zod@.*$/, replacement: 'zod' }
+```
+
+Os handlers reais de todas as funções que leem corpo são exercitados em
+`supabase/functions/tests/contract-envelope_test.ts` (Deno). Função nova que lê corpo
+precisa de uma linha na tabela `CONTRATOS` desse arquivo; sem ela o teste falha.
+
+```bash
+deno test -A --no-check --config supabase/functions/deno.json \
+  supabase/functions/tests/contract-envelope_test.ts
 ```
 
 Cada novo schema **deve** vir com testes para:

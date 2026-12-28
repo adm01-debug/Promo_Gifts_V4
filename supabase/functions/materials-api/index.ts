@@ -1,6 +1,6 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
 import { getCredential } from '../_shared/credentials.ts';
 
 const MaterialsRequestSchema = z.object({
@@ -51,13 +51,11 @@ Deno.serve(async (req) => {
       } catch (_) { /* ignora token inválido */ }
     }
 
-    const rawBody = await req.json().catch(() => ({}));
-    const parsed = MaterialsRequestSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(JSON.stringify({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const parsed = await parseBodyWithSchema(req, MaterialsRequestSchema, corsHeaders, {
+      emptyBody: {},
+      legacy: legacyDetails(),
+    });
+    if ('error' in parsed) return parsed.error;
     const { action, groupId, materialId, productId, materialTypeIds, materialTypeSlugs, materialGroupSlugs, limit } = parsed.data;
 
     // Conectar ao banco externo
