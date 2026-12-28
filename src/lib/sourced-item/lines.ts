@@ -11,7 +11,10 @@ import {
   saveSourcedItem,
 } from './api';
 import { isOnRequest } from './item';
+import { toSourcedItemError } from './messages';
 import type { SaveResult } from './types';
+
+const REQUEST_FAILED = 'Compras ainda não recebeu o pedido.';
 
 export interface RepriceContext {
   organizationId: string;
@@ -58,10 +61,10 @@ export async function hydrateSourcedItems(items: QuoteItem[]): Promise<void> {
   }
 }
 
-/** Devolve quantos pedidos falharam. Pedido respondido ou recusado não é repetido sozinho. */
-export async function requestPendingQuotes(quoteId: string, items: QuoteItem[]): Promise<number> {
+/** Devolve o motivo de cada pedido que falhou. Pedido respondido ou recusado não é repetido. */
+export async function requestPendingQuotes(quoteId: string, items: QuoteItem[]): Promise<string[]> {
   const pending = items.filter(isOnRequest);
-  if (pending.length === 0) return 0;
+  if (pending.length === 0) return [];
   const saved = await fetchSavedLines(quoteId);
   const lines = pending.flatMap((item) => {
     const row = saved.find((s) =>
@@ -70,30 +73,31 @@ export async function requestPendingQuotes(quoteId: string, items: QuoteItem[]):
     return row ? [{ item, lineId: row.id }] : [];
   });
   const requests = await fetchQuotationRequests(lines.map((l) => l.lineId));
-  let failed = pending.length - lines.length;
+  const failures = pending.slice(lines.length).map(() => REQUEST_FAILED);
   for (const { item, lineId } of lines) {
     const last = requests.get(lineId);
     if (last && !(last.status === 'aberta' && last.quantity !== item.quantity)) continue;
     try {
       await requestQuotation(lineId, item.quote_request ?? {});
-    } catch {
-      failed += 1;
+    } catch (error) {
+      failures.push(toSourcedItemError(error, REQUEST_FAILED).message);
     }
   }
-  return failed;
+  return failures;
 }
 
 /** Depois de gravar o orçamento. Falha aqui não desfaz o que foi salvo. */
 export async function afterQuoteSaved(quoteId: string, items: QuoteItem[]): Promise<void> {
-  let failed: number;
+  let failures: string[];
   try {
-    failed = await requestPendingQuotes(quoteId, items);
-  } catch {
-    failed = 1;
+    failures = await requestPendingQuotes(quoteId, items);
+  } catch (error) {
+    failures = [toSourcedItemError(error, REQUEST_FAILED).message];
   }
-  if (failed > 0) {
+  const [first] = failures;
+  if (first) {
     toast.warning('Orçamento salvo, mas o pedido de cotação não foi enviado.', {
-      description: 'Abra o orçamento para edição e use "Pedir cotação" na linha do item.',
+      description: `${first} Abra o orçamento para edição e use "Pedir cotação" na linha do item.`,
     });
   }
 }

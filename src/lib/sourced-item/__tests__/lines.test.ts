@@ -102,9 +102,9 @@ describe('recalcular a linha', () => {
 describe('depois de salvar o orçamento', () => {
   it('pede a cotação da linha em confirmação que ainda não tem pedido', async () => {
     const item = line({ quote_request: { supplier_name: 'Fornecedor X' } });
-    await expect(requestPendingQuotes('q1', [item, line({ price_status: 'firme' })])).resolves.toBe(
-      0,
-    );
+    await expect(
+      requestPendingQuotes('q1', [item, line({ price_status: 'firme' })]),
+    ).resolves.toEqual([]);
     expect(h.ask).toHaveBeenCalledTimes(1);
     expect(h.ask).toHaveBeenCalledWith('qi-1', { supplier_name: 'Fornecedor X' });
   });
@@ -120,10 +120,11 @@ describe('depois de salvar o orçamento', () => {
     expect(h.ask).toHaveBeenCalledTimes(calls);
   });
 
-  it('falha no pedido avisa sem desfazer o que foi salvo', async () => {
-    h.ask.mockRejectedValue(new Error('x'));
+  it('falha no pedido avisa o motivo sem desfazer o que foi salvo', async () => {
+    h.ask.mockRejectedValue({ hint: 'item_fora_vendedor_sem_dp' });
     await expect(afterQuoteSaved('q1', [line()])).resolves.toBeUndefined();
     expect(h.warning).toHaveBeenCalledTimes(1);
+    expect(h.warning.mock.calls[0]?.[1].description).toContain('Departamento Pessoal');
   });
 
   it('orçamento sem item cotado não consulta nada', async () => {

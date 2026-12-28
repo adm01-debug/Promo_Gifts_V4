@@ -35,6 +35,8 @@ const HINT_MESSAGES: Record<string, string> = {
   item_fora_sem_custo:
     'Há item fora do catálogo sem cotação. Peça a cotação ou informe o fornecedor antes de finalizar.',
   item_fora_sem_permissao_de_custo: 'Quem informa o custo é Compras. Use "Pedir cotação".',
+  item_fora_vendedor_sem_dp:
+    'O acesso do vendedor ainda não está ligado ao Departamento Pessoal. Peça ao administrador.',
   segundo_fator: 'Confirme o segundo fator para continuar.',
 };
 

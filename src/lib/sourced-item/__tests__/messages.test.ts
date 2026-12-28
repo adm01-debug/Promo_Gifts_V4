@@ -15,6 +15,7 @@ const HINTS = [
   'item_fora_preco',
   'item_fora_sem_custo',
   'item_fora_sem_permissao_de_custo',
+  'item_fora_vendedor_sem_dp',
   'segundo_fator',
 ];
 
