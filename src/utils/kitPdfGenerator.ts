@@ -34,6 +34,7 @@ import {
   setText,
   WHITE,
 } from './kitPdfPrimitives';
+import { drawClientName, type KitPdfClient } from './kitPdfClient';
 import { drawFooter } from './kitPdfFooter';
 import { drawKitTotalBox } from './kitPdfTotalBox';
 import type { KitDiscountResult } from '@/lib/kit-builder/quantity-discount';
@@ -48,6 +49,8 @@ interface KitPdfOptions {
   freightPlan?: FreightPlan | null;
   /** Desconto por quantidade de kit já limitado ao teto do vendedor. */
   discount?: KitDiscountResult | null;
+  /** Cliente escolhido no resumo; só o nome vai para o PDF. */
+  client?: KitPdfClient;
 }
 
 export type KitPdfExtras = Pick<KitPdfOptions, 'discount' | 'freightPlan'>;
@@ -164,6 +167,12 @@ function drawKpiCards(doc: jsPDF, kitState: KitState, kitQuantity: number, y: nu
   return y + 34;
 }
 
+/** Nome da linha com a cor e o tamanho escolhidos. */
+function compositionName(item: KitState['items'][number]): string {
+  const variant = [item.selectedColor?.name, item.selectedSize].filter(Boolean).join(', ');
+  return `${item.name}${variant ? ` — ${variant}` : ''}${item.isOptional ? ' (Opcional)' : ''}`;
+}
+
 function drawCompositionTable(doc: jsPDF, kitState: KitState, y: number): number {
   const { box, items, personalization } = kitState;
 
@@ -185,7 +194,7 @@ function drawCompositionTable(doc: jsPDF, kitState: KitState, y: number): number
   items.forEach((item) => {
     const itemP = resolveItemPersonalization(personalization, item);
     rows.push([
-      `${item.name}${item.isOptional ? ' (Opcional)' : ''}`,
+      compositionName(item),
       item.sku || '-',
       item.material ?? '-',
       String(item.quantity),
@@ -406,6 +415,7 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
   let y = drawHeader(doc, kitName, options.orgName, kitState.identity);
+  y = drawClientName(doc, options.client, y);
 
   // KPI cards
   y = drawKpiCards(doc, kitState, kitQuantity, y);

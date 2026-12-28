@@ -99,6 +99,8 @@ export const PCT_WARN = 75;
 export const PCT_CRITICAL = 90;
 
 /** Retenção de WAL de replication slot sem percentual: 1 GiB crítico, 256 MiB atenção. */
+export const TOAST_WARN_BYTES = 1024 * 1024 * 1024;
+export const TOAST_CRITICAL_BYTES = 5 * 1024 * 1024 * 1024;
 export const RETAINED_WARN_BYTES = 256 * 1024 * 1024;
 export const RETAINED_CRITICAL_BYTES = 1024 * 1024 * 1024;
 
@@ -179,12 +181,42 @@ export function growthStatus(deltaBytes: number | null | undefined): InfraStatus
   return 'ok';
 }
 
+function toastStatus(bytes: number | null | undefined): InfraStatus {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) return 'unknown';
+  if (bytes >= TOAST_CRITICAL_BYTES) return 'critical';
+  if (bytes >= TOAST_WARN_BYTES) return 'warn';
+  return 'ok';
+}
+
+/** Cada série tem o seu prazo: a de consultas é semanal, as outras são diárias. */
+const SERIES_MAX_AGE_DAYS = { pgss: 8, table_size: 2, wraparound: 2 } as const;
+
+const STATUS_RANK: Record<InfraStatus, number> = { ok: 0, unknown: 1, warn: 2, critical: 3 };
+
+/** Pior frescor entre as séries capturadas (as sem captura ficam de fora). */
+export function capturesStatus(capturedAt: {
+  pgss?: string | null;
+  table_size?: string | null;
+  wraparound?: string | null;
+}): InfraStatus {
+  const statuses = (['pgss', 'table_size', 'wraparound'] as const).flatMap((series) =>
+    capturedAt[series] ? [freshnessStatus(capturedAt[series], SERIES_MAX_AGE_DAYS[series])] : [],
+  );
+  return statuses.reduce<InfraStatus>(
+    (worst, status) => (STATUS_RANK[status] > STATUS_RANK[worst] ? status : worst),
+    statuses.length > 0 ? 'ok' : 'unknown',
+  );
+}
+
 /**
  * Risco de uma métrica do monitor de wraparound.
  * Percentual é preferido quando existe (é o que o cron já calcula contra o
  * limite); métricas por bytes (replication slot) usam faixa própria.
  */
 export function wraparoundStatus(row: OpsWraparoundRow): InfraStatus {
+  // O TOAST chega como razão sobre o heap (tabela pequena passa de 20.000%):
+  // não é percentual de limite, então vale o tamanho.
+  if (row.metric === 'toast_pct_of_heap') return toastStatus(row.value_numeric);
   const pct = row.value_pct;
   if (pct !== null && pct !== undefined && Number.isFinite(pct)) {
     if (pct >= PCT_CRITICAL) return 'critical';

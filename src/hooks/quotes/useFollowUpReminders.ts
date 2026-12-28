@@ -13,6 +13,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { useAuth } from '@/contexts/AuthContext';
 import { dbInvoke, dbInvokeDelete, dbInvokeSingle } from '@/lib/db/postgrest';
 
 const SELECT =
@@ -127,7 +128,44 @@ export function useFollowUpReminders() {
   });
 }
 
-/** Concluir, reabrir e excluir lembrete. Quem cria é o cron `quote-followup-reminders`. */
+export interface NewFollowUpReminder {
+  quoteId: string;
+  /** `AAAA-MM-DD`, como sai do campo de data. */
+  date: string;
+  title: string;
+  notes: string;
+}
+
+/** Lembrete agendado à mão pelo vendedor, às 9h do dia escolhido. */
+export function useCreateFollowUpReminder() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({ quoteId, date, title, notes }: NewFollowUpReminder) => {
+      if (!user) throw new Error('Sessão expirada');
+      await dbInvokeSingle({
+        table: 'follow_up_reminders',
+        operation: 'insert',
+        data: {
+          quote_id: quoteId,
+          seller_id: user.id,
+          reminder_type: 'manual',
+          scheduled_for: new Date(`${date}T09:00:00`).toISOString(),
+          title: title.trim(),
+          notes: notes.trim() || null,
+        },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY });
+      toast.success('Lembrete criado');
+    },
+    onError: () => toast.error('Não foi possível criar o lembrete'),
+  });
+}
+
+/** Concluir, reabrir e excluir lembrete. O cron `quote-followup-reminders` cria os automáticos. */
 export function useFollowUpReminderMutations() {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY });

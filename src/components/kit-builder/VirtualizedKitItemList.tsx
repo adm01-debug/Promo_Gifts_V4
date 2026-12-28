@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { CompatibilityResult, KitItem } from '@/lib/kit-builder';
+import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 
 /**
  * Below this limit the regular DOM is faster, simpler and keeps all results
@@ -23,7 +24,11 @@ export function shouldVirtualizeKitItems(itemCount: number): boolean {
 
 export function VirtualizedKitItemList({ items, view, renderItem }: VirtualizedKitItemListProps) {
   const parentRef = useRef<HTMLDivElement>(null);
-  const columns = view === 'list' ? 1 : 3;
+  // Mesmos cortes do `md:grid-cols-2 lg:grid-cols-3` abaixo.
+  const isMedium = useMediaQuery('(min-width: 768px)');
+  const isLarge = useMediaQuery('(min-width: 1024px)');
+  const gridColumns = isLarge ? 3 : isMedium ? 2 : 1;
+  const columns = view === 'list' ? 1 : gridColumns;
   const rowCount = Math.ceil(items.length / columns);
   const estimatedRowHeight = view === 'list' ? 88 : 420;
   const virtualizer = useVirtualizer({

@@ -402,6 +402,8 @@ export default function CollectionsPage() {
               description={state.loadError || 'Ocorreu um erro ao buscar suas coleções. Tente novamente.'}
               action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
             />
+          ) : !state.isLoaded ? (
+            <Skeleton className="h-64 rounded-xl" />
           ) : (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}

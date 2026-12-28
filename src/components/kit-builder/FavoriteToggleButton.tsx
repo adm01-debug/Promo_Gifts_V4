@@ -1,23 +1,27 @@
 /**
  * Favorite Toggle Button
  * Ícone de coração reusado nos cards de item e de caixa do Kit Maker.
- * Usa o mesmo store de favoritos do catálogo principal (useFavoritesStore),
- * garantindo que favoritar aqui reflita em /favoritos sem duplicar lógica.
+ * No montador grava nas listas sincronizadas (`KitFavoritesProvider`), as de
+ * /favoritos; fora dele, no store local do catálogo.
  */
 import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useKitFavorites } from './KitFavorites';
 
 interface FavoriteToggleButtonProps {
   productId: string;
   productName: string;
+  /** Preço no momento em que foi favoritado. */
+  price?: number;
   className?: string;
 }
 
 export function FavoriteToggleButton({
   productId,
   productName,
+  price,
   className,
 }: FavoriteToggleButtonProps) {
   // Subscribe to `favoriteIds` (not the stable `isFavorite` function reference)
@@ -25,7 +29,8 @@ export function FavoriteToggleButton({
   // pages, which subscribe to a changing slice (e.g. `favoriteCount`) alongside it.
   const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
-  const favorited = favoriteIds.has(productId);
+  const synced = useKitFavorites();
+  const favorited = favoriteIds.has(productId) || !!synced?.isSynced(productId);
 
   return (
     <Button
@@ -37,7 +42,8 @@ export function FavoriteToggleButton({
       aria-pressed={favorited}
       onClick={(e) => {
         e.stopPropagation();
-        toggleFavorite(productId);
+        if (synced) synced.toggle({ id: productId, price });
+        else toggleFavorite(productId);
       }}
     >
       <Heart className={cn('h-4 w-4', favorited && 'fill-destructive text-destructive')} />

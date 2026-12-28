@@ -480,18 +480,18 @@ export const ProductCard = memo(
         ? Math.min(activeVariantIdx, allMatchingVariants.length - 1)
         : 0;
       const currentVariant = hasMultipleVariants ? allMatchingVariants[safeVariantIdx] : null;
+      // Com filtro de cor e uma só cor que casa, o nome acompanha a foto filtrada.
+      const onlyMatch = allMatchingVariants.length === 1 ? allMatchingVariants[0]?.name : null;
+      const chosenColor = (activeColorFilter && onlyMatch) || selectedColorFromStore;
       const fallbackColor = () => getActiveColorName(product, activeColorFilter);
-      const activeColorName = currentVariant?.name || selectedColorFromStore || fallbackColor();
+      const activeColorName = currentVariant?.name || chosenColor || fallbackColor();
 
       // Se houver uma cor ativa (selecionada ou filtrada), forçamos a imagem dessa cor
       const currentImageUrl = useMemo(() => {
         // Prioridade 1: Imagem da variante atual do carrossel/seleção
         if (currentVariant?.image) return currentVariant.image;
 
-        // Prioridade 1.5: Imagem do batch enrichment de cor (useColorEnrichment via ProductGrid).
-        // Ativado apenas quando filtro de cor ativo — resolve imagem real da variante de cor
-        // sem depender de product.colors[].images (ausentes no catálogo lightweight).
-        // FIX ISSUE-02 2026-06-09
+        // Prioridade 1.5: batch de cor (useColorEnrichment), só com filtro ativo (ISSUE-02).
         if (colorEnrichmentImage && activeColorFilter) return colorEnrichmentImage;
 
         // Prioridade 2: Resolver por filtro de cor (se houver)

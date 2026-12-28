@@ -9,12 +9,14 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { noveltyDaysElapsed, noveltyBadgeLabelFromElapsed } from '@/lib/products/novelty-days';
 
 export type ProductStatusBadgeType =
+  | 'bestseller'
   | 'featured'
   | 'kit'
   | 'novelty'
   | 'out-of-stock'
   | 'packaging'
   | 'promotion'
+  | 'season'
   | 'urgency';
 
 export type UrgencyType = 'ending-soon' | 'limited-stock' | 'trending';
@@ -117,6 +119,10 @@ export function ProductStatusBadge({
     switch (type) {
       case 'featured':
         return 'bg-gradient-to-r from-primary to-primary-glow text-primary-foreground shadow-lg animate-glow-pulse';
+      case 'bestseller':
+        return 'bg-success text-success-foreground shadow-md';
+      case 'season':
+        return 'border-primary/40 bg-background/95 text-primary shadow-md';
       case 'kit':
         return 'bg-gradient-to-r from-warning to-warning/80 text-warning-foreground shadow-md';
       case 'out-of-stock':
@@ -173,6 +179,20 @@ export function ProductStatusBadge({
             <Sparkles className={iconSize} />
             <span className={cn(size === 'sm' && 'hidden sm:inline')}>Destaque</span>
             {size === 'sm' && <span className="sm:hidden">★</span>}
+          </>
+        );
+      case 'bestseller':
+        return (
+          <>
+            <TrendingUp className={iconSize} />
+            <span>Mais vendido</span>
+          </>
+        );
+      case 'season':
+        return (
+          <>
+            <Gift className={iconSize} />
+            <span>{value}</span>
           </>
         );
       case 'out-of-stock':

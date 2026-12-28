@@ -90,6 +90,9 @@ export interface Product {
 
   stockStatus: 'in-stock' | 'low-stock' | 'out-of-stock';
   featured: boolean;
+  /** Separa o selo "Mais vendido" do "Destaque" (`featured` junta os dois para o filtro). */
+  isBestseller?: boolean;
+  isHighlighted?: boolean;
   newArrival: boolean;
   onSale: boolean;
   isKit: boolean;

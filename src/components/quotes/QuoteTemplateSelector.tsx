@@ -37,11 +37,30 @@ import {
 import { QuoteTemplatesList } from '@/components/quotes/QuoteTemplatesList';
 import type { QuoteTemplate } from '@/hooks/quotes/useQuoteTemplates';
 import { applyTemplateToQuote, type ApplyTemplateTarget } from '@/lib/quotes/applyTemplateToQuote';
+import { parseStoredDeliveryDate } from '@/lib/quotes/deliveryDate';
+
+interface DeliveryControls {
+  handleDeliveryDateChange?: (date: Date | undefined) => void;
+  handleDeliveryModeChange?: (mode: 'data' | 'prazo') => void;
+}
+
+/** O prazo do modelo precisa aparecer no campo certo: a tela separa "prazo" de "data". */
+function mostrarPrazoDoTemplate(
+  prazo: string | null | undefined,
+  s: ApplyTemplateTarget & DeliveryControls,
+) {
+  if (!prazo?.trim() || !s.handleDeliveryModeChange) return;
+  const data = parseStoredDeliveryDate(prazo);
+  // Trocar o modo limpa o prazo, então o valor é regravado depois.
+  s.handleDeliveryModeChange(data ? 'data' : 'prazo');
+  if (data) s.handleDeliveryDateChange?.(data);
+  else s.setDeliveryTime(prazo);
+}
 
 interface QuoteTemplateSelectorProps {
   /** Quantidade de itens já no orçamento — decide se precisa confirmar. */
   itemCount: number;
-  s: ApplyTemplateTarget;
+  s: ApplyTemplateTarget & DeliveryControls;
 }
 
 export function QuoteTemplateSelector({ itemCount, s }: QuoteTemplateSelectorProps) {
@@ -50,6 +69,7 @@ export function QuoteTemplateSelector({ itemCount, s }: QuoteTemplateSelectorPro
 
   const aplicar = (template: QuoteTemplate) => {
     const r = applyTemplateToQuote(template, s);
+    mostrarPrazoDoTemplate(template.delivery_time, s);
     setListaAberta(false);
     setAConfirmar(null);
 

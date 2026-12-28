@@ -34,6 +34,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { QuotesSkeleton } from '@/components/layout/SkeletonLoaders';
 import { FadeInView, AnimatedCounter } from '@/components/common/MicroInteractions';
 import { QuotesConfigurableList } from '@/components/quotes/QuotesConfigurableList';
+import { QuoteListIndicators } from '@/components/quotes/QuoteListIndicators';
 import { QuotesStatusChips } from '@/components/quotes/QuotesStatusChips';
 
 import { useQuotesListPage, sortOptions, type SortOption } from '@/pages/quotes/useQuotesListPage';
@@ -278,6 +279,9 @@ export default function QuotesListPage() {
             </div>
           )}
 
+          {/* Falha de leitura não vira indicador zerado */}
+          {!error && <QuoteListIndicators quotes={quotes} />}
+
           {/* Status chips */}
           <QuotesStatusChips
             quotes={quotes}
@@ -372,7 +376,11 @@ export default function QuotesListPage() {
                     const ok = await updateQuoteStatus(id, status as QuoteStatus);
                     if (ok) successCount++;
                   }
-                  toast.success(`${successCount} orçamento(s) atualizado(s)`);
+                  if (successCount > 0) {
+                    toast.success(`${successCount} orçamento(s) atualizado(s)`);
+                  } else {
+                    toast.error('Nenhum orçamento foi atualizado');
+                  }
                   if (status === 'approved' && successCount > 0) {
                     confetti({
                       disableForReducedMotion: true,
@@ -439,7 +447,7 @@ export default function QuotesListPage() {
           bulkDeleteProgress={bulkDeleteProgress}
           cancelBulkDelete={cancelBulkDelete}
           handleBulkDelete={handleBulkDelete}
-          filteredQuotes={filteredQuotes}
+          quotes={quotes}
         />
       </TooltipProvider>
     </>

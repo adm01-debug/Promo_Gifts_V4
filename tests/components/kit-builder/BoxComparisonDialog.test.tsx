@@ -23,11 +23,15 @@ const recommendation = (id: string, status: BoxRecommendation['status']): BoxRec
 
 describe('BoxComparisonDialog', () => {
   it('identifies the deterministic winner without inventing a commercial badge', () => {
+    const dearer = recommendation('A', 'compatible');
     render(
       <BoxComparisonDialog
         open
         onOpenChange={vi.fn()}
-        recommendations={[recommendation('A', 'compatible'), recommendation('B', 'compatible')]}
+        recommendations={[
+          { ...dearer, box: { ...dearer.box, price: 25 } },
+          recommendation('B', 'compatible'),
+        ]}
         recommendedBoxId="B"
         onSelect={vi.fn()}
       />,

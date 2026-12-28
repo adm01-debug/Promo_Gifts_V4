@@ -34,6 +34,7 @@ import {
   KIT_AI_MIN_PROMPT_LENGTH,
   mapKitAiErrorMessage,
   parseKitQuantity,
+  resolveAlternativeTitle,
   type KitAIBriefingForm,
 } from '@/lib/kit-builder/ai-briefing';
 import {
@@ -73,6 +74,9 @@ interface KitAIPromptDialogProps {
   catalogBoxes?: KitBox[];
   /** FT-134: true when the kit already has items — triggers replace warning */
   hasExistingItems?: boolean;
+  /** Avisa que o diálogo abriu: é quando o catálogo completo passa a ser preciso. */
+  onOpen?: () => void;
+  catalogLoading?: boolean;
   onApply: (
     suggestion: Suggestion,
     composition: KitAIComposition,
@@ -96,6 +100,8 @@ export function KitAIPromptDialog({
   hasExistingItems = false,
   onApply,
   onAppend,
+  onOpen,
+  catalogLoading = false,
 }: KitAIPromptDialogProps) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
@@ -231,7 +237,18 @@ export function KitAIPromptDialog({
 
   const handleApply = () => {
     if (!suggestion || !activeAlternative || applyBlocked) return;
-    onApply(suggestion, activeAlternative, parseKitQuantity(result?.briefing.quantity ?? ''));
+    const name = resolveAlternativeTitle(
+      suggestion.title,
+      activeAlternative.name,
+      result?.briefing ?? null,
+      alternativeIndex,
+      alternatives.length,
+    );
+    onApply(
+      suggestion,
+      { ...activeAlternative, name },
+      parseKitQuantity(result?.briefing.quantity ?? ''),
+    );
     dropGeneration();
     setOpen(false);
     clearForm();
@@ -254,6 +271,8 @@ export function KitAIPromptDialog({
       dropGeneration();
       setResult(null);
       setAlternativeIndex(0);
+    } else {
+      onOpen?.();
     }
     setOpen(nextOpen);
   };
@@ -356,7 +375,9 @@ export function KitAIPromptDialog({
               )}
               <Button
                 onClick={handleGenerate}
-                disabled={loading || prompt.trim().length < KIT_AI_MIN_PROMPT_LENGTH}
+                disabled={
+                  loading || catalogLoading || prompt.trim().length < KIT_AI_MIN_PROMPT_LENGTH
+                }
                 className="gap-2"
               >
                 {loading ? (
@@ -364,7 +385,11 @@ export function KitAIPromptDialog({
                 ) : (
                   <Wand2 className="h-4 w-4" />
                 )}
-                {loading ? 'Gerando...' : 'Gerar sugestões'}
+                {loading
+                  ? 'Gerando...'
+                  : catalogLoading
+                    ? 'Carregando catálogo...'
+                    : 'Gerar sugestões'}
               </Button>
             </div>
           </section>

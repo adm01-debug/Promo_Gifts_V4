@@ -4,6 +4,7 @@
 import type { QuoteStatus } from '@/types/quote';
 import type { Json } from '@/integrations/supabase/types';
 import type { EngravingFields } from '@/lib/engraving-supply/types';
+import type { SourcedItemFields } from '@/lib/sourced-item/types';
 
 export interface QuoteItemPersonalization {
   id?: string;
@@ -26,7 +27,7 @@ export interface QuoteItemPersonalization {
   supplier_engraved?: boolean;
 }
 
-export interface QuoteItem extends EngravingFields {
+export interface QuoteItem extends EngravingFields, SourcedItemFields {
   id?: string;
   quote_id?: string;
   product_id: string;

@@ -30,14 +30,20 @@ const BAD_JWT_PATTERNS = [
   /token\s+is\s+unverifiable/i,
 ];
 
+/** O PostgREST manda `message`; o Auth manda `msg` e `error_code`. */
+function errorText(input: unknown): string {
+  if (typeof input === 'string') return input;
+  if (typeof input !== 'object' || input === null) return '';
+  if ('message' in input && input.message) return String(input.message);
+  return 'msg' in input ? String(input.msg ?? '') : '';
+}
+
 export function isBadJwtError(input: unknown): boolean {
   if (!input) return false;
-  const msg =
-    typeof input === 'string'
-      ? input
-      : typeof input === 'object' && input !== null && 'message' in input
-        ? String((input as { message: unknown }).message ?? '')
-        : '';
+  if (typeof input === 'object' && 'error_code' in input && input.error_code === 'bad_jwt') {
+    return true;
+  }
+  const msg = errorText(input);
   if (!msg) return false;
   return BAD_JWT_PATTERNS.some((re) => re.test(msg));
 }

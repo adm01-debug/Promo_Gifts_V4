@@ -267,6 +267,7 @@ interface QuoteKanbanBoardProps {
 
 export function QuoteKanbanBoard({ quotes }: QuoteKanbanBoardProps) {
   const { updateQuoteStatus } = useQuotes();
+  const navigate = useNavigate();
   const [activeQuote, setActiveQuote] = useState<Quote | null>(null);
   /** IDs dos cards que estão sendo salvos — exibe animate-pulse enquanto a mutação está pendente. */
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
@@ -365,6 +366,15 @@ export function QuoteKanbanBoard({ quotes }: QuoteKanbanBoardProps) {
       // Promo Champions; arrastar para essas colunas não grava nada.
       if (isChampionsOwnedQuoteStatus(targetStatus)) {
         toast.info(CHAMPIONS_OWNERSHIP_MESSAGE, { description: CHAMPIONS_OWNERSHIP_DETAIL });
+        return;
+      }
+      // Só mudar o status não cria o pedido ao gestor: a aprovação nasce no orçamento.
+      if (targetStatus === 'pending_approval') {
+        const abrir = () => navigate(`/orcamentos/${draggedQuote.id}/editar`);
+        toast.info('A aprovação é pedida dentro do orçamento', {
+          description: 'Abra o orçamento e use "Solicitar aprovação".',
+          action: { label: 'Abrir', onClick: abrir },
+        });
         return;
       }
       if (!isValidQuoteTransition(draggedQuote.status, targetStatus)) {

@@ -84,7 +84,7 @@ Categorias: **public** = chamável sem JWT · **authenticated** = JWT válido ·
 | `step-up-verify` | MFA step-up — quem está fazendo |
 | `validate-access` | Validação de acesso pós-login |
 | `force-global-logout` | Logout global do próprio user |
-| `secure-upload` | Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) |
+| `secure-upload` | Envio de arquivo com conferência (tipo real, tamanho, extensão dupla e conteúdo ativo em SVG/PDF) — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) |
 | `intelligence-substitute-applied` | Telemetria de substituição — JWT obrigatório via helper compartilhado |
 | `magazine-import-local` | Import do próprio usuário com JWT e RLS |
 | `quote-sync-promo-champions` | JWT e ownership do orçamento antes do sync |

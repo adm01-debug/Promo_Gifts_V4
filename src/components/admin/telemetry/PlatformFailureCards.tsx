@@ -57,7 +57,24 @@ function DeltaIndicator({ delta }: { delta: number }) {
 }
 
 export function PlatformFailureCards({ windowMinutes = 60 }: { windowMinutes?: number }) {
-  const { data, isLoading } = usePlatformFailureMetrics(windowMinutes);
+  const { data, isLoading, isError, refetch } = usePlatformFailureMetrics(windowMinutes);
+
+  if (isError && !data) {
+    return (
+      <div role="alert" className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+        <span className="text-destructive">Não foi possível carregar as falhas de plataforma.</span>
+        <button
+          type="button"
+          className="rounded border px-3 py-1"
+          onClick={() => {
+            refetch().catch(() => undefined);
+          }}
+        >
+          Tentar novamente
+        </button>
+      </div>
+    );
+  }
 
   if (isLoading || !data) {
     return (
