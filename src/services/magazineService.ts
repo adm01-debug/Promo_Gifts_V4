@@ -36,7 +36,8 @@ import type { Product } from '@/types/product-catalog';
 import { type MagazineDatabase, magazineDb } from '@/integrations/supabase/magazine-schema';
 import type { Json } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
-import { newRequestId, REQUEST_ID_HEADER } from '@/lib/telemetry/requestId';
+import { newRequestId } from '@/lib/telemetry/requestId';
+import { callPublicView, type PublicViewPayload } from './magazinePublicViewClient';
 
 // ---------------------------------------------------------------------------
 // Row shapes derivadas do schema tipado do BD Gold
@@ -367,50 +368,6 @@ async function hydrate(id: string): Promise<Magazine | null> {
 // Public-view edge
 // ---------------------------------------------------------------------------
 
-interface PublicViewPayload {
-  id: string;
-  title: string;
-  subtitle: string | null;
-  templateId: MagazineTemplateId;
-  branding: MagazineClientBranding;
-  content: MagazineContentSettings;
-  pageOrder: MagazinePageOrder;
-  status: Magazine['status'];
-  items: Array<{
-    id: string;
-    productId: string;
-    productSnapshot: MagazineProductSnapshot;
-    variantColorName: string | null;
-    position: number;
-    pageNumber: number | null;
-    overrides: Partial<MagazineContentSettings>;
-  }>;
-}
-
-async function callPublicView(token: string): Promise<PublicViewPayload | null> {
-  const base = (import.meta.env.VITE_SUPABASE_URL as string) ?? '';
-  const anonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) ?? '';
-  if (!base) return null;
-  try {
-    const url = `${base}/functions/v1/magazine-public-view?token=${encodeURIComponent(token)}`;
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: {
-        [REQUEST_ID_HEADER]: newRequestId(),
-        ...(anonKey ? { apikey: anonKey } : {}),
-      },
-    });
-    if (!res.ok) {
-      await res.text().catch(() => '');
-      return null;
-    }
-    return (await res.json()) as PublicViewPayload;
-  } catch (err) {
-    logger.warn('[magazineService] callPublicView failed:', err);
-    return null;
-  }
-}
-
 function publicPayloadToMagazine(token: string, p: PublicViewPayload): Magazine {
   return {
     id: p.id,
@@ -485,8 +442,15 @@ export const magazineService = {
   },
 
   async getByToken(token: string): Promise<Magazine | null> {
+    const result = await this.loadPublicByToken(token);
+    return result === 'unavailable' ? null : result;
+  },
+
+  /** Como `getPublicByToken`, mas separa link inválido (null) de falha momentânea. */
+  async loadPublicByToken(token: string): Promise<Magazine | 'unavailable' | null> {
     const payload = await callPublicView(token);
-    return payload ? publicPayloadToMagazine(token, payload) : null;
+    if (payload === null || payload === 'unavailable') return payload;
+    return publicPayloadToMagazine(token, payload);
   },
 
   /** Alias explícito — leitura pública SEMPRE vai pela edge. */
