@@ -1,6 +1,6 @@
 /**
  * Testes unitários do hook `useMagazinePublish`.
- * Cobrem os 8 contratos (U1..U8) documentados no cabeçalho do hook.
+ * Cobrem os 8 contratos (U1..U6) documentados no cabeçalho do hook.
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -44,29 +44,25 @@ afterEach(() => {
 describe('useMagazinePublish', () => {
   it('U1 — publishable=false → toast.error e não chama publishFn', async () => {
     const publishFn = vi.fn();
-    const { result } = renderHook(() =>
-      useMagazinePublish({ publishable: false, publishFn, origin: 'http://x' }),
-    );
+    const { result } = renderHook(() => useMagazinePublish({ publishable: false, publishFn }));
     await act(async () => {
       await result.current.publish();
     });
     expect(publishFn).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith(
-      'Não é possível publicar ainda.',
+      'Não é possível finalizar ainda.',
       expect.objectContaining({ description: expect.stringContaining('título') }),
     );
   });
 
   it('U3 — publishFn lança → toast.error com error.message', async () => {
     const publishFn = vi.fn().mockRejectedValue(new Error('RLS denied'));
-    const { result } = renderHook(() =>
-      useMagazinePublish({ publishable: true, publishFn, origin: 'http://x' }),
-    );
+    const { result } = renderHook(() => useMagazinePublish({ publishable: true, publishFn }));
     await act(async () => {
       await result.current.publish();
     });
     expect(toast.error).toHaveBeenCalledWith(
-      'Falha ao publicar a revista.',
+      'Falha ao finalizar a revista.',
       expect.objectContaining({ description: expect.stringContaining('RLS denied') }),
     );
     expect(result.current.publishing).toBe(false);
@@ -74,86 +70,32 @@ describe('useMagazinePublish', () => {
 
   it('U4 — publishFn resolve null → toast.error (RLS silent-fail)', async () => {
     const publishFn = vi.fn().mockResolvedValue(null);
-    const { result } = renderHook(() =>
-      useMagazinePublish({ publishable: true, publishFn, origin: 'http://x' }),
-    );
+    const { result } = renderHook(() => useMagazinePublish({ publishable: true, publishFn }));
     await act(async () => {
       await result.current.publish();
     });
     expect(toast.error).toHaveBeenCalledWith(
-      'Falha ao publicar a revista.',
+      'Falha ao finalizar a revista.',
       expect.objectContaining({ description: expect.stringContaining('RLS') }),
     );
   });
 
-  it('U5 — publishFn resolve sem publicToken → toast.warning', async () => {
-    const publishFn = vi.fn().mockResolvedValue({ ...baseMagazine, publicToken: null });
-    const { result } = renderHook(() =>
-      useMagazinePublish({ publishable: true, publishFn, origin: 'http://x' }),
-    );
-    await act(async () => {
-      await result.current.publish();
-    });
-    expect(toast.warning).toHaveBeenCalledWith(
-      'Revista publicada, mas sem link público.',
-      expect.any(Object),
-    );
-  });
-
-  it('U6 — token + clipboard OK → toast.success + link', async () => {
-    const writeClipboard = vi.fn().mockResolvedValue(undefined);
+  it('U5 — sucesso: confirma a finalização sem link nenhum', async () => {
     const publishFn = vi.fn().mockResolvedValue(baseMagazine);
-    const { result } = renderHook(() =>
-      useMagazinePublish({
-        publishable: true,
-        publishFn,
-        origin: 'http://x',
-        writeClipboard,
-      }),
-    );
-    await act(async () => {
-      await result.current.publish();
-    });
-    expect(writeClipboard).toHaveBeenCalledWith(
-      'http://x/revista-publica/abcdef0123456789abcdef0123456789',
-    );
-    expect(toast.success).toHaveBeenCalledWith(
-      'Revista publicada com sucesso.',
-      expect.objectContaining({ description: expect.stringContaining('Link copiado') }),
-    );
-    expect(result.current.lastPublicUrl).toBe(
-      'http://x/revista-publica/abcdef0123456789abcdef0123456789',
-    );
-  });
-
-  it('U7 — token + clipboard falha → toast.success com fallback', async () => {
-    const writeClipboard = vi.fn().mockRejectedValue(new Error('denied'));
-    const publishFn = vi.fn().mockResolvedValue(baseMagazine);
-    const { result } = renderHook(() =>
-      useMagazinePublish({
-        publishable: true,
-        publishFn,
-        origin: 'http://x',
-        writeClipboard,
-      }),
-    );
+    const { result } = renderHook(() => useMagazinePublish({ publishable: true, publishFn }));
     await act(async () => {
       await result.current.publish();
     });
     expect(toast.success).toHaveBeenCalledWith(
-      'Revista publicada com sucesso.',
-      expect.objectContaining({
-        description: expect.stringContaining('Não foi possível copiar'),
-      }),
+      'Revista finalizada.',
+      expect.objectContaining({ description: expect.stringContaining('Enviar PDF ao cliente') }),
     );
-    expect(result.current.lastPublicUrl).toContain('/revista-publica/');
+    expect(JSON.stringify(vi.mocked(toast.success).mock.calls)).not.toContain('http');
   });
 
-  it('U8 — publishing volta a false mesmo com exceção', async () => {
+  it('U6 — publishing volta a false mesmo com exceção', async () => {
     const publishFn = vi.fn().mockRejectedValue(new Error('boom'));
-    const { result } = renderHook(() =>
-      useMagazinePublish({ publishable: true, publishFn, origin: 'http://x' }),
-    );
+    const { result } = renderHook(() => useMagazinePublish({ publishable: true, publishFn }));
     await act(async () => {
       await result.current.publish();
     });
@@ -168,9 +110,7 @@ describe('useMagazinePublish', () => {
           resolvePublish = resolve;
         }),
     );
-    const { result } = renderHook(() =>
-      useMagazinePublish({ publishable: true, publishFn, origin: 'http://x' }),
-    );
+    const { result } = renderHook(() => useMagazinePublish({ publishable: true, publishFn }));
 
     let first: Promise<void> = Promise.resolve();
     act(() => {

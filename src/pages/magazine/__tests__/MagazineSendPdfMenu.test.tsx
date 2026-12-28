@@ -46,8 +46,6 @@ function menu(pode: boolean, onSendPdf = vi.fn()) {
       <DropdownMenuContent>
         <MagazinePublishedMenuItems
           magazine={rascunho}
-          onSend={vi.fn()}
-          onWho={vi.fn()}
           onSendPdf={onSendPdf}
           podeEnviarPdf={() => pode}
         />
@@ -58,11 +56,11 @@ function menu(pode: boolean, onSendPdf = vi.fn()) {
 }
 
 describe('revista: Enviar PDF ao cliente', () => {
-  it('aparece para o dono ou supervisor, mesmo sem publicar (não há link)', () => {
+  it('aparece para o dono ou supervisor, mesmo em rascunho', () => {
     const onSendPdf = menu(true);
     fireEvent.click(screen.getByTestId('magazine-send-pdf-rev-1'));
     expect(onSendPdf).toHaveBeenCalledWith(rascunho);
-    expect(screen.queryByTestId('magazine-send-rev-1')).toBeNull();
+    expect(screen.queryByText(/enviar para cliente|quem abriu|ver pública/i)).toBeNull();
   });
 
   it('não aparece para quem não pode', () => {
