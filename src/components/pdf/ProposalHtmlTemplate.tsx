@@ -64,6 +64,8 @@ export interface ProposalItem {
   personalizations?: ProposalItemPersonalization[];
   /** O fornecedor entrega a peça gravada; a proposta não diz quem é. */
   engravingIncluded?: boolean;
+  /** Item ainda sem preço: a proposta escreve "valor em confirmação", nunca zero. */
+  priceOnRequest?: boolean;
   kit_group_id?: string | null;
   kit_name?: string | null;
 }
