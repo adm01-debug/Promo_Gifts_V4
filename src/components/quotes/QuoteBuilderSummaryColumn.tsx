@@ -61,7 +61,7 @@ interface Props {
   realSubtotal?: number;
   realDiscountPercent?: number;
   /** Margem real da proposta em % (o que sobra depois do custo). */
-  currentMarginPercent?: number;
+  currentMarginPercent?: number | null;
   /** Marca um item como "preço confirmado com fornecedor" — suprime alerta stale. */
   confirmItemPrice?: (index: number) => void;
   /** Marca todos os itens com preço aging/stale como confirmados. */
@@ -109,7 +109,7 @@ export function QuoteBuilderSummaryColumn({
   setNegotiationMarkup,
   realSubtotal = 0,
   realDiscountPercent = 0,
-  currentMarginPercent = 0,
+  currentMarginPercent = null,
   confirmItemPrice,
   confirmAllStalePrices,
   shippingType,
