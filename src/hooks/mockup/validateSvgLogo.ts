@@ -8,8 +8,7 @@ export function validateSvgLogo(logoDataUrl: string): { valid: boolean; reason?:
     if (!svgText.includes('<svg') && !svgText.includes('<SVG')) {
       return { valid: false, reason: 'SVG inválido: elemento <svg> ausente' };
     }
-    // eslint-disable-next-line no-script-url -- security validation string, not a navigable URL
-    if (svgText.includes('<script') || svgText.includes('javascript:')) {
+    if (/<script|javascript:/i.test(svgText)) {
       return { valid: false, reason: 'SVG rejeitado: contém script' };
     }
     return { valid: true };

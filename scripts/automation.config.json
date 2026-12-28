@@ -1292,6 +1292,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-55fc4aa25502c553",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-internal-functions-closed.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-internal-functions-closed.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: scripts/check-rls-no-policy-drift.mjs. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-1f4e7feaf6bd141f",
       "kind": "legacy",
       "files": [
@@ -1607,6 +1622,21 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-8f55023155d13e7d",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-no-skip-p0.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-no-skip-p0.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: nenhuma. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-c54e19dd17c67a78",
@@ -4851,6 +4881,21 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (docs:counts, docs:counts:check), .github/workflows/ssot-supabase.yml (Gate 4 — números de docs em sincronia). O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-0388344d158f3759",
+      "kind": "legacy",
+      "files": [
+        "scripts/gerar-chaves-vapid.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/gerar-chaves-vapid.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: nenhuma. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-92578d1ba2ba4d6f",

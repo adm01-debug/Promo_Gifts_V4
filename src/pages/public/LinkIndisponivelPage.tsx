@@ -2,7 +2,7 @@ import { Link2Off } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 
 /**
- * Destino dos endereços de link público antigos (revista e coleção).
+ * Destino dos endereços de link público antigos (orçamento, kit, revista e coleção).
  * Não lê o endereço nem consulta o servidor: nada do material aparece.
  */
 export default function LinkIndisponivelPage() {

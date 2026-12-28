@@ -77,7 +77,9 @@ export function SecureUploadManager() {
       });
 
       if (error) {
-        toast.error(error.message || 'Erro no envio');
+        // 4xx traz o motivo da recusa já em português; o resto é falha interna.
+        const refusal = error.status >= 400 && error.status < 500 ? error.message : '';
+        toast.error(refusal || 'Erro no envio');
         fetchLogs();
         return;
       }

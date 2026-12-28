@@ -1,5 +1,5 @@
 /**
- * Endereços de link público antigos (coleção e revista): abrem sem login e só
+ * Endereços de link público antigos (orçamento, kit, coleção e revista): abrem sem login e só
  * avisam que o link não está mais disponível.
  *
  * Os casos carregam @smoke de propósito: o job `e2e-smoke` do Deploy Gates roda
@@ -12,6 +12,8 @@ const ENDERECOS = [
   '/colecao-publica/token-que-nao-existe-123',
   '/revista-publica/token-que-nao-existe-123',
   '/r/abcde12345',
+  '/aprovar/token-que-nao-existe-123',
+  '/kit/token-que-nao-existe-123',
 ];
 const AVISO = /Este link não está mais disponível/i;
 
