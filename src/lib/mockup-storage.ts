@@ -8,6 +8,7 @@
 import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
+import { saveMockupPdf } from '@/lib/mockup-pdf';
 
 /** Bucket dos logos, layouts e mockups do módulo. */
 export const MOCKUP_ASSETS_BUCKET = 'mockup-assets';
@@ -95,6 +96,7 @@ export async function uploadLogoToStorage(
   userId: string,
   base64Data: string,
   fileName?: string,
+  folder = 'logos',
 ): Promise<string | null> {
   try {
     // Convert base64 to blob
@@ -110,9 +112,9 @@ export async function uploadLogoToStorage(
     const byteArray = Uint8Array.from(atob(base64Content), (c) => c.charCodeAt(0));
     const blob = new Blob([byteArray], { type: mimeType });
 
-    // Generate unique file path: userId/logos/timestamp-name.ext
+    // Generate unique file path: userId/folder/timestamp-name.ext
     const safeName = (fileName || 'logo').replace(/[^a-zA-Z0-9-_]/g, '_');
-    const filePath = `${userId}/logos/${Date.now()}-${safeName}.${extension}`;
+    const filePath = `${userId}/${folder}/${Date.now()}-${safeName}.${extension}`;
 
     const { error: uploadError } = await supabase.storage
       .from('mockup-assets')
@@ -178,10 +180,7 @@ export async function downloadImageFromUrl(url: string, fileName: string): Promi
  */
 export async function downloadImageAsPdfFromUrl(url: string, fileName: string): Promise<void> {
   try {
-    const [{ jsPDF }, response] = await Promise.all([
-      import('jspdf'),
-      fetch(url, { cache: 'no-store' }),
-    ]);
+    const response = await fetch(url, { cache: 'no-store' });
 
     if (!response.ok) {
       throw new Error(`Falha ao baixar imagem (${response.status})`);
@@ -189,44 +188,12 @@ export async function downloadImageAsPdfFromUrl(url: string, fileName: string): 
 
     const blob = await response.blob();
     const dataUrl = await blobToDataUrl(blob);
-    const imageInfo = await getImageInfo(dataUrl);
+    const { width, height } = await getImageInfo(dataUrl);
 
-    const orientation = imageInfo.width > imageInfo.height ? 'landscape' : 'portrait';
-    const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
-
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-
-    const imageRatio = imageInfo.width / imageInfo.height;
-    const pageRatio = pageWidth / pageHeight;
-
-    let renderWidth = pageWidth;
-    let renderHeight = pageHeight;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    if (imageRatio > pageRatio) {
-      renderHeight = pageWidth / imageRatio;
-      offsetY = (pageHeight - renderHeight) / 2;
-    } else {
-      renderWidth = pageHeight * imageRatio;
-      offsetX = (pageWidth - renderWidth) / 2;
-    }
-
-    const imageFormat = blob.type.includes('png') ? 'PNG' : 'JPEG';
-    pdf.addImage(
-      dataUrl,
-      imageFormat,
-      offsetX,
-      offsetY,
-      renderWidth,
-      renderHeight,
-      undefined,
-      'FAST',
+    await saveMockupPdf(
+      { data: dataUrl, format: blob.type.includes('png') ? 'PNG' : 'JPEG', width, height },
+      { fileName },
     );
-
-    const pdfFileName = fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`;
-    pdf.save(pdfFileName);
   } catch (err) {
     logger.error('[mockup-storage] PDF download error:', err);
     window.open(url, '_blank');

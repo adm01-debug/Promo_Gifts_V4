@@ -319,31 +319,6 @@ describe("Kit Builder E2E Flow - Comparison", () => {
   });
 });
 
-describe("Kit Builder E2E Flow - Share Token", () => {
-  it("generates token structure", () => {
-    const token = {
-      kit_id: "kit-1",
-      seller_id: "seller-1",
-      client_name: "Cliente A",
-      client_email: "a@b.com",
-      status: "active",
-    };
-    expect(token.status).toBe("active");
-    expect(token.kit_id).toBeTruthy();
-  });
-
-  it("validates token expiry", () => {
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    expect(expiresAt.getTime()).toBeGreaterThan(Date.now());
-  });
-
-  it("marks token as viewed", () => {
-    const token = { status: "active", viewed_at: null as string | null };
-    token.viewed_at = new Date().toISOString();
-    expect(token.viewed_at).toBeTruthy();
-  });
-});
-
 describe("Kit Builder E2E Flow - Reset", () => {
   it("resets all state correctly", () => {
     let state = {

@@ -123,7 +123,6 @@ export const PRODUCT_VIEWS = [
   'v_product_attributes_formatted',
   // Views de kits
   'v_kit_with_components',
-  'v_kit_component_print_areas',
   // Views de preços e técnicas
   'v_customization_price_summary',
   'v_variant_pricing_complete',

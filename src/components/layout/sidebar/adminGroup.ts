@@ -13,6 +13,7 @@ import {
   FolderOpen,
   Gauge,
   ImagePlus,
+  PackagePlus,
   Percent,
   Plug,
   Receipt,
@@ -32,6 +33,7 @@ import {
 } from 'lucide-react';
 import type { NavGroup } from './SidebarNavGroup';
 import { cadastrosNavItems } from './cadastros-nav-items';
+import { adminHiddenItems } from './adminHiddenItems';
 
 /**
  * Grupo "Admin" do menu lateral.
@@ -179,11 +181,18 @@ export const adminGroup: NavGroup = {
       tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
     },
     {
+      icon: PackagePlus,
+      label: 'Item Fora do Catálogo',
+      href: '/admin/item-fora-do-catalogo',
+      adminOnly: true,
+      tooltip: 'Ligue o item fora do catálogo, libere vendedores e ajuste as regras.',
+    },
+    {
       icon: Boxes,
-      label: 'Templates de Kits',
+      label: 'Kits em Destaque',
       href: '/admin/kit-templates',
       adminOnly: true,
-      tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
+      tooltip: 'Kits da vitrine do Kit Maker e desconto por quantidade de kits.',
     },
     {
       icon: BarChart3,
@@ -198,6 +207,27 @@ export const adminGroup: NavGroup = {
       href: '/admin/prompts-ia',
       devOnly: true,
       tooltip: 'Ajuste como a IA responde para deixar o atendimento com a sua cara.',
+    },
+    {
+      icon: Gauge,
+      label: 'Consumo de IA',
+      href: '/admin/consumo-ia',
+      devOnly: true,
+      tooltip: 'Veja quanto cada pessoa usou de IA e ajuste a cota antes que ela acabe.',
+    },
+    {
+      icon: Gauge,
+      label: 'Limites de Uso',
+      href: '/admin/rate-limit',
+      devOnly: true,
+      tooltip: 'Veja quem está batendo nos limites de chamadas do sistema.',
+    },
+    {
+      icon: ShieldAlert,
+      label: 'Tentativas de Login',
+      href: '/admin/login-attempts',
+      devOnly: true,
+      tooltip: 'Acompanhe as tentativas de entrada e os bloqueios.',
     },
     {
       icon: Workflow,
@@ -360,5 +390,6 @@ export const adminGroup: NavGroup = {
       devOnly: true,
       tooltip: 'Visualize relatórios de auditoria e rastreamento de ações no sistema.',
     },
+    ...adminHiddenItems,
   ],
 };

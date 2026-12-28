@@ -207,6 +207,14 @@ def run_cases(container: str, output: Path, forward: Path, rollback: Path) -> in
     case('Missing public table fails closed', transaction(f'ALTER TABLE {TABLE} RENAME TO moved_devices;\n' + fwd), state='42P01')
     case('Failed guard transactions preserve original contract/data', f"SELECT {CONTRACT} AND count(*)=2 AND bool_and(NOT is_trusted) AND public.test_device_metadata()=(SELECT metadata FROM public.test_device_before) FROM {TABLE};")
     case('Rollback removes only owned all-false column', transaction(back + f'\nSELECT NOT {HAS_COLUMN} AND public.test_device_metadata()=(SELECT metadata FROM public.test_device_before);'))
+    # A cópia que o rollback faz antes do DROP não pode ficar legível pela API.
+    backup = "'_backup_user_known_devices_' || to_char(now() AT TIME ZONE 'UTC', 'YYYYMMDD')"
+    trusted = f"UPDATE {TABLE} SET is_trusted=true WHERE id='{DA}';\n" + back
+    read_backup = f"\nSELECT format('SELECT count(*) FROM public.%I', {backup}) \\gexec"
+    case('Rollback backs up the trusted row', transaction(trusted + read_backup), expected=1)
+    for api_role in ('anon', 'authenticated'):
+        case(f'Backup table denies {api_role}',
+             transaction(trusted + f'\nSET ROLE {api_role};' + read_backup), state='42501', uid=A)
     case('Repeated rollback is a no-op', transaction(back + '\n' + back + f'\nSELECT NOT {HAS_COLUMN} AND count(*)=2 FROM {TABLE};'))
     case('Rollback preserves original row data', transaction(back + f'\nSELECT (SELECT jsonb_agg(to_jsonb(d) ORDER BY id) FROM {TABLE} d)=(SELECT data FROM public.test_device_rows_before);'))
     case('Rollback RESTRICT preserves future view', transaction(f'CREATE VIEW public.future_trust_view AS SELECT id,is_trusted FROM {TABLE};\n' + back), state='2BP01')

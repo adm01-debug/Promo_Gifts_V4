@@ -25,13 +25,13 @@ export function ProductRamosSection({ productId }: ProductRamosSectionProps) {
   const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
 
   const { data: ramosData, isLoading: loadingRamos } = useQuery({
-    queryKey: ['ramos-atividade-admin'],
+    queryKey: ['ramo-atividade', 'admin', 'ramos'],
     queryFn: () => ramoAtividadeService.getRamos(),
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: segmentosData, isLoading: loadingSegmentos } = useQuery({
-    queryKey: ['segmentos-atividade-admin'],
+    queryKey: ['ramo-atividade', 'admin', 'segmentos'],
     queryFn: () => ramoAtividadeService.getSegmentos(),
     staleTime: 5 * 60 * 1000,
   });

@@ -5,6 +5,7 @@
 
 import type { QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { freshCartItemQuantity } from './freshCartItemQuantity';
 import { CartVersionConflictError } from '@/lib/carts/cart-version-conflict';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
@@ -555,13 +556,12 @@ export const moveSellerCartItem = async (args: {
   const item = carts.flatMap((c) => c.items).find((i) => i.id === itemId);
   if (!item) throw new Error('Item não encontrado');
 
-  // Se o carrinho destino já tiver a mesma variante, um UPDATE puro de
-  // cart_id violaria unique_cart_item_variant. Mesclamos: soma a quantidade
-  // no item existente do destino e remove o item de origem.
+  // Destino com a mesma variante: um UPDATE puro de cart_id violaria
+  // unique_cart_item_variant. Mesclamos no destino e removemos a origem.
   const existing = await findVariantInCart(targetCartId, item.product_id, item.color_name);
   if (existing && existing.id !== itemId) {
     const previousQty = existing.quantity;
-    const projected = previousQty + item.quantity;
+    const projected = previousQty + (await freshCartItemQuantity(itemId));
     // Rejeita antes de qualquer escrita: mover com overflow silenciosamente
     // apagaria unidades que não cabem no destino. Falhar é mais seguro que
     // perder quantidade.

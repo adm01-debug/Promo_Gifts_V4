@@ -13,6 +13,7 @@ import {
 } from '@/types/stock';
 import { fetchAndProcessStockData } from '@/hooks/stock/stockFetcher';
 import { applyStockFilters, buildStockIndexes } from '@/lib/inventory/stock-filter';
+import { STOCK_STALE_TIME_MS } from '@/lib/inventory/stock-cache';
 
 /** Hook principal do dashboard de estoque: busca dados, aplica filtros e expõe ações de refresh/dismiss. */
 export function useVariantStock() {
@@ -23,10 +24,9 @@ export function useVariantStock() {
   const { data, isLoading, isFetching, error } = useQuery({
     queryKey: ['variant-stock-data'],
     queryFn: fetchAndProcessStockData,
-    staleTime: 10 * 60 * 1000,
+    staleTime: STOCK_STALE_TIME_MS,
     gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
   });

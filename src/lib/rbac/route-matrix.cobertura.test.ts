@@ -13,8 +13,8 @@
  *  - entrada na matriz apontando para rota que **não existe**: a auditoria
  *    afirma proteger algo que não está no ar. Foi exatamente o que aconteceu com
  *    o antigo `route-matrix.public.ts`, um extrato paralelo e sem consumidor que
- *    listava `/approve/:token`, `/proposta/:token`, `/kit/:token` e
- *    `/dossie/:token` — quatro caminhos que nunca existiram no roteador.
+ *    listava `/approve/:token`, `/proposta/:token` e `/dossie/:token` entre
+ *    caminhos que nunca existiram no roteador.
  *
  * O teste lê os dois arquivos-fonte; não renderiza componente, porque o que se
  * quer guardar é a declaração da rota, não o JSX da página.

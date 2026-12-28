@@ -68,7 +68,7 @@ describe('SupplierPipelineCard', () => {
     });
     render(<SupplierPipelineCard />);
     expect(screen.getByText('O cron fn_xbz_site_tick está inativo.')).toBeTruthy();
-    expect(screen.getByText(/jina_api_key: presente/)).toBeTruthy();
+    expect(screen.queryByText(/jina_api_key/)).toBeNull();
     expect(screen.getByText(/sm_session_cookie: ausente/)).toBeTruthy();
     expect(screen.queryByText(/faltando/)).toBeNull();
   });

@@ -29,9 +29,11 @@ import {
 } from '@/lib/validations';
 import { rascunhoRestauradoEValido } from '@/lib/quotes/quoteDraftRecovery';
 import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
-import { toStoredFreightPlan } from '@/lib/freight/planSchema';
+import { storedFreightPlanFor } from '@/lib/freight/planForSave';
+import { discardStoredQuoteDraft, quoteDraftKey } from '@/hooks/quotes/quoteDraftApply';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
+import { cleanPrefillUrl } from '@/lib/quotes/builderUrl';
 import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
@@ -433,10 +435,8 @@ export function useQuoteBuilderState() {
       }>;
     } | null;
     if (!state?.fromCart || !state.items?.length) return;
-    // BUG-CART-HANDOFF FIX: descarta autosave anterior para não sobrescrever o
-    // cliente/itens vindos do carrinho quando o hook de autosave habilita.
-    // TELEMETRY: registrar handoff carrinho → orçamento (persistido em
-    // frontend_telemetry) para detectar regressões do autosave em PROD.
+    // BUG-CART-HANDOFF FIX: descarta o autosave anterior para não sobrescrever cliente/itens.
+    // TELEMETRY: o handoff vai para frontend_telemetry, para pegar regressão do autosave em PROD.
     const handoffMeta = {
       company_id: state.companyId ?? null,
       company_name: state.companyName ?? null,
@@ -548,7 +548,7 @@ export function useQuoteBuilderState() {
         `Produto "${productName}" adicionado ao orçamento${colorName ? ` — ${colorName}` : ''}`,
       );
     }
-    window.history.replaceState({}, document.title, location.pathname);
+    cleanPrefillUrl(location.pathname, productId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -748,9 +748,8 @@ export function useQuoteBuilderState() {
         }
 
         // BUG-008 FIX: Validate status transition before hitting DB.
-        // Etapa 100 (ACH-087): o bypass local de pending -> pending_approval
-        // existia porque esse par faltava no mapa. O par entrou em
-        // QUOTE_VALID_TRANSITIONS (SSOT) e o bypass saiu: so o mapa decide.
+        // Etapa 100 (ACH-087): o par pending -> pending_approval entrou em
+        // QUOTE_VALID_TRANSITIONS (SSOT) e o bypass local saiu: so o mapa decide.
         if (
           isEditMode &&
           quoteId &&
@@ -791,7 +790,7 @@ export function useQuoteBuilderState() {
           estimated_delivery_days: estimatedDeliveryDays ?? null,
           shipping_type: shippingType || undefined,
           shipping_cost: shippingType === 'fob_pre' ? shippingCost || 0 : 0,
-          freight_plan: freightPlanValue ? toStoredFreightPlan(freightPlanValue) : null,
+          freight_plan: storedFreightPlanFor(freightPlanValue, items),
           freight_mix_mode: freightMixMode,
           show_freight_plan_to_client: showFreightPlanToClient,
         };
@@ -847,6 +846,7 @@ export function useQuoteBuilderState() {
 
         if (result?.id) {
           clearAutoSave();
+          if (quoteId) discardStoredQuoteDraft(quoteDraftKey(quoteId));
           navigate(`/orcamentos/${result.id}`);
         }
 
@@ -856,9 +856,8 @@ export function useQuoteBuilderState() {
 
         return result?.updated_at ?? undefined;
       } catch (error) {
-        // BUG-SAVE-CATCH FIX: handleSaveQuote previously had no catch block — any
-        // network error, RLS denial or DB error from createQuote/updateQuote would
-        // propagate uncaught, crashing the component with no user feedback.
+        // BUG-SAVE-CATCH FIX: erro de rede, RLS ou banco em createQuote/updateQuote não pode
+        // subir sem captura e derrubar a tela sem aviso.
         logger.error('Erro ao salvar orçamento:', error);
         toast.error('Erro ao salvar orçamento. Tente novamente.', {
           description: sanitizeError(error),
@@ -1072,9 +1071,8 @@ export function useQuoteBuilderState() {
       const previousVersion = quoteVersionRef.current;
       try {
         if (!quoteId) throw new Error('Orçamento ausente para sobrescrita');
-        // Uma sobrescrita explícita ainda usa CAS. Primeiro adota o snapshot remoto
-        // mais recente; qualquer nova corrida entre esta leitura e a RPC será
-        // rejeitada pelo _expected_version no banco.
+        // A sobrescrita ainda usa CAS: adota o snapshot remoto mais recente e uma nova
+        // corrida é rejeitada pelo _expected_version no banco.
         const { data: remote, error: refreshError } = await supabase
           .from('quotes') // rls-allow: CAS refresh — query filtrada por id; RLS enforces seller scope
           .select('updated_at,version')
@@ -1095,7 +1093,9 @@ export function useQuoteBuilderState() {
       } catch (err) {
         baselineUpdatedAtRef.current = previousBaseline;
         quoteVersionRef.current = previousVersion;
-        throw err;
+        setConflictInfo(conflictInfo);
+        toast.error('Não foi possível sobrescrever o orçamento. Tente novamente.');
+        logger.error('[useQuoteBuilderState] overwrite failed:', err);
       }
     },
   };

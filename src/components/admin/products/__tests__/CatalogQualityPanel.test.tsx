@@ -19,6 +19,10 @@ vi.mock('../CatalogAttributeBackfill', () => ({
   CatalogAttributeBackfill: () => null,
 }));
 
+vi.mock('../CatalogGapsPanel', () => ({
+  CatalogGapsPanel: () => null,
+}));
+
 import { CatalogQualityPanel } from '../CatalogQualityPanel';
 
 /** Payload real de fn_products_quality_dashboard() em 2026-12-06 (doufsxqlfjyuvxuezpln). */
@@ -46,7 +50,9 @@ const real: CatalogQuality = {
   snapshot_at: '2026-12-06T03:29:48.479621+00:00',
 };
 
-beforeEach(() => mockQuality.mockReset());
+beforeEach(() => {
+  mockQuality.mockReset();
+});
 
 describe('CatalogQualityPanel', () => {
   it('mostra os totais do cadastro', () => {

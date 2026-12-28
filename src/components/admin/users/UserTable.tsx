@@ -19,7 +19,8 @@ interface UserTableProps {
   currentUserId: string | undefined;
   updatingUserId: string | null;
   onEditUser: (user: UserWithRole) => void;
-  onChangeRole: (user: UserWithRole) => void;
+  /** Ausente = sem o botão (trocar papel exige is_admin no banco). */
+  onChangeRole?: (user: UserWithRole) => void;
   onDeleteUser: (user: UserWithRole) => void;
   /** Atalho de promoção rápida (só aparece para agentes ativos). */
   onPromoteUser?: (user: UserWithRole) => void;
@@ -110,18 +111,20 @@ export function UserTable({
                           Promover
                         </Button>
                       )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onChangeRole(userItem)}
-                        disabled={updatingUserId === userItem.user_id}
-                      >
-                        {updatingUserId === userItem.user_id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          'Alterar Role'
-                        )}
-                      </Button>
+                      {onChangeRole && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onChangeRole(userItem)}
+                          disabled={updatingUserId === userItem.user_id}
+                        >
+                          {updatingUserId === userItem.user_id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            'Alterar Role'
+                          )}
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="icon"
@@ -146,11 +149,37 @@ export function UserTable({
 
 // Cargo vem do Departamento Pessoal e é casado por e-mail: papel de sistema
 // ("admin") não diz o que a pessoa faz na empresa ("Gerente Comercial").
-function CargoDoColaborador({ email }: { email: string | null | undefined }) {
-  const { data: colaboradores = [] } = useDpColaboradores();
+//
+// Três estados distintos, de propósito: a ponte do RH pode estar fora do ar, e
+// nesse caso "—" mentiria — leria como "esta pessoa não tem cargo" numa coluna
+// onde a ausência de cadastro no RH também é válida (admin de sistema pode não
+// ser pessoa do RH). O traço fica só para o caso em que a fonte respondeu.
+export function CargoDoColaborador({ email }: { email: string | null | undefined }) {
+  const { data: colaboradores, isError, isLoading } = useDpColaboradores();
+
+  if (isLoading) {
+    return (
+      <span className="text-xs text-muted-foreground" aria-hidden>
+        ···
+      </span>
+    );
+  }
+
+  if (isError) {
+    return (
+      <span
+        className="text-xs italic text-muted-foreground"
+        title="Não foi possível consultar o cadastro do Departamento Pessoal."
+        data-testid="cargo-rh-indisponivel"
+      >
+        RH indisponível
+      </span>
+    );
+  }
+
   const alvo = (email ?? '').toLowerCase();
   const colaborador = alvo
-    ? colaboradores.find((c) => (c.email ?? '').toLowerCase() === alvo)
+    ? (colaboradores ?? []).find((c) => (c.email ?? '').toLowerCase() === alvo)
     : undefined;
 
   if (!colaborador) {

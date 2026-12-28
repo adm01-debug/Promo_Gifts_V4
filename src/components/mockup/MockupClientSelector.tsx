@@ -6,9 +6,7 @@
 import { useState, useRef, useEffect, useMemo, useId, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useClientFuzzySearch, useDebounce } from '@/hooks/common';
-import { searchCrm } from '@/lib/crm-db';
-import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
-import { X, Building2, Search, Loader2, AlertCircle, RefreshCw, ImagePlus } from 'lucide-react';
+import { X, Building2, Search, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -18,7 +16,9 @@ import { Button } from '@/components/ui/button';
 import { useReducedMotion } from '@/hooks/ui/useReducedMotion';
 import { maskCnpj } from '@/utils/masks';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ClientLogoButtons, prefersMonoLogo } from './ClientLogoButtons';
 import { CompanyAvatar } from './CompanyAvatar';
+import { searchCompaniesRemote } from './mockupClientSearch';
 import type { MockupClient } from './MockupConfigPanel';
 
 interface MockupClientSelectorProps {
@@ -26,43 +26,17 @@ interface MockupClientSelectorProps {
   onClientSelect: (client: MockupClient | null) => void;
   /** Aplica a logo do CRM na área ativa pelo mesmo caminho do upload manual. */
   onUseClientLogo?: (client: MockupClient) => void;
+  /** Técnica escolhida: no laser ou em uma cor a logo mono vem primeiro. */
+  technique?: { name: string; code?: string | null; maxColors?: unknown } | null;
 }
 
 const SEARCH_MIN_CHARS = 2;
 const SEARCH_DEBOUNCE_MS = 300;
-const SEARCH_SELECT =
-  'id, razao_social, nome_fantasia, ramo_atividade, cnpj, logo_url, is_customer, deleted_at';
-
-type CompanyRow = CrmCompany & { is_customer?: boolean | null; deleted_at?: string | null };
-
-/** Busca no servidor (CRM) — cobre clientes fora das páginas já carregadas. */
-async function searchCompaniesRemote(term: string) {
-  const [byRazao, byFantasia] = await Promise.all([
-    searchCrm<CompanyRow>('companies', 'razao_social', term, { select: SEARCH_SELECT, limit: 50 }),
-    searchCrm<CompanyRow>('companies', 'nome_fantasia', term, { select: SEARCH_SELECT, limit: 50 }),
-  ]);
-  const seen = new Set<string>();
-  const out = [];
-  for (const c of [...byRazao, ...byFantasia]) {
-    if (seen.has(c.id) || c.deleted_at || !c.is_customer) continue;
-    seen.add(c.id);
-    out.push({
-      id: c.id,
-      name: getCompanyDisplayName(c),
-      razao_social: c.razao_social,
-      nome_fantasia: c.nome_fantasia,
-      ramo: c.ramo_atividade,
-      logo_url: c.logo_url,
-      cnpj: c.cnpj,
-    });
-  }
-  return out;
-}
-
 export function MockupClientSelector({
   selectedClient,
   onClientSelect,
   onUseClientLogo,
+  technique,
 }: MockupClientSelectorProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -109,7 +83,15 @@ export function MockupClientSelector({
   }, [data]);
 
   const { results: fuzzyCompanies } = useClientFuzzySearch(allCompanies, searchQuery);
-  const filteredCompanies = isSearching ? (remote.data ?? []) : fuzzyCompanies;
+  // Enquanto a busca não responde a lista fica vazia: o resultado anterior não pode ser
+  // escolhido. Depois, os achados locais (CNPJ, ramo, erro de digitação) se somam.
+  const filteredCompanies = useMemo(() => {
+    if (!isSearching) return fuzzyCompanies;
+    if (searchPending) return [];
+    const found = remote.data ?? [];
+    const ids = new Set(found.map((company) => company.id));
+    return [...found, ...fuzzyCompanies.filter((company) => !ids.has(company.id))];
+  }, [isSearching, searchPending, remote.data, fuzzyCompanies]);
 
   // Fechar dropdown ao clicar fora
   useEffect(() => {
@@ -227,18 +209,12 @@ export function MockupClientSelector({
             setTimeout(() => inputRef.current?.focus(), 50);
           }}
         />
-        {selectedClient.logo_url && onUseClientLogo && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid="mockup-client-use-logo"
-            className="mt-2 w-full gap-2"
-            onClick={() => onUseClientLogo(selectedClient)}
-          >
-            <ImagePlus className="h-4 w-4" aria-hidden="true" />
-            Usar logo do cliente
-          </Button>
+        {onUseClientLogo && (
+          <ClientLogoButtons
+            client={selectedClient}
+            preferMono={prefersMonoLogo(technique)}
+            onUse={onUseClientLogo}
+          />
         )}
       </>
     );

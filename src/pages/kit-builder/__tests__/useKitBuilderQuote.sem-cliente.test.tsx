@@ -7,6 +7,10 @@ import { useKitBuilderQuote } from '../useKitBuilderQuote';
 
 const navigateMock = vi.fn();
 
+vi.mock('@/lib/kit-builder/quantity-discount-api', () => ({
+  fetchKitDiscountSettings: vi.fn(() => Promise.resolve({ tiers: [], updatedAt: null })),
+  fetchKitDiscountCap: vi.fn(),
+}));
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigateMock }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'seller-1' } }),

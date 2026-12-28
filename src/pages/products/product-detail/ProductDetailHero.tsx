@@ -267,7 +267,6 @@ export function ProductDetailHero({
 
         {/* Price + Specs */}
         <div className="grid flex-1 grid-cols-1 items-stretch gap-3 md:grid-cols-2 xl:gap-4">
-          {/* Price & CTA */}
           <div className="group/price relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-card via-card to-secondary/10 p-5 shadow-lg transition-all duration-500 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/10 xl:p-6">
             {product.featured && (
               <div className="from-primary/8 absolute right-0 top-0 h-24 w-24 rounded-bl-full bg-gradient-to-br to-transparent transition-opacity duration-500 group-hover/price:from-primary/15" />
@@ -275,20 +274,20 @@ export function ProductDetailHero({
             <div className="relative flex flex-col gap-4">
               <div>
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/60 xl:text-[11px]">
-                  A partir de
+                  {product.price > 0 ? 'A partir de' : 'Valor'}
                 </p>
                 <div className="flex items-baseline gap-1.5" data-testid="pdp-price-row">
                   <span
                     data-testid="pdp-price-value"
                     className="font-display text-[1.40625rem] font-extrabold leading-none tracking-tight text-foreground xl:text-[1.6875rem]"
                   >
-                    {formatCurrency(product.price)}
+                    {product.price > 0 ? formatCurrency(product.price) : 'Preço a consultar'}
                   </span>
                   <span
                     data-testid="pdp-price-unit"
                     className="text-xs font-medium text-muted-foreground/50"
                   >
-                    /un
+                    {product.price > 0 && '/un'}
                   </span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -585,6 +584,7 @@ export function ProductDetailHero({
             selectedVariant={
               selectedVariation
                 ? {
+                    variantId: selectedVariation.id,
                     variantName: selectedVariation.color?.name,
                     colorHex: selectedVariation.color?.hex,
                     thumbnailUrl: selectedVariation.images?.[0] || selectedVariation.image,

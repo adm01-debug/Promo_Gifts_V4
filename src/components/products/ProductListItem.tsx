@@ -368,25 +368,25 @@ export const ProductListItem = memo(
     // Foto: colors[].image (FIX-1 batch) > live thumbnail > carousel > filtro > primária
     const variantImage = userSelectedImage || liveImage || currentVariant?.image;
     const colorSpecificImage = variantImage || resolveColorImage(product, activeColorFilter);
-    // primary_image_url (is_primary=true) é a imagem capa canônica — deve ser a primeira exibida
     const fallbackImageUrl =
       colorSpecificImage ||
       product.primary_image_url ||
       product.og_image_url ||
       product.images[0] ||
       null;
-    const rawImageUrl = useSwatchesV2
+    // Sem cor escolhida no swatch, valem a foto e o estoque da cor filtrada.
+    const useV2Data = useSwatchesV2 && swatchV2.isFiltered;
+    const rawImageUrl = useV2Data
       ? (swatchV2.displayImage ?? fallbackImageUrl)
       : fallbackImageUrl;
     const thumbUrl = rawImageUrl ? getCdnUrl(rawImageUrl, 'card') : '/placeholder.svg';
 
     const colorStock = resolveColorStock(product, activeColorFilter, userSelectedColorName);
-    // FIX-COLOR-SEL-02: liveStockQty supera resolveColorStock quando disponível —
-    // dado real do BD vs cache que pode estar sem stock por falta de hydration anterior.
+    // FIX-COLOR-SEL-02: liveStockQty (BD) supera resolveColorStock (cache pode vir sem stock).
     const fallbackStock =
       liveStockQty !== null ? liveStockQty : (colorStock?.stock ?? product.stock);
-    const displayStock = useSwatchesV2 ? swatchV2.displayStock : fallbackStock;
-    const displayStatus = useSwatchesV2
+    const displayStock = useV2Data ? swatchV2.displayStock : fallbackStock;
+    const displayStatus = useV2Data
       ? getCatalogStockStatus(swatchV2.displayStock, undefined, product.minQuantity)
       : liveStockQty !== null
         ? getCatalogStockStatus(liveStockQty, undefined, product.minQuantity)

@@ -520,7 +520,13 @@ export async function dbInvoke<T>(options: InvokeOptions): Promise<InvokeResult<
         else if (op === 'gte') query = query.gte(key, val);
         else if (op === 'eq') query = query.eq(key, val);
         else if (op === 'neq') query = query.neq(key, val);
-        else {
+        else if (op === 'not_in') query = query.not(key, 'in', `(${String(val)})`);
+        else if (op === 'between') {
+          // Piso e teto da mesma coluna chegam juntos; limite ausente não vira predicado.
+          const [piso, teto] = Array.isArray(val) ? val : [];
+          if (piso !== null && piso !== undefined) query = query.gte(key, piso);
+          if (teto !== null && teto !== undefined) query = query.lte(key, teto);
+        } else {
           logger.warn(
             `[postgrest] operador desconhecido '${op}' para coluna '${key}' -- filtro ignorado`,
           );

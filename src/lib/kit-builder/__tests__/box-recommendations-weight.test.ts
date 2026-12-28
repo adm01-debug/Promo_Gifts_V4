@@ -12,8 +12,11 @@ import { rankBoxesForItems } from '@/lib/kit-builder/box-recommendations';
 import { transformToKitBox } from '@/hooks/kit-builder/useKitBuilderTransformers';
 import type { ExternalProductForKit, KitItem } from '@/lib/kit-builder';
 
-function box(id: string, overrides: Partial<ExternalProductForKit> = {}) {
-  return transformToKitBox({
+type BoxOverrides = Partial<ExternalProductForKit> & { maxKg?: number | null };
+
+// O catálogo ainda não informa carga útil: o limite é injetado aqui para exercitar o ranking.
+function box(id: string, { maxKg = 5, ...overrides }: BoxOverrides = {}) {
+  const base = transformToKitBox({
     id,
     name: `Caixa ${id}`,
     sku: `CAIXA-${id}`,
@@ -24,9 +27,9 @@ function box(id: string, overrides: Partial<ExternalProductForKit> = {}) {
     internal_height_cm: 20,
     internal_length_cm: 40,
     product_type: 'packaging',
-    box_weight_kg: 5,
     ...overrides,
   })!;
+  return { ...base, maxWeight: maxKg === null ? undefined : maxKg * 1000 };
 }
 
 function item(weightGrams: number, quantity = 1): KitItem {
@@ -47,8 +50,8 @@ function item(weightGrams: number, quantity = 1): KitItem {
 
 describe('rankBoxesForItems — peso da composição', () => {
   it('põe a caixa que suporta o peso antes da que estouraria, mesmo sendo mais cara', () => {
-    const barataQueEstoura = box('barata', { sale_price: 10, box_weight_kg: 1 });
-    const caraQueSuporta = box('cara', { sale_price: 99, box_weight_kg: 20 });
+    const barataQueEstoura = box('barata', { sale_price: 10, maxKg: 1 });
+    const caraQueSuporta = box('cara', { sale_price: 99, maxKg: 20 });
 
     const ranked = rankBoxesForItems([barataQueEstoura, caraQueSuporta], [item(5000, 2)]);
 
@@ -56,8 +59,8 @@ describe('rankBoxesForItems — peso da composição', () => {
   });
 
   it('considera a quantidade da linha ao somar o peso', () => {
-    const limiteApertado = box('apertado', { sale_price: 10, box_weight_kg: 8 });
-    const limiteFolgado = box('folgado', { sale_price: 99, box_weight_kg: 30 });
+    const limiteApertado = box('apertado', { sale_price: 10, maxKg: 8 });
+    const limiteFolgado = box('folgado', { sale_price: 99, maxKg: 30 });
 
     const ranked = rankBoxesForItems([limiteApertado, limiteFolgado], [item(5000, 3)]);
 
@@ -65,9 +68,9 @@ describe('rankBoxesForItems — peso da composição', () => {
   });
 
   it('não penaliza caixa sem limite cadastrado — dado ausente não é dado ruim', () => {
-    const estoura = box('estoura', { sale_price: 10, box_weight_kg: 1 });
-    const semLimite = box('sem-limite', { sale_price: 99, box_weight_kg: null });
-    const suficiente = box('suficiente', { sale_price: 1, box_weight_kg: 20 });
+    const estoura = box('estoura', { sale_price: 10, maxKg: 1 });
+    const semLimite = box('sem-limite', { sale_price: 99, maxKg: null });
+    const suficiente = box('suficiente', { sale_price: 1, maxKg: 20 });
 
     const ranked = rankBoxesForItems([estoura, semLimite, suficiente], [item(5000)]);
 
@@ -81,9 +84,9 @@ describe('rankBoxesForItems — peso da composição', () => {
       internal_width_cm: 5,
       internal_height_cm: 5,
       internal_length_cm: 5,
-      box_weight_kg: 50,
+      maxKg: 50,
     });
-    const grande = box('grande', { box_weight_kg: 1 });
+    const grande = box('grande', { maxKg: 1 });
 
     const ranked = rankBoxesForItems([pequena, grande], [item(20000)]);
 
@@ -92,8 +95,8 @@ describe('rankBoxesForItems — peso da composição', () => {
   });
 
   it('sem peso cadastrado nos itens, volta a desempatar pelo preço', () => {
-    const barata = box('barata', { sale_price: 10, box_weight_kg: 1 });
-    const cara = box('cara', { sale_price: 99, box_weight_kg: 20 });
+    const barata = box('barata', { sale_price: 10, maxKg: 1 });
+    const cara = box('cara', { sale_price: 99, maxKg: 20 });
 
     const semPeso = { ...item(0), weight: undefined } as KitItem;
     const ranked = rankBoxesForItems([cara, barata], [semPeso]);

@@ -1,29 +1,32 @@
-import { describe, it, expect } from 'vitest';
-import { SUPABASE_URL } from '@/integrations/supabase/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const PROJETO = 'doufsxqlfjyuvxuezpln';
+const CANONICA = `https://${PROJETO}.supabase.co`;
+
+/** O ambiente do CI usa URL de fachada; por isso cada caso fixa a variável antes de carregar. */
+async function urlCom(env: string) {
+  vi.resetModules();
+  vi.stubEnv('VITE_SUPABASE_URL', env);
+  const { SUPABASE_URL } = await import('@/integrations/supabase/client');
+  return SUPABASE_URL;
+}
 
 describe('Supabase Client Contract', () => {
-  const CURRENT_PROJECT_ID = 'doufsxqlfjyuvxuezpln';
+  afterEach(() => vi.unstubAllEnvs());
 
-  // Em CI/dev o VITE_SUPABASE_URL pode apontar para um override local
-  // (ex.: http://localhost:54321). O contrato de projeto só se aplica
-  // quando a URL resolvida é um projeto hospedado no Supabase.
-  const isSupabaseHosted = SUPABASE_URL.includes('.supabase.co');
-
-  it('should point to the correct project URL', () => {
-    if (!isSupabaseHosted) return;
-    expect(SUPABASE_URL).toContain(CURRENT_PROJECT_ID);
-    expect(SUPABASE_URL).not.toContain('pqpdolkaeqlyzpdpbizo');
+  it('sem variável de ambiente usa o projeto canônico', async () => {
+    expect(await urlCom('')).toBe(CANONICA);
   });
 
-  it('should use a valid HTTPS protocol', () => {
-    if (!isSupabaseHosted) return;
-    expect(SUPABASE_URL.startsWith('https://')).toBe(true);
+  it.each([
+    'https://pqpdolkaeqlyzpdpbizo.supabase.co',
+    'https://hncgwjbzdajfdgtqgefe.supabase.co',
+    'https://supabase.atomicabr.com.br',
+  ])('URL de outro projeto (%s) é descartada em favor da canônica', async (errada) => {
+    expect(await urlCom(errada)).toBe(CANONICA);
   });
 
-  it('should have a project ID in the URL', () => {
-    if (!isSupabaseHosted) return;
-    const url = new URL(SUPABASE_URL);
-    const hostParts = url.hostname.split('.');
-    expect(hostParts[0]).toBe(CURRENT_PROJECT_ID);
+  it.each([CANONICA, 'http://localhost:54321'])('%s é respeitada', async (certa) => {
+    expect(await urlCom(certa)).toBe(certa);
   });
 });

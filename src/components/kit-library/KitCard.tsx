@@ -14,7 +14,6 @@ import {
   Scale,
   Archive,
   ArchiveRestore,
-  Share2,
 } from 'lucide-react';
 import { TruncatedTooltip } from '@/components/ui/truncated-tooltip';
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,6 +24,8 @@ import { formatCurrency } from '@/lib/kit-builder';
 import { formatDateRelative } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { getKitTemplateIcon } from '@/components/kit-library/kit-template-icons';
+import { KIT_ORIGIN_LABELS } from '@/lib/kit-builder/origin';
+import type { KitOrigin } from '@/lib/kit-builder/types';
 
 export interface KitCardData {
   id: string;
@@ -43,6 +44,8 @@ export interface KitCardData {
   usageBadge?: string;
   /** Optional canonical image from a template or the saved kit snapshot. */
   coverImageUrl?: string | null;
+  /** Como o kit nasceu; kit antigo não informa. */
+  origin?: KitOrigin;
   /** Client name from the quote draft, when one was saved with the kit. */
   clientName?: string | null;
   /** ISO timestamp — powers "Editado há X". */
@@ -61,9 +64,11 @@ interface Props {
   onTogglePin?: () => void;
   /** L420 — manda o kit para a lixeira lógica ('archived') ou o reativa. */
   onToggleArchive?: () => void;
-  /** Abre o diálogo do link público (`/kit/:token`). Só em variant="mine". */
-  onShare?: () => void;
   onUseTemplate?: () => void;
+  /** Kit de um colega: não oferece excluir. */
+  shared?: boolean;
+  /** Kit de um colega com permissão só de ver: não oferece abrir para editar. */
+  readOnly?: boolean;
   isBusy?: boolean;
 
   /** Seleção múltipla para comparar kits lado a lado. */
@@ -81,8 +86,9 @@ export function KitCard({
   onToggleFavorite,
   onTogglePin,
   onToggleArchive,
-  onShare,
   onUseTemplate,
+  shared,
+  readOnly,
   isBusy,
   selectable,
   selected,
@@ -111,6 +117,7 @@ export function KitCard({
             <Icon className="h-10 w-10 opacity-50" />
           </div>
           <img
+            key={data.coverImageUrl}
             src={data.coverImageUrl}
             alt={`Capa do kit ${displayName}`}
             className="relative z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -250,6 +257,7 @@ export function KitCard({
             </span>
           )}
           {data.status === null && <span>Status não informado</span>}
+          {data.origin && <span>Origem: {KIT_ORIGIN_LABELS[data.origin]}</span>}
           {variant === 'mine' && data.clientName && (
             <span className="flex items-center gap-1">
               <Building2 className="h-3 w-3" />
@@ -277,15 +285,17 @@ export function KitCard({
           <div className="flex items-center gap-1">
             {variant === 'mine' ? (
               <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1 text-primary hover:text-primary"
-                  onClick={onEdit}
-                >
-                  {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
+                {!readOnly && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1 text-primary hover:text-primary"
+                    onClick={onEdit}
+                  >
+                    {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                )}
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -303,24 +313,6 @@ export function KitCard({
                     <TooltipContent>Duplicar kit</TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
-                {onShare && (
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={onShare}
-                          aria-label="Compartilhar kit"
-                        >
-                          <Share2 className="h-4 w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Compartilhar kit com o cliente</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                )}
                 {onToggleArchive && (
                   <Button
                     variant="ghost"
@@ -337,15 +329,17 @@ export function KitCard({
                     )}
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive"
-                  onClick={onDelete}
-                  aria-label="Excluir"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {!shared && !readOnly && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-destructive hover:text-destructive"
+                    onClick={onDelete}
+                    aria-label="Excluir"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </>
             ) : (
               <Button size="sm" onClick={onUseTemplate} disabled={isBusy} className="gap-1">

@@ -24,13 +24,16 @@ vi.mock('@/utils/proposalPdfReactGenerator', () => ({
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
-// Spy no logger estruturado para checar telemetria
-const logSpies = {
+// Spy no logger estruturado para checar telemetria.
+// `vi.mock` é içado para o topo do arquivo, então o factory pode rodar ANTES da
+// declaração de `logSpies` — o client do Supabase registra `init` no logger ao
+// ser importado. `vi.hoisted` garante que os spies existam nesse momento.
+const logSpies = vi.hoisted(() => ({
   info: vi.fn(),
   warn: vi.fn(),
   error: vi.fn(),
   debug: vi.fn(),
-};
+}));
 vi.mock('@/lib/telemetry/structuredLogger', () => ({
   createClientLogger: () => ({
     scope: 'pdf.print',

@@ -258,6 +258,18 @@ describe('quoteService.fetchQuote — hidratação de SKU composto (variante)', 
     );
   });
 
+  it('com a variante identificada, hidrata mesmo quando o SKU base tem hífen', async () => {
+    installFromMock({
+      quotes: { data: { id: 'q-6' } },
+      quote_items: {
+        data: [{ id: 'i-6', product_id: 'p', product_variant_id: 'v-1', product_sku: 'AB-100' }],
+      },
+      product_variants: { data: [{ id: 'v-1', product_id: 'p', sku: 'AB-100-7' }] },
+    });
+
+    expect((await quoteService.fetchQuote('q-6'))?.items?.[0].product_sku).toBe('AB-100-7');
+  });
+
   it('itens sem color_name não disparam lookup nem warn', async () => {
     installFromMock({
       quotes: { data: { id: 'q-5' } },

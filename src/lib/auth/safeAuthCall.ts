@@ -61,7 +61,7 @@ export interface SafeAuthOptions {
   op: string;
   /** Timeout por tentativa em ms. Default 8000. */
   timeoutMs?: number;
-  /** Máximo de tentativas totais (inclui a primeira). Default 3 (1 + 2 retries). */
+  /** Máximo de tentativas totais (inclui a primeira; mínimo 1). Default 3 (1 + 2 retries). */
   maxRetries?: number;
   /** AbortSignal externo para cancelamento (ex.: unmount). */
   signal?: AbortSignal;
@@ -236,10 +236,13 @@ export async function safeAuthCall<T>(
   const {
     op,
     timeoutMs = DEFAULT_TIMEOUT_MS,
-    maxRetries = DEFAULT_MAX_ATTEMPTS,
     signal,
     isDev = import.meta?.env?.DEV,
   } = options;
+  // `maxRetries` conta o total de tentativas, incluindo a primeira. Zero (lido
+  // como "sem repetição") fazia o laço não rodar: a chamada nunca saía e voltava
+  // como erro. O mínimo é uma tentativa.
+  const maxRetries = Math.max(1, options.maxRetries ?? DEFAULT_MAX_ATTEMPTS);
 
   const log = createClientLogger(`auth.${op}`);
   const started = Date.now();
@@ -325,7 +328,8 @@ export async function safeAuthCall<T>(
       });
   }
 
-  breakerRecordFailure(op, lastKind);
+  // Cancelamento de quem chamou não é falha do servidor: não abre o disjuntor.
+  if (!signal?.aborted) breakerRecordFailure(op, lastKind);
   log.error(`${op}_exhausted`, { attempts: maxRetries, error_kind: lastKind });
   return {
     kind: 'err',

@@ -8,7 +8,8 @@ describe('CurrencyInput · round2', () => {
     [100.585, 100.59], // hot zone — Number.EPSILON corrige
     [0.1 + 0.2, 0.3], // 0.30000000000000004
     [1.005, 1.01],
-    [-1.005, -1], // Math.round em negativo arredonda p/ cima
+    [-1.005, -1.01], // meio centavo sai do zero, como o round() do Postgres
+    [2.675, 2.68], // em binário é 2,67499999…
     [0, 0],
   ])('round2(%s) === %s', (input, expected) => {
     expect(round2(input)).toBe(expected);

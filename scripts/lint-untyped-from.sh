@@ -33,6 +33,11 @@ DEF_FILE="src/lib/supabase-untyped.ts"
 # Removê-las da allowlist requer: supabase gen types typescript --project-id <id>
 ALLOWLIST=(
   kit_component_media
+  # Gravação do fornecedor: aguardam a migration; a tela trata a falta como
+  # "ainda não disponível". Remover quando types.ts for regenerado.
+  engraving_supply_rules
+  engraving_supply_rules_history
+  engraving_supply_settings
 )
 
 if [[ ! -f "$TYPES_FILE" ]]; then
@@ -45,6 +50,10 @@ if [[ ! -d "$SRC_DIR" ]]; then
   echo "::error::diretório src/ não encontrado em $SRC_DIR"
   exit 2
 fi
+
+# Item fora do catálogo: aguardam a migration 20270103223000; a tela trata a falta como
+# "ainda não disponível". Remover quando types.ts for regenerado.
+ALLOWLIST+=(sourced_item_cost_sellers sourced_item_costs sourced_item_requests sourced_item_settings)
 
 tmp_called=$(mktemp)
 tmp_schema=$(mktemp)

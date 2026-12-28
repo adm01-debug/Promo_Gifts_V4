@@ -30,7 +30,7 @@ export interface SmCronJob {
 
 export interface SomarcasPipelineHealth {
   ts: string | null;
-  vault: { jinaApiKey: boolean; smSessionCookie: boolean };
+  vault: { smSessionCookie: boolean };
   bronze: { total: number; siteFailed: number; sitePending: number; lastScrapedAt: string | null };
   urlMap: { total: number; withUrl: number; coveragePct: number | null };
   gold: { totalProducts: number; withSiteUrl: number };
@@ -117,10 +117,11 @@ function parseSomarcas(raw: Record<string, unknown>): SomarcasPipelineHealth {
   const urlMap = rec(raw.url_map);
   const gold = rec(raw.gold);
   const jobs = Array.isArray(raw.cron_jobs) ? raw.cron_jobs : [];
+  const urlTotal = num(urlMap.total);
+  const urlWithUrl = num(urlMap.with_url);
   return {
     ts: str(raw.ts),
     vault: {
-      jinaApiKey: vault.jina_api_key === 'ok',
       smSessionCookie: vault.sm_session_cookie === 'ok',
     },
     bronze: {
@@ -130,9 +131,9 @@ function parseSomarcas(raw: Record<string, unknown>): SomarcasPipelineHealth {
       lastScrapedAt: str(bronze.last_scraped_at),
     },
     urlMap: {
-      total: num(urlMap.total),
-      withUrl: num(urlMap.with_url),
-      coveragePct: numOrNull(urlMap.coverage_pct),
+      total: urlTotal,
+      withUrl: urlWithUrl,
+      coveragePct: urlTotal > 0 ? Math.round((urlWithUrl / urlTotal) * 1000) / 10 : null,
     },
     gold: { totalProducts: num(gold.total_products), withSiteUrl: num(gold.with_site_url) },
     cronJobs: jobs.flatMap((job) =>
@@ -180,7 +181,6 @@ export function xbzAlerts(health: XbzPipelineHealth): string[] {
 /** Avisos legíveis da Só Marcas: segredo ausente, cron inativo e raspagem parada. */
 export function somarcasAlerts(health: SomarcasPipelineHealth, now: number = Date.now()): string[] {
   const alerts: string[] = [];
-  if (!health.vault.jinaApiKey) alerts.push('Segredo jina_api_key ausente no Vault.');
   if (!health.vault.smSessionCookie) alerts.push('Segredo sm_session_cookie ausente no Vault.');
   const inactive = health.cronJobs.filter((job) => !job.active).map((job) => job.name);
   if (inactive.length > 0) alerts.push(`Cron inativo: ${inactive.join(', ')}.`);

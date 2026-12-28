@@ -55,6 +55,9 @@ export function OffscreenLayoutCapture({
   }, []);
 
   useEffect(() => {
+    // Pedido encerrado (concluiu ou falhou): o mesmo registro pode ser pedido de novo.
+    // A trava de 3 tentativas abaixo continua contando.
+    if (!request) processedRef.current = null;
     if (!request || isCapturing || processedRef.current === request.recordId) return;
 
     // Trava de loop: impede mais de 3 tentativas para o mesmo recordId

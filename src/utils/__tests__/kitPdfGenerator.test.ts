@@ -215,6 +215,20 @@ describe('generateKitPDF', () => {
     expect(printed.some((t) => t.includes('250,00'))).toBe(false);
   });
 
+  it('diz que frete e tributos não estão no total, só quando há total', () => {
+    const note = 'Frete e tributos não estão incluídos neste total.';
+
+    generateKitPDF({ kitState: makeState({ items: [makeItem()] }), kitQuantity: 1 });
+    expect(textCalls.flat()).toContain(note);
+
+    textCalls.length = 0;
+    generateKitPDF({
+      kitState: makeState({ items: [makeItem({ price: 0, priceKnown: false })] }),
+      kitQuantity: 1,
+    });
+    expect(textCalls.flat()).not.toContain(note);
+  });
+
   it('imprime o piso/setup da personalização no detalhamento de preços', () => {
     generateKitPDF({
       kitState: makeState({

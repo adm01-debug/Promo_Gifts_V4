@@ -254,6 +254,7 @@ export function ConfirmedSummary({
             variant="ghost"
             className="h-9 gap-1.5 text-xs text-muted-foreground"
             onClick={handleShareWhatsApp}
+            aria-describedby="simulation-whatsapp-note"
           >
             <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
           </Button>
@@ -266,6 +267,9 @@ export function ConfirmedSummary({
             <Repeat className="h-3.5 w-3.5" /> Outra Qtd.
           </Button>
         </div>
+        <p id="simulation-whatsapp-note" className="text-center text-xs text-muted-foreground">
+          O WhatsApp envia só o texto, sem as fotos.
+        </p>
       </motion.div>
 
       {/* Duplicate qty */}

@@ -17,6 +17,8 @@
 import { supabase } from '@/integrations/supabase/client';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { logger } from '@/lib/logger';
+import { useProductsByAttributes } from './useProductsByAttributes';
+import type { AttributeFilters } from '@/components/filters/filter-panel/attributeFilters';
 
 interface UseProductsByMetadataOptions {
   datas: string[]; // commemorative_dates.slug
@@ -25,6 +27,8 @@ interface UseProductsByMetadataOptions {
   segmentos: string[]; // ramo_atividade_filho.slug
   publico: string[]; // products.target_audience values
   endomarketing: string[]; // tags.slug (e.g. 'endomarketing')
+  /** Capacidade, térmico e caderno: cruzados (E) com os demais. */
+  attributes?: AttributeFilters;
 }
 
 interface UseProductsByMetadataResult {
@@ -41,7 +45,9 @@ export function useProductsByMetadata({
   segmentos,
   publico,
   endomarketing,
+  attributes,
 }: UseProductsByMetadataOptions): UseProductsByMetadataResult {
+  const spec = useProductsByAttributes(attributes);
   const [productIds, setProductIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -146,5 +152,16 @@ export function useProductsByMetadata({
     if (filterKey !== lastFetchedKey.current || !hasFilter) fetchProductIds();
   }, [filterKey, hasFilter, fetchProductIds]);
 
-  return { productIds, hasFilter, isLoading, error };
+  const combined = useMemo(() => {
+    if (!spec.hasFilter) return productIds;
+    if (!hasFilter) return spec.productIds;
+    return new Set([...productIds].filter((id) => spec.productIds.has(id)));
+  }, [productIds, hasFilter, spec.hasFilter, spec.productIds]);
+
+  return {
+    productIds: combined,
+    hasFilter: hasFilter || spec.hasFilter,
+    isLoading: isLoading || spec.isLoading,
+    error: error ?? spec.error,
+  };
 }

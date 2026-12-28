@@ -5,13 +5,20 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { MockupLayoutButtons } from '../approval/MockupLayoutButtons';
 import { LogoPositionEditor } from '../LogoPositionEditor';
+import { rememberMockupRecord } from '@/lib/mockup-document';
 
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn(), warning: vi.fn() } }));
 
 vi.mock('../approval/MockupApprovalPreview', () => ({
-  MockupApprovalPreview: ({ open }: { open: boolean }) =>
-    open ? <div data-testid="approval-preview" /> : null,
+  MockupApprovalPreview: ({
+    open,
+    data,
+  }: {
+    open: boolean;
+    data: { documentNumber: string; date: string };
+  }) =>
+    open ? <div data-testid="approval-preview">{`${data.documentNumber} ${data.date}`}</div> : null,
 }));
 
 // Filhos pesados do editor (canvas/imagens) não interessam aqui: o que importa é o cabeçalho
@@ -27,7 +34,7 @@ const baseProps = {
   generatedMockup: null as string | null,
   product: { name: 'Caneca' },
   technique: { name: 'Silk' },
-  client: null,
+  client: { id: 'c1', name: 'ACME' },
   seller: null,
   activeArea: {
     logoWidth: 3,
@@ -59,7 +66,9 @@ function setup(over: Partial<Props> = {}) {
 const btn = (name: RegExp) => screen.getByRole('button', { name });
 
 describe('MockupLayoutButtons — Gerar Mockup / Gerar documento', () => {
-  beforeEach(() => toastError.mockReset());
+  beforeEach(() => {
+    toastError.mockReset();
+  });
 
   it('Gerar Mockup chama a geração e NÃO abre o documento', async () => {
     const { onGenerateMockup } = setup();
@@ -109,6 +118,18 @@ describe('MockupLayoutButtons — Gerar Mockup / Gerar documento', () => {
     expect(onGenerateMockup).not.toHaveBeenCalled();
   });
 
+  it('o documento manual leva o número e a data do registro gravado', () => {
+    rememberMockupRecord('https://cdn.example/gravado.png', {
+      id: 'abcdef12-0000-4000-8000-000000000000',
+      created_at: '2026-07-01T15:00:00Z',
+    });
+    setup({ generatedMockup: 'https://cdn.example/gravado.png' });
+    fireEvent.click(btn(/Gerar documento/));
+    expect(screen.getByTestId('approval-preview')).toHaveTextContent(
+      'MK-20260701-ABCDEF12 01/07/2026',
+    );
+  });
+
   it('Gerar Mockup fica desabilitado sem logo', () => {
     setup({ activeArea: { ...baseProps.activeArea, logoPreview: null } });
     expect(btn(/Gerar Mockup/)).toBeDisabled();
@@ -117,6 +138,16 @@ describe('MockupLayoutButtons — Gerar Mockup / Gerar documento', () => {
   it('Gerar Mockup fica desabilitado durante a geração', () => {
     setup({ isGeneratingMockup: true });
     expect(btn(/Gerar Mockup/)).toBeDisabled();
+  });
+
+  it('sem cliente gera o mockup, mas não o documento timbrado', async () => {
+    const { onGenerateMockup } = setup({
+      client: null,
+      generatedMockup: 'https://cdn.example/mockup.png',
+    });
+    expect(btn(/Gerar documento/)).toBeDisabled();
+    fireEvent.click(btn(/Gerar Mockup/));
+    await waitFor(() => expect(onGenerateMockup).toHaveBeenCalledTimes(1));
   });
 
   it('composição estática (Gerar Layout) continua disponível', () => {

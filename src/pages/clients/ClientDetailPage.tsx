@@ -3,7 +3,10 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useClientTopProducts, useCrmCompany } from '@/hooks/crm';
+import { ClientContactsCard } from '@/components/clients/ClientContactsCard';
+import { ClientCatalogButton } from '@/components/clients/ClientCatalogButton';
 import { ClientDetailHeader } from '@/components/clients/ClientDetailHeader';
+import { ClientHistoryCard } from '@/components/clients/ClientHistoryCard';
 import { SalesAssistantCard } from '@/components/assistant';
 import { TrendingUp } from 'lucide-react';
 import { getCompanyDisplayName } from '@/types/crm';
@@ -47,6 +50,7 @@ export default function ClientDetailPage() {
       />
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
         <ClientDetailHeader client={client} />
+        <ClientCatalogButton clientId={id} />
 
         {/*
           Encaixe do Cliente vem ACIMA de "Produtos mais comprados" porque é o
@@ -55,6 +59,10 @@ export default function ClientDetailPage() {
           O de baixo fica, para quando o histórico de pedidos for ligado.
         */}
         <SalesAssistantCard clientId={id} />
+
+        <ClientContactsCard clientId={id} />
+
+        <ClientHistoryCard clientId={id} />
 
         <Card>
           <CardHeader>

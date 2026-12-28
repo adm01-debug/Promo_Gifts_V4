@@ -7,6 +7,9 @@ import { useQuotes, type Quote } from '@/hooks/quotes/useQuotes';
 import { logger } from '@/lib/logger';
 import { hasIds } from '@/lib/supabase/empty-in-guard';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
+import { engravingPayload, personalizationEngravingPayload } from '@/lib/engraving-supply/item';
+import { useCurrentOrgId } from '@/hooks/common/useCurrentOrgId';
+import { sourcedCopy } from '@/lib/sourced-item/lines';
 export interface QuoteVersion {
   id: string;
   quote_number: string;
@@ -31,6 +34,7 @@ export interface QuoteVersion {
 export function useQuoteVersions(quoteId?: string) {
   const { user } = useAuth();
   const { fetchQuote, createQuote, logQuoteHistory } = useQuotes();
+  const organizationId = useCurrentOrgId();
   const [versions, setVersions] = useState<QuoteVersion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -172,21 +176,37 @@ export function useQuoteVersions(quoteId?: string) {
         }
 
         // Create new version via duplicate
+        const context = { organizationId, userId: user?.id ?? null };
+        const copies = await Promise.all(
+          (original.items ?? []).map((item) => sourcedCopy(item, context)),
+        );
         const items =
-          original.items?.map((item) => ({
+          original.items?.map((item, index) => ({
             product_id: item.product_id,
+            product_variant_id: item.product_variant_id,
             product_name: item.product_name,
             product_sku: item.product_sku,
             product_image_url: item.product_image_url,
             quantity: item.quantity,
             unit_price: item.unit_price,
+            ...engravingPayload(item),
             color_name: item.color_name,
             color_hex: item.color_hex,
+            size_code: item.size_code,
+            gender: item.gender,
             notes: item.notes,
+            kit_group_id: item.kit_group_id,
+            kit_name: item.kit_name,
             bitrix_product_id: item.bitrix_product_id,
+            price_updated_at: item.price_updated_at,
+            price_freshness_threshold_days: item.price_freshness_threshold_days,
+            ...copies[index],
             personalizations: item.personalizations?.map((p) => ({
               technique_id: p.technique_id,
               technique_name: p.technique_name,
+              location_code: p.location_code,
+              location_name: p.location_name,
+              personalized_quantity: p.personalized_quantity,
               colors_count: p.colors_count,
               positions_count: p.positions_count,
               area_cm2: p.area_cm2,
@@ -196,6 +216,7 @@ export function useQuoteVersions(quoteId?: string) {
               unit_cost: p.unit_cost,
               total_cost: p.total_cost,
               notes: p.notes,
+              ...personalizationEngravingPayload(p),
             })),
           })) ?? [];
 
@@ -264,7 +285,7 @@ export function useQuoteVersions(quoteId?: string) {
         setIsLoading(false);
       }
     },
-    [user, fetchQuote, createQuote, logQuoteHistory, fetchVersions],
+    [user, organizationId, fetchQuote, createQuote, logQuoteHistory, fetchVersions],
   );
 
   return {

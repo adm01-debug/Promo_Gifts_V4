@@ -17,13 +17,14 @@ import { StockThresholdsLegend } from './StockThresholdsLegend';
 import type { ProductStockSummary } from '@/types/stock';
 import { cn } from '@/lib/utils';
 
-type BucketKey = 'critical' | 'healthy' | 'low' | 'out';
+type BucketKey = 'critical' | 'healthy' | 'incoming' | 'low' | 'out';
 
 const TAB_META: Record<BucketKey, { label: string; testid: string; tone: string }> = {
   healthy: { label: 'Adequado', testid: 'tab-healthy', tone: 'text-success' },
   low: { label: 'Baixo', testid: 'tab-low', tone: 'text-warning' },
   critical: { label: 'Crítico', testid: 'tab-critical', tone: 'text-destructive' },
   out: { label: 'Sem estoque', testid: 'tab-out', tone: 'text-muted-foreground' },
+  incoming: { label: 'Em trânsito', testid: 'tab-incoming', tone: 'text-primary' },
 };
 
 interface Props {
@@ -82,6 +83,7 @@ export function StockHealthBreakdownDrawer({ open, onOpenChange, products }: Pro
       low: buckets.low.length,
       critical: buckets.critical.length,
       out: buckets.out.length,
+      incoming: buckets.incoming.length,
     }),
     [buckets],
   );
@@ -126,7 +128,7 @@ export function StockHealthBreakdownDrawer({ open, onOpenChange, products }: Pro
           onValueChange={(v) => setTab(v as BucketKey)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid h-auto w-full grid-cols-3 sm:grid-cols-5">
             {(Object.entries(TAB_META) as [BucketKey, (typeof TAB_META)[BucketKey]][]).map(
               ([k, meta]) => (
                 <TabsTrigger key={k} value={k} data-testid={meta.testid}>

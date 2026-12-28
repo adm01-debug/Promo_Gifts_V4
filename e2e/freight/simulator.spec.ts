@@ -9,7 +9,7 @@
  *
  * Tags: @freight @simulator @e2e
  */
-import { test, expect } from '../fixtures/test-base';
+import { test, expect, requireAuth } from '../fixtures/test-base';
 import { gotoAndSettle } from '../helpers/nav';
 
 test.describe('Simulador de Volumes de Frete @freight', () => {
@@ -50,7 +50,7 @@ test.describe('Simulador de Volumes de Frete @freight', () => {
     await expect(cep).toHaveValue('13015-000');
 
     const hint = page.getByTestId('simulator-cep-hint');
-    await expect(hint).toContainText(/cotação: disponível em breve/i, { timeout: 10_000 });
+    await expect(hint).toContainText(/já vale para a cotação de frete/i, { timeout: 10_000 });
   });
 
   test('leva para o orçamento com autosave', async ({ page }) => {

@@ -13,7 +13,7 @@ import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { FREIGHT_QUERY_KEYS } from '@/hooks/freight/keys';
+import { invalidateProductCaches } from '@/hooks/products/productCacheInvalidation';
 import {
   fetchPromobrindProductById,
   getProductImageUrl,
@@ -31,6 +31,7 @@ import {
   withoutPriceFreshnessThreshold,
 } from '@/components/admin/products/priceFreshnessFallback';
 import { precosParaSalvar } from '@/components/admin/products/precosParaSalvar';
+import { toSafeCostPrice } from '@/components/admin/products/productPriceRounding';
 import { Loader2, ArrowLeft, History, Pencil, Copy, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -282,10 +283,7 @@ export default function AdminProductFormPage() {
       // sem isso, cost_price=0.001 passa na validação JS mas o banco arredonda
       // para 0.00 (numeric(10,2)) e falha o CHECK chk_cost_price_not_zero.
       // fix_version: safecostprice-round-20260627
-      const roundedCostPrice =
-        typeof data.cost_price === 'number' ? Math.round(data.cost_price * 100) / 100 : null;
-      const safeCostPrice =
-        roundedCostPrice !== null && roundedCostPrice > 0 ? roundedCostPrice : null;
+      const safeCostPrice = toSafeCostPrice(data.cost_price);
       const fitLen = (s: string | null | undefined, min: number, max: number): string | null => {
         const v = (s ?? '').toString().trim();
         return v.length >= min && v.length <= max ? v : null;
@@ -482,7 +480,7 @@ export default function AdminProductFormPage() {
         }
 
         // Medidas em cache (plano de volumes do orçamento) ficariam velhas por até 5 min.
-        void queryClient.invalidateQueries({ queryKey: FREIGHT_QUERY_KEYS.productMeasuresAll });
+        invalidateProductCaches(queryClient);
         toast.success('Produto atualizado com sucesso');
         const refreshed = await fetchPromobrindProductById(product.id);
         // a view v_products_public não traz ships_separately: mantém o valor salvo
@@ -508,7 +506,7 @@ export default function AdminProductFormPage() {
           );
         }
 
-        void queryClient.invalidateQueries({ queryKey: FREIGHT_QUERY_KEYS.productMeasuresAll });
+        invalidateProductCaches(queryClient);
         if (newProduct) {
           await logAction({
             action: 'INSERT',

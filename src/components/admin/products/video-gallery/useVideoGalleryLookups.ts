@@ -2,10 +2,13 @@
  * Leituras auxiliares da galeria de vídeos do produto: variações, vínculos vídeo↔variação e
  * validação técnica (`video_validation_log`).
  */
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { dbInvoke } from '@/lib/db/postgrest';
 import { logger } from '@/lib/logger';
+import { videoVariantLinksQuery } from '@/hooks/products/useVideoVariantLinks';
 import type { VariantLink, VideoVariant } from './types';
 import { latestValidationByVideo, type VideoValidation } from './videoValidation';
 
@@ -43,19 +46,15 @@ export function useVideoVariants(productId?: string) {
 }
 
 export function useVideoVariantLinks(productId?: string) {
-  return useQuery<VariantLink[]>({
-    queryKey: ['video-variant-links', productId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('video_variant_links')
-        .select('*')
-        .eq('product_id', productId || '');
-      if (error) return [];
-      return data || [];
-    },
+  const query = useQuery<VariantLink[]>({
+    ...videoVariantLinksQuery(productId),
     enabled: !!productId,
     staleTime: 2 * 60 * 1000,
   });
+  useEffect(() => {
+    if (query.isError) toast.error('Não foi possível carregar os vínculos de vídeo com variações.');
+  }, [query.isError]);
+  return query;
 }
 
 /** Só o registro mais recente de cada vídeo. Falha é silenciosa (o selo some) para não travar a galeria. */

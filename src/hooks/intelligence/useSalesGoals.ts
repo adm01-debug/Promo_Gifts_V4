@@ -184,8 +184,9 @@ export function useSalesGoals() {
         .from('quotes')
         .select('status,total')
         .eq('seller_id', user.id)
-        .gte('created_at', `${activeGoal.start_date}T00:00:00`)
-        .lte('created_at', `${activeGoal.end_date}T23:59:59.999`);
+        // Limites do dia no fuso de quem vende; `created_at` é timestamptz.
+        .gte('created_at', new Date(`${activeGoal.start_date}T00:00:00`).toISOString())
+        .lte('created_at', new Date(`${activeGoal.end_date}T23:59:59.999`).toISOString());
 
       if (error) throw error;
       return data ?? [];

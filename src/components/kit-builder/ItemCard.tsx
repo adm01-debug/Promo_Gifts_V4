@@ -33,11 +33,31 @@ interface ItemCardProps {
 function getItemAttributes(item: KitItem): string[] {
   const attributes: string[] = [];
   if (item.material) attributes.push(item.material);
-  if (item.width > 0 && item.height > 0 && item.depth > 0 && item.dimensionsKnown !== false) {
+  if (!isDimensionsUnverified(item)) {
     attributes.push(formatDimensions(item.width, item.height, item.depth));
+  } else if (item.dimensionsKnown === false) {
+    // Medida estimada pela UI não pode virar "L × A × P cm" — parece catálogo
+    // e não é. O rótulo abaixo é o único sinal que separa os dois casos na tela.
+    attributes.push('Medidas a confirmar');
   }
   if (item.category) attributes.push(item.category);
   return attributes.slice(0, 3);
+}
+
+/**
+ * Verdadeiro quando o card não tem as três medidas de catálogo. Vale para a
+ * estimativa da UI (`dimensionsKnown === false`) e para item sem medida alguma.
+ * O atributo `data-dimensions-known` exposto no card deriva daqui.
+ */
+export function isDimensionsUnverified(item: KitItem): boolean {
+  return (
+    item.dimensionsKnown === false || !(item.width > 0 && item.height > 0 && item.depth > 0)
+  );
+}
+
+/** Código do produto: é por ele que o vendedor confere com o fornecedor. */
+function SkuLine({ sku }: { sku: string }) {
+  return <p className="truncate font-mono text-[11px] text-muted-foreground">{sku}</p>;
 }
 
 /**
@@ -145,14 +165,15 @@ function AddButton({
         variant="outline"
         size="sm"
         className="ml-auto shrink-0 focus-visible:ring-2 focus-visible:ring-primary/60"
+        aria-label={`Adicionado: remover ${item.name} do kit`}
         onClick={(e) => {
           e.stopPropagation();
           if (selectedItem) onRemove(selectedItem);
         }}
       >
         <Check className="mr-1 h-3 w-3 text-success" />
-        <span className="group-hover:hidden">Adicionado</span>
-        <span className="hidden group-hover:inline">Remover</span>
+        <span className="group-focus-within:hidden group-hover:hidden">Adicionado</span>
+        <span className="hidden group-focus-within:inline group-hover:inline">Remover</span>
       </Button>
     );
   }
@@ -185,11 +206,13 @@ export function ItemCard({
   const fits = item.compatibility?.fits !== false;
   const cantFit = boxSelected && !fits;
   const attributes = getItemAttributes(item);
+  const dimensionsUnverified = isDimensionsUnverified(item);
 
   if (view === 'list') {
     return (
       <Card
         data-testid="item-option"
+        data-dimensions-known={dimensionsUnverified ? 'false' : 'true'}
         onClick={() => !cantFit && onAdd(item)}
         className={cn(
           'group rounded-xl transition-all duration-200',
@@ -199,7 +222,7 @@ export function ItemCard({
           !cantFit && !isSelected && 'cursor-pointer hover:border-primary/40 hover:bg-card',
         )}
       >
-        <CardContent className="flex items-center gap-3 p-2.5">
+        <CardContent className="flex flex-wrap items-center gap-3 p-2.5 sm:flex-nowrap">
           <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-md bg-secondary">
             {item.imageUrl ? (
               <img
@@ -214,8 +237,9 @@ export function ItemCard({
               </div>
             )}
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[60%] flex-1 sm:min-w-0">
             <h4 className="truncate text-sm font-medium">{item.name}</h4>
+            {item.sku && <SkuLine sku={item.sku} />}
             {attributes.length > 0 && (
               <p className="truncate text-xs text-muted-foreground">{attributes.join(' · ')}</p>
             )}
@@ -227,7 +251,11 @@ export function ItemCard({
             {formatKitLinePrice(item)}
           </span>
           {boxSelected && <CompatibilityBadge item={item} />}
-          <FavoriteToggleButton productId={item.id} productName={item.name} />
+          <FavoriteToggleButton
+            productId={item.id}
+            productName={item.name}
+            price={item.priceKnown === false ? undefined : item.price}
+          />
           <AddButton
             isSelected={isSelected}
             cantFit={cantFit}
@@ -244,6 +272,7 @@ export function ItemCard({
   return (
     <Card
       data-testid="item-option"
+      data-dimensions-known={dimensionsUnverified ? 'false' : 'true'}
       onClick={() => !cantFit && onAdd(item)}
       className={cn(
         'group flex flex-col overflow-hidden rounded-xl transition-all duration-200 will-change-transform',
@@ -272,11 +301,13 @@ export function ItemCard({
         <FavoriteToggleButton
           productId={item.id}
           productName={item.name}
+          price={item.priceKnown === false ? undefined : item.price}
           className="absolute right-1.5 top-1.5 bg-background/80 backdrop-blur-sm hover:bg-background"
         />
       </div>
       <CardContent className="flex flex-1 flex-col p-3">
         <h4 className="truncate text-sm font-medium">{item.name}</h4>
+        {item.sku && <SkuLine sku={item.sku} />}
         {attributes.length > 0 && (
           <p className="truncate text-xs text-muted-foreground">{attributes.join(' · ')}</p>
         )}

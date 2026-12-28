@@ -37,7 +37,7 @@ const socialButtonClass = (...parts: Array<string | false | null | undefined>) =
     .filter(Boolean)
     .join(' ');
 
-interface SocialLoginButtonsProps {
+export interface SocialLoginButtonsProps {
   /**
    * Disparado quando o login social falha — habilita fallback para e-mail/senha.
    * `opts.autoFallback`: true quando a falha foi por timeout/silencioso, indicando

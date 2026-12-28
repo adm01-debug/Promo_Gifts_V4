@@ -13,7 +13,11 @@ import { useBadgeVisibilityStore } from '@/stores/useBadgeVisibilityStore';
 
 // BUG-HP-05 FIX (2026-06-21): Intl.NumberFormat dentro de formatPrice era recriado a cada render.
 const priceFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const formatPrice = (price: number) => priceFormatter.format(price);
+// Produto sem sale_price chega com price=0 do mapper: não pode anunciar "R$ 0,00".
+const formatPrice = (price: number) =>
+  typeof price === 'number' && Number.isFinite(price) && price > 0
+    ? priceFormatter.format(price)
+    : 'Preço a consultar';
 
 interface ProductHoverPreviewProps {
   product: Product;

@@ -66,8 +66,8 @@ describe('WebhookOutboxPanel', () => {
           counts: { dead_letter: 1, sent: 1 },
           oldest_pending_at: null,
           items: [
-            { ...base, id: 'a', event: 'kit.shared', status: 'dead_letter' },
-            { ...base, id: 'b', event: 'kit.shared', status: 'sent' },
+            { ...base, id: 'a', event: 'kit.created', status: 'dead_letter' },
+            { ...base, id: 'b', event: 'kit.created', status: 'sent' },
           ],
         },
       }),

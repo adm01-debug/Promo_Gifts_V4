@@ -87,6 +87,7 @@ vi.mock('sonner', () => ({
 // harness (sem rede) e o <img> nunca aparece — os testes abaixo continuam
 // verificando o comportamento de PersonalizationPreview, não a assinatura.
 vi.mock('@/hooks/storage/useSignedPersonalizationImageUrl', () => ({
+  signPersonalizationImageUrl: async (value: string | null | undefined) => value ?? null,
   useSignedPersonalizationImageUrl: (value: string | null | undefined) => ({
     signedUrl: value ?? null,
     isLoading: false,
@@ -326,5 +327,32 @@ describe('PersonalizationConfig async behavior', () => {
     // O rótulo "Frente" ganha sufixo sr-only quando é a face da área escolhida.
     fireEvent.click(screen.getByRole('button', { name: /^Frente/ }));
     expect(screen.getByAltText('Arte enviada para personalização')).toBeInTheDocument();
+  });
+
+  it('duas áreas cadastradas viram exatamente duas opções no seletor', async () => {
+    window.HTMLElement.prototype.hasPointerCapture = vi.fn().mockReturnValue(false);
+    render(<Harness />);
+    const [areaSelect] = await screen.findAllByRole('combobox', { name: /área de aplicação/i });
+
+    fireEvent.keyDown(areaSelect as HTMLElement, { key: 'ArrowDown' });
+
+    const options = await screen.findAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual([
+      expect.stringContaining('Frente'),
+      expect.stringContaining('Lateral'),
+    ]);
+  });
+
+  it('produto sem área cadastrada não mostra o seletor de área', () => {
+    mocks.productCustomizationOptions.mockReturnValue({
+      data: { locations: [] },
+      isLoading: false,
+    });
+    render(<Harness />);
+
+    expect(screen.queryByRole('combobox', { name: /área de aplicação/i })).toBeNull();
+    expect(screen.getAllByText('Nenhuma técnica disponível para este produto').length).toBeGreaterThan(
+      0,
+    );
   });
 });

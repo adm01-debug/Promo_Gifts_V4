@@ -129,18 +129,21 @@ test.describe("@regression /estoque — tabela sticky (toolbar + thead)", () => 
         (el) => getComputedStyle(el.querySelector("th") ?? el).fontSize,
       );
 
+      // Visual regression before/after em memória: evita depender de baselines
+      // PNG ausentes na primeira execução da pipeline e ainda detecta mudança
+      // visual na toolbar/thead após o scroll interno.
+      const toolbarBeforePng = await toolbar.screenshot({ animations: "disabled" });
+      const theadBeforePng = await thead.screenshot({ animations: "disabled" });
+
+      // As posições são lidas depois das capturas: `screenshot` rola a PÁGINA até
+      // o elemento, e medir antes acusava o deslocamento da página como se o
+      // cabeçalho tivesse saído do lugar.
       const toolbarBefore = await toolbar.boundingBox();
       const theadBefore = await thead.boundingBox();
       if (!toolbarBefore || !theadBefore) {
         expect(false, "[E108] bounding boxes indisponíveis").toBeTruthy();
         return;
       }
-
-      // Visual regression before/after em memória: evita depender de baselines
-      // PNG ausentes na primeira execução da pipeline e ainda detecta mudança
-      // visual na toolbar/thead após o scroll interno.
-      const toolbarBeforePng = await toolbar.screenshot({ animations: "disabled" });
-      const theadBeforePng = await thead.screenshot({ animations: "disabled" });
 
       // Métrica: tempo de scroll + nº de frames (proxy de fluidez)
       const metrics = await scroll.evaluate(async (el) => {

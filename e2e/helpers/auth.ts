@@ -22,6 +22,7 @@ import { Sel } from "../fixtures/selectors";
 import { authSetupProducedNoSession, test } from "../fixtures/test-base";
 import { rewriteCiSharedIpLockout } from "./ci-auth-lockout";
 import { gotoAndSettle, waitForRouteIdle } from "./nav";
+import { totpCode } from "./totp";
 import { clickTestId } from "./waits";
 
 export interface LoginCreds {
@@ -226,7 +227,7 @@ function createNetworkLog(page: Page) {
   const label = (url: string, method: string): string | null => {
     const m = /\/(auth\/v1|functions\/v1|rest\/v1)\/([^?]*)/.exec(url);
     if (m) return `${method} ${m[1]}/${m[2]}`;
-    try { if (new URL(url).hostname === 'api.ipify.org') return `${method} ipify`; } catch {}
+    if (URL.canParse(url) && new URL(url).hostname === 'api.ipify.org') return `${method} ipify`;
     return null;
   };
   const onRequest = (req: Request) => {
@@ -392,4 +393,25 @@ export async function expectUnauthenticated(page: Page): Promise<void> {
   await expect(page, "deveria estar deslogado / em /login").toHaveURL(LOGIN_URL_RE, {
     timeout: 5_000,
   });
+}
+
+/**
+ * Responde o desafio de MFA (AdminRoute/DevRoute exigem AAL2 de supervisor
+ * para cima) com o código TOTP gerado do segredo E2E_<PAPEL>_TOTP_SECRET.
+ * Sem o segredo, ou sem o diálogo na tela, não faz nada: o spec decide se pula.
+ */
+export async function passarMfaSePedido(page: Page, role: Role): Promise<boolean> {
+  const secret = process.env[`E2E_${role.toUpperCase()}_TOTP_SECRET`];
+  if (!secret) return false;
+  const dialog = page.getByTestId("mfa-challenge-dialog");
+  const pediu = await dialog
+    .waitFor({ state: "visible", timeout: 10_000 })
+    .then(() => true, () => false);
+  if (!pediu) return false;
+  // Evita gerar o código nos 3 s finais da janela de 30 s.
+  if (Date.now() % 30_000 > 27_000) await page.waitForTimeout(3_500);
+  await page.getByTestId("mfa-challenge-code-input").fill(totpCode(secret));
+  await page.getByTestId("mfa-challenge-verify").click();
+  await dialog.waitFor({ state: "hidden", timeout: 30_000 });
+  return true;
 }

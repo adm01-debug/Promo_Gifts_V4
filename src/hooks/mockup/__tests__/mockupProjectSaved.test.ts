@@ -253,3 +253,108 @@ describe('ficha de aprovação que falha: avisa o vendedor e libera o pedido', (
     );
   });
 });
+
+describe('useMockupCompletionStatus: gravação que falhou', () => {
+  const area = AREAS[0];
+  const falhou = (over: Record<string, unknown> = {}) =>
+    generatorState({
+      lastSavedRecordId: null,
+      lastSavedMockupUrl: null,
+      saveFailure: { url: 'u1', area },
+      recordSave: vi.fn(),
+      saveMockupToHistory: vi.fn().mockResolvedValue('rec-novo'),
+      ...over,
+    });
+
+  it('mostra o erro da imagem exibida e repete só a gravação', async () => {
+    const mg = falhou();
+    const { result } = statusHook(mg);
+    expect(result.current.projectSave.status).toBe('error');
+
+    await act(() => {
+      result.current.projectSave.onRetry?.();
+      return Promise.resolve();
+    });
+
+    expect(mg.saveMockupToHistory).toHaveBeenCalledWith('u1', area);
+    expect(mg.recordSave).toHaveBeenCalledWith('u1', area, 'rec-novo');
+    expect(mg.fetchHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('repetição que falha de novo mantém o botão e não recarrega o histórico', async () => {
+    const mg = falhou({ saveMockupToHistory: vi.fn().mockResolvedValue(null) });
+    const { result } = statusHook(mg);
+
+    await act(() => {
+      result.current.projectSave.onRetry?.();
+      return Promise.resolve();
+    });
+
+    expect(mg.recordSave).toHaveBeenCalledWith('u1', area, null);
+    expect(mg.fetchHistory).not.toHaveBeenCalled();
+    expect(result.current.projectSave.status).toBe('error');
+  });
+
+  it('falha de OUTRA imagem não marca a exibida', () => {
+    const { result } = statusHook(falhou({ saveFailure: { url: 'outra', area } }));
+    expect(result.current.projectSave.status).toBe('idle');
+  });
+});
+
+describe('useMockupCompletionStatus — ficha de aprovação', () => {
+  const saved = {
+    generatedMockup: 'https://cdn.example.com/a.png',
+    generationError: null,
+    projectResetCount: 0,
+    lastSavedRecordId: 'rec-1',
+    lastSavedMockupUrl: 'https://cdn.example.com/a.png',
+    setLastSavedRecordId: () => undefined,
+    setLastSavedMockupUrl: () => undefined,
+    fetchHistory: () => undefined,
+    saveFailure: null,
+    recordSave: () => undefined,
+    saveMockupToHistory: () => Promise.resolve(null),
+  } as unknown as StatusArgs[0];
+
+  it('fica em andamento com o pedido e conclui quando a captura termina', () => {
+    const request = { recordId: 'rec-1' };
+    const { result } = renderHook(() => useMockupCompletionStatus(saved, request));
+    expect(result.current.sheet.status).toBe('running');
+    act(() => result.current.handleLayoutCaptured('rec-1'));
+    expect(result.current.sheet.status).toBe('done');
+  });
+
+  it('mostra a falha só da ficha, mantendo o projeto salvo', () => {
+    const request = { recordId: 'rec-1' };
+    const { result } = renderHook(() => useMockupCompletionStatus(saved, request));
+    act(() => result.current.handleLayoutFailed('rec-1'));
+    expect(result.current.sheet.status).toBe('error');
+    expect(result.current.projectSave.status).toBe('done');
+  });
+
+  it('a ficha que falhou pode ser pedida de novo para o mesmo registro', () => {
+    const setId = vi.fn();
+    const setUrl = vi.fn();
+    const mg = {
+      ...saved,
+      lastSavedArea: AREAS[0],
+      lastSavedLayoutMode: 'ai',
+      setLastSavedRecordId: setId,
+      setLastSavedMockupUrl: setUrl,
+      setLastSavedArea: vi.fn(),
+      setLastSavedLayoutMode: vi.fn(),
+    } as unknown as StatusArgs[0];
+    const request = { recordId: 'rec-1' };
+    const { result } = renderHook(() => useMockupCompletionStatus(mg, request));
+    act(() => result.current.handleLayoutFailed('rec-1'));
+    setId.mockClear();
+    setUrl.mockClear();
+
+    act(() => {
+      result.current.sheet.onRetry?.();
+    });
+
+    expect(setUrl).toHaveBeenCalledWith('https://cdn.example.com/a.png');
+    expect(setId).toHaveBeenCalledWith('rec-1');
+  });
+});

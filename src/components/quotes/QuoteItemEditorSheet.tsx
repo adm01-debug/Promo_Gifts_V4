@@ -18,6 +18,8 @@ import { QuoteItemsList } from './QuoteItemsList';
 import { QuoteProductCustomization } from './QuoteProductCustomization';
 import { QuoteItemMockups } from './QuoteItemMockups';
 import type { QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes/quoteTypes';
+import type { EngravingPatch } from '@/lib/engraving-supply/item';
+import { isSourcedItem } from '@/lib/sourced-item/item';
 
 interface QuoteItemEditorSheetProps {
   open: boolean;
@@ -35,6 +37,10 @@ interface QuoteItemEditorSheetProps {
    * Opcional para não quebrar callers que não gerenciam mockups.
    */
   onMockupUrlsChange?: (index: number, paths: string[]) => void;
+  /** Gravação feita pelo fornecedor: aviso no item e troca para gravar por fora. */
+  onEngravingChange?: (index: number, patch: EngravingPatch) => void;
+  /** Item cotado: valor novo depois de "Atualizar valor". */
+  onSourcedItemChange?: (index: number, patch: Partial<QuoteItem>) => void;
   /** Cliente do orçamento — habilita o seletor de mockups salvos. */
   clientId?: string | null;
   clientName?: string | null;
@@ -65,6 +71,8 @@ export function QuoteItemEditorSheet({
   onConfirmPrice,
   onPersonalizationsChange,
   onMockupUrlsChange,
+  onEngravingChange,
+  onSourcedItemChange,
   clientId,
   clientName,
   formatCurrency,
@@ -99,8 +107,11 @@ export function QuoteItemEditorSheet({
           // Capture-phase intercept: fires before native element handling and before
           // Radix's document listener. Works cross-browser including Firefox, where
           // input elements may absorb ESC without propagating to Radix's layer system.
-          // ConfirmDialog and other portal dialogs capture ESC in their own subtree
-          // before this fires, so nested dialogs are not affected.
+          // Portal dialogs (ConfirmDialog etc.) são filhos React deste painel, então a
+          // captura passa por aqui ANTES deles: Esc dentro de outro diálogo é dele.
+          const alvo = e.target instanceof Element ? e.target : null;
+          const dialogo = alvo?.closest('[role="dialog"],[role="alertdialog"]');
+          if (dialogo && dialogo !== e.currentTarget) return;
           if (e.key === 'Escape' && hasUnsavedChanges) {
             e.stopPropagation();
             e.preventDefault();
@@ -154,19 +165,34 @@ export function QuoteItemEditorSheet({
                 }}
                 onRestore={onRestore ? (it) => onRestore(it, index) : undefined}
                 onConfirmPrice={() => onConfirmPrice(index)}
+                onEngravingChange={
+                  onEngravingChange ? (_, patch) => onEngravingChange(index, patch) : undefined
+                }
+                onSourcedChange={
+                  onSourcedItemChange
+                    ? (_, patch) => onSourcedItemChange(index, patch)
+                    : undefined
+                }
                 onTogglePersonalization={() => {
                   /* sempre aberto dentro do sheet */
                 }}
                 expandedItems={new Set([0])}
                 renderPersonalization={() => (
                   <>
-                    <QuoteProductCustomization
-                      productId={item.product_id}
-                      quantity={item.quantity}
-                      existingPersonalizations={item.personalizations}
-                      onPersonalizationsChange={(p) => onPersonalizationsChange(index, p)}
-                      layout="stacked"
-                    />
+                    {isSourcedItem(item) ? (
+                      <p className="text-xs text-muted-foreground">
+                        Item cotado não tem tabela de gravação: a gravação vem junto na cotação do
+                        fornecedor.
+                      </p>
+                    ) : (
+                      <QuoteProductCustomization
+                        productId={item.product_id}
+                        quantity={item.quantity}
+                        existingPersonalizations={item.personalizations}
+                        onPersonalizationsChange={(p) => onPersonalizationsChange(index, p)}
+                        layout="stacked"
+                      />
+                    )}
                     <div className="mt-3">
                       <QuoteItemMockups
                         clientId={clientId}

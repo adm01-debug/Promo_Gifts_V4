@@ -138,7 +138,8 @@ export const authService = {
     });
   },
 
-  async signOut() {
+  /** Encerra só este aparelho; `allDevices` derruba as sessões da pessoa em todos. */
+  async signOut({ allDevices = false }: { allDevices?: boolean } = {}) {
     try {
       await Promise.race([
         supabase.rpc('log_user_logout'),
@@ -149,7 +150,7 @@ export const authService = {
     } catch (err) {
       logger.warn('log_user_logout failed', { err: String(err) });
     }
-    return supabase.auth.signOut({ scope: 'global' });
+    return supabase.auth.signOut({ scope: allDevices ? 'global' : 'local' });
   },
 
   async fetchAAL() {

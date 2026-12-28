@@ -29,11 +29,13 @@ export const checkAccess = (
       if (!safeRoles.includes('dev')) {
         return { allowed: false, reason: 'insufficient_role' };
       }
-    } else if (
-      requiredRole === 'supervisor' ||
-      requiredRole === 'admin' ||
-      requiredRole === 'manager'
-    ) {
+    } else if (requiredRole === 'admin') {
+      // Igual a public.is_admin() (migration 20261224230000): dev, admin ou manager.
+      // Supervisor não é admin no banco; a tela recusaria ao salvar.
+      if (!safeRoles.some((r) => ['dev', 'admin', 'manager'].includes(r))) {
+        return { allowed: false, reason: 'insufficient_role' };
+      }
+    } else if (requiredRole === 'supervisor' || requiredRole === 'manager') {
       // Papéis de gestão exigem supervisor-ou-acima.
       if (!isSupervisorOrAbove) {
         return { allowed: false, reason: 'insufficient_role' };

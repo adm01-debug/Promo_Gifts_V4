@@ -163,6 +163,8 @@ function mirrorToUsagePipeline(payload: SubstituteAppliedPayload, clientTs: stri
       body,
       headers: child.headers(),
       op: 'analytics.intelligence_substitute_applied',
+      // Uma tentativa: o registro é um insert simples e contaria a conversão duas vezes.
+      maxRetries: 1,
     })
       .then(({ error }) => {
         if (error) {

@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { IntegrationsHealthCard } from '../IntegrationsHealthCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { toast } from 'sonner';
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge: vi.fn() }));
@@ -97,6 +98,23 @@ describe('IntegrationsHealthCard — confirmação das ações destrutivas', () 
       expect(invokeEdge).toHaveBeenCalledWith('connections-hub-audit', DESTRUCTIVE_BODY);
     });
     expect(invokeEdge).toHaveBeenCalledTimes(1);
+  });
+
+  it('não anuncia sucesso quando o relatório traz a falha da rotina', async () => {
+    const user = userEvent.setup();
+    vi.mocked(invokeEdge).mockResolvedValue({
+      data: {
+        checks: { cron_jobs: [{ name: 'webhook-retry-failed', detail: 'fn x: permissão negada' }] },
+      },
+      error: null,
+    } as never);
+    renderCard();
+
+    await user.click(screen.getByRole('button', { name: /Retry \+ limpeza real/i }));
+    await user.click(await screen.findByTestId('connections-hub-real-actions-confirm-yes'));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('cancelar a confirmação não dispara a ação destrutiva', async () => {

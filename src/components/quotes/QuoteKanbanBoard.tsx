@@ -267,6 +267,7 @@ interface QuoteKanbanBoardProps {
 
 export function QuoteKanbanBoard({ quotes }: QuoteKanbanBoardProps) {
   const { updateQuoteStatus } = useQuotes();
+  const navigate = useNavigate();
   const [activeQuote, setActiveQuote] = useState<Quote | null>(null);
   /** IDs dos cards que estão sendo salvos — exibe animate-pulse enquanto a mutação está pendente. */
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
@@ -367,6 +368,15 @@ export function QuoteKanbanBoard({ quotes }: QuoteKanbanBoardProps) {
         toast.info(CHAMPIONS_OWNERSHIP_MESSAGE, { description: CHAMPIONS_OWNERSHIP_DETAIL });
         return;
       }
+      // Só mudar o status não cria o pedido ao gestor: a aprovação nasce no orçamento.
+      if (targetStatus === 'pending_approval') {
+        const abrir = () => navigate(`/orcamentos/${draggedQuote.id}/editar`);
+        toast.info('A aprovação é pedida dentro do orçamento', {
+          description: 'Abra o orçamento e use "Solicitar aprovação".',
+          action: { label: 'Abrir', onClick: abrir },
+        });
+        return;
+      }
       if (!isValidQuoteTransition(draggedQuote.status, targetStatus)) {
         toast.error('Transição inválida', {
           description: `Não é possível mover de "${columns.find((c) => c.id === draggedQuote.status)?.title}" para "${columns.find((c) => c.id === targetStatus)?.title}"`,
@@ -389,6 +399,7 @@ export function QuoteKanbanBoard({ quotes }: QuoteKanbanBoardProps) {
           // 🎉 Celebration when quote is approved
           if (targetStatus === 'approved') {
             confetti({
+              disableForReducedMotion: true,
               particleCount: 80,
               spread: 60,
               origin: { y: 0.7 },

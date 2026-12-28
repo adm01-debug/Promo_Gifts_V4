@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { LogoutEverywhereButton } from './LogoutEverywhereButton';
 
 interface KnownDevice {
   id: string;
@@ -130,6 +131,7 @@ export function KnownDevicesManager({ targetUserId }: KnownDevicesManagerProps) 
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {!isManagingOther && <LogoutEverywhereButton />}
         {devices.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum dispositivo registrado ainda.</p>
         ) : (

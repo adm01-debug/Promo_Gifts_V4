@@ -66,7 +66,9 @@ describe('failureDoErro', () => {
 });
 
 describe('requestFreightQuote', () => {
-  beforeEach(() => h.invokeEdge.mockReset());
+  beforeEach(() => {
+    h.invokeEdge.mockReset();
+  });
 
   it('nao chama a edge quando o pedido esta fora do contrato', async () => {
     const r = await requestFreightQuote({ ...PEDIDO, destination_cep: '01310100' });
@@ -84,7 +86,7 @@ describe('requestFreightQuote', () => {
     expect(r.response.quote_id).toBe('q-1');
     expect(h.invokeEdge).toHaveBeenCalledWith('freight-quote', expect.objectContaining({
       body: PEDIDO,
-      maxRetries: 0,
+      maxRetries: 1,
       preserveErrorData: true,
     }));
   });

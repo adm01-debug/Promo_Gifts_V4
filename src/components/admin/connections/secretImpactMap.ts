@@ -63,7 +63,6 @@ const CRM_FULL: SecretImpact = {
   flows: [
     'Busca de empresas/contatos no carrinho e orçamento',
     'Sincronização de orçamento com Promo Champions',
-    'Aprovação pública e assinatura eletrônica (lookup de cliente)',
   ],
   severity: 'high',
 };

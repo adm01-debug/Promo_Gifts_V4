@@ -100,3 +100,24 @@ export function carryPersonalizationToReplacement(
   const newLineId = getKitItemLineId(normalizeKitItemLine(newItem));
   return { ...personalization, items: { ...rest, [newLineId]: config } };
 }
+
+/**
+ * O que a troca joga fora quando o substituto não aceita gravação, uma linha por
+ * perda. `null` = nada configurado se perde e a troca segue sem perguntar.
+ */
+export function describeItemSwapLoss(
+  personalization: KitPersonalization,
+  oldItemId: string,
+  newItem: KitItem,
+): string[] | null {
+  const carried = personalization.items[oldItemId];
+  if (!carried || newItem.allowsPersonalization !== false) return null;
+  if (!carried.enabled && !carried.techniqueId && !carried.artworkUrl) return null;
+
+  const area = carried.positionName ?? carried.position;
+  return [
+    carried.techniqueName ? `Técnica: ${carried.techniqueName}` : 'Gravação configurada',
+    ...(area ? [`Área de aplicação: ${area}`] : []),
+    ...(carried.artworkUrl ? ['Arte anexada a esta linha'] : []),
+  ];
+}

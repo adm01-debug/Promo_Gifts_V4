@@ -27,8 +27,6 @@ interface Props {
   }) => Promise<void>;
   onUpdateList: (id: string, patch: Partial<FavoriteList>) => Promise<void>;
   onDeleteList: (id: string) => Promise<void>;
-  onShareList: (id: string, days: number) => Promise<FavoriteList>;
-  onRevokeShare: (id: string) => Promise<void>;
   trashCount?: number;
   showTrash: boolean;
   onToggleTrash: (show: boolean) => void;

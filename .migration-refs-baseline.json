@@ -22,14 +22,6 @@
       "ref": "supabase/migrations/x6"
     },
     {
-      "file": "CONTRIBUTING.md",
-      "ref": "supabase/migrations/README.md"
-    },
-    {
-      "file": "docs/adr/0006-migration-baseline.md",
-      "ref": "supabase/migrations/README.md"
-    },
-    {
       "file": "docs/arquitetura/products-padronizacao-recomendacoes.md",
       "ref": "supabase/migrations/20260602120000_"
     },
@@ -1880,10 +1872,6 @@
     {
       "file": "src/lib/external-db/product-types.ts",
       "ref": "supabase/migrations/20250103070000"
-    },
-    {
-      "file": "src/lib/feature-flags.ts",
-      "ref": "qa/migrations-draft/2026-07-12_magazines.sql"
     },
     {
       "file": "supabase/functions/_shared/promo-tarefas/contrato.test.ts",

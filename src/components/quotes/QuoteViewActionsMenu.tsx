@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Copy, Edit2, History, MoreHorizontal, Trash2, Undo2 } from 'lucide-react';
+import {
+  AlarmClock,
+  Copy,
+  Edit2,
+  History,
+  MoreHorizontal,
+  Send,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import { toast } from 'sonner';
+import { EnviarOrcamentoDialog } from '@/components/envio-cliente/EnviarOrcamentoDialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -12,11 +22,14 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { QuoteCancelDialog, QuoteCancelMenuItem } from '@/components/quotes/QuoteCancelDialog';
 import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
+import { NewFollowUpDialog } from '@/components/quotes/NewFollowUpDialog';
 import { showUndoToast } from '@/utils/undoToast';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import type { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 
 type DadosDaView = ReturnType<typeof useQuoteViewData>;
+
+const ENVIAVEIS = ['pending', 'sent', 'viewed'];
 
 interface QuoteViewActionsMenuProps {
   quote: NonNullable<DadosDaView['quote']>;
@@ -29,8 +42,8 @@ interface QuoteViewActionsMenuProps {
 }
 
 /**
- * Menu "Mais opções" do orçamento em leitura: cancelar sincronização, editar,
- * duplicar, excluir e histórico. Extraído de QuoteViewPage sem mudança de
+ * Menu "Mais opções" do orçamento em leitura: enviar ao cliente, cancelar
+ * sincronização, editar, duplicar, excluir e histórico. Extraído de QuoteViewPage sem mudança de
  * comportamento (o arquivo da página passava do limite de tamanho).
  */
 export function QuoteViewActionsMenu({
@@ -44,6 +57,10 @@ export function QuoteViewActionsMenu({
 }: QuoteViewActionsMenuProps) {
   const navigate = useNavigate();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [lembreteAberto, setLembreteAberto] = useState(false);
+  const [envioAberto, setEnvioAberto] = useState(false);
+  // montado no primeiro clique e mantido, para não perder o que foi preenchido
+  const [envioMontado, setEnvioMontado] = useState(false);
 
   return (
     <>
@@ -63,6 +80,17 @@ export function QuoteViewActionsMenu({
           sideOffset={6}
           className="w-44 rounded-lg p-1.5 text-[12px] leading-tight tracking-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2 [&_svg]:h-3.5 [&_svg]:w-3.5"
         >
+          {quoteId && ENVIAVEIS.includes(quote.status) && (
+            <DropdownMenuItem
+              onClick={() => {
+                setEnvioMontado(true);
+                setEnvioAberto(true);
+              }}
+              data-testid="quote-actions-enviar-cliente"
+            >
+              <Send className="mr-2 h-4 w-4" /> Enviar ao cliente
+            </DropdownMenuItem>
+          )}
           {quote.status === 'sent' && (
             <DropdownMenuItem
               onClick={async () => {
@@ -95,6 +123,11 @@ export function QuoteViewActionsMenu({
               className="text-destructive focus:text-destructive"
             >
               <Undo2 className="mr-2 h-4 w-4" /> Cancelar Sincronização
+            </DropdownMenuItem>
+          )}
+          {quoteId && (
+            <DropdownMenuItem onClick={() => setLembreteAberto(true)}>
+              <AlarmClock className="mr-2 h-4 w-4" /> Novo lembrete
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => navigate(`/orcamentos/${quoteId}/editar`)}>
@@ -167,6 +200,30 @@ export function QuoteViewActionsMenu({
         onOpenChange={setCancelOpen}
         onCancelled={() => setQuote((prev) => (prev ? { ...prev, status: 'cancelled' } : prev))}
       />
+      {lembreteAberto && quoteId && (
+        <NewFollowUpDialog
+          open
+          onOpenChange={setLembreteAberto}
+          quoteId={quoteId}
+          quoteNumber={quote.quote_number ?? undefined}
+        />
+      )}
+      {envioMontado && quoteId && (
+        <EnviarOrcamentoDialog
+          key={quoteId}
+          open={envioAberto}
+          onOpenChange={setEnvioAberto}
+          quoteId={quoteId}
+          numero={quote.quote_number ?? ''}
+          empresaId={quote.client_id}
+          contatoId={quote.contact_id}
+          onEnviado={() =>
+            setQuote((prev) =>
+              prev && prev.status === 'pending' ? { ...prev, status: 'sent' } : prev,
+            )
+          }
+        />
+      )}
     </>
   );
 }

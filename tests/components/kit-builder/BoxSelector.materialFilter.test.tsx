@@ -17,7 +17,7 @@ const box = (overrides: Partial<KitBox> = {}): KitBox => ({
 });
 
 function openAdvancedFilters() {
-  fireEvent.click(screen.getByRole('button', { name: 'SlidersHorizontal' }));
+  fireEvent.click(screen.getByRole('button', { name: /filtros avançados/i }));
 }
 
 describe('BoxSelector — filtro de material (multi-seleção com contagem)', () => {

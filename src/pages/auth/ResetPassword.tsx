@@ -40,6 +40,12 @@ export default function ResetPassword() {
   });
 
   useEffect(() => {
+    // O cliente Supabase limpa o hash ao abrir a sessão: ler o link antes de
+    // qualquer await, para valer também quando getSession falha.
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+    const linkDeRecuperacao =
+      Boolean(hashParams.get('access_token')) && hashParams.get('type') === 'recovery';
+
     // Check if there's a valid recovery session
     const checkSession = async () => {
       try {
@@ -48,20 +54,10 @@ export default function ResetPassword() {
         } = await supabase.auth.getSession();
 
         // If user came from password reset email, they'll have a session
-        if (session) {
-          setIsValidToken(true);
-        } else {
-          // Check URL hash for access token (Supabase redirect format)
-          const hashParams = new URLSearchParams(window.location.hash.substring(1));
-          const accessToken = hashParams.get('access_token');
-          const type = hashParams.get('type');
-
-          if (accessToken && type === 'recovery') {
-            setIsValidToken(true);
-          }
-        }
+        if (session || linkDeRecuperacao) setIsValidToken(true);
       } catch {
-        // getSession failed (e.g. lock contention) — treat as no valid session
+        // getSession falhou (ex.: disputa de lock): vale o que o link trouxe.
+        if (linkDeRecuperacao) setIsValidToken(true);
       }
       setIsCheckingToken(false);
     };

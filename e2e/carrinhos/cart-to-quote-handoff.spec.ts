@@ -10,7 +10,7 @@
  * Também valida que o handoff emite o log de telemetria
  * `[QuoteBuilder handoff] fromCart`, para permitir auditoria em produção.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/test-base';
 import { setupAuthedWithCarts } from '../helpers/cart-setup';
 import { gotoAndSettle } from '../helpers/nav';
 import type { MockCart } from '../helpers/cart-mock';

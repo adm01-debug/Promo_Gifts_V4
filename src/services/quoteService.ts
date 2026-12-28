@@ -145,8 +145,7 @@ export const quoteService = {
       const candidates = items.filter(
         (it) =>
           it.product_id &&
-          (it.product_variant_id || it.color_name) &&
-          !it.product_sku?.includes('-'),
+          (it.product_variant_id || (it.color_name && !it.product_sku?.includes('-'))),
       );
       if (candidates.length > 0) {
         const variantProductIds = Array.from(
@@ -257,7 +256,8 @@ export const quoteService = {
         trigger_strategy: 'max_plus_one_no_lock', // SSOT: docs/QUOTE_NUMBERING.md
       });
     } catch (err) {
-      log.warn('quote_numbering_telemetry_failed', { error: err instanceof Error ? err.message : String(err) }); // nunca quebra a criação
+      // nunca quebra a criação
+      log.warn('quote_numbering_telemetry_failed', { error: String(err) });
     }
 
     return { ...(created as Quote), items: validItems } as Quote;

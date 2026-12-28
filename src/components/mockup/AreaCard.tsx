@@ -92,6 +92,8 @@ export const AreaCard = memo(
         data-testid={`mockup-area-card-${area.id}`}
         aria-pressed={isActive}
         onKeyDown={(e) => {
+          // Enter nos botões de dentro (ex.: "Remover logo") é deles, não do card.
+          if (e.target !== e.currentTarget) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             onSelect();
@@ -158,6 +160,12 @@ export const AreaCard = memo(
             />
           )}
         </div>
+
+        {area.needsSizeCheck && area.logoPreview && (
+          <span className="flex-shrink-0 rounded border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
+            conferir tamanho
+          </span>
+        )}
 
         {/* Logo indicator / upload button */}
         {area.logoPreview ? (

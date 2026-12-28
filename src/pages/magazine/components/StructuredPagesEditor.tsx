@@ -84,9 +84,10 @@ export function StructuredPagesEditor({ magazine, onChange }: Props) {
     const next = { version: 2 as const, pages };
     if (!isMagazinePageOrderV2(next)) {
       toast.error('A alteração produziria uma estrutura de páginas inválida ou acima do limite.');
-      return;
+      return false;
     }
     onChange(next);
+    return true;
   };
   const updatePage = (id: string, patch: Partial<MagazinePageDefinition>) =>
     commit(order.pages.map((page) => (page.id === id ? { ...page, ...patch } : page)));
@@ -140,8 +141,8 @@ export function StructuredPagesEditor({ magazine, onChange }: Props) {
                 }
                 const next = [...order.pages];
                 next.splice(Math.min(lastDeleted.index, next.length - 1), 0, lastDeleted.page);
-                commit(next);
-                setLastDeleted(null);
+                // Recusada a restauração, o desfazer continua disponível.
+                if (commit(next)) setLastDeleted(null);
               }}
             >
               <RotateCcw className="mr-2 h-4 w-4" aria-hidden /> Desfazer exclusão

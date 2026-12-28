@@ -31,6 +31,7 @@ export interface ItemSelectorProps {
   volumeUsagePercent?: number;
   onNext?: () => void;
   canProceed?: boolean;
+  blockReason?: string | null;
   /** When set, the step is in "replace" mode: selecting an item substitutes this one. */
   replaceTarget?: { itemId: string; displayName: string } | null;
   /** Called instead of onAddItem when replaceTarget is set. */

@@ -13,6 +13,7 @@ import {
   estimateDefaultDimensions,
   isKnownItemWeight,
 } from '@/lib/kit-builder';
+import { dropCapacityAsMeasure } from '@/lib/kit-builder/dimension-guard';
 
 // Local equivalents of the external-db helpers, typed against ExternalProductForKit.
 // (The shared helpers require the full PromobrindProduct shape, which the kit-builder
@@ -102,17 +103,10 @@ export function transformToKitBox(product: ExternalProductForKit): KitBox | null
     material: resolveProductMaterial(product),
     materials: resolveAllProductMaterials(product),
     finish: product.packaging_finish || undefined,
+    stock: product.stock_quantity ?? undefined,
     weight: isKnownItemWeight(product.weight_g) ? product.weight_g : undefined,
-    // D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catálogo
-    // (`products.box_weight_kg`), não de shipping_boxes (caixa de transporte do
-    // frete, outro conceito). `box_weight_kg` é a carga útil máxima em kg; em
-    // gramas para bater com itemsWeight em validate-composition.ts:50.
-    maxWeight:
-      typeof product.box_weight_kg === 'number' &&
-      Number.isFinite(product.box_weight_kg) &&
-      product.box_weight_kg > 0
-        ? Math.round(product.box_weight_kg * 1000)
-        : undefined,
+    // Sem `maxWeight`: `box_weight_kg` é o peso da própria embalagem, não a carga que ela
+    // suporta. Sem dado confiável, o kit não é aprovado nem reprovado por peso.
   };
 }
 
@@ -134,7 +128,7 @@ export function transformToKitItem(
     dimensions = { width: wMm, height: hMm, depth: lMm };
   }
 
-  if (!dimensions) dimensions = extractProductDimensions(product);
+  if (!dimensions) dimensions = extractProductDimensions(dropCapacityAsMeasure(product));
   const dimensionsKnown = dimensions !== null;
   if (!dimensions) dimensions = estimateDefaultDimensions(resolvedCategory);
 
@@ -154,6 +148,7 @@ export function transformToKitItem(
     weight: isKnownItemWeight(product.weight_g) ? product.weight_g : undefined,
     material: resolveProductMaterial(product),
     category: resolvedCategory,
+    tags: Array.isArray(product.tags) ? product.tags : undefined,
     // 8.035 of the 8.098 kit-builder products declare colours. The composition
     // restriction (`allowed_variant_ids`) is almost never populated, so this
     // flag is what lets the badge offer a colour/size choice.

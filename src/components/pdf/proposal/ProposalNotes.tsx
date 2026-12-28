@@ -1,5 +1,6 @@
 import {
   type ProposalTemplateData,
+  formatPaymentMethod,
   formatPaymentTerms,
   formatDeliveryTime,
   formatShipping,
@@ -7,7 +8,12 @@ import {
 import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 
 export function ProposalNotes({ data }: { data: ProposalTemplateData }) {
-  const paymentLabel = formatPaymentTerms(data.paymentTerms);
+  const paymentLabel = [
+    formatPaymentMethod(data.paymentMethod),
+    formatPaymentTerms(data.paymentTerms),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const deliveryLabel = formatDeliveryTime(data.deliveryTime);
   const shippingLabel = formatShipping(data.shippingType, data.shippingCost);
 
@@ -81,7 +87,7 @@ export function ProposalNotes({ data }: { data: ProposalTemplateData }) {
                     marginBottom: '2px',
                   }}
                 >
-                  💳 Prazo de Pagamento
+                  💳 Pagamento
                 </div>
                 <div
                   style={{ fontSize: '10px', color: '#333', fontWeight: 600, lineHeight: '1.4' }}

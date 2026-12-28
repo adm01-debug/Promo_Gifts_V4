@@ -9,7 +9,7 @@ import { getTemplate } from './templates/TemplateRegistry';
 import { MAGAZINE_CATEGORY_META } from './templates/chrome';
 import { CategoryIcon } from '../utils/categoryIcons';
 import { contrastRatio } from '../utils/contrast';
-import { resolveItemImage } from './templates/shared';
+import { PLACEHOLDER_IMAGE, resolveItemImage } from './templates/shared';
 import '../magazine.css';
 
 interface Props {
@@ -228,7 +228,9 @@ function ContactPage({
  */
 function CoverPage({ magazine }: { magazine: Magazine }) {
   const hero = (magazine.items ?? [])[0];
-  const heroImage = hero?.productSnapshot.image_url;
+  // Mesma foto da cor escolhida usada nas páginas de produto; sem foto, capa lisa.
+  const picked = hero?.productSnapshot ? resolveItemImage(hero) : null;
+  const heroImage = picked === PLACEHOLDER_IMAGE ? null : picked;
   const categoryHex = resolveCategoryHex(magazine.branding?.category);
   const ink = pickReadableInk(categoryHex);
   const isDarkInk = ink === '#1a1a1a';

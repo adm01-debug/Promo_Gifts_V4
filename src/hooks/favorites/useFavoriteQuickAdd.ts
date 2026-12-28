@@ -11,6 +11,12 @@ import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 const LAST_LIST_KEY = 'favorites-last-used-list-id';
 
+/** O que favoritar precisa do produto. */
+export type FavoriteProductRef = Pick<Product, 'id'> & {
+  price?: number;
+  sale_price?: number | null;
+};
+
 /**
  * Hook orquestrador para favoritar a partir do catálogo.
  *
@@ -63,7 +69,11 @@ export function useFavoriteQuickAdd() {
 
   /** Adiciona produto remotamente em uma lista específica + registra no store legado (sync local). */
   const addToList = useCallback(
-    async (listId: string, product: Product, variant?: FavoriteVariantInfo): Promise<boolean> => {
+    async (
+      listId: string,
+      product: FavoriteProductRef,
+      variant?: FavoriteVariantInfo,
+    ): Promise<boolean> => {
       if (!user) return false;
       try {
         const { error } = await supabase.from('favorite_items').upsert(
@@ -75,11 +85,7 @@ export function useFavoriteQuickAdd() {
             variant_info: (variant ?? null) as Json, // FavoriteVariantInfo serializa como Json válido
             // Snapshot the effective selling price (sale_price when available, otherwise price)
             price_at_save:
-              typeof (product as { sale_price?: number }).sale_price === 'number'
-                ? ((product as { sale_price?: number }).sale_price ?? null)
-                : typeof product.price === 'number'
-                  ? product.price
-                  : null,
+              typeof product.sale_price === 'number' ? product.sale_price : (product.price ?? null),
           },
           { onConflict: 'list_id,product_id,variant_id', ignoreDuplicates: false },
         );
@@ -136,7 +142,7 @@ export function useFavoriteQuickAdd() {
 
   /** Cria lista nova e adiciona o produto nela. Faz rollback da lista se addToList falhar. */
   const createAndAdd = useCallback(
-    async (name: string, product: Product, variant?: FavoriteVariantInfo) => {
+    async (name: string, product: FavoriteProductRef, variant?: FavoriteVariantInfo) => {
       const list = await createList.mutateAsync({ name });
       // addToList resolves false (not throws) on failure — so check the result
       // instead of relying on a catch that would never fire, otherwise the newly
@@ -162,7 +168,7 @@ export function useFavoriteQuickAdd() {
    */
   const handleFavoriteClick = useCallback(
     (
-      product: Product,
+      product: FavoriteProductRef,
       opts?: { shiftKey?: boolean; variant?: FavoriteVariantInfo; forceListId?: string },
     ): { resolved: false; reason: 'picker-needed' } | { resolved: true } => {
       if (!user) {

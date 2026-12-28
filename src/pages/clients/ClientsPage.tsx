@@ -7,8 +7,11 @@ import { ClientsSkeleton } from '@/components/layout/SkeletonLoaders';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useCrmCompanies } from '@/hooks/crm';
-import { ClientCard } from '@/components/clients/ClientCard';
-import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
+import { CRM_COMPANIES_PAGE } from '@/hooks/crm/useCrmCompanies';
+import { matchesCompanyTerm, useCrmCompanySearch } from '@/hooks/crm/useCrmCompanySearch';
+import { ClientCard, type ClientCardData } from '@/components/clients/ClientCard';
+import { getCompanyDisplayName } from '@/types/crm';
+import { dedupeById } from '@/utils/product-search';
 import { useSearchHistory } from '@/hooks/common';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { usePrefetchOnHover } from '@/hooks/common/usePrefetchOnHover';
@@ -20,7 +23,7 @@ function ClientRow({
   client,
   onClick,
 }: {
-  client: CrmCompany;
+  client: ClientCardData;
   onClick: () => void;
 }) {
   const handlers = usePrefetchOnHover(prefetchClientDetailChunk);
@@ -46,17 +49,17 @@ export default function ClientsPage() {
     clearHistory,
   } = useSearchHistory('company');
 
-  const filtered = useMemo(() => {
-    return clients.filter((c) => {
-      if (!search) return true;
-      const q = search.toLowerCase();
-      return (
-        getCompanyDisplayName(c).toLowerCase().includes(q) ||
-        (c.cnpj ?? '').toLowerCase().includes(q) ||
-        (c.cidade ?? '').toLowerCase().includes(q)
-      );
-    });
-  }, [clients, search]);
+  const server = useCrmCompanySearch(search);
+
+  const filtered = useMemo<ClientCardData[]>(() => {
+    if (!search.trim()) return clients;
+    const local = clients.filter((c) =>
+      matchesCompanyTerm(search, [getCompanyDisplayName(c), c.razao_social, c.cnpj, c.cidade]),
+    );
+    const remote = server.results.map((r) => ({ ...r, title: null, is_customer: true }));
+    return dedupeById<ClientCardData>([...local, ...remote]);
+  }, [clients, search, server.results]);
+  const isPartialList = clients.length >= CRM_COMPANIES_PAGE;
 
   const handleSearchSubmit = useCallback(
     (term: string) => {
@@ -75,7 +78,7 @@ export default function ClientsPage() {
   );
 
   const handleClientClick = useCallback(
-    (client: CrmCompany) => {
+    (client: ClientCardData) => {
       addToHistory({
         id: client.id,
         label: getCompanyDisplayName(client),
@@ -106,7 +109,9 @@ export default function ClientsPage() {
             <p className="mt-1 text-sm text-muted-foreground">
               {isError
                 ? 'Erro ao carregar clientes'
-                : `${clients.length} ${clients.length === 1 ? 'cliente cadastrado' : 'clientes cadastrados'}`}
+                : isPartialList
+                  ? `Mostrando os ${CRM_COMPANIES_PAGE} primeiros em ordem alfabética. Busque por nome ou CNPJ para ver os demais.`
+                  : `${clients.length} ${clients.length === 1 ? 'cliente cadastrado' : 'clientes cadastrados'}`}
             </p>
           </div>
         </div>
@@ -117,7 +122,7 @@ export default function ClientsPage() {
               <div className="group relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
                 <Input
-                  placeholder="Buscar por nome, CNPJ ou cidade..."
+                  placeholder="Buscar por nome ou CNPJ..."
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
@@ -214,6 +219,22 @@ export default function ClientsPage() {
           </Card>
         ) : isLoading ? (
           <ClientsSkeleton className="p-0" />
+        ) : filtered.length === 0 && server.isPending ? (
+          <p role="status" className="py-16 text-center text-sm text-muted-foreground">
+            Buscando em todos os clientes…
+          </p>
+        ) : filtered.length === 0 && server.isError ? (
+          <Card className="border-destructive/50">
+            <CardContent className="flex flex-col items-center justify-center gap-4 py-16 text-center">
+              <p role="alert" className="text-sm text-muted-foreground">
+                A busca no CRM falhou. O cliente pode existir.
+              </p>
+              <Button variant="outline" onClick={() => server.refetch()} className="gap-2">
+                <RefreshCw className="h-4 w-4" />
+                Buscar de novo
+              </Button>
+            </CardContent>
+          </Card>
         ) : filtered.length === 0 ? (
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-16 text-center">
@@ -230,6 +251,16 @@ export default function ClientsPage() {
           </Card>
         ) : (
           <div className="grid gap-3">
+            {server.isPending && (
+              <p role="status" className="text-xs text-muted-foreground">
+                Buscando em todos os clientes…
+              </p>
+            )}
+            {server.isError && (
+              <p role="alert" className="text-xs text-destructive">
+                A busca no CRM falhou; a lista abaixo cobre só os já carregados.
+              </p>
+            )}
             {filtered.map((client) => (
               <ClientRow
                 key={client.id}

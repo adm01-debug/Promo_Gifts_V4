@@ -183,7 +183,7 @@ describe('fetchMyLimit', () => {
   // BUG-LIMIT-SILENT-FAIL regression:
   // Previously { error } was not destructured — a network failure or RLS denial left
   // myLimit=null which callers treated as "no limit configured" → unlimited discounts.
-  it('BUG-LIMIT-SILENT-FAIL: loga erro e mantém myLimit=null quando DB retorna error', async () => {
+  it('BUG-LIMIT-SILENT-FAIL: sem nenhum valor lido, erro vira teto zero (pede aprovação)', async () => {
     const eqFn = vi.fn().mockReturnValue({
       maybeSingle: vi.fn().mockResolvedValue({ data: null, error: { message: 'Network error' } }),
     });
@@ -191,13 +191,33 @@ describe('fetchMyLimit', () => {
 
     const { logger } = await import('@/lib/logger');
     const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
-    await waitFor(() => expect(mockSelect).toHaveBeenCalled());
+    await waitFor(() => expect(result.current.myLimit).toBe(0));
 
+    expect(result.current.myApprovalThreshold).toBe(0);
     expect(vi.mocked(logger.error)).toHaveBeenCalledWith(
       'Error fetching seller discount limit:',
       expect.anything(),
     );
-    expect(result.current.myLimit).toBeNull();
+  });
+
+  it('releitura com erro mantém o último teto lido', async () => {
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { max_discount_percent: 15, approval_required_above: null },
+        error: null,
+      })
+      .mockResolvedValue({ data: null, error: { message: 'Network error' } });
+    mockSelect.mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) });
+
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
+    await waitFor(() => expect(result.current.myLimit).toBe(15));
+    await act(async () => {
+      await result.current.fetchMyLimit();
+    });
+
+    expect(maybeSingle).toHaveBeenCalledTimes(2);
+    expect(result.current.myLimit).toBe(15);
   });
 });
 

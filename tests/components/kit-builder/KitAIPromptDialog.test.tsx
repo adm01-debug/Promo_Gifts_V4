@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import * as RTL from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   KitAIPromptDialog,
@@ -9,6 +10,17 @@ import {
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { toast } from 'sonner';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+
+// O host do guia lê `?guia=` via `useSearchParams`; sem Router o componente
+// explode. Envolve cada render num MemoryRouter em vez de mudar cada chamada.
+const render = (ui: ReactNode, opts?: Parameters<typeof RTL.render>[1]) =>
+  RTL.render(ui, {
+    ...opts,
+    wrapper: ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>,
+  });
+
 
 vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
@@ -261,18 +273,33 @@ describe('mapKitAiErrorMessage — 3 erros de negócio (etapa 18)', () => {
     );
   });
 
-  it('rate-limit: HTTP 429 ou errorKind timeout → tente novamente em 1 minuto', () => {
-    const expected = 'Muitas tentativas em pouco tempo. Tente novamente em 1 minuto.';
-    expect(mapKitAiErrorMessage(429, 'ratelimit')).toBe(expected);
-    expect(mapKitAiErrorMessage(0, 'timeout')).toBe(expected);
+  it('rate-limit: HTTP 429 → tente novamente em 1 minuto', () => {
+    expect(mapKitAiErrorMessage(429, 'ratelimit')).toBe(
+      'Muitas tentativas em pouco tempo. Tente novamente em 1 minuto.',
+    );
   });
 
-  it('provider indisponível: HTTP 503 sem código ou HTTP 504 → serviço temporariamente indisponível', () => {
-    const expected = 'Serviço temporariamente indisponível. Tente novamente em alguns minutos.';
-    // Circuit breaker aberto devolve 503 sem ai_not_configured — não é rate-limit.
-    expect(mapKitAiErrorMessage(503, 'server')).toBe(expected);
+  it('demora: timeout do navegador ou 504 da edge não vira "muitas tentativas"', () => {
+    const expected = 'A IA demorou para responder. Tente gerar novamente.';
+    expect(mapKitAiErrorMessage(0, 'timeout')).toBe(expected);
     // Timeout de 20s no gateway de IA (kit-ai-builder/index.ts) devolve 504.
     expect(mapKitAiErrorMessage(504, 'server')).toBe(expected);
+  });
+
+  it('sessão expirada e perfil sem acesso têm mensagem própria', () => {
+    expect(mapKitAiErrorMessage(401, 'credential')).toBe(
+      'Sua sessão expirou. Entre novamente para gerar sugestões.',
+    );
+    expect(mapKitAiErrorMessage(403, 'credential')).toBe(
+      'Seu perfil não tem acesso à IA do Kit Maker.',
+    );
+  });
+
+  it('provider indisponível: HTTP 503 sem código → serviço temporariamente indisponível', () => {
+    // Circuit breaker aberto devolve 503 sem ai_not_configured — não é rate-limit.
+    expect(mapKitAiErrorMessage(503, 'server')).toBe(
+      'Serviço temporariamente indisponível. Tente novamente em alguns minutos.',
+    );
   });
 
   it('mantém o fallback genérico para erros não mapeados', () => {

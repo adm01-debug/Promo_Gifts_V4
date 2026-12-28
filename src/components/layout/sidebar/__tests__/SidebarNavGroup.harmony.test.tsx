@@ -1,29 +1,3 @@
-// =============================================================================
-// SKIPPED — Tracked by issue #151 (tentativa de re-habilitação registrada
-// em 2026-05-12, Fase 3 T24 — falhou no CI, revertido)
-// https://github.com/adm01-debug/Promo_Gifts/issues/151
-//
-// CAUSA: substituí `bg-brand-primary/15` → `bg-brand-primary/[0.03]` (token atual) e
-// removi describe.skip. CI do PR #168 falhou no job 'Lint, Typecheck &
-// Test' (sem acesso aos logs no momento da reversão).
-//
-// Possibilidades não validadas:
-//   - Alguma das outras assertions (BASE_CLASSES, FORBIDDEN_CTA_CLASSES,
-//     paridade entre /carrinhos→/orcamentos) divergiu do componente
-//     atual além do token. O cabeçalho original já mencionava "mesma
-//     família de bug lógico" — pode ser caso similar.
-//
-// Trabalho necessário para re-habilitar:
-//   a) Rodar `npm test src/components/layout/sidebar/__tests__/SidebarNavGroup.harmony.test.tsx`
-//      localmente, observar quais assertions falham
-//   b) Comparar cada lista (BASE_CLASSES, FORBIDDEN_CTA_CLASSES,
-//      ACTIVE_MARKERS, IDLE_MARKERS) com o componente atual
-//   c) Considerar refactor profundo (talvez snapshot testing seja mais
-//      robusto que listas hardcoded de classes)
-//
-// Estimativa: 2-4h. Mantido skip para não bloquear merge da Fase 3.
-// =============================================================================
-
 /**
  * Garante que os três itens do grupo "Orçamentos" — Novo Orçamento, Orçamentos
  * e Carrinhos — compartilham EXATAMENTE o mesmo padrão de classes base e o
@@ -50,6 +24,7 @@ vi.mock('@/lib/routePrefetch', () => ({
 vi.mock('@/lib/navigation/restricted-routes', () => ({
   isDevOnlyPath: () => false,
   isAdminOnlyPath: () => false,
+  isStrictAdminPath: () => false,
 }));
 
 // Importa DEPOIS dos mocks
@@ -88,12 +63,13 @@ const BASE_CLASSES = [
   'gap-3',
   'px-3',
   'py-2',
-  'rounded-lg',
+  'rounded-xl',
   'transition-all',
-  'duration-200',
+  'duration-300',
   'group',
   'relative',
-  'hover:bg-sidebar-accent/70',
+  'hover:translate-x-1',
+  'hover:bg-white/[0.04]',
 ];
 
 /** Classes que NÃO devem aparecer em nenhum item (resíduo do antigo CTA). */
@@ -106,10 +82,10 @@ const FORBIDDEN_CTA_CLASSES = [
 ];
 
 function getLink(label: string): HTMLAnchorElement {
-  return screen.getByRole('link', { name: new RegExp(label, 'i') }) as HTMLAnchorElement;
+  return screen.getByRole('link', { name: new RegExp(`^${label}`, 'i') }) as HTMLAnchorElement;
 }
 
-describe.skip('SidebarNavGroup — harmonia visual de Novo Orçamento / Orçamentos / Carrinhos', () => {
+describe('SidebarNavGroup — harmonia visual de Novo Orçamento / Orçamentos / Carrinhos', () => {
   beforeEach(() => {
     renderAt('/dashboard'); // rota neutra: nenhum item ativo
   });
@@ -147,11 +123,11 @@ describe.skip('SidebarNavGroup — harmonia visual de Novo Orçamento / Orçamen
   });
 });
 
-describe.skip('SidebarNavGroup — comportamento de destaque ativo', () => {
+describe('SidebarNavGroup — comportamento de destaque ativo', () => {
   /** Classes aplicadas quando o item está ativo. */
-  const ACTIVE_MARKERS = ['bg-brand-primary/[0.03]', 'text-brand-primary', 'font-bold'];
+  const ACTIVE_MARKERS = ['bg-primary/10', 'text-white', 'font-bold'];
   /** Classes aplicadas quando o item está idle (não ativo). */
-  const IDLE_MARKERS = ['text-sidebar-foreground/75'];
+  const IDLE_MARKERS = ['text-sidebar-foreground/60'];
 
   it.each([
     ['/orcamentos/novo', 'Novo Orçamento'],
@@ -173,25 +149,25 @@ describe.skip('SidebarNavGroup — comportamento de destaque ativo', () => {
       for (const cls of IDLE_MARKERS) {
         expect(link.className).toContain(cls);
       }
-      expect(link.className).not.toContain('bg-brand-primary/[0.03]');
+      expect(link.className).not.toContain('bg-primary/10');
     }
   });
 
   it('em /orcamentos-publicos o item /orcamentos NÃO fica ativo (sem falso prefixo)', () => {
     renderAt('/orcamentos-publicos');
     const link = getLink('Orçamentos');
-    expect(link.className).not.toContain('bg-brand-primary/[0.03]');
+    expect(link.className).not.toContain('bg-primary/10');
   });
 });
 
-describe.skip('SidebarNavGroup — paridade ao alternar rotas (back/forward, deep links)', () => {
+describe('SidebarNavGroup — paridade ao alternar rotas (back/forward, deep links)', () => {
   /** Espelha o `computeAutoOpen` do SidebarReorganized: o grupo abre quando ALGUM filho é ativo. */
   function groupShouldAutoOpen(pathname: string): boolean {
     return group.items.some((item) => isNavItemActive(pathname, item.href, item.exact));
   }
 
   function isLinkActive(label: string): boolean {
-    return getLink(label).className.includes('bg-brand-primary/[0.03]');
+    return getLink(label).className.split(/\s+/).includes('bg-primary/10');
   }
 
   it('ao trocar /carrinhos -> /orcamentos/novo -> /orcamentos, o destaque migra corretamente entre os 3 itens', () => {

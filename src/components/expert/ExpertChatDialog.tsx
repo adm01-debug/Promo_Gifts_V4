@@ -108,7 +108,7 @@ export function ExpertChatDialog({
               onKeyDown={chat.handleKeyDown}
               onSend={chat.sendMessage}
               onStopGenerating={chat.handleStopGenerating}
-              setIsFromVoice={() => {}}
+              setIsFromVoice={chat.setIsFromVoice}
             />
           </>
         )}

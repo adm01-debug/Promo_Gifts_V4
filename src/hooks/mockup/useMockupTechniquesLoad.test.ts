@@ -70,4 +70,17 @@ describe('useMockupTechniquesLoad', () => {
     expect(result.current.techniquesError).toBeNull();
     expect(result.current.techniques).toEqual([TECNICA]);
   });
+
+  it('repetir a carga não volta o painel inteiro para "carregando"', async () => {
+    loadMockupTechniques.mockRejectedValueOnce(new Error('falhou'));
+    const { result } = renderHook(() => useMockupTechniquesLoad());
+    await waitFor(() => expect(result.current.isLoadingData).toBe(false));
+
+    loadMockupTechniques.mockReturnValueOnce(new Promise(() => {}));
+    act(() => {
+      result.current.reloadTechniques();
+    });
+
+    expect(result.current.isLoadingData).toBe(false);
+  });
 });

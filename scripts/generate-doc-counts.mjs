@@ -62,7 +62,7 @@ export function collectCounts(root = ROOT) {
     migrations: countEntries(migrationsDir, (e) => e.isFile() && e.name.endsWith('.sql')),
     edge_functions: countEntries(
       functionsDir,
-      (e) => e.isDirectory() && !e.name.startsWith('_') && e.name !== 'node_modules',
+      (e) => e.isDirectory() && !e.name.startsWith('_') && !['node_modules', 'tests'].includes(e.name),
     ),
     workflows: countEntries(
       path.join(root, '.github', 'workflows'),

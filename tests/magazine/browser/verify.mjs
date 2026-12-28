@@ -58,7 +58,7 @@ try {
   await card.waitFor();
   assert.equal(
     await card.getByRole('link', { name: 'Abrir revista', exact: true }).getAttribute('href'),
-    '/revista-publica/fixture-token',
+    '/magazine/published-fixture/print',
   );
   assert.equal(await card.getByRole('button', { name: 'Opções da revista' }).isVisible(), true);
   results.push('Card publicado: CTA canônico e menu visível');
@@ -87,7 +87,7 @@ try {
   await page.getByTestId('magazine-enable-editing').click();
   await page.waitForFunction(() => window.__stored().status === 'draft');
   assert.equal(await readonlyTitle.isEnabled(), true);
-  results.push('Publicada é read-only até despublicação explícita');
+  results.push('Finalizada é read-only até reabertura explícita');
   await page.evaluate(() => {
     window.__reset();
     window.__forceStatus('archived');

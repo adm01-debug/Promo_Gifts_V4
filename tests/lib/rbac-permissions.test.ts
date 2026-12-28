@@ -1,136 +1,87 @@
 /**
- * Tests for the RBAC permission matrix logic.
- * We test the pure permission checking logic without the hook's React context dependency.
+ * Qual linha de `role_permissions` cada papel do app consulta, e o que o
+ * `useRBAC` real libera a partir dela. Complementa tests/hooks/useRBAC.test.tsx.
  */
-import { describe, it, expect } from 'vitest';
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useRBAC } from '@/hooks/auth/useRBAC';
 
-type RoleName = 'admin' | 'manager' | 'seller' | 'viewer';
+const { auth, queriedRoles } = vi.hoisted(() => ({
+  auth: { value: {} as Record<string, unknown> },
+  queriedRoles: [] as string[],
+}));
 
-interface Permission {
-  action: string;
-  resource: string;
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth.value }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: () => ({
+      select: () => ({
+        eq: (_column: string, role: string) => {
+          queriedRoles.push(role);
+          return Promise.resolve({ data: [{ permission_code: `ler_${role}` }], error: null });
+        },
+      }),
+    }),
+  },
+}));
+
+async function rbacFor(role: string | null, overrides: Record<string, unknown> = {}) {
+  auth.value = {
+    user: { id: 'u1' },
+    profile: { id: 'p1' },
+    role,
+    roles: role ? [role] : [],
+    isLoading: false,
+    isDev: false,
+    isSupervisor: false,
+    ...overrides,
+  };
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { result } = renderHook(() => useRBAC(), {
+    wrapper: ({ children }) => React.createElement(QueryClientProvider, { client }, children),
+  });
+  await waitFor(() => expect(result.current.isLoading).toBe(false));
+  return result.current;
 }
 
-// Replicated from useRBAC.tsx for pure testing
-const rolePermissions: Record<RoleName, Permission[]> = {
-  admin: [{ action: '*', resource: '*' }],
-  manager: [
-    { action: 'read', resource: '*' },
-    { action: 'create', resource: 'quotes' },
-    { action: 'update', resource: 'quotes' },
-    { action: 'delete', resource: 'quotes' },
-    { action: 'approve', resource: 'quotes' },
-    { action: 'create', resource: 'orders' },
-    { action: 'update', resource: 'orders' },
-    { action: 'read', resource: 'reports' },
-    { action: 'manage', resource: 'team' },
-    { action: 'create', resource: 'products' },
-    { action: 'update', resource: 'products' },
-    { action: 'delete', resource: 'products' },
-    { action: 'import', resource: 'products' },
-    { action: 'manage', resource: 'suppliers' },
-    { action: 'manage', resource: 'categories' },
-  ],
-  seller: [
-    { action: 'read', resource: 'products' },
-    { action: 'read', resource: 'clients' },
-    { action: 'create', resource: 'quotes' },
-    { action: 'update', resource: 'quotes' },
-    { action: 'read', resource: 'quotes' },
-    { action: 'create', resource: 'orders' },
-    { action: 'read', resource: 'orders' },
-    { action: 'read', resource: 'mockups' },
-    { action: 'create', resource: 'mockups' },
-  ],
-  viewer: [
-    { action: 'read', resource: 'products' },
-    { action: 'read', resource: 'quotes' },
-    { action: 'read', resource: 'orders' },
-  ],
-};
-
-function hasPermission(role: RoleName, action: string, resource: string): boolean {
-  const permissions = rolePermissions[role] || [];
-  return permissions.some(
-    p => (p.action === '*' || p.action === action) && (p.resource === '*' || p.resource === resource)
-  );
-}
-
-function getRoleName(roleStr: string): RoleName {
-  if (roleStr === 'vendedor') return 'seller';
-  if (['admin', 'manager', 'seller', 'viewer'].includes(roleStr)) return roleStr as RoleName;
-  return 'seller';
-}
-
-describe('RBAC Permission Matrix', () => {
-  describe('admin', () => {
-    it('has access to everything', () => {
-      expect(hasPermission('admin', 'delete', 'users')).toBe(true);
-      expect(hasPermission('admin', 'read', 'products')).toBe(true);
-      expect(hasPermission('admin', 'anything', 'anything')).toBe(true);
-    });
-  });
-
-  describe('manager', () => {
-    it('can read all resources', () => {
-      expect(hasPermission('manager', 'read', 'products')).toBe(true);
-      expect(hasPermission('manager', 'read', 'quotes')).toBe(true);
-      expect(hasPermission('manager', 'read', 'anything')).toBe(true);
-    });
-    it('can CRUD quotes', () => {
-      expect(hasPermission('manager', 'create', 'quotes')).toBe(true);
-      expect(hasPermission('manager', 'update', 'quotes')).toBe(true);
-      expect(hasPermission('manager', 'delete', 'quotes')).toBe(true);
-      expect(hasPermission('manager', 'approve', 'quotes')).toBe(true);
-    });
-    it('can manage products', () => {
-      expect(hasPermission('manager', 'create', 'products')).toBe(true);
-      expect(hasPermission('manager', 'import', 'products')).toBe(true);
-    });
-    it('cannot delete users', () => {
-      expect(hasPermission('manager', 'delete', 'users')).toBe(false);
-    });
-  });
-
-  describe('seller', () => {
-    it('can read products and create quotes', () => {
-      expect(hasPermission('seller', 'read', 'products')).toBe(true);
-      expect(hasPermission('seller', 'create', 'quotes')).toBe(true);
-    });
-    it('cannot delete quotes', () => {
-      expect(hasPermission('seller', 'delete', 'quotes')).toBe(false);
-    });
-    it('cannot approve quotes', () => {
-      expect(hasPermission('seller', 'approve', 'quotes')).toBe(false);
-    });
-    it('cannot manage products', () => {
-      expect(hasPermission('seller', 'create', 'products')).toBe(false);
-    });
-  });
-
-  describe('viewer', () => {
-    it('can only read', () => {
-      expect(hasPermission('viewer', 'read', 'products')).toBe(true);
-      expect(hasPermission('viewer', 'read', 'quotes')).toBe(true);
-      expect(hasPermission('viewer', 'read', 'orders')).toBe(true);
-    });
-    it('cannot create anything', () => {
-      expect(hasPermission('viewer', 'create', 'quotes')).toBe(false);
-      expect(hasPermission('viewer', 'update', 'products')).toBe(false);
-    });
-  });
+beforeEach(() => {
+  queriedRoles.length = 0;
 });
 
-describe('Role name mapping', () => {
-  it('maps "vendedor" to "seller"', () => {
-    expect(getRoleName('vendedor')).toBe('seller');
+describe('useRBAC — papel consultado', () => {
+  it.each([
+    ['vendedor', 'agente', 'vendedor'],
+    ['coordenador', 'agente', 'vendedor'],
+    ['papel_inventado', 'agente', 'vendedor'],
+    [null, 'agente', 'vendedor'],
+    ['supervisor', 'supervisor', 'manager'],
+    ['manager', 'supervisor', 'manager'],
+    ['admin', 'supervisor', 'manager'],
+  ])('%s vale como %s e lê as permissões de %s', async (role, normalized, dbRole) => {
+    const rbac = await rbacFor(role);
+    expect(rbac.role.name).toBe(normalized);
+    expect(queriedRoles).toEqual([dbRole]);
+    expect(rbac.hasPermissionByCode(`ler_${dbRole}`)).toBe(true);
+    expect(rbac.hasPermissionByCode('manage_users')).toBe(false);
   });
-  it('passes through valid role names', () => {
-    expect(getRoleName('admin')).toBe('admin');
-    expect(getRoleName('manager')).toBe('manager');
+
+  it('dev não consulta a tabela e pode tudo', async () => {
+    const rbac = await rbacFor('dev', { isDev: true });
+    expect(queriedRoles).toEqual([]);
+    expect(rbac.hasPermission('delete', 'users')).toBe(true);
+    expect(rbac.meetsRequiredRole('dev')).toBe(true);
   });
-  it('defaults unknown roles to "seller"', () => {
-    expect(getRoleName('superuser')).toBe('seller');
-    expect(getRoleName('')).toBe('seller');
+
+  it('a hierarquia exigida pela tela barra quem está abaixo', async () => {
+    const agente = await rbacFor('vendedor');
+    expect(agente.meetsRequiredRole('agente')).toBe(true);
+    expect(agente.meetsRequiredRole('supervisor')).toBe(false);
+    expect(agente.meetsRequiredRole('dev')).toBe(false);
+
+    const supervisor = await rbacFor('supervisor');
+    expect(supervisor.meetsRequiredRole('supervisor')).toBe(true);
+    expect(supervisor.meetsRequiredRole('dev')).toBe(false);
   });
 });

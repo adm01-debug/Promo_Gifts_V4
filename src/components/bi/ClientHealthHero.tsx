@@ -24,6 +24,7 @@ import {
   Target as TargetIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { isDemoClient } from '@/lib/bi/demoClient';
 import { useClientHealthScore } from '@/hooks/bi/useClientHealthScore';
 import { useClientAffinity } from '@/hooks/bi/useClientAffinity';
 import { useIndustryTrends } from '@/hooks/bi/useIndustryTrends';
@@ -148,6 +149,25 @@ export function ClientHealthHero({ clientId, ramoAtividade, clientName }: Props)
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
             </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Sem histórico, os ganchos do BI caem em dado simulado. Nota, próxima ação e
+  // sugestões inventadas não podem aparecer como diagnóstico de um cliente real.
+  if (health.isMock && !isDemoClient(clientId)) {
+    return (
+      <Card className="border-[1.5px]" data-testid="client-health-sem-historico">
+        <CardContent className="flex items-start gap-3 p-6">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+          <div className="min-w-0 space-y-1">
+            <h2 className="truncate font-display text-lg font-bold">{clientName}</h2>
+            <p className="text-sm text-muted-foreground">
+              Ainda não há histórico suficiente deste cliente e do setor dele para calcular a nota
+              de saúde. Ela aparece aqui conforme os orçamentos forem sendo registrados.
+            </p>
           </div>
         </CardContent>
       </Card>

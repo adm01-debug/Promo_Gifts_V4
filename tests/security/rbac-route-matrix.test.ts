@@ -103,6 +103,7 @@ describe('check-rbac-route-matrix ? repo real', () => {
     ['src/routes/crm-routes.tsx', 'ProtectedRoute'],
     ['src/routes/tools-routes.tsx', 'ProtectedRoute'],
     ['src/routes/admin-routes.tsx', 'ProtectedRoute'],
+    ['src/routes/crm-routes.tsx', 'ProtectedRoute'],
   ];
 
   it('RBAC_ROUTES reflete exatamente o roteador de main', () => {

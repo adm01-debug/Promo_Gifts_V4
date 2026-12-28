@@ -116,8 +116,8 @@ export function SupplierComparisonModal({
     sortBy,
   });
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const formatCurrency = (value: number) => (value > 0 ? brl.format(value) : 'Sob consulta');
 
   const formatPercent = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
 
@@ -205,7 +205,7 @@ export function SupplierComparisonModal({
         data: filteredProducts.map((row) => ({
           supplier: row.product.supplier?.name ?? '—',
           price: row.product.price,
-          moq: row.effectiveMOQ,
+          moq: row.product.minQuantity ?? row.effectiveMOQ, // o mínimo do fornecedor da linha
           stock: row.product.stock,
           leadTime: row.leadTimeDays ?? '',
           score: row.score,
@@ -732,8 +732,8 @@ function ComparisonRow({
             </div>
             {priceDiff !== 0 && (
               <span className="text-[10px] font-bold tabular-nums text-muted-foreground/60">
-                {priceDiff > 0 ? '+' : ''}
-                {formatCurrency(priceDiff)}/un
+                {priceDiff > 0 ? '+' : '-'}
+                {formatCurrency(Math.abs(priceDiff))}/un
               </span>
             )}
           </div>

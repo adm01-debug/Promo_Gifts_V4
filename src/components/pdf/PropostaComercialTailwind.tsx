@@ -18,6 +18,7 @@ import { ProposalNotes } from './proposal/ProposalNotes';
 import { ProposalFreightVolumes } from './proposal/ProposalFreightVolumes';
 import { ProposalSellerSignature } from './proposal/ProposalSellerSignature';
 import { ProposalFooter } from './proposal/ProposalFooter';
+import { ProposalMockupGrid, useProposalMockupPages } from './proposal/ProposalMockups';
 import { WATERMARK_COLOR_CSS, WATERMARK_TEXT } from './watermarkTokens';
 
 /* Compact client bar for continuation pages */
@@ -51,6 +52,32 @@ function ProposalClientBarCompact({ data }: { data: ProposalTemplateData }) {
   );
 }
 
+/* Watermark for drafts — cor/texto vêm de watermarkTokens (SSOT) */
+function DraftWatermark() {
+  return (
+    <div
+      data-testid="proposal-watermark"
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%) rotate(-35deg)',
+        fontSize: '80px',
+        fontWeight: 900,
+        color: WATERMARK_COLOR_CSS,
+        letterSpacing: '0.3em',
+        textTransform: 'uppercase',
+        pointerEvents: 'none',
+        zIndex: 5,
+        userSelect: 'none',
+      }}
+    >
+      {WATERMARK_TEXT}
+    </div>
+  );
+}
+
 const PAGE_W = 794;
 const PAGE_H = 1123;
 // ── Orçamento de altura (A4 @ 96dpi), calibrado às alturas REAIS dos blocos ──
@@ -77,7 +104,7 @@ const ROW_H = 100; // altura TÍPICA de uma linha (foto 92px + respiro). Linhas 
 const NOTES_H = 300; // bloco "Condições + Termos" (renderizado SÓ na última página — ver #5a)
 const HINT_H = 28; // lembrete enxuto "Condições na última página" nas páginas intermediárias (#5b)
 const TOTALS_H = 180; // bloco de totais (subtotal/desconto/frete/total)
-const FREIGHT_H = 140; // bloco "Volumes para transporte" (só quando showFreightPlanToClient + plano ok)
+const FREIGHT_H = 96; // bloco "Volumes para transporte" (só quando showFreightPlanToClient + plano ok)
 const SIGNATURE_H = 120; // assinatura do vendedor + disclaimer eletrônico
 const SAFETY = 24; // folga anti-clipping
 
@@ -145,7 +172,7 @@ function estimateItemHeight(item: ProposalItem): number {
   const descLen = item.description ? Math.min(item.description.length, 120) : 0;
   const descLines = descLen > 0 ? Math.max(1, Math.ceil(descLen / DESC_CPL)) : 0;
   const hasColor = Boolean(item.color);
-  const hasGrav = (item.personalizations?.length ?? 0) > 0;
+  const hasGrav = (item.personalizations?.length ?? 0) > 0 || !!item.engravingIncluded;
   const textStack =
     nameLines * NAME_LH +
     NAME_MB +
@@ -185,6 +212,10 @@ function paginateItems(items: ProposalItem[], freightBlock = false): ProposalIte
   // Menor nº de páginas que comporta todos os itens.
   let pageCount = 2;
   while (capacityFor(pageCount) < n) pageCount++;
+
+  // Menos itens que páginas (1 item que não cabe junto dos totais): os totais vão
+  // sozinhos para a 2ª página. Forçar 1 item por página gerava páginas em branco.
+  if (n < pageCount) return [items, []];
 
   // Distribui equilibrado e corrige estouros (cascata p/ a esquerda). O laço
   // com guarda aumenta pageCount caso um estouro não seja absorvível (segurança).
@@ -243,9 +274,14 @@ export const PropostaComercialTailwind = forwardRef<
   HTMLDivElement,
   { data: ProposalTemplateData; isDraft?: boolean }
 >(({ data, isDraft = false }, ref) => {
-  const showFreight = data.freightPlan?.status === 'ok' && data.showFreightPlanToClient === true;
+  // `freightPlan.status` diz se o JSON foi lido; o cálculo em si pode não ter fechado.
+  const showFreight =
+    data.freightPlan?.status === 'ok' &&
+    data.freightPlan.plan.status === 'ok' &&
+    data.showFreightPlanToClient === true;
   const pages = paginateItems(data.items, showFreight);
-  const totalPages = pages.length;
+  const mockupPages = useProposalMockupPages(data.items);
+  const totalPages = pages.length + mockupPages.length;
 
   // FIX #7: pré-computar índices de forma imutável — seguro em React 18 StrictMode.
   // ANTES: `let itemIndex = 0` era mutado dentro do .map() do JSX.
@@ -281,7 +317,7 @@ export const PropostaComercialTailwind = forwardRef<
     <div ref={ref} style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
       {pages.map((pageItems, pageIdx) => {
         const isFirst = pageIdx === 0;
-        const isLast = pageIdx === totalPages - 1;
+        const isLast = pageIdx === pages.length - 1;
         const startIdx = startIndices[pageIdx]; // FIX #7: imutável
 
         return (
@@ -299,32 +335,10 @@ export const PropostaComercialTailwind = forwardRef<
               overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
-              pageBreakAfter: isLast ? 'auto' : 'always',
+              pageBreakAfter: pageIdx === totalPages - 1 ? 'auto' : 'always',
             }}
           >
-            {/* Watermark for drafts — cor/texto vêm de watermarkTokens (SSOT) */}
-            {isDraft && (
-              <div
-                data-testid="proposal-watermark"
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%) rotate(-35deg)',
-                  fontSize: '80px',
-                  fontWeight: 900,
-                  color: WATERMARK_COLOR_CSS,
-                  letterSpacing: '0.3em',
-                  textTransform: 'uppercase',
-                  pointerEvents: 'none',
-                  zIndex: 5,
-                  userSelect: 'none',
-                }}
-              >
-                {WATERMARK_TEXT}
-              </div>
-            )}
+            {isDraft && <DraftWatermark />}
             <ProposalHeader data={data} isContinuation={!isFirst} />
 
             <div
@@ -396,7 +410,9 @@ export const PropostaComercialTailwind = forwardRef<
                     textAlign: 'center',
                   }}
                 >
-                  Condições comerciais e termos de aceite na última página.
+                  {mockupPages.length > 0
+                    ? `Condições comerciais e termos de aceite na página ${pages.length}.`
+                    : 'Condições comerciais e termos de aceite na última página.'}
                 </div>
               )}
             </div>
@@ -410,6 +426,36 @@ export const PropostaComercialTailwind = forwardRef<
           </div>
         );
       })}
+
+      {mockupPages.map((entries, index) => (
+        <div
+          key={entries[0]?.src ?? index}
+          className="proposal-page"
+          style={{
+            width: `${PAGE_W}px`,
+            height: `${PAGE_H}px`,
+            backgroundColor: '#fff',
+            fontFamily: "'Roboto', 'Segoe UI', Helvetica, Arial, sans-serif",
+            color: '#333',
+            position: 'relative',
+            boxSizing: 'border-box',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {isDraft && <DraftWatermark />}
+          <ProposalHeader data={data} isContinuation />
+          <div style={{ padding: `0 ${CONTENT_PAD}px`, flex: 1 }}>
+            <ProposalMockupGrid entries={entries} />
+          </div>
+          <ProposalFooter
+            data={data}
+            pageNumber={pages.length + index + 1}
+            totalPages={totalPages}
+          />
+        </div>
+      ))}
 
       <style>
         {`
