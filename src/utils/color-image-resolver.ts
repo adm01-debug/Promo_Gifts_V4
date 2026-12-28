@@ -41,8 +41,9 @@ export function resolveColorImage(
       const slugNormalized = variationSlug.toLowerCase().replace(/-/g, ' ');
       const fallback = product.colors.find(
         (c) =>
-          c.name.toLowerCase().includes(slugNormalized) ||
-          slugNormalized.includes(c.name.toLowerCase()),
+          !!c.name &&
+          (c.name.toLowerCase().includes(slugNormalized) ||
+            slugNormalized.includes(c.name.toLowerCase())),
       );
       if (fallback) {
         const img = getColorImage(fallback);
@@ -63,8 +64,8 @@ export function resolveColorImage(
       // Fallback keyword pelo grupo detectado
       const groupNormalized = groupSlug.toLowerCase().replace(/-/g, ' ');
       const fallback = product.colors.find((c) => {
-        const colorGroup = c.group.toLowerCase();
-        const colorName = c.name.toLowerCase();
+        const colorGroup = (c.group || '').toLowerCase();
+        const colorName = (c.name || '').toLowerCase();
         return (
           colorGroup === groupNormalized ||
           colorGroup.includes(groupNormalized) ||
@@ -223,8 +224,9 @@ export function getActiveColorName(
       const slugNormalized = slug.toLowerCase().replace(/-/g, ' ');
       const fb = product.colors.find(
         (c) =>
-          c.name.toLowerCase().includes(slugNormalized) ||
-          slugNormalized.includes(c.name.toLowerCase()),
+          !!c.name &&
+          (c.name.toLowerCase().includes(slugNormalized) ||
+            slugNormalized.includes(c.name.toLowerCase())),
       );
       if (fb) return fb.name;
     }
@@ -236,10 +238,8 @@ export function getActiveColorName(
       if (color) return color.name;
       // Fallback keyword
       const groupNormalized = slug.toLowerCase().replace(/-/g, ' ');
-      const fb = product.colors.find(
-        (c) =>
-          c.group.toLowerCase() === groupNormalized ||
-          c.group.toLowerCase().includes(groupNormalized),
+      const fb = product.colors.find((c) =>
+        (c.group || '').toLowerCase().includes(groupNormalized),
       );
       if (fb) return fb.name;
     }
