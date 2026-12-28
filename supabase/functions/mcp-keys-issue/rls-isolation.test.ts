@@ -24,6 +24,8 @@ import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
 
+import { recusarProducao } from "../_shared/live-test-guard.ts";
+
 const SUPABASE_URL = Deno.env.get("VITE_SUPABASE_URL") ?? Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY =
   Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY");
@@ -39,12 +41,14 @@ const hasService = Boolean(SUPABASE_URL && SERVICE_ROLE_KEY);
 const hasJwtCreds = Boolean(TEST_USER_EMAIL && TEST_USER_PASSWORD);
 
 function anonClient() {
+  recusarProducao(SUPABASE_URL);
   return createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 
 function serviceClient() {
+  recusarProducao(SUPABASE_URL);
   return createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

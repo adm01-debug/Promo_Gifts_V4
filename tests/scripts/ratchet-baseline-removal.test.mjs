@@ -69,7 +69,10 @@ describe('check-bundle-size --check-ratchet', () => {
   it.each([
     [{ ...baseline, criticalChunks: {} }, 'criticalChunks.react: removido'],
     [{ ...baseline, limits: { maxChunkBytes: 100 } }, 'limits.maxTotalBytes: removido'],
-    [{ ...baseline, limits: { ...baseline.limits, regressionThresholdPct: 90 } }, 'regressionThresholdPct'],
+    [
+      { ...baseline, limits: { ...baseline.limits, regressionThresholdPct: 90 } },
+      'regressionThresholdPct',
+    ],
   ])('reprova afrouxamento %#', (atual, motivo) => {
     const r = com(atual);
     expect(r.status).toBe(1);

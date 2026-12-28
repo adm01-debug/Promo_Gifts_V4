@@ -31,6 +31,8 @@
 import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.208.0/assert/mod.ts";
 
+import { recusarProducao } from "../_shared/live-test-guard.ts";
+
 const SUPABASE_URL = Deno.env.get("VITE_SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -275,6 +277,7 @@ Deno.test({
   name: "E2E: token rejeitado quando role dev é revogada antes do consumo",
   ignore: !SUPABASE_URL || !SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY,
   async fn() {
+    recusarProducao(SUPABASE_URL);
     const admin = `${SUPABASE_URL}/rest/v1`;
     const adminHeaders = {
       apikey: SERVICE_ROLE_KEY!,

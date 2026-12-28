@@ -43,8 +43,7 @@ function grava(root, rel, texto) {
   writeFileSync(join(root, rel), texto);
 }
 
-const sha = (dir, nomes) =>
-  spawnSync('sha256sum', nomes, { cwd: dir, encoding: 'utf8' }).stdout;
+const sha = (dir, nomes) => spawnSync('sha256sum', nomes, { cwd: dir, encoding: 'utf8' }).stdout;
 
 /** Checkout com o baseline e o backup antigos, mais o que o export baixou. */
 function roda({ backupNovo, antigos = ['2026-01-05'] }) {

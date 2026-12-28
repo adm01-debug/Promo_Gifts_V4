@@ -66,7 +66,8 @@ describe('deploy-vercel: o retorno roda também quando o tempo estoura', () => {
   });
 
   it('o teto do job sobra para publicar, testar e voltar', () => {
-    const passos = step('Deploy to Vercel (production)')['timeout-minutes'] +
+    const passos =
+      step('Deploy to Vercel (production)')['timeout-minutes'] +
       step('Smoke test new production deploy')['timeout-minutes'];
     expect(deploy['timeout-minutes']).toBeGreaterThanOrEqual(passos + 10);
   });
