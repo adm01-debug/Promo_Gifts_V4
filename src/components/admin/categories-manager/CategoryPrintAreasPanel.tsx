@@ -15,7 +15,6 @@ import { Switch } from '@/components/ui/switch';
 import { dbInvoke } from '@/lib/db/postgrest';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
-const TABLE = 'category_print_areas';
 const COLUMNS =
   'id,location_code,location_name,location_order,max_width,max_height,is_curved,shape,ativo,notes';
 const DENIED = 'Só o administrador altera o modelo de gravação.';
@@ -77,7 +76,7 @@ export function CategoryPrintAreasPanel({ categoryId }: { categoryId: string }) 
     queryKey,
     queryFn: async () => {
       const { records } = await dbInvoke<AreaRow>({
-        table: TABLE,
+        table: 'category_print_areas',
         operation: 'select',
         select: COLUMNS,
         filters: { category_id: categoryId },
@@ -106,11 +105,18 @@ export function CategoryPrintAreasPanel({ categoryId }: { categoryId: string }) 
         shape: input.shape.trim() || null,
         notes: input.notes.trim() || null,
       };
-      const { records } = await dbInvoke(
-        input.id
-          ? { table: TABLE, operation: 'update', id: input.id, data: payload }
-          : { table: TABLE, operation: 'insert', data: { ...payload, category_id: categoryId } },
-      );
+      const { records } = input.id
+        ? await dbInvoke({
+            table: 'category_print_areas',
+            operation: 'update',
+            id: input.id,
+            data: payload,
+          })
+        : await dbInvoke({
+            table: 'category_print_areas',
+            operation: 'insert',
+            data: { ...payload, category_id: categoryId },
+          });
       if (records.length === 0) throw new Error(DENIED);
     },
     onSuccess: () => {
@@ -123,7 +129,7 @@ export function CategoryPrintAreasPanel({ categoryId }: { categoryId: string }) 
   const toggle = useMutation({
     mutationFn: async ({ id, ativo }: { id: string; ativo: boolean }) => {
       const { records } = await dbInvoke({
-        table: TABLE,
+        table: 'category_print_areas',
         operation: 'update',
         id,
         data: { ativo },
