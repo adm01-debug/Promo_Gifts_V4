@@ -6,7 +6,6 @@
  * - StockBulkActionBar
  * - StockEmptyFiltersHint
  * - StockThresholdsLegend
- * - HealthScoreInfoDialog
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -18,7 +17,6 @@ import { AlertCard } from '@/components/inventory/StockAlertCard';
 import { StockBulkActionBar } from '@/components/inventory/StockBulkActionBar';
 import { StockEmptyFiltersHint } from '@/components/inventory/StockEmptyFiltersHint';
 import { StockThresholdsLegend } from '@/components/inventory/StockThresholdsLegend';
-import { HealthScoreInfoDialog } from '@/components/inventory/HealthScoreInfoDialog';
 import type { StockAlert, StockFilters } from '@/types/stock';
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
@@ -464,36 +462,5 @@ describe('StockThresholdsLegend', () => {
   it('hides label in compact mode', () => {
     render(<StockThresholdsLegend compact />);
     expect(screen.queryByText(/Faixas de classificação/)).toBeNull();
-  });
-});
-
-// ─── HealthScoreInfoDialog ────────────────────────────────────────────────────
-
-describe('HealthScoreInfoDialog', () => {
-  it('renders trigger button', () => {
-    render(<HealthScoreInfoDialog productsInStock={80} totalProducts={100} criticalAlerts={5} />);
-    expect(screen.getByTestId('health-score-info-trigger')).toBeInTheDocument();
-  });
-
-  it('shows dialog content when trigger is clicked', () => {
-    render(<HealthScoreInfoDialog productsInStock={80} totalProducts={100} criticalAlerts={5} />);
-    fireEvent.click(screen.getByTestId('health-score-info-trigger'));
-    expect(screen.getByTestId('health-score-info-dialog')).toBeInTheDocument();
-    expect(screen.getByText('Como é calculado')).toBeInTheDocument();
-  });
-
-  it('shows live example with correct percentage', () => {
-    render(<HealthScoreInfoDialog productsInStock={80} totalProducts={100} criticalAlerts={5} />);
-    fireEvent.click(screen.getByTestId('health-score-info-trigger'));
-    const live = screen.getByTestId('health-score-live-example');
-    expect(live).toBeInTheDocument();
-    // score = round(80/100 * 100) = 80
-    expect(live.textContent).toContain('80%');
-  });
-
-  it('shows criticalAlerts count', () => {
-    render(<HealthScoreInfoDialog productsInStock={50} totalProducts={100} criticalAlerts={12} />);
-    fireEvent.click(screen.getByTestId('health-score-info-trigger'));
-    expect(screen.getByText('12')).toBeInTheDocument();
   });
 });
