@@ -1724,3 +1724,16 @@ describe('o filtro de ruído não esconde drift', () => {
     expect(res.covered).toBe(2);
   });
 });
+
+describe('allowlist de policy vale por tabela', () => {
+  const lista = loadAllowlist(
+    readFileSync(new URL('../../supabase/baseline/drift-allowlist.txt', import.meta.url), 'utf8'),
+  );
+  const policy = (tabela) => `create policy "admin_only"\non ${tabela}\nas permissive\nfor all\nto authenticated\nusing (true);`;
+
+  it('admin_only só é ruído nas tabelas cf_recon nomeadas', () => {
+    expect(filterDiff(policy('"cf_recon"."action_log"'), lista)).toEqual([]);
+    expect(filterDiff(policy('"public"."quotes"'), lista)).toHaveLength(1);
+    expect(filterDiff(policy('"cf_recon"."tabela_nova"'), lista)).toHaveLength(1);
+  });
+});
