@@ -172,18 +172,18 @@ describe('magic-up-score — contrato real do handler', () => {
     expect(shared.callAi).not.toHaveBeenCalled();
   });
 
-  it("400 'Validation failed' quando imageUrl está ausente (e não chama a IA)", async () => {
+  it("422 'Validation failed' quando imageUrl está ausente (e não chama a IA)", async () => {
     const res = await handler(post({}));
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.error).toBe('Validation failed');
     expect(body.details).toHaveProperty('imageUrl');
     expect(shared.callAi).not.toHaveBeenCalled();
   });
 
-  it('400 quando imageUrl tem menos de 10 caracteres (min(10) do schema real)', async () => {
+  it('422 quando imageUrl tem menos de 10 caracteres (min(10) do schema real)', async () => {
     const res = await handler(post({ imageUrl: 'curto' }));
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     expect((await res.json()).error).toBe('Validation failed');
     expect(shared.callAi).not.toHaveBeenCalled();
   });
