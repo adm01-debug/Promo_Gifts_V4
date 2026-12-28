@@ -242,8 +242,9 @@ export function ComponentForm({ initial, onSave, onCancel, isSaving }: Props) {
             ] as const
           ).map(([key, label]) => (
             <div key={key} className="space-y-1">
-              <Label className="text-xs">{label}</Label>
+              <Label className="text-xs" htmlFor={`kit-measure-${key}`}>{label}</Label>
               <Input
+                id={`kit-measure-${key}`}
                 type="number"
                 value={form[key] ?? ''}
                 onChange={(e) => set(key, numberOrNull(e.target.value))}
@@ -266,8 +267,9 @@ export function ComponentForm({ initial, onSave, onCancel, isSaving }: Props) {
                 ] as const
               ).map(([key, label]) => (
                 <div key={key} className="space-y-1">
-                  <Label className="text-xs">{label}</Label>
+                  <Label className="text-xs" htmlFor={`kit-pkg-${key}`}>{label}</Label>
                   <Input
+                    id={`kit-pkg-${key}`}
                     type="number"
                     value={form[key] ?? ''}
                     onChange={(e) => set(key, numberOrNull(e.target.value))}
@@ -277,8 +279,9 @@ export function ComponentForm({ initial, onSave, onCancel, isSaving }: Props) {
               ))}
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Material da embalagem</Label>
+              <Label className="text-xs" htmlFor="kit-pkg-material">Material da embalagem</Label>
               <Input
+                id="kit-pkg-material"
                 value={form.pkg_material}
                 onChange={(e) => set('pkg_material', e.target.value)}
                 placeholder="Ex: Papelão kraft"

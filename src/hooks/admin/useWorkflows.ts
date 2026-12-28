@@ -10,6 +10,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import {
@@ -256,12 +257,16 @@ export function useWorkflows() {
   const run = useMutation({
     mutationFn: async (input: string) => {
       if (!selected.id) throw new Error('Salve o workflow antes de executar');
-      const { data, error } = await supabase.functions.invoke('run-workflow', {
+      // A causa real (workflow inativo, sem etapas) vem no corpo da resposta
+      // 4xx: sem `preserveErrorData` o usuário só veria o texto genérico do wrapper.
+      const { data, error } = await invokeEdge<{ error?: string }>('run-workflow', {
         body: { workflow_id: selected.id, input },
+        op: 'run-workflow.executar',
+        preserveErrorData: true,
+        timeoutMs: 120_000,
       });
       const payload = data as { error?: string } | null;
       if (error) {
-        // FunctionsHttpError esconde o corpo; a mensagem útil vem do payload.
         throw new Error(payload?.error ?? error.message);
       }
       if (payload?.error) throw new Error(payload.error);

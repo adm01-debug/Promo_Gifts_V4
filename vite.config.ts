@@ -93,7 +93,11 @@ export default defineConfig(({ mode }) => {
                 test: /node_modules[\/](?:react-router|react-router-dom)[\/]/,
                 priority: 80,
               },
-              { name: 'query-vendor', test: /node_modules[\/]@tanstack[\/](?:react-query|query-core)[\/]/, priority: 70 },
+              {
+                name: 'query-vendor',
+                test: /node_modules[\/]@tanstack[\/](?:react-query|query-core)[\/]/,
+                priority: 70,
+              },
               { name: 'supabase-vendor', test: /node_modules[\/]@supabase[\/]/, priority: 70 },
               {
                 // Módulos pequenos compartilhados pelo shell e por rotas lazy.
@@ -132,6 +136,12 @@ export default defineConfig(({ mode }) => {
               {
                 name: 'markdown-vendor',
                 test: /node_modules[\/](?:react-markdown|remark-[^/]+)[\/]/,
+                priority: 40,
+              },
+              {
+                // Voz (LiveKit/ElevenLabs): sem grupo próprio ia parar em chunk de página comum.
+                name: 'voice-vendor',
+                test: /node_modules[\/](?:livekit-client|@livekit|@elevenlabs)[\/]/,
                 priority: 40,
               },
               { name: 'pptx-vendor', test: /node_modules[\/]pptxgenjs[\/]/, priority: 40 },
@@ -216,7 +226,6 @@ export default defineConfig(({ mode }) => {
         'nprogress',
       ],
     },
-
   };
 
   return config;
