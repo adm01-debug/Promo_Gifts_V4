@@ -1,6 +1,6 @@
 -- Contas criadas por testes automaticos em novembro/2026: entrada desativada e bloqueada no servidor.
 --
--- Rollback: supabase/rollbacks/20270102147000_rollback.sql
+-- Rollback: supabase/rollbacks/20270102145200_rollback.sql
 --
 -- Sao 49, dos tres dominios de teste abaixo. Nada e apagado: conta, papel e o que os testes criaram ficam, e o estado anterior de
 -- cada uma vai para ops.contas_de_teste_desativadas. As contas dos robos de verificacao, de outro dominio, nao entram.
@@ -38,7 +38,7 @@ begin
    where u.id = any (v_ids)
   on conflict (user_id) do nothing;
   insert into public.admin_audit_log (action, resource_type, resource_id, details, source)
-  select 'user.deactivate', 'user', p.user_id::text, jsonb_build_object('motivo', 'conta de teste'), 'migration 20270102147000'
+  select 'user.deactivate', 'user', p.user_id::text, jsonb_build_object('motivo', 'conta de teste'), 'migration 20270102145200'
     from public.profiles p where p.user_id = any (v_ids) and p.is_active is not false;
   update public.profiles set is_active = false where user_id = any (v_ids) and is_active is not false;
   -- a tela barra pelo perfil; o servidor de login, pelo bloqueio
