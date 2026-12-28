@@ -5130,7 +5130,7 @@ _Terminar as funções já iniciadas de maior impacto._
   3. Com a aprovação, mergear e aplicar pela esteira, respeitando a ordem de versão das demais migrations da mesma PR.
   4. Recontar as policies sem o wrapper e registrar o resíduo (as de tabelas _bkp_ saem com a correção da E089).
 - **Escopo — NÃO fazer:** Não escrever migration nova para as mesmas 16 policies; não aplicar a 20261022100010; não alterar predicado de policy além do wrapper.
-- **Arquivos/objetos esperados:** `supabase/migrations/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql (PR #5801)` ⚠ confirmar; `.github/workflows/db-apply-migration.yml`; `supabase/MIGRATIONS_SYNC_LOG.md`; `supabase/migrations/20261022100010_perf_rls_auth_uid_wrapper.sql` ⚠ confirmar; banco: pg_policies (16 policies da migration), supabase_migrations.schema_migrations
+- **Arquivos/objetos esperados:** `qa/migrations-draft/_archived/superadas/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql (PR #5801)` ⚠ confirmar; `.github/workflows/db-apply-migration.yml`; `supabase/MIGRATIONS_SYNC_LOG.md`; `supabase/migrations/20261022100010_perf_rls_auth_uid_wrapper.sql` ⚠ confirmar; banco: pg_policies (16 policies da migration), supabase_migrations.schema_migrations
 - **Checklist de conclusão:**
   - [ ] Reconfirmar a evidência: contagem de policies de public cujo qual/with_check chama auth.uid() ou auth.role() fora de subselect → valor registrado (retrato de 25/12: 83)
   - [ ] Tabela 'policy → predicado antes → predicado depois' com 16 linhas → 0 linhas com mudança além do wrapper
