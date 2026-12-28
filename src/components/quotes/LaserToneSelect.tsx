@@ -8,6 +8,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { notesWithTone, toneFromNotes } from '@/lib/customization/laserTone';
 import { tableCodeFromNotes } from '@/lib/customization/sublimationRule';
 
+/** Só estas famílias de tabela são laser; o resto não tem tom para escolher. */
+const TABELA_LASER = /^(CO2|FIBER|LUV|PLAQ)-/;
+
 interface ToneOption {
   name: string;
   isDefault: boolean;
@@ -43,11 +46,18 @@ interface LaserToneSelectProps {
   onChange: (personalizations: QuoteItemPersonalization[]) => void;
 }
 
-export function LaserToneSelect({ personalizations, onChange }: LaserToneSelectProps) {
+export function LaserToneSelect(props: LaserToneSelectProps) {
+  // Sem laser no item não há consulta nem erro (o cache é compartilhado entre os itens).
+  const temLaser = props.personalizations.some((p) =>
+    TABELA_LASER.test(tableCodeFromNotes(p.notes)),
+  );
+  return temLaser ? <LaserToneFields {...props} /> : null;
+}
+
+function LaserToneFields({ personalizations, onChange }: LaserToneSelectProps) {
   const tons = useQuery({
     queryKey: ['laser-tone-options'],
     queryFn: lerTons,
-    enabled: personalizations.length > 0,
     staleTime: 60 * 60_000,
   });
 
