@@ -1624,3 +1624,103 @@ describe('integridade das migrations cobertas pelo baseline', () => {
     expect(digests[0].sha256).toBe(migrationFileDigest(CORPO_COBERTA.replace(/\n/g, '\r\n')));
   });
 });
+
+describe('o filtro de ruído não esconde drift', () => {
+  const viewsResiduo = (diff, shadow) => dropDumpLossyViewsPolicies(diff, shadow).sql.trim();
+  const funcoesResiduo = (diff, shadow) => dropDumpLossyFunctions(diff, shadow).sql.trim();
+
+  it('view que passou a ler a tabela de outro schema continua no resíduo', () => {
+    const shadow = 'CREATE VIEW "public"."v" AS SELECT id FROM "public"."t";';
+    expect(viewsResiduo('create or replace view "public"."v" as select id from "internal"."t";', shadow)).not.toBe('');
+    // um lado sem qualificar continua sendo só serialização
+    expect(viewsResiduo('create or replace view "public"."v" as select id from t;', shadow)).toBe('');
+  });
+
+  it.each([
+    ['DROP POLICY IF EXISTS "p" ON public.t;'],
+    ['ALTER POLICY "p" ON public.t USING (false);'],
+    ['DROP TABLE public.t CASCADE;'],
+    ["DO $x$ BEGIN EXECUTE format('ALTER POLICY %I ON public.%I USING (false)', 'p', 't'); END $x$;"],
+  ])('policy mexida depois do CREATE não serve de desculpa %#', (depois) => {
+    const create = 'CREATE POLICY "p" ON "public"."t" FOR SELECT USING (true);';
+    const diff = 'create policy "p" on "public"."t" as permissive for select using (true);';
+    expect(viewsResiduo(diff, create)).toBe('');
+    expect(viewsResiduo(diff, `${create}\n${depois}`)).not.toBe('');
+  });
+
+  it.each([
+    ['DROP VIEW IF EXISTS v;'],
+    ['ALTER VIEW public.v SET (security_invoker = true);'],
+  ])('view removida ou alterada depois do CREATE não serve de desculpa %#', (depois) => {
+    const create = 'CREATE VIEW "public"."v" AS SELECT 1;';
+    const diff = 'create or replace view "public"."v" as select 1;';
+    expect(viewsResiduo(diff, create)).toBe('');
+    expect(viewsResiduo(diff, `${create}\n${depois}`)).not.toBe('');
+    // OWNER TO é o que o próprio dump emite
+    expect(viewsResiduo(diff, `${create}\nALTER VIEW public.v OWNER TO postgres;`)).toBe('');
+  });
+
+  it('policy com espaço no nome e AS PERMISSIVE FOR ALL em maiúsculas é só serialização', () => {
+    const shadow = 'CREATE POLICY "Quem pode ler" ON "public"."t" AS PERMISSIVE FOR ALL USING (true);';
+    const diff = 'drop policy "Quem pode ler" on "public"."t";\ncreate policy "Quem pode ler" on "public"."t" using (true);';
+    expect(viewsResiduo(diff, shadow)).toBe('');
+  });
+
+  const fn = (padrao, corpo = 'select 1') =>
+    `CREATE OR REPLACE FUNCTION public.f(p int DEFAULT ${padrao}) RETURNS int LANGUAGE sql AS $$ ${corpo} $$;`;
+
+  it('volta ao DEFAULT antigo aparece como diferença', () => {
+    const shadow = `${fn(1)}\n${fn(2)}`;
+    expect(funcoesResiduo(fn(1), shadow)).not.toBe('');
+    expect(funcoesResiduo(fn(2), shadow)).toBe('');
+  });
+
+  it.each([
+    [`DO $m$ BEGIN EXECUTE replace(pg_get_functiondef('public.f(int)'::regprocedure), '1', '2'); END $m$;`],
+    ['select 1; DROP FUNCTION public.f(int);'],
+  ])('função reescrita por DO/EXECUTE ou removida na mesma linha sai do mapa %#', (depois) => {
+    expect(funcoesResiduo(fn(1), fn(1))).toBe('');
+    expect(funcoesResiduo(fn(1), `${fn(1)}\n${depois}`)).not.toBe('');
+  });
+
+  it('DO que só concede permissão não tira a função do mapa', () => {
+    const depois = "DO $g$ BEGIN EXECUTE 'GRANT EXECUTE ON FUNCTION public.f(int) TO anon'; END $g$;";
+    expect(funcoesResiduo(fn(1), `${fn(1)}\n${depois}`)).toBe('');
+  });
+
+  it('índice de mesmo nome em outro schema não some junto com o rebuild', () => {
+    const diff =
+      'drop index if exists "prod_audit"."ix";\ncreate index ix on public.t using btree (id);\ncreate index ix on prod_audit.t using btree (id);';
+    const allowlist = [/^drop index if exists "prod_audit"\."ix";$/];
+    expect(filterDiff(diff, allowlist)).toEqual(['create index ix on public.t using btree (id);']);
+  });
+
+  it('a lista de schemas monitorados acompanha supabase/baseline/schemas.txt', () => {
+    const schemas = readFileSync(new URL('../../supabase/baseline/schemas.txt', import.meta.url), 'utf8')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#'));
+    for (const schema of schemas) {
+      const shadow = `CREATE VIEW "${schema}"."v" AS SELECT id FROM "${schema}"."t";`;
+      expect(viewsResiduo(`create or replace view "${schema}"."v" as select id from t;`, shadow), schema).toBe('');
+    }
+  });
+
+  it('versão repetida tem os dois arquivos conferidos', () => {
+    const versao = '20260101000000';
+    const root = fixtureRepo({ baselineVersion: versao, ledgerVersions: [versao], migrations: [] });
+    const files = ['a', 'b'].map((n) => {
+      const name = `${versao}_${n}.sql`;
+      writeFileSync(join(root, 'supabase', 'migrations', name), `select '${n}';\n`);
+      return { name, sha256: migrationFileDigest(`select '${n}';\n`) };
+    });
+    writeFileSync(
+      join(root, 'supabase', 'baseline', migrationHashesName(versao)),
+      JSON.stringify({ baseline_version: versao, generated_at: '2026-01-01T00:00:00.000Z', files }),
+    );
+    writeFileSync(join(root, 'supabase', 'migrations', files[0].name), 'drop table x;\n');
+    const res = findEditedSnapshotMigrations({ rootDir: root, baseline: findBaseline(root) });
+    expect(res.changed).toEqual([files[0].name]);
+    expect(res.covered).toBe(2);
+  });
+});

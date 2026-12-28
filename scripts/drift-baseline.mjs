@@ -354,7 +354,7 @@ function readMigrationHashes(hashesPath, version) {
     if (typeof digest !== 'string' || !/^[0-9a-f]{64}$/.test(digest)) {
       throw new Error(`${label}: hash inválido para ${name}`);
     }
-    byVersion.set(match[1], { name, digest });
+    byVersion.set(match[1], [...(byVersion.get(match[1]) ?? []), { name, digest }]);
   }
   return byVersion;
 }
@@ -451,18 +451,21 @@ export function findEditedSnapshotMigrations({ rootDir, baseline }) {
   }
   const changed = [];
   const missing = [];
+  let covered = 0;
   for (const version of baseline.versions) {
-    const entry = baseline.hashes.get(version);
-    if (!entry) continue; // versão sem arquivo na rotação (ex.: 001, 20260712)
-    if (!present.has(entry.name)) {
-      missing.push(entry.name);
-      continue;
+    // versão sem arquivo na rotação (ex.: 001, 20260712) não tem entrada
+    for (const entry of baseline.hashes.get(version) ?? []) {
+      covered += 1;
+      if (!present.has(entry.name)) {
+        missing.push(entry.name);
+        continue;
+      }
+      const digest = migrationFileDigest(readFileSync(join(migrationsDir, entry.name), 'utf8'));
+      if (digest !== entry.digest) changed.push(entry.name);
     }
-    const digest = migrationFileDigest(readFileSync(join(migrationsDir, entry.name), 'utf8'));
-    if (digest !== entry.digest) changed.push(entry.name);
   }
   return {
-    covered: baseline.versions.size,
+    covered,
     changed: changed.sort(byCodeUnit),
     missing: missing.sort(byCodeUnit),
     manifestMissing: false,
@@ -892,7 +895,7 @@ export function sanitizeBaselineForReplay(sql) {
     // the live object is populated. That catalog flag is not schema drift. The
     // shadow has empty source tables, so omit only this standalone pg_dump
     // clause to align relispopulated without suppressing query-definition DDL.
-    const materializedViewNoData = inMaterializedView
+    const materializedViewNoData = inMaterializedView && !inLiteral()
       && /^([ \t]*)WITH\s+NO\s+DATA;[ \t]*$/i.exec(line);
     const startedOutside = !skipping && !inLiteral();
     const terminated = scanLine(line, state);
@@ -1201,8 +1204,75 @@ function functionSignature(header) {
     }
   }
   if (end < 0) return null;
-  return normalizeHeader(rest.slice(0, end + 1));
+  // O DEFAULT não identifica a função (o Postgres resolve por tipos): fica fora da chave e
+  // continua no texto comparado, para a volta ao padrão antigo aparecer como diferença.
+  const args = splitTopLevel(rest.slice(open + 1, end)).map(withoutDefault);
+  return normalizeHeader(`${rest.slice(0, open)}(${args.join(', ')})`);
 }
+
+// Itens separados por vírgula fora de parênteses, colchetes e literais.
+function splitTopLevel(text) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === "'" || c === '"') i = quotedEnd(text, i);
+    else if (c === '(' || c === '[') depth += 1;
+    else if (c === ')' || c === ']') depth -= 1;
+    else if (c === ',' && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+function withoutDefault(arg) {
+  for (let i = 0; i < arg.length; i += 1) {
+    const c = arg[i];
+    if (c === "'" || c === '"') i = quotedEnd(arg, i);
+    else if (c === '=' || (/^default\b/i.test(arg.slice(i)) && /\s/.test(arg[i - 1] ?? ''))) {
+      return arg.slice(0, i).trim();
+    }
+  }
+  return arg;
+}
+
+// Blocos `DO … EXECUTE` que reescrevem definição (CREATE/ALTER/DROP, ou a partir de
+// pg_get_*def): o que eles citam não passa pelo texto do CREATE. `EXECUTE` de GRANT/REVOKE
+// não muda definição e fica de fora.
+function dynamicDoBlocks(sql, kind) {
+  const rewrites = new RegExp(
+    `pg_get_${kind === 'policy' ? 'expr' : `${kind}def`}\\b|\\b(?:create(?:\\s+or\\s+replace)?|alter|drop)\\s+(?:materialized\\s+)?(?:${
+      kind === 'function' ? 'function|procedure|routine' : kind
+    })\\b`,
+    'i',
+  );
+  const mask = codeMask(sql);
+  const blocks = [];
+  const re = /\bDO\b(?:\s+LANGUAGE\s+\w+)?\s*(\$(?:[A-Za-z_]\w*)?\$)/gi;
+  let m;
+  while ((m = re.exec(sql)) !== null) {
+    if (!mask[m.index]) continue;
+    const start = m.index + m[0].length;
+    const close = sql.indexOf(m[1], start);
+    const body = sql.slice(start, close < 0 ? sql.length : close);
+    if (/\bEXECUTE\b/i.test(body) && rewrites.test(body)) blocks.push({ pos: m.index, body: body.toLowerCase() });
+    re.lastIndex = close < 0 ? sql.length : close + m[1].length;
+  }
+  return blocks;
+}
+
+// Alvo de um bloco dinâmico: o nome entre aspas simples (`'public.f(uuid)'`, `'minha_view'`)
+// ou logo depois de FUNCTION/VIEW/POLICY. Uma chamada dentro do corpo reescrito não conta.
+const citedIn = (body, name) => {
+  const n = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(
+    `'(?:[a-z_]+\\.)?"?${n}"?(?:\\([^']*\\))?'|\\b(?:function|procedure|view|policy)\\s+(?:if\\s+exists\\s+)?(?:[a-z_]+\\.)?"?${n}(?![a-z0-9_])`,
+  ).test(body);
+};
 
 // Normaliza só o que o Postgres trata como equivalente: espaçamento e caixa de
 // palavra-chave/identificador sem aspas, e aspas redundantes (`"public"."f"` =
@@ -1579,46 +1649,65 @@ function dropDefaultSecurityInvoker(head) {
 
 export function dropDumpLossyFunctions(diffSql, shadowSql) {
   const current = new Map();
+  // Na ordem do texto: CREATE, ALTER/DROP (em qualquer coluna) e DO/EXECUTE.
+  const events = [];
   for (const statement of extractFunctionStatements(shadowSql)) {
     const norm = normalizeFunction(statement);
-    if (norm) current.set(norm.signature, norm.text);
+    if (norm) events.push({ pos: statement.start, run: () => current.set(norm.signature, norm.text) });
+  }
+  for (const block of dynamicDoBlocks(shadowSql, 'function')) {
+    events.push({
+      pos: block.pos,
+      run: () => {
+        for (const signature of [...current.keys()]) {
+          const name = signature.slice(0, signature.indexOf('(')).split('.').pop().replaceAll('"', '').trim();
+          if (citedIn(block.body, name.toLowerCase())) current.delete(signature);
+        }
+      },
+    });
   }
   // ALTER/DROP FUNCTION posterior (SECURITY DEFINER, SET search_path, drop+recria)
   // muda a função sem passar pelo texto do CREATE: a assinatura sai do mapa. Só
   // `OWNER TO` (que o dump emite para toda função) é inócuo.
   const mask = codeMask(shadowSql);
-  const touchesFunction = /^[ \t]*(alter|drop)[ \t]+(?:function|procedure|routine)[ \t]+/gim;
+  const touchesFunction = /\b(alter|drop)\s+(?:function|procedure|routine)\s+/gi;
   let touch;
   while ((touch = touchesFunction.exec(shadowSql)) !== null) {
-    if (!mask[touch.index + (touch[0].length - touch[0].trimStart().length)]) continue;
+    if (!mask[touch.index]) continue;
     // Só o próprio comando: `DROP FUNCTION IF EXISTS f CASCADE;` (sem lista de
     // argumentos) não pode puxar o `(` de um comando posterior. O `;` e os nomes são
     // lidos respeitando aspas (`public."my f"`), e o DROP aceita vários alvos
     // separados por vírgula.
     const rest = shadowSql.slice(touch.index + touch[0].length);
-    const statement = rest.slice(0, statementEnd(rest)).replace(/^if[ \t]+exists[ \t]+/i, '');
+    const statement = rest.slice(0, statementEnd(rest)).replace(/^if\s+exists\s+/i, '');
     const isAlter = touch[1].toLowerCase() === 'alter';
-    for (const target of routineTargets(statement, isAlter)) {
-      const name = normalizeHeader(target.nameText);
-      if (!name) continue;
-      // `ALTER … OWNER TO` é inócuo; qualquer outra forma tira o nome do mapa.
-      if (isAlter && target.hasArgs && /^owner[ \t]+to[ \t]/i.test(target.tail.trimStart())) continue;
-      // Sem lista de argumentos, o DROP vale para todas as sobrecargas do nome.
-      const targets = [...current.keys()].filter(
-        (signature) => signature.startsWith(`${name}(`) || signature.startsWith(`public.${name}(`),
-      );
-      if (isAlter) {
-        // `ALTER FUNCTION … SET search_path|SECURITY DEFINER|SET x` muda atributos que
-        // ficam no cabeçalho, DEPOIS do corpo. Se o diff (catálogo vivo) descreve a
-        // função com esses atributos e o replay só os aplicou por ALTER, comparar o
-        // texto do CREATE reprova o objeto para sempre. Reescreve o cabeçalho
-        // vigente juntando o CREATE ao ALTER, que é o estado que o banco tem.
-        for (const signature of targets) current.set(signature, applyAlter(current.get(signature), target.tail));
-        continue;
-      }
-      for (const signature of targets) current.delete(signature);
-    }
+    events.push({
+      pos: touch.index,
+      run: () => {
+        for (const target of routineTargets(statement, isAlter)) {
+          const name = normalizeHeader(target.nameText);
+          if (!name) continue;
+          // `ALTER … OWNER TO` é inócuo; qualquer outra forma tira o nome do mapa.
+          if (isAlter && target.hasArgs && /^owner[ \t]+to[ \t]/i.test(target.tail.trimStart())) continue;
+          // Sem lista de argumentos, o DROP vale para todas as sobrecargas do nome.
+          const targets = [...current.keys()].filter(
+            (signature) => signature.startsWith(`${name}(`) || signature.startsWith(`public.${name}(`),
+          );
+          if (isAlter) {
+            // `ALTER FUNCTION … SET search_path|SECURITY DEFINER|SET x` muda atributos que
+            // ficam no cabeçalho, DEPOIS do corpo. Se o diff (catálogo vivo) descreve a
+            // função com esses atributos e o replay só os aplicou por ALTER, comparar o
+            // texto do CREATE reprova o objeto para sempre. Reescreve o cabeçalho
+            // vigente juntando o CREATE ao ALTER, que é o estado que o banco tem.
+            for (const signature of targets) current.set(signature, applyAlter(current.get(signature), target.tail));
+            continue;
+          }
+          for (const signature of targets) current.delete(signature);
+        }
+      },
+    });
   }
+  for (const event of events.sort((x, y) => x.pos - y.pos)) event.run();
   const dropped = [];
   let out = '';
   let cursor = 0;
@@ -1638,7 +1727,7 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
 // diferença real de schema entre o baseline e o remoto.
 const MONITORED_SCHEMAS = new Set([
   'public', 'analytics', 'api', 'cf_recon', 'classification_audit',
-  'internal', 'prod_audit', 'supplier_stricker',
+  'internal', 'ops', 'prod_audit', 'supplier_stricker',
 ]);
 
 // Início de um objeto de schema que o `pg_dump` serializa de um jeito e o
@@ -1667,59 +1756,133 @@ function extractSchemaObjectStatements(sql) {
 
 // Remove a qualificação de schema (`schema.obj` -> `obj`) apenas para os schemas
 // monitorados. O `pg_dump` qualifica (`"public"."foo"`) e o `db diff` nem sempre
-// (`FROM foo`); após normalizeHeader ambos viram `schema.obj`/`obj`, e esta
-// passada normaliza a diferença de serialização.
+// (`FROM foo`). O schema retirado fica registrado na posição do nome: quando os DOIS
+// lados qualificam, `public.t` e `internal.t` continuam sendo objetos diferentes.
 function stripMonitoredSchemaQual(text) {
   const re = /(^|[ (,\n])([A-Za-z_][A-Za-z0-9_]*|"[A-Za-z_][A-Za-z0-9_]*")\s*\.\s*([A-Za-z_][A-Za-z0-9_]*|"[A-Za-z_][A-Za-z0-9_]*")/g;
-  return text.replace(re, (m, prefix, schema, obj) => {
+  const schemas = new Map();
+  let removed = 0;
+  const stripped = text.replace(re, (m, prefix, schema, obj, offset) => {
     const plain = schema.replace(/"/g, '').toLowerCase();
     if (!MONITORED_SCHEMAS.has(plain)) return m;
+    schemas.set(offset + prefix.length - removed, plain);
+    removed += m.length - prefix.length - obj.length;
     return `${prefix}${obj}`;
   });
+  return { text: stripped, schemas };
 }
+
+function sameSchemaObject(a, b) {
+  if (!a || !b || a.text !== b.text) return false;
+  return [...a.schemas].every(([at, schema]) => (b.schemas.get(at) ?? schema) === schema);
+}
+
+// `schema.nome` sem aspas e em minúsculas; sem schema, é `public`.
+function qualifiedName(raw) {
+  const parts = raw.replace(/"/g, '').toLowerCase().split('.').map((p) => p.trim()).filter(Boolean);
+  if (!parts.length) return '';
+  return parts.length > 1 ? parts.slice(-2).join('.') : `public.${parts[0]}`;
+}
+
+const QUALIFIED = '(?:"[^"]+"|[^\\s(;,."=]+)(?:\\s*\\.\\s*(?:"[^"]+"|[^\\s(;,."=]+))?';
+const POLICY_TARGET = new RegExp(`^\\s*("(?:[^"]|"")+"|[^\\s"]+)\\s+on\\s+(?:only\\s+)?(${QUALIFIED})`, 'i');
 
 // Identifica "o mesmo objeto" entre baseline e diff: tipo + nome qualificado.
 // Para policy o nome da tabela entra na assinatura (várias policies com o mesmo
 // nome em tabelas diferentes). Nome/tabela são lower-cased e sem aspas.
 function schemaObjectSignature(text) {
   const full = text.trim();
-  const first = full.split('\n')[0];
-  const m = /^create (?:or replace )?(materialized view|view|policy)\s+/i.exec(first);
+  const m = /^create\s+(?:or\s+replace\s+)?(materialized\s+view|view|policy)\s+(?:if\s+not\s+exists\s+)?/i.exec(full);
   if (!m) return null;
-  const kind = m[1].toLowerCase();
+  const kind = m[1].toLowerCase().replace(/\s+/g, ' ');
+  const rest = full.slice(m[0].length);
   if (kind === 'policy') {
-    const after = first.slice(m[0].length);
-    const nameM = /^\s*("?[^"\s]+"?)/i.exec(after);
-    const name = (nameM ? nameM[1] : '').replace(/"/g, '').toLowerCase();
-    const onM = /\bon\s+("[^"]+"|[\w]+)(?:\s*\.\s*("[^"]+"|[\w]+))?\s+/i.exec(full);
-    const tbl = onM ? (onM[2] || onM[1]).replace(/"/g, '').toLowerCase() : '';
-    return `policy|${name}|${tbl}`;
+    const target = POLICY_TARGET.exec(rest);
+    return target ? `policy|${target[1].replace(/"/g, '').toLowerCase()}|${qualifiedName(target[2])}` : null;
   }
-  const rest = first.slice(m[0].length);
-  let name = '';
-  let i = 0;
-  while (i < rest.length && !/[\s(=\n]/.test(rest[i])) { name += rest[i]; i += 1; }
-  return `${kind}|${name.toLowerCase().replace(/"/g, '')}`;
+  const name = new RegExp(`^${QUALIFIED}`).exec(rest);
+  return name ? `${kind}|${qualifiedName(name[0])}` : null;
 }
 
-// Assinatura de um `DROP <tipo> ... <nome>` (prelúdio que o `db diff` emite antes
-// de recriar): tipo + nome qualificado, no mesmo formato de schemaObjectSignature.
-function schemaObjectDropSignature(text) {
+// Assinaturas de um `DROP <tipo> ... <nome>[, <nome>]` (prelúdio que o `db diff` emite
+// antes de recriar), no mesmo formato de schemaObjectSignature.
+function schemaObjectDropSignatures(text) {
   // `DROP POLICY` não aceita `IF EXISTS` (o `db diff` o omite); para views e
   // matviews o `db diff` emite `IF EXISTS`. O texto pode vir sem o `;` final
   // (o extrator corta nele).
-  const m = /^drop[ \t]+(materialized[ \t]+view|view|policy)[ \t]+(?:if[ \t]+exists[ \t]+)?(.+?)[ \t]*;?\s*$/i.exec(text.trim());
-  if (!m) return null;
-  const kind = m[1].toLowerCase();
-  const target = m[2].trim().replace(/"/g, '').toLowerCase();
+  const m = /^drop\s+(materialized\s+view|view|policy|table)\s+(?:if\s+exists\s+)?([\s\S]+?)\s*;?\s*$/i.exec(text.trim());
+  if (!m) return [];
+  const kind = m[1].toLowerCase().replace(/\s+/g, ' ');
   if (kind === 'policy') {
-    const onM = /\bon\s+([\w.]+)\s*$/i.exec(target);
-    if (!onM) return null;
-    const name = target.replace(/\bon\s+[\w.]+\s*$/i, '').trim();
-    const tbl = onM[1].split('.').pop();
-    return `policy|${name}|${tbl}`;
+    const target = POLICY_TARGET.exec(m[2]);
+    return target ? [`policy|${target[1].replace(/"/g, '').toLowerCase()}|${qualifiedName(target[2])}`] : [];
   }
-  return `${kind}|${target.replace(/\bon\s+.*$/i, '').trim()}`;
+  return m[2]
+    .replace(/\s+(cascade|restrict)$/i, '')
+    .split(',')
+    .map((name) => `${kind}|${qualifiedName(name)}`);
+}
+
+// Estado vigente das views, matviews e policies do replay. O que um `DROP`, `ALTER` ou
+// `DO … EXECUTE` posterior mexeu sai do mapa: a definição antiga não pode servir de desculpa
+// para o que foi recriado ou revertido à mão em produção.
+function replayedSchemaObjects(shadowSql) {
+  const current = new Map();
+  const mask = codeMask(shadowSql);
+  const events = [];
+  for (const statement of extractSchemaObjectStatements(shadowSql)) {
+    const sig = schemaObjectSignature(statement.text);
+    if (sig) events.push({ pos: statement.start, run: () => current.set(sig, normalizeSchemaObject(statement.text)) });
+  }
+  const forget = (match) => {
+    for (const sig of [...current.keys()]) if (match(sig.split('|'))) current.delete(sig);
+  };
+  const touches = /\b(drop|alter)\s+(materialized\s+view|view|policy|table)\s+(?:if\s+exists\s+)?/gi;
+  let m;
+  while ((m = touches.exec(shadowSql)) !== null) {
+    if (!mask[m.index]) continue;
+    const rest = shadowSql.slice(m.index);
+    const statement = rest.slice(0, statementEnd(rest));
+    const tail = statement.slice(m[0].length);
+    const op = m[1].toLowerCase();
+    const kind = m[2].toLowerCase().replace(/\s+/g, ' ');
+    if (op === 'drop') {
+      const signatures = schemaObjectDropSignatures(statement);
+      events.push({
+        pos: m.index,
+        run: () => {
+          for (const sig of signatures) {
+            if (kind !== 'table') current.delete(sig);
+            // As policies caem junto com a tabela.
+            else forget(([k, , table]) => k === 'policy' && table === sig.split('|')[1]);
+          }
+        },
+      });
+    } else if (kind === 'policy') {
+      const target = POLICY_TARGET.exec(tail);
+      if (!target) continue;
+      const sig = `policy|${target[1].replace(/"/g, '').toLowerCase()}|${qualifiedName(target[2])}`;
+      events.push({ pos: m.index, run: () => current.delete(sig) });
+    } else if (kind !== 'table') {
+      const name = new RegExp(`^(${QUALIFIED})\\s+(?!owner\\s+to\\b)`, 'i').exec(tail);
+      if (name) events.push({ pos: m.index, run: () => current.delete(`${kind}|${qualifiedName(name[1])}`) });
+    }
+  }
+  for (const type of ['view', 'policy']) {
+    for (const block of dynamicDoBlocks(shadowSql, type)) {
+      events.push({
+        pos: block.pos,
+        run: () =>
+          forget(([kind, name]) =>
+            type === 'policy'
+              ? kind === 'policy' && citedIn(block.body, name)
+              : kind !== 'policy' && citedIn(block.body, name.split('.')[1]),
+          ),
+      });
+    }
+  }
+  for (const event of events.sort((x, y) => x.pos - y.pos)) event.run();
+  return current;
 }
 
 // Normaliza um objeto de schema para comparação, tratando apenas as diferenças
@@ -1732,11 +1895,10 @@ function schemaObjectDropSignature(text) {
 // perder essa cláusula, o texto normalizado difere e o objeto permanece no
 // resíduo (drift real, não ruído).
 function normalizeSchemaObject(text) {
-  let t = text.replace(/\bas[ \t]+permissive\b/g, ' ').replace(/\bfor[ \t]+all\b/g, ' ');
-  t = t.replace(/\s*with[ \t]+no[ \t]+data\s*$/i, ' ');
-  t = normalizeHeader(t);
-  t = stripMonitoredSchemaQual(t);
-  return collapseSqlWhitespace(t);
+  // normalizeHeader já pôs as palavras-chave em minúsculas (`AS PERMISSIVE FOR ALL` incluso).
+  let t = normalizeHeader(text.replace(/\s*with[ \t]+no[ \t]+data\s*$/i, ' '));
+  t = t.replace(/\bas[ \t]+permissive\b/g, ' ').replace(/\bfor[ \t]+all\b/g, ' ');
+  return stripMonitoredSchemaQual(collapseSqlWhitespace(t));
 }
 
 // E040: o `pg_dump` do baseline e o `supabase db diff` serializam views, matviews
@@ -1746,12 +1908,7 @@ function normalizeSchemaObject(text) {
 // no diff aqueles cuja definição normalizada difere (ex.: view que perdeu
 // `security_invoker=true` em produção).
 export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
-  const current = new Map();
-  for (const statement of extractSchemaObjectStatements(shadowSql)) {
-    const sig = schemaObjectSignature(statement.text);
-    if (!sig) continue;
-    current.set(sig, normalizeSchemaObject(statement.text));
-  }
+  const current = replayedSchemaObjects(shadowSql);
   // Mapeia cada DROP do diff (prelúdio de recriação) à assinatura do objeto.
   const DROP_START = /^[ \t]*DROP[ \t]+(MATERIALIZED[ \t]+VIEW|VIEW|POLICY)[ \t]+/gim;
   const dropRanges = [];
@@ -1768,8 +1925,7 @@ export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   }
   const dropsBySig = new Map();
   for (const d of dropRanges) {
-    const sig = schemaObjectDropSignature(d.text);
-    if (sig) dropsBySig.set(sig, d);
+    for (const sig of schemaObjectDropSignatures(d.text)) dropsBySig.set(sig, d);
   }
   // Cada objeto de ruído gera um par `drop; create;` no diff. Os drops de todos
   // os objetos costumam vir agrupados antes dos creates, então processar com um
@@ -1786,7 +1942,7 @@ export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   const dropped = [];
   for (const statement of extractSchemaObjectStatements(diffSql)) {
     const sig = schemaObjectSignature(statement.text);
-    if (!sig || current.get(sig) !== normalizeSchemaObject(statement.text)) continue;
+    if (!sig || !sameSchemaObject(current.get(sig), normalizeSchemaObject(statement.text))) continue;
     noiseRanges.push({ start: statement.start, end: statement.end });
     const drop = dropsBySig.get(sig);
     if (drop) noiseRanges.push({ start: drop.start, end: drop.end });
@@ -1880,7 +2036,7 @@ const SESSION_NOISE_EXACT = new Set([
 // mesmo rebuild, n?o objeto novo ? sai junto (sen?o o res?duo nunca zera).
 const INDEX_DROP_NOISE_RE = /^drop[ \t]+index[ \t]+if[ \t]+exists[ \t]+"([^"]+)"\."([^"]+)"[ \t]*;$/i;
 const INDEX_CREATE_RE =
-  /^create[ \t]+(?:unique[ \t]+)?index[ \t]+(?:concurrently[ \t]+)?(?:if[ \t]+not[ \t]+exists[ \t]+)?("?)([a-z0-9_]+)\1[ \t]/i;
+  /^create[ \t]+(?:unique[ \t]+)?index[ \t]+(?:concurrently[ \t]+)?(?:if[ \t]+not[ \t]+exists[ \t]+)?("?)([a-z0-9_]+)\1[ \t]+on[ \t]+(?:only[ \t]+)?(?:"?([a-z0-9_]+)"?\.)?/i;
 
 export function filterDiff(diffSql, allowlist) {
   const firstLine = (stmt) =>
@@ -1895,16 +2051,36 @@ export function filterDiff(diffSql, allowlist) {
     if (/^[;\s]*$/.test(first)) continue;
     if (allowlist.some((re) => re.test(first))) {
       const drop = first.match(INDEX_DROP_NOISE_RE);
-      if (drop) rebuiltIndexes.add(drop[2]);
+      if (drop) rebuiltIndexes.add(`${drop[1]}.${drop[2]}`);
       continue;
     }
     kept.push(stmt);
   }
   if (!rebuiltIndexes.size) return kept;
   return kept.filter((stmt) => {
+    // O índice nasce no schema da tabela; o mesmo nome em outro schema é outro índice.
     const created = firstLine(stmt).match(INDEX_CREATE_RE);
-    return !created || !rebuiltIndexes.has(created[2]);
+    return !created || !rebuiltIndexes.has(`${created[3] ?? 'public'}.${created[2]}`);
   });
+}
+
+const HEADLINE_RE =
+  /^(?:GRANT|REVOKE|CREATE|ALTER (?:TABLE|POLICY|DEFAULT PRIVILEGES)|DROP)\b.*$/gim;
+
+/** Resumo (markdown) das linhas de cabeçalho de DDL que entraram ou saíram do baseline. */
+export function summarizeBaselineChanges(oldSql, newSql, limit = 80) {
+  const lines = (sql) => new Set((sql.match(HEADLINE_RE) ?? []).map((l) => l.trim().slice(0, 160)));
+  const before = lines(oldSql);
+  const after = lines(newSql);
+  const changes = [
+    ...[...after].filter((l) => !before.has(l)).map((l) => `+ ${l}`),
+    ...[...before].filter((l) => !after.has(l)).map((l) => `- ${l}`),
+  ];
+  if (!changes.length) return '';
+  const rest = changes.length > limit ? `\n… e mais ${changes.length - limit} linha(s).` : '';
+  return `### O que muda no baseline\n\nConfira se cada linha vem de uma migration.\n\n\`\`\`diff\n${changes
+    .slice(0, limit)
+    .join('\n')}\n\`\`\`${rest}\n`;
 }
 
 function arg(argv, name) {
@@ -1923,6 +2099,10 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
       projectRef: process.env.SUPABASE_PROJECT_REF || 'doufsxqlfjyuvxuezpln',
     });
     console.log(JSON.stringify({ ...result, replayed_count: result.replayed.length }, null, 2));
+    return 0;
+  }
+  if (cmd === 'baseline-changes') {
+    process.stdout.write(summarizeBaselineChanges(readFileSync(0, 'utf8'), readFileSync(arg(argv, '--new'), 'utf8')));
     return 0;
   }
   if (cmd === 'filter-diff') {
