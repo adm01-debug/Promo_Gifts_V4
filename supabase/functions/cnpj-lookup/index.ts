@@ -1,5 +1,5 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { z } from 'npm:zod@3.23.8';
+import { parseBodyWithSchema, z } from '../_shared/zod-validate.ts';
 import {
   fetchWithBreaker,
   CircuitOpenError,
@@ -38,13 +38,13 @@ Deno.serve(async (req) => {
       return authErrorResponse(authErr, corsHeaders);
     }
 
-    const parsed = CnpjBodySchema.safeParse(await req.json());
-    if (!parsed.success) {
-      return new Response(JSON.stringify({ error: parsed.error.flatten().fieldErrors }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const parsed = await parseBodyWithSchema(req, CnpjBodySchema, corsHeaders, {
+      legacy: {
+        json: { error: 'Invalid JSON body' },
+        validation: (e) => ({ error: e.flatten().fieldErrors }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
     const cnpjDigits = parsed.data.cnpj;
 
     // BUG-A16 FIX: Only return mock CNPJ data in non-production environments.

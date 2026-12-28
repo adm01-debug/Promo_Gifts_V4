@@ -84,7 +84,7 @@ Categorias: **public** = chamável sem JWT · **authenticated** = JWT válido ·
 | `step-up-verify` | MFA step-up — quem está fazendo |
 | `validate-access` | Validação de acesso pós-login |
 | `force-global-logout` | Logout global do próprio user |
-| `secure-upload` | Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) |
+| `secure-upload` | Envio de arquivo com conferência (tipo real, tamanho, extensão dupla e conteúdo ativo em SVG/PDF) — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) |
 | `intelligence-substitute-applied` | Telemetria de substituição — JWT obrigatório via helper compartilhado |
 | `magazine-import-local` | Import do próprio usuário com JWT e RLS |
 | `quote-sync-promo-champions` | JWT e ownership do orçamento antes do sync |
@@ -134,12 +134,13 @@ Categorias: **public** = chamável sem JWT · **authenticated** = JWT válido ·
 | `cart-limit` | Diagnostico do limite de carrinho — authorize(dev) + senha aleatoria (E024) |
 | `cart-rls` | Diagnostico de RLS de carrinho — authorize(dev) + senha aleatoria (E025) |
 
-## Service (server-to-server / cron) — 7
+## Service (server-to-server / cron) — 8
 
 | Função | Justificativa |
 |---|---|
 | `sync-external-db` | Sync DB externo — service_role_key server-to-server |
 | `crm-callback-alerts` | Cron de alertas — Bearer service_role em comparação constante |
+| `ai-textos-produto` | Texto de venda automático — só o cron, x-cron-secret via authorizeCron |
 | `asia-ingestion` | Sync paginado catálogo ASIA — cron/service via x-cron-secret (ASIA_INGESTION_CRON_SECRET) |
 | `backfill-image-dimensions` | Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET) |
 | `generate-blurhashes` | Gera blurhashes — cron via authorizeCron (service_role + x-cron-secret) |

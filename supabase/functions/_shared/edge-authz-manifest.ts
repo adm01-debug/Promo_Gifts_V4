@@ -131,7 +131,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "step-up-verify": { category: "authenticated", rationale: "MFA step-up — quem está fazendo" },
   "validate-access": { category: "authenticated", rationale: "Validação de acesso pós-login" },
   "force-global-logout": { category: "authenticated", rationale: "Logout global do próprio user" },
-  "secure-upload": { category: "authenticated", rationale: "Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
+  "secure-upload": { category: "authenticated", rationale: "Envio de arquivo com conferência (tipo real, tamanho, extensão dupla e conteúdo ativo em SVG/PDF) — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
 
   // ---------------- Supervisor (admin) ----------------
   "run-workflow": { category: "supervisor", rationale: "Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth", enforcedBy: "shared-authorize" },
@@ -190,6 +190,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "backfill-image-dimensions": { category: "service", rationale: "Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET)", enforcedBy: "custom" },
   "generate-blurhashes": { category: "service", rationale: "Gera blurhashes — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "ci-vitality-monitor": { category: "service", rationale: "Monitor de vitalidade da CI (anexo A linha 476) — cron via authorizeCron (x-cron-secret: CI_VITALITY_SECRET)", enforcedBy: "custom" },
+  "ai-textos-produto": { category: "service", rationale: "Texto de venda automático — só o cron, x-cron-secret via authorizeCron", enforcedBy: "custom" },
   "hash-product-images": { category: "service", rationale: "Hash perceptual de imagens — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "audit-suite": { category: "dev", rationale: "Suite de auditoria — authorize(dev) + finally cleanup (E022/E023)" },
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },

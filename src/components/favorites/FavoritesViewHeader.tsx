@@ -23,6 +23,8 @@ interface Props {
   priceDropCount?: number | null;
   /** Produtos da view atual — usado para CTA orçamento */
   products?: Product[];
+  /** O que está na grade (busca, filtro e ordem); a apresentação mostra isso. */
+  presentationProducts?: Product[];
   rawItems?: FavoriteListItem[];
 }
 
@@ -37,6 +39,7 @@ export function FavoritesViewHeader({
   onTogglePriceDrops,
   priceDropCount,
   products = [],
+  presentationProducts = products,
   rawItems,
 }: Props) {
   const navigate = useNavigate();
@@ -153,9 +156,9 @@ export function FavoritesViewHeader({
         </div>
       )}
 
-      {apresentando && products.length > 0 && (
+      {apresentando && presentationProducts.length > 0 && (
         <FavoritePresentationLauncher
-          products={products}
+          products={presentationProducts}
           listName={name}
           onClose={() => setApresentando(false)}
         />

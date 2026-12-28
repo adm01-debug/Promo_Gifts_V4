@@ -37,4 +37,15 @@ describe('?product= no montador de kit', () => {
       ),
     );
   });
+
+  it('não mistura o produto da URL em um rascunho recuperado', async () => {
+    dbInvoke.mockResolvedValue({ records: [{ id: 'p1', name: 'Produto' }] });
+    const addItem = vi.fn();
+    renderHook(() => useKitProductParam('p1', null, addItem, vi.fn(), () => true));
+
+    await waitFor(() => expect(dbInvoke).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(addItem).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
 });

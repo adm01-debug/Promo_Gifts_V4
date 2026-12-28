@@ -13,6 +13,7 @@ import { useProductsBySize } from '@/hooks/products/useProductsBySize';
 import { useProductsByMetadata } from '@/hooks/products/useProductsByMetadata';
 import { useProductsByTechnique } from '@/hooks/products/useProductsByTechnique';
 import { useProductsCatalog } from '@/hooks/products/useProductsLightweight';
+import { useVoiceFilterApply } from '@/hooks/products/useVoiceFilterApply';
 import { useSupplierSalesRanking } from '@/hooks/products/useSupplierSalesRanking';
 import { useDebounce } from '@/hooks/common/useDebounce';
 import { usePromoSalesRanking } from '@/hooks/intelligence/usePromoSalesRanking';
@@ -528,7 +529,7 @@ export function useFiltersPageState() {
     if (hadFilters)
       toast.success('Filtros limpos', { description: 'Todos os filtros foram removidos.' });
   };
-
+  useVoiceFilterApply(setFilters, { onClear: handleReset }); // "limpar" por voz nesta tela
   // BUG-20 FIX: usar filters.search como fonte primária (imediata) em vez de
   // searchParams.get('search') que fica stale por 1 render frame após setFilters.
   // O fallback para searchParams mantém compatibilidade com links diretos via URL.

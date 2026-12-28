@@ -36,16 +36,21 @@ import {
 } from '@/lib/kit-builder/replace-item';
 import { filterAndSortKitItems } from '@/lib/kit-builder/item-filters';
 import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-composition';
+import { withKitCompatibility } from '@/lib/kit-builder/with-compatibility';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
 import {
   canAdvanceFromStep,
   canGoToStep,
+  firstStepMissingSelection,
+  getReviewBlockingStep,
   getWizardSteps,
   type StepAdvanceContext,
 } from '@/hooks/kit-builder/wizard-navigation';
 import { usePersonalizationReview } from '@/hooks/kit-builder/personalization-review';
+import { rehydrateKitDimensions } from '@/lib/kit-builder/rehydrate-dimensions';
+import { toLinePersonalization } from '@/lib/kit-builder/line-personalization';
 
 // ============================================
 // HOOK PRINCIPAL
@@ -53,9 +58,14 @@ import { usePersonalizationReview } from '@/hooks/kit-builder/personalization-re
 
 interface UseKitBuilderOptions {
   initialFlow?: KitBuilderFlow;
+  /** Falso na tela inicial: o catálogo inteiro só é baixado quando vai ser usado. */
+  catalogEnabled?: boolean;
 }
 
-export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOptions = {}) {
+export function useKitBuilder({
+  initialFlow = 'box-first',
+  catalogEnabled = true,
+}: UseKitBuilderOptions = {}) {
   // Estado do kit
   const [kitName, setKitName] = useState('');
   const [kitType, setKitType] = useState<KitType>('montado');
@@ -89,7 +99,12 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setItemPersonalization,
     setBoxPersonalization,
     replacePersonalization,
-  } = usePersonalizationReview(personalization, setPersonalization, selectedItems);
+  } = usePersonalizationReview(
+    personalization,
+    setPersonalization,
+    selectedItems,
+    currentStep === 'personalization',
+  );
   const [kitOrigin, setKitOrigin] = useState<KitOrigin | undefined>(undefined);
 
   // Queries isoladas em hook separado
@@ -108,35 +123,42 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     itemFilters,
     setBoxFilters,
     setItemFilters,
-  } = useKitBuilderQueries();
+  } = useKitBuilderQueries(catalogEnabled);
+  /** Linha que está sendo trocada: não ocupa espaço na conta do substituto. */
+  const [replaceLineId, setReplaceLineId] = useState<string | null>(null);
 
   // ============================================
   // CÁLCULOS DERIVADOS
   // ============================================
 
+  // Kit salvo antes da marca de medidas: confere no catálogo atual.
+  const kitItems = useMemo(
+    () => rehydrateKitDimensions(selectedItems, completeItemCatalog),
+    [selectedItems, completeItemCatalog],
+  );
+  const kitBox = useMemo(
+    () => selectedBox && (rehydrateKitDimensions([selectedBox], completeBoxCatalog)[0] ?? null),
+    [selectedBox, completeBoxCatalog],
+  );
+
   const kitState = useMemo((): KitState => {
-    const totalItemsVolume = calculateTotalItemsVolume(selectedItems);
-    const boxVolume = selectedBox?.internalVolume || 0;
-    const usableVolume = selectedBox ? calculateUsableVolume(selectedBox) : 0;
+    const totalItemsVolume = calculateTotalItemsVolume(kitItems);
+    const boxVolume = kitBox?.internalVolume || 0;
+    const usableVolume = kitBox ? calculateUsableVolume(kitBox) : 0;
     const availableVolume = Math.max(0, usableVolume - totalItemsVolume);
     const volumeUsagePercent = calculateVolumeUsagePercent(totalItemsVolume, boxVolume);
 
     const { totalWeightGrams: totalWeight, itemsWeightGrams: itemsWeight } = summarizeKitWeight(
-      selectedItems,
-      selectedBox,
+      kitItems,
+      kitBox,
     );
 
-    const pricing = calculateTotalKitPrice(
-      selectedBox,
-      selectedItems,
-      personalization,
-      kitQuantity,
-    );
+    const pricing = calculateTotalKitPrice(kitBox, kitItems, personalization, kitQuantity);
 
     const validationIssues = getKitValidationIssues({
       name: kitName,
-      box: selectedBox,
-      items: selectedItems,
+      box: kitBox,
+      items: kitItems,
       personalization,
       kitQuantity,
       volumeUsagePercent,
@@ -148,8 +170,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       name: kitName,
       kitType,
       origin: kitOrigin,
-      box: selectedBox,
-      items: selectedItems,
+      box: kitBox,
+      items: kitItems,
       personalization,
       identity,
       notes,
@@ -169,8 +191,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     kitName,
     kitType,
     kitOrigin,
-    selectedBox,
-    selectedItems,
+    kitBox,
+    kitItems,
     personalization,
     kitQuantity,
     identity,
@@ -519,11 +541,12 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       // Personalização já revisada segue navegável mesmo pendente (ex.: volta de "Trocar item").
       const reachable =
         canGoToStep(step, currentStep, completedSteps, flow) ||
-        (step === 'personalization' && personalizationEverReviewed);
+        (step === 'personalization' && personalizationEverReviewed) ||
+        (step === 'summary' && !getReviewBlockingStep(flow, stepAdvanceContext));
       if (!reachable) return;
       setCurrentStep(step);
     },
-    [completedSteps, currentStep, flow, personalizationEverReviewed],
+    [completedSteps, currentStep, flow, personalizationEverReviewed, stepAdvanceContext],
   );
 
   const nextStep = useCallback(() => {
@@ -563,6 +586,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setNotes('');
     setIdentity({ color: '#3B82F6', icon: 'Package', tag: '', description: '', isFavorite: false });
     resetReview();
+    setKitOrigin(undefined);
     setCurrentStep(flow === 'items-first' ? 'items' : 'box');
   }, [flow, resetReview]);
 
@@ -619,21 +643,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       setKitType(data.kitType);
       setSelectedBox(data.box);
       const normalizedItems = data.items.map(normalizeKitItemLine);
-      const normalizedPersonalizations = {
-        ...(data.personalization || { box: { enabled: false }, items: {} }),
-      };
-      normalizedPersonalizations.items = { ...normalizedPersonalizations.items };
-      normalizedItems.forEach((item) => {
-        const lineId = getKitItemLineId(item);
-        if (
-          !normalizedPersonalizations.items[lineId] &&
-          normalizedPersonalizations.items[item.id]
-        ) {
-          normalizedPersonalizations.items[lineId] = normalizedPersonalizations.items[item.id];
-        }
-      });
       setSelectedItems(normalizedItems);
-      setPersonalization(normalizedPersonalizations);
+      setPersonalization(toLinePersonalization(data.personalization, normalizedItems));
       setKitQuantityState(
         Number.isSafeInteger(data.kitQuantity) && data.kitQuantity > 0 ? data.kitQuantity : 1,
       );
@@ -674,9 +685,12 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       );
       setNotes(snap.notes || '');
       if (snap.identity) setIdentity(snap.identity);
-      if (snap.flow === 'box-first' || snap.flow === 'items-first') setFlow(snap.flow);
+      if (snap.flow !== 'box-first' && snap.flow !== 'items-first') return;
+      setFlow(snap.flow);
+      if (snap.flow === flow) return;
+      setCurrentStep((step) => firstStepMissingSelection(snap.flow ?? flow, step, snap));
     },
-    [replacePersonalization],
+    [replacePersonalization, flow],
   );
 
   const applyAIComposition = useCallback(
@@ -726,18 +740,10 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   // FILTROS COM COMPATIBILIDADE
   // ============================================
 
-  const itemsWithCompatibility = useMemo(() => {
-    if (!selectedBox)
-      return availableItems.map((item) => ({
-        ...item,
-        compatibility: null as CompatibilityResult | null,
-      }));
-
-    return availableItems.map((item) => {
-      const compatibility = checkItemFits(item, selectedBox, selectedItems, 1);
-      return { ...item, compatibility };
-    });
-  }, [availableItems, selectedBox, selectedItems]);
+  const itemsWithCompatibility = useMemo(
+    () => withKitCompatibility(availableItems, selectedBox, selectedItems, replaceLineId),
+    [availableItems, selectedBox, selectedItems, replaceLineId],
+  );
 
   const filteredItems = useMemo(
     () => filterAndSortKitItems(itemsWithCompatibility, itemFilters),
@@ -785,6 +791,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setIdentity,
     setNotes,
     setFlow,
+    setReplaceLineId,
     goToStep,
     nextStep,
     prevStep,

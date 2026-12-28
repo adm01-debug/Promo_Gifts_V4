@@ -33,6 +33,11 @@ DEF_FILE="src/lib/supabase-untyped.ts"
 # Removê-las da allowlist requer: supabase gen types typescript --project-id <id>
 ALLOWLIST=(
   kit_component_media
+  # Gravação do fornecedor: aguardam a migration; a tela trata a falta como
+  # "ainda não disponível". Remover quando types.ts for regenerado.
+  engraving_supply_rules
+  engraving_supply_rules_history
+  engraving_supply_settings
 )
 
 if [[ ! -f "$TYPES_FILE" ]]; then

@@ -66,6 +66,7 @@ const estado = vi.hoisted(() => ({
   isError: false,
   contagens: new Map<string, number>(),
   conferindoVinculos: false,
+  erroNaConferencia: false,
   refetch: vi.fn(),
 }));
 
@@ -89,6 +90,7 @@ vi.mock('@/hooks/crm/useRamosAdministracao', () => ({
   useImpactoProdutos: () => ({
     contagens: estado.contagens,
     isLoading: estado.conferindoVinculos,
+    isError: estado.erroNaConferencia,
   }),
 }));
 
@@ -126,6 +128,7 @@ describe('RamosAtividadeManager', () => {
     estado.isError = false;
     estado.contagens = CONTAGENS;
     estado.conferindoVinculos = false;
+    estado.erroNaConferencia = false;
     vi.clearAllMocks();
   });
 
@@ -216,6 +219,23 @@ describe('RamosAtividadeManager', () => {
     await user.click(dialogo.getByTestId('ramos-exclusao-yes'));
 
     expect(mutacoes.excluirSegmento).toHaveBeenCalledWith('seg-3');
+  });
+
+  it('sem conseguir conferir os vínculos não exclui', async () => {
+    estado.erroNaConferencia = true;
+    estado.contagens = new Map();
+    const user = userEvent.setup();
+    renderManager();
+
+    await user.click(screen.getByTestId('ramo-item-alimentacao'));
+    await user.click(screen.getByRole('button', { name: 'Excluir' }));
+
+    const dialogo = within(screen.getByTestId('ramos-exclusao'));
+    expect(dialogo.queryByTestId('ramos-exclusao-impact')).toBeNull();
+    expect(dialogo.getByText(/não foi possível conferir os vínculos/i)).toBeTruthy();
+    await user.click(dialogo.getByTestId('ramos-exclusao-yes'));
+
+    expect(mutacoes.excluirRamo).not.toHaveBeenCalled();
   });
 
   it('mostra o erro com retry quando a consulta falha', async () => {

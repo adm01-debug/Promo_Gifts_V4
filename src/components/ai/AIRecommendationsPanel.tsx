@@ -36,6 +36,8 @@ export interface AIRecommendationsPanelProps {
   initialClient?: Partial<ClientProfile>;
   /** Callback quando usuário clica num produto recomendado. */
   onProductClick?: (productId: string) => void;
+  /** O que o clique faz (ex.: "Adicionar ao orçamento"); sem isto, "Ver produto". */
+  actionLabel?: string;
   /** Esconde o formulário (modo "auto" — usa initialClient direto). */
   hideClientForm?: boolean;
   className?: string;
@@ -50,10 +52,18 @@ interface RecommendationCardProps {
   score: number;
   reason: string;
   rank: number;
+  actionLabel?: string;
   onClick?: () => void;
 }
 
-function RecommendationCard({ product, score, reason, rank, onClick }: RecommendationCardProps) {
+function RecommendationCard({
+  product,
+  score,
+  reason,
+  rank,
+  actionLabel,
+  onClick,
+}: RecommendationCardProps) {
   const scorePct = Math.round(score * 100);
   const interactive = Boolean(onClick);
 
@@ -76,7 +86,7 @@ function RecommendationCard({ product, score, reason, rank, onClick }: Recommend
             }
           : undefined
       }
-      aria-label={interactive ? `Ver produto ${product.name}` : undefined}
+      aria-label={interactive ? `${actionLabel ?? 'Ver produto'} ${product.name}` : undefined}
     >
       <CardHeader className="p-4 pb-2">
         <div className="flex items-start justify-between gap-2">
@@ -106,6 +116,9 @@ function RecommendationCard({ product, score, reason, rank, onClick }: Recommend
       <CardContent className="space-y-2 p-4 pt-2">
         <p className="font-display text-xs text-muted-foreground">{product.category}</p>
         <p className="font-display text-sm leading-relaxed text-foreground/90">{reason}</p>
+        {actionLabel && interactive && (
+          <p className="font-display text-xs font-semibold text-primary">{actionLabel}</p>
+        )}
       </CardContent>
     </Card>
   );
@@ -137,6 +150,7 @@ export function AIRecommendationsPanel({
   products,
   initialClient,
   onProductClick,
+  actionLabel,
   hideClientForm = false,
   className,
 }: AIRecommendationsPanelProps) {
@@ -149,8 +163,16 @@ export function AIRecommendationsPanel({
     purchaseHistory: initialClient?.purchaseHistory ?? [],
   });
 
-  const { data, recommendations, insights, isLoading, error, fetchRecommendations, reset } =
-    useAIRecommendations();
+  const {
+    data,
+    recommendations,
+    insights,
+    isLoading,
+    error,
+    limitReached,
+    fetchRecommendations,
+    reset,
+  } = useAIRecommendations();
 
   // Defensivo: products pode ser undefined em testes ou em fluxos onde
   // o pai ainda não carregou a lista. Normalizamos UMA vez para [] e
@@ -279,7 +301,26 @@ export function AIRecommendationsPanel({
           className="flex items-start gap-2 rounded-xl border-[1.5px] border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
+          <span className="flex-1">{error}</span>
+          {!limitReached && (
+            <Button type="button" variant="outline" size="sm" onClick={handleGenerate}>
+              Tentar novamente
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Resposta sem nenhuma sugestão */}
+      {!isLoading && !error && data !== null && recommendations.length === 0 && (
+        <div
+          role="status"
+          className="flex flex-col items-center gap-2 rounded-xl border-[1.5px] border-dashed border-border py-6 text-center text-sm text-muted-foreground"
+        >
+          <p>Nenhuma sugestão desta vez.</p>
+          {insights && <p>{insights}</p>}
+          <Button type="button" variant="outline" size="sm" onClick={handleGenerate}>
+            Tentar novamente
+          </Button>
         </div>
       )}
 
@@ -300,6 +341,7 @@ export function AIRecommendationsPanel({
                   score={rec.score}
                   reason={rec.reason}
                   rank={idx + 1}
+                  actionLabel={actionLabel}
                   onClick={onProductClick ? () => onProductClick(rec.productId) : undefined}
                 />
               );

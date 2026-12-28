@@ -184,7 +184,7 @@ Credenciais marcadas `[vault]` vêm de `_shared/credentials.ts` (tabela `integra
 | 78 | **rls-integration-tests** | Simula vendedor e admin contra registros próprios/de terceiros; setup/teardown com service role | `src/components/admin/RlsIntegrationTestsDialog.tsx:61` | `SUPABASE_URL:10`, `SUPABASE_ANON_KEY:11`, `SB:12` | — | `Authorization` `:116` + `getUser` `:124` | ✅ |
 | 79 | **rls-matrix-export** | Exporta matriz RLS (tabela × operação) em CSV/JSON | `src/pages/admin/OwnershipAuditAdminPage.tsx:126` | `SUPABASE_URL:33`, `SUPABASE_ANON_KEY:34`, `SB:35` | — | `Authorization` `:37` + `getUser` `:47` | ✅ |
 | 80 | **secrets-manager** | CRUD de segredos em `integration_credentials`; nunca devolve plaintext | `src/hooks/admin/useSecretsManager.ts:101`; `SecretsManagerHealthPanel.tsx:145`; `CredentialCacheMetricsPanel.tsx:99`; `DataSourceDebugTab.tsx:162` | `SUPABASE_URL:84`, `SUPABASE_ANON_KEY:85`, `SB:86` | — | `Authorization` `:113` + `is_dev` inline | ✅ |
-| 81 | **secure-upload** | Upload com scan antivírus VirusTotal; audita em `file_scan_logs` | `src/components/admin/ImageUploadButton.tsx:59`; `src/components/admin/security/SecureUploadManager.tsx:75` | `VIRUSTOTAL_API_KEY` [vault] | `virustotal.com/api/v3/files/` (`:82`) | `authenticateRequest` `:29` | ✅ |
+| 81 | **secure-upload** | Upload com conferência do arquivo (tipo real, tamanho, extensão dupla, conteúdo ativo em SVG e PDF); registra em `file_scan_logs` | `src/components/admin/ImageUploadButton.tsx:59`; `src/components/admin/security/SecureUploadManager.tsx` | — | — | `authenticateRequest` | ✅ |
 | 82 | **semantic-search** | Busca semântica via RPC `search_products_semantic`, com guarda de timeout e degradação | `src/components/search/useGlobalSearch.ts:320` | `SB:44-45`, `LOVABLE_API_KEY:269` | gateway de IA (embeddings) | `authenticateRequest` `:175` | ✅ |
 | 83 | **send-digest** | Cron: digest semanal | cron `supabase/cron/cron-config.sql:37` | `SB:33-34`, `CRON_SECRET:26` | — | `authorizeCron` `:24-27` | ✅ |
 | 84 | **send-notification** | Disparo interno de notificação com checagem DND (RPC) | ❌ nenhum caller identificado (só `scripts/fuzz-testing.mjs:399`) | `SB:50-51`, `CRON_SECRET:43` | — | `authorizeCron` `:41-43` | 🟦 |
@@ -452,7 +452,7 @@ mas não são lidas em `supabase/functions/*/index.ts` — apenas resolvidas via
 `HF_ACCESS_TOKEN`, `LOVABLE_API_KEY` (×3), `N8N_PRODUCT_WEBHOOK_SECRET` (×2),
 `N8N_PRODUCT_WEBHOOK_TOLERANCE_SEC`, `N8N_QUOTE_WEBHOOK_URL` (×2),
 `PROMO_CHAMPIONS_WEBHOOK_SECRET`, `QUOTE_SYNC_API_KEY` (×2), `RESEND_API_KEY` (×3),
-`SALESPRO_WEBHOOK_URL` (×2), `SIMULATION_BYPASS_KEY`, `VIRUSTOTAL_API_KEY`,
+`SALESPRO_WEBHOOK_URL` (×2), `SIMULATION_BYPASS_KEY`,
 `WEBHOOK_DISPATCHER_SECRET`.
 
 Esse é o caminho **correto** (`_shared/credentials.ts`, 34 consumidores) — DB-first com
@@ -472,7 +472,6 @@ fallback para env, permitindo rotação pela UI `/admin/conexoes` sem redeploy.
 | `api.cnpja.com` | 1: `cnpj-lookup:89` | consulta CNPJ |
 | `api.deepseek.com` | 1: `word-magic:12` | geração de copy |
 | `api-inference.huggingface.co` | 1: `visual-search:266` | embedding de imagem |
-| `virustotal.com/api/v3` | 1: `secure-upload:82` | antivírus |
 | `asia.ajung.site` | 1: `asia-ingestion:11` | catálogo do fornecedor ASIA |
 | `rapjswienfhkobhlamxb.supabase.co` (Promo Champions) | 1: `quote-sync-promo-champions:16` | POST em `receive-quote-sync` |
 | **`http://ip-api.com`** (⚠️ sem TLS) | 1: `get-visitor-info:31` | geolocalização |

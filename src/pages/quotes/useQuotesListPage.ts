@@ -155,6 +155,13 @@ export function useQuotesListPage() {
     // Guarda de reentrada síncrona (ref) — cliques duplicados no botão de
     // confirmar são ignorados antes mesmo do rerender que flusha `isDeleting`.
     if (isDeletingRef.current) return;
+    const alvo = quotes.find((q) => q.id === id);
+    // O banco recusa excluir estes dois; dizer o motivo vale mais que "tente novamente".
+    if (alvo?.status === 'approved' || alvo?.status === 'converted') {
+      setDeleteConfirmId(null);
+      toast.error('Orçamento aprovado ou convertido não pode ser excluído.');
+      return;
+    }
     isDeletingRef.current = true;
 
     setIsDeleting(true);

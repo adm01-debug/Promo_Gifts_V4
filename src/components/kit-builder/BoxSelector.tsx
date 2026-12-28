@@ -120,13 +120,15 @@ export function BoxSelector({
 
   // Lista estável de materiais — vem do catálogo completo (não do `boxes` já
   // filtrado) para que um material sem nenhuma caixa nos filtros atuais
-  // continue aparecendo (desabilitado), em vez de sumir do checkbox.
+  // continue aparecendo (desabilitado), em vez de sumir do checkbox. Primeiro os
+  // que têm mais caixas; empate em ordem alfabética.
   const materials = useMemo(() => {
     const source = allBoxes ?? boxes;
     return Array.from(new Set(source.map((b) => b.material).filter(Boolean) as string[])).sort(
-      (a, b) => a.localeCompare(b, 'pt-BR'),
+      (a, b) =>
+        (materialCounts.get(b) ?? 0) - (materialCounts.get(a) ?? 0) || a.localeCompare(b, 'pt-BR'),
     );
-  }, [allBoxes, boxes]);
+  }, [allBoxes, boxes, materialCounts]);
 
   const selectedMaterials = filters.material;
 
@@ -210,7 +212,10 @@ export function BoxSelector({
     [bestRecommendation, compatibleRecommendations],
   );
   const hasNoCompatibleBox =
-    kitItems.length > 0 && (recommendations.length === 0 || compatibleRecommendations.length === 0);
+    !isLoading &&
+    !errorMessage &&
+    kitItems.length > 0 &&
+    (recommendations.length === 0 || compatibleRecommendations.length === 0);
 
   const focusedRecommendation =
     sortedRecommendations.find((recommendation) => recommendation.box.id === focusedBoxId) ??
@@ -568,12 +573,12 @@ export function BoxSelector({
                   : 'flex flex-col gap-2',
               )}
             >
-              {sortedRecommendations.map((recommendation, index) => {
+              {sortedRecommendations.map((recommendation) => {
                 const box = recommendation.box;
                 const shouldExplain = kitItems.length > 0;
                 const statusLabel =
                   recommendation.status === 'compatible'
-                    ? index === 0
+                    ? box.id === bestRecommendation?.box.id
                       ? 'Melhor ajuste estimado'
                       : 'Compatível por dados'
                     : recommendation.status === 'inconclusive'
@@ -589,7 +594,7 @@ export function BoxSelector({
                   const freeSpace = Math.max(0, 100 - recommendation.usagePercent);
                   checklist.push(`Espaço livre de ${Math.round(freeSpace)}%`);
                   if (recommendation.compatibility.confidence === 'verified') {
-                    checklist.push('Material e dimensões verificados');
+                    checklist.push('Dimensões verificadas');
                   }
                 }
 
@@ -648,7 +653,11 @@ export function BoxSelector({
                         <span className="flex-shrink-0 text-sm font-semibold text-primary">
                           {formatKitLinePrice(box)}
                         </span>
-                        <FavoriteToggleButton productId={box.id} productName={box.name} />
+                        <FavoriteToggleButton
+                          productId={box.id}
+                          productName={box.name}
+                          price={box.price}
+                        />
                         <Button
                           type="button"
                           size="sm"
@@ -695,6 +704,7 @@ export function BoxSelector({
                           <FavoriteToggleButton
                             productId={box.id}
                             productName={box.name}
+                            price={box.price}
                             className="absolute right-0.5 top-0.5 h-6 w-6 bg-background/80 backdrop-blur-sm hover:bg-background"
                           />
                         </div>

@@ -615,6 +615,38 @@
   "exceptions": [
     {
       "kind": "relation",
+      "name": "engraving_supply_rules",
+      "file": "src/lib/engraving-supply/api.ts",
+      "occurrences": 2,
+      "stage": 105,
+      "reason": "Criado pela migration 20270103221000_gravacao_do_fornecedor, ainda fora da produção; a tela responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "engraving_supply_rules_history",
+      "file": "src/lib/engraving-supply/api.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Criado pela migration 20270103221000_gravacao_do_fornecedor, ainda fora da produção; a tela responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "engraving_supply_settings",
+      "file": "src/lib/engraving-supply/api.ts",
+      "occurrences": 2,
+      "stage": 105,
+      "reason": "Criado pela migration 20270103221000_gravacao_do_fornecedor, ainda fora da produção; a tela responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_gravacao_do_item",
+      "file": "src/lib/engraving-supply/api.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Criado pela migration 20270103221000_gravacao_do_fornecedor, ainda fora da produção; a tela responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
       "name": "push_devices",
       "file": "supabase/functions/web-push/index.ts",
       "occurrences": 6,

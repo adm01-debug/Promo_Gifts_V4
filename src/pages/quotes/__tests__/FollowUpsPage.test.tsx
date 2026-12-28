@@ -24,6 +24,9 @@ const removeMutate = vi.fn();
 const useFollowUpRemindersMock = vi.fn();
 
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
+vi.mock('@/components/quotes/NewFollowUpDialog', () => ({
+  NewFollowUpDialog: () => <div role="dialog">formulário de lembrete</div>,
+}));
 
 vi.mock('@/hooks/quotes/useFollowUpReminders', async () => {
   const real = await vi.importActual<FollowUpModule>('@/hooks/quotes/useFollowUpReminders');
@@ -108,6 +111,13 @@ describe('FollowUpsPage', () => {
     await userEvent.click(screen.getByRole('tab', { name: /concluídos/i }));
     await userEvent.click(screen.getByRole('button', { name: /reabrir/i }));
     expect(setCompletedMutate).toHaveBeenCalledWith({ id: 'r1', completed: false });
+  });
+
+  it('abre o formulário de novo lembrete', async () => {
+    setup([]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /novo lembrete/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('mostra estado vazio quando não há nada pendente', () => {

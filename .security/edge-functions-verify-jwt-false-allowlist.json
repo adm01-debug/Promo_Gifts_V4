@@ -5,6 +5,11 @@
   "snapshot_date": "2026-09-16",
   "functions": [
     {
+      "slug": "ai-textos-produto",
+      "category": "service",
+      "reason": "Texto de venda automático. Só o pg_cron chama, com x-cron-secret conferido por authorizeCron."
+    },
+    {
       "slug": "ai-recommendations",
       "category": "authenticated",
       "reason": "JWT validado in-function via helper compartilhado de autorização (shared-authorize), não pelo gateway. Ver edge-authz-manifest.ts."

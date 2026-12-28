@@ -87,7 +87,14 @@ export function FreightMissingActions({
             </span>
             {isAdmin && item.productId !== '' && (
               <Button asChild size="sm" variant="outline">
-                <Link to={`/admin/cadastros/produto/${item.productId}`}>Completar cadastro</Link>
+                {/* Nova aba: o que está sendo montado continua na tela. */}
+                <Link
+                  to={`/admin/cadastros/produto/${item.productId}`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Completar cadastro
+                </Link>
               </Button>
             )}
           </li>

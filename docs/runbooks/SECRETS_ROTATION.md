@@ -74,7 +74,6 @@ Só os nomes; os valores ficam no cofre.
 | `ROBOFLOW_API_KEY` | `product-visual-search` | TI; chave do provedor, a cada 180 dias |
 | `ROBOFLOW_MODEL_ID` | `product-visual-search` | configuração, não é segredo |
 | `SENTRY_DSN_SERVER` | `_shared`, `crm-callback-alerts` | TI; chave do provedor, a cada 180 dias |
-| `VIRUSTOTAL_API_KEY` | `secure-upload` | TI; chave do provedor, a cada 180 dias |
 
 Webhooks de entrada e de saída (`N8N_QUOTE_WEBHOOK_URL`, `OUTBOUND_WEBHOOK_SECRET_*`, `INBOUND_WEBHOOK_HMAC_*`):
 dono é a TI; a troca é coordenada com o sistema do outro lado, com o valor antigo aceito até o novo chegar.

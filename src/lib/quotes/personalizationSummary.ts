@@ -12,6 +12,7 @@
  */
 
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
+import { toneFromNotes } from '@/lib/customization/laserTone';
 
 
 export interface PersonalizationSummaryInput {
@@ -95,6 +96,9 @@ export function formatPersonalizationSummary(p: PersonalizationSummaryInput): st
   s += ` | ${formatColors(p.colors_count)}`;
 
   if (p.material?.trim()) s += ` | ${p.material.trim()}`;
+
+  const tone = toneFromNotes(p.notes);
+  if (tone) s += ` | ${tone}`;
   return s;
 }
 

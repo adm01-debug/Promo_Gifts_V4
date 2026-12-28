@@ -105,9 +105,9 @@ export function KitPricingCard({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className={cn(item.isPersonalization && 'text-sm')}>{item.label}</span>
-                    {item.quantity && item.quantity > 1 && (
+                    {item.quantity && item.quantity / divisor > 1 && (
                       <span className="text-xs text-muted-foreground">
-                        ({item.quantity}x {formatCurrency(item.unitPrice)}
+                        ({item.quantity / divisor}x {formatCurrency(item.unitPrice)}
                         {item.isPersonalization &&
                         Math.abs(item.totalPrice - item.quantity * item.unitPrice) > 0.005
                           ? ' preço-base'
@@ -188,8 +188,7 @@ export function KitPricingCard({
           <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <p className="text-xs text-muted-foreground">
-              Frete e tributos não estão incluídos neste total. Eles são calculados à parte no
-              orçamento final.
+              Frete e tributos não incluídos neste total.
             </p>
           </div>
         </CardContent>
