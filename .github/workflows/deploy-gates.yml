@@ -30,6 +30,7 @@ name: Deploy Gates
 #  1.14 secrets-inventory  — secrets/vars referenciados todos documentados em SEGREDOS.md (E40/E98)
 #  1.17 codeowners-coverage — CODEOWNERS coverage de gate files (E72/GAP 2026-10)
 #  1.18 conflict-ledger   — ledger de conflitos semânticos (E188)
+#  1.19 catracas          — any, CNPJ na tela, clickable
 #  E23  secret-scan       — gitleaks bloqueante (E172)
 #  E23  secrets-check      — informa disponibilidade de credenciais E2E (não bloqueante)
 #  E89  cron-spacing       — workflows privilegiados espaçados ≥ 20 min (GAP-4)
@@ -235,6 +236,77 @@ jobs:
         with:
           persist-credentials: false  # E32
           fetch-depth: 0
+      # As conferências que recebem credencial rodam AQUI, antes de qualquer instalação ou código
+      # da PR, e com os scripts da base. Não mova para depois do `npm ci`.
+      - name: Node para as conferências com credencial
+        if: needs.changes.outputs.docs_only != 'true'
+        uses: ./.github/actions/setup-node-ci
+        with:
+          skip-install: 'true'
+      - name: Scripts da base para as conferências com credencial
+        if: needs.changes.outputs.docs_only != 'true'
+        uses: ./.github/actions/scripts-da-base
+      # Gate 1.13 — comparação live obrigatória em push e PRs do mesmo repositório.
+      # Forks não recebem SUPABASE_ACCESS_TOKEN; neles roda apenas a validação estática.
+      # Dependabot é o mesmo caso: PR do próprio repo, mas o GitHub serve a ele o cofre
+      # separado "Dependabot secrets" (vazio aqui), nunca os Actions secrets — o token chega
+      # em branco e o --require-live sai com exit 2. Ver run 43841024996, Gate 1 passo 18.
+      - name: Gate 1.13 — Policies baseline vs pg_policies live (obrigatório)
+        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: node scripts/check-policies-baseline.mjs --require-live
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      - name: Gate 1.13 — Policies baseline estático em PR de fork ou do Dependabot
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
+        run: node scripts/check-policies-baseline.mjs
+        env:
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      - name: Gate 1.13.1 — RLS sem policy (E045)
+        if: needs.changes.outputs.docs_only != 'true'
+        run: node scripts/check-rls-no-policy-drift.mjs --gate
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      # Gate 1.13.2 — mesmo tratamento do 1.13: quem nao recebe SUPABASE_ACCESS_TOKEN
+      # (fork e Dependabot) roda a validacao estatica do manifest. Medido: com o token
+      # ausente, `--gate --require-live` E tambem `--gate` sozinho saem com exit 2
+      # (status inconclusive/missing-config); sem flag, o script valida o manifest e sai 0
+      # (status static-pass). Achado do Devin Review na PR #3700.
+      - name: Gate 1.13.2 — Anon-insert rate guard manifest (E049)
+        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: node scripts/check-anon-insert-rate-guard.mjs --gate --require-live
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      - name: Gate 1.13.2 — Anon-insert rate guard manifest estático (fork ou Dependabot)
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
+        run: node scripts/check-anon-insert-rate-guard.mjs
+        env:
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      - name: Gate 1.13.3 — Migration receipts (E055)
+        if: needs.changes.outputs.docs_only != 'true'
+        run: node scripts/check-migration-receipts.mjs --gate
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      # QA etapa 005 (2026-11-24): o passo rodava sem credencial, entao o live
+      # fetch caia em static-pass e uma view NOVA com GRANT SELECT para anon
+      # passava despercebida. Agora exige live no mesmo padrao do Gate 1.13:
+      # fork/Dependabot (que nao recebem SUPABASE_ACCESS_TOKEN) seguem no modo
+      # estatico; o resto compara contrato + anon-select-allowlist com o banco.
+      - name: Gate E118i — public-views-drift live (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: node scripts/check-public-views-drift.mjs --require-live
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      - name: Gate E118i — public-views-drift estatico em PR de fork ou do Dependabot
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
+        run: node scripts/check-public-views-drift.mjs
+      - name: Voltar aos scripts da PR
+        if: needs.changes.outputs.docs_only != 'true'
+        run: git restore --source=HEAD --staged --worktree -- scripts
       - name: Setup Node CI
         if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true' || needs.changes.outputs.segredos == 'true'
         uses: ./.github/actions/setup-node-ci
@@ -323,7 +395,7 @@ jobs:
           else
             git ls-files > /tmp/b64-files.txt
           fi
-          INCLUDE='\.(ts|tsx|js|jsx|json|sql|sh|md|yaml|yml|html|css|env|env\.example|toml|conf|rc)$'
+          INCLUDE='\.(ts|tsx|js|jsx|mjs|cjs|json|sql|sh|md|yaml|yml|html|css|env|env\.example|toml|conf|rc)$'
           EXCLUDE='(package-lock\.json|pnpm-lock\.yaml|bun\.lock|yarn\.lock|\.min\.|\.bundle\.|^supabase/migrations-snapshot/ALL_IN_ONE\.sql$)'
           FOUND=0
           while IFS= read -r F; do
@@ -385,50 +457,6 @@ jobs:
       - name: Gate 1.12.1 ? Matriz RBAC_ROUTES vs roteador (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-rbac-route-matrix.mjs
-      # Gate 1.13 — comparação live obrigatória em push e PRs do mesmo repositório.
-      # Forks não recebem SUPABASE_ACCESS_TOKEN; neles roda apenas a validação estática.
-      # Dependabot é o mesmo caso: PR do próprio repo, mas o GitHub serve a ele o cofre
-      # separado "Dependabot secrets" (vazio aqui), nunca os Actions secrets — o token chega
-      # em branco e o --require-live sai com exit 2. Ver run 43841024996, Gate 1 passo 18.
-      - name: Gate 1.13 — Policies baseline vs pg_policies live (obrigatório)
-        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        run: node scripts/check-policies-baseline.mjs --require-live
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate 1.13 — Policies baseline estático em PR de fork ou do Dependabot
-        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
-        run: node scripts/check-policies-baseline.mjs
-        env:
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate 1.13.1 — RLS sem policy (E045)
-        if: needs.changes.outputs.docs_only != 'true'
-        run: node scripts/check-rls-no-policy-drift.mjs --gate
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      # Gate 1.13.2 — mesmo tratamento do 1.13: quem nao recebe SUPABASE_ACCESS_TOKEN
-      # (fork e Dependabot) roda a validacao estatica do manifest. Medido: com o token
-      # ausente, `--gate --require-live` E tambem `--gate` sozinho saem com exit 2
-      # (status inconclusive/missing-config); sem flag, o script valida o manifest e sai 0
-      # (status static-pass). Achado do Devin Review na PR #3700.
-      - name: Gate 1.13.2 — Anon-insert rate guard manifest (E049)
-        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        run: node scripts/check-anon-insert-rate-guard.mjs --gate --require-live
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate 1.13.2 — Anon-insert rate guard manifest estático (fork ou Dependabot)
-        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
-        run: node scripts/check-anon-insert-rate-guard.mjs
-        env:
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate 1.13.3 — Migration receipts (E055)
-        if: needs.changes.outputs.docs_only != 'true'
-        run: node scripts/check-migration-receipts.mjs --gate
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
       # noUncheckedIndexedAccess — advisory por enquanto: roda tsc completo
       # (lento) e a dívida atual é grande; vira bloqueante quando zerar.
       # E15: Gate 1.10 promovido de advisory para bloqueante — dívida congelada
@@ -527,26 +555,20 @@ jobs:
       - name: Gate E118h — schema-reference-drift (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-schema-reference-drift.mjs
-      # QA etapa 005 (2026-11-24): o passo rodava sem credencial, entao o live
-      # fetch caia em static-pass e uma view NOVA com GRANT SELECT para anon
-      # passava despercebida. Agora exige live no mesmo padrao do Gate 1.13:
-      # fork/Dependabot (que nao recebem SUPABASE_ACCESS_TOKEN) seguem no modo
-      # estatico; o resto compara contrato + anon-select-allowlist com o banco.
-      - name: Gate E118i — public-views-drift live (bloqueante)
-        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        run: node scripts/check-public-views-drift.mjs --require-live
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate E118i — public-views-drift estatico em PR de fork ou do Dependabot
-        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
-        run: node scripts/check-public-views-drift.mjs
       - name: Gate E118j — proposed-configs (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-eslint-config-current.mjs --strict
       - name: Gate E119 — Product interface ratchet (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-product-type-duplicates.mjs
+      # Catracas que só rodavam em workflow desligado (ou em nenhum): estáticas, segundos.
+      - name: Gate 1.19 — any, CNPJ na tela e clickable (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true'
+        run: |
+          set -euo pipefail
+          node scripts/check-any-type-baseline.mjs
+          node scripts/check-cnpj-render.mjs
+          node scripts/check-clickable-drift.mjs
       - name: Gate 1.18 — Ledger de conflitos semânticos (E188)
         # Roda fora de docs-only E também quando o PR mexe no próprio ledger (E188).
         if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true'
@@ -601,6 +623,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false  # E32
+      # Conferência viva primeiro, com os scripts da base: as suítes abaixo rodam código da PR.
+      - uses: ./.github/actions/scripts-da-base
+      - name: Block frontend promotion until canonical quote RPC contract is live
+        run: node scripts/check-quote-rpc-canonical-readiness.mjs --require-live
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      - name: Voltar aos scripts da PR
+        run: git restore --source=HEAD --staged --worktree -- scripts
       # Separa "runner sem Docker" de "contrato violado": os dois davam o mesmo
       # vermelho anonimo neste job (run 44052951491 reprovou uma PR boa por Docker
       # ausente). Este passo falha ANTES dos contratos e com nome proprio, entao a
@@ -658,11 +689,6 @@ jobs:
         run: npm run test:anon-codigo-fornecedor:postgres
       - name: Validate SPOT catalog sync on isolated PG17
         run: npm run test:spot-catalog-sync:postgres
-      - name: Block frontend promotion until canonical quote RPC contract is live
-        run: npm run check:quote-rpc:canonical -- --require-live
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
 
   # ============================================================
   # GATE E23: informa a disponibilidade de secrets E2E.
@@ -846,8 +872,11 @@ jobs:
           persist-credentials: false  # E32
       - name: Setup Node CI
         uses: ./.github/actions/setup-node-ci
+        with:
+          skip-install: 'true'  # o script não tem dependências
+      - uses: ./.github/actions/scripts-da-base
       - name: Verificar assinatura publicada da RPC
-        run: npm run check:restore-seller-cart-rpc
+        run: node scripts/check-restore-seller-cart-rpc.mjs
         env:
           CANONICAL_SUPABASE_URL: https://doufsxqlfjyuvxuezpln.supabase.co
           # A RPC é deliberadamente invisível para anon. O smoke precisa de
@@ -873,11 +902,12 @@ jobs:
       # pg_class.relrowsecurity do banco canonico; a reducao das migrations fica
       # como fallback (sem credencial) e como checagem secundaria de divergencia.
       # Forks nao recebem SUPABASE_ACCESS_TOKEN: neles roda so a fonte estatica.
+      - uses: ./.github/actions/scripts-da-base
       - name: Gate Q05 - RLS das tabelas sensiveis no banco canonico
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-        run: npm run check:sensitive-rls
+        run: node scripts/check-sensitive-tables-rls.mjs
 
   build:
     name: Gate 6 - Build
@@ -941,8 +971,9 @@ jobs:
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           artifact-name: sbom-${{ github.run_id }}.spdx.json
-          path: dist/
+          file: package-lock.json  # o dist/ não lista as dependências
           format: spdx-json
+          upload-artifact-retention: 14
       - name: Attest build provenance (E99)
         id: attest-provenance
         if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -1034,12 +1065,19 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
       - name: Run gitleaks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
           # E172: bloqueante — falha se encontrar segredo
-          if [ -f .gitleaks.toml ]; then
-            gitleaks detect --source . --config .gitleaks.toml --exit-code 1 --no-git
-          else
-            gitleaks detect --source . --exit-code 1 --no-git
+          CONFIG=()
+          [ -f .gitleaks.toml ] && CONFIG=(--config .gitleaks.toml)
+          gitleaks detect --source . "${CONFIG[@]}" --exit-code 1 --no-git
+          # A árvore final não basta: o que entrou e saiu dentro da própria PR fica no histórico.
+          if [ -n "$BASE_SHA" ]; then
+            git cat-file -e "${HEAD_SHA}^{commit}"
+            gitleaks detect --source . "${CONFIG[@]}" --exit-code 1 --log-opts="${BASE_SHA}..${HEAD_SHA}"
           fi
 
   deploy-ready:

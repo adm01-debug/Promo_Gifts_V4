@@ -298,7 +298,10 @@ export function runCli(argv = process.argv.slice(2)) {
     const details = result.summary
       ? `local_only=${result.summary.local_only_count}; remote_only=${result.summary.remote_only_count}; mismatched=${result.summary.mismatched_count}; malformed=${result.summary.malformed_row_count}`
       : result.error;
-    console.error(`[migration-ledger][bloqueado] ${details}`);
+    const nomes = ['local_only', 'blocking_remote_only', 'mismatched']
+      .filter((k) => result.summary?.[`${k}_sample`]?.length)
+      .map((k) => `${k}: ${JSON.stringify(result.summary[`${k}_sample`])}`);
+    console.error(`[migration-ledger][bloqueado] ${[details, ...nomes].join(' | ')}`);
     return { exitCode: 1, result };
   }
 

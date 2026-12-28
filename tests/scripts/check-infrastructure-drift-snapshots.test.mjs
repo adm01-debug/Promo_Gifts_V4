@@ -157,8 +157,10 @@ describe('snapshots de infraestrutura live', () => {
   it('não consulta command de cron e compara alterações de configuração', () => {
     const source = readFileSync(CRON_SCRIPT, 'utf8');
 
-    expect(source).toContain('SELECT jobname,schedule,active FROM cron.job');
-    expect(source).not.toContain('jobname,schedule,command,active');
+    // O comando pode ter segredo: só entra na consulta dentro do hash e do recorte do nome da edge.
+    const consulta = source.match(/SELECT COALESCE.*FROM cron\.job\) t;/)[0];
+    expect(consulta).toContain('SELECT jobname,schedule,active,md5(command) AS command_md5,substring(command from ');
+    expect(consulta.match(/\bcommand\b/g)).toHaveLength(2);
     expect(source).toContain('actual.schedule !== expected.schedule');
     expect(source).toContain('actual.active !== expected.active');
   });

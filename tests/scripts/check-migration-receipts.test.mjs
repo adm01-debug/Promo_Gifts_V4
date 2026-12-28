@@ -13,6 +13,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, copyFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hasReceiptForVersion } from '../../scripts/check-migration-receipts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SCRIPT_SRC = resolve(ROOT, 'scripts/check-migration-receipts.mjs');
@@ -214,5 +215,19 @@ describe('hasReceiptForVersion — status não-final não conta como recibo', ()
     const result = run(scriptPath, [`--from-file=${fromFile}`]);
 
     expect(result.status).toBe(1);
+  });
+});
+
+describe('recibo de repair-only', () => {
+  const linha = (metodo) =>
+    `| \`20261201000000\` | \`abc\` | — | GitHub Actions | ${metodo} | 2026-12-01 | repair-only: SQL não executado; apenas registro no ledger (E052) | registrada-sem-aplicar |`;
+
+  it('com método repair vale como recibo', () => {
+    expect(hasReceiptForVersion(linha('repair'), '20261201000000')).toBe(true);
+  });
+
+  it('o mesmo status sem o método repair continua sem valer', () => {
+    expect(hasReceiptForVersion(linha('E15'), '20261201000000')).toBe(false);
+    expect(hasReceiptForVersion('| `20261201000000` | `registrada-sem-aplicar` | pré-registro |', '20261201000000')).toBe(false);
   });
 });

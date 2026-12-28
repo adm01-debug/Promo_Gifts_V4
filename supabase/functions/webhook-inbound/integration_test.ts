@@ -6,9 +6,11 @@ import { assert, assertEquals } from "https://deno.land/std@0.208.0/assert/mod.t
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { crypto } from "https://deno.land/std@0.224.0/crypto/mod.ts";
 import { encodeHex } from "https://deno.land/std@0.224.0/encoding/hex.ts";
+import { recusarProducao } from "../_shared/live-test-guard.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+recusarProducao(SUPABASE_URL);
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 async function hmacSign(payload: string, secret: string): Promise<string> {

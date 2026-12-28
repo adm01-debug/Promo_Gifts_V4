@@ -183,6 +183,21 @@
       "slug": "webhook-inbound",
       "category": "public",
       "reason": "Webhook inbound de sistema externo — validado por assinatura HMAC inline; o remetente não possui JWT do Supabase."
+    },
+    {
+      "slug": "ci-vitality-monitor",
+      "category": "service",
+      "reason": "Monitor de vitalidade da CI, de hora em hora pelo cron — authorizeCron com x-cron-secret (CI_VITALITY_SECRET). pg_cron não tem sessão JWT."
+    },
+    {
+      "slug": "eventos-despachante",
+      "category": "service",
+      "reason": "Despachante do barramento de eventos, pelo cron — x-cron-secret conferido no banco (eventos_cron_valido). pg_cron não tem sessão JWT."
+    },
+    {
+      "slug": "eventos-inbox",
+      "category": "public",
+      "reason": "Receptor do barramento de eventos de outros sistemas — autenticação é a assinatura HMAC (PROMO_EVENTOS_WEBHOOK_SECRETS); POST sem assinatura válida é recusado."
     }
   ]
 }

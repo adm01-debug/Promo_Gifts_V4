@@ -1,5 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { recusarProducao } from "../_shared/live-test-guard.ts";
 
 // This test requires a running Supabase instance or a mock
 // Since we want to test the 'webhook_request_nonces' logic, we'll focus on the logic description
@@ -12,6 +13,7 @@ Deno.test({
   fn: async () => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "http://localhost:54321";
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "test-key";
+    recusarProducao(supabaseUrl);
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const nonce = "test-nonce-" + Math.random();

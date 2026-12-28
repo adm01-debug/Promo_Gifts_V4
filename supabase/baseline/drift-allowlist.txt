@@ -63,7 +63,12 @@
 ^drop policy "admin_only" on "cf_recon"\."crawl_run"\;
 ^drop policy "admin_only" on "cf_recon"\."metric_snapshot"\;
 ^drop policy "admin_only" on "cf_recon"\."remediation"\;
-^create policy "admin_only"
+^create policy "admin_only" on "cf_recon"\."action_log"
+^create policy "admin_only" on "cf_recon"\."cf_ghost_check_queue"
+^create policy "admin_only" on "cf_recon"\."cf_image"
+^create policy "admin_only" on "cf_recon"\."crawl_run"
+^create policy "admin_only" on "cf_recon"\."metric_snapshot"
+^create policy "admin_only" on "cf_recon"\."remediation"
 #
 # -- indices trigram de prod_audit: ops class renderizada com/sem aspas
 ^drop index if exists "prod_audit"\."idx_catkw_name_trgm"\;

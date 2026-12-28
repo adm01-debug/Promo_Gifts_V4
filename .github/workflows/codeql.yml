@@ -96,16 +96,18 @@ jobs:
         if: steps.code-security.outputs.enabled == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          # Em PR os alertas novos estão na ref da PR; sem `ref` a API devolve os da main.
+          REF_QUERY: ${{ github.event_name == 'pull_request' && format('&ref=refs/pull/{0}/merge', github.event.pull_request.number) || '' }}
         run: |
           set -euo pipefail
           # Ratchet E10/E96: falha se COUNT aumentou em relação ao baseline commitado.
           # severity=high filtra pelo campo security_severity_level da rule;
           # severity=critical é distinto de high na API — ambos consultados (Codex P1, 2026-10-02).
           COUNT_HIGH=$(gh api \
-            "repos/${{ github.repository }}/code-scanning/alerts?state=open&severity=high&per_page=100" \
+            "repos/${{ github.repository }}/code-scanning/alerts?state=open&severity=high&per_page=100$REF_QUERY" \
             --jq 'length')
           COUNT_CRITICAL=$(gh api \
-            "repos/${{ github.repository }}/code-scanning/alerts?state=open&severity=critical&per_page=100" \
+            "repos/${{ github.repository }}/code-scanning/alerts?state=open&severity=critical&per_page=100$REF_QUERY" \
             --jq 'length')
           COUNT=$(( ${COUNT_HIGH:-0} + ${COUNT_CRITICAL:-0} ))
 

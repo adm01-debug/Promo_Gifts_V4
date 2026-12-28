@@ -1,0 +1,20 @@
+name: Scripts da base
+description: >
+  Em PR, troca os scripts .mjs/.sh pelos da branch de destino antes de um passo que
+  recebe credencial. Arquivos de dados (.json) continuam os da PR. Fora de PR não faz nada.
+  Para voltar aos da PR: git restore --source=HEAD --staged --worktree -- scripts
+  (Sem a sintaxe de expressão aqui: o runner avalia a description e falha ao carregar a action.)
+
+runs:
+  using: composite
+  steps:
+    - name: Usar os scripts da base
+      if: github.event_name == 'pull_request'
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -euo pipefail
+        git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+        git ls-tree -r --name-only "$BASE_SHA" -- scripts | grep -E '\.(mjs|sh)$' \
+          | git checkout "$BASE_SHA" --pathspec-from-file=-

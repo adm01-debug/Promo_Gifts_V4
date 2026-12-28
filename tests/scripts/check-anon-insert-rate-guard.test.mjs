@@ -128,3 +128,22 @@ describe('CLI --from-file', () => {
   });
 
 });
+
+describe('computeMissingGuards — evento do gatilho', () => {
+  const exigido = {
+    schema_name: 'public',
+    table_name: 't',
+    trigger_name: 'trg_anon_rate_guard',
+    function_name: 'fn_guard',
+  };
+  const vivo = (tgtype) => [{ ...exigido, enabled: 'O', tgtype }];
+
+  it('BEFORE INSERT FOR EACH ROW conta (inclusive com UPDATE junto)', () => {
+    expect(computeMissingGuards(vivo(7), [exigido])).toEqual([]);
+    expect(computeMissingGuards(vivo(23), [exigido])).toEqual([]);
+  });
+
+  it.each([[19], [5], [6]])('outro evento, momento ou nível não conta (tgtype %s)', (tgtype) => {
+    expect(computeMissingGuards(vivo(tgtype), [exigido])).toHaveLength(1);
+  });
+});

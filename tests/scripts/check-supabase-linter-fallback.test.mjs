@@ -48,7 +48,10 @@ describe('Supabase Security Advisors gate', () => {
 
   it('bloqueia timeout, JSON inválido e ERROR não revisado', async () => {
     const base = { token: 'test-token', ref: 'doufsxqlfjyuvxuezpln', logger: logger(), sleepFn: () => Promise.resolve() };
-    expect(await runLinter({ ...base, fetcher: async () => { throw new Error('timeout'); } })).toBe(0); // E103: throw de rede é não-bloqueante
+    // Advisors fora: o resultado é o das conferências de catálogo, nunca verde por omissão.
+    const fora = async () => { throw new Error('timeout'); };
+    expect(await runLinter({ ...base, fetcher: fora, catalogRunner: () => 0 })).toBe(0);
+    expect(await runLinter({ ...base, fetcher: fora, catalogRunner: () => 2 })).toBe(2);
     expect(await runLinter({ ...base, fetcher: async () => ({ ...response(200), json: async () => ({}) }) })).toBe(2);
     expect(await runLinter({
       ...base,
@@ -61,6 +64,7 @@ describe('Supabase Security Advisors gate', () => {
     const log = logger();
     expect(await runLinter({
       token: 'test-token', ref: 'doufsxqlfjyuvxuezpln', fetcher, logger: log, sleepFn: () => Promise.resolve(),
+      catalogRunner: () => 0,
     })).toBe(0);
     expect(fetcher).toHaveBeenCalledTimes(3);
     expect(log.warn).toHaveBeenCalled();

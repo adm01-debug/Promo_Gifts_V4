@@ -2053,6 +2053,13 @@ const INDEX_CREATE_RE =
 export function filterDiff(diffSql, allowlist) {
   const firstLine = (stmt) =>
     (stmt.split('\n').find((l) => l.trim() && !l.trim().startsWith('--')) ?? '').trim();
+  // `create policy "x"` traz o `on <tabela>` na linha de baixo: as duas são casadas juntas,
+  // senão uma entrada com o nome da policy valeria para qualquer tabela.
+  const head = (stmt) => {
+    const lines = stmt.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('--'));
+    const first = lines[0] ?? '';
+    return /^create\s+policy\s+"(?:[^"]|"")*"$/i.test(first) ? `${first} ${lines[1] ?? ''}` : first;
+  };
   const kept = [];
   const rebuiltIndexes = new Set();
   for (const stmt of splitDiffStatements(diffSql)) {
@@ -2061,7 +2068,7 @@ export function filterDiff(diffSql, allowlist) {
     // Statements que sobraram como ruído da remoção de objetos (só `;` ou símbolos
     // soltos) não representam mudança de schema.
     if (/^[;\s]*$/.test(first)) continue;
-    if (allowlist.some((re) => re.test(first))) {
+    if (allowlist.some((re) => re.test(head(stmt)))) {
       const drop = first.match(INDEX_DROP_NOISE_RE);
       if (drop) rebuiltIndexes.add(`${drop[1]}.${drop[2]}`);
       continue;

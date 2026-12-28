@@ -105,7 +105,7 @@ jobs:
         run: |
           echo "## Baseline check-security-definer-acl" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          node scripts/check-security-definer-acl.mjs --baseline .security-definer-acl-baseline.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/check-security-definer-acl.mjs --require-live --baseline .security-definer-acl-baseline.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Dry-run drafts

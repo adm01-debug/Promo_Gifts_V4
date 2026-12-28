@@ -113,6 +113,16 @@ describe('baseline ausente não é recriada em silêncio', () => {
     expect(spawnSync('test', ['-f', join(dir, '.security/edge-zod-ratchet.json')]).status).toBe(0);
   });
 
+  it('check-edge-zod-ratchet: só importar o zod não conta como validação', () => {
+    const dir = zodSandbox();
+    writeFileSync(join(dir, '.security/edge-zod-ratchet.json'), JSON.stringify({ functions: [] }));
+    writeFileSync(
+      join(dir, 'supabase/functions/nova-edge/index.ts'),
+      'import { z } from "npm:zod@3";\nDeno.serve(async (req) => new Response(await req.text()));\n',
+    );
+    expect(run(dir, 'scripts/check-edge-zod-ratchet.mjs').status).toBe(1);
+  });
+
   it('check-invoke-direct-calls sem baseline → exit 2; com UPDATE_BASELINE=1 cria', () => {
     const dir = sandbox(['scripts/check-invoke-direct-calls.mjs']);
     mkdirSync(join(dir, 'src'), { recursive: true });

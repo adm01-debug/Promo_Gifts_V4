@@ -213,6 +213,18 @@ if (CHECK_RATCHET && currentBaselineRaw) {
       }
     }
 
+    // Tirar um limite ou um chunk crítico afrouxa o mesmo tanto que aumentar o número.
+    for (const key of ['maxChunkBytes', 'maxTotalBytes', 'regressionThresholdPct', 'warningThresholdPct']) {
+      if (base[key] != null && cur[key] == null) increased.push(`limits.${key}: removido`);
+    }
+    if ((cur.regressionThresholdPct ?? 0) > (base.regressionThresholdPct ?? Infinity))
+      increased.push(`limits.regressionThresholdPct: ${base.regressionThresholdPct}% → ${cur.regressionThresholdPct}%`);
+    for (const [prefix, baseDef] of Object.entries(baseBaseline.criticalChunks ?? {})) {
+      const def = currentBaselineRaw.criticalChunks?.[prefix];
+      if (!def || (baseDef.maxBytes != null && def.maxBytes == null))
+        increased.push(`criticalChunks.${prefix}: removido`);
+    }
+
     if (increased.length > 0) {
       const labels = (process.env.GITHUB_LABELS ?? '').split(',').map((l) => l.trim()).filter(Boolean);
       if (!labels.includes('ratchet-override')) {

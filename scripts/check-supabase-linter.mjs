@@ -186,8 +186,9 @@ export async function runLinter({
     }
   }
   if (lastError) {
-    logger.warn(`⚠️  Linter indisponível após ${MAX_ATTEMPTS} tentativas (${lastError.name || "erro de rede"}) — gate não bloqueante para falha de infra transitória.`);
-    return 0;
+    logger.warn(`⚠️  Advisors indisponíveis após ${MAX_ATTEMPTS} tentativas (${lastError.name || "erro de rede"}) — valem as conferências de catálogo.`);
+    // Só verde se as conferências no catálogo rodarem e passarem; API toda fora = inconclusivo.
+    return catalogRunner();
   }
 
   if (!response.ok) {

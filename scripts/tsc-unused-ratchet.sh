@@ -15,13 +15,18 @@ BASELINE_FILE=".tsc-ratchet-baseline"
 # E41: --check-ratchet — verifica se o ARQUIVO de baseline aumentou em relação ao base do PR.
 # Não roda TSC; compara apenas o conteúdo do arquivo. Rápido e sem custo de compilação.
 if [ "$1" = "--check-ratchet" ]; then
+  base_ref="${GITHUB_BASE_SHA:-origin/main}"
   if [ ! -f "$BASELINE_FILE" ]; then
+    # Apagar o arquivo desligaria a catraca: só passa se a base também não o tem.
+    if git cat-file -e "${base_ref}:${BASELINE_FILE}" 2>/dev/null; then
+      echo "❌ $BASELINE_FILE existe em ${base_ref} e sumiu neste PR."
+      exit 1
+    fi
     echo "INFO: $BASELINE_FILE não encontrado — nada a verificar."
     exit 0
   fi
 
   current_baseline=$(cat "$BASELINE_FILE")
-  base_ref="${GITHUB_BASE_SHA:-origin/main}"
 
   base_baseline=$(git show "${base_ref}:${BASELINE_FILE}" 2>/dev/null || echo "")
 

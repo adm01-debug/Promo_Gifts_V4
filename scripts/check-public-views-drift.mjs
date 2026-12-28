@@ -335,6 +335,13 @@ export function diffAnonExposure(contract, allowlist, anonRows) {
         `${view}: o contrato espera SELECT para anon e o privilégio NÃO existe no banco (view pública quebrada)`,
       );
     }
+    // Acesso parcial: coluna do contrato que o anon deixou de ler quebra a página pública.
+    // `anon_columns` no contrato lista o recorte quando o grant é por coluna.
+    if (declared && isExposed) {
+      const readable = exposed.get(view).columns;
+      const lost = (spec.anon_columns ?? spec.columns ?? []).filter((c) => !readable.includes(c));
+      if (lost.length) errors.push(`${view}: o anon perdeu SELECT em coluna do contrato: ${lost.join(', ')}`);
+    }
     if (!declared && isExposed) {
       errors.push(
         `${view}: o contrato marca anon_select=false e o anon TEM SELECT no banco (re-concessão de grant)`,
