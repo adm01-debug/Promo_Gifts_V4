@@ -1,11 +1,23 @@
+import * as RTL from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 import { KitAIPromptDialog } from '@/components/kit-builder/KitAIPromptDialog';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+
+// O host do guia lê `?guia=` via `useSearchParams`; sem Router o componente
+// explode. Envolve cada render num MemoryRouter em vez de mudar cada chamada.
+const render = (ui: ReactNode, opts?: Parameters<typeof RTL.render>[1]) =>
+  RTL.render(ui, {
+    ...opts,
+    wrapper: ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>,
+  });
+
 
 vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), info: vi.fn(), success: vi.fn() } }));

@@ -542,7 +542,11 @@ export function useKitBuilder({
       const reachable =
         canGoToStep(step, currentStep, completedSteps, flow) ||
         (step === 'personalization' && personalizationEverReviewed) ||
-        (step === 'summary' && !getReviewBlockingStep(flow, stepAdvanceContext));
+        // O resumo abre com pendência de personalização já revisada (o aviso é
+        // mostrado lá), mas não substitui o bloqueio de caixa/itens.
+        (step === 'summary' &&
+          personalizationEverReviewed &&
+          getReviewBlockingStep(flow, stepAdvanceContext) === 'personalization');
       if (!reachable) return;
       setCurrentStep(step);
     },
