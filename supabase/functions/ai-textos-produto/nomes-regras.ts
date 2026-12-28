@@ -121,17 +121,25 @@ function formatarVolume(numero: string, unidade: string): string {
   return ml >= 1000 ? `${comVirgula(ml / 1000)} l` : `${comVirgula(ml)} ml`;
 }
 
-/** Espaços, caixa e unidades no padrão do catálogo. `null` = sigla fora do padrão. */
-export function padronizarComplemento(bruto: string): string | null {
+const SIGLA_NO_TEXTO = /(?<![\p{L}\d])\p{Lu}{2,}(?![\p{L}\d])/gu;
+
+/**
+ * Espaços, caixa e unidades no padrão do catálogo. `null` = sigla que não é do banco
+ * nem está escrita assim nos dados.
+ */
+export function padronizarComplemento(bruto: string, dados = ''): string | null {
   const texto = bruto
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:"|''|”)/g, '$1 polegadas')
+    .replace(/(\d)\.(\d+)(?=\s*polegadas)/g, '$1,$2')
     .replace(/["“”]/g, '')
     .replace(/\s+/g, ' ')
     .replace(/[.;,]+\s*$/, '')
     .trim();
-  const siglas = texto.match(/(?<![\p{L}\d])\p{Lu}{2,}(?![\p{L}\d])/gu) ?? [];
-  if (siglas.some((s) => !SIGLAS.has(s.toLowerCase()) && !/^(ML|CM|MM|GB)$/.test(s))) {
-    return null;
-  }
+  const dosDados = new Set(dados.match(SIGLA_NO_TEXTO) ?? []);
+  const fora = (texto.match(SIGLA_NO_TEXTO) ?? []).some(
+    (s) => !SIGLAS.has(s.toLowerCase()) && !dosDados.has(s) && !/^(ML|CM|MM|GB)$/.test(s),
+  );
+  if (fora) return null;
   return texto
     .split(' ')
     .map(caixaDaPalavra)
@@ -163,6 +171,14 @@ const CONECTORES = new Set([
   'por',
   'sem',
 ]);
+const ARTIGOS = new Set(['a', 'as', 'o', 'os', 'um', 'uma']);
+/** Ligam o substantivo sem preposição: "porta caneta", "imitando madeira", "tipo mosquetão". */
+const LIGAM = new Set(['imitando', 'porta', 'simulando', 'tipo']);
+/** "plástico ABS", "tecido PVC", "papel kraft": a segunda palavra especifica a primeira. */
+const ESPECIFICACOES: Array<[RegExp, RegExp]> = [
+  [/^(plastic|tecid)$/, /^(abs|pp|pvc)$/],
+  [/^papel$/, /^kraft$/],
+];
 const UNIDADES = new Set(['cm', 'gb', 'g', 'g/m²', 'kg', 'l', 'm', 'mah', 'ml', 'mm', 'w']);
 const MEDIDA_DE_TAMANHO = new Set(['cm', 'm', 'mm']);
 
@@ -174,7 +190,11 @@ interface Palavra {
 }
 
 function separar(texto: string): Palavra[] {
-  const partes = texto.split(' ').filter(Boolean);
+  // A vírgula de enumeração vira um conector; a de casa decimal fica no número.
+  const partes = texto
+    .replace(/,(?!\d)/g, ' ,')
+    .split(' ')
+    .filter(Boolean);
   const palavras: Palavra[] = [];
   for (let i = 0; i < partes.length; i++) {
     const atual = partes[i] ?? '';
@@ -186,7 +206,9 @@ function separar(texto: string): Palavra[] {
       palavras.push({ texto: `${atual} ${proxima}`, conector: false, unidade: proxima });
       i++;
     } else {
-      palavras.push({ texto: atual, conector: CONECTORES.has(atual.toLowerCase()), unidade: null });
+      const solta = atual.toLowerCase();
+      const conector = solta === ',' || CONECTORES.has(solta) || ARTIGOS.has(solta);
+      palavras.push({ texto: atual, conector, unidade: null });
     }
   }
   return palavras;
@@ -213,8 +235,8 @@ const CORES = raizes(
 const ELOGIOS = raizes(
   'ajustável-perfeito alta bonito charmoso compacto confortável diferenciado durável elegante ' +
     'especial estiloso excelente exclusivo funcional ideal incrível inovador lindo luxo luxuoso ' +
-    'moderno ótimo perfeito premium prático qualidade requintado resistente sofisticado super ' +
-    'versátil',
+    'moderno ótimo perfeito premium prático qualidade requintado resistente simples sofisticado ' +
+    'super versátil design',
 );
 const SO_TAMANHO = raizes(
   'altura comprimento diâmetro dimensão dimensões espessura largura medida medidas ' +
@@ -244,15 +266,31 @@ const EQUIVALENTES: Array<[RegExp, string]> = [
   [/\brpet\b/, 'pet reciclado'],
   [/\bbamboo\b/, 'bambu'],
   [/\binoxidavel\b/, 'inox'],
+  [/\d\s*(?:"|''|”)/, 'polegadas'],
 ];
+
+const POR_EXTENSO = ['dois', 'tres', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+
+/** O que o dado permite dizer com outra palavra; "quatro bolsos" vale "4 bolsos". */
+function ampliar(dados: string): string {
+  const plano = semAcento(dados);
+  const extras = EQUIVALENTES.filter(([re]) => re.test(plano)).map(([, v]) => v);
+  POR_EXTENSO.forEach((palavra, i) => {
+    const n = String(i + 2);
+    if (new RegExp(`\\b${palavra}\\b`).test(plano)) extras.push(n);
+    if (new RegExp(`(?<![\\d.,x])${n}\\s+[a-z]{3}`).test(plano)) {
+      extras.push(palavra === 'tres' ? 'três' : palavra);
+    }
+  });
+  return [dados, ...extras].join('\n');
+}
 
 function raizesDosDados(dados: string): Set<string> {
   const plano = semAcento(dados);
-  const extras = EQUIVALENTES.filter(([re]) => re.test(plano)).map(([, v]) => v);
   // "8varetas" do fornecedor também vale como "8 varetas".
   const soltos = plano.replace(/(\d)(?=\p{L}{2})/gu, '$1 ');
   return new Set(
-    [plano, soltos, ...extras]
+    [plano, soltos]
       .join(' ')
       .split(/[^\p{L}\d]+/u)
       .filter(Boolean)
@@ -283,16 +321,18 @@ function conferirGramatica(palavras: Palavra[]): string | null {
     const p = palavras[i];
     if (!p) continue;
     const antes = palavras[i - 1];
-    if (p.conector && antes?.conector && antes.texto !== 'e') return 'frase incompleta';
+    const emenda = antes?.conector && antes.texto !== 'e' && antes.texto !== ',';
+    if (p.conector && emenda && !ARTIGOS.has(p.texto)) return 'frase incompleta';
     if (p.conector || p.unidade || !PEDEM_PREPOSICAO.has(raiz(p.texto))) continue;
     const adjetivo = TAMBEM_ADJETIVOS.has(raiz(p.texto)) && antes && !antes.conector;
     const composto = raiz(p.texto) === 'inox' && antes && raiz(antes.texto) === 'aco';
-    // "plástico ABS", "tecido PVC": a sigla especifica o material anterior.
     const especifica =
-      /^(abs|pp|pvc)$/i.test(p.texto) && antes && /^(plastic|tecid)$/.test(raiz(antes.texto));
+      antes &&
+      ESPECIFICACOES.some(([base, fim]) => base.test(raiz(antes.texto)) && fim.test(raiz(p.texto)));
     let j = i - 1;
     while (j >= 0 && ehQuantidade(palavras[j]?.texto ?? '')) j--;
-    if (!palavras[j]?.conector && !composto && !adjetivo && !especifica) {
+    const ligado = palavras[j]?.conector || LIGAM.has((palavras[j]?.texto ?? '').toLowerCase());
+    if (!ligado && !composto && !adjetivo && !especifica) {
       return `falta preposição antes de "${p.texto}"`;
     }
   }
@@ -305,10 +345,14 @@ export function avaliarComplemento(produto: ProdutoNome, proposto: string): Vere
   let bruto = proposto.trim();
   if (bruto.toLowerCase().startsWith(`${nome.toLowerCase()} `)) bruto = bruto.slice(nome.length);
   if (!bruto.trim()) return recusa('os dados não mostram diferença clara');
-  const complemento = padronizarComplemento(bruto);
+  const originais = dadosParaNome(produto);
+  const complemento = padronizarComplemento(bruto, originais);
   if (complemento === null) return recusa('sigla fora do padrão');
   const semGramatura = complemento.replace(/g\/m²/g, 'g');
-  if (/[^\p{L}\d ,-]|,(?!\d)|(?<!\d),/u.test(semGramatura)) return recusa('pontuação no meio');
+  // Só passam a vírgula de enumeração ("caderneta, caneta") e a decimal ("1,7").
+  if (/[^\p{L}\d ,-]| ,|,(?![ \d])|^,|,$/u.test(semGramatura)) {
+    return recusa('pontuação no meio');
+  }
   if (/\d\s*x\s*\d/i.test(complemento)) return recusa('só a medida não diferencia');
 
   const palavras = separar(complemento);
@@ -322,10 +366,13 @@ export function avaliarComplemento(produto: ProdutoNome, proposto: string): Vere
     if (SO_TAMANHO.has(r)) return recusa('só a medida não diferencia');
     if (CORES.has(r)) return recusa(`cor no nome ("${texto}")`);
     if (ELOGIOS.has(r)) return recusa(`elogio no nome ("${texto}")`);
-    if (/\d/.test(texto) && !/^(?:\d+d?|a[3-6]|b[56])$/i.test(texto))
+    if (/\d/.test(texto) && !/^(?:\d+(?:,\d+)?|\d+d|a[3-6]|b[56])$/i.test(texto)) {
       return recusa('código no nome');
+    }
   }
-  if (/^\d+$/.test(conteudo[conteudo.length - 1]?.texto ?? '')) return recusa('número solto');
+  if (/^\d+(?:,\d+)?$/.test(conteudo[conteudo.length - 1]?.texto ?? '')) {
+    return recusa('número solto');
+  }
   if (conteudo.every((p) => p.unidade && MEDIDA_DE_TAMANHO.has(p.unidade))) {
     return recusa('só a medida não diferencia');
   }
@@ -354,7 +401,7 @@ export function avaliarComplemento(produto: ProdutoNome, proposto: string): Vere
     vistas.add(marca);
   }
 
-  const dados = dadosParaNome(produto);
+  const dados = ampliar(originais);
   const conhecidas = raizesDosDados(dados);
   for (const texto of textos) {
     const faltando = texto

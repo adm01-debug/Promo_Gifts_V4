@@ -58,6 +58,26 @@ Deno.test('português sem preposição é recusado', () => {
   assertEquals(motivo('em aço inox com'), 'frase incompleta');
 });
 
+Deno.test('enumeração, polegadas e sigla escrita nos dados passam', () => {
+  const kit = {
+    nome: 'Kit executivo',
+    descricao: 'Caderneta, caneta e porta-cartões com proteção RFID. Faca de 8". Quatro peças.',
+    materiais: [],
+    capacidadeMl: null,
+    medidas: null,
+  };
+  assertEquals(
+    aceito('com caderneta, caneta e porta-cartões', kit),
+    'Kit executivo com caderneta, caneta e porta-cartões',
+  );
+  assertEquals(aceito('com faca de 8"', kit), 'Kit executivo com faca de 8 polegadas');
+  assertEquals(aceito('com proteção RFID', kit), 'Kit executivo com proteção RFID');
+  assertEquals(aceito('com 4 peças', kit), 'Kit executivo com 4 peças');
+  assert(motivo('com proteção NFC', kit).startsWith('sem base nos dados'));
+  assertEquals(motivo('com faca.caneta', kit), 'pontuação no meio');
+  assertEquals(motivo('com 6 peças', kit), 'sem base nos dados: "6"');
+});
+
 Deno.test('dado que não existe no produto não entra', () => {
   assert(motivo('com alça de couro').startsWith('sem base nos dados'));
   assert(motivo('750 ml').startsWith('sem base nos dados'));
