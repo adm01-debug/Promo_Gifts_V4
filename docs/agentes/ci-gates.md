@@ -49,6 +49,7 @@ agregador (`static-gates`, `drift-gates`, `security-gates` ou `build`; procure p
 | Gate 1.16 | Quotes list invariants — integridade da listagem de orçamentos | step | sim |
 | Gate 1.17 | CODEOWNERS coverage de gate files (E72) | step | sim |
 | Gate 1.18 | Ledger de conflitos semânticos (E188) — PRs de agentes diferentes bloqueados sem aprovação | step | sim |
+| Gate 1.19 | `any` sem crescer, CNPJ formatado na tela e clickable sem drift | step | sim |
 | Gate E23 | Sinalizador `has_e2e` — informa se Gate 3 pode executar testes autenticados | job | não (Gate 3 falhará se for pulado em push ou PR confiável) |
 | Gate 2 | Testes unitários (`vitest`) — job `unit-tests` | job | sim |
 | Gate 2.5 | Integridade transacional PostgreSQL — job `database-integrity` | job | sim |
@@ -62,7 +63,7 @@ agregador (`static-gates`, `drift-gates`, `security-gates` ou `build`; procure p
 
 | Trigger | Workflows principais | Propósito |
 |---|---|---|
-| **PR** | `deploy-gates.yml` (Gate Final) | Todos os gates obrigatórios. Bypass docs-only (E14): o job "Detectar mudanças" (`deploy-gates.yml:71-107`, `dorny/paths-filter`) só marca a PR como código se tocar os paths do filtro `code:` (`src/**`, `scripts/**`, `supabase/**`, `tests/**`, `e2e/**`, `playwright/**`, `.github/workflows/**`, `.github/actions/**`, `package*.json`, `tsconfig*.json`, `vite.config.*`, `playwright.config.*`, `.nvmrc`, `eslint.config*`). O filtro inclui ainda os baselines da raiz (`.*-baseline*`, `bundle-size-baseline.json`), que são código de portão. `AGENTS.md`, `CLAUDE.md`, `docs/**` e qualquer outro `.md` **não** estão no filtro: PR só com eles é docs-only — os gates de código reportam `success` sem executar e o e2e-smoke é pulado. **Duas exceções** (filtros `ledger:` e `segredos:`): PR que só mexe em `docs/coordenacao/conflitos-semanticos.md` continua docs-only mas roda o Gate 1.18, e PR que só mexe em `docs/ci/SEGREDOS.md` ou `scripts/check-secrets-inventory.mjs` roda o Gate 1.14 — são `.md` lidos por portão, e sem isso o portão seria pulado justamente quando o arquivo muda |
+| **PR** | `deploy-gates.yml` (Gate Final) | Todos os gates obrigatórios. Bypass docs-only (E14): o job "Detectar mudanças" (`deploy-gates.yml:71-107`, `dorny/paths-filter`) marca a PR como código se tocar os paths do filtro `code:` (`src/**`, `scripts/**`, `supabase/**`, `tests/**`, `e2e/**`, `playwright/**`, `.github/workflows/**`, `.github/actions/**`, `package*.json`, `tsconfig*.json`, `vite.config.*`, `playwright.config.*`, `.nvmrc`, `eslint.config*`). O filtro inclui ainda os baselines da raiz (`.*-baseline*`, `bundle-size-baseline.json`), que são código de portão. Além disso, o filtro `fora-da-doc` marca como código **qualquer** arquivo que não seja `.md`, `docs/**` ou `LICENSE` (`index.html`, `vercel.json`, `public/`, `api/`, configs da raiz…). `AGENTS.md`, `CLAUDE.md`, `docs/**` e qualquer outro `.md` não contam como código: PR só com eles é docs-only — os gates de código reportam `success` sem executar e o e2e-smoke é pulado. **Duas exceções** (filtros `ledger:` e `segredos:`): PR que só mexe em `docs/coordenacao/conflitos-semanticos.md` continua docs-only mas roda o Gate 1.18, e PR que só mexe em `docs/ci/SEGREDOS.md` ou `scripts/check-secrets-inventory.mjs` roda o Gate 1.14 — são `.md` lidos por portão, e sem isso o portão seria pulado justamente quando o arquivo muda |
 | **PR** | `static-checks.yml` | Checagens estáticas consolidadas: actionlint + shellcheck, no-prod-leak, select-columns, untypedFrom, checks fantasmas (E71), allowlist, doctor/test da automação, unit de OptimizedImage + URL-state e recibo de migration (só quando o PR toca `supabase/migrations/**`) |
 | **PR (só nos paths que ele valida)** | `required-checks-guard.yml` | Divergência do `required-checks.json` × rulesets efetivos + inventário de secrets (`docs/ci/SEGREDOS.md`, `scripts/check-secrets-inventory.mjs`) |
 | **push: main** | `deploy-gates.yml` + `codeql.yml` | Gate Final + scan de segurança |
@@ -112,7 +113,7 @@ Texto completo em `docs/ci/PADRAO_WORKFLOW.md`. Resumo:
 - **R18** `db push` do CLI do Supabase proibido em `run:`.
 - **R19** nenhum workflow referencia o ID proibido (legado) `pqpdolkaeqlyzpdpbizo`.
 
-Lint de workflows: `actionlint` + `shellcheck` em `.github/workflows/workflow-lint.yml`. Local:
+Lint de workflows: `actionlint` + `shellcheck` em `.github/workflows/static-checks.yml`. Local:
 `npx --yes actionlint .github/workflows/<arquivo>.yml`.
 
 ## Inventário de segredos

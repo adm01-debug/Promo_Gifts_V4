@@ -30,6 +30,7 @@ name: Deploy Gates
 #  1.14 secrets-inventory  — secrets/vars referenciados todos documentados em SEGREDOS.md (E40/E98)
 #  1.17 codeowners-coverage — CODEOWNERS coverage de gate files (E72/GAP 2026-10)
 #  1.18 conflict-ledger   — ledger de conflitos semânticos (E188)
+#  1.19 catracas          — any, CNPJ na tela, clickable
 #  E23  secret-scan       — gitleaks bloqueante (E172)
 #  E23  secrets-check      — informa disponibilidade de credenciais E2E (não bloqueante)
 #  E89  cron-spacing       — workflows privilegiados espaçados ≥ 20 min (GAP-4)
@@ -547,6 +548,14 @@ jobs:
       - name: Gate E119 — Product interface ratchet (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-product-type-duplicates.mjs
+      # Catracas que só rodavam em workflow desligado (ou em nenhum): estáticas, segundos.
+      - name: Gate 1.19 — any, CNPJ na tela e clickable (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true'
+        run: |
+          set -euo pipefail
+          node scripts/check-any-type-baseline.mjs
+          node scripts/check-cnpj-render.mjs
+          node scripts/check-clickable-drift.mjs
       - name: Gate 1.18 — Ledger de conflitos semânticos (E188)
         # Roda fora de docs-only E também quando o PR mexe no próprio ledger (E188).
         if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true'
