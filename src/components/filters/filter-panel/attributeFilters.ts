@@ -28,7 +28,8 @@ export function describeAttributeFilters(filters: AttributeFilters): AttributeCh
   const chips: AttributeChip[] = [];
   const add = (key: keyof AttributeFilters, label: string, value: string) =>
     chips.push({ key, label, value });
-  if (filters.capacityMinMl) add('capacityMinMl', 'Capacidade', `a partir de ${filters.capacityMinMl} ml`);
+  if (filters.capacityMinMl)
+    add('capacityMinMl', 'Capacidade', `a partir de ${filters.capacityMinMl} ml`);
   if (filters.capacityMaxMl) add('capacityMaxMl', 'Capacidade', `até ${filters.capacityMaxMl} ml`);
   if (filters.isThermal) add('isThermal', 'Térmico', 'Sim');
   if (filters.notebookMinSheets) {
