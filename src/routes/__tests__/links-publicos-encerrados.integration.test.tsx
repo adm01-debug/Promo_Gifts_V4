@@ -1,5 +1,5 @@
 /**
- * Revista e coleção não abrem mais por link público: cada endereço antigo mostra
+ * Orçamento, kit, revista e coleção não abrem mais por link público: cada endereço antigo mostra
  * o aviso, sem login e sem consultar nada.
  */
 import { describe, it, expect, vi } from 'vitest';
@@ -24,6 +24,9 @@ vi.mock('../lazy-pages', async () => {
 
 describe('publicRoutes — endereços de link público antigos', () => {
   it.each([
+    '/aprovar/abc123',
+    '/aprovacao/abc123',
+    '/kit/abc123',
     '/revista-publica/abc123',
     '/r/abcde12345?s=acme',
     '/colecao-publica/abc123',

@@ -53,8 +53,11 @@ export const publicRoutes = (
     <Route path="/unauthorized" element={<Unauthorized />} />
     <Route path="/termos" element={<TermsPage />} />
     <Route path="/privacidade" element={<PrivacyPage />} />
-    {/* Revista e coleção não abrem mais por link público (decisão do dono, 27/12/2026).
-        Os endereços antigos seguem respondendo, só com o aviso. */}
+    {/* Orçamento, kit, revista e coleção não abrem mais por link público (decisão do dono,
+        27/12/2026). Os endereços antigos seguem respondendo, só com o aviso. */}
+    <Route path="/aprovar/:token" element={<LinkIndisponivelPage />} />
+    <Route path="/aprovacao/:token" element={<LinkIndisponivelPage />} />
+    <Route path="/kit/:token" element={<LinkIndisponivelPage />} />
     <Route path="/revista-publica/:token" element={<LinkIndisponivelPage />} />
     <Route path="/r/:code" element={<LinkIndisponivelPage />} />
     <Route path="/colecao-publica/:token" element={<LinkIndisponivelPage />} />
