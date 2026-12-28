@@ -14,6 +14,7 @@ import {
   Scale,
   Archive,
   ArchiveRestore,
+  Share2,
 } from 'lucide-react';
 import { TruncatedTooltip } from '@/components/ui/truncated-tooltip';
 import { Card, CardContent } from '@/components/ui/card';
@@ -60,6 +61,8 @@ interface Props {
   onTogglePin?: () => void;
   /** L420 — manda o kit para a lixeira lógica ('archived') ou o reativa. */
   onToggleArchive?: () => void;
+  /** Abre o dialogo do link publico (`/kit/:token`). So em variant="mine". */
+  onShare?: () => void;
   onUseTemplate?: () => void;
   /** Kit de um colega: não oferece excluir. */
   shared?: boolean;
@@ -82,6 +85,7 @@ export function KitCard({
   onToggleFavorite,
   onTogglePin,
   onToggleArchive,
+  onShare,
   onUseTemplate,
   shared,
   readOnly,
@@ -307,6 +311,24 @@ export function KitCard({
                     <TooltipContent>Duplicar kit</TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
+                {onShare && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={onShare}
+                          aria-label="Compartilhar kit"
+                        >
+                          <Share2 className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Compartilhar kit com o cliente</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
                 {onToggleArchive && (
                   <Button
                     variant="ghost"
