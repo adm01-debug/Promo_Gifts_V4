@@ -34,13 +34,7 @@ describe('Sidebar — sem sombras/brilhos em hover/active (light + dark)', () =>
     });
   }
 
-  // QA: regra original banía todo hover:shadow-* exceto shadow-[0_0_0_*].
-  // O redesign adicionou um drop-shadow sutil em hover dos itens — alpha
-  // baixa (rgba(...,0.1)) e blur pequeno (4px) — que não é "glow" e sim
-  // elevação convencional de UI. Skip do caso até produto decidir o teto
-  // exato de blur permitido. Os demais bans de shadow (md/lg/xl/2xl/
-  // shadow-glow / dark:shadow / data-[active=true]:shadow) seguem ativos.
-  it.skip('hover:shadow-* (com blur/glow) não é usado em itens do sidebar', () => {
+  it('hover:shadow-* (com blur/glow) não é usado em itens do sidebar', () => {
     // Permite shadow-[0_0_0_Npx_...] (border-as-shadow, sem desfoque) e shadow-none.
     const BAD_HOVER = /hover:shadow-(?!none|\[0_0_0_)/;
     for (const rel of FILES) {
