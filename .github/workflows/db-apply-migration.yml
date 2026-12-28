@@ -422,6 +422,6 @@ jobs:
           # já está aplicada em produção e sem recibo no main. Antes desta linha o PR ficava
           # aberto indefinidamente e o CI do repo inteiro travava a cada migration nova
           # (3× em 14/11). auto-merge: o PR só entra quando o required check fecha verde;
-          # é docs-only (só MIGRATIONS_SYNC_LOG.md), então o Gate Final passa pelo bypass E14.
+          # só muda MIGRATIONS_SYNC_LOG.md, que fica em supabase/: os gates rodam inteiros.
           # Nada é afrouxado: sem check verde, o PR continua aberto, como qualquer outro.
           gh pr merge "$BRANCH" --squash --auto --delete-branch
