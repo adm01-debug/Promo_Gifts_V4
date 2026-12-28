@@ -1,7 +1,7 @@
--- Rollback de 20270102146000_rotinas_internas_segunda_leva.sql
+-- Rollback de 20270102145100_rotinas_internas_segunda_leva.sql
 -- So na ordem inversa das aplicacoes. Reabre ao usuario logado exatamente as 96 que estavam abertas, menos a que uma
 -- migration posterior tenha encerrado tambem para o servidor.
-delete from public.esteira_rpcs_protegidas where motivo = 'rotina interna, sem tela (20270102146000)';
+delete from public.esteira_rpcs_protegidas where motivo = 'rotina interna, sem tela (20270102145100)';
 do $$
 declare
   s text;
