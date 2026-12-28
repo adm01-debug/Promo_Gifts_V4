@@ -25,6 +25,8 @@ import { QuoteBuilderNotesCard } from '@/pages/quotes/components/QuoteBuilderNot
 import { QuotePaymentMethodField } from '@/pages/quotes/components/QuotePaymentMethodField';
 import { QuoteProductionLeadTimeSection } from '@/pages/quotes/components/QuoteProductionLeadTimeSection';
 import { QuoteTemplateSelector } from '@/components/quotes/QuoteTemplateSelector';
+import { QuoteAiSuggestions } from '@/components/quotes/QuoteAiSuggestions';
+import { ValorForaDaLista } from '@/components/quotes/ValorForaDaLista';
 
 import {
   FileText,
@@ -364,6 +366,17 @@ export default function QuoteBuilderPage() {
                             <SelectItem value="50_50">
                               50/50 | 50% entrada / 50% após entrega
                             </SelectItem>
+                            <ValorForaDaLista
+                              valor={s.paymentTerms}
+                              lista={[
+                                '7_dias',
+                                '14_dias',
+                                '21_dias',
+                                '28_dias',
+                                '7_14_dias',
+                                '50_50',
+                              ]}
+                            />
                           </SelectContent>
                         </Select>
                       </div>
@@ -447,6 +460,10 @@ export default function QuoteBuilderPage() {
                                 <SelectItem value="21_dias">21 dias | Após aprovação</SelectItem>
                                 <SelectItem value="28_dias">28 dias | Após aprovação</SelectItem>
                                 <SelectItem value="45_dias">45 dias | Após aprovação</SelectItem>
+                                <ValorForaDaLista
+                                  valor={s.deliveryTime}
+                                  lista={['7_dias', '14_dias', '21_dias', '28_dias', '45_dias']}
+                                />
                               </SelectContent>
                             </Select>
                           ) : (
@@ -621,6 +638,17 @@ export default function QuoteBuilderPage() {
                 discountType={s.discountType}
                 discountValue={s.discountValue}
                 usarTemplate={<QuoteTemplateSelector itemCount={s.items.length} s={s} />}
+              />
+
+              <QuoteAiSuggestions
+                items={s.items}
+                clientName={s.contactInfo?.name || s.companyInfo?.name}
+                company={s.companyInfo?.name}
+                onPick={(product) => {
+                  // Mesmo caminho do "Adicionar produto": escolhe a cor e entra no orçamento.
+                  s.setSelectedProductForColor(product);
+                  s.setProductSearchOpen(true);
+                }}
               />
             </div>
           </div>

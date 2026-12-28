@@ -117,8 +117,6 @@
     "src/pages/kit-builder/KitLibraryPage.tsx": 4,
     "src/pages/magazine/MagazineEditorPage.tsx": 3,
     "src/pages/magazine/MagazineListPage.tsx": 1,
-    "src/pages/magazine/PublicMagazineView.tsx": 3,
-    "src/pages/magazine/components/MagazineMiniMap.tsx": 2,
     "src/pages/magazine/components/templates/TemplateRegistry.ts": 1,
     "src/pages/magazine/hooks/useBluePremiumTheme.ts": 1,
     "src/pages/magazine/hooks/usePageZoom.ts": 1,

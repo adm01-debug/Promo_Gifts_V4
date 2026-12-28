@@ -293,3 +293,42 @@ describe('round-trip: personalização de template chega em calculateQuoteTotals
     expect(quoteItems[0].personalizations?.[0].total_cost).toBe(50);
   });
 });
+
+describe('modelo guarda o local e a medida da gravação', () => {
+  it('ida e volta não perde local, medida nem a observação com o código da tabela', () => {
+    const original: QuoteItem = {
+      product_id: 'p1',
+      product_name: 'Caneca',
+      quantity: 10,
+      unit_price: 20,
+      personalizations: [
+        {
+          technique_id: 't1',
+          technique_name: 'Laser',
+          location_code: 'FRENTE',
+          location_name: 'Frente',
+          width_cm: 5,
+          height_cm: 3,
+          area_cm2: 15,
+          notes: 'Frente — FIBER-PL-01 | 5×3cm',
+          unit_cost: 2,
+          setup_cost: 50,
+          total_cost: 50,
+        },
+      ],
+    };
+
+    const [volta] = fromTemplateItems(toTemplateItems([original]));
+
+    expect(volta?.personalizations?.[0]).toMatchObject({
+      location_code: 'FRENTE',
+      location_name: 'Frente',
+      width_cm: 5,
+      height_cm: 3,
+      area_cm2: 15,
+      notes: 'Frente — FIBER-PL-01 | 5×3cm',
+      total_cost: 50,
+      personalized_quantity: 10,
+    });
+  });
+});

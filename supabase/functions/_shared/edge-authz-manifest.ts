@@ -161,10 +161,10 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "quote-sync-promo-champions": { category: "authenticated", rationale: "JWT e ownership do orçamento antes do sync", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
-  "magazine-public-view": { category: "public", rationale: "Leitura por public_token publicado", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-public-react": { category: "public", rationale: "Reação anônima limitada por public_token", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-read": { category: "public", rationale: "Estado anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-write": { category: "public", rationale: "Upsert anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-view": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-react": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-read": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-write": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
   "mcp-keys-issue": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
   "mcp-keys-revoke": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
   "mcp-keys-rotate": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },

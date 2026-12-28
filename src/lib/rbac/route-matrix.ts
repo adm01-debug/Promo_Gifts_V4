@@ -37,12 +37,12 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
   {
     path: '/r/:code',
-    label: 'Revista digital enviada ao cliente (link por cliente)',
+    label: 'Link antigo de revista por cliente (encerrado)',
     guard: 'public',
     role: 'public',
     mfaAal2: false,
     category: 'public',
-    notes: 'Link com o nome do cliente, gerado em magazine_recipient_links (#5316).',
+    notes: 'So mostra o aviso de link indisponivel; nao consulta nada.',
   },
   {
     path: '/auth/callback',
@@ -746,13 +746,12 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
   {
     path: '/colecao-publica/:token',
-    label: 'Colecao publica por token',
+    label: 'Link antigo de colecao (encerrado)',
     guard: 'public',
     role: 'public',
     mfaAal2: false,
     category: 'public',
-    notes:
-      'link publico gerado pelo dono da colecao; leitura por token, nada de dado de outro tenant.',
+    notes: 'So mostra o aviso de link indisponivel; nao consulta nada.',
   },
   {
     path: '/crm/negocios',
@@ -774,7 +773,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
   {
     path: '/revista-publica/:token',
-    label: 'Revista Publica',
+    label: 'Link antigo de revista (encerrado)',
     guard: 'public',
     role: 'public',
     mfaAal2: false,
@@ -782,7 +781,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
   {
     path: '/magazine/print',
-    label: 'Magazine · Print',
+    label: 'Link antigo de impressao de revista (encerrado)',
     guard: 'public',
     role: 'public',
     mfaAal2: false,

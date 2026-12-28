@@ -31,6 +31,12 @@ export function toTemplateItems(items: QuoteItem[]): QuoteTemplateItem[] {
         positionsCount: p.positions_count,
         unitCost: p.unit_cost,
         setupCost: p.setup_cost,
+        locationCode: p.location_code,
+        locationName: p.location_name,
+        widthCm: p.width_cm,
+        heightCm: p.height_cm,
+        areaCm2: p.area_cm2,
+        notes: p.notes,
       })),
   }));
 }
@@ -69,7 +75,9 @@ export function QuoteBuilderNotesCard({
         Observações
       </h3>
       <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground" htmlFor="quote-notes-input">Para o cliente</Label>
+        <Label className="text-xs text-muted-foreground" htmlFor="quote-notes-input">
+          Para o cliente
+        </Label>
         <Textarea
           id="quote-notes-input"
           data-testid="quote-notes-input"

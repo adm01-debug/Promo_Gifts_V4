@@ -68,31 +68,16 @@ export function QuoteAutoSave({
   // Storage key único para este orçamento
   const storageKey = chaveDoRascunho(quoteId);
 
-  // Cleanup timers on unmount
-  // BUG-H FIX: clear edit-mode localStorage entries on unmount to prevent orphan accumulation
+  // Cleanup timers on unmount. O rascunho NÃO sai aqui: navegar sem salvar não pode apagar o
+  // que o vendedor digitou. Ele sai quando o servidor confirma a gravação ou no "Descartar";
+  // cleanOldQuoteDrafts evita acúmulo depois de 7 dias.
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-      // Only clean up edit-mode drafts (quoteId is a real UUID, not 'new').
-      // New-quote drafts are intentionally kept so useAutoSaveQuote can restore them.
-      if (quoteId) {
-        try {
-          const keysToRemove: string[] = [];
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && (k === storageKey || k.startsWith(`${storageKey}_v`))) {
-              keysToRemove.push(k);
-            }
-          }
-          keysToRemove.forEach((k) => localStorage.removeItem(k));
-        } catch {
-          /* ignore storage errors on unmount */
-        }
-      }
     };
-  }, [quoteId, storageKey]);
+  }, []);
 
   // BUG-J FIX: snapshot initial data AFTER the first real render, not on storageKey change.
   // Previously, the snapshot was taken synchronously when storageKey changed — before

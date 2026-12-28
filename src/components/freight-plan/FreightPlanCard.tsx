@@ -129,10 +129,13 @@ function FreightPlanCardBody({
     savedSnapshot?.status === 'ok' &&
     plan?.status === 'ok' &&
     (savedSnapshot.itemsHash !== plan.itemsHash ||
-      savedSnapshot.computedAt < (latestBoxUpdatedAt(boxesQuery.rows) ?? ''));
-  const staleDate = savedSnapshot?.status === 'ok' && stale
-    ? format(new Date(savedSnapshot.computedAt), 'dd/MM')
-    : '';
+      savedSnapshot.computedAt < (latestBoxUpdatedAt(boxesQuery.rows) ?? '') ||
+      // Caixa do plano salvo desativada ou excluída: não está mais na lista ativa.
+      savedSnapshot.volumes.some((v) => !boxesQuery.boxes.some((b) => b.id === v.box.id)));
+  const staleDate =
+    savedSnapshot?.status === 'ok' && stale
+      ? format(new Date(savedSnapshot.computedAt), 'dd/MM')
+      : '';
 
   const mixProducts = useMemo<MixModeProduct[]>(
     () =>

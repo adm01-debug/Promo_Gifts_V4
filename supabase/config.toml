@@ -141,19 +141,19 @@ verify_jwt = true
 # front-end (useMagazineReaderState.ts, magazine-import-local caller) não
 # envia nenhum header Authorization para essas 4 rotas públicas.
 
-# Leitura pública de revista por token — SEM login (visitante anônimo)
+# Desligada (410): a revista não abre mais por link público
 [functions.magazine-public-view]
 verify_jwt = false
 
-# Reações anônimas (like/love/fire/idea) — SEM login
+# Desligada (410)
 [functions.magazine-public-react]
 verify_jwt = false
 
-# Leitura do estado do leitor (bookmarks/last-page) — SEM login
+# Desligada (410)
 [functions.magazine-reader-state-read]
 verify_jwt = false
 
-# Escrita do estado do leitor — SEM login
+# Desligada (410)
 [functions.magazine-reader-state-write]
 verify_jwt = false
 

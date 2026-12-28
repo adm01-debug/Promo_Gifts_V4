@@ -144,7 +144,7 @@ const navGroups: NavGroup[] = [
         icon: FolderOpen,
         label: 'Coleções',
         href: '/colecoes',
-        tooltip: 'Organize seleções de produtos por cliente, campanha ou tema e compartilhe.',
+        tooltip: 'Organize seleções de produtos por cliente, campanha ou tema.',
       },
       {
         icon: CalendarDays,
