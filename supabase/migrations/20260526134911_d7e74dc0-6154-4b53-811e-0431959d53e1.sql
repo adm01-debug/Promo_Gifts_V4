@@ -1,8 +1,3 @@
--- AJUSTE 2026-12-12: a funcao viva e public.can_view_all_sales() SEM argumentos e ja
--- le auth.uid() internamente (com guard auth.uid() IS NOT NULL). A sobrecarga com
--- (uuid) nunca existiu, por isso este arquivo falhava com 'function does not exist'.
--- Substituicao de can_view_all_sales(auth.uid()) -> can_view_all_sales(): 5 ocorrencias.
-
 -- Fix user_roles policies
 DROP POLICY IF EXISTS "Admins insert roles" ON public.user_roles;
 DROP POLICY IF EXISTS "Admins update roles" ON public.user_roles;
@@ -76,7 +71,7 @@ USING (
     AND (
       o.seller_id = auth.uid() OR 
       o.organization_id IN (SELECT get_user_org_ids(auth.uid())) OR 
-      can_view_all_sales()
+      can_view_all_sales(auth.uid())
     )
   )
 );
@@ -100,7 +95,7 @@ WITH CHECK (
     AND (
       o.seller_id = auth.uid() OR 
       o.organization_id IN (SELECT get_user_org_ids(auth.uid())) OR 
-      can_view_all_sales()
+      can_view_all_sales(auth.uid())
     )
   )
 );
@@ -124,7 +119,7 @@ USING (
     AND (
       o.seller_id = auth.uid() OR 
       o.organization_id IN (SELECT get_user_org_ids(auth.uid())) OR 
-      can_view_all_sales()
+      can_view_all_sales(auth.uid())
     )
   )
 )
@@ -135,7 +130,7 @@ WITH CHECK (
     AND (
       o.seller_id = auth.uid() OR 
       o.organization_id IN (SELECT get_user_org_ids(auth.uid())) OR 
-      can_view_all_sales()
+      can_view_all_sales(auth.uid())
     )
   )
 );
@@ -159,7 +154,7 @@ USING (
     AND (
       o.seller_id = auth.uid() OR 
       o.organization_id IN (SELECT get_user_org_ids(auth.uid())) OR 
-      can_view_all_sales()
+      can_view_all_sales(auth.uid())
     )
   )
 );
