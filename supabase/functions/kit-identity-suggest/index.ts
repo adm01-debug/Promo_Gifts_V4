@@ -7,7 +7,8 @@ import { safeErrorResponse } from "../_shared/error-response.ts";
 // com tool-calling para JSON estrito. Modelo barato e rápido.
 // Hardening: JWT (agente+) + Zod validation + bot protection (rate limit).
 // ============================================================
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
+import { validationErrorResponse } from '../_shared/contracts/errors.ts';
 import { authenticateRequest, requireRole, authErrorResponse } from '../_shared/auth.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
@@ -61,21 +62,22 @@ Deno.serve(async (req: Request) => {
     }, getCorsHeaders(req));
     if (!protection.allowed) return protection.blockResponse!;
 
-    const raw = await req.json().catch(() => ({}));
-    const parsed = BodySchema.safeParse(raw);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Parâmetros inválidos', details: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      emptyBody: {},
+      legacy: legacyDetails('Parâmetros inválidos'),
+    });
+    if ('error' in parsed) return parsed.error;
 
     const name = (parsed.data.name ?? '').trim();
     const items = parsed.data.items ?? [];
     if (!name && items.length === 0) {
-      return new Response(JSON.stringify({ error: 'Forneça name ou items' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return validationErrorResponse(
+        [
+          { path: 'name', message: 'Forneça name ou items', code: 'custom' },
+          { path: 'items', message: 'Forneça name ou items', code: 'custom' },
+        ],
+        { corsHeaders, legacy: { error: 'Forneça name ou items' } },
+      );
     }
 
     // Chave opcional: o router multi-provider (v_ai_function_routing_effective)

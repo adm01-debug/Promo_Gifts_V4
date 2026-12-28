@@ -88,9 +88,25 @@ describe('postgrest write path', () => {
     expect(opsByName('insert')[0].args[0]).toEqual(payload);
     // .select() is required so the inserted row (and its real id) comes back.
     expect(opsByName('select')).toHaveLength(1);
+    // Nunca a linha inteira: cost_price não é legível por authenticated.
+    expect(opsByName('select')[0].args[0]).toBe('id, sku, name, updated_at');
     // Critically: a write must NEVER fall through to a plain SELECT.
     expect(opsByName('order')).toHaveLength(0);
     expect(row).toEqual({ id: 'new-123', sku: 'SKU-1' });
+  });
+
+  it('fornecedor devolve só colunas legíveis, ao criar e ao trocar o logo', async () => {
+    await dbInvokeSingle({ table: 'suppliers', operation: 'insert', data: { name: 'F' } });
+    await dbInvokeSingle({
+      table: 'suppliers',
+      operation: 'update',
+      filters: { id: 's1' },
+      data: { logo_url: 'https://x/l.png' },
+    });
+    expect(opsByName('select').map((o) => o.args[0])).toEqual([
+      'id, name, updated_at',
+      'id, name, updated_at',
+    ]);
   });
 
   it('UPDATE scopes by id and issues .update(payload).eq("id", id).select()', async () => {
@@ -127,7 +143,11 @@ describe('postgrest write path', () => {
 
   it('UPSERT issues .upsert(payload).select()', async () => {
     resolveValue = { data: [{ id: 'u1' }], error: null };
-    await dbInvoke({ table: 'product_tags', operation: 'upsert', data: { product_id: 'a', tag_id: 'b' } });
+    await dbInvoke({
+      table: 'product_tags',
+      operation: 'upsert',
+      data: { product_id: 'a', tag_id: 'b' },
+    });
     expect(opsByName('upsert')).toHaveLength(1);
     expect(opsByName('select')).toHaveLength(1);
   });

@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
@@ -120,22 +120,10 @@ Deno.serve(async (req) => {
       });
 
     // 2. Parse + validação do body
-    let rawBody: unknown;
-    try { rawBody = await req.json(); }
-    catch {
-      return new Response(
-        JSON.stringify({ error: 'Body JSON inválido' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const parsed = RequestSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Validação falhou', details: parsed.error.flatten().fieldErrors }),
-        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, RequestSchema, corsHeaders, {
+      legacy: legacyDetails('Validação falhou', 'Body JSON inválido'),
+    });
+    if ('error' in parsed) return parsed.error;
     const { product_id, force_regenerate } = parsed.data;
 
     // 3. Cliente Supabase com service_role

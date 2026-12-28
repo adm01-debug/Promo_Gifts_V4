@@ -61,6 +61,29 @@ describe('executeBatchImport', () => {
     expect(opts.data[0].organization_id).toBe(ORG);
   });
 
+  it('upsert grava o custo na linha e nunca apaga o custo de linha sem custo', async () => {
+    const rows: ImportRow[] = [
+      { sku: 'A', name: 'A', sale_price: 5, cost_price: 2.5 },
+      { sku: 'B', name: 'B', sale_price: 5, cost_price: null },
+      { sku: 'C', name: 'C', sale_price: 5 },
+      { sku: 'D', name: 'D', sale_price: 5, cost_price: 0 },
+    ];
+    await executeBatchImport(rows, 'upsert');
+
+    const pedidos = dbInvokeMock.mock.calls.map(
+      (c) => (c[0] as { data: Array<Record<string, unknown>> }).data,
+    );
+    expect(pedidos.map((p) => p.map((d) => d.sku))).toEqual([['A'], ['B', 'C', 'D']]);
+    expect(pedidos[0][0].cost_price).toBe(2.5);
+    expect(pedidos[1].some((row) => 'cost_price' in row)).toBe(false);
+  });
+
+  it('insert mantém o custo na linha', async () => {
+    await executeBatchImport([{ sku: 'A', name: 'A', sale_price: 5, cost_price: 2.5 }], 'insert');
+    const { data } = dbInvokeMock.mock.calls[0][0] as { data: Array<Record<string, unknown>> };
+    expect(data[0].cost_price).toBe(2.5);
+  });
+
   it('does not overwrite an explicit primary_image_url with image_url', async () => {
     const rows: ImportRow[] = [
       {

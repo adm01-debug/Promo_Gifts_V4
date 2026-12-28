@@ -17,6 +17,8 @@ import { GOLD_READ_ALIASES } from '@/integrations/supabase/gold-relations';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { logger } from '@/lib/logger';
 import { reportSilentEmpty } from '@/lib/external-db/silent-empty-report';
+import { stripAccents } from './strip-accents';
+import { writeReturning } from './write-returning';
 
 export type Operation = 'batch_insert' | 'delete' | 'insert' | 'select' | 'update' | 'upsert';
 
@@ -258,15 +260,6 @@ const FTS_TABLES: Record<string, { column: string; config: string }> = {
   products: { column: 'search_vector', config: 'portuguese' },
 };
 
-/** Strip accents via NFD decomposition (mirrors normalizeProductSearch no cliente). */
-function stripAccents(s: string): string {
-  // Strip combining diacritical marks (U+0300-U+036F) — mirrors normalizeProductSearch.
-  return s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim();
-}
-
 /**
  * Helper de retry: do not retry 4xx errors (client bugs, not transient).
  * Only 5xx (server errors) justify a retry.
@@ -355,23 +348,24 @@ async function dbInvokeWrite<T>(options: InvokeOptions): Promise<InvokeResult<T>
   };
 
   const base = untypedFrom(table) as unknown as WriteBuilder;
+  const returning = writeReturning(table);
   const payload = remapWriteData(table, options.data);
   let builder: WriteBuilder;
   switch (op) {
     case 'insert':
     case 'batch_insert':
-      builder = base.insert(payload).select();
+      builder = base.insert(payload).select(returning);
       break;
     case 'upsert':
       builder = base
         .upsert(payload, options.onConflict ? { onConflict: options.onConflict } : undefined)
-        .select();
+        .select(returning);
       break;
     case 'update':
-      builder = applyScope(base.update(payload)).select();
+      builder = applyScope(base.update(payload)).select(returning);
       break;
     case 'delete':
-      builder = applyScope(base.delete()).select();
+      builder = applyScope(base.delete()).select(returning);
       break;
     default:
       throw new Error(`[postgrest] unsupported write operation '${String(op)}'`);

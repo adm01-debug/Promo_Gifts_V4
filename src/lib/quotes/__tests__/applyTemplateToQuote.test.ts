@@ -12,6 +12,7 @@ import {
   fromTemplateItems,
   type ApplyTemplateTarget,
 } from '../applyTemplateToQuote';
+import { defaultQuoteValidUntil } from '../validity';
 import { toTemplateItems } from '@/pages/quotes/components/QuoteBuilderNotesCard';
 import type { QuoteTemplate, QuoteTemplateItem } from '@/hooks/quotes/useQuoteTemplates';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
@@ -25,6 +26,7 @@ function alvo() {
     setPaymentTerms: vi.fn(),
     setDeliveryTime: vi.fn(),
     setValidityDays: vi.fn(),
+    setValidUntil: vi.fn(),
   };
   return t;
 }
@@ -198,7 +200,9 @@ describe('applyTemplateToQuote — campos comerciais', () => {
     expect(s.setNotes).toHaveBeenCalledWith('Entrega em 2 lotes');
     expect(s.setPaymentTerms).toHaveBeenCalledWith('30/60');
     expect(s.setDeliveryTime).toHaveBeenCalledWith('15 dias');
-    expect(s.setValidityDays).toHaveBeenCalledWith('45');
+    // modelo antigo com 45 dias entra com o teto de 7, no prazo e na data gravada
+    expect(s.setValidityDays).toHaveBeenCalledWith('7');
+    expect(s.setValidUntil).toHaveBeenCalledWith(defaultQuoteValidUntil());
     expect(r.camposAplicados).toEqual([
       'itens',
       'desconto',

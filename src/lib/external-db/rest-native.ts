@@ -16,6 +16,7 @@
  * AUDIT: DB-introspected. READ whitelist entries verified to exist with RLS or security view.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { writeReturning } from '@/lib/db/write-returning';
 import { logger } from '@/lib/logger';
 import { toErrorMessage } from '@/lib/to-error-message';
 import { reportSilentEmpty } from './silent-empty-report';
@@ -23,6 +24,7 @@ import { recordBridgeCall, estimatePayloadBytes } from '@/lib/telemetry/bridgeCa
 import { newRequestId } from '@/lib/telemetry/requestId';
 import type { InvokeOptions, InvokeResult } from './bridge';
 import { EmptyWriteScopeError } from './rest-native-errors';
+import type { RestNativeClient, RestQuery, RestQueryResult } from './rest-native-types';
 
 export { EmptyWriteScopeError };
 
@@ -409,33 +411,6 @@ export async function runWithConcurrency<T>(
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 const OFFSET_WITHOUT_LIMIT_FALLBACK_UPPER = 999;
-type RestError = { message: string };
-type RestCountMode = 'estimated' | 'exact' | 'planned';
-type RestQueryResult = {
-  data: Record<string, unknown>[] | null;
-  error: RestError | null;
-  count: number | null;
-};
-type RestQuery = PromiseLike<RestQueryResult> & {
-  eq: (column: string, value: unknown) => RestQuery;
-  in: (column: string, values: readonly unknown[]) => RestQuery;
-  is: (column: string, value: null) => RestQuery;
-  gte: (column: string, value: unknown) => RestQuery;
-  lte: (column: string, value: unknown) => RestQuery;
-  gt: (column: string, value: unknown) => RestQuery;
-  lt: (column: string, value: unknown) => RestQuery;
-  like: (column: string, value: unknown) => RestQuery;
-  ilike: (column: string, value: unknown) => RestQuery;
-  neq: (column: string, value: unknown) => RestQuery;
-  not: (column: string, operator: string, value: unknown) => RestQuery;
-  order: (column: string, options: { ascending: boolean }) => RestQuery;
-  range: (from: number, to: number) => RestQuery;
-};
-type RestNativeClient = {
-  from: (table: string) => {
-    select: (columns: string, options?: { count?: RestCountMode; head?: boolean }) => RestQuery;
-  };
-};
 
 // ── Eligibility ───────────────────────────────────────────────────────────────
 export function isRestNativeEligible(options: InvokeOptions): boolean {
@@ -746,6 +721,7 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
   }
   const client = supabase as unknown as RestWriteClient;
   const tbl = client.from(table);
+  const returning = writeReturning(table);
   const scoped = (b: RestWriteBuilder): RestWriteBuilder => {
     let q = b as unknown as RestQuery;
     if (options.id) q = q.eq('id', options.id);
@@ -760,7 +736,7 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
   switch (options.operation) {
     case 'insert':
     case 'batch_insert':
-      builder = tbl.insert(payloadOf(options.data)).select();
+      builder = tbl.insert(payloadOf(options.data)).select(returning);
       break;
     case 'upsert':
       // Forward onConflict so bulk "update by SKU" targets the unique sku index instead of
@@ -770,13 +746,13 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
           payloadOf(options.data),
           options.onConflict ? { onConflict: options.onConflict } : undefined,
         )
-        .select();
+        .select(returning);
       break;
     case 'update':
-      builder = scoped(tbl.update(payloadOf(options.data))).select();
+      builder = scoped(tbl.update(payloadOf(options.data))).select(returning);
       break;
     case 'delete':
-      builder = scoped(tbl.delete()).select();
+      builder = scoped(tbl.delete()).select(returning);
       break;
     default:
       throw new Error(`rest-native: unsupported write operation '${options.operation}'`);
