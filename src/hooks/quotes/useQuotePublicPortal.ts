@@ -148,7 +148,7 @@ export async function signQuoteResponse(input: SignQuoteResponseInput): Promise<
     _signer_document: input.signerDocument ?? undefined,
     _signature_hash: input.signatureHash ?? undefined,
   });
-  if (error) throw error;
+  if (error) throw Object.assign(new Error(error.message), { code: error.code });
   return Boolean(data);
 }
 

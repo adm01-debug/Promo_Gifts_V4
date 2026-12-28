@@ -2,6 +2,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
 import { z } from "../_shared/zod-validate.ts";
+import { parseBodyWithSchema, legacyDetails } from "../_shared/zod-validate.ts";
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { resolveAiApiKey } from "../_shared/ai-credentials.ts";
 import {
@@ -147,23 +148,10 @@ Deno.serve(async (req) => {
     // callAiWithTracking tenta primeiro e não depende do Lovable Gateway.
     const { apiKey: LOVABLE_API_KEY } = await resolveAiApiKey("generate-ad-image");
 
-    let rawBody: unknown;
-    try {
-      rawBody = await req.json();
-    } catch {
-      return new Response(
-        JSON.stringify({ error: "Invalid JSON body" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      legacy: legacyDetails('Validation failed', 'Invalid JSON body'),
+    });
+    if ('error' in parsed) return parsed.error;
 
     const {
       productImageUrl, logoBase64, logoUrl, productName, productColor,
