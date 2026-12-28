@@ -193,7 +193,7 @@ jobs:
           set -euo pipefail
           # Extrai nomes de índices referenciados em supabase/migrations/
           grep -rh -i 'CREATE INDEX' supabase/migrations/ \
-            | grep -oP '(?i)CREATE\s+INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?\K\w+' \
+            | grep -oP '(?i)CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?"?\K\w+' \
             | tr '[:upper:]' '[:lower:]' \
             | sort -u > /tmp/migration_indexes.txt || true
 
@@ -202,7 +202,9 @@ jobs:
             SELECT lower(indexname)
             FROM pg_indexes
             WHERE schemaname = 'public'
-              AND indexdef LIKE 'CREATE INDEX %'
+              AND (indexdef LIKE 'CREATE INDEX %' OR indexdef LIKE 'CREATE UNIQUE INDEX %')
+              AND NOT EXISTS (SELECT 1 FROM pg_constraint c
+                WHERE c.conindid = format('%I.%I', schemaname, indexname)::regclass)
               AND indexname NOT LIKE '%_pkey'
               AND indexname NOT LIKE '%_key'
             ORDER BY 1
