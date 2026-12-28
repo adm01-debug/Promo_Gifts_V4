@@ -198,8 +198,9 @@ function chaveDoContexto(campo: keyof CamposDeContexto, fonte: CamposDeContexto)
   // ramo_atividade é preenchido sozinho depois de abrir: não é edição do vendedor.
   if (campo === 'companyInfo') return fonte.companyInfo?.id ?? '';
   if (campo === 'contactInfo') {
+    // Sem o id: orçamento carregado do banco vem com ele vazio, e `contactId` já o compara.
     const c = fonte.contactInfo;
-    return c ? JSON.stringify([c.id, c.name, c.email ?? '', c.phone ?? '']) : '';
+    return c ? JSON.stringify([c.name, c.email ?? '', c.phone ?? '']) : '';
   }
   return fonte[campo] ?? '';
 }

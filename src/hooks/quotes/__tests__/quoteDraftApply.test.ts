@@ -448,5 +448,12 @@ describe('rascunho de orçamento vindo do banco', () => {
       draftDiffersFromCurrent({ contactInfo: { id: 'c1', name: 'Ana', phone: '22' } }, tela),
     ).toBe(true);
     expect(draftDiffersFromCurrent({}, tela)).toBe(false);
+    // o orçamento reaberto traz o contato sem id: não é alteração
+    expect(
+      draftDiffersFromCurrent(
+        { contactInfo: { id: 'c1', name: 'Ana', phone: '11' } },
+        { ...tela, contactInfo: { id: '', name: 'Ana', phone: '11' } },
+      ),
+    ).toBe(false);
   });
 });
