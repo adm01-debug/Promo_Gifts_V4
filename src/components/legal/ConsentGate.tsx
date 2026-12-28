@@ -1,10 +1,10 @@
 /**
- * ConsentGate — bloqueia o app até o usuário aceitar a versão vigente dos Termos de Uso e da
- * Política de Privacidade (LGPD). Registra o aceite em `consent_logs` (imutável, RLS por
+ * ConsentGate ? bloqueia o app ate o usuario aceitar a versao vigente dos Termos de Uso e da
+ * Politica de Privacidade (LGPD). Registra o aceite em `consent_logs` (imutavel, RLS por
  * `user_id`) e desbloqueia na sequencia.
  *
- * Não é fechável por Esc/fora: o aceite é requisito para continuar. Se a leitura do registro
- * falhar (tabela ausente por migration retida, rede), o gate não aparece — quem decide é o
+ * Nao e fechavel por Esc/fora: o aceite e requisito para continuar. Se a leitura do registro
+ * falhar (tabela ausente por migration retida, rede), o gate nao aparece ? quem decide e o
  * `useConsentGate`, que e fail-open.
  */
 import { useState } from 'react';
@@ -40,7 +40,7 @@ export function ConsentGate() {
       toast.success('Aceite registrado. Obrigado!');
     } catch (err) {
       logger.error('[ConsentGate] falha ao registrar o aceite', err);
-      toast.error('Não foi possível registrar o aceite. Tente novamente.');
+      toast.error('Nao foi possivel registrar o aceite. Tente novamente.');
     }
   };
 
@@ -49,7 +49,6 @@ export function ConsentGate() {
       <DialogContent
         data-testid="consent-gate-dialog"
         className="sm:max-w-md"
-        showCloseButton={false}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
@@ -57,7 +56,7 @@ export function ConsentGate() {
         <DialogHeader>
           <DialogTitle>Aceite dos termos atualizados</DialogTitle>
           <DialogDescription>
-            Para continuar usando o sistema você precisa aceitar a versão vigente de{' '}
+            Para continuar usando o sistema voce precisa aceitar a versao vigente de{' '}
             {missing.map((kind, i) => (
               <span key={kind}>
                 {i > 0 ? ' e ' : ''}
@@ -78,7 +77,7 @@ export function ConsentGate() {
             className="mt-0.5"
           />
           <span>
-            Li e aceito a versão vigente dos documentos acima, incluindo o tratamento dos meus dados
+            Li e aceito a versao vigente dos documentos acima, incluindo o tratamento dos meus dados
             conforme a LGPD.
           </span>
         </label>

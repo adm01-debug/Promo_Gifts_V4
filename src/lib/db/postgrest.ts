@@ -17,7 +17,6 @@ import { GOLD_READ_ALIASES } from '@/integrations/supabase/gold-relations';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { logger } from '@/lib/logger';
 import { reportSilentEmpty } from '@/lib/external-db/silent-empty-report';
-import { stripAccents } from './strip-accents';
 import { writeReturning } from './write-returning';
 
 export type Operation = 'batch_insert' | 'delete' | 'insert' | 'select' | 'update' | 'upsert';
@@ -259,6 +258,15 @@ const FTS_TABLES: Record<string, { column: string; config: string }> = {
   v_products_public: { column: 'search_vector', config: 'portuguese' },
   products: { column: 'search_vector', config: 'portuguese' },
 };
+
+/** Strip accents via NFD decomposition (mirrors normalizeProductSearch no cliente). */
+function stripAccents(s: string): string {
+  // Strip combining diacritical marks (U+0300-U+036F) — mirrors normalizeProductSearch.
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
 
 /**
  * Helper de retry: do not retry 4xx errors (client bugs, not transient).

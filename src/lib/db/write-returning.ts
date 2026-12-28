@@ -1,12 +1,7 @@
 /**
- * Colunas devolvidas por uma escrita. Tabela com coluna que `authenticated` não lê (custo em
- * `products`, credencial em `suppliers`): devolver a linha inteira daria "permission denied".
+ * Colunas devolvidas por uma escrita. `products.cost_price` não é legível por `authenticated`
+ * (custo é restrito): devolver a linha inteira daria "permission denied" ao salvar.
  */
-const RETURNING: Readonly<Record<string, string>> = {
-  products: 'id, sku, name, updated_at',
-  suppliers: 'id, name, updated_at',
-};
-
 export function writeReturning(table: string): string | undefined {
-  return Object.hasOwn(RETURNING, table) ? RETURNING[table] : undefined;
+  return table === 'products' ? 'id, sku, name, updated_at' : undefined;
 }

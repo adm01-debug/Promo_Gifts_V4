@@ -12,7 +12,7 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-import type { RbacRouteEntry } from './route-matrix.types';
+import type { RbacRouteEntry, RouteRole } from './route-matrix.types';
 
 export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types';
 
@@ -758,8 +758,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'public',
     mfaAal2: false,
     category: 'public',
-    notes:
-      'link publico gerado pelo dono da colecao; leitura por token, nada de dado de outro tenant.',
+    notes: 'link publico gerado pelo dono da colecao; leitura por token, nada de dado de outro tenant.',
   },
   {
     path: '/kit/:token',
@@ -1381,3 +1380,37 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
 ];
+
+/** Resumo agregado para cards de overview. */
+export function summarizeRoutes(routes: RbacRouteEntry[] = RBAC_ROUTES) {
+  const byRole = { public: 0, authenticated: 0, admin: 0, dev: 0 } as Record<RouteRole, number>;
+  let mfa = 0;
+  for (const r of routes) {
+    byRole[r.role]++;
+    if (r.mfaAal2) mfa++;
+  }
+  return { total: routes.length, byRole, mfa };
+}
+
+/**
+ * Validação leve de consistência: rotas dev SEMPRE devem exigir AAL2
+ * e usar o guard DevRoute. Retorna lista de inconsistências.
+ */
+export function findInconsistencies(routes: RbacRouteEntry[] = RBAC_ROUTES): string[] {
+  const issues: string[] = [];
+  for (const r of routes) {
+    if (r.role === 'dev' && r.guard !== 'DevRoute') {
+      issues.push(`${r.path}: role=dev mas guard=${r.guard}`);
+    }
+    if (r.role === 'dev' && !r.mfaAal2) {
+      issues.push(`${r.path}: role=dev sem MFA/AAL2`);
+    }
+    if (r.role === 'admin' && !['AdminRoute', 'DevRoute'].includes(r.guard)) {
+      issues.push(`${r.path}: role=admin mas guard=${r.guard}`);
+    }
+    if (r.role === 'admin' && !r.mfaAal2) {
+      issues.push(`${r.path}: role=admin sem MFA/AAL2`);
+    }
+  }
+  return issues;
+}

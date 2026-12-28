@@ -16,7 +16,7 @@ import uuid
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-MIGRATION = REPO / 'qa/migrations-draft/_archived/superadas/20261226143000_barramento_eventos_e_envio_de_orcamento.sql'
+MIGRATION = REPO / 'supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql'
 ROLLBACK = REPO / 'supabase/rollbacks/20261226143000_rollback.sql'
 IMAGE = 'postgres:17'
 LABEL = 'promo-gifts.envio-orcamento-test'

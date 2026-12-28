@@ -5,7 +5,6 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { getCredential } from "../_shared/credentials.ts";
 import { z } from "../_shared/zod-validate.ts";
-import { validationErrorResponse } from "../_shared/contracts/errors.ts";
 
 interface ScanLog {
   user_id: string;
@@ -33,7 +32,7 @@ const ALLOWED_MIME = new Set([
 // segmentos slug, o que barra path traversal ("../") mantendo hierarquias
 // legítimas (products/<id>, groups/<id>). Um campo `folder` não-string
 // (ex.: File) falha o schema em vez de explodir num TypeError no split.
-// `file` precisa ser File; ambos caem em 422 com a mesma auditoria.
+// `file` precisa ser File; ambos caem nos mesmos 400/audit de sempre.
 const folderSchema = z.string().refine((value) => {
   const segments = value.split("/");
   return (
@@ -99,9 +98,6 @@ Deno.serve(async (req) => {
     file_size: null,
     mime_type: null,
   };
-  // `error` continua no corpo para quem ainda lê o formato antigo.
-  const campoInvalido = (path: string, message: string, code: string) =>
-    validationErrorResponse([{ path, message, code }], { corsHeaders, requestId, legacy: { error: message } });
   const insertScanLog = async (entry: Partial<ScanLog>) => {
     const statusCode = entry.status_code ?? 500;
     const details = entry.scan_result ?? {};
@@ -147,14 +143,19 @@ Deno.serve(async (req) => {
         bucket: "personalization-images",
         path: "rejected/invalid_folder",
         hash: "not_computed",
-        status_code: 422,
+        status_code: 400,
         scan_result: { error: true, reason: "Pasta de destino inválida", folder: rawFolder },
       });
-      return log.respond(campoInvalido("folder", "Pasta de destino inválida", "custom"));
+      return log.respond(
+        new Response(JSON.stringify({ error: "Pasta de destino inválida", request_id: requestId }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }),
+      );
     }
     const folder = rawFolder;
 
-    // Campo ausente ou string (não-File) → 422 explícito em vez de
+    // Campo ausente ou string (não-File) → 400 explícito em vez de
     // TypeError em file.name/file.size caindo no catch externo como 500.
     const parsedFile = fileFieldSchema.safeParse(fileField);
     if (!parsedFile.success) {
@@ -163,10 +164,15 @@ Deno.serve(async (req) => {
         bucket: "personalization-images",
         path: `rejected/${folder}/missing_file`,
         hash: "not_computed",
-        status_code: 422,
+        status_code: 400,
         scan_result: { error: true, reason: "Arquivo obrigatório" },
       });
-      return log.respond(campoInvalido("file", "Arquivo obrigatório", "invalid_type"));
+      return log.respond(
+        new Response(JSON.stringify({ error: "Arquivo obrigatório", request_id: requestId }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }),
+      );
     }
     const file = parsedFile.data;
 
@@ -179,7 +185,7 @@ Deno.serve(async (req) => {
     // consome memória nem CPU de hashing do worker.
     if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
       const tooBig = file.size > MAX_UPLOAD_BYTES;
-      const status = tooBig ? 413 : 422;
+      const status = tooBig ? 413 : 400;
       const message = tooBig
         ? `Arquivo excede o limite de ${MAX_UPLOAD_BYTES / 1024 / 1024}MB`
         : "Arquivo vazio";
@@ -191,7 +197,6 @@ Deno.serve(async (req) => {
         status_code: status,
         scan_result: { error: true, reason: message },
       });
-      if (!tooBig) return log.respond(campoInvalido("file", message, "too_small"));
       return log.respond(
         new Response(JSON.stringify({ error: message, request_id: requestId }), {
           status,

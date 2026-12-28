@@ -1,26 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const dbInvoke = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/db/postgrest', () => ({ dbInvoke }));
+
 import { createProductBatchLoader } from '../productBatchLoader';
 
 type Row = { product_id: string; n: number };
-
-const consultar = vi.fn();
 
 describe('createProductBatchLoader', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('junta pedidos simultâneos em uma consulta e devolve a cada um só as suas linhas', async () => {
-    consultar.mockResolvedValue({
+    dbInvoke.mockResolvedValue({
       records: [
         { product_id: 'a', n: 1 },
         { product_id: 'b', n: 2 },
         { product_id: 'a', n: 3 },
       ],
     });
-    const load = createProductBatchLoader<Row>(consultar, 50);
+    const load = createProductBatchLoader<Row>('mv_x', 50);
     const [a, b, c, a2] = await Promise.all([load('a'), load('b'), load('c'), load('a')]);
-    expect(consultar).toHaveBeenCalledTimes(1);
-    expect(consultar.mock.calls[0][0]).toMatchObject({
+    expect(dbInvoke).toHaveBeenCalledTimes(1);
+    expect(dbInvoke.mock.calls[0][0]).toMatchObject({
       filters: { product_id: ['a', 'b', 'c'] },
       limit: 150,
     });
@@ -31,19 +32,19 @@ describe('createProductBatchLoader', () => {
   });
 
   it('divide em lotes para não passar do teto de linhas da resposta', async () => {
-    consultar.mockResolvedValue({ records: [] });
-    const load = createProductBatchLoader<Row>(consultar, 50);
+    dbInvoke.mockResolvedValue({ records: [] });
+    const load = createProductBatchLoader<Row>('mv_x', 50);
     await Promise.all(Array.from({ length: 45 }, (_, i) => load(`p${i}`)));
-    expect(consultar).toHaveBeenCalledTimes(3);
-    expect(Math.max(...consultar.mock.calls.map(([q]) => q.limit))).toBeLessThanOrEqual(1000);
+    expect(dbInvoke).toHaveBeenCalledTimes(3);
+    expect(Math.max(...dbInvoke.mock.calls.map(([q]) => q.limit))).toBeLessThanOrEqual(1000);
   });
 
   it('propaga a falha a todos os pedidos do lote e volta a funcionar no seguinte', async () => {
-    consultar.mockRejectedValueOnce(new Error('has not been populated'));
-    const load = createProductBatchLoader<Row>(consultar, 1);
+    dbInvoke.mockRejectedValueOnce(new Error('has not been populated'));
+    const load = createProductBatchLoader<Row>('mv_x', 1);
     const results = await Promise.allSettled([load('a'), load('b')]);
     expect(results.every((r) => r.status === 'rejected')).toBe(true);
-    consultar.mockResolvedValueOnce({ records: [{ product_id: 'a', n: 9 }] });
+    dbInvoke.mockResolvedValueOnce({ records: [{ product_id: 'a', n: 9 }] });
     await expect(load('a')).resolves.toHaveLength(1);
   });
 });

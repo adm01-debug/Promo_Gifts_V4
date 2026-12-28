@@ -49,7 +49,6 @@ function sanitize(raw: unknown): IntelligenceBadgeSettings {
 }
 
 let cached: IntelligenceBadgeSettings | null = null;
-let inFlight: Promise<void> | null = null;
 const listeners = new Set<(s: IntelligenceBadgeSettings) => void>();
 function broadcast(s: IntelligenceBadgeSettings) {
   cached = s;
@@ -73,9 +72,8 @@ export function useIntelligenceBadgeSettingsValue(): IntelligenceBadgeSettings {
     const sub = (s: IntelligenceBadgeSettings) => setSettings(s);
     listeners.add(sub);
     if (cached === null) {
-      // Fetch único mesmo com dezenas de cards montando juntos.
-      // RLS permite admin; outros usuários caem no default.
-      inFlight ??= (async () => {
+      // dispara fetch único — RLS permite admin; outros usuários caem no default
+      void (async () => {
         const { data, error } = await supabase
           .from('admin_settings')
           .select('value')
@@ -86,9 +84,7 @@ export function useIntelligenceBadgeSettingsValue(): IntelligenceBadgeSettings {
           return;
         }
         broadcast(sanitize(data.value));
-      })().finally(() => {
-        inFlight = null;
-      });
+      })();
     }
     return () => {
       listeners.delete(sub);

@@ -145,12 +145,9 @@ export function useStockDailySummary(productId: string | undefined, days = 90) {
  */
 // Os cards do catálogo pedem estes dados um a um; o loader junta os pedidos do mesmo
 // instante em uma consulta só.
-const loadStockVelocity = createProductBatchLoader<StockVelocity>(
-  (q) => dbInvoke({ table: 'mv_stock_velocity', operation: 'select', ...q }),
-  50,
-);
+const loadStockVelocity = createProductBatchLoader<StockVelocity>('mv_stock_velocity', 50);
 const loadProductIntelligence = createProductBatchLoader<ProductIntelligenceData>(
-  (q) => dbInvoke({ table: 'mv_product_intelligence', operation: 'select', ...q }),
+  'mv_product_intelligence',
   1,
 );
 

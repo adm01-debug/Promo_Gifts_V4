@@ -19,8 +19,6 @@ interface CategorySelectProps {
   value: string;
   onChange: (id: string) => void;
   error?: string;
-  /** id do rótulo externo — vira aria-labelledby do combobox. */
-  labelledBy?: string;
 }
 
 interface CategoryNode extends ExternalCategory {
@@ -28,7 +26,7 @@ interface CategoryNode extends ExternalCategory {
   fullPath: string[];
 }
 
-export function CategorySelect({ value, onChange, error, labelledBy }: CategorySelectProps) {
+export function CategorySelect({ value, onChange, error }: CategorySelectProps) {
   const { data: categories = [], isLoading } = useExternalCategoriesQuery();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -150,7 +148,6 @@ export function CategorySelect({ value, onChange, error, labelledBy }: CategoryS
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            aria-labelledby={labelledBy}
             className={cn(
               'w-full justify-between font-normal',
               !value && 'text-muted-foreground',

@@ -49683,16 +49683,6 @@ export type Database = {
         }
         Relationships: []
       }
-      v_mfa_pendencias: {
-        Row: {
-          granted_at: string | null
-          reason: string | null
-          roles: string[] | null
-          tem_excecao: boolean | null
-          user_id: string | null
-        }
-        Relationships: []
-      }
       v_monthly_costs: {
         Row: {
           avg_response_ms: number | null

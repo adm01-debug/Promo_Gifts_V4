@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Copy, Check, Link2, ExternalLink, Mail, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 import { quoteService } from '@/services/quoteService';
 import { sendTransactionalEmail } from '@/hooks/common/useTransactionalEmail';
 import { openWhatsAppShare } from '@/components/products/share/whatsapp';

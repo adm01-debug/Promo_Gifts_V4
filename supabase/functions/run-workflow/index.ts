@@ -17,10 +17,9 @@
 // Cada execução vira uma linha em ai_workflow_runs (status running → succeeded/
 // failed) com step_results por etapa. Acesso restrito a admin/supervisor/dev.
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
-import { validationErrorResponse, zodErrorToFieldIssues } from '../_shared/contracts/errors.ts';
+import { z } from 'npm:zod@3.23.8';
 import { authorize } from '../_shared/authorize.ts';
-import { extractAndParseAIJSON } from '../_shared/json-parser.ts';
+import { safeJson, extractAndParseAIJSON } from '../_shared/json-parser.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { applyRateLimit, rateLimiters } from '../_shared/rate-limiter.ts';
@@ -72,7 +71,7 @@ function json(body: unknown, status: number, headers: Record<string, string>) {
 }
 
 async function runStepWithTimeout<T>(promise: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: number | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('Tempo limite da etapa excedido')), STEP_TIMEOUT_MS);
   });
@@ -127,10 +126,17 @@ Deno.serve(async (req) => {
     return new Response(rl.body, { status: rl.status, headers });
   }
 
-  const parsed = await parseBodyWithSchema(req, RunRequestSchema, corsHeaders, {
-    legacy: legacyDetails('Validação falhou', 'Corpo da requisição inválido ou vazio'),
-  });
-  if ('error' in parsed) return parsed.error;
+  const body = await safeJson(req);
+  if (!body) return json({ error: 'Corpo da requisição inválido ou vazio' }, 400, corsHeaders);
+
+  const parsed = RunRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return json(
+      { error: 'Validação falhou', details: parsed.error.flatten().fieldErrors },
+      400,
+      corsHeaders,
+    );
+  }
   const { workflow_id, input } = parsed.data;
   const db = auth.supabaseAdmin;
 
@@ -155,22 +161,12 @@ Deno.serve(async (req) => {
 
   const stepsRaw = Array.isArray(workflow.steps) ? workflow.steps : [];
   const parsedSteps = stepsRaw.map((s) => StepSchema.safeParse(s));
-  const invalidIndex = parsedSteps.findIndex((s) => !s.success);
-  const invalidError = parsedSteps[invalidIndex]?.error;
-  if (invalidError) {
-    const prefix = `steps[${invalidIndex}]`;
-    return validationErrorResponse(
-      zodErrorToFieldIssues(invalidError).map((f) => ({
-        ...f,
-        path: f.path === '$' ? prefix : `${prefix}.${f.path}`,
-      })),
-      {
-        corsHeaders,
-        legacy: {
-          error: 'Definição de etapa inválida',
-          details: invalidError.flatten().fieldErrors,
-        },
-      },
+  const invalidStep = parsedSteps.find((s) => !s.success);
+  if (invalidStep && !invalidStep.success) {
+    return json(
+      { error: 'Definição de etapa inválida', details: invalidStep.error.flatten().fieldErrors },
+      422,
+      corsHeaders,
     );
   }
   const steps = parsedSteps
@@ -178,11 +174,7 @@ Deno.serve(async (req) => {
     .filter((s): s is z.infer<typeof StepSchema> => s !== null);
 
   if (steps.length === 0) {
-    const semEtapas = 'Workflow sem etapas: adicione pelo menos uma antes de executar';
-    return validationErrorResponse(
-      [{ path: 'steps', message: semEtapas, code: 'too_small' }],
-      { corsHeaders, legacy: { error: semEtapas } },
-    );
+    return json({ error: 'Workflow sem etapas: adicione pelo menos uma antes de executar' }, 422, corsHeaders);
   }
   if (steps.length > MAX_STEPS) {
     return json(

@@ -11,35 +11,36 @@ describe('calculateRealMarginPercent', () => {
     ).toBe(50);
   });
 
-  it('nao calcula quando falta o custo do produto em algum item', () => {
+  it('ignora item sem nenhum custo conhecido para nao inflar a margem', () => {
+    // o item sem custo nao entra na receita nem no custo: so o primeiro conta
     expect(
       calculateRealMarginPercent([
         { quantity: 1, revenue: 400, productCost: 300 },
         { quantity: 1, revenue: 600, productCost: 0, personalizationCost: 0 },
       ]),
-    ).toBeNull();
+    ).toBe(25);
   });
 
   it('margem negativa quando o custo passa do preco de venda', () => {
     expect(calculateRealMarginPercent([{ quantity: 2, revenue: 200, productCost: 150 }])).toBe(-50);
   });
 
-  it('sem itens ou sem receita nao ha margem', () => {
-    expect(calculateRealMarginPercent([])).toBeNull();
-    expect(calculateRealMarginPercent([{ quantity: 0, revenue: 0, productCost: 10 }])).toBeNull();
+  it('sem itens ou sem receita retorna zero', () => {
+    expect(calculateRealMarginPercent([])).toBe(0);
+    expect(calculateRealMarginPercent([{ quantity: 0, revenue: 0, productCost: 10 }])).toBe(0);
   });
 
-  it('so com gravacao ou embalagem nao ha margem: ela sairia maior que a real', () => {
+  it('trata custo nulo ou invalido como ausente', () => {
     expect(
       calculateRealMarginPercent([
         { quantity: 1, revenue: 100, productCost: null, personalizationCost: null, packagingCost: null },
       ]),
-    ).toBeNull();
+    ).toBe(0);
     expect(
       calculateRealMarginPercent([
         { quantity: 1, revenue: 100, productCost: Number.NaN, personalizationCost: 20 },
       ]),
-    ).toBeNull();
+    ).toBe(80);
   });
 
   it('arredonda para 2 casas', () => {

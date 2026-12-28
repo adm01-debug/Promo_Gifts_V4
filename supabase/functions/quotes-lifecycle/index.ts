@@ -81,20 +81,6 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-/** Nome literal em cada chamada: é assim que o catálogo de referências confere se a RPC existe. */
-function chamarRpc(servico: SupabaseClient, corpo: z.infer<typeof Body>) {
-  switch (corpo.op) {
-    case 'convert_quote_to_order':
-      return servico.rpc('convert_quote_to_order', corpo.params);
-    case 'create_quote_approval_link':
-      return servico.rpc('create_quote_approval_link', corpo.params);
-    case 'sign_quote_response':
-      return servico.rpc('sign_quote_response', corpo.params);
-    case 'submit_quote_response':
-      return servico.rpc('submit_quote_response', corpo.params);
-  }
-}
-
 function ehAcaoDoPortal(op: string): boolean {
   return (ACOES_DO_PORTAL as readonly string[]).includes(op);
 }
@@ -120,7 +106,7 @@ export function criarHandler(deps: {
     const parsed = Body.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) return log.respond(json(400, { error: 'invalid_body' }));
 
-    const { op } = parsed.data;
+    const { op, params } = parsed.data;
 
     // Rate-limit por IP: o portal público é alcançável por anônimo.
     const ip =
@@ -149,7 +135,7 @@ export function criarHandler(deps: {
       }
     }
 
-    const { data, error } = await chamarRpc(servico, parsed.data);
+    const { data, error } = await servico.rpc(op, params);
     if (error) {
       log.warn('quotes_lifecycle_rpc_failed', { op, code: error.code, message: error.message });
       // 200 com o erro do banco no corpo: a UI já traduz `not_allowed` e afins.

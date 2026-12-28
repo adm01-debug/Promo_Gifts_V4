@@ -156,8 +156,8 @@ export function ShareCollectionPublicDialog({
                 : 'Link sem prazo de validade.'}
             </p>
             <div className="space-y-1.5">
-              <Label className="text-xs" id="collection-renovar-prazo">Renovar prazo</Label>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="collection-renovar-prazo">
+              <Label className="text-xs">Renovar prazo</Label>
+              <div className="flex flex-wrap gap-1.5">
                 {EXPIRY_OPTIONS.map((opt) => (
                   <Button
                     key={opt.label}
@@ -174,8 +174,8 @@ export function ShareCollectionPublicDialog({
           </div>
         ) : (
           <div className="space-y-2">
-            <Label className="text-xs" id="collection-prazo-validade">Prazo de validade</Label>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="collection-prazo-validade">
+            <Label className="text-xs">Prazo de validade</Label>
+            <div className="flex flex-wrap gap-1.5">
               {EXPIRY_OPTIONS.map((opt) => (
                 <Button
                   key={opt.label}

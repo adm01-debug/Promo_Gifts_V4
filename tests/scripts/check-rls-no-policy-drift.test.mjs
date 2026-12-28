@@ -4,8 +4,8 @@
 //
 // O script não exporta funções (main() roda direto no import), então os
 // testes de integração rodam via CLI real (spawnSync), isolados em um
-// "sandbox" temporário em /tmp que copia só os arquivos necessários
-// (o próprio script + as dependências) e cria .security/ e
+// "sandbox" temporário em /tmp que copia só os 3 arquivos necessários
+// (o próprio script + as duas dependências) e cria .security/ e
 // supabase/baseline/schemas.txt próprios — nunca toca nos arquivos reais
 // do repo (.security/rls-no-policy-allowlist.json real fica intocado).
 import { afterEach, describe, expect, it } from 'vitest';
@@ -44,18 +44,6 @@ function buildSandbox({ allowlist, schemas = 'public\n' } = {}) {
     resolve(ROOT, 'scripts/supabase-read-only-query.mjs'),
     join(sbx, 'scripts/supabase-read-only-query.mjs'),
   );
-  // O gate também confere as funções internas; a lista vem destas duas migrations.
-  cpSync(
-    resolve(ROOT, 'scripts/check-internal-functions-closed.mjs'),
-    join(sbx, 'scripts/check-internal-functions-closed.mjs'),
-  );
-  mkdirSync(join(sbx, 'supabase/migrations'), { recursive: true });
-  for (const file of [
-    '20261214140000_relock_esteira_rpcs_internas.sql',
-    '20270102145000_rotinas_internas_so_no_servidor.sql',
-  ]) {
-    cpSync(resolve(ROOT, 'supabase/migrations', file), join(sbx, 'supabase/migrations', file));
-  }
   writeFileSync(join(sbx, 'supabase/baseline/schemas.txt'), schemas);
   if (allowlist !== undefined) {
     writeFileSync(join(sbx, '.security/rls-no-policy-allowlist.json'), allowlist);

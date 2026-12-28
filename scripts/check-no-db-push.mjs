@@ -50,27 +50,6 @@ const ALLOWLIST = [
   'docs/hardening/',
   'docs/redeploy/',
 
-  // ─── Documentação que PROÍBE o comando (o match é a própria proibição) ──
-  // Regra do repo: DDL só pelo workflow db-apply-migration.yml. Estes arquivos
-  // citam `supabase db push` como anti-padrão ("proibido", "NÃO fazer", "não
-  // executar"). Todos são .md — nada executável. Liberados um a um, nunca por
-  // prefixo 'docs/', para que doc novo com o comando em uso real ainda falhe.
-  'docs/qa/01-INVENTARIO.md',
-  'docs/qa/04-PLANO.md',
-  'docs/faxina-261114/05-plano-workflows.md',
-  'docs/agentes/resgates/sessao-261102/PENDENCIAS-261102.md',
-  'docs/agentes/resgates/quote-comments/README.md',
-  'docs/agentes/resgates/notas-de-sessao/2026-11-15-passagem-de-sessao.md',
-  'docs/agentes/passagens/2026-11-15-passagem-sessao.md',
-  'docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md',
-  'docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo-parte-3.md',
-  'docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo.md',
-  'docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/docs-governanca-processo-parte-2.md',
-  'docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/docs-governanca-processo.md',
-  'analise-prs/dossies/PR-3382.md',
-  'analise-prs/dossies/PR-3205.md',
-  'analise-branches/HANDOFF-PROXIMA-SESSAO.md',
-
   // ─── Auditorias de raiz e auditorias independentes ──
   'AUDITORIA_REDEPLOY_PROMO_GIFTS_2026-05-13_15-32 (1).md',
   'docs/AUDITORIA_INDEPENDENTE_PRE_PRODUCAO_2026-05-13.md',
@@ -97,13 +76,6 @@ const ALLOWLIST = [
   'supabase/migrations/20260623120000_harden_get_favorite_list_counts_revoke_anon.sql',
   'supabase/migrations/20260605110225_bug4_supplier_settings_and_cleanup.sql',
   'supabase/migrations/20260615120000_stock_notifications_date_filter.sql',
-  // Guard-rail de seguranca: o PROPRIO texto proibe o comando
-  // ("NAO APLICAR por supabase db push nem por MCP: somente pelo workflow
-  // db-apply-migration.yml, com o dono"). Deixa-lo fora da allowlist faria o
-  // gate punir a migration justamente por avisar do perigo.
-  'supabase/migrations/20261220190000_medallion_1_3_ddl_aditiva_colunas_prata.sql',
-  'supabase/migrations/20261220190001_medallion_1_3_fisico_travas_e_colunas_omitidas.sql',
-  'supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql',
 
   // ─── Artefatos de snapshot e metadados de migrations ──
   'supabase/MIGRATIONS_SYNC_LOG.md',        // log de sincronização, cita anti-padrão

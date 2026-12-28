@@ -196,9 +196,9 @@ describe("P0 — Edge functions com falha", () => {
     );
 
     expect(res.status).toBe(422);
-    const body = (await res.json()) as { error: string; fields: { path: string }[] };
+    const body = (await res.json()) as { error: string; fields: Record<string, unknown> };
     expect(body.error).toBe("validation_failed");
-    expect(body.fields.map((f) => f.path)).toContain("mcp_key_plain");
+    expect(body.fields).toHaveProperty("mcp_key_plain");
     expect(rpcCalls).toHaveLength(0);
   });
 

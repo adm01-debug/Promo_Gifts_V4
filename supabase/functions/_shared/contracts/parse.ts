@@ -47,24 +47,11 @@ export interface ContractSchemas<
   name?: string;
 }
 
-/**
- * Chaves de erro que a função já devolvia antes do formato único. Entram no
- * corpo ao lado de `code`/`message`/`fields` para não quebrar quem as lê.
- */
-export interface LegacyErrorKeys {
-  /** Corpo ausente ou JSON quebrado (HTTP 400). */
-  json?: Record<string, unknown>;
-  /** Corpo recusado pelo schema (HTTP 422). */
-  validation?: (error: z.ZodError) => Record<string, unknown>;
-}
-
 export interface ParseOptions {
   corsHeaders?: Record<string, string>;
   requestId?: string;
   /** Permite passar um body já lido (útil quando a função precisa do raw para HMAC). */
   prereadBody?: string;
-  /** Chaves antigas mantidas no corpo de erro (ver `LegacyErrorKeys`). */
-  legacy?: LegacyErrorKeys;
 }
 
 export type ParseResult<V extends string, S extends Record<V, z.ZodTypeAny>> =
@@ -116,7 +103,6 @@ export async function parseContract<
         ok: false,
         response: invalidJsonResponse({
           corsHeaders,
-          legacy: opts.legacy?.json,
           version,
           requestId: opts.requestId,
           extraHeaders: responseHeaders,
@@ -130,7 +116,6 @@ export async function parseContract<
       ok: false,
       response: missingBodyResponse({
         corsHeaders,
-        legacy: opts.legacy?.json,
         version,
         requestId: opts.requestId,
         extraHeaders: responseHeaders,
@@ -147,7 +132,6 @@ export async function parseContract<
       ok: false,
       response: invalidJsonResponse({
         corsHeaders,
-        legacy: opts.legacy?.json,
         version,
         requestId: opts.requestId,
         extraHeaders: responseHeaders,
@@ -162,7 +146,6 @@ export async function parseContract<
       ok: false,
       response: zodValidationErrorResponse(result.error, {
         corsHeaders,
-        legacy: opts.legacy?.validation?.(result.error),
         version,
         requestId: opts.requestId,
         extraHeaders: responseHeaders,

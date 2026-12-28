@@ -47,13 +47,11 @@ export type ResolveSellerResult =
  */
 export async function resolveCrmSellerId(
   adminClient: SupabaseClient,
-  getCrmClient: () => SupabaseClient,
+  crm: SupabaseClient,
   authUserId: string | null,
   userEmail?: string | null,
 ): Promise<ResolveSellerResult> {
   if (!authUserId) return { ok: false, status: 403, error: "Identidade canônica ausente" };
-  // `users` abaixo é tabela do CRM externo; o catálogo do Gifts não a conhece.
-  const crm = getCrmClient();
 
   const { data: link, error: linkError } = await adminClient
     .from("crm_seller_identity_links")
