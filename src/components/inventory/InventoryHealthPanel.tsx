@@ -20,8 +20,7 @@ import { useInventoryHealth } from '@/hooks/stock/useInventoryHealth';
 
 const integer = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
-function formatCurrencyCompact(value: number | null, currency: string) {
-  if (value == null) return '—';
+function formatCurrencyCompact(value: number, currency: string) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: currency || 'BRL',
@@ -30,8 +29,7 @@ function formatCurrencyCompact(value: number | null, currency: string) {
   }).format(value);
 }
 
-function formatCurrencyFull(value: number | null, currency: string) {
-  if (value == null) return '—';
+function formatCurrencyFull(value: number, currency: string) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: currency || 'BRL',
@@ -120,15 +118,25 @@ export function InventoryHealthPanel() {
           subtitle="Repor antes de zerar"
           tooltip="Produtos ativos cujo saldo já está em faixa crítica."
         />
-        <StatCard
-          title="Valor imobilizado"
-          value={formatCurrencyCompact(inventory.total_value, inventory.currency)}
-          icon={<Wallet className="h-4 w-4" />}
-          subtitle={`${integer.format(inventory.total_units)} unidades`}
-          tooltip={`${formatCurrencyFull(inventory.total_value, inventory.currency)}${
-            inventory.note ? ` — ${inventory.note}` : ''
-          }`}
-        />
+        {inventory.total_value === null ? (
+          <StatCard
+            title="Unidades em estoque"
+            value={integer.format(inventory.total_units)}
+            icon={<Wallet className="h-4 w-4" />}
+            subtitle="Soma dos saldos ativos"
+            tooltip="Unidades somadas no servidor sobre a base inteira."
+          />
+        ) : (
+          <StatCard
+            title="Valor imobilizado"
+            value={formatCurrencyCompact(inventory.total_value, inventory.currency)}
+            icon={<Wallet className="h-4 w-4" />}
+            subtitle={`${integer.format(inventory.total_units)} unidades`}
+            tooltip={`${formatCurrencyFull(inventory.total_value, inventory.currency)}${
+              inventory.note ? ` — ${inventory.note}` : ''
+            }`}
+          />
+        )}
       </div>
       {geradoEmValido && (
         <p className="mt-3 text-[10px] text-muted-foreground/70">
