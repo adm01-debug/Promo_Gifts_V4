@@ -437,7 +437,7 @@ export function DataSourceDebugTab() {
                     key={row.field}
                     onClick={() => setDrillField(row.field)}
                     showFocusRing={false}
-                    className="border-b align-top outline-none last:border-0 hover:bg-muted/40 focus:bg-muted/60"
+                    className="border-b align-top outline-none last:border-0 hover:bg-muted/40 focus:bg-muted/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     aria-label={`Ver origem técnica e amostras de ${row.field}`}
                   >
                     <td className="py-2 pr-3">

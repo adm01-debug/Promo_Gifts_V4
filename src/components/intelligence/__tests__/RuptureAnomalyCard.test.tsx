@@ -29,7 +29,9 @@ const row = (i: number, supplier = 'Fornecedor A') => ({
   descricao_anomalia: 'SPIKE EXTREMO: demanda 3.2x acima da média',
 });
 
-beforeEach(() => rpc.mockReset());
+beforeEach(() => {
+  rpc.mockReset();
+});
 
 describe('RuptureAnomalyCard', () => {
   it('lista os 10 primeiros itens e informa o total', async () => {

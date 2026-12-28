@@ -1,4 +1,10 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook as rtlRenderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+
+// A revisao passou a consultar a rota (?guia=) via useSearchParams.
+const renderHook = <T,>(cb: () => T) =>
+  rtlRenderHook(cb, { wrapper: ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter> });
 import { describe, expect, it, vi } from 'vitest';
 import { getKitItemLineId, type KitBox, type KitItem } from '@/lib/kit-builder';
 

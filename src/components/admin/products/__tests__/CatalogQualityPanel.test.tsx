@@ -50,7 +50,9 @@ const real: CatalogQuality = {
   snapshot_at: '2026-12-06T03:29:48.479621+00:00',
 };
 
-beforeEach(() => mockQuality.mockReset());
+beforeEach(() => {
+  mockQuality.mockReset();
+});
 
 describe('CatalogQualityPanel', () => {
   it('mostra os totais do cadastro', () => {

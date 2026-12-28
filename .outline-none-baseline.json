@@ -96,11 +96,6 @@
       "file": "src/components/ui/select.tsx",
       "hash": "32ce26f5b1948b7b",
       "snippet": "relative flex w-full cursor-default select-none items-center rounded-md py-3 pl-10 pr-4 text-base font-bold outline-none transition-color…"
-    },
-    {
-      "file": "src/pages/magazine/PublicMagazineView.tsx",
-      "hash": "3c8ea3192bf483fc",
-      "snippet": "min-h-screen bg-neutral-950 py-6 focus:outline-none"
     }
   ]
 }

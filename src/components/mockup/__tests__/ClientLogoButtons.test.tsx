@@ -21,7 +21,9 @@ function renderButtons(preferMono: boolean) {
 }
 
 describe('logo colorida ou mono do cliente', () => {
-  beforeEach(() => selectCrmById.mockReset());
+  beforeEach(() => {
+    selectCrmById.mockReset();
+  });
 
   it('no laser a mono do CRM vem primeiro e a colorida continua disponível', async () => {
     selectCrmById.mockResolvedValue({ logo_mono_url: 'https://crm.test/mono.png' });

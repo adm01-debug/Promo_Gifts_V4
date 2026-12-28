@@ -102,6 +102,8 @@ export function mapLightweightToProduct(
     // Espelha product-mapper.ts: featured = is_featured OR is_bestseller.
     // Antes hardcoded false → toggle "Destaques" do Super Filtro retornava 0.
     featured: Boolean(p.is_featured || p.is_bestseller),
+    isBestseller: Boolean(p.is_bestseller),
+    isHighlighted: Boolean(p.is_featured),
     newArrival: Boolean(p.is_new) || isWithinNoveltyWindow(p.created_at),
     onSale: Boolean(p.is_on_sale),
     hasPersonalization: Boolean(p.allows_personalization),
@@ -369,7 +371,7 @@ async function fetchCatalogPage(
         limit: CATALOG_PAGE_SIZE,
         offset: offset + i * CATALOG_PAGE_SIZE,
         ...(i === 0 && isFirstLoad ? { countMode: 'exact' as const } : {}),
-      }).catch(() => ({ records: [] as LightweightProduct[], count: null as number | null })),
+      }),
     );
     const [pageResults, categoriesById] = await Promise.all([
       Promise.all(restQueries),

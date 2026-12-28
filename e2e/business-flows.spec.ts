@@ -15,7 +15,7 @@ test.describe('Critical Business Flows', () => {
   });
 
   test('Catalog to Quote flow', async ({ page }) => {
-    await page.goto('/catalogo');
+    await page.goto('/produtos');
     await page.waitForLoadState('networkidle');
     
     // Search for a product

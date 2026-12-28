@@ -169,10 +169,10 @@ describe('MagazineEditorPage — ordem de hooks (React #310)', () => {
     expect(actions).toHaveClass('lg:shrink-0', 'lg:flex-nowrap');
   });
 
-  it('passo bloqueado mostra Continuar desativado, não Publicar revista', async () => {
+  it('passo bloqueado mostra Continuar desativado, não Finalizar revista', async () => {
     await mountAndAssertStable(baseMagazine({ title: '' }));
 
-    expect(screen.queryByRole('button', { name: /Publicar revista/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Finalizar revista/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Continuar/ })).toBeDisabled();
   });
 

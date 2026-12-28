@@ -11,6 +11,7 @@ import type { ProposalItem } from '../ProposalHtmlTemplate';
 import { processLogoTransparent } from './LogoWithTransparentBg';
 import { proposalEngravingLines } from '@/lib/quotes/personalizationSummary';
 import { getProposalImageUrl } from '@/utils/image-utils';
+import { ON_REQUEST_LABEL } from '@/lib/sourced-item/item';
 import { PDF_TOKENS } from '../ProposalStyles';
 
 function ProductImageTransparent({ src, alt }: { src: string; alt: string }) {
@@ -51,6 +52,8 @@ function ProductImageTransparent({ src, alt }: { src: string; alt: string }) {
     </div>
   );
 }
+
+const onRequest = <span style={{ fontSize: '10px', color: '#555' }}>{ON_REQUEST_LABEL}</span>;
 
 function fmt(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -362,9 +365,9 @@ export function ProposalProductTable({ items, showHeader = true, startIndex = 0 
                     }}
                   >
                     <span style={{ fontSize: '13px', fontWeight: 600, color: '#333' }}>
-                      {fmt(allInUnitPrice)}
+                      {item.priceOnRequest ? onRequest : fmt(allInUnitPrice)}
                     </span>
-                    {itemDiscount > 0 && (
+                    {itemDiscount > 0 && !item.priceOnRequest && (
                       <span
                         style={{
                           display: 'block',
@@ -388,7 +391,7 @@ export function ProposalProductTable({ items, showHeader = true, startIndex = 0 
                     }}
                   >
                     <span style={{ fontSize: '13px', fontWeight: 700, color: '#111' }}>
-                      {fmt(lineTotal)}
+                      {item.priceOnRequest ? onRequest : fmt(lineTotal)}
                     </span>
                   </td>
                 </tr>

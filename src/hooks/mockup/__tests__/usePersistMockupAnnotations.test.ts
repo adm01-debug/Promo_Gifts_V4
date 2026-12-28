@@ -35,7 +35,9 @@ function renderPersist() {
 }
 
 describe('usePersistMockupAnnotations', () => {
-  beforeEach(() => update.mockClear());
+  beforeEach(() => {
+    update.mockClear();
+  });
 
   it('grava a anotação feita depois de salvar e preserva o resto da área', async () => {
     const { rerender } = renderPersist();

@@ -6,7 +6,7 @@ import { resolveCredential } from '../_shared/credentials.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { applyRateLimit, rateLimiters } from '../_shared/rate-limiter.ts';
 import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
-import { callAiWithTracking } from '../_shared/ai-usage.ts';
+import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
 
 const AI_MODEL = 'google/gemini-2.5-flash';
 
@@ -81,6 +81,11 @@ Retorne EXATAMENTE em formato JSON (sem markdown):
         },
       });
     } catch (aiErr) {
+      // Limite do colaborador não é indisponibilidade: a tela mostra a frase e não insiste.
+      if (aiErr instanceof QuotaExceededError) {
+        return new Response(JSON.stringify({ error: aiErr.message, code: 'ai_limit' }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
       console.error('[ai-recommendations] AI request failed:', safeErrorFields(aiErr));
       return new Response(
         JSON.stringify({ recommendations: [], insights: 'Serviço de IA temporariamente indisponível.' }),

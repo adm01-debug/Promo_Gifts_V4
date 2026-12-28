@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Quote Builder - Personalization E2E UX & Data Integrity', () => {
   test.beforeEach(async ({ page }) => {
     // 1. Setup inicial para chegar na etapa de Personalização
-    await page.goto('/quotes/new');
+    await page.goto('/orcamentos/novo');
     
     // Etapa 1: Cliente
     await page.getByTestId('company-search-input').fill('Teste');
@@ -109,7 +109,7 @@ test.describe('Quote Builder - Personalization E2E UX & Data Integrity', () => {
     await expect(page).toHaveURL(/\/dashboard/);
     
     // 3. Volta para Novo Orçamento (Simulando fluxo do usuário)
-    await page.goto('/quotes/new');
+    await page.goto('/orcamentos/novo');
     
     // Navega até a etapa 4 novamente
     await page.getByTestId('company-search-input').fill('Teste');
@@ -173,7 +173,7 @@ test.describe('Quote Builder - Personalization E2E UX & Data Integrity', () => {
     
     // 4. Sai da página e volta (simulando perda de contexto)
     await page.goto('/dashboard');
-    await page.goto('/quotes/new');
+    await page.goto('/orcamentos/novo');
     
     // Navega até a etapa 4
     await page.getByTestId('company-search-input').fill('Teste');

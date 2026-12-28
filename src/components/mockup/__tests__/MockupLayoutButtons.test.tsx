@@ -66,7 +66,9 @@ function setup(over: Partial<Props> = {}) {
 const btn = (name: RegExp) => screen.getByRole('button', { name });
 
 describe('MockupLayoutButtons — Gerar Mockup / Gerar documento', () => {
-  beforeEach(() => toastError.mockReset());
+  beforeEach(() => {
+    toastError.mockReset();
+  });
 
   it('Gerar Mockup chama a geração e NÃO abre o documento', async () => {
     const { onGenerateMockup } = setup();

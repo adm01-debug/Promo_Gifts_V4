@@ -122,7 +122,6 @@
     "src/pages/kit-builder/KitLibraryPage.tsx": 776,
     "src/pages/magazine/MagazineEditorPage.tsx": 873,
     "src/pages/magazine/MagazineListPage.tsx": 803,
-    "src/pages/magazine/PublicMagazineView.tsx": 652,
     "src/pages/magazine/components/steps/ProductsStep.tsx": 808,
     "src/pages/magazine/templates-gallery/TemplatePreviewDialog.tsx": 533,
     "src/pages/magic-up/MagicUpConfigPanel.tsx": 594,

@@ -141,19 +141,19 @@ verify_jwt = true
 # front-end (useMagazineReaderState.ts, magazine-import-local caller) não
 # envia nenhum header Authorization para essas 4 rotas públicas.
 
-# Leitura pública de revista por token — SEM login (visitante anônimo)
+# Desligada (410): a revista não abre mais por link público
 [functions.magazine-public-view]
 verify_jwt = false
 
-# Reações anônimas (like/love/fire/idea) — SEM login
+# Desligada (410)
 [functions.magazine-public-react]
 verify_jwt = false
 
-# Leitura do estado do leitor (bookmarks/last-page) — SEM login
+# Desligada (410)
 [functions.magazine-reader-state-read]
 verify_jwt = false
 
-# Escrita do estado do leitor — SEM login
+# Desligada (410)
 [functions.magazine-reader-state-write]
 verify_jwt = false
 
@@ -203,4 +203,8 @@ verify_jwt = false
 # material-arquivo: o Zapp busca o arquivo do envio ao cliente servidor a servidor,
 # com assinatura HMAC da chave dele (MATERIAL_ARQUIVO_CHAVE_ZAPP); sem JWT.
 [functions.material-arquivo]
+verify_jwt = false
+
+# ai-textos-produto: só o cron chama, com x-cron-secret (sem JWT).
+[functions.ai-textos-produto]
 verify_jwt = false

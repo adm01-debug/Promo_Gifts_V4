@@ -16,7 +16,9 @@ const variant = (product_id: string, stock_quantity: number | null) => ({
 });
 
 describe('applyItemStock', () => {
-  beforeEach(() => warn.mockClear());
+  beforeEach(() => {
+    warn.mockClear();
+  });
 
   it('falha na consulta marca tudo como desconhecido e registra quantos', () => {
     const result = applyItemStock(items, undefined, true);

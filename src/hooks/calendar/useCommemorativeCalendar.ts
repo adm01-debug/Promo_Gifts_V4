@@ -79,9 +79,11 @@ export interface DateProduct {
 }
 
 interface CalendarRow {
-  id?: string;
-  name?: string;
-  slug?: string;
+  // O PostgREST devolve null para colunas anulaveis; a view pode nao garantir
+  // NOT NULL, entao os campos de texto aceitam null e o consumidor normaliza.
+  id?: string | null;
+  name?: string | null;
+  slug?: string | null;
   date_day?: number | null;
   date_month?: number | null;
   is_fixed_date?: boolean | null;

@@ -113,8 +113,7 @@ export default function FavoritesPage() {
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const isFavorite = useFavoritesStore((s) => s.isFavorite);
 
-  const { lists, createList, updateList, deleteList, generateShareToken, revokeShareToken } =
-    useFavoriteLists();
+  const { lists, createList, updateList, deleteList } = useFavoriteLists();
   const { items: trashItems } = useFavoriteTrash();
 
   const [selectedListId, setSelectedListId] = useState<string | null>(() => {
@@ -138,7 +137,6 @@ export default function FavoritesPage() {
     }
   }, [selectedListId]);
 
-  // Auto-select the default list when none is selected (first visit or after list deletion)
   useEffect(() => {
     if (selectedListId === null && lists.length > 0) {
       const def = lists.find((l) => l.is_default) ?? lists[0];
@@ -423,12 +421,6 @@ export default function FavoritesPage() {
         await deleteList.mutateAsync(id);
         if (selectedListId === id) setSelectedListId(null);
       }}
-      onShareList={async (id, days) =>
-        generateShareToken.mutateAsync({ listId: id, expiresInDays: days })
-      }
-      onRevokeShare={async (id) => {
-        await revokeShareToken.mutateAsync(id);
-      }}
       trashCount={trashItems.length}
       showTrash={showTrash}
       onToggleTrash={(s) => {
@@ -584,6 +576,7 @@ export default function FavoritesPage() {
                   onTogglePriceDrops={isRemoteListView ? setOnlyPriceDrops : undefined}
                   priceDropCount={priceDropCount}
                   products={productsWithVariant}
+                  presentationProducts={filteredProducts}
                   rawItems={isRemoteListView ? rawItems : undefined}
                 />
 

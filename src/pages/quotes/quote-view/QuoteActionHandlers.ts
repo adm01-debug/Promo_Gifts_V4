@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { normalizeCnpj } from '@/utils/masks';
+import { clientTotal } from '@/lib/sourced-item/item';
 
 export function formatCurrency(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -44,10 +45,12 @@ export async function handleDownloadPDF(
  * abre fora do sistema (decisão do dono, 27/12/2026).
  */
 export function buildWhatsAppUrl(quote: Quote): string {
+  // Item sem preço não entra na conta: a mensagem avisa em vez de mostrar um total menor calado.
+  const total = clientTotal(quote.items ?? [], quote.total || 0, formatCurrency);
   const lines = [
     `📋 *Proposta Comercial ${quote.quote_number || ''}*`,
     '',
-    `💰 Valor Total: *${formatCurrency(quote.total || 0)}*`,
+    `💰 Valor Total: *${total.value}*${total.note ? ` (${total.note})` : ''}`,
   ];
   if (quote.valid_until) {
     lines.push(

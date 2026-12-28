@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { calculateTotalKitPrice } from './price-calculator';
+import type { KitItemPersonalization } from './types';
 import { withKitSnapshotVersion } from './snapshot/format';
 import { toSavedKitSnapshot } from './snapshot/read-draft';
 
@@ -85,7 +86,9 @@ export function buildTemplateContent(source: TemplateSourceKit) {
   });
   if (!snapshot) return null;
 
-  const clean = <T extends { artworkUrl?: string; generatedMockupUrl?: string }>(config: T) => {
+  // Preserva o tipo de entrada para o restante do pipeline continuar enxergando
+  // os campos obrigatórios (ex.: `enabled`), só removendo as URLs de arte/mockup.
+  const clean = (config: KitItemPersonalization): KitItemPersonalization => {
     const { artworkUrl: _art, generatedMockupUrl: _mockup, ...rest } = config;
     return { ...rest, artworkColors: undefined };
   };

@@ -14,6 +14,7 @@ import { useProductsByMetadata } from '@/hooks/products/useProductsByMetadata';
 import { useProductsByTechnique } from '@/hooks/products/useProductsByTechnique';
 import { useProductsCatalog } from '@/hooks/products/useProductsLightweight';
 import { useVoiceFilterApply } from '@/hooks/products/useVoiceFilterApply';
+import { countAttributeFilters, describeAttributeFilters, readAttributeParams, writeAttributeParams } from '@/components/filters/filter-panel/attributeFilters'; // prettier-ignore
 import { useSupplierSalesRanking } from '@/hooks/products/useSupplierSalesRanking';
 import { useDebounce } from '@/hooks/common/useDebounce';
 import { usePromoSalesRanking } from '@/hooks/intelligence/usePromoSalesRanking';
@@ -88,9 +89,7 @@ export function useFiltersPageState() {
     if (sizes.length) f.sizes = sizes;
     const pMin = get('priceMin');
     const pMax = get('priceMax');
-    // FIX-04: usar parseFloat para preservar centavos (ex: "15.99" → 15.99, não 15)
-    // FIX-28: validar NaN e fazer clamp (min<=max). Valores inválidos na URL
-    // (?priceMin=abc, min>max) caíam como NaN e zeravam a lista sem feedback.
+    // FIX-04/28: parseFloat preserva centavos; NaN e min>max na URL são corrigidos.
     if (pMin || pMax) {
       const PRICE_MAX = 9999; // Consistente com sentinel do pipeline (applyProductFilters) e defaultFilters
       const parsedMin = pMin ? parseFloat(pMin) : 0;
@@ -122,6 +121,7 @@ export function useFiltersPageState() {
     if (get('hasPersonalization') === '1') f.hasPersonalization = true;
     if (get('onSale') === '1') f.onSale = true;
     if (get('hasCommercialPackaging') === '1') f.hasCommercialPackaging = true;
+    Object.assign(f, readAttributeParams(get));
     // FIX-28/B5: só aceitar sortBy da URL se for um valor conhecido — evita
     // que o Select fique sem opção correspondente (placeholder vazio) e que o
     // pipeline de sort receba um valor que cai no no-op silencioso.
@@ -262,10 +262,9 @@ export function useFiltersPageState() {
     if (filters.onSale) params.set('onSale', '1');
     if (filters.hasCommercialPackaging) params.set('hasCommercialPackaging', '1');
     if (filters.sortBy && filters.sortBy !== 'newest') params.set('sortBy', filters.sortBy);
-    // FIX-13: use functional updater to preserve non-filter URL params (e.g. viewMode).
-    // Without this, switching filters wipes viewMode from the URL because the params
-    // object is built from scratch and setSearchParams(params) replaces the full URL.
-    // The standalone viewMode effect (below) does NOT re-run when only filters change.
+    writeAttributeParams(filters, params);
+    // FIX-13: functional updater preserva params fora dos filtros (ex.: viewMode).
+    // O efeito de viewMode, abaixo, não roda quando só os filtros mudam.
     setSearchParams(
       (prev) => {
         const vm = prev.get('viewMode');
@@ -324,6 +323,7 @@ export function useFiltersPageState() {
     segmentos: filters.segmentosAtividade || [],
     publico: filters.publicoAlvo,
     endomarketing: filters.endomarketing || [],
+    attributes: filters,
   });
   // FIX-8: notifica erros de todas as RPCs de filtro server-side.
   // FIX-19: compara mensagem (string) em vez de identidade de objeto — o hook de RPC pode
@@ -440,8 +440,7 @@ export function useFiltersPageState() {
       { replace: true },
     );
   }, [viewMode, setSearchParams]);
-  // FIX-12: removido estado 'appliedFilters' — declarado mas nunca consumido (dead code).
-  // Era exportado no return mas nenhum consumer o utilizava, gerando re-renders desnecessários.
+  // FIX-12: estado `appliedFilters` removido (nunca era consumido).
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
 
@@ -519,7 +518,7 @@ export function useFiltersPageState() {
     if ((filters.gender?.length || 0) > 0) count++;
     if ((filters.sizes?.length || 0) > 0) count++;
     if (filters.search) count++;
-    return count;
+    return count + countAttributeFilters(filters);
   }, [filters]);
 
   const handleReset = () => {
@@ -899,7 +898,7 @@ export function useFiltersPageState() {
       summary.push({ label: 'Embalagem', value: 'Comercial', key: 'hasCommercialPackaging' });
     if (filters.search)
       summary.push({ label: 'Busca', value: `"${filters.search}"`, key: 'search' });
-    return summary;
+    return [...summary, ...describeAttributeFilters(filters)];
   }, [filters, colorNameBySlug]);
 
   const clearSingleFilter = (key: keyof FilterState) => {

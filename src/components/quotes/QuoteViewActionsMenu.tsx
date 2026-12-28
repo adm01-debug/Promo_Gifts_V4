@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Copy, Edit2, History, MoreHorizontal, Send, Trash2, Undo2 } from 'lucide-react';
+import {
+  AlarmClock,
+  Copy,
+  Edit2,
+  History,
+  MoreHorizontal,
+  Send,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { EnviarOrcamentoDialog } from '@/components/envio-cliente/EnviarOrcamentoDialog';
 import { Button } from '@/components/ui/button';
@@ -13,6 +22,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { QuoteCancelDialog, QuoteCancelMenuItem } from '@/components/quotes/QuoteCancelDialog';
 import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
+import { NewFollowUpDialog } from '@/components/quotes/NewFollowUpDialog';
 import { showUndoToast } from '@/utils/undoToast';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import type { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
@@ -47,6 +57,7 @@ export function QuoteViewActionsMenu({
 }: QuoteViewActionsMenuProps) {
   const navigate = useNavigate();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [lembreteAberto, setLembreteAberto] = useState(false);
   const [envioAberto, setEnvioAberto] = useState(false);
   // montado no primeiro clique e mantido, para não perder o que foi preenchido
   const [envioMontado, setEnvioMontado] = useState(false);
@@ -112,6 +123,11 @@ export function QuoteViewActionsMenu({
               className="text-destructive focus:text-destructive"
             >
               <Undo2 className="mr-2 h-4 w-4" /> Cancelar Sincronização
+            </DropdownMenuItem>
+          )}
+          {quoteId && (
+            <DropdownMenuItem onClick={() => setLembreteAberto(true)}>
+              <AlarmClock className="mr-2 h-4 w-4" /> Novo lembrete
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => navigate(`/orcamentos/${quoteId}/editar`)}>
@@ -184,6 +200,14 @@ export function QuoteViewActionsMenu({
         onOpenChange={setCancelOpen}
         onCancelled={() => setQuote((prev) => (prev ? { ...prev, status: 'cancelled' } : prev))}
       />
+      {lembreteAberto && quoteId && (
+        <NewFollowUpDialog
+          open
+          onOpenChange={setLembreteAberto}
+          quoteId={quoteId}
+          quoteNumber={quote.quote_number ?? undefined}
+        />
+      )}
       {envioMontado && quoteId && (
         <EnviarOrcamentoDialog
           key={quoteId}

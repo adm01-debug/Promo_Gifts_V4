@@ -69,6 +69,8 @@ export interface ProposalItem {
   personalizations?: ProposalItemPersonalization[];
   /** O fornecedor entrega a peça gravada; a proposta não diz quem é. */
   engravingIncluded?: boolean;
+  /** Item ainda sem preço: a proposta escreve "valor em confirmação", nunca zero. */
+  priceOnRequest?: boolean;
   kit_group_id?: string | null;
   kit_name?: string | null;
 }
@@ -174,9 +176,9 @@ export const ProposalHtmlTemplate = forwardRef<HTMLDivElement, { data: ProposalT
           <ClientBar company={company} contact={contact} cnpj={data.client.cnpj} />
           <ProductsTable items={data.items} />
           <TotalsSection data={data} />
-          {data.freightPlan?.status === 'ok' && data.showFreightPlanToClient && (
-            <ProposalFreightVolumes plan={data.freightPlan.plan} />
-          )}
+          {data.freightPlan?.status === 'ok' &&
+            data.freightPlan.plan.status === 'ok' &&
+            data.showFreightPlanToClient && <ProposalFreightVolumes plan={data.freightPlan.plan} />}
           <NotesSection data={data} />
           {mockupPages.length > 0 && <ProposalMockupGrid entries={mockupPages.flat()} />}
         </div>

@@ -21,7 +21,21 @@ vi.mock('@/contexts/OrganizationContext', () => ({
 vi.mock('@/lib/auth/visibility-scope', () => ({
   useSalesScope: () => ({ scope: 'own', canSeeAll: false }),
 }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+// `useQuotes` abre um canal de realtime ao montar; o mock só precisa devolver
+// um canal descartável para o efeito de assinatura não explodir.
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    channel: () => {
+      const canal = {
+        on: () => canal,
+        subscribe: () => canal,
+        unsubscribe: () => Promise.resolve('ok'),
+      };
+      return canal;
+    },
+    removeChannel: () => Promise.resolve('ok'),
+  },
+}));
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

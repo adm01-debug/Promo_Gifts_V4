@@ -19,6 +19,7 @@ import {
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
 import { useQuoteSeller } from '@/hooks/quotes/useQuoteSeller';
+import { isOnRequest } from '@/lib/sourced-item/item';
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
 
@@ -175,8 +176,10 @@ export function useQuoteViewData(id: string | undefined) {
         colorHex: item.color_hex || undefined,
         quantity: item.quantity,
         unitPrice: item.unit_price,
+        priceOnRequest: isOnRequest(item),
         color: item.color_name || undefined,
         imageUrl: item.product_image_url || undefined,
+        mockupPaths: item.mockup_urls?.length ? item.mockup_urls : undefined,
         bitrix_product_id: item.bitrix_product_id ?? null,
         kit_group_id: item.kit_group_id || null,
         kit_name: item.kit_name || null,
@@ -201,6 +204,7 @@ export function useQuoteViewData(id: string | undefined) {
       shippingType: quote.shipping_type || undefined,
       total: displayTotal,
       notes: quote.notes || undefined,
+      paymentMethod: quote.payment_method || undefined,
       paymentTerms: quote.payment_terms || undefined,
       deliveryTime: quote.delivery_time || undefined,
       freightPlan: quote.freight_plan ? parseStoredFreightPlan(quote.freight_plan) : null,

@@ -8,11 +8,11 @@
  *   - quotes=[] → todos counts 0, avgCycleDays=null
  *   - total = quotes.length
  *   - etapa 1 é "Criados" (base do funil), NÃO a contagem de status 'draft'
- *   - sentTotal = sent + pending + pending_approval + viewed + approved + converted
+ *   - sentTotal = sent + viewed + approved + converted (pending ainda não saiu)
  *   - approvedTotal = approved + converted
  *   - rateFromPrev: % relativa à etapa anterior, null para a 1ª etapa
  *   - funil cumulativo (etapas incluem as posteriores)
- *   - avgCycleDays: média de dias created_at → updated_at para aprovados/convertidos
+ *   - avgCycleDays: média de dias criação → aprovação
  */
 import { renderHook } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
@@ -50,18 +50,19 @@ describe('useQuoteFunnel — funil de orçamentos', () => {
   });
 
   // Funil cumulativo
-  it('sentTotal inclui sent + pending + approved + converted', () => {
+  it('sentTotal conta o que saiu para o cliente; pendente ainda não saiu', () => {
     const quotes = [
       q('1', 'draft'),
       q('2', 'sent'),
       q('3', 'pending'),
       q('4', 'approved'),
       q('5', 'converted'),
+      q('6', 'pending_approval'),
     ];
     const { result } = renderHook(() => useQuoteFunnel(quotes));
     const sent = result.current.stages.find((s) => s.id === 'sent');
-    // sent(1) + pending(1) + approved(1) + converted(1) = 4
-    expect(sent?.count).toBe(4);
+    // sent(1) + approved(1) + converted(1) = 3
+    expect(sent?.count).toBe(3);
   });
 
   it('approvedTotal = approved + converted', () => {
@@ -96,14 +97,22 @@ describe('useQuoteFunnel — funil de orçamentos', () => {
   });
 
   // avgCycleDays
-  it('avgCycleDays: media de dias entre created_at e updated_at para aprovados', () => {
-    // q1: 7 dias de ciclo (criado 14 dias atrás, updated 7 dias atrás)
-    // q2: 3 dias de ciclo (criado 10 dias atrás, updated 7 dias atrás)
-    const q1 = q('1', 'approved', 7); // daysAgo=7 → 7 dias de ciclo
-    const q2 = q('2', 'converted', 7); // mesmo ciclo = 7 dias
-    const { result } = renderHook(() => useQuoteFunnel([q1, q2]));
-    // Ambos têm 7 dias de ciclo (created_at = 14 dias atrás, updated_at = 7 dias atrás)
-    expect(result.current.avgCycleDays).toBeCloseTo(7, 0);
+  it('avgCycleDays: media de dias entre a criação e a aprovação', () => {
+    // aprovado sem resposta registrada: updated_at é a aprovação (7 dias de ciclo)
+    const aprovado = q('1', 'approved', 7);
+    // convertido 30 dias depois: vale a data da resposta do cliente (3 dias de ciclo)
+    const convertido: Quote = {
+      ...q('2', 'converted', 0),
+      created_at: new Date(Date.now() - 37 * 86400000).toISOString(),
+      client_response_at: new Date(Date.now() - 34 * 86400000).toISOString(),
+    };
+    const { result } = renderHook(() => useQuoteFunnel([aprovado, convertido]));
+    expect(result.current.avgCycleDays).toBeCloseTo(5, 0);
+  });
+
+  it('convertido sem data de aprovação não entra na média', () => {
+    const { result } = renderHook(() => useQuoteFunnel([q('1', 'converted', 1)]));
+    expect(result.current.avgCycleDays).toBeNull();
   });
 
   it('avgCycleDays = null quando nao ha quotes aprovadas/convertidas', () => {

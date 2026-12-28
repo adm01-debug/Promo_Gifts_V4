@@ -66,7 +66,9 @@ describe('failureDoErro', () => {
 });
 
 describe('requestFreightQuote', () => {
-  beforeEach(() => h.invokeEdge.mockReset());
+  beforeEach(() => {
+    h.invokeEdge.mockReset();
+  });
 
   it('nao chama a edge quando o pedido esta fora do contrato', async () => {
     const r = await requestFreightQuote({ ...PEDIDO, destination_cep: '01310100' });

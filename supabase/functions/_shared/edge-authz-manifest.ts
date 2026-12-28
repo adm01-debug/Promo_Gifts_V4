@@ -161,10 +161,10 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "quote-sync-promo-champions": { category: "authenticated", rationale: "JWT e ownership do orçamento antes do sync", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
-  "magazine-public-view": { category: "public", rationale: "Leitura por public_token publicado", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-public-react": { category: "public", rationale: "Reação anônima limitada por public_token", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-read": { category: "public", rationale: "Estado anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-write": { category: "public", rationale: "Upsert anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-view": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-react": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-read": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-write": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
   "mcp-keys-issue": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
   "mcp-keys-revoke": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
   "mcp-keys-rotate": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
@@ -190,6 +190,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "backfill-image-dimensions": { category: "service", rationale: "Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET)", enforcedBy: "custom" },
   "generate-blurhashes": { category: "service", rationale: "Gera blurhashes — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "ci-vitality-monitor": { category: "service", rationale: "Monitor de vitalidade da CI (anexo A linha 476) — cron via authorizeCron (x-cron-secret: CI_VITALITY_SECRET)", enforcedBy: "custom" },
+  "ai-textos-produto": { category: "service", rationale: "Texto de venda automático — só o cron, x-cron-secret via authorizeCron", enforcedBy: "custom" },
   "hash-product-images": { category: "service", rationale: "Hash perceptual de imagens — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "audit-suite": { category: "dev", rationale: "Suite de auditoria — authorize(dev) + finally cleanup (E022/E023)" },
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },

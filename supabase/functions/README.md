@@ -1,7 +1,7 @@
 # Edge Functions — Catálogo
 
 > Documento gerado em 2026-12-27 pela auditoria da Faxina F1.
-> Catálogo de **121 edge functions** ativas no Supabase deste repo.
+> Catálogo de **122 edge functions** ativas no Supabase deste repo.
 
 ## 📋 Visão geral por categoria
 
@@ -11,7 +11,7 @@
 | **authenticated** | 53 | Exige JWT válido, qualquer role logada |
 | **supervisor** | 5 | Exige role >= supervisor (admin/dev) |
 | **dev** | 26 | Exige role dev (debugging, secrets, MCP keys) |
-| **service** | 7 | Server-to-server (cron / outras edges) — não invocada pelo front |
+| **service** | 8 | Server-to-server (cron / outras edges) — não invocada pelo front |
 | **scoped** | 5 | Auth custom (HMAC, MCP scope, webhook signature) |
 
 A categoria de cada função é a fonte de verdade em `_shared/edge-authz-manifest.ts` e o gate de CI `scripts/check-edge-authorization.mjs` falha se houver função sem entrada no manifest.
@@ -99,10 +99,10 @@ _Total potencialmente órfãs: **55**_
 | `health-check` | Health endpoint para uptime monitors | 235 | — (não chamada do front por design) |
 | `image-proxy` | Proxy de imagens (anti-hotlink CDN externos) | 213 | — (não chamada do front por design) |
 | `log-login-attempt` | Telemetria de login (anti-bruteforce) | 314 | — (não chamada do front por design) |
-| `magazine-public-react` | Reação anônima limitada por public_token | 135 | — (não chamada do front por design) |
-| `magazine-public-view` | Leitura por public_token publicado | 154 | — (não chamada do front por design) |
-| `magazine-reader-state-read` | Estado anônimo pseudonimizado por token+fingerprint | 103 | — (não chamada do front por design) |
-| `magazine-reader-state-write` | Upsert anônimo pseudonimizado por token+fingerprint | 104 | — (não chamada do front por design) |
+| `magazine-public-react` | Desligada: responde 410 (link público encerrado) | 135 | — (não chamada do front por design) |
+| `magazine-public-view` | Desligada: responde 410 (link público encerrado) | 154 | — (não chamada do front por design) |
+| `magazine-reader-state-read` | Desligada: responde 410 (link público encerrado) | 103 | — (não chamada do front por design) |
+| `magazine-reader-state-write` | Desligada: responde 410 (link público encerrado) | 104 | — (não chamada do front por design) |
 | `materials-api` | Catálogo de materiais público | 286 | — (não chamada do front por design) |
 | `mcp-query` | DESCOMISSIONADA 2026-09-05 — tombstone que devolve 410 Gone para qualquer chamada (verify_jwt=false) | 22 | — (não chamada do front por design) |
 | `product-webhook` | Webhook de produto — HMAC inline | 814 | — (não chamada do front por design) |
@@ -210,10 +210,11 @@ _Total potencialmente órfãs: **55**_
 | `site-watch` | Vigia do site: cron com x-cron-secret em `run`; `status` exige dev via shared-authorize | 162 | **0 ⚠️** |
 | `test-inventory-orchestrator` | Teste de inventario — authorize(dev), oráculo fechado (E027) | 72 | **0 ⚠️** |
 
-## ⚙️ Service / Cron (7)
+## ⚙️ Service / Cron (8)
 
 | Função | Propósito | LOC | Callers (front) |
 |---|---|---:|---:|
+| `ai-textos-produto` | Texto de venda automático — só o cron, x-cron-secret via authorizeCron | 79 | — (não chamada do front por design) |
 | `asia-ingestion` | Sync paginado catálogo ASIA — cron/service via x-cron-secret (ASIA_INGESTION_CRON_SECRET) | 115 | — (não chamada do front por design) |
 | `backfill-image-dimensions` | Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET) | 195 | — (não chamada do front por design) |
 | `ci-vitality-monitor` | Monitor de vitalidade da CI (anexo A linha 476) — cron via authorizeCron (x-cron-secret: CI_VITALITY_SECRET) | 214 | — (não chamada do front por design) |

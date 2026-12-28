@@ -4,6 +4,7 @@
 import type { QuoteStatus } from '@/types/quote';
 import type { Json } from '@/integrations/supabase/types';
 import type { EngravingFields } from '@/lib/engraving-supply/types';
+import type { SourcedItemFields } from '@/lib/sourced-item/types';
 
 export interface QuoteItemPersonalization {
   id?: string;
@@ -26,7 +27,7 @@ export interface QuoteItemPersonalization {
   supplier_engraved?: boolean;
 }
 
-export interface QuoteItem extends EngravingFields {
+export interface QuoteItem extends EngravingFields, SourcedItemFields {
   id?: string;
   quote_id?: string;
   product_id: string;
@@ -143,6 +144,8 @@ export interface Quote {
   discount_approval_status?: 'approved' | 'expired' | 'pending' | 'rejected' | null;
   /** ISO timestamp da última resposta de aprovação de desconto (espelho do DAR). */
   discount_approved_at?: string | null;
+  /** Coluna `quotes.sent_at`: quando a proposta foi enviada ao cliente. */
+  sent_at?: string | null;
 }
 
 export interface PersonalizationTechnique {

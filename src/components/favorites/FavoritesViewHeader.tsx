@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Share2, Users, FileText, Monitor } from 'lucide-react';
+import { Heart, Users, FileText, Monitor } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,8 @@ interface Props {
   priceDropCount?: number | null;
   /** Produtos da view atual — usado para CTA orçamento */
   products?: Product[];
+  /** O que está na grade (busca, filtro e ordem); a apresentação mostra isso. */
+  presentationProducts?: Product[];
   rawItems?: FavoriteListItem[];
 }
 
@@ -37,6 +39,7 @@ export function FavoritesViewHeader({
   onTogglePriceDrops,
   priceDropCount,
   products = [],
+  presentationProducts = products,
   rawItems,
 }: Props) {
   const navigate = useNavigate();
@@ -88,11 +91,6 @@ export function FavoritesViewHeader({
               {list?.is_default && (
                 <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
                   padrão
-                </Badge>
-              )}
-              {list?.shared_token && (
-                <Badge variant="secondary" className="h-4 gap-1 px-1.5 py-0 text-[10px]">
-                  <Share2 className="h-2.5 w-2.5" /> compartilhada
                 </Badge>
               )}
               {list?.client_name && (
@@ -153,9 +151,9 @@ export function FavoritesViewHeader({
         </div>
       )}
 
-      {apresentando && products.length > 0 && (
+      {apresentando && presentationProducts.length > 0 && (
         <FavoritePresentationLauncher
-          products={products}
+          products={presentationProducts}
           listName={name}
           onClose={() => setApresentando(false)}
         />

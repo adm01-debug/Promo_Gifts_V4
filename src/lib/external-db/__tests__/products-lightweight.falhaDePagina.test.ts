@@ -11,7 +11,9 @@ const page = (offset: number) => ({
 });
 
 describe('fetchPromobrindProductsLightweight', () => {
-  beforeEach(() => dbInvoke.mockReset());
+  beforeEach(() => {
+    dbInvoke.mockReset();
+  });
 
   it('falha numa página posterior vira erro, não uma lista pela metade', async () => {
     dbInvoke.mockImplementation(async (q: { offset: number }) => {

@@ -8,7 +8,9 @@ vi.mock('@/hooks/kit-builder/useCustomKitPersistence', () => ({
 }));
 
 describe('useKitMarkUsed', () => {
-  beforeEach(() => bumpLastUsed.mockReset());
+  beforeEach(() => {
+    bumpLastUsed.mockReset();
+  });
 
   it('marca o uso uma vez por kit aberto', () => {
     const { rerender } = renderHook(({ scope }) => useKitMarkUsed(scope), {

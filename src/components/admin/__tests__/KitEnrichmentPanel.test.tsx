@@ -18,7 +18,9 @@ const renderPanel = () =>
   );
 
 describe('KitEnrichmentPanel', () => {
-  beforeEach(() => order.mockReset());
+  beforeEach(() => {
+    order.mockReset();
+  });
 
   it('mostra a completude por fornecedor', async () => {
     order.mockResolvedValue({

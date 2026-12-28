@@ -1,8 +1,4 @@
-/**
- * MarketIntelligenceChart — Visão MACRO de mercado
- * Replica o layout do StockHistoryChart (página de produto)
- * mas com dados agregados de todos os produtos.
- */
+/** Visão macro de mercado: o layout do StockHistoryChart com dados agregados. */
 import { useMemo, useState } from 'react';
 import {
   ResponsiveContainer,
@@ -41,6 +37,7 @@ import { safeParseDateForChart } from '@/lib/stock-chart-utils';
 import { SupplierChartFilter } from '@/components/products/SupplierChartFilter';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/common/EmptyState';
+import { readMarket } from './marketReading';
 
 interface Props {
   days?: number;
@@ -102,10 +99,8 @@ export function MarketIntelligenceChart({
     );
   }
 
-  // A agregação ainda não existe neste banco: é ausência de recurso, não falha.
-  // Mostrar "Erro ao carregar dados de mercado" aqui faz o vendedor achar que o
-  // sistema quebrou, quando o que falta é a migration ser aplicada.
-  if (realData?.aggregationUnavailable) {
+  // Agregação ainda não liberada neste banco: ausência de recurso, não falha.
+  if (realData?.aggregationUnavailable && !error) {
     return (
       <Card>
         <CardContent className="py-8">
@@ -134,32 +129,16 @@ export function MarketIntelligenceChart({
   const kpis = effectiveData?.kpis;
   const hasData = !!chartData.length;
 
-  // Market demand level
-  const avgDepletion = kpis?.avgDailyDepletion ?? 0;
-  const demandLevel =
-    avgDepletion >= 50
-      ? 'Muito Alta'
-      : avgDepletion >= 20
-        ? 'Alta'
-        : avgDepletion >= 5
-          ? 'Moderada'
-          : 'Baixa';
-  const demandColor =
-    avgDepletion >= 50
-      ? 'text-destructive'
-      : avgDepletion >= 20
-        ? 'text-warning'
-        : avgDepletion >= 5
-          ? 'text-primary'
-          : 'text-muted-foreground';
-
-  // Trend: compare 7d vs 30d depletion rate
-  const trend7d = (kpis?.totalDepleted7d ?? 0) / 7;
-  const trend30d = (kpis?.totalDepleted30d ?? 0) / Math.max(days, 1);
-  const trendRatio = trend30d > 0 ? trend7d / trend30d : 1;
-  const trendPercent = Math.round((trendRatio - 1) * 100);
-  const trendLabel =
-    trendRatio > 1.2 ? '↑ acelerando' : trendRatio < 0.8 ? '↓ desacelerando' : '→ estável';
+  const {
+    semHistorico,
+    avgDepletion,
+    demandLevel,
+    demandColor,
+    trendRatio,
+    trendPercent,
+    trendLabel,
+    trendSub,
+  } = readMarket(kpis, days);
 
   return (
     <Card>
@@ -202,7 +181,7 @@ export function MarketIntelligenceChart({
           <KpiCard
             icon={ShoppingCart}
             label="Vendas no mercado"
-            value={isLoading ? '...' : formatTooltipNumber(avgDepletion, 1)}
+            value={isLoading ? '...' : semHistorico ? '—' : formatTooltipNumber(avgDepletion, 1)}
             sub="un/dia (média 7d)"
             highlight={avgDepletion >= 20}
             tooltip={
@@ -260,14 +239,8 @@ export function MarketIntelligenceChart({
           <KpiCard
             icon={trendRatio > 1.2 ? TrendingUp : trendRatio < 0.8 ? TrendingDown : BarChart3}
             label="Tendência"
-            value={isLoading ? '...' : formatTooltipPercent(trendPercent)}
-            sub={
-              trendRatio > 1
-                ? 'demanda crescente'
-                : trendRatio < 0.8
-                  ? 'demanda caindo'
-                  : 'demanda estável'
-            }
+            value={isLoading ? '...' : semHistorico ? '—' : formatTooltipPercent(trendPercent)}
+            sub={trendSub}
             highlight={trendRatio > 1.3}
             tooltip={
               isLoading ? (
@@ -295,7 +268,13 @@ export function MarketIntelligenceChart({
           <KpiCard
             icon={Package}
             label="Disponível"
-            value={isLoading ? '...' : formatTooltipNumber(kpis?.totalCurrentStock, 0)}
+            value={
+              isLoading
+                ? '...'
+                : semHistorico
+                  ? '—'
+                  : formatTooltipNumber(kpis?.totalCurrentStock, 0)
+            }
             sub={supplierText}
             tooltip={
               isLoading ? (

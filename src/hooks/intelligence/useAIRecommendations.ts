@@ -99,6 +99,23 @@ async function extractErrorMessage(response: Response): Promise<string> {
   }
 }
 
+/** Limite (de uso, de requisições ou de créditos): não se resolve repetindo a chamada. */
+class AILimitError extends Error {}
+
+/** O servidor marca o limite do colaborador com `code: 'ai_limit'` e a frase para mostrar. */
+async function limitMessage(response: Response): Promise<string> {
+  try {
+    const body: unknown = JSON.parse(await response.text());
+    if (typeof body === 'object' && body !== null && Reflect.get(body, 'code') === 'ai_limit') {
+      const error: unknown = Reflect.get(body, 'error');
+      if (typeof error === 'string' && error) return error;
+    }
+  } catch {
+    // corpo vazio ou não-JSON: vale a frase padrão
+  }
+  return 'Limite de requisições excedido. Tente novamente em alguns minutos.';
+}
+
 // ============================================
 // HOOK
 // ============================================
@@ -107,6 +124,7 @@ export function useAIRecommendations() {
   const [data, setData] = useState<AIRecommendationsResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limitReached, setLimitReached] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const cacheRef = useRef<Map<string, AIRecommendationsResult>>(new Map());
@@ -120,6 +138,7 @@ export function useAIRecommendations() {
 
       setIsLoading(true);
       setError(null);
+      setLimitReached(false);
       setData(null);
 
       try {
@@ -178,12 +197,10 @@ export function useAIRecommendations() {
 
             if (!response.ok) {
               if (response.status === 429) {
-                throw new Error(
-                  'Limite de requisições excedido. Tente novamente em alguns minutos.',
-                );
+                throw new AILimitError(await limitMessage(response));
               }
               if (response.status === 402) {
-                throw new Error('Créditos de IA esgotados. Contate o administrador.');
+                throw new AILimitError('Créditos de IA esgotados. Contate o administrador.');
               }
               if (isRetryable(response.status)) {
                 const statusMsg = `Erro do servidor: ${response.status}`;
@@ -198,17 +215,15 @@ export function useAIRecommendations() {
             }
 
             const result: AIRecommendationsResult = await response.json();
-            cacheRef.current.set(key, result);
+            // Resposta vazia não vai para o cache: "Tentar novamente" precisa chamar de novo.
+            if (result.recommendations?.length) cacheRef.current.set(key, result);
             setData(result);
             return result;
           } catch (fetchErr) {
             if (fetchErr instanceof DOMException && fetchErr.name === 'AbortError') {
               throw fetchErr;
             }
-            const fetchErrMsg = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);
-            if (fetchErrMsg.includes('Limite') || fetchErrMsg.includes('Créditos')) {
-              throw fetchErr;
-            }
+            if (fetchErr instanceof AILimitError) throw fetchErr;
             lastError = fetchErr instanceof Error ? fetchErr : new Error(String(fetchErr));
             if (attempt >= MAX_RETRIES) throw lastError;
           }
@@ -222,6 +237,7 @@ export function useAIRecommendations() {
           return null;
         }
         const message = err instanceof Error ? err.message : 'Erro desconhecido';
+        setLimitReached(err instanceof AILimitError);
         setError(message);
         toast.error(message);
         return null;
@@ -238,6 +254,7 @@ export function useAIRecommendations() {
     abortRef.current?.abort();
     setData(null);
     setError(null);
+    setLimitReached(false);
     setIsLoading(false);
   }, []);
 
@@ -251,6 +268,7 @@ export function useAIRecommendations() {
     insights: data?.insights ?? '',
     isLoading,
     error,
+    limitReached,
     fetchRecommendations,
     reset,
     clearCache,

@@ -113,8 +113,9 @@ export function ProductionLeadTimeCard({
     if (followsCalculation && estimatedDeliveryDays !== totalDays) {
       autoFilled.current = totalDays;
       onEstimatedDeliveryDaysChange(totalDays);
-    } else if (estimatedDeliveryDays === totalDays) {
-      autoFilled.current = totalDays;
+    } else if (estimatedDeliveryDays !== null) {
+      // Já abriu com valor salvo (igual ou ajustado): apagar não pode regravar o calculado.
+      autoFilled.current ??= totalDays;
     }
   }, [totalDays, estimatedDeliveryDays, onEstimatedDeliveryDaysChange, readOnly]);
 

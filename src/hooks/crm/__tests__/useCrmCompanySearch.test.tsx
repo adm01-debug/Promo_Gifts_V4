@@ -23,7 +23,9 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('busca de cliente no CRM', () => {
-  beforeEach(() => invokeCrmBatchMock.mockReset());
+  beforeEach(() => {
+    invokeCrmBatchMock.mockReset();
+  });
 
   it('procura também a forma acentuada e a sem acento', () => {
     expect(buildCrmNameTerms('associacao')).toEqual(['associacao', 'associação']);

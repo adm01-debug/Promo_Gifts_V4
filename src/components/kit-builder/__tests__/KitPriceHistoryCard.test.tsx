@@ -32,7 +32,9 @@ const HISTORY = [
   { total_price: 1400, kit_quantity: 10 },
 ];
 
-beforeEach(() => limit.mockReset());
+beforeEach(() => {
+  limit.mockReset();
+});
 
 describe('KitPriceHistoryCard', () => {
   it.each([

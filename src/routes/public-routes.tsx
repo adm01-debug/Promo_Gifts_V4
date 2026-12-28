@@ -8,12 +8,8 @@ import {
   Unauthorized,
   TermsPage,
   PrivacyPage,
-  PublicMagazineView,
-  RecipientMagazineView,
-  MagazinePrintPage,
-  PublicCollectionPage,
 } from './lazy-pages';
-import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
+import LinkIndisponivelPage from '@/pages/public/LinkIndisponivelPage';
 
 // Dev-only harnesses. The import itself is gated so production builds neither
 // expose the public routes nor ship their implementation chunks.
@@ -57,20 +53,12 @@ export const publicRoutes = (
     <Route path="/unauthorized" element={<Unauthorized />} />
     <Route path="/termos" element={<TermsPage />} />
     <Route path="/privacidade" element={<PrivacyPage />} />
-    <Route path="/revista-publica/:token" element={<PublicMagazineView />} />
-    <Route path="/r/:code" element={<RecipientMagazineView />} />
-    {/* Colecao compartilhada — o vendedor publica pelo botao "Compartilhar"
-        em CollectionDetailHeader e o cliente abre sem login. A autorizacao e a
-        RLS por share_token; ver usePublicCollection. */}
-    <Route path="/colecao-publica/:token" element={<PublicCollectionPage />} />
-    <Route
-      path="/magazine/print"
-      element={
-        <MagazineErrorBoundary>
-          <MagazinePrintPage />
-        </MagazineErrorBoundary>
-      }
-    />
+    {/* Revista e coleção não abrem mais por link público (decisão do dono, 27/12/2026).
+        Os endereços antigos seguem respondendo, só com o aviso. */}
+    <Route path="/revista-publica/:token" element={<LinkIndisponivelPage />} />
+    <Route path="/r/:code" element={<LinkIndisponivelPage />} />
+    <Route path="/colecao-publica/:token" element={<LinkIndisponivelPage />} />
+    <Route path="/magazine/print" element={<LinkIndisponivelPage />} />
     {ColorSwatchesHarness && (
       <Route path="/__test/color-swatches" element={<ColorSwatchesHarness />} />
     )}

@@ -74,8 +74,7 @@ export function useFavoritesPageState() {
   const clearFavorites = useFavoritesStore((s) => s.clearFavorites);
   const favoriteCount = useFavoritesStore((s) => s.favoriteCount);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
-  const { lists, createList, updateList, deleteList, generateShareToken, revokeShareToken } =
-    useFavoriteLists();
+  const { lists, createList, updateList, deleteList } = useFavoriteLists();
   const { items: trashItems } = useFavoriteTrash();
   const { getProductsByIds, products: _cacheSignal } = useProductsContext();
 
@@ -312,8 +311,6 @@ export function useFavoritesPageState() {
       createList,
       updateList,
       deleteList,
-      generateShareToken,
-      revokeShareToken,
       trashItems,
       filteredProducts,
       selection,

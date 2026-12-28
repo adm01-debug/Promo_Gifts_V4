@@ -30,10 +30,10 @@ Categorias: **public** = chamável sem JWT · **authenticated** = JWT válido ·
 | `elevenlabs-scribe-token` | Token temporário para ElevenLabs scribe |
 | `elevenlabs-tts` | TTS público via ElevenLabs |
 | `check-login` | Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn() |
-| `magazine-public-view` | Leitura por public_token publicado |
-| `magazine-public-react` | Reação anônima limitada por public_token |
-| `magazine-reader-state-read` | Estado anônimo pseudonimizado por token+fingerprint |
-| `magazine-reader-state-write` | Upsert anônimo pseudonimizado por token+fingerprint |
+| `magazine-public-view` | Desligada: responde 410 (link público da revista encerrado) |
+| `magazine-public-react` | Desligada: responde 410 (link público da revista encerrado) |
+| `magazine-reader-state-read` | Desligada: responde 410 (link público da revista encerrado) |
+| `magazine-reader-state-write` | Desligada: responde 410 (link público da revista encerrado) |
 | `mcp-query` | DESCOMISSIONADA 2026-09-05 — tombstone que devolve 410 Gone para qualquer chamada (verify_jwt=false) |
 
 ## Autenticadas (JWT válido, qualquer role) — 52
@@ -134,12 +134,13 @@ Categorias: **public** = chamável sem JWT · **authenticated** = JWT válido ·
 | `cart-limit` | Diagnostico do limite de carrinho — authorize(dev) + senha aleatoria (E024) |
 | `cart-rls` | Diagnostico de RLS de carrinho — authorize(dev) + senha aleatoria (E025) |
 
-## Service (server-to-server / cron) — 7
+## Service (server-to-server / cron) — 8
 
 | Função | Justificativa |
 |---|---|
 | `sync-external-db` | Sync DB externo — service_role_key server-to-server |
 | `crm-callback-alerts` | Cron de alertas — Bearer service_role em comparação constante |
+| `ai-textos-produto` | Texto de venda automático — só o cron, x-cron-secret via authorizeCron |
 | `asia-ingestion` | Sync paginado catálogo ASIA — cron/service via x-cron-secret (ASIA_INGESTION_CRON_SECRET) |
 | `backfill-image-dimensions` | Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET) |
 | `generate-blurhashes` | Gera blurhashes — cron via authorizeCron (service_role + x-cron-secret) |

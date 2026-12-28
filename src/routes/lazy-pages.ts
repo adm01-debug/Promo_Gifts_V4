@@ -107,6 +107,9 @@ export const AdminDescontinuadosPage = lazyWithRetry(
 export const AdminFreteSettingsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFreteSettingsPage'),
 );
+export const AdminSourcedItemPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSourcedItemPage'),
+);
 export const AdminPromptsIAPage = lazyWithRetry(() => import('@/pages/admin/AdminPromptsIAPage'));
 export const AdminProductFormPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProductFormPage'),
@@ -246,20 +249,10 @@ export const MagazineEditorPage = lazyWithRetry(
   () => import('@/pages/magazine/MagazineEditorPage'),
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
-export const PublicMagazineView = lazyWithRetry(
-  () => import('@/pages/magazine/PublicMagazineView'),
-);
-// Link da revista por cliente (/r/:code) — registra quem abriu.
-export const RecipientMagazineView = lazyWithRetry(
-  () => import('@/pages/magazine/RecipientMagazineView'),
-);
 export const AdminPortaoPublicacaoPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPortaoPublicacaoPage'),
 );
 
-export const PublicCollectionPage = lazyWithRetry(
-  () => import('@/pages/collections/PublicCollectionPage'),
-);
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );

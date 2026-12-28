@@ -2,7 +2,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 
 /**
  * E2E: valida a ordem padronizada dos botões de ação na visualização em lista
- * e na tabela em diversos módulos (Catálogo, Super Filtro, Novidades, Reposição, Estoque).
+ * e na tabela em diversos módulos (Catálogo, Super Filtro, Novidades, Reposição).
  * Valida acessibilidade (aria-label), tooltips no hover e no focus,
  * navegação via teclado e responsividade (mobile).
  */
@@ -22,13 +22,12 @@ const MODULES = [
   { name: 'Super Filtro', path: '/filtros' },
   { name: 'Novidades', path: '/novidades' },
   { name: 'Reposição', path: '/reposicao' },
-  { name: 'Estoque', path: '/estoque' },
 ];
 
 async function gotoModule(page: Page, path: string) {
   await page.goto(path);
   // Aguarda carregamento. O seletor de favorito é um bom indicador de que a lista renderizou.
-  // Em alguns módulos (como Estoque) pode ser diferente, então usamos um timeout generoso ou múltiplos seletores.
+    // Em alguns módulos pode ser diferente, então usamos um timeout generoso ou múltiplos seletores.
   try {
     await Promise.race([
       page.waitForSelector('[data-testid="product-favorite"]', { timeout: 10_000 }),
