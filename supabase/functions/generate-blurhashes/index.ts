@@ -11,7 +11,7 @@
 //
 // Coverage: JPEG+PNG+WebP+GIF ≈ 99.9% of all verified product images.
 // Throughput: 15 images/invocation × 12/hour ≈ 180 hashes/hour (safe sub-batching).
-import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2.49.4'
 import { authorizeCron } from '../_shared/dispatcher-auth.ts'
 import { encode } from 'npm:blurhash@2.0.5'
 import jpeg from 'npm:jpeg-js@0.4.4'
@@ -186,7 +186,7 @@ Deno.serve(async (req: Request) => {
 
   if (selectErr) {
     console.error('generate-blurhashes: select_failed', { message: selectErr.message })
-    return new Response(JSON.stringify({ error: 'select_failed', detail: selectErr.message }), {
+    return new Response(JSON.stringify({ error: 'select_failed' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

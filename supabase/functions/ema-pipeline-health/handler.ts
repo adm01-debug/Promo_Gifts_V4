@@ -61,19 +61,6 @@ function latestIsoTimestamp(rows: RuptureQuickStatsRow[]): string | null {
   return valid[0] ?? null;
 }
 
-function worstStatus(statuses: EmaHealthStatus[]): EmaHealthStatus {
-  const rank: Record<EmaHealthStatus, number> = {
-    UNKNOWN: 0,
-    OK: 1,
-    WARN: 2,
-    ERROR: 3,
-  };
-  return statuses.reduce<EmaHealthStatus>(
-    (worst, status) => (rank[status] > rank[worst] ? status : worst),
-    "UNKNOWN",
-  );
-}
-
 export function buildEmaHealthResponse(
   checks: RuptureHealthCheckRow[],
   quickStats: RuptureQuickStatsRow[],
@@ -99,10 +86,7 @@ export function buildEmaHealthResponse(
   const freshnessCheck = components.find((component) =>
     component.id === "C06_VELOCITY_FRESCA"
   );
-  const freshnessStatus = lastRefreshedAt
-    ? (freshnessCheck?.status ??
-      worstStatus(components.map((component) => component.status)))
-    : "UNKNOWN";
+  const freshnessStatus = (lastRefreshedAt && freshnessCheck?.status) || "UNKNOWN";
 
   return {
     version: 1,

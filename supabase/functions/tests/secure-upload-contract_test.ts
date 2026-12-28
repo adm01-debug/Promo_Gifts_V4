@@ -82,7 +82,6 @@ Deno.test({
   name: "secure-upload: arquivo válido passa pelo contrato",
   ...opcoes,
   fn: async () => {
-    // Sem a chave do antivírus a função recusa com 503, já depois da validação.
-    assertEquals((await enviar({ file: png(PNG), folder: "artwork" })).status, 503);
+    assertEquals((await enviar({ file: png(PNG), folder: "artwork" })).status, 200);
   },
 });

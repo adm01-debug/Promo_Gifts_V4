@@ -516,30 +516,6 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["magazines", "texto"],
     vazio: ["magazines", [{ localId: "" }]],
   },
-  "magazine-public-react": {
-    valido: { token: HEX, fingerprint: HEX, kind: "like" },
-    obrigatorios: ["token", "fingerprint", "kind"],
-    tipoErrado: ["pageIndex", "1"],
-    vazio: ["token", ""],
-  },
-  "magazine-public-view": {
-    valido: { token: HEX },
-    obrigatorios: ["token"],
-    tipoErrado: ["token", 1],
-    vazio: ["token", ""],
-  },
-  "magazine-reader-state-read": {
-    valido: { token: HEX, fingerprint: HEX },
-    obrigatorios: ["token", "fingerprint"],
-    tipoErrado: ["token", 1],
-    vazio: ["fingerprint", ""],
-  },
-  "magazine-reader-state-write": {
-    valido: { token: HEX, fingerprint: HEX },
-    obrigatorios: ["token", "fingerprint"],
-    tipoErrado: ["bookmarks", "texto"],
-    vazio: ["fingerprint", ""],
-  },
   "magic-up-score": {
     valido: { imageUrl: "https://example.com/p.png" },
     obrigatorios: ["imageUrl"],
@@ -581,13 +557,6 @@ const CONTRATOS: Record<string, Contrato> = {
     obrigatorios: ["message"],
     tipoErrado: ["history", "texto"],
     vazio: ["message", "   "],
-  },
-  "notify-quote-client-response": {
-    valido: { token: HEX },
-    obrigatorios: ["token"],
-    tipoErrado: ["token", 1],
-    vazio: ["token", ""],
-    semCorpo: true,
   },
   "product-visual-search": {
     valido: { imageBase64: "data:image/png;base64,AAAA" },
@@ -669,6 +638,18 @@ const CONTRATOS: Record<string, Contrato> = {
     obrigatorios: ["action", "user_id"],
     tipoErrado: ["user_id", 1],
     vazio: ["user_id", ""],
+  },
+  "site-watch": {
+    valido: { action: "status" },
+    obrigatorios: ["action"],
+    tipoErrado: ["action", 1],
+    vazio: ["action", ""],
+  },
+  "web-push": {
+    valido: { action: "config" },
+    obrigatorios: ["action"],
+    tipoErrado: ["action", 1],
+    vazio: ["action", ""],
   },
   "verify-2fa-token": {
     valido: { action: "verify", token: "123456" },
@@ -805,6 +786,7 @@ const FORA_DO_FORMATO: Record<string, string> = {
   "connection-tester": "padronização pendente: ainda responde 400",
   "expert-chat": "em alteração na PR 6029",
   "secure-upload": "padronização pendente: recebe multipart e responde 400",
+  "voice-transcribe": "recebe áudio em multipart: recusa por tamanho e formato com 413 e 415",
   "quote-sync-promo-champions": "em alteração na PR 6032",
   "quotes-lifecycle": "em alteração nas PRs 6029 e 6032",
 };

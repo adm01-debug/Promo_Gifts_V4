@@ -177,24 +177,28 @@ Deno.serve(async (req) => {
 
       const { data, error } = await castRpcResult<
         RpcEnvelope<StepUpChallengeRow | StepUpChallengeRow[]>
-      >(userClient.rpc("request_step_up_challenge", {
+      >(admin.rpc("request_step_up_challenge_for", {
+        _user_id: user.id,
         _action: action,
         _target_ref: targetRef,
         _ip: ip,
         _user_agent: ua,
       }));
       if (error) {
+        const limited = error.message.includes("rate_limited");
         await audit({
           user_id: user.id,
           event_type: "failed",
           action,
           target_ref: targetRef,
           action_label: actionLabel,
-          metadata: { reason: "rpc_error", detail: error.message, step: "request" },
+          metadata: { reason: limited ? "rate_limited" : "rpc_error", detail: error.message, step: "request" },
         });
         // ACH-030: mensagem de negócio — esconde detalhe do banco mas mantém
         // o motivo para o cliente (rate_limit vs falha interna).
-        return json({ error: "rate_limit_exceeded" }, 429);
+        return limited
+          ? json({ error: "rate_limit_exceeded" }, 429)
+          : json({ error: "challenge_failed" }, 500);
       }
 
       const row = Array.isArray(data) ? data[0] : data;
@@ -255,7 +259,6 @@ Deno.serve(async (req) => {
           challenge_id: row.challenge_id,
           metadata: {
             reason: "email_dispatch_failed",
-            otp_preview: row.otp_plain.slice(0, 2) + "****",
             step: "request",
           },
         });
@@ -372,6 +375,11 @@ Deno.serve(async (req) => {
         _otp: body.otp,
       }));
       if (error) {
+        const reason = error.message.includes("invalid_or_expired_challenge")
+          ? "challenge_expired"
+          : error.message.includes("max_attempts_exceeded")
+          ? "max_attempts"
+          : "otp_invalid";
         await audit({
           user_id: user.id,
           event_type: "failed",
@@ -379,20 +387,17 @@ Deno.serve(async (req) => {
           target_ref: targetRef,
           action_label: actionLabel,
           challenge_id: body.challenge_id,
-          metadata: { reason: "otp_invalid", detail: error.message, step: "verify_otp" },
+          metadata: { reason, detail: error.message, step: "verify_otp" },
         });
-        // ACH-030: mensagem de negócio clara para o usuário (código inválido
-        // ou expirado), sem expor detalhe do Postgres.
-        return json({ error: "otp_invalid" }, 400);
+        // ACH-030: mensagem de negócio clara para o usuário, sem expor detalhe do Postgres.
+        return json({ error: reason }, 400);
       }
 
       const row = Array.isArray(data) ? data[0] : data;
 
+      // Código errado volta sem linha; o banco já registrou a tentativa.
       if (!row) {
-        // Não deveria acontecer (issue_step_up_token sempre retorna 1 linha
-        // ou lança), mas o typecheck Deno exige guard explícito antes do
-        // acesso a `row.token`/`row.expires_at`.
-        return json({ error: "issue_failed", detail: "no_row_returned" }, 500);
+        return json({ error: "otp_invalid" }, 400);
       }
 
       await audit({

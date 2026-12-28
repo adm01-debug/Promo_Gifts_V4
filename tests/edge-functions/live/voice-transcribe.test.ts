@@ -1,9 +1,9 @@
 /**
- * Integração LIVE — notify-quote-client-response
+ * Integração LIVE — voice-transcribe
  * Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em
  * tests/edge-functions/live/descriptors.ts (não edite este shim).
  */
 import { runLiveSuite } from "./_live-suite";
 import { descriptorFor } from "./descriptors";
 
-runLiveSuite(descriptorFor("notify-quote-client-response"));
+runLiveSuite(descriptorFor("voice-transcribe"));
