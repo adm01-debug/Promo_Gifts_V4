@@ -8,7 +8,10 @@
 
 ## Overview
 
-The Magazine module allows B2B sellers to create, edit, and publish paginated product catalogues ("revistas") with custom branding.
+The Magazine module allows B2B sellers to create, edit, and finalize (status `published`) paginated product catalogues ("revistas") with custom branding.
+
+There is no public link (owner decision, 2026-12-27): the client receives the PDF through "Enviar PDF ao cliente"
+(Promo Champions / Zapp). Old public addresses only show an "unavailable" notice.
 
 **Route:** `/magazine/:id`  
 **Files:** `src/pages/magazine/`  
@@ -23,7 +26,6 @@ src/pages/magazine/
 ├── MagazineEditorPage.tsx     # Main page component (wizard UI)
 ├── MagazineListPage.tsx       # List of magazines for current user
 ├── MagazinePrintPage.tsx      # PDF generation view
-├── PublicMagazineView.tsx     # Public-facing view via publicToken
 ├── useMagazineEditor.ts       # Core state management hook
 ├── pagination.ts              # Pure function: Magazine → MagazinePage[]
 ├── magazine.css               # Module-scoped styles
@@ -123,13 +125,13 @@ const itemCount = (m.items ?? []).length; // null-safe
 | `magazines`, `magazine_items` | A revista e seus produtos (exclusão é lógica: `deleted_at`) |
 | `magazine_templates`, `magazine_templates_catalog` | Modelos |
 | `magazine_duplicate_requests` | Idempotência da duplicação |
-| `magazine_recipient_links`, `magazine_recipient_opens`, `magazine_recipient_open_network` | Link por cliente e aberturas |
-| `magazine_public_view_events` (particionada por mês), `magazine_view_rollup_watermark` | Visualizações públicas |
-| `magazine_public_reactions`, `magazine_reader_state` | Reações e estado do leitor |
+| `magazine_recipient_links`, `magazine_recipient_opens`, `magazine_recipient_open_network` | Histórico do link por cliente (desligado; a tela não usa) |
+| `magazine_public_view_events` (particionada por mês), `magazine_view_rollup_watermark` | Histórico de visualizações públicas (desligado) |
+| `magazine_public_reactions`, `magazine_reader_state` | Histórico de reações e do leitor (desligado) |
 
 Todas com RLS ligada. O app escreve só pelas RPCs `magazine_*_v2`, chamadas por `src/services/magazineService.ts`.
-`magazines` e `magazine_items` têm só policy de `SELECT` (dono, admin ou membro da organização). O acesso público
-passa pelas edges `magazine-public-view`, `magazine-public-react` e `magazine-reader-state-*`.
+`magazines` e `magazine_items` têm só policy de `SELECT` (dono, admin ou membro da organização). Não há acesso
+público: as edges `magazine-public-view`, `magazine-public-react` e `magazine-reader-state-*` respondem 410.
 
 ### Indexes Applied (2026-07-12)
 

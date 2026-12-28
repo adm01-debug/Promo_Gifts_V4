@@ -107,22 +107,22 @@
     {
       "slug": "magazine-public-react",
       "category": "public",
-      "reason": "Reação anônima (like/love/fire/idea) por public_token de alta entropia — leitor não tem login."
+      "reason": "Desligada: responde 410 a qualquer chamada (link público da revista encerrado em 27/12/2026). Gateway em false para o navegador antigo receber o 410."
     },
     {
       "slug": "magazine-public-view",
       "category": "public",
-      "reason": "Leitura pública de revista publicada por public_token — sem login. GAP histórico (2026-07-12): as 5 rotas do módulo Magazine ficaram sem entrada em config.toml, caíram no default verify_jwt=true e quebraram 100% do fluxo público de leitura anônima antes de serem corrigidas."
+      "reason": "Desligada: responde 410 a qualquer chamada (link público da revista encerrado em 27/12/2026). Gateway em false para o navegador antigo receber o 410."
     },
     {
       "slug": "magazine-reader-state-read",
       "category": "public",
-      "reason": "Leitura do estado do leitor (bookmarks/last-page) pseudonimizado por token+fingerprint — sem login."
+      "reason": "Desligada: responde 410 a qualquer chamada (link público da revista encerrado em 27/12/2026). Gateway em false para o navegador antigo receber o 410."
     },
     {
       "slug": "magazine-reader-state-write",
       "category": "public",
-      "reason": "Escrita do estado do leitor pseudonimizado por token+fingerprint — sem login."
+      "reason": "Desligada: responde 410 a qualquer chamada (link público da revista encerrado em 27/12/2026). Gateway em false para o navegador antigo receber o 410."
     },
     {
       "slug": "material-arquivo",
