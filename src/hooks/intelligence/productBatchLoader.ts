@@ -1,6 +1,7 @@
 /**
  * Agrupa leituras por produto feitas no mesmo instante em uma única consulta `IN (...)`.
  */
+import { dbInvoke } from '@/lib/db/postgrest';
 
 /** Janela curta: junta os cards montados no mesmo quadro sem atraso perceptível. */
 const WINDOW_MS = 10;
@@ -12,14 +13,8 @@ interface Waiter<T> {
   reject: (reason: unknown) => void;
 }
 
-/** Consulta de um lote. Quem chama escreve o nome da tabela, para o catálogo de referências conferir. */
-type ConsultaDeLote<T> = (query: {
-  filters: { product_id: string[] | string };
-  limit: number;
-}) => Promise<{ records: T[] }>;
-
 export function createProductBatchLoader<T extends { product_id?: string | null }>(
-  consultar: ConsultaDeLote<T>,
+  table: string,
   rowsPerProduct: number,
 ): (productId: string) => Promise<T[]> {
   const chunkSize = Math.min(100, Math.floor(MAX_ROWS / rowsPerProduct));
@@ -27,7 +22,9 @@ export function createProductBatchLoader<T extends { product_id?: string | null 
 
   const run = async (chunk: Array<[string, Array<Waiter<T>>]>) => {
     try {
-      const { records } = await consultar({
+      const { records } = await dbInvoke<T>({
+        table,
+        operation: 'select',
         filters: { product_id: chunk.length === 1 ? chunk[0][0] : chunk.map(([id]) => id) },
         limit: chunk.length * rowsPerProduct,
       });

@@ -1,7 +1,8 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
+import { z } from 'npm:zod@3.23.8';
 import { CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
+import { safeJson } from '../_shared/json-parser.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { applyRateLimit, rateLimiters } from '../_shared/rate-limiter.ts';
@@ -54,10 +55,18 @@ Deno.serve(async (req) => {
     // LOVABLE_API_KEY só alimenta o fallback legado e pode estar ausente.
     const { value: LOVABLE_API_KEY } = await resolveCredential('LOVABLE_API_KEY');
 
-    const parsed = await parseBodyWithSchema(req, RecommendationRequestSchema, corsHeaders, {
-      legacy: legacyDetails('Validation failed', 'Invalid or empty request body'),
-    });
-    if ('error' in parsed) return parsed.error;
+    const rawBody = await safeJson(req);
+    if (!rawBody) {
+      return new Response(JSON.stringify({ error: 'Invalid or empty request body' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    const parsed = RecommendationRequestSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return new Response(
+        JSON.stringify({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
     const { client, products } = parsed.data;
 
     const systemPrompt = `Você é um especialista em brindes promocionais e marketing corporativo.

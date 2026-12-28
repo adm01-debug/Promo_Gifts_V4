@@ -1,6 +1,6 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, requireRole, authErrorResponse } from '../_shared/auth.ts';
-import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
+import { z } from '../_shared/zod-validate.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 
@@ -24,13 +24,22 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
-      emptyBody: {},
-      legacy: legacyDetails(),
-    });
-    if ('error' in parsed) return parsed.error;
+    let body: z.infer<typeof BodySchema>;
+    try {
+      const raw = await req.json();
+      const parsed = BodySchema.safeParse(raw);
+      if (!parsed.success) {
+        return new Response(
+          JSON.stringify({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      body = parsed.data;
+    } catch {
+      body = { path: '', action: 'list' };
+    }
 
-    const { path, action, cursor } = parsed.data;
+    const { path, action, cursor } = body;
     const { value: accessToken } = await resolveCredential('DROPBOX_ACCESS_TOKEN');
 
     if (action === 'check') {

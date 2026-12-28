@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { QuoteBuilderSummaryPricing } from '../QuoteBuilderSummaryPricing';
@@ -56,29 +56,5 @@ describe('MarginInsightBadge no resumo do orçamento', () => {
     renderPricing({ negotiationMarkup: 0, realSubtotal: 1000, realDiscountPercent: 18.2 });
 
     expect(screen.queryByText((t) => t.includes('Aparente'))).not.toBeInTheDocument();
-  });
-
-  describe('selo contra a mediana do vendedor', () => {
-    beforeEach(() => queryClient.setQueryData(['seller-margin-median', 'seller-1'], 40));
-
-    it('não aparece sem custo, nem quando o campo de markup está na tela', () => {
-      renderPricing({
-        negotiationMarkup: 0,
-        setNegotiationMarkup: () => {},
-        realSubtotal: 1000,
-        currentMarginPercent: null,
-      });
-      expect(screen.queryByText(/pp vs mediana/)).not.toBeInTheDocument();
-    });
-
-    it('aparece uma vez quando há margem calculada', () => {
-      renderPricing({
-        negotiationMarkup: 0,
-        setNegotiationMarkup: () => {},
-        realSubtotal: 1000,
-        currentMarginPercent: 50,
-      });
-      expect(screen.getAllByText(/\+10\.0pp vs mediana/)).toHaveLength(1);
-    });
   });
 });

@@ -35,10 +35,6 @@ regexes = [
   '''min(Supplier|Promo)Sales[0-9]+d''',
 ]
 paths = [
-  # Manifesto de checksums do kit: pares "arquivo": "<sha256>". O nome `api.ts` faz a regra
-  # generic-api-key ler o SHA-256 como chave. Conferido em 27/12/2026: os 27 valores sao o
-  # sha256 dos arquivos vendorizados. Restrito a este arquivo, como em Loggi, Finance e Zapp.
-  '''(^|/)\.promo-tarefas\.lock$''',
   # Documentacao e auditorias — contêm exemplos, logs e curl com tokens de exemplo
   '''docs/.*''',
   '''audit/.*''',

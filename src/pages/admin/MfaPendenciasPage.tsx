@@ -21,9 +21,9 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ShieldCheck, ShieldAlert, ArrowLeft, RefreshCw } from 'lucide-react';
 
 interface PendenciaRow {
-  user_id: string | null;
+  user_id: string;
   roles: string[] | null;
-  tem_excecao: boolean | null;
+  tem_excecao: boolean;
   granted_at: string | null;
   reason: string | null;
 }
@@ -36,11 +36,11 @@ export default function MfaPendenciasPage() {
     queryKey: ['mfa-pendencias'],
     queryFn: async (): Promise<PendenciaRow[]> => {
       const res = await supabase
-        .from('v_mfa_pendencias')
+        .from('v_mfa_pendencias' as never)
         .select('user_id, roles, tem_excecao, granted_at, reason')
         .order('user_id');
       if (res.error) throw res.error;
-      return res.data ?? [];
+      return (res.data ?? []) as unknown as PendenciaRow[];
     },
     staleTime: 60_000,
   });
@@ -82,8 +82,8 @@ export default function MfaPendenciasPage() {
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Não foi possível carregar</AlertTitle>
           <AlertDescription>
-            {error.message}. Se a mensagem citar permissão, a migration 20261226090000 ainda não foi
-            aplicada neste ambiente.
+            {(error as Error).message}. Se a mensagem citar permissão, a migration 20261226090000
+            ainda não foi aplicada neste ambiente.
           </AlertDescription>
         </Alert>
       )}

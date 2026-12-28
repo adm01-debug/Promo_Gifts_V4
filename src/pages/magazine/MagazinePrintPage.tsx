@@ -33,11 +33,7 @@ export default function MagazinePrintPage() {
     (async () => {
       let m: Magazine | null = null;
       if (id) m = await magazineService.get(id);
-      else if (token) {
-        const found = await magazineService.loadPublicByToken(token);
-        if (found === 'unavailable') throw new Error('Leitura pública indisponível');
-        m = found;
-      }
+      else if (token) m = await magazineService.getPublicByToken(token);
       if (cancelled) return;
       setMagazine(m);
       setLoaded(true);

@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense, useEffect, useLayoutEffect } from 'react';
+import { type ReactNode, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import NProgress from 'nprogress';
 import { performanceTracker } from '@/utils/performance';
@@ -50,15 +50,7 @@ const OptimizedImageDemo = import.meta.env.DEV
   : null;
 
 // NProgress configuration
-// O template padrão usa role="bar", que não existe em ARIA; a barra é só decorativa.
-NProgress.configure({
-  showSpinner: false,
-  speed: 250,
-  minimum: 0.2,
-  trickleSpeed: 100,
-  barSelector: '.bar',
-  template: '<div class="bar" aria-hidden="true"><div class="peg"></div></div>',
-});
+NProgress.configure({ showSpinner: false, speed: 250, minimum: 0.2, trickleSpeed: 100 });
 
 const AppProviders = lazyWithRetry(() =>
   import('@/components/providers/AppProviders').then((m) => ({ default: m.AppProviders })),
@@ -78,9 +70,7 @@ function ProtectedAppLayout() {
 function RouteSuspense({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
 
-  // GUARD: layout effect. Os efeitos do filho (RouteSuspenseDone → done) rodam antes dos do pai;
-  // com useEffect aqui, o start vinha depois do done e a barra nunca terminava.
-  useLayoutEffect(() => {
+  useEffect(() => {
     // Start progress and performance tracking on pathname change (navigation)
     NProgress.start();
     performanceTracker.startRouteTransition(pathname);
@@ -140,7 +130,9 @@ export function AppRoutes() {
         {/* Debug / QA route — sem auth, mas só montada em dev (import.meta.env.DEV).
             Os specs E2E (optimized-image-*.spec.ts, project chromium-public) rodam
             contra o dev server; em build de produção a rota cai no 404. */}
-        {OptimizedImageDemo && <Route path="/debug/images" element={<OptimizedImageDemo />} />}
+        {OptimizedImageDemo && (
+          <Route path="/debug/images" element={<OptimizedImageDemo />} />
+        )}
 
         {/* Dev-only visual regression harness — não monta em produção */}
         {PreviewButtonHarness && (

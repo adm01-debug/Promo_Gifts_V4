@@ -108,7 +108,7 @@ export const quoteService = {
       try {
         const { data: prodCats } = await supabase
           .from('products')
-          .select('id, category_id, category_name')
+          .select('id, category_id, category_name, cost_price')
           .in('id', productIds);
         if (prodCats) {
           const catById = new Map(

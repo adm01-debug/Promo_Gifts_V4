@@ -43,7 +43,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { paginateMagazine } from './pagination';
 import { MagazinePageRenderer } from './components/MagazinePageRenderer';
 import { PublicMagazineToc } from './components/PublicMagazineToc';
-import { PublicMagazineUnavailable } from './components/PublicMagazineUnavailable';
 import { MagazineMiniMap } from './components/MagazineMiniMap';
 import { KeyboardHelpOverlay } from './components/KeyboardHelpOverlay';
 import { useMagazineReaderState } from './hooks/useMagazineReaderState';
@@ -59,7 +58,6 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
   const [searchParams, setSearchParams] = useSearchParams();
   const [magazine, setMagazine] = useState<Magazine | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
   const [pageIdx, setPageIdx] = useState(() => {
     const raw = Number(searchParams.get('p'));
     if (Number.isFinite(raw) && raw > 0) return raw - 1;
@@ -92,10 +90,9 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
     }
     let cancelled = false;
     (async () => {
-      const found = await magazineService.loadPublicByToken(token);
+      const found = await magazineService.getPublicByToken(token);
       if (cancelled) return;
-      setLoadFailed(found === 'unavailable');
-      setMagazine(found !== 'unavailable' && found?.status === 'published' ? found : null);
+      setMagazine(found?.status === 'published' ? found : null);
       setLoaded(true);
     })();
     return () => {
@@ -390,7 +387,18 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
       </div>
     );
   }
-  if (!magazine) return <PublicMagazineUnavailable loadFailed={loadFailed} />;
+  if (!magazine) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-neutral-950 p-6 text-center text-white">
+        <div>
+          <div className="mb-2 text-2xl font-semibold">Revista indisponível</div>
+          <div className="max-w-md text-sm opacity-80">
+            O link expirou ou a revista foi despublicada. Peça um novo link ao remetente.
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

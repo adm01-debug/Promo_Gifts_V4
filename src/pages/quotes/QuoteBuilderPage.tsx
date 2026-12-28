@@ -22,7 +22,6 @@ import { Calendar } from '@/components/ui/calendar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DeliveryModeToggle } from '@/pages/quotes/components/DeliveryModeToggle';
 import { QuoteBuilderNotesCard } from '@/pages/quotes/components/QuoteBuilderNotesCard';
-import { QuotePaymentMethodField } from '@/pages/quotes/components/QuotePaymentMethodField';
 import { QuoteProductionLeadTimeSection } from '@/pages/quotes/components/QuoteProductionLeadTimeSection';
 import { QuoteTemplateSelector } from '@/components/quotes/QuoteTemplateSelector';
 
@@ -49,6 +48,7 @@ import { QuoteValidityDaysField } from '@/components/quotes/QuoteValidityDaysFie
 import { QuoteBuilderSummaryColumn } from '@/components/quotes/QuoteBuilderSummaryColumn';
 import { QuoteBuilderSkeleton } from '@/components/quotes/QuoteBuilderSkeleton';
 import { FreightPlanCard } from '@/components/freight-plan/FreightPlanCard';
+import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 
 import { QuoteBuilderProductSearch } from '@/components/quotes/QuoteBuilderProductSearch';
 import { useQuoteBuilderState } from '@/hooks/quotes';
@@ -312,11 +312,46 @@ export default function QuoteBuilderPage() {
                         }}
                       />
 
-                      <QuotePaymentMethodField
-                        value={s.paymentMethod}
-                        onChange={s.setPaymentMethod}
-                        invalid={s.validationErrors.includes('forma_pagamento')}
-                      />
+                      {/* Forma | Pagamento */}
+                      <div className="space-y-1.5">
+                        <Label
+                          htmlFor="payment-method-select"
+                          className={cn(
+                            'text-xs',
+                            s.validationErrors.includes('forma_pagamento')
+                              ? 'text-destructive'
+                              : 'text-muted-foreground',
+                          )}
+                        >
+                          Forma | Pagamento{' '}
+                          {s.validationErrors.includes('forma_pagamento') && (
+                            <span className="ml-1">*</span>
+                          )}
+                        </Label>
+                        <Select
+                          data-testid="payment-method-select-root"
+                          value={s.paymentMethod}
+                          onValueChange={s.setPaymentMethod}
+                        >
+                          <SelectTrigger
+                            id="payment-method-select"
+                            data-testid="payment-method-select"
+                            className={cn(
+                              'h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none',
+                              s.validationErrors.includes('forma_pagamento') &&
+                                'border-destructive',
+                            )}
+                          >
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="boleto">Boleto Bancário</SelectItem>
+                            <SelectItem value="pix_transferencia">
+                              Transferência Bancária / Pix
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
 
                       {/* Prazo | Pagamento */}
                       <div className="space-y-1.5">
@@ -578,6 +613,30 @@ export default function QuoteBuilderPage() {
                       onShowToClientChange={s.setShowFreightPlanToClient}
                       onPlanChange={s.setFreightPlanValue}
                       savedPlan={s.freightPlanValue}
+                    />
+
+                    <ProductionLeadTimeCard
+                      items={s.items.map((item) => ({
+                        productId: item.product_id,
+                        quantity: item.quantity,
+                        personalizations: (item.personalizations ?? []).map((p) => ({
+                          techniqueId: p.technique_id,
+                          locationCode: p.location_code ?? null,
+                          quantity: p.personalized_quantity ?? null,
+                        })),
+                      }))}
+                      approvedOn={null}
+                      productNames={
+                        new Map(
+                          s.items.flatMap((item) =>
+                            item.product_id ? [[item.product_id, item.product_name] as const] : [],
+                          ),
+                        )
+                      }
+                      deliveryMode={s.deliveryMode}
+                      requestedDate={s.deliveryDate ? format(s.deliveryDate, 'yyyy-MM-dd') : null}
+                      estimatedDeliveryDays={s.estimatedDeliveryDays}
+                      onEstimatedDeliveryDaysChange={s.setEstimatedDeliveryDays}
                     />
 
                     {s.companyInfo?.id && (

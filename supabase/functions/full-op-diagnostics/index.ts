@@ -15,7 +15,7 @@
 // token como usado — preserva a possibilidade de execução real depois.
 // ----------------------------------------------------------------------------
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
-import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
+import { z } from "npm:zod@3.23.8";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from "../_shared/cors.ts";
 
 type CheckStatus = "pass" | "fail" | "skipped" | "error";
@@ -79,15 +79,16 @@ Deno.serve(async (req: Request) => {
   // o uid extraído do JWT — nunca aceitamos um uid arbitrário do body.
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
-  const parsed = await parseBodyWithSchema(req, BodySchema, getCorsHeaders(req), {
-    emptyBody: {},
-    legacy: {
-      json: { error: "invalid_json" },
-      validation: () => ({ error: "validation_failed" }),
-    },
-  });
-  if ("error" in parsed) return parsed.error;
-  const body = parsed.data;
+  let body: z.infer<typeof BodySchema> = {};
+  if (req.headers.get("content-length") !== "0") {
+    let raw: unknown;
+    try { raw = await req.json(); } catch { raw = {}; }
+    const parsed = BodySchema.safeParse(raw ?? {});
+    if (!parsed.success) {
+      return jsonResponse({ error: "validation_failed", fields: parsed.error.flatten().fieldErrors }, 422, req);
+    }
+    body = parsed.data;
+  }
 
   const checks: CheckResult[] = [];
 

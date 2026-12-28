@@ -5,13 +5,15 @@ import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { authorize } from "../_shared/authorize.ts";
-import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
+import { z } from "../_shared/zod-validate.ts";
 
-// Corpo vazio = dry_run com os padrões. Corpo inválido é recusado (422): antes
-// virava dry_run em silêncio e quem pediu `apply` achava que tinha aplicado.
+// Tipos do body — falha de schema cai em {} (dry_run + defaults), mesmo
+// comportamento atual de body inválido.
 const bodySchema = z.object({
   mode: z.enum(["dry_run", "apply"]).optional(),
-  // Numéricos sem teto aqui: o handler já faz Math.min/Math.max nos valores.
+  // Numéricos sem teto aqui: o handler já faz Math.min/Math.max nos
+  // valores (clamp existente) — capar no schema converteria um pedido
+  // apply em dry_run silencioso via fallback {}.
   length: z.number().optional(),
   includeUpper: z.boolean().optional(),
   includeLower: z.boolean().optional(),
@@ -139,12 +141,14 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const parsed = await parseBodyWithSchema(req, bodySchema, corsHeaders, {
-      emptyBody: {},
-      legacy: legacyDetails(),
-    });
-    if ('error' in parsed) return parsed.error;
-    const body: BulkRequest = parsed.data;
+    let body: BulkRequest = {};
+    try {
+      const raw: unknown = await req.json();
+      const parsedBody = bodySchema.safeParse(raw);
+      body = parsedBody.success ? parsedBody.data : {};
+    } catch {
+      body = {};
+    }
 
     const mode: RunMode = body.mode === "apply" ? "apply" : "dry_run";
     const pwLength = Math.min(Math.max(Number(body.length ?? 12), 8), 32);

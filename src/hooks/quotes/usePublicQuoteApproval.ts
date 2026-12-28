@@ -154,7 +154,7 @@ export function useRespondPublicQuote(token: string) {
         _response: input.response,
         _response_notes: input.notes ?? null,
       });
-      if (error) throw Object.assign(new Error(error.message), { code: error.code });
+      if (error) throw error;
       return data === true;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: publicQuoteQueryKey(token) }),

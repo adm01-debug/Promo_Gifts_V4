@@ -8,15 +8,12 @@ import { resolve } from 'node:path';
  * à esquerda via `[&>span]:flex-1 [&>span]:text-left` e mantêm data-testid
  * estáveis e únicos.
  */
-const SOURCE = ['../QuoteBuilderPage.tsx', '../components/QuotePaymentMethodField.tsx']
-  .map((file) => readFileSync(resolve(__dirname, file), 'utf8'))
-  .join('\n');
+const SOURCE = readFileSync(resolve(__dirname, '../QuoteBuilderPage.tsx'), 'utf8');
 
 /**
  * O campo "Validade | Proposta" foi extraído da página para
  * `QuoteValidityDaysField`; o contrato acompanha o arquivo que hoje tem o
- * markup. Forma está em `QuotePaymentMethodField` (lido junto com a página, acima) e
- * Prazo segue inline.
+ * markup. Forma e Prazo seguem inline na página.
  */
 const VALIDITY_SOURCE = readFileSync(
   resolve(__dirname, '../../../components/quotes/QuoteValidityDaysField.tsx'),

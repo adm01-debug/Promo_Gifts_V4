@@ -39,7 +39,7 @@ describe('useQuoteBuilderCalcs', () => {
     expect(result.current.realDiscountPercent).toBeCloseTo(1, 6);
   });
 
-  it('margem real não é calculada com item sem custo conhecido', () => {
+  it('margem real ignora item sem custo conhecido', () => {
     const { result } = renderHook(() =>
       useQuoteBuilderCalcs({
         items: [makeItem({ product_cost: 5 }), makeItem({ id: 'i2', product_cost: null })],
@@ -48,7 +48,7 @@ describe('useQuoteBuilderCalcs', () => {
         discountAmount: 0,
       }),
     );
-    expect(result.current.currentMarginPercent).toBeNull();
+    expect(result.current.currentMarginPercent).toBeCloseTo(50, 6);
   });
 
   it('margem real desconta embalagem por unidade', () => {

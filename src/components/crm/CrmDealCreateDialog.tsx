@@ -21,12 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useCreateCrmDeal } from '@/hooks/crm/useCrmDeals';
-import {
-  CRM_DEAL_STAGE_LABELS,
-  CRM_DEAL_STAGE_ORDER,
-  isCrmDealStage,
-  type CrmDealStage,
-} from '@/types/crmDeals';
+import { CRM_DEAL_STAGE_LABELS, CRM_DEAL_STAGE_ORDER, type CrmDealStage } from '@/types/crmDeals';
 
 /**
  * Abre um negócio direto no CRM, sem orçamento — o "negócio avulso" que antes
@@ -106,8 +101,8 @@ export function CrmDealCreateDialog() {
         <DialogHeader>
           <DialogTitle>Novo negócio</DialogTitle>
           <DialogDescription>
-            Abre um negócio sem orçamento vinculado. Para um negócio com proposta, use &quot;Enviar
-            ao CRM&quot; na tela do orçamento.
+            Abre um negócio sem orçamento vinculado. Para um negócio com proposta, use
+            &quot;Enviar ao CRM&quot; na tela do orçamento.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3" data-testid="crm-deal-create-form">
@@ -177,7 +172,7 @@ export function CrmDealCreateDialog() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="crm-deal-stage">Etapa</Label>
-              <Select value={stage} onValueChange={(v) => isCrmDealStage(v) && setStage(v)}>
+              <Select value={stage} onValueChange={(v) => setStage(v as CrmDealStage)}>
                 <SelectTrigger id="crm-deal-stage">
                   <SelectValue />
                 </SelectTrigger>
