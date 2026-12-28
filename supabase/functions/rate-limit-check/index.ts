@@ -2,7 +2,7 @@ import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts'
 import { safeErrorResponse } from '../_shared/error-response.ts';
 import { logSecurityEvent } from '../_shared/security.ts';
 import { RateLimiter } from '../_shared/rate-limiter.ts';
-import { z } from "https://deno.land/x/zod@v3.23.8/mod.ts";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 
 const BodySchema = z.object({
   endpoint: z.enum(['login', 'api', 'ai', 'approval']).default('api'),
@@ -29,16 +29,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    let rawBody: unknown = {};
-    try { rawBody = await req.json(); } catch { /* body vazio — defaults */ }
-
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      emptyBody: {},
+      legacy: legacyDetails(),
+    });
+    if ('error' in parsed) return parsed.error;
 
     const endpoint = parsed.data.endpoint || 'api';
     const clientIP = getClientIP(req);
