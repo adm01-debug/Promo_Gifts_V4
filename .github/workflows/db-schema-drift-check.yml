@@ -154,6 +154,16 @@ jobs:
         with:
           version: 2.101.0
 
+      # Daqui em diante os scripts que conectam no banco são os da base. O drift-baseline.mjs
+      # não conecta: é o da PR (é ele que a PR precisa exercitar) e roda sem as credenciais.
+      - name: Scripts da base para as conferências com credencial
+        if: steps.guard.outputs.enabled == 'true'
+        uses: ./.github/actions/scripts-da-base
+
+      - name: Manter o drift-baseline da PR
+        if: steps.guard.outputs.enabled == 'true' && github.event_name == 'pull_request'
+        run: git restore --source=HEAD --staged --worktree -- scripts/drift-baseline.mjs
+
       - name: Validate canonical session pooler (IPv4)
         if: steps.guard.outputs.enabled == 'true'
         run: node scripts/validate-migration-target.mjs --require-live-pooler --target-only
@@ -256,7 +266,8 @@ jobs:
           ALLOW_MISSING_BASELINE: ${{ inputs.allow_missing_baseline || false }}
         run: |
           set -euo pipefail
-          if ! node scripts/drift-baseline.mjs prepare-workdir \
+          if ! env -u SUPABASE_ACCESS_TOKEN -u SUPABASE_DB_PASSWORD -u PGHOST -u PGUSER -u PGPASSWORD -u PGDATABASE \
+            node scripts/drift-baseline.mjs prepare-workdir \
             --ledger /tmp/migration-ledger.json --out /tmp/drift-wd > /tmp/drift-wd.json 2> /tmp/drift-wd.stderr; then
             if [ "$ALLOW_MISSING_BASELINE" = "true" ] && grep -q 'nenhum baseline' /tmp/drift-wd.stderr; then
               echo "::notice::Sem baseline (bootstrap) — o primeiro baseline é gerado sem comparação."
@@ -336,7 +347,8 @@ jobs:
             fi
             echo "::error::supabase db diff falhou:"; cat /tmp/diff.stderr; exit 1
           fi
-          node scripts/drift-baseline.mjs filter-diff --diff /tmp/schema_drift.sql --workdir /tmp/drift-wd \
+          env -u SUPABASE_ACCESS_TOKEN -u SUPABASE_DB_PASSWORD -u PGHOST -u PGUSER -u PGPASSWORD -u PGDATABASE \
+            node scripts/drift-baseline.mjs filter-diff --diff /tmp/schema_drift.sql --workdir /tmp/drift-wd \
             --allowlist supabase/baseline/drift-allowlist.txt > /tmp/schema_drift.clean
           baseline=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/drift-wd.json","utf8")).baselineVersion)')
           replayed=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/drift-wd.json","utf8")).replayed_count)')
