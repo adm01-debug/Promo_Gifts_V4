@@ -200,6 +200,7 @@
     "query_telemetry",
     "quote_approval_tokens",
     "quote_comments",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -264,6 +265,8 @@
     "v_kill_switch_hits_summary",
     "v_kit_component_complete",
     "v_kit_component_print_areas_public",
+    "v_kit_enrichment_dashboard",
+    "v_mfa_pendencias",
     "v_pipeline_progress",
     "v_product_compositions_public",
     "v_product_tags_public",
@@ -276,6 +279,7 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
     "variant_supplier_sources",
     "variation_types",
     "video_types",
@@ -298,9 +302,7 @@
     "webhook_delivery_metrics",
     "webhook_dispatcher_log",
     "workspace_notifications",
-    "xbz_gallery_staging",
-    "v_mfa_pendencias",
-    "v_variant_sale_prices_public"
+    "xbz_gallery_staging"
   ],
   "rpcs": [
     "acquire_ai_quota",
@@ -357,6 +359,7 @@
     "fn_admin_discover_packagings",
     "fn_admin_link_crm_seller",
     "fn_admin_list_crm_seller_links",
+    "fn_admin_list_publication_holds",
     "fn_admin_mockup_credits_ajustar",
     "fn_admin_mockup_credits_definir_limites",
     "fn_admin_mockup_credits_painel",
@@ -389,6 +392,7 @@
     "fn_check_item_fits",
     "fn_check_login_allowed",
     "fn_count_products_by_packing",
+    "fn_create_crm_deal",
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
@@ -437,6 +441,7 @@
     "fn_log_search_analytics",
     "fn_market_intelligence_macro",
     "fn_master_classify_product",
+    "fn_notify_user",
     "fn_novelties_by_source",
     "fn_novelties_pipeline_list",
     "fn_novelties_pipeline_stats",
@@ -450,6 +455,7 @@
     "fn_request_product_deactivation",
     "fn_revoke_sessions_on_deactivate",
     "fn_run_and_persist_smoke_tests",
+    "fn_rupture_anomalia_report",
     "fn_rupture_by_level",
     "fn_rupture_confidence_audit",
     "fn_rupture_gap_purchase",
@@ -564,6 +570,7 @@
     "request_discount_approval_transactional",
     "request_password_reset",
     "request_step_up_challenge",
+    "require_mfa_for_role",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
@@ -586,9 +593,7 @@
     "tarefas_api_listar",
     "tarefas_processar_evento",
     "validate_mcp_key",
-    "verify_step_up_otp",
-    "fn_admin_list_publication_holds",
-    "fn_create_crm_deal"
+    "verify_step_up_otp"
   ],
   "relation_aliases": {
     "customization_price_tables": {
@@ -614,12 +619,164 @@
   },
   "exceptions": [
     {
+      "kind": "relation",
+      "name": "push_devices",
+      "file": "supabase/functions/web-push/index.ts",
+      "occurrences": 6,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-web-push.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "push_deliveries",
+      "file": "supabase/functions/web-push/index.ts",
+      "occurrences": 2,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-web-push.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "rpc",
+      "name": "push_claim_pending",
+      "file": "supabase/functions/web-push/index.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-web-push.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "ops_watch_state",
+      "file": "supabase/functions/site-watch/index.ts",
+      "occurrences": 3,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-vigia-site.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "ops_watch_events",
+      "file": "supabase/functions/site-watch/index.ts",
+      "occurrences": 2,
+      "stage": 105,
+      "reason": "Objeto proposto em PROPOSTA-BANCO-vigia-site.sql e ainda não criado no banco; a função responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
       "kind": "rpc",
       "name": "promo_colaboradores_publicos",
       "file": "supabase/functions/dp-colaboradores-bridge/index.ts",
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC do banco do Departamento Pessoal, não do Gifts: a edge supabase/functions/dp-colaboradores-bridge/index.ts chama via cliente externo (EXTERNAL_DP_URL), e a definição está em supabase/migrations/20261206140000_dp_promo_colaboradores_publicos.sql, marcada no ledger para aplicar no banco do DP. Nunca vai existir no pg_catalog do Gifts; remover esta exceção quando a migration sair da pasta do Gifts e o scanner reconhecer o cliente externo."
+    },
+    {
+      "file": "src/lib/engraving-supply/api.ts",
+      "kind": "relation",
+      "name": "engraving_supply_rules",
+      "occurrences": 2,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/engraving-supply/api.ts",
+      "kind": "relation",
+      "name": "engraving_supply_settings",
+      "occurrences": 2,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/engraving-supply/api.ts",
+      "kind": "relation",
+      "name": "engraving_supply_rules_history",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/engraving-supply/api.ts",
+      "kind": "rpc",
+      "name": "fn_gravacao_do_item",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/envio-cliente/emissao.ts",
+      "kind": "rpc",
+      "name": "registrar_envio_cliente",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/envio-cliente/emissao.ts",
+      "kind": "rpc",
+      "name": "listar_envios_cliente",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/sourced-item/api.ts",
+      "kind": "rpc",
+      "name": "fn_item_fora_pedir_cotacao",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/sourced-item/api.ts",
+      "kind": "relation",
+      "name": "sourced_item_requests",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/sourced-item/api.ts",
+      "kind": "relation",
+      "name": "sourced_item_costs",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/sourced-item/api.ts",
+      "kind": "rpc",
+      "name": "fn_pode_informar_custo",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/sourced-item/api.ts",
+      "kind": "rpc",
+      "name": "fn_catalogo_parecidos",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "src/lib/sourced-item/api.ts",
+      "kind": "rpc",
+      "name": "fn_item_fora_salvar",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "supabase/functions/envio-canais/index.ts",
+      "kind": "relation",
+      "name": "acesso_usuario",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
+    },
+    {
+      "file": "supabase/functions/material-arquivo/index.ts",
+      "kind": "relation",
+      "name": "envios_cliente",
+      "occurrences": 1,
+      "reason": "Objeto ausente do banco de producao (confirmado: ausente de src/integrations/supabase/types.ts gerado do projeto real) e sem migration no repositorio. Codigo consome via untypedFrom/untypedRpc, portanto nunca funcionou em runtime. Remover quando a funcionalidade for implementada com migration ou o codigo morto for apagado.",
+      "stage": 104
     }
   ],
   "dynamic_baseline": [
@@ -1046,6 +1203,23 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
+    },
+    {
+      "file": "supabase/functions/product-webhook/index.ts",
+      "kind": "rpc",
+      "name": null,
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Despacho dinamico legado do product-webhook; nova ocorrencia exige revisao de contrato."
+    },
+    {
+      "file": "supabase/functions/send-transactional-email/access.ts",
+      "kind": "relation",
+      "name": null,
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Despacho dinamico por caller no access.ts; nova ocorrencia exige revisao de contrato."
     }
   ]
 }
