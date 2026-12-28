@@ -50,7 +50,8 @@ export const LIVE_SQL = `
          c.relname AS table_name,
          t.tgname AS trigger_name,
          p.proname AS function_name,
-         t.tgenabled::text AS enabled
+         t.tgenabled::text AS enabled,
+         t.tgtype::int AS tgtype
   FROM pg_catalog.pg_trigger AS t
   JOIN pg_catalog.pg_class AS c ON c.oid = t.tgrelid
   JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
@@ -116,7 +117,9 @@ export function computeMissingGuards(liveTriggers, requiredTables = REQUIRED_TAB
     live.table_name === required.table_name &&
     live.trigger_name === required.trigger_name &&
     live.function_name === required.function_name &&
-    ['O', 'A'].includes(live.enabled),
+    ['O', 'A'].includes(live.enabled) &&
+    // pg_trigger.tgtype: 1 = FOR EACH ROW, 2 = BEFORE, 4 = INSERT. Só assim o limite vale.
+    (live.tgtype === undefined || (Number(live.tgtype) & 7) === 7),
   ));
 }
 
