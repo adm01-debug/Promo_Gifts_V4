@@ -1,7 +1,7 @@
 # Edge Functions — Catálogo
 
 > Documento gerado em 2026-12-27 pela auditoria da Faxina F1.
-> Catálogo de **121 edge functions** ativas no Supabase deste repo.
+> Catálogo de **122 edge functions** ativas no Supabase deste repo.
 
 ## 📋 Visão geral por categoria
 
@@ -11,7 +11,7 @@
 | **authenticated** | 53 | Exige JWT válido, qualquer role logada |
 | **supervisor** | 5 | Exige role >= supervisor (admin/dev) |
 | **dev** | 26 | Exige role dev (debugging, secrets, MCP keys) |
-| **service** | 7 | Server-to-server (cron / outras edges) — não invocada pelo front |
+| **service** | 8 | Server-to-server (cron / outras edges) — não invocada pelo front |
 | **scoped** | 5 | Auth custom (HMAC, MCP scope, webhook signature) |
 
 A categoria de cada função é a fonte de verdade em `_shared/edge-authz-manifest.ts` e o gate de CI `scripts/check-edge-authorization.mjs` falha se houver função sem entrada no manifest.
@@ -210,10 +210,11 @@ _Total potencialmente órfãs: **55**_
 | `site-watch` | Vigia do site: cron com x-cron-secret em `run`; `status` exige dev via shared-authorize | 162 | **0 ⚠️** |
 | `test-inventory-orchestrator` | Teste de inventario — authorize(dev), oráculo fechado (E027) | 72 | **0 ⚠️** |
 
-## ⚙️ Service / Cron (7)
+## ⚙️ Service / Cron (8)
 
 | Função | Propósito | LOC | Callers (front) |
 |---|---|---:|---:|
+| `ai-textos-produto` | Texto de venda automático — só o cron, x-cron-secret via authorizeCron | 79 | — (não chamada do front por design) |
 | `asia-ingestion` | Sync paginado catálogo ASIA — cron/service via x-cron-secret (ASIA_INGESTION_CRON_SECRET) | 115 | — (não chamada do front por design) |
 | `backfill-image-dimensions` | Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET) | 195 | — (não chamada do front por design) |
 | `ci-vitality-monitor` | Monitor de vitalidade da CI (anexo A linha 476) — cron via authorizeCron (x-cron-secret: CI_VITALITY_SECRET) | 214 | — (não chamada do front por design) |
