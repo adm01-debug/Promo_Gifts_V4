@@ -33,11 +33,9 @@ const BASELINE_PATH = join(ROOT, '.security/edge-zod-ratchet.json');
 
 const UPDATE = process.argv.slice(2).includes('--update-baseline');
 
-// Heurística de validação: qualquer referência a schema/parsing estruturado.
-// Cobre os padrões já usados no repo: _shared/zod-validate.ts
-// (parseBodyWithSchema), `import { z } from "npm:zod..."`, `.safeParse(`,
-// helpers locais validateBody/validatePayload.
-// (substituída por CALL_SITE_RE + IMPORT_RE — ver stripStringLiterals)
+// Heurística de validação: CHAMADA de parsing estruturado — _shared/zod-validate.ts
+// (parseBodyWithSchema), `.safeParse(`, helpers validateBody/validatePayload. Só importar
+// o zod não valida nada.
 
 // A regex acima vale sobre código executável — um "safeParse" dentro de
 // comentário não pode contar como validação. Remove // e /* */ antes de
@@ -47,12 +45,9 @@ function stripComments(src) {
 }
 
 // Um "safeParse(" solto dentro de string/template também não pode contar
-// (evasão por literal). Esvazia o conteúdo de literais antes do teste dos
-// CALL SITES; os specifiers de import (`from "npm:zod"`) são testados na
-// versão sem strip de strings — a string ali É o sinal.
+// (evasão por literal). Esvazia o conteúdo de literais antes do teste.
 const CALL_SITE_RE =
   /\bparseBodyWithSchema\s*\(|\bparseContract\s*\(|\bsafeParse\s*\(|\bvalidateBody\s*\(|\bvalidatePayload\s*\(|\.safeParse\s*\(/i;
-const IMPORT_RE = /from\s+["']npm:zod|from\s+["']\.\.\/_shared\/zod/i;
 
 function stripStringLiterals(src) {
   return src
@@ -93,7 +88,7 @@ for (const fn of fnDirs) {
   if (!/req\.json\(\)|req\.text\(\)/.test(codeOnly)) continue;
   if (exemptKeys.has(fn)) continue;
   bodyAccepting.push(fn);
-  if (!CALL_SITE_RE.test(codeOnly) && !IMPORT_RE.test(src)) unvalidated.push(fn);
+  if (!CALL_SITE_RE.test(codeOnly)) unvalidated.push(fn);
 }
 
 function loadBaseline() {
