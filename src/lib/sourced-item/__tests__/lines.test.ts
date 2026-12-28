@@ -5,6 +5,8 @@ import {
   hydrateSourcedItems,
   repriceSourcedItem,
   requestPendingQuotes,
+  sourcedCopy,
+  withPendingQuotes,
 } from '../lines';
 
 const h = vi.hoisted(() => ({
@@ -99,7 +101,31 @@ describe('recalcular a linha', () => {
   });
 });
 
+describe('cópia do orçamento', () => {
+  it('confere o valor com a cotação da linha original', async () => {
+    h.save.mockResolvedValue(
+      answer({ price_status: 'firme', unit_price: 99, sourced_cost_id: 'sc-1' }),
+    );
+    const copy = await sourcedCopy(line({ id: 'qi-1' }), ctx);
+    expect(h.save.mock.calls[0]?.[0]).toMatchObject({ quoteItemId: 'qi-1' });
+    expect(copy).toMatchObject({ unit_price: 99, price_status: 'firme', sourced_cost_id: 'sc-1' });
+    expect(copy.product_sku).not.toBe('IT-000001');
+  });
+
+  it('item do catálogo não muda nem consulta', async () => {
+    const catalog = { product_id: 'p', product_name: 'n', quantity: 1, unit_price: 1 };
+    await expect(sourcedCopy(catalog, ctx)).resolves.toEqual({});
+    expect(h.save).not.toHaveBeenCalled();
+  });
+});
+
 describe('depois de salvar o orçamento', () => {
+  it('devolve o mesmo orçamento salvo', async () => {
+    const saved = { id: 'q1', total: 3 };
+    await expect(withPendingQuotes([line()])(saved)).resolves.toBe(saved);
+    expect(h.ask).toHaveBeenCalledTimes(1);
+  });
+
   it('pede a cotação da linha em confirmação que ainda não tem pedido', async () => {
     const item = line({ quote_request: { supplier_name: 'Fornecedor X' } });
     await expect(

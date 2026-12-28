@@ -10,7 +10,7 @@ import {
   requestQuotation,
   saveSourcedItem,
 } from './api';
-import { isOnRequest } from './item';
+import { isOnRequest, pricingPatch, sourcedCopyFields } from './item';
 import { toSourcedItemError } from './messages';
 import type { SaveResult } from './types';
 
@@ -51,6 +51,28 @@ export async function repriceSourcedItem(
     },
   });
 }
+
+/**
+ * Linha de um orçamento copiado: mesma cotação, com o valor conferido de novo pelo banco.
+ * O `id` é o da linha original, para o banco reaproveitar a cotação dela.
+ */
+export async function sourcedCopy(
+  item: QuoteItem,
+  context: { organizationId: string | null; userId: string | null },
+): Promise<Partial<QuoteItem>> {
+  const { organizationId, userId } = context;
+  if (!item.sourced_item_id || !organizationId || !userId) return sourcedCopyFields(item);
+  const result = await repriceSourcedItem(item, { organizationId, userId });
+  return { ...sourcedCopyFields(item), ...pricingPatch(result) };
+}
+
+/** Devolve o orçamento salvo depois de pedir as cotações que faltam. */
+export const withPendingQuotes =
+  (items: QuoteItem[]) =>
+  async <T extends { id?: string }>(saved: T): Promise<T> => {
+    if (saved.id) await afterQuoteSaved(saved.id, items);
+    return saved;
+  };
 
 /** Completa os itens lidos do banco; sem isto a linha em confirmação sairia como zero. */
 export async function hydrateSourcedItems(items: QuoteItem[]): Promise<void> {

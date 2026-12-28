@@ -71,12 +71,5 @@ export function toSourcedItemError(error: unknown, fallback: string): SourcedIte
   return new SourcedItemError(fallback, hint);
 }
 
-/** Recusa do servidor ao gravar o orçamento por causa de item cotado; `null` = não é daqui. */
-export function sourcedSaveError(error: unknown): SourcedItemError | null {
-  const hint = field(error, 'hint');
-  if (!hint?.startsWith('item_fora')) return null;
-  return new SourcedItemError(HINT_MESSAGES[hint] ?? HINT_MESSAGES.item_fora, hint);
-}
-
 export const isSecondFactorRefusal = (error: unknown): boolean =>
   field(error, 'hint') === 'segundo_fator';
