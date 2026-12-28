@@ -259,7 +259,6 @@ Deno.serve(async (req) => {
           challenge_id: row.challenge_id,
           metadata: {
             reason: "email_dispatch_failed",
-            otp_preview: row.otp_plain.slice(0, 2) + "****",
             step: "request",
           },
         });

@@ -10,15 +10,15 @@
  *
  * O que faz (service_role, transacional por passo):
  *   1. profiles: zera PII (nome, email, telefone, avatar, departamento,
- *      preferências, bitrix_id) — is_active continua true: só desativa
- *      depois do ban confirmar, senão uma falha no passo 3 deixaria
- *      conta logável com perfil morto.
- *   2. login_attempts: apaga as linhas do usuário (email + user_id).
- *   3. auth.users: anonimiza e-mail/telefone/user_metadata e bane a
- *      conta (~100 anos) — passo irreversível, por último: se um wipe
- *      anterior falhar o usuário ainda consegue logar e retentar.
- *      Só então marca profiles.is_active=false.
- *   4. Encerra todas as sessões do usuário (revoke + signOut global).
+ *      preferências, bitrix_id).
+ *   2. login_attempts: apaga as linhas do usuário (email + user_id); se não
+ *      der para apagar tudo, responde 500 aqui e o usuário repete. Depois
+ *      apaga consent_logs (falha só é reportada).
+ *   3. profiles.is_active=false, antes do passo irreversível.
+ *   4. auth.users: anonimiza e-mail/telefone/user_metadata e bane a
+ *      conta (~100 anos) — passo irreversível, por último; se falhar,
+ *      is_active volta a true.
+ *   5. Encerra todas as sessões do usuário (revoke + signOut global).
  *
  * O que NÃO faz (documentado):
  *   - Não apaga auth.users nem linhas de negócio (quotes/orders/carts):
@@ -214,8 +214,23 @@ Deno.serve(async (req: Request) => {
       }
     }
     if (attemptsErr) {
-      // Não é fatal: perfil já foi anonimizado; loga e segue.
+      // Para antes da desativação: a conta segue logável para o usuário repetir.
       log.warn("login_attempts_wipe_failed", { error: attemptsErr.message });
+      const meta = extractRequestMeta(req);
+      await writeAuditEntry(supabaseAdmin, {
+        user_id: userId,
+        action: "anonymize_user.login_attempts_pending",
+        resource_type: "login_attempts",
+        resource_id: userId,
+        ip_address: meta.ip,
+        user_agent: meta.ua,
+        details: { deleted_rows: attemptsWiped },
+        request_id: requestId,
+        started_at: new Date().toISOString(),
+        status: "partial",
+        source: "edge:anonymize-user",
+      });
+      return jsonRes(corsHeaders, { error: "login_attempts_wipe_failed" }, 500);
     }
     // 2b) Consentimentos (LGPD, art. 18 VI): o direito de eliminacao inclui a base
     //     legal registrada em consent_logs. A tabela e append-only por trigger e so
@@ -439,7 +454,7 @@ Deno.serve(async (req: Request) => {
         // A desativação roda antes do ban e aborta no fracasso — ao
         // chegar aqui `deactivated` é sempre true (não há pendência).
         deactivated,
-        login_attempts: attemptsErr ? "failed" : (attemptsWiped),
+        login_attempts: attemptsWiped,
         consents: consentsErr ? "failed" : consentsPurged,
         sessions: sessionsWiped ? "revoked" : "partial",
       },

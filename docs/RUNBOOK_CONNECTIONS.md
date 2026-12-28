@@ -139,10 +139,10 @@ Se `current_setting(..., true)` retornar `NULL`, o cron vai falhar com erro de U
 
 ## 🩺 Endpoints de Diagnóstico do `crm-db-bridge`
 
-Todos exigem `Authorization: Bearer <token de usuário>` (sem credencial: 401) e
-papel de supervisor ou acima (`dev`, `admin`, `supervisor`, `manager`,
-`coordenador`). `creds_health` exige ainda sessão com MFA (AAL2). Respondem
-mesmo com o breaker aberto.
+Todos exigem `Authorization: Bearer <token de usuário>` (sem credencial: 401).
+`ping` responde a qualquer usuário do sistema; os demais exigem papel de
+supervisor ou acima (`dev`, `admin`, `supervisor`, `manager`, `coordenador`), e
+`creds_health` exige ainda sessão com MFA (AAL2). Respondem com o breaker aberto.
 
 ```
 GET  /functions/v1/crm-db-bridge?op=ping            → liveness

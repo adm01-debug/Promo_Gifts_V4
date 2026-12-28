@@ -17,6 +17,7 @@ import {
   hasMutationTarget,
   INTERNAL_ADDRESS_ALIAS,
   isCrmTable,
+  isTableSellerScoped,
   isRestrictedWriteRole,
   isSellerScopedRole,
   isTransientCrmFailure,
@@ -58,6 +59,9 @@ function currentRequestId(): string | undefined {
 }
 function currentCorsHeaders(): Record<string, string> {
   return requestCtx.getStore()?.corsHeaders ?? {};
+}
+function crmErrorResponse(error: unknown, opts: Parameters<typeof safeErrorResponse>[1]): Response {
+  return safeErrorResponse(error, { ...opts, corsHeaders: currentCorsHeaders(), requestId: currentRequestId() });
 }
 
 let cachedCrmClient: SupabaseClient | null = null;
@@ -522,13 +526,16 @@ async function resolveCrmSellerId(
   if (!userEmail) {
     return { error: jsonResponse({ error: "Usuário sem e-mail para mapeamento no CRM" }, 403) };
   }
-  const { data, error, status } = await crm
+  // Sem diferença de maiúscula no banco; a igualdade exata é conferida depois de normalizar.
+  const normalizedEmail = userEmail.trim().toLowerCase();
+  const { data: candidates, error, status } = await crm
     .from("users")
-    .select("id")
-    .eq("email", userEmail.trim().toLowerCase())
+    .select("id,email")
+    .ilike("email", escapeLikePattern(normalizedEmail))
     .eq("is_active", true)
     .eq("is_vendedor", true)
-    .limit(2);
+    .limit(10);
+  const data = candidates?.filter((row) => String(row.email).trim().toLowerCase() === normalizedEmail);
   if (error) {
     const mappedStatus = mapPostgrestErrorStatus(error, status);
     return { error: jsonResponse({ error: "Falha ao mapear vendedor no CRM", code: error.code }, mappedStatus) };
@@ -733,7 +740,7 @@ async function handleInsert(crm: SupabaseClient, body: CrmQuery): Promise<Respon
 
   if (error) {
     if (isOptionalQuoteTable(table) && isMissingTableError(error, table)) return createOptionalWriteError(table);
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] CRM insert error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
+    return crmErrorResponse(error, { logLabel: "[crm-db-bridge] CRM insert error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
   }
   return jsonResponse({ data: result, count: result?.length || 0 });
 }
@@ -756,7 +763,7 @@ async function handleUpdate(crm: SupabaseClient, body: CrmQuery): Promise<Respon
   }
   if (error) {
     if (isOptionalQuoteTable(table) && isMissingTableError(error, table)) return createOptionalWriteError(table);
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] CRM update error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
+    return crmErrorResponse(error, { logLabel: "[crm-db-bridge] CRM update error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
   }
   return jsonResponse({ data: result, count: result?.length || 0 });
 }
@@ -774,7 +781,7 @@ async function handleDelete(crm: SupabaseClient, body: CrmQuery): Promise<Respon
   const { error, status } = await query;
   if (error) {
     if (isOptionalQuoteTable(table) && isMissingTableError(error, table)) return createOptionalWriteError(table);
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] CRM delete error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
+    return crmErrorResponse(error, { logLabel: "[crm-db-bridge] CRM delete error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
   }
   return jsonResponse({ data: null, success: true });
 }
@@ -797,7 +804,7 @@ async function handleSelect(crm: SupabaseClient, body: CrmQuery, sellerId?: numb
     const { data, error, status } = await query.eq("id", id).single();
     if (error) {
       if (isOptionalQuoteTable(table) && isMissingTableError(error, table)) return createOptionalSelectFallback(table, true);
-      return safeErrorResponse(error, { logLabel: "[crm-db-bridge] SELECT single error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
+      return crmErrorResponse(error, { logLabel: "[crm-db-bridge] SELECT single error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
     }
     return jsonResponse({ data: stripInternalRelations(data), count: 1 });
   }
@@ -823,7 +830,7 @@ async function handleSelect(crm: SupabaseClient, body: CrmQuery, sellerId?: numb
         code: "statement_timeout",
       }, 504);
     }
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] SELECT list error", publicMessage: "db_error", status: mappedStatus });
+    return crmErrorResponse(error, { logLabel: "[crm-db-bridge] SELECT list error", publicMessage: "db_error", status: mappedStatus });
   }
   return jsonResponse({ data: stripInternalRelations(data || []), count });
 }
@@ -854,7 +861,7 @@ async function handleSearch(crm: SupabaseClient, body: CrmQuery, sellerId?: numb
         code: "statement_timeout",
       }, 504);
     }
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] search error", publicMessage: "db_error", status: mappedStatus });
+    return crmErrorResponse(error, { logLabel: "[crm-db-bridge] search error", publicMessage: "db_error", status: mappedStatus });
   }
   const records = stripInternalRelations(data || []);
   return jsonResponse({ data: records, count: records.length });
@@ -892,7 +899,7 @@ Deno.serve((req) => {
     if (auth.error) return auth.error;
 
     const canReadDiagnostics = ["dev", "admin", "supervisor", "manager", "coordenador"].includes(auth.userRole);
-    if (diagOp && !canReadDiagnostics) {
+    if (diagOp && diagOp !== "ping" && !canReadDiagnostics) {
       return jsonResponse({ error: "Permissao insuficiente para diagnosticos" }, 403);
     }
     if (diagOp === "creds_health" && auth.aal !== "aal2") {
@@ -1038,8 +1045,12 @@ Deno.serve((req) => {
       return circuitOpenResponse(new CircuitOpenError("crm-db"), corsHeaders);
     }
 
+    // Tabela sem dono (fornecedores, transportadoras) não exige vínculo de vendedor na leitura.
+    const touchedTables = operation === "batch" ? (body.queries ?? []).map((q) => q.table) : [table];
+    const needsSellerLink = mutatingOperation ||
+      touchedTables.some((name) => !isCrmTable(name) || isTableSellerScoped(name));
     let crmSellerId: number | undefined;
-    if (sellerScoped) {
+    if (sellerScoped && needsSellerLink) {
       const sellerMapping = await resolveCrmSellerId(crm, auth.userId, auth.userEmail);
       if (sellerMapping.error) {
         if (isTransientCrmFailure(sellerMapping.error.status)) breaker.recordFailure();
@@ -1076,7 +1087,7 @@ Deno.serve((req) => {
   } catch (error: unknown) {
     breaker.recordFailure();
     const elapsed = Math.round(performance.now() - reqStartedAt);
-    return safeErrorResponse(error, { logLabel: `[crm-db-bridge] [req_id=${requestId}] unhandled error`, publicMessage: "internal_error", status: 500 });
+    return crmErrorResponse(error, { logLabel: `[crm-db-bridge] [req_id=${requestId}] unhandled error`, publicMessage: "internal_error", status: 500 });
   }
   });
 });

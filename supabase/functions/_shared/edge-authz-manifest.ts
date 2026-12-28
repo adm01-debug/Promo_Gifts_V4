@@ -131,7 +131,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "step-up-verify": { category: "authenticated", rationale: "MFA step-up — quem está fazendo" },
   "validate-access": { category: "authenticated", rationale: "Validação de acesso pós-login" },
   "force-global-logout": { category: "authenticated", rationale: "Logout global do próprio user" },
-  "secure-upload": { category: "authenticated", rationale: "Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
+  "secure-upload": { category: "authenticated", rationale: "Envio de arquivo com conferência (tipo real, tamanho, extensão dupla e conteúdo ativo em SVG/PDF) — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
 
   // ---------------- Supervisor (admin) ----------------
   "run-workflow": { category: "supervisor", rationale: "Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth", enforcedBy: "shared-authorize" },
