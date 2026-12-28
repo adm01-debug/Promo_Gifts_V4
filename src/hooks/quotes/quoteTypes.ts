@@ -144,6 +144,8 @@ export interface Quote {
   discount_approval_status?: 'approved' | 'expired' | 'pending' | 'rejected' | null;
   /** ISO timestamp da última resposta de aprovação de desconto (espelho do DAR). */
   discount_approved_at?: string | null;
+  /** Coluna `quotes.sent_at`: quando a proposta foi enviada ao cliente. */
+  sent_at?: string | null;
 }
 
 export interface PersonalizationTechnique {

@@ -1,5 +1,16 @@
 import '@testing-library/jest-dom';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+
+// `KitAIPromptDialog` consulta o guia via `useSearchParams`; sem Router ele
+// explode. Cada render ganha um MemoryRouter por padrão e quem precisar de
+// rota própria passa `wrapper` (opções sobrescrevem o padrão).
+const render = (ui: ReactNode, opts?: Parameters<typeof rtlRender>[1]) =>
+  rtlRender(ui, {
+    ...opts,
+    wrapper:
+      opts?.wrapper ??
+      (({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>),
+  });
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -88,7 +99,7 @@ describe('escolha da caixa', () => {
   });
 
   it('o selo de melhor ajuste fica na caixa recomendada em qualquer ordem', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(
       selector([
         box('z', 'Zulu', {
@@ -100,8 +111,10 @@ describe('escolha da caixa', () => {
         box('a', 'Alfa'),
       ]),
     );
-    await user.click(screen.getByRole('combobox', { name: 'Ordenar' }));
-    await user.click(screen.getByRole('option', { name: 'Nome' }));
+    // O `pointerdown` do Radix não abre o menu no jsdom; o teclado é o caminho
+    // real do componente e não depende de layout.
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Ordenar' }), { key: 'Enter' });
+    await user.click(await screen.findByRole('option', { name: 'Nome' }));
     const badge = screen.getByText('Melhor ajuste estimado');
     expect(badge.closest('.rounded-xl')).toHaveTextContent('Zulu');
   });
@@ -325,10 +338,13 @@ describe('sugestão por IA', () => {
       data: {
         suggestion: {
           kit_type: 'montado',
-          box_keywords: [],
-          item_keywords: [],
+          // O contrato exige 1-4 palavras de caixa e 3-6 de item; o mock
+          // anterior vinha vazio e o schema descartava a resposta inteira.
+          box_keywords: ['Alfa'],
+          item_keywords: ['Caneca', 'brinde', 'souvenir'],
           target_price_brl: { min: 0, max: 500 },
           narrative: 'Kit',
+          title: 'Kit sugerido',
         },
       },
       error: null,

@@ -6,6 +6,7 @@
  * ninguém restaura o orçamento de outra conta e nada é apagado.
  */
 import { CHAVE_BASE } from '@/hooks/quotes/draftSlots';
+import { QUOTE_DRAFT_KEY_PREFIX } from '@/hooks/quotes/quoteDraftApply';
 import { logger } from '@/lib/logger';
 
 const CHAVE_DO_DONO = 'quote_builder_draft_user';

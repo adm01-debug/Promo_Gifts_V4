@@ -108,7 +108,7 @@ export async function fetchSupplyRuleHistory(ruleId: string): Promise<SupplyRule
       .select('user_id, full_name')
       .in('user_id', authorIds);
     if (profilesError) throw profilesError;
-    for (const p of profiles ?? []) names.set(p.user_id, p.full_name);
+    for (const p of profiles ?? []) { if (p.user_id) names.set(p.user_id, p.full_name ?? ''); }
   }
   return rows
     .map((row) => ({ ...row, author: names.get(row.changedBy ?? '') ?? null }))

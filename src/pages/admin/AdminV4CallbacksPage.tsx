@@ -300,7 +300,7 @@ export default function AdminV4CallbacksPage() {
           ))}
         </div>
 
-        <TruncationNotice shown={data?.length ?? 0} limit={filters.limit} />
+        <TruncationNotice shown={data?.length ?? 0} limit={filters.limit ?? 50} />
 
         {/* Gráficos */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
