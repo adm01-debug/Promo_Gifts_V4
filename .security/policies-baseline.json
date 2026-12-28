@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-25T19:11:06.755Z",
+  "generated_at": "2026-12-28T20:33:51.841Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
+  "sha256": "e15b8258bb1271d4db1278851a9156f05d975bf6f82b793d7992446b5188401d",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -583,7 +583,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "((time_id IS NOT NULL) AND (time_id = ( SELECT x.time_id\n   FROM acesso_usuario x\n  WHERE ((x.user_id = auth.uid()) OR (x.auth_user_id = auth.uid()))\n LIMIT 1)))",
+      "qual": "((time_id IS NOT NULL) AND (time_id = acesso_meu_time_id()))",
       "with_check": ""
     },
     {
@@ -603,7 +603,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
+      "qual": "(( SELECT (auth.jwt() ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
       "with_check": ""
     },
     {
@@ -623,7 +623,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "can_view_audit_logs(( SELECT auth.uid() AS uid))",
+      "qual": "( SELECT can_view_audit_logs(auth.uid()) AS can_view_audit_logs)",
       "with_check": ""
     },
     {
@@ -663,7 +663,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))",
+      "qual": "(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev))",
       "with_check": ""
     },
     {
@@ -673,7 +673,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(is_admin_strict(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))",
+      "qual": "(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) AND (( SELECT is_dev(auth.uid()) AS is_dev) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))",
       "with_check": ""
     },
     {
@@ -683,7 +683,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(is_admin_strict(auth.uid()) OR is_dev(auth.uid()) OR (auth.uid() = user_id))",
+      "qual": "(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev) OR (user_id = ( SELECT auth.uid() AS uid)))",
       "with_check": ""
     },
     {
@@ -693,7 +693,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(auth.uid() = user_id)",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -1725,6 +1725,36 @@
       "cmd": "DELETE",
       "qual": "is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
       "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_external_aliases",
+      "policyname": "category_external_aliases_admin_write",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
+      "with_check": "has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_external_aliases",
+      "policyname": "category_external_aliases_select_authenticated",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_external_aliases",
+      "policyname": "category_external_aliases_write_service",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
     },
     {
       "schemaname": "public",
@@ -2969,6 +2999,16 @@
     {
       "schemaname": "public",
       "tablename": "discount_approval_audit",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND (EXISTS ( SELECT 1\n   FROM discount_approval_requests r\n  WHERE ((r.id = discount_approval_audit.request_id) AND coordenador_ve_orcamento(r.quote_id)))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "discount_approval_audit",
       "policyname": "daa_no_direct_write_delete",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
@@ -3004,6 +3044,16 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(can_view_all_sales() OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR (EXISTS ( SELECT 1\n   FROM discount_approval_requests r\n  WHERE ((r.id = discount_approval_audit.request_id) AND (r.seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "discount_approval_requests",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
       "with_check": ""
     },
     {
@@ -8248,6 +8298,26 @@
     },
     {
       "schemaname": "public",
+      "tablename": "quote_commercial_rules",
+      "policyname": "quote_commercial_rules_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT auth.uid() AS uid) IS NOT NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_commercial_rules",
+      "policyname": "quote_commercial_rules_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_coord_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": "is_coord_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
       "tablename": "quote_drafts",
       "policyname": "Users can manage own drafts",
       "permissive": "PERMISSIVE",
@@ -8288,6 +8358,26 @@
     },
     {
       "schemaname": "public",
+      "tablename": "quote_history",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_item_personalizations",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND (EXISTS ( SELECT 1\n   FROM quote_items i\n  WHERE ((i.id = quote_item_personalizations.quote_item_id) AND coordenador_ve_orcamento(i.quote_id)))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "quote_item_personalizations",
       "policyname": "qip_delete_own_quote",
       "permissive": "PERMISSIVE",
@@ -8324,6 +8414,16 @@
       "roles": "{authenticated}",
       "cmd": "UPDATE",
       "qual": "(EXISTS ( SELECT 1\n   FROM (quote_items qi\n     JOIN quotes q ON ((q.id = qi.quote_id)))\n  WHERE ((qi.id = quote_item_personalizations.quote_item_id) AND ((q.seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_items",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
       "with_check": ""
     },
     {
@@ -8409,6 +8509,16 @@
     {
       "schemaname": "public",
       "tablename": "quote_versions",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_versions",
       "policyname": "quote_versions_select_scope",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
@@ -8425,6 +8535,16 @@
       "cmd": "INSERT",
       "qual": "",
       "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quotes",
+      "policyname": "coordenador_le",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND user_is_org_member(organization_id))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
