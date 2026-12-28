@@ -18552,7 +18552,9 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/_shared/zod-validate.ts": [
-   "supabase/functions/_shared/contracts/_zod.ts"
+   "supabase/functions/_shared/contracts/_zod.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
+   "supabase/functions/_shared/contracts/parse.ts"
   ],
   "supabase/functions/ai-recommendations/index.ts": [
    "supabase/functions/_shared/ai-usage.ts",
@@ -18560,10 +18562,10 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/external-fetch.ts",
-   "supabase/functions/_shared/json-parser.ts",
    "supabase/functions/_shared/kill_switch.ts",
    "supabase/functions/_shared/log-safety.ts",
-   "supabase/functions/_shared/rate-limiter.ts"
+   "supabase/functions/_shared/rate-limiter.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/ai-recommendations/kill_switch_contract_test.ts": [
    "supabase/functions/ai-recommendations/index.ts"
@@ -18582,7 +18584,8 @@
    "supabase/functions/_shared/authorize.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts"
+   "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/app-vitals-ingest/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -18691,7 +18694,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/external-fetch.ts",
-   "supabase/functions/_shared/log-safety.ts"
+   "supabase/functions/_shared/log-safety.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/collections-watcher/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -18709,7 +18713,8 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/external-fetch.ts",
-   "supabase/functions/_shared/log-safety.ts"
+   "supabase/functions/_shared/log-safety.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/comparison-price-watcher/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -18737,7 +18742,8 @@
    "supabase/functions/_shared/audit-log.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/contract-check/index.ts": [
    "supabase/functions/_shared/authorize.ts",
@@ -18762,7 +18768,8 @@
   "supabase/functions/crm-callback-reprocess/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts"
+   "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/crm-db-bridge/index.ts": [
    "supabase/functions/_shared/authorize.ts",
@@ -18774,11 +18781,13 @@
    "supabase/functions/_shared/external-fetch.ts",
    "supabase/functions/_shared/kill_switch.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/zod-validate.ts",
    "supabase/functions/crm-db-bridge/query-policy.ts"
   ],
   "supabase/functions/detect-new-device/index.ts": [
    "supabase/functions/_shared/authorize.ts",
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/dp-colaboradores-bridge/index.ts": [
    "supabase/functions/_shared/contracts/_zod.ts",
@@ -18818,7 +18827,8 @@
    "supabase/functions/_shared/bot-protection.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
-   "supabase/functions/_shared/external-fetch.ts"
+   "supabase/functions/_shared/external-fetch.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/ema-pipeline-health/index.ts": [
    "supabase/functions/_shared/authorize.ts",
@@ -18858,7 +18868,8 @@
    "supabase/functions/_shared/bot-protection.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
-   "supabase/functions/_shared/error-response.ts"
+   "supabase/functions/_shared/error-response.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/favorites-watcher/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -18873,6 +18884,7 @@
   ],
   "supabase/functions/freight-quote/index.ts": [
    "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/external-fetch.ts",
    "supabase/functions/_shared/freightQuoteContract.ts",
@@ -18881,7 +18893,8 @@
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/full-op-diagnostics/index.ts": [
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/generate-ad-image/index.ts": [
    "supabase/functions/_shared/ai-credentials.ts",
@@ -18909,6 +18922,7 @@
   ],
   "supabase/functions/generate-mockup/index.ts": [
    "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/kill_switch.ts",
    "supabase/functions/_shared/zod-validate.ts",
@@ -18951,6 +18965,7 @@
   ],
   "supabase/functions/image-proxy/index.ts": [
    "supabase/functions/_shared/bot-protection.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/external-fetch.ts",
    "supabase/functions/_shared/zod-validate.ts"
@@ -18959,7 +18974,8 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts"
+   "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/kit-ai-builder/index.ts": [
    "supabase/functions/_shared/ai-credentials.ts",
@@ -18975,6 +18991,7 @@
    "supabase/functions/_shared/ai-credentials.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/bot-protection.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/error-response.ts",
    "supabase/functions/_shared/external-fetch.ts",
@@ -19004,39 +19021,45 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts",
    "supabase/functions/magazine-import-local/logic.ts"
   ],
   "supabase/functions/magazine-public-react/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts"
+   "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/magazine-public-view/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts"
+   "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/magazine-reader-state-read/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts"
+   "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/magazine-reader-state-write/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts"
+   "supabase/functions/_shared/structured-logger.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/magic-up-score/index.ts": [
    "supabase/functions/_shared/ai-credentials.ts",
    "supabase/functions/_shared/ai-usage.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/bot-protection.ts",
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/manage-users/index.ts": [
    "supabase/functions/_shared/authorize.ts",
@@ -19070,14 +19093,16 @@
    "supabase/functions/_shared/mcp-scopes.ts",
    "supabase/functions/_shared/mcp-violations.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/supabase-client-adapter.ts"
+   "supabase/functions/_shared/supabase-client-adapter.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/mcp-keys-revoke/index.ts": [
    "supabase/functions/_shared/audit-log.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/mcp-violations.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/supabase-client-adapter.ts"
+   "supabase/functions/_shared/supabase-client-adapter.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/mcp-keys-rotate/index.ts": [
    "supabase/functions/_shared/audit-log.ts",
@@ -19085,7 +19110,8 @@
    "supabase/functions/_shared/mcp-scopes.ts",
    "supabase/functions/_shared/mcp-violations.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/supabase-client-adapter.ts"
+   "supabase/functions/_shared/supabase-client-adapter.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/mcp-keys-update/index.ts": [
    "supabase/functions/_shared/audit-log.ts",
@@ -19093,7 +19119,8 @@
    "supabase/functions/_shared/mcp-scopes.ts",
    "supabase/functions/_shared/mcp-violations.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/supabase-client-adapter.ts"
+   "supabase/functions/_shared/supabase-client-adapter.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/mcp-query/index.ts": [
    "supabase/functions/_shared/request-id.ts",
@@ -19131,7 +19158,8 @@
   ],
   "supabase/functions/notify-quote-client-response/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts"
+   "supabase/functions/_shared/credentials.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/ownership-audit/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -19197,9 +19225,12 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/error-response.ts",
    "supabase/functions/_shared/rate-limiter.ts",
-   "supabase/functions/_shared/security.ts"
+   "supabase/functions/_shared/security.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/receive-crm-callback/index.ts": [
+   "supabase/functions/_shared/contracts/index.ts",
+   "supabase/functions/_shared/contracts/schemas/receive-crm-callback.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/rate-limiter.ts",
@@ -19222,12 +19253,14 @@
   "supabase/functions/run-workflow/index.ts": [
    "supabase/functions/_shared/ai-usage.ts",
    "supabase/functions/_shared/authorize.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/json-parser.ts",
    "supabase/functions/_shared/kill_switch.ts",
    "supabase/functions/_shared/log-safety.ts",
-   "supabase/functions/_shared/rate-limiter.ts"
+   "supabase/functions/_shared/rate-limiter.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/secrets-manager/index.ts": [
    "supabase/functions/_shared/audit-log.ts",
@@ -19267,6 +19300,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/dispatcher-auth.ts",
    "supabase/functions/_shared/supabase-client-adapter.ts",
+   "supabase/functions/_shared/zod-validate.ts",
    "supabase/functions/send-notification/template.ts"
   ],
   "supabase/functions/send-scheduled-reports/index.ts": [
@@ -19344,7 +19378,8 @@
    "supabase/functions/_shared/structured-logger.ts"
   ],
   "supabase/functions/verify-email/index.ts": [
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/visual-search/index.ts": [
    "supabase/functions/_shared/ai-usage.ts",
@@ -19365,6 +19400,7 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/bot-protection.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/zod-validate.ts",
    "supabase/functions/voice-agent/parseAiResponse.ts",
    "supabase/functions/voice-agent/systemPrompt.ts"
   ],

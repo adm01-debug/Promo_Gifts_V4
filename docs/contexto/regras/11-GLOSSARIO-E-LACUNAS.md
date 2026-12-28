@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `07b93679cb` · branch `main` · 2026-12-27 23:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `709fcaf654` · branch `main` · 2026-12-28 02:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `mockup_credits` | MANTIDO (catalogado 2026-12-09): Conta de créditos (em R) por usuário para pagar geração de mockup por IA, com saldo e limites diário e \| Uso: Só o gatilho trg_mgj_charge_credits (baseline:106740, função charge_mockup_credits_for_job :2399) e a RPC reset_mockup_credit_limits (:70831), nenhuma com… \|\| Anterior: Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período. | 13 colunas | migration |
 | `mockup_drafts` | Estado salvo de um rascunho de mockup por usuário e draft_key, incluindo produto, cliente, técnica, áreas e dados de logo. | 13 colunas | migration |
 | `mockup_generation_jobs` | MANTIDO (catalogado 2026-12-09): Pedido em lote de geração de mockups por IA (produto, técnica, cores, áreas, estado, contagens e custo estimado em \| Uso: Só gatilhos do próprio banco: trg_mgj_calculate_cost, trg_mgj_charge_credits, trg_mgj_increment_template_usage (baseline:106736-106744) e… \|\| Anterior: Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job. | 27 colunas | migration |
-| … +685 linhas — lista completa em `context.json` | | | |
+| … +684 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -648,7 +648,7 @@
 | coluna | coluna `subject` usada no código não existe no schema de `notification_templates` |  |
 | tabela | tabela `...` usada no código não existe nas migrations/types do repo | `src/lib/supabase-untyped.ts`<br>`supabase/migrations/20260621235500_faxina_restore_18_frontend_referenced_tables_APLICADO.sql` |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/check-select-columns.mjs` |
-| … +296 linhas — lista completa em `context.json` | | |
+| … +297 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

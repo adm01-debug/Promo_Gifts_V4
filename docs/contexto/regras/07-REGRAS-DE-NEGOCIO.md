@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `07b93679cb` · branch `main` · 2026-12-27 23:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `709fcaf654` · branch `main` · 2026-12-28 02:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2173,7 +2173,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | LeadTimeIssueCode | invalid_input \| personalization_lead_time \| supplier_lead_time | `src/lib/lead-time/types.ts` |
 | SupplierLeadTimeSource | product_exception \| supplier_default | `src/lib/lead-time/types.ts` |
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
-| … +131 linhas — lista completa em `context.json` | | |
+| … +130 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2779,7 +2779,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **bodySchema** (`supabase/functions/bulk-random-passwords/index.ts`, z.object):
   ```ts
-  { mode: z.enum(["dry_run", "apply"]).optional(), // Numéricos sem teto aqui: o handler já faz Math.min/Math.max nos // valores (clamp existente) — capar no schema converteria um pedido // apply em dry_run silencioso via fallback {}. length: z.number().optional(), includeUpper: z.boolean().optional(), includeLower: z.boolean().optional(), includeDigits: z.boolean().optional(), includeSymbols: z.boolean().optional(), excludeEmails: z.array(z.string().max(320)).optional(), onlyEmails: z.array(z.string().max(320)).optional(), maxUsers: z.number().optional(), pageSize: z.number().optional(), }
+  { mode: z.enum(["dry_run", "apply"]).optional(), // Numéricos sem teto aqui: o handler já faz Math.min/Math.max nos valores. length: z.number().optional(), includeUpper: z.boolean().optional(), includeLower: z.boolean().optional(), includeDigits: z.boolean().optional(), includeSymbols: z.boolean().optional(), excludeEmails: z.array(z.string().max(320)).optional(), onlyEmails: z.array(z.string().max(320)).optional(), maxUsers: z.number().optional(), pageSize: z.number().optional(), }
   ```
 - **CategoriesRequestSchema** (`supabase/functions/categories-api/index.ts`, z.object):
   ```ts
@@ -2805,6 +2805,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **BodySchema** (`supabase/functions/connection-tester/index.ts`, z.object):
   ```ts
   { action: z.enum(["test", "last_test", "test_history", "last_test_full", "consecutive_failures_overview"]).optional().default("test"), type: z.enum(["supabase", "bitrix24", "promo_champions", "n8n", "mcp", "webhook_outbound"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum(["promobrind", "crm"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }
+  ```
+- **BodySchema** (`supabase/functions/connections-hub-audit/index.ts`, z.object):
+  ```ts
+  { confirm: z.boolean().optional(), action: z.string().max(100).optional(), }
   ```
 - **BodySchema** (`supabase/functions/crm-callback-reprocess/index.ts`, z.union):
   ```ts
@@ -3049,14 +3053,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **BodySchema** (`supabase/functions/rate-limit-check/index.ts`, z.object):
   ```ts
   { endpoint: z.enum(['login', 'api', 'ai', 'approval']).default('api'), }
-  ```
-- **EventTypeEnum** (`supabase/functions/receive-crm-callback/index.ts`, z.enum):
-  ```ts
-  ALLOWED_EVENT_TYPES
-  ```
-- **CallbackSchema** (`supabase/functions/receive-crm-callback/index.ts`, z.object):
-  ```ts
-  { external_quote_id: z.string().uuid(), crm_quote_id: z.string().uuid().optional(), event_type: EventTypeEnum, status: z.string().optional(), occurred_at: z.string().datetime({ offset: true }), payload: z .object({ order_id: z.string().uuid().optional(), order_number: z.string().max(64).optional(), rejection_reason: z.string().max(2000).optional(), approved_by: z.string().max(255).optional(), total_value: z.number().finite().optional(), }) .catchall(z.any()) .default({}), }
   ```
 - **QuerySchema** (`supabase/functions/rls-matrix-export/index.ts`, z.object):
   ```ts
@@ -5580,14 +5576,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return new Response( JSON.stringify({ error: message }), { status: 400, headers: { 'Content-Type': 'application/json', ...headers }, } );
   ```
-- **buildValidationErrorBody(code: ErrorCode, message: string, fields: ValidationFieldError[] = [])** — `supabase/functions/_shared/zod-validate.ts`
-  ```
-  return { code, message, fields };
-  ```
-- **validationErrorResponse(body: ValidationErrorBody, corsHeaders: Record<string, string>, status = 422)** — `supabase/functions/_shared/zod-validate.ts`
-  ```
-  return new Response( JSON.stringify({ ...body, error: body.message }), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "X-Error-Code": body.code, }, } );
-  ```
 - **invalidJsonResponse(opts: ResponseOptions = {})** — `supabase/functions/_shared/contracts/errors.ts`
   ```
   return buildResponse(400, { code: "invalid_json", message: "Request body is not valid JSON.", fields: [], version: opts.version, request_id: opts.requestId, }, opts);
@@ -7123,7 +7111,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1626 linhas — lista completa em `context.json` | |
+| … +1625 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7258,7 +7246,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28122 testes em 2877 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28129 testes em 2878 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7562,7 +7550,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2577 linhas — lista completa em `context.json` | | |
+| … +2578 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7573,6 +7561,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `added` | `src/lib/query-config.ts` |
 | `updated` | `src/lib/query-config.ts` |
 | `change` | `src/pages/products/seller-carts/cartViewModeTelemetry.ts` |
+| `retry_and_cleanup` | `supabase/functions/connections-hub-audit/index.ts` |
 | `create` | `supabase/functions/manage-users/index.ts` |
 | `delete` | `supabase/functions/manage-users/index.ts` |
 | `promote_role` | `supabase/functions/manage-users/index.ts` |
@@ -8044,4 +8033,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
-| … +1829 linhas — lista completa em `context.json` | |
+| … +1823 linhas — lista completa em `context.json` | |

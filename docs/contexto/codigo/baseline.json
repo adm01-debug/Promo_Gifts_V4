@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "07b93679cb6a73b795302879e7fc5c227143f801",
+  "commit": "709fcaf654f1d2a13c809fc5f248e427031a2f59",
   "branch": "main",
-  "data_commit": "2026-12-27T23:02:51Z",
+  "data_commit": "2026-12-27T23:16:25-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "709fcaf6",
+    "data": "2026-12-27",
+    "assunto": "feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)"
+   },
    {
     "sha": "07b93679",
     "data": "2026-12-27",
@@ -126,14 +131,9 @@
     "sha": "7cf2c369",
     "data": "2026-12-26",
     "assunto": "feat(catalog): categoria deixa de depender do bitrix_id (E8) (#5979)"
-   },
-   {
-    "sha": "cc45105f",
-    "data": "2026-12-26",
-    "assunto": "fix(migrations): remove BEGIN/COMMIT de topo da 20261227161000 (#5970)"
    }
   ],
-  "arquivos_mudados_7d": 670,
+  "arquivos_mudados_7d": 733,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 145
+    "mudancas": 149
    },
    {
     "pasta": "src/pages/admin",
@@ -203,15 +203,15 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 40
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 19
+    "mudancas": 39
    },
    {
     "arquivo": "package.json",
     "mudancas": 19
+   },
+   {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "mudancas": 18
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13394,
-  "arquivos_codigo": 6718,
-  "linhas_codigo": 1222081,
+  "arquivos_total": 13395,
+  "arquivos_codigo": 6719,
+  "linhas_codigo": 1221952,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 660,
   "migrations": 3482,
   "cron_jobs": 195,
-  "testes": 3228,
+  "testes": 3229,
   "workflows": 94,
   "scripts": 307,
   "docs_md": 1762
@@ -2084,7 +2084,7 @@
   },
   "supabase/functions": {
    "arquivos": 347,
-   "linhas": 62858
+   "linhas": 62666
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2163,8 +2163,8 @@
    "linhas": 355
   },
   "tests/contracts": {
-   "arquivos": 29,
-   "linhas": 6346
+   "arquivos": 30,
+   "linhas": 6409
   },
   "tests/db": {
    "arquivos": 13,
@@ -2446,7 +2446,7 @@
   },
   {
    "arquivo": "supabase/functions/crm-db-bridge/index.ts",
-   "linhas": 1087
+   "linhas": 1083
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -2490,7 +2490,7 @@
   }
  ],
  "qualidade": {
-  "any": 700,
+  "any": 699,
   "console_log": 1329,
   "ts_ignore": 0,
   "eslint_disable": 24,

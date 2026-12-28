@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `07b93679cb6a73b795302879e7fc5c227143f801` (2026-12-27T23:02:51Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `709fcaf654f1d2a13c809fc5f248e427031a2f59` (2026-12-27T23:16:25-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6210), SQL (4285), Markdown (1762), JavaScript (479), JSON (170), YAML (122), Shell (36), Python (34)
+- linguagens: TypeScript (6211), SQL (4285), Markdown (1762), JavaScript (479), JSON (170), YAML (122), Shell (36), Python (34)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13394 |
-| arquivos_codigo | 6718 |
-| linhas_codigo | 1222081 |
+| arquivos_total | 13395 |
+| arquivos_codigo | 6719 |
+| linhas_codigo | 1221952 |
 | rotas | 181 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 660 |
 | migrations | 3482 |
 | cron_jobs | 195 |
-| testes | 3228 |
+| testes | 3229 |
 | workflows | 94 |
 | scripts | 307 |
 | docs_md | 1762 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1116), src/pages (250), recovery/src-legacy (100)
 - hooks: src/hooks (459), recovery/src-legacy (196), src/components (87)
 - servicos_logica: src/lib (351), src/utils (35), src/services (28)
-- testes: tests/ (1172), co-localizado (__tests__) (1162), e2e/ (644)
+- testes: tests/ (1173), co-localizado (__tests__) (1162), e2e/ (644)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/replay-migration-chain (8), scripts/lib (7)
@@ -730,16 +730,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59649 nós · 101809 arestas · 3320 comunidades · grafo do commit `07b93679`
-- comunidades maiores: ref_integrations (780), vitest (746), lucide-react (744), ref_components (662), ref_node_child_process (657), @tanstack/react-query (532), ref_node_fs (504), ref_hooks (497), react (464), sonner (432), react-router-dom (415), ref_types (396)
+- 59650 nós · 101947 arestas · 3270 comunidades · grafo do commit `709fcaf6`
+- comunidades maiores: vitest (1188), ref_components (823), react-router-dom (556), @tanstack/react-query (536), ref_node_child_process (526), ref_integrations (488), react (456), ref_node_fs (440), ref_hooks (438), ref_types (425), ref_utils (422), sonner (413)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (92)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (40)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (19)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (39)
 - package.json (19)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (18)
 - package-lock.json (17)
 - src/integrations/supabase/types.ts (12)
 - docs/coordenacao/conflitos-semanticos.md (10)
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-27 `709fcaf6` feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)
 - 2026-12-27 `07b93679` fix(front): recupera correções que ficaram fora da #6016 (#6037)
 - 2026-12-27 `5235461a` fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)
 - 2026-12-27 `22504659` fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `85b61db4` fix(db): lista de colaboradores do DP volta a responder (#6020)
 - 2026-12-26 `9f5e29f1` fix(db): preflight barra migration superada e reaplicacao antiga (E194) (#6019)
 - 2026-12-26 `b81f134f` feat(security): tela de pendencias de MFA passa a abrir pela rota (#6018)
-- 2026-12-26 `66b5b09f` feat(db): fecha custo de produto por coluna e colecao publica por token (#6016)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

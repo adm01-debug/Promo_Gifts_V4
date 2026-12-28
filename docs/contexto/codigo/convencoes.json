@@ -23,7 +23,7 @@
    "src/services (28)"
   ],
   "testes": [
-   "tests/ (1172)",
+   "tests/ (1173)",
    "co-localizado (__tests__) (1162)",
    "e2e/ (644)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)",
    "fix(front): recupera correções que ficaram fora da #6016 (#6037)",
    "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)",
    "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)",
-   "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)",
-   "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)"
+   "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

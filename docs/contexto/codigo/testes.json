@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 3228,
+ "total": 3229,
  "por_tipo": {
-  "contrato": 81,
+  "contrato": 82,
   "e2e": 686,
   "pytest": 18,
   "qa": 17,
@@ -16,7 +16,7 @@
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1172
+   "arquivos": 1173
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -17646,7 +17646,7 @@
   {
    "arquivo": "supabase/functions/tests/contract-envelope_test.ts",
    "tipo": "contrato",
-   "linhas": 820,
+   "linhas": 863,
    "testa": [],
    "casos": 5
   },
@@ -20166,6 +20166,15 @@
     "supabase/functions/_shared/contracts/schemas/trends-insights.ts"
    ],
    "casos": 70
+  },
+  {
+   "arquivo": "tests/contracts/parse-body-with-schema.test.ts",
+   "tipo": "contrato",
+   "linhas": 63,
+   "testa": [
+    "supabase/functions/_shared/zod-validate.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "tests/contracts/product-webhook.contract.test.ts",
@@ -29427,6 +29436,7 @@
   "supabase/functions/_shared/structured-logger.ts": 1,
   "supabase/functions/_shared/token-revocation.ts": 2,
   "supabase/functions/_shared/url-allowlist.ts": 2,
+  "supabase/functions/_shared/zod-validate.ts": 1,
   "supabase/functions/asia-ingestion/index.ts": 1,
   "supabase/functions/champions-cadencias/index.ts": 1,
   "supabase/functions/connections-auto-test/index.ts": 3,
