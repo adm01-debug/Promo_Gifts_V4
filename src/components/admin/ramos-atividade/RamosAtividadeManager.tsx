@@ -287,9 +287,11 @@ export function RamosAtividadeManager() {
                       size="sm"
                       variant="ghost"
                       className="gap-1.5 text-destructive"
-                      onClick={() =>
-                        setAlvo({ tipo: 'ramo', ramo: no.ramo, segmentos: no.segmentos })
-                      }
+                      // `no` pode estar recortado pela busca: a exclusão apaga o ramo inteiro.
+                      onClick={() => {
+                        const inteiro = arvore.find((a) => a.ramo.id === no.ramo.id) ?? no;
+                        setAlvo({ tipo: 'ramo', ramo: no.ramo, segmentos: inteiro.segmentos });
+                      }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Excluir

@@ -114,7 +114,10 @@ export function RamoFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(proximo) => !salvando && onOpenChange(proximo)}>
-      <DialogContent className="sm:max-w-lg" data-testid="ramo-form-dialog">
+      <DialogContent
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+        data-testid="ramo-form-dialog"
+      >
         <DialogHeader>
           <DialogTitle>{ramo ? 'Editar ramo de atividade' : 'Novo ramo de atividade'}</DialogTitle>
           <DialogDescription>
@@ -149,6 +152,8 @@ export function RamoFormDialog({
               className="mt-1.5 h-9 font-mono"
               maxLength={RAMO_SLUG_MAX}
               value={valores.slug}
+              // Filtros salvos e links apontam para o identificador: não muda depois de criado.
+              readOnly={Boolean(ramo)}
               aria-invalid={Boolean(erros.slug)}
               onChange={(e) => {
                 setSlugTocado(true);
@@ -156,8 +161,9 @@ export function RamoFormDialog({
               }}
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Identificador usado nas URLs do catalogo. Gerado a partir do nome enquanto voce nao
-              editar o campo.
+              {ramo
+                ? 'Usado nas URLs e filtros salvos: não muda depois de criado.'
+                : 'Identificador usado nas URLs do catalogo. Gerado a partir do nome enquanto voce nao editar o campo.'}
             </p>
             <MensagemErro texto={erros.slug} />
           </div>
