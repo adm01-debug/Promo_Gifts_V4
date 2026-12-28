@@ -34,7 +34,9 @@ const produto = (id: string) => ({
 });
 
 describe('useKitBuilderQueries — falhas e catálogo que muda', () => {
-  beforeEach(() => vi.mocked(dbInvoke).mockReset());
+  beforeEach(() => {
+    vi.mocked(dbInvoke).mockReset();
+  });
 
   it.each([
     ['401', 'JWT expired'],

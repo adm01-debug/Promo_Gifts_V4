@@ -12,45 +12,59 @@ import type React from 'react';
 // Cada dependência é mockada pelo caminho que o hook realmente importa. Mockar o barrel
 // @/hooks/products não interceptava nada e o worker estourava de memória.
 // Referências estáveis: objeto novo a cada render faria os efeitos do hook rodarem sem parar.
-const { vazio, porFiltro, mapa, lista, catalogo, busca, difusa, produtos, favorito } = vi.hoisted(
-  () => {
-    const semDados = { data: undefined, isLoading: false };
-    const semFiltro = { productIds: [], hasFilter: false, isLoading: false };
-    const comMapa = { data: new Map() };
-    const comLista = { data: [] };
-    const paginas = {
-      data: { pages: [{ products: [], totalEstimate: 0 }] },
-      isLoading: false,
-      isFetching: false,
-      isFetchingNextPage: false,
-      hasNextPage: false,
-      fetchNextPage: () => undefined,
-      refetch: () => undefined,
-    };
-    const nada = () => undefined;
-    const historico = {
-      suggestions: [],
-      quickSuggestions: [],
-      history: [],
-      addToHistory: nada,
-      clearHistory: nada,
-    };
-    const semBusca = { results: [], hasSearch: false };
-    const contexto = { products: [], registerProducts: nada, getProductById: nada };
-    const atalho = { handleFavoriteClick: nada, defaultList: null, addToList: nada };
-    return {
-      busca: () => historico,
-      difusa: () => semBusca,
-      produtos: () => contexto,
-      favorito: () => atalho,
-      vazio: () => semDados,
-      porFiltro: () => semFiltro,
-      mapa: () => comMapa,
-      lista: () => comLista,
-      catalogo: () => paginas,
-    };
-  },
-);
+const {
+  vazio,
+  porFiltro,
+  mapa,
+  lista,
+  catalogo,
+  busca,
+  difusa,
+  produtos,
+  favorito,
+  preferencias,
+  analise,
+} = vi.hoisted(() => {
+  const semDados = { data: undefined, isLoading: false };
+  const semFiltro = { productIds: [], hasFilter: false, isLoading: false };
+  const comMapa = { data: new Map() };
+  const comLista = { data: [] };
+  const paginas = {
+    data: { pages: [{ products: [], totalEstimate: 0 }] },
+    isLoading: false,
+    isFetching: false,
+    isFetchingNextPage: false,
+    hasNextPage: false,
+    fetchNextPage: () => undefined,
+    refetch: () => undefined,
+  };
+  const nada = () => undefined;
+  const historico = {
+    suggestions: [],
+    quickSuggestions: [],
+    history: [],
+    addToHistory: nada,
+    clearHistory: nada,
+  };
+  const semBusca = { results: [], hasSearch: false };
+  const contexto = { products: [], registerProducts: nada, getProductById: nada };
+  const atalho = { handleFavoriteClick: nada, defaultList: null, addToList: nada };
+  const prefs = { preferences: null, updatePreferences: nada };
+  const eventos = { trackSearch: nada, trackSort: nada };
+  return {
+    preferencias: () => prefs,
+    analise: () => eventos,
+    busca: () => historico,
+    difusa: () => semBusca,
+    produtos: () => contexto,
+    favorito: () => atalho,
+    vazio: () => semDados,
+    porFiltro: () => semFiltro,
+    mapa: () => comMapa,
+    lista: () => comLista,
+    catalogo: () => paginas,
+  };
+});
 vi.mock('@/hooks/products/useCatalogRealStats', () => ({ useCatalogRealStats: () => vazio() }));
 vi.mock('@/hooks/products/useColorEnrichment', () => ({
   useColorEnrichment: mapa,
@@ -93,10 +107,10 @@ vi.mock('@/hooks/products/useCatalogFiltering', () => ({
   useCatalogFiltering: (args: { realProducts?: unknown[] }) => args.realProducts ?? [],
 }));
 vi.mock('@/hooks/products/useCatalogPreferences', () => ({
-  useCatalogPreferences: () => ({ preferences: null, updatePreferences: vi.fn() }),
+  useCatalogPreferences: preferencias,
 }));
 vi.mock('@/hooks/products/useProductAnalytics', () => ({
-  useProductAnalytics: () => ({ trackSearch: vi.fn(), trackSort: vi.fn() }),
+  useProductAnalytics: analise,
 }));
 vi.mock('@/contexts/ProductsContext', () => ({ useProductsContext: produtos }));
 vi.mock('@/hooks/common/useDebounce', () => ({ useDebounce: <T,>(value: T) => value }));
