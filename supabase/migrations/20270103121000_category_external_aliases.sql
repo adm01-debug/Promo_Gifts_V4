@@ -1,5 +1,7 @@
 -- Resolução de categoria por chave externa, sem depender de categories.bitrix_id.
 --
+-- Rollback: supabase/rollbacks/20270103121000_rollback.sql
+--
 -- Contexto: product-webhook recebia `category_id` numérico do Bitrix e só sabia
 -- resolver o UUID da categoria via `categories.bitrix_id`. Ao receber um emissor que
 -- mande nome/alias (n8n próprio, ERP interno), não havia caminho. Esta tabela dá o
