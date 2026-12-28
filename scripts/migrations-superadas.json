@@ -42,6 +42,7 @@
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
     "20261227160500": {
+<<<<<<< HEAD
       "arquivo": "qa/migrations-draft/_archived/superadas/20261227160500_dp_colaboradores_schema_real.sql",
       "por": ["(banco do Departamento Pessoal)"],
       "motivo": "o destino é o projeto do DP, não o do Gifts; aqui a tabela colaboradores não existe"
@@ -60,6 +61,14 @@
       "arquivo": "qa/migrations-draft/_archived/superadas/20270103182000_spot_harvest_janela_de_leitura_90min.sql",
       "por": ["20261225100000", "20261227152000"],
       "motivo": "era 20261225240000, com hora 24 inválida; mesmo SQL da 20261225100000, já registrada no banco (comparado em 27/12/2026)"
+=======
+      "por": ["(banco do Departamento Pessoal)"],
+      "motivo": "o destino é o projeto do DP, não o do Gifts; aqui a tabela colaboradores não existe"
+    },
+    "20261227180000": {
+      "por": ["20261225160000"],
+      "motivo": "os dois itens (alerta de callback e segredo do monitor de CI) já estão em produção (conferido em 26/12/2026)"
+>>>>>>> 893dabdcfa (feat(orcamento): telas e funcoes que usam o banco novo do orcamento)
     }
   }
 }

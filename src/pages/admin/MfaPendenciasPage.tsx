@@ -11,6 +11,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -49,7 +50,7 @@ export default function MfaPendenciasPage() {
   const comExcecao = (data ?? []).filter((r) => r.tem_excecao).length;
 
   return (
-    <div className="container mx-auto space-y-6 p-4">
+    <div className="container mx-auto max-w-6xl space-y-6 p-4">
       <PageSEO
         title="Pendências de MFA"
         description="Supervisores sem autenticação em dois fatores"
@@ -81,10 +82,14 @@ export default function MfaPendenciasPage() {
         <Alert variant="destructive">
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Não foi possível carregar</AlertTitle>
+<<<<<<< HEAD
           <AlertDescription>
             {error.message}. Se a mensagem citar permissão, a migration 20261226090000 ainda não foi
             aplicada neste ambiente.
           </AlertDescription>
+=======
+          <AlertDescription>{sanitizeError(error)}</AlertDescription>
+>>>>>>> 893dabdcfa (feat(orcamento): telas e funcoes que usam o banco novo do orcamento)
         </Alert>
       )}
 

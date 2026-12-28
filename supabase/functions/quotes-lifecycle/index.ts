@@ -1,79 +1,40 @@
 /**
- * quotes-lifecycle — porta de servidor para as RPCs de orçamento que só
- * `service_role` pode executar.
+ * quotes-lifecycle — ações do vendedor no ciclo do orçamento que rodam no servidor.
  *
- * Problema que isto resolve: `convert_quote_to_order`, `create_quote_approval_link`,
- * `sign_quote_response` e `submit_quote_response` têm EXECUTE concedido apenas a
- * `service_role` (o baseline de grants é a fonte). O navegador roda como
- * `authenticated`, então toda chamada daquelas telas morria em `permission denied`
- * — a conversão em pedido, a geração do link de aprovação e a resposta pública do
- * cliente nunca funcionaram pela UI.
+ * Contrato: POST /functions/v1/quotes-lifecycle, Authorization: Bearer <JWT do usuário>
+ *   { op: "convert_quote_to_order", params: { p_quote_id } }
+ *   { op: "create_quote_approval_link", params: { _quote_id } }
  *
- * Aqui a credencial de `service_role` fica só no servidor, e a autorização
- * continua sendo provada em cada caminho:
- *   - `convert_quote_to_order` / `create_quote_approval_link`: JWT obrigatório e
- *     as próprias RPCs revalidam dono/gestão da empresa antes de escrever.
- *   - `sign_quote_response` / `submit_quote_response`: sem JWT (é o portal público);
- *     a prova é o token de aprovação, que as RPCs conferem (expirado, já usado).
+ * A pessoa vem sempre da sessão; qualquer identificação no corpo é ignorada. O banco
+ * (quote_acao_do_vendedor, migration 20270103160000) confere equipe, dono e papel em nome dela.
  *
- * Contrato:
- *   POST /functions/v1/quotes-lifecycle
- *   Headers: authorization: Bearer <JWT>   (só nas duas ações de vendedor)
- *   Body: { op: "convert_quote_to_order", params: { p_quote_id, p_seller_id, p_organization_id? } }
- *         { op: "create_quote_approval_link", params: { _quote_id } }
- *         { op: "sign_quote_response", params: { _token, _response, ... } }
- *         { op: "submit_quote_response", params: { _token, _response, _response_notes? } }
- *
- * Deploy com verify_jwt = false: quem exige JWT ou não é cada ação, não a porta,
- * porque o portal público do cliente também entra por aqui.
+ * Decisão do dono (13/12/2026, RN-24): aprovação e pedido ficam no Promo Champions. A trava de
+ * status do banco recusa a conversão com essa mensagem, e a resposta do cliente por clique
+ * (`sign_quote_response`, `submit_quote_response`) é recusada aqui, sem tocar no banco.
  */
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { z } from 'npm:zod@3.23.8';
-import { buildPublicCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
+import { type AuthResult, authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
+import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { RateLimiter } from '../_shared/rate-limiter.ts';
 
-const CORS = buildPublicCorsHeaders();
-
-/** Só as quatro RPCs que a UI precisa e que hoje são `service_role`-only. */
-const ACOES_DO_VENDEDOR = ['convert_quote_to_order', 'create_quote_approval_link'] as const;
-const ACOES_DO_PORTAL = ['sign_quote_response', 'submit_quote_response'] as const;
+const RESPOSTA_SO_POR_EMAIL = 'Para aprovar ou recusar este orçamento, responda por e-mail ao seu vendedor.';
 
 const Body = z.discriminatedUnion('op', [
   z.object({
     op: z.literal('convert_quote_to_order'),
-    params: z.object({
-      p_quote_id: z.string().uuid(),
-      p_seller_id: z.string().uuid(),
-      p_organization_id: z.string().uuid().nullish(),
-    }),
+    params: z.object({ p_quote_id: z.string().uuid() }),
   }),
   z.object({
     op: z.literal('create_quote_approval_link'),
     params: z.object({ _quote_id: z.string().uuid() }),
   }),
-  z.object({
-    op: z.literal('sign_quote_response'),
-    params: z.object({
-      _token: z.string().min(8).max(512),
-      _response: z.string().min(1).max(64),
-      _response_notes: z.string().max(4000).nullish(),
-      _signer_name: z.string().max(200).nullish(),
-      _signer_document: z.string().max(64).nullish(),
-      _signature_hash: z.string().max(256).nullish(),
-    }),
-  }),
-  z.object({
-    op: z.literal('submit_quote_response'),
-    params: z.object({
-      _token: z.string().min(8).max(512),
-      _response: z.string().min(1).max(64),
-      _response_notes: z.string().max(4000).nullish(),
-    }),
-  }),
+  z.object({ op: z.literal('sign_quote_response') }),
+  z.object({ op: z.literal('submit_quote_response') }),
 ]);
 
+<<<<<<< HEAD
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -103,15 +64,17 @@ function ehAcaoDoPortal(op: string): boolean {
  * Monta o handler com as dependências injetadas. Deixar o cliente e o limitador
  * de fora permite testar a autorização sem subir porta nem exigir env.
  */
+=======
+>>>>>>> 893dabdcfa (feat(orcamento): telas e funcoes que usam o banco novo do orcamento)
 export function criarHandler(deps: {
-  servico: () => SupabaseClient;
-  autorizar: (req: Request, servico: SupabaseClient) => Promise<boolean>;
-  limitador: () => RateLimiter;
+  autenticar: (req: Request) => Promise<Pick<AuthResult, 'userId' | 'localServiceClient'>>;
+  limitador: () => Pick<RateLimiter, 'check'>;
 }) {
   return async function handler(req: Request): Promise<Response> {
-    const preflight = handleCorsPreflight(req, { public: true });
+    const preflight = handleCorsPreflight(req);
     if (preflight) return preflight;
 
+<<<<<<< HEAD
     const requestId = getOrCreateRequestId(req);
     const log = createStructuredLogger({ fn: 'quotes-lifecycle', requestId, req });
 
@@ -134,52 +97,66 @@ export function criarHandler(deps: {
         new Response(JSON.stringify({ error: 'rate_limited', retry_after_seconds: retryAfter }), {
           status: 429,
           headers: { ...CORS, 'content-type': 'application/json', 'retry-after': String(retryAfter) },
+=======
+    const cors = getCorsHeaders(req);
+    const log = createStructuredLogger({ fn: 'quotes-lifecycle', requestId: getOrCreateRequestId(req), req });
+    const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
+      log.respond(
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { ...cors, 'content-type': 'application/json', ...extra },
+>>>>>>> 893dabdcfa (feat(orcamento): telas e funcoes que usam o banco novo do orcamento)
         }),
       );
+
+    if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
+    const parsed = Body.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return json(400, { error: 'invalid_body' });
+    const pedido = parsed.data;
+
+    if (pedido.op === 'sign_quote_response' || pedido.op === 'submit_quote_response') {
+      return json(200, {
+        data: null,
+        error: { code: 'resposta_so_por_email', message: RESPOSTA_SO_POR_EMAIL },
+      });
     }
 
-    const servico = deps.servico();
-
-    // Ações de vendedor exigem JWT válido; as do portal provam pelo token.
-    if (!ehAcaoDoPortal(op)) {
-      const autorizado = await deps.autorizar(req, servico);
-      if (!autorizado) {
-        log.warn('quotes_lifecycle_unauthorized', { op });
-        return log.respond(json(401, { error: 'unauthorized' }));
-      }
+    let pessoa: Pick<AuthResult, 'userId' | 'localServiceClient'>;
+    try {
+      pessoa = await deps.autenticar(req);
+    } catch (err) {
+      return log.respond(authErrorResponse(err, cors));
     }
 
+<<<<<<< HEAD
     const { data, error } = await chamarRpc(servico, parsed.data);
-    if (error) {
-      log.warn('quotes_lifecycle_rpc_failed', { op, code: error.code, message: error.message });
-      // 200 com o erro do banco no corpo: a UI já traduz `not_allowed` e afins.
-      return log.respond(json(200, { data: null, error: { code: error.code, message: error.message } }));
+=======
+    const rl = await deps.limitador().check(`${pessoa.userId}:${pedido.op}`);
+    if (!rl.allowed) {
+      const espera = Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000));
+      return json(429, { error: 'rate_limited', retry_after_seconds: espera }, { 'retry-after': String(espera) });
     }
-    return log.respond(json(200, { data, error: null }));
+
+    const { data, error } = await pessoa.localServiceClient.rpc('quote_acao_do_vendedor', {
+      _ator: pessoa.userId,
+      _acao: pedido.op === 'convert_quote_to_order' ? 'converter_em_pedido' : 'link_de_aprovacao',
+      _quote_id: pedido.op === 'convert_quote_to_order' ? pedido.params.p_quote_id : pedido.params._quote_id,
+    });
+>>>>>>> 893dabdcfa (feat(orcamento): telas e funcoes que usam o banco novo do orcamento)
+    if (error) {
+      log.warn('quotes_lifecycle_rpc_failed', { op: pedido.op, code: error.code, message: error.message });
+      // 200 com o erro do banco no corpo: a tela já traduz `not_allowed` e afins.
+      return json(200, { data: null, error: { code: error.code, message: error.message } });
+    }
+    return json(200, { data, error: null });
   };
 }
 
 if (import.meta.main) {
-  const servico = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    { auth: { persistSession: false } },
-  );
-
   Deno.serve(
     criarHandler({
-      servico: () => servico,
-      /** JWT obrigatório e válido contra o Auth (não basta ter o formato). */
-      autorizar: async (req) => {
-        const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-        if (!token) return false;
-        const { data, error } = await servico.auth.getUser(token);
-        return !error && !!data?.user;
-      },
-      limitador: () =>
-        new RateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: 'rl:quotes-lifecycle' }),
+      autenticar: authenticateRequest,
+      limitador: () => new RateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: 'rl:quotes-lifecycle' }),
     }),
   );
 }
-
-export { ACOES_DO_VENDEDOR, ACOES_DO_PORTAL };

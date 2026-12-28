@@ -238,10 +238,7 @@ export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
                 item.unit_price +
                   allPersonalizations.reduce((sum: number, p: QuotePersonalization) => {
                     const pTotal = p.total_cost ?? 0;
-                    return (
-                      sum +
-                      (item.quantity > 0 ? Math.round((pTotal / item.quantity) * 100) / 100 : 0)
-                    );
+                    return sum + (item.quantity > 0 ? roundMoney(pTotal / item.quantity) : 0);
                   }, 0),
               )}
             </span>
