@@ -18,6 +18,8 @@ const gravacao = (locationCode: string, codigoTabela: string): PersonalizationIt
   price: { success: true, preco_unitario: 1, setup_total: 0, total_cobrado: 10 },
 });
 
+vi.mock('@/components/quotes/LaserToneSelect', () => ({ LaserToneSelect: () => null }));
+
 vi.mock('@/components/products/ProductCustomizationOptions', () => ({
   ProductCustomizationOptions: ({
     onSelectionChange,

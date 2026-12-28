@@ -5,7 +5,9 @@ vi.mock('@/lib/crm-db', () => ({ selectCrmById: (...args: unknown[]) => selectCr
 
 import { fetchClientBranding } from '../whitelabel-comparison';
 
-beforeEach(() => selectCrmById.mockReset());
+beforeEach(() => {
+  selectCrmById.mockReset();
+});
 
 describe('fetchClientBranding', () => {
   it('leva nome, logo e primeira cor da marca cadastrados no CRM', async () => {

@@ -17,7 +17,9 @@ vi.mock('@/lib/profile-preferences', () => ({ mergeProfilePreferences: merge }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('DoNotDisturbCard', () => {
-  beforeEach(() => merge.mockReset().mockResolvedValue(undefined));
+  beforeEach(() => {
+    merge.mockReset().mockResolvedValue(undefined);
+  });
 
   it('mostra em Brasília o que está guardado em UTC e grava de volta em UTC', async () => {
     render(<DoNotDisturbCard />);

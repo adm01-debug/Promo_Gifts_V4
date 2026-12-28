@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { QuoteProductCustomization } from '../QuoteProductCustomization';
 import type { PersonalizationItem } from '@/types/customization';
 
+vi.mock('@/components/quotes/LaserToneSelect', () => ({ LaserToneSelect: () => null }));
+
 vi.mock('@/components/products/ProductCustomizationOptions', () => ({
   ProductCustomizationOptions: ({
     onSelectionChange,

@@ -12,7 +12,9 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 describe('productionLeadTimeService', () => {
-  beforeEach(() => inFilter.mockReset());
+  beforeEach(() => {
+    inFilter.mockReset();
+  });
 
   it('junta o prazo do produto com o padrão do fornecedor', async () => {
     inFilter.mockImplementation((table: string) =>

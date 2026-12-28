@@ -37,7 +37,9 @@ function params(projectResetCount: number): UseMockupAreaRetryParams {
 }
 
 describe('regerar uma área', () => {
-  beforeEach(() => generateMockupApi.mockReset());
+  beforeEach(() => {
+    generateMockupApi.mockReset();
+  });
 
   it('marca o registro para a ficha, como na geração principal', async () => {
     generateMockupApi.mockResolvedValue({ singleUrl: 'nova.png', batchResults: [] });

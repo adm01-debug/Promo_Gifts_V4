@@ -41,7 +41,9 @@ function renderAlert(onReplace?: (line: { isBox: boolean; lineId: string }) => v
 }
 
 describe('DiscontinuedItemsAlert', () => {
-  beforeEach(() => dbInvoke.mockReset());
+  beforeEach(() => {
+    dbInvoke.mockReset();
+  });
 
   it('aponta a caixa que o catálogo não devolve mais', async () => {
     dbInvoke.mockResolvedValue({ records: [{ id: 'item-1', active: true }] });

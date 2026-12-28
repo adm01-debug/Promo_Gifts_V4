@@ -26,7 +26,9 @@ async function openMenu(onSignOut = vi.fn()) {
 }
 
 describe('SignOutMenuItems', () => {
-  beforeEach(() => signOut.mockReset().mockResolvedValue(undefined));
+  beforeEach(() => {
+    signOut.mockReset().mockResolvedValue(undefined);
+  });
 
   it('Sair encerra só este aparelho, sem perguntar', async () => {
     const { user, onSignOut } = await openMenu();
