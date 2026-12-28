@@ -24,7 +24,6 @@ concurrency:
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
 
 defaults:
@@ -66,7 +65,8 @@ jobs:
   deploy:
     name: Build & Deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Cobre instalação, build, publicação, smoke e retorno: estourado o tempo, o job é cancelado.
+    timeout-minutes: 25
     needs: check-secrets
     environment: production  # E173: required reviewer antes de deploy em produção
     if: needs.check-secrets.outputs.can_deploy == 'true'
@@ -85,22 +85,38 @@ jobs:
         run: npm install --global vercel@59.5.0
 
       - name: Pull Vercel environment (production)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: vercel pull --yes --environment=production
 
       - name: Build (production)
         run: vercel build --prod
 
-      # Captura o deploy de produção atual ANTES de subir o novo, para rollback
+      # Captura o deploy que está no domínio ANTES de subir o novo, para rollback.
+      # "O READY mais novo" não serve: inclui deploy que falhou no smoke e foi revertido.
       - name: Snapshot current production deploy
         id: prev
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          PREV=$(vercel list --environment production --status READY --limit 1 --json \
-            | jq -r '.deployments[0].url // empty | if length > 0 then "https://" + . else "" end')
-          echo "url=${PREV:-}" >> "$GITHUB_OUTPUT"
-          echo "Previous prod: ${PREV:-<none>}"
+          set -euo pipefail
+          QUERY=""
+          case "${VERCEL_ORG_ID:-}" in team_*) QUERY="?teamId=$VERCEL_ORG_ID" ;; esac
+          HOST=$(curl -fsS --connect-timeout 10 --max-time 30 \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v13/deployments/www.promogifts.com.br$QUERY" | jq -r '.url // empty') || HOST=""
+          if [ -z "$HOST" ]; then
+            echo "::error::Não deu para ler qual deploy está no ar (para onde voltar). Nada foi publicado."
+            exit 1
+          fi
+          echo "url=https://$HOST" >> "$GITHUB_OUTPUT"
+          echo "Previous prod: https://$HOST"
 
       - name: Deploy to Vercel (production)
         id: deploy_prod
+        timeout-minutes: 8
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           URL=$(vercel deploy --prebuilt --prod --yes \
             --env "APP_COMMIT_SHA=${{ github.sha }}" \
@@ -114,6 +130,7 @@ jobs:
       - name: Smoke test new production deploy
         id: smoke
         if: steps.deploy_prod.outputs.url != ''
+        timeout-minutes: 6
         run: |
           DEPLOY_URL="${{ steps.deploy_prod.outputs.url }}"
           BASE="https://www.promogifts.com.br"
@@ -128,7 +145,7 @@ jobs:
           HEALTH_OK=0
           echo "Deployment URL: $DEPLOY_URL; validating canonical alias: $BASE"
           for i in $(seq 1 12); do
-            CODE=$(curl -s -o /tmp/health.json -D /tmp/health.h \
+            CODE=$(curl -s --connect-timeout 5 --max-time 10 -o /tmp/health.json -D /tmp/health.h \
               -H "x-request-id: $REQ_ID" \
               -w "%{http_code}" "$BASE/api/health" || echo "000")
             if [ "$CODE" = "200" ]; then
@@ -156,7 +173,7 @@ jobs:
           echo "▶ /api/ready (dependency probe)"
           READY_OK=0
           for i in $(seq 1 6); do
-            CODE=$(curl -s -o /tmp/ready.json \
+            CODE=$(curl -s --connect-timeout 5 --max-time 10 -o /tmp/ready.json \
               -H "x-request-id: $REQ_ID" \
               -w "%{http_code}" "$BASE/api/ready" || echo "000")
             STATUS=$(jq -r '.status // empty' /tmp/ready.json 2>/dev/null)
@@ -182,9 +199,11 @@ jobs:
             exit 1
           fi
 
-      # Rollback automático: promove o deploy anterior se algo acima falhar
+      # Rollback automático: falha OU cancelamento (inclusive por tempo) depois que a publicação começou
       - name: Rollback to previous production
-        if: failure() && steps.prev.outputs.url != ''
+        if: (failure() || cancelled()) && steps.deploy_prod.outcome != 'skipped' && steps.prev.outputs.url != ''
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           PREV="${{ steps.prev.outputs.url }}"
           REQ_ID="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA:0:7}"

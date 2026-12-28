@@ -58,6 +58,8 @@ jobs:
 
         with:
           persist-credentials: false  # E32
+          # A trava "tem index.ts no repo" olha a main: um ramo velho não tem as funções novas.
+          ref: main
       - name: Validate confirmation gate
         if: ${{ inputs.dryRun == false }}
         env:
