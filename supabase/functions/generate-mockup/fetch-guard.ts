@@ -3,13 +3,21 @@
  *
  * AUDIT (plano etapa 35): o download seguia 3xx às cegas (a allowlist só era vista
  * na URL inicial) e `MOCKUP_FETCH_ALLOWED_HOSTS` ausente = tudo liberado. Aqui:
- *  - env ausente → default restrito ao host Supabase do projeto (Storage + image-proxy);
+ *  - env ausente → default restrito: host Supabase do projeto, CDNs de foto e fornecedores;
  *  - `redirect: "manual"`: cada hop é revalidado pelo gate ANTES de ser buscado.
  * Fica fora de index.ts (que chama `Deno.serve`) para ser testável — ver index.test.ts.
  */
+import { ALLOWED_HOSTS } from "../_shared/url-allowlist.ts";
 
-/** Host Supabase do projeto: Storage e Edge Functions (`/functions/v1/image-proxy`). */
-export const DEFAULT_MOCKUP_FETCH_HOSTS: readonly string[] = ["doufsxqlfjyuvxuezpln.supabase.co"];
+/**
+ * Host Supabase do projeto (Storage e `/functions/v1/image-proxy`) em primeiro lugar,
+ * o worker de fotos de variação e os hosts do catálogo (CDN e fornecedores).
+ */
+export const DEFAULT_MOCKUP_FETCH_HOSTS: readonly string[] = [
+  "doufsxqlfjyuvxuezpln.supabase.co",
+  "promo-brindes-images.adm01.workers.dev",
+  ...ALLOWED_HOSTS,
+];
 
 /** Máximo de redirects seguidos antes de desistir (fail-closed). */
 export const MAX_REDIRECTS = 3;

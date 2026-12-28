@@ -15,6 +15,7 @@ import { SupplierSales } from '@/components/intelligence/SupplierSales';
 import { TopClients } from '@/components/intelligence/TopClients';
 import { SegmentAnalysis } from '@/components/intelligence/SegmentAnalysis';
 import { Opportunities } from '@/components/intelligence/Opportunities';
+import { RuptureAnomalyCard } from '@/components/intelligence/RuptureAnomalyCard';
 import { GoldSyncBadge } from '@/components/intelligence/GoldSyncBadge';
 import { ZeroResultDiagnosisCallout } from '@/components/intelligence/ZeroResultDiagnosisCallout';
 import { SectionErrorBoundary } from '@/components/errors/SectionErrorBoundary';
@@ -261,6 +262,10 @@ export default function CommercialIntelligencePage() {
             />
           </SectionErrorBoundary>
         </div>
+
+        <SectionErrorBoundary section="rupture-anomaly" label="os picos de demanda">
+          <RuptureAnomalyCard supplierName={filters.supplierName} />
+        </SectionErrorBoundary>
 
         {/* 2. Product Ranking Search — main feature */}
         <div className="animate-fade-in" style={{ animationDelay: '200ms' }}>

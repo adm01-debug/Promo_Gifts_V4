@@ -10,14 +10,18 @@
 // Implementação:
 // - Usa `anon` key (não service_role) para reduzir custo. A tabela tem RLS
 //   ativada com policy de SELECT pública (true) — só permite SELECT mesmo.
-// - Cache em memória do worker com TTL 60s. Primeiro hit faz 1 fetch leve;
-//   os próximos 60s vêm do cache.
+// - Cache em memória do worker com TTL 10s. Primeiro hit faz 1 fetch leve;
+//   os próximos 10s vêm do cache.
+// - Desligamento parcial (`rollout_percentage` < 100): vale para essa fração dos
+//   chamadores, sempre os mesmos (balde pelo IP).
 // - Timeout duro de 1.5s no fetch — não bloqueia o handler indefinidamente.
 // - Fail-open: se a checagem falhar (rede, 5xx, timeout), NÃO bloqueia tráfego.
 //
 // Criado em 2026-05-24 como parte da contenção do colapso causado por
 // `external-db-bridge` em loop. Ver docs/RELATORIO_COLAPSO_2026-05-24.md.
 // Atualizado em 2026-05-24 (fase 2): anon key + timeout + corsHeaders param.
+
+import { getRealClientIp } from "./client-ip.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 // E041 (2026-10-18): anon SELECT de system_kill_switches foi removida.
@@ -31,23 +35,22 @@ const ANON_KEY =
 interface KillSwitchRow {
   enabled: boolean;
   legacy_message: string | null;
+  rollout_percentage?: number | null;
 }
 
-interface CacheEntry {
-  enabled: boolean;
-  legacy_message: string | null;
+interface CacheEntry extends KillSwitchRow {
   expires: number;
 }
 
 const cache = new Map<string, CacheEntry>();
-const TTL_MS = 60_000;
+const TTL_MS = 10_000;
 const FETCH_TIMEOUT_MS = 1_500;
 
 async function fetchSwitch(switchName: string): Promise<KillSwitchRow | null> {
   if (!SUPABASE_URL || !ANON_KEY) return null;
 
   const url = `${SUPABASE_URL}/rest/v1/system_kill_switches` +
-    `?select=enabled,legacy_message&switch_name=eq.${encodeURIComponent(switchName)}` +
+    `?select=enabled,legacy_message,rollout_percentage&switch_name=eq.${encodeURIComponent(switchName)}` +
     `&limit=1`;
 
   const controller = new AbortController();
@@ -76,17 +79,26 @@ async function fetchSwitch(switchName: string): Promise<KillSwitchRow | null> {
   }
 }
 
+/** Este chamador está na fração desligada? Sem percentual válido, vale para todos. */
+function insideRollout(req: Request, percentage: number | null | undefined): boolean {
+  if (typeof percentage !== "number" || percentage >= 100) return true;
+  const key = getRealClientIp(req) || req.headers.get("Authorization") || "anonymous";
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return hash % 100 < percentage;
+}
+
 /**
  * Retorna `null` se a função deve continuar processando,
  * ou uma `Response` 410 Gone se o switch estiver desligado.
  *
  * @param switchName  - chave em `public.system_kill_switches.switch_name`
- * @param _req        - Request original (mantido para futuras heurísticas)
+ * @param req         - Request original (identifica o chamador no desligamento parcial)
  * @param corsHeaders - headers CORS já calculados pelo handler (opcional)
  */
 export async function assertSwitchEnabled(
   switchName: string,
-  _req: Request,
+  req: Request,
   corsHeaders: Record<string, string> = {},
 ): Promise<Response | null> {
   const now = Date.now();
@@ -94,20 +106,14 @@ export async function assertSwitchEnabled(
   let row: KillSwitchRow | null;
 
   if (cached && cached.expires > now) {
-    row = { enabled: cached.enabled, legacy_message: cached.legacy_message };
+    row = cached;
   } else {
     row = await fetchSwitch(switchName);
-    if (row) {
-      cache.set(switchName, {
-        enabled: row.enabled,
-        legacy_message: row.legacy_message,
-        expires: now + TTL_MS,
-      });
-    }
+    if (row) cache.set(switchName, { ...row, expires: now + TTL_MS });
   }
 
   // Não há registro OU switch está habilitado → segue o jogo.
-  if (!row || row.enabled) return null;
+  if (!row || row.enabled || !insideRollout(req, row.rollout_percentage)) return null;
 
   const message = row.legacy_message ?? "Esta função foi descontinuada.";
   return new Response(

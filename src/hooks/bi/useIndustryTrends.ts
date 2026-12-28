@@ -3,12 +3,13 @@
  * Estratégia:
  * 1) Busca IDs de companies (CRM externo) com mesmo ramo_atividade
  * 2) Chama RPC get_industry_top_products(_company_ids, _days)
- * 3) Se RPC vazia → fallback mock determinístico
+ * 3) Sem vendas no ramo → lista vazia; dados simulados só no cliente demo
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { selectCrm } from '@/lib/crm-db';
 import { getMockIndustryTrends, type MockIndustryTrend } from '@/lib/bi/mockData';
+import { isDemoClient } from '@/lib/bi/demoClient';
 
 export interface IndustryTopProduct {
   product_id: string | null;
@@ -29,7 +30,8 @@ export interface IndustryTrendItem {
   unitsSold: number;
   ordersCount: number;
   avgPrice: number;
-  trend: 'down' | 'stable' | 'up';
+  /** Ausente no dado real: a RPC não mede variação. */
+  trend?: 'down' | 'stable' | 'up';
 }
 
 export interface IndustryTrendsResult {
@@ -61,31 +63,30 @@ function mockToItem(m: MockIndustryTrend): IndustryTrendItem {
   };
 }
 
-export function useIndustryTrends(ramoAtividade?: string | null) {
+export function useIndustryTrends(ramoAtividade?: string | null, clientId?: string | null) {
+  const isDemo = isDemoClient(clientId);
   return useQuery<IndustryTrendsResult>({
-    queryKey: ['bi-industry-trends-v2', ramoAtividade],
+    queryKey: ['bi-industry-trends-v2', ramoAtividade, isDemo],
     enabled: !!ramoAtividade,
     queryFn: async () => {
-      if (!ramoAtividade) {
+      if (isDemo) {
         return {
           isMock: true,
           companiesInRamo: 0,
-          trends: getMockIndustryTrends(null).map(mockToItem),
+          trends: getMockIndustryTrends(ramoAtividade).map(mockToItem),
         };
+      }
+      if (!ramoAtividade) {
+        return { isMock: false, companiesInRamo: 0, trends: [] };
       }
 
       // 1) Buscar empresas do mesmo ramo no CRM
-      let companyIds: string[];
-      try {
-        const companies = await selectCrm<{ id: string }>('companies', {
-          select: 'id',
-          filters: { ramo_atividade: ramoAtividade, deleted_at: null },
-          limit: 500,
-        });
-        companyIds = companies.map((c) => c.id).filter(Boolean);
-      } catch {
-        companyIds = [];
-      }
+      const companies = await selectCrm<{ id: string }>('companies', {
+        select: 'id',
+        filters: { ramo_atividade: ramoAtividade, deleted_at: null },
+        limit: 500,
+      });
+      const companyIds = companies.map((c) => c.id).filter(Boolean);
 
       // 2) Se temos IDs, tenta RPC
       if (companyIds.length > 0) {
@@ -95,7 +96,9 @@ export function useIndustryTrends(ramoAtividade?: string | null) {
           _limit: 10,
         });
 
-        const real = (!error && Array.isArray(data) ? data : []) as IndustryTopProduct[];
+        if (error) throw error;
+
+        const real = (Array.isArray(data) ? data : []) as IndustryTopProduct[];
         if (real.length > 0) {
           return {
             isMock: false,
@@ -108,18 +111,12 @@ export function useIndustryTrends(ramoAtividade?: string | null) {
               unitsSold: Number(p.total_quantity) || 0,
               ordersCount: Number(p.unique_clients) || 0,
               avgPrice: Number(p.avg_unit_price) || 0,
-              trend: 'stable' as const,
             })),
           };
         }
       }
 
-      // 3) Fallback mock
-      return {
-        isMock: true,
-        companiesInRamo: companyIds.length,
-        trends: getMockIndustryTrends(ramoAtividade).map(mockToItem),
-      };
+      return { isMock: false, companiesInRamo: companyIds.length, trends: [] };
     },
     staleTime: 10 * 60 * 1000,
   });

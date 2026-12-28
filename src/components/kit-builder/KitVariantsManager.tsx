@@ -33,7 +33,7 @@ export function KitVariantsManager({ kitMasterId, currentState, currentQuantity 
   }
 
   const handleCreate = async () => {
-    if (!label.trim()) return;
+    if (isCreating || !label.trim()) return;
     await createVariant({
       label: label.trim(),
       kitState: currentState,

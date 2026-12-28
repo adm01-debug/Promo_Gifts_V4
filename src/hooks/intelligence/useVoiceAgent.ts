@@ -1,9 +1,15 @@
 ﻿import { useState, useCallback, useRef, useEffect } from 'react';
-import { useScribe, CommitStrategy } from '@elevenlabs/react';
+import { toast } from 'sonner';
 
-import { playTtsAudio } from '@/hooks/voice/playTtsAudio';
+import {
+  isAudioRecordingSupported,
+  startAudioRecording,
+  type AudioRecording,
+  type AutoStopReason,
+} from '@/hooks/voice/audioRecorder';
+import { speakText } from '@/hooks/voice/browserSpeech';
 import { processVoiceTranscript } from '@/hooks/voice/processTranscript';
-import { getScribeToken, invalidateScribeTokenCache } from '@/hooks/voice/scribeTokenCache';
+import { transcribeAudio, TranscribeUnavailableError } from '@/hooks/voice/transcribeAudio';
 import { withRetry, friendlyErrorMessage } from '@/hooks/voice/retry';
 import { logVoiceCommand } from '@/hooks/voice/logVoiceCommand';
 import {
@@ -19,7 +25,22 @@ export type { VoiceAgentAction, VoiceAgentPhase } from '@/hooks/voice/types';
 
 const ERROR_RESET_DELAY_MS = 5000;
 const PROCESSING_ERROR_RESET_DELAY_MS = 3000;
-const SESSION_START_TIMEOUT_MS = 4000; // Reduced for faster fallback
+
+const SILENCE_MESSAGE = 'Não ouvi nada. Toque no orbe e fale de novo.';
+const MIC_DENIED_MESSAGE =
+  'Permissão do microfone negada. Habilite o microfone nas configurações do navegador.';
+const MIC_FAILED_MESSAGE = 'Não foi possível usar o microfone. Confira se ele está conectado.';
+const UNSUPPORTED_MESSAGE = 'Reconhecimento de voz não disponível neste navegador.';
+const TRANSCRIBE_FAILED_MESSAGE =
+  'Não foi possível transcrever o áudio. Tente novamente em instantes.';
+const AUDIO_CONSTRAINTS = {
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+};
+
+const micErrorMessage = (err: unknown) =>
+  err instanceof Error && (err.name === 'NotAllowedError' || err.name === 'SecurityError')
+    ? MIC_DENIED_MESSAGE
+    : MIC_FAILED_MESSAGE;
 
 export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) {
   // === Stable refs for callbacks to avoid dependency churn ===
@@ -44,20 +65,16 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
   const isStartingRef = useRef(false);
   const usingFallbackRef = useRef(false);
   const resetPhaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const sessionStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const disconnectScribeRef = useRef<() => void>(() => undefined);
+  const recorderRef = useRef<AudioRecording | null>(null);
+  const transcribeAbortRef = useRef<AbortController | null>(null);
+  // Cada nova escuta, fechamento ou desmontagem invalida o que ficou em andamento.
+  const sessionRef = useRef(0);
+  const serverUnavailableRef = useRef(false);
 
   const clearResetPhaseTimer = useCallback(() => {
     if (resetPhaseTimerRef.current !== null) {
       clearTimeout(resetPhaseTimerRef.current);
       resetPhaseTimerRef.current = null;
-    }
-  }, []);
-
-  const clearSessionStartTimer = useCallback(() => {
-    if (sessionStartTimerRef.current !== null) {
-      clearTimeout(sessionStartTimerRef.current);
-      sessionStartTimerRef.current = null;
     }
   }, []);
 
@@ -73,57 +90,28 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
     [clearResetPhaseTimer],
   );
 
-  const forceDisconnectScribe = useCallback(() => {
-    clearSessionStartTimer();
-    try {
-      disconnectScribeRef.current();
-    } catch (disconnectError) {
-      logger.warn('[Voice] Failed to disconnect Scribe:', disconnectError);
-    }
-  }, [clearSessionStartTimer]);
-
-  // === useScribe MUST be called unconditionally ===
-  const handleScribeErrorRef = useRef<(err: unknown) => void>(() => undefined);
-
-  const scribe = useScribe({
-    modelId: 'scribe_v2_realtime',
-    commitStrategy: CommitStrategy.VAD,
-    onConnect: () => {
-      logger.log('[Voice] Scribe socket connected');
-    },
-    onSessionStarted: () => {
-      logger.log('[Voice] Scribe session started');
+  const fail = useCallback(
+    (message: string) => {
       isStartingRef.current = false;
-      usingFallbackRef.current = false;
-      clearResetPhaseTimer();
-      clearSessionStartTimer();
-      setError(null);
-      setPhase('listening');
-    },
-    onDisconnect: () => {
-      logger.log('[Voice] Scribe disconnected');
-      isStartingRef.current = false;
-      clearSessionStartTimer();
       setPartialTranscript('');
-      setPhase((current) =>
-        current === 'processing' || current === 'speaking' || current === 'error'
-          ? current
-          : 'idle',
-      );
+      setError(message);
+      setPhase('error');
+      onErrorRef.current?.(message);
+      scheduleIdleReset();
     },
-    onError: (err: unknown) => handleScribeErrorRef.current(err),
-    onPartialTranscript: (data: { text: string }) => {
-      setPartialTranscript(data.text);
-    },
-    onCommittedTranscript: (data: { text: string }) => {
-      if (data.text.trim()) {
-        setPartialTranscript('');
-        processTranscriptRef.current(data.text.trim());
-      }
-    },
-  });
+    [scheduleIdleReset],
+  );
 
-  disconnectScribeRef.current = () => scribe.disconnect();
+  /** Descarta gravação, envio e reconhecimento em andamento. */
+  const cancelCapture = useCallback(() => {
+    sessionRef.current += 1;
+    isStartingRef.current = false;
+    recorderRef.current?.cancel();
+    recorderRef.current = null;
+    transcribeAbortRef.current?.abort();
+    transcribeAbortRef.current = null;
+    stopWebSpeech();
+  }, []);
 
   // === Callbacks ===
 
@@ -134,6 +122,7 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
       if (isProcessingRef.current || !text.trim()) return;
 
       clearResetPhaseTimer();
+      const session = sessionRef.current;
       isProcessingRef.current = true;
       setPhase('processing');
       setFinalTranscript(text);
@@ -142,17 +131,21 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
 
       try {
         const action = await withRetry(() => processVoiceTranscript(text));
+        if (session !== sessionRef.current) return;
         setCurrentAction(action);
         setAgentResponse(action.response);
 
         if (action.response) {
-          setPhase('speaking');
-          const { promise, stop } = playTtsAudio(action.response);
+          // Sem voz em português a resposta fica só no texto: a fase não vira `speaking`.
+          const { promise, stop } = speakText(action.response, {
+            onStart: () => setPhase('speaking'),
+          });
           stopSpeakingRef.current = stop;
           await promise.catch((ttsErr) => {
             logger.warn('[VoiceAgent] TTS playback failed:', ttsErr);
           });
           stopSpeakingRef.current = null;
+          if (session !== sessionRef.current) return;
         }
 
         logVoiceCommand(action, {
@@ -164,6 +157,7 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
         setPhase('idle');
         onActionRef.current?.(action);
       } catch (err) {
+        if (session !== sessionRef.current) return;
         const message = friendlyErrorMessage(err);
         setError(message);
         setPhase('error');
@@ -190,7 +184,7 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
     processTranscriptRef.current = processTranscript;
   }, [processTranscript]);
 
-  // === Fallback: start Web Speech API ===
+  // === Reserva: reconhecimento de voz do navegador ===
   const startFallbackSTT = useCallback(() => {
     if (!isWebSpeechSupported()) {
       logger.warn('[Voice] Web Speech API not supported, no fallback available');
@@ -199,39 +193,48 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
 
     logger.log('[Voice] Starting Web Speech API fallback...');
     usingFallbackRef.current = true;
+    const session = sessionRef.current;
+    const isCurrent = () => session === sessionRef.current;
+    let heard = false;
+    let failed = false;
 
     return startWebSpeech({
       onSessionStarted: () => {
+        if (!isCurrent()) return;
         logger.log('[Voice] Web Speech fallback session started');
         isStartingRef.current = false;
         clearResetPhaseTimer();
-        clearSessionStartTimer();
         setError(null);
         setPhase('listening');
       },
       onPartialTranscript: (text) => {
+        if (!isCurrent()) return;
+        heard = true;
         setPartialTranscript(text);
       },
       onCommittedTranscript: (text) => {
-        if (text.trim()) {
+        if (isCurrent() && text.trim()) {
+          heard = true;
           setPartialTranscript('');
           processTranscriptRef.current(text.trim());
         }
       },
       onError: (err) => {
+        if (!isCurrent()) return;
         logger.error('[Voice] Web Speech fallback error:', err);
-        isStartingRef.current = false;
-        const message = friendlyErrorMessage(err);
-        setError(message);
-        setPhase('error');
-        onErrorRef.current?.(message);
-        scheduleIdleReset();
+        failed = true;
+        fail(friendlyErrorMessage(err));
       },
       onDisconnect: () => {
+        if (!isCurrent()) return;
         logger.log('[Voice] Web Speech fallback disconnected');
         isStartingRef.current = false;
         usingFallbackRef.current = false;
         setPartialTranscript('');
+        if (!heard && !failed) {
+          fail(SILENCE_MESSAGE);
+          return;
+        }
         setPhase((current) =>
           current === 'processing' || current === 'speaking' || current === 'error'
             ? current
@@ -239,78 +242,76 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
         );
       },
     });
-  }, [clearResetPhaseTimer, clearSessionStartTimer, scheduleIdleReset]);
+  }, [clearResetPhaseTimer, fail]);
 
-  // === Handle Scribe errors - try fallback ===
-  const handleScribeError = useCallback(
-    (_err: unknown) => {
-      // Invalidate cached token since connection failed
-      invalidateScribeTokenCache();
-      // Only log at debug level - this is expected when ElevenLabs is unavailable.
-      logger.log('[Voice] Scribe unavailable, switching to browser speech recognition...');
-      isStartingRef.current = false;
-      clearResetPhaseTimer();
-      clearSessionStartTimer();
-      forceDisconnectScribe();
-      setPartialTranscript('');
-
-      // Immediately try Web Speech API fallback - no error state shown to user.
-      const fallbackStarted = startFallbackSTT();
-      if (fallbackStarted) {
-        isStartingRef.current = true;
-        // Don't set error - the user doesn't need to know about the internal switch.
-        setError(null);
-        setPhase('idle'); // Will transition to listening when fallback starts
+  // === Gravação e transcrição no servidor ===
+  const finishRecording = useCallback(
+    async (reason: AutoStopReason | 'manual') => {
+      const recording = recorderRef.current;
+      if (!recording) return;
+      recorderRef.current = null;
+      if (reason === 'no-speech') {
+        recording.cancel();
+        fail(SILENCE_MESSAGE);
         return;
       }
 
-      // No fallback available - show error.
-      const message = 'Reconhecimento de voz não disponível neste navegador.';
-      setError(message);
-      setPhase('error');
-      onErrorRef.current?.(message);
-      scheduleIdleReset();
+      const session = sessionRef.current;
+      setPhase('processing');
+      let wav: Blob | null;
+      try {
+        wav = await recording.stop();
+      } catch (err) {
+        logger.warn('[Voice] Falha ao gerar o áudio:', err);
+        if (session === sessionRef.current) fail(TRANSCRIBE_FAILED_MESSAGE);
+        return;
+      }
+      if (session !== sessionRef.current) return;
+      if (!wav) {
+        fail(SILENCE_MESSAGE);
+        return;
+      }
+
+      const controller = new AbortController();
+      transcribeAbortRef.current = controller;
+      try {
+        const text = await transcribeAudio(wav, controller.signal);
+        if (session !== sessionRef.current) return;
+        if (text.trim()) processTranscriptRef.current(text.trim());
+        else fail(SILENCE_MESSAGE);
+      } catch (err) {
+        if (session !== sessionRef.current) return;
+        logger.warn('[Voice] Transcrição indisponível:', err);
+        if (err instanceof TranscribeUnavailableError && err.notConfigured) {
+          serverUnavailableRef.current = true;
+        }
+        setPhase('idle');
+        if (startFallbackSTT()) {
+          toast.info('Fale de novo: usando o reconhecimento de voz do navegador.');
+        } else {
+          fail(TRANSCRIBE_FAILED_MESSAGE);
+        }
+      }
     },
-    [
-      clearResetPhaseTimer,
-      clearSessionStartTimer,
-      forceDisconnectScribe,
-      scheduleIdleReset,
-      startFallbackSTT,
-    ],
+    [fail, startFallbackSTT],
   );
 
-  useEffect(() => {
-    handleScribeErrorRef.current = handleScribeError;
-  }, [handleScribeError]);
-
-  // === Request microphone permission explicitly ===
-  const requestMicPermission = useCallback(async (): Promise<boolean> => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      // Stop all tracks immediately - we just needed permission.
-      stream.getTracks().forEach((t) => t.stop());
-      return true;
-    } catch (err) {
-      logger.warn('[Voice] Microphone permission denied:', err);
-      return false;
-    }
-  }, []);
+  const runFinishRecording = useCallback(
+    (reason: AutoStopReason | 'manual') => {
+      finishRecording(reason).catch((err) => {
+        logger.error('[Voice] Falha ao encerrar a gravação:', err);
+        fail(TRANSCRIBE_FAILED_MESSAGE);
+      });
+    },
+    [fail, finishRecording],
+  );
 
   const startListening = useCallback(async () => {
-    const scribeStatus = scribe.status ?? 'disconnected';
-    if (isStartingRef.current || scribeStatus === 'connecting') return;
+    if (isStartingRef.current) return;
 
     clearResetPhaseTimer();
-    clearSessionStartTimer();
-
-    // Disconnect any existing connections
-    if (scribeStatus !== 'disconnected' || scribe.isConnected) {
-      forceDisconnectScribe();
-    }
-    if (isWebSpeechActive()) {
-      stopWebSpeech();
-    }
+    cancelCapture();
+    const session = sessionRef.current;
 
     isStartingRef.current = true;
     usingFallbackRef.current = false;
@@ -321,78 +322,48 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
     setCurrentAction(null);
     setPhase('idle');
 
-    // 1. Request microphone permission first
-    const hasMic = await requestMicPermission();
-    if (!hasMic) {
-      isStartingRef.current = false;
-      const message =
-        'Permissão do microfone negada. Habilite o microfone nas configurações do navegador.';
-      setError(message);
-      setPhase('error');
-      onErrorRef.current?.(message);
-      scheduleIdleReset();
+    // Sem chave no servidor (ou sem gravação) vai direto ao navegador, se ele souber ouvir.
+    const useServer =
+      isAudioRecordingSupported() && (!serverUnavailableRef.current || !isWebSpeechSupported());
+
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(AUDIO_CONSTRAINTS);
+    } catch (err) {
+      logger.warn('[Voice] Microphone unavailable:', err);
+      if (session === sessionRef.current) fail(micErrorMessage(err));
+      return;
+    }
+    const release = () => stream.getTracks().forEach((track) => track.stop());
+    if (session !== sessionRef.current) {
+      release();
       return;
     }
 
-    // 2. Try ElevenLabs Scribe first
-    try {
-      const token = await getScribeToken();
-      logger.log('[Voice] Token obtained, connecting to Scribe...');
-
-      sessionStartTimerRef.current = setTimeout(() => {
-        if (!isStartingRef.current) return;
-        // Timeout -> try fallback.
-        handleScribeError(new Error('Scribe session start timeout'));
-      }, SESSION_START_TIMEOUT_MS);
-
-      await scribe.connect({
-        token,
-        microphone: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
-
-      logger.log('[Voice] Scribe connection initiated');
-      // If Scribe fails, onError -> handleScribeError -> fallback kicks in automatically.
-    } catch (err) {
-      logger.log('[Voice] Scribe connection failed, trying fallback...');
-      clearSessionStartTimer();
-      forceDisconnectScribe();
-
-      // 3. Fallback to Web Speech API
-      const fallbackStarted = startFallbackSTT();
-      if (!fallbackStarted) {
+    if (useServer) {
+      try {
+        recorderRef.current = startAudioRecording(stream, { onAutoStop: runFinishRecording });
         isStartingRef.current = false;
-        const message = friendlyErrorMessage(err);
-        setError(message);
-        setPhase('error');
-        onErrorRef.current?.(message);
-        scheduleIdleReset();
+        setPhase('listening');
+        return;
+      } catch (err) {
+        logger.warn('[Voice] Gravação indisponível:', err);
       }
     }
-  }, [
-    clearResetPhaseTimer,
-    clearSessionStartTimer,
-    forceDisconnectScribe,
-    handleScribeError,
-    requestMicPermission,
-    scheduleIdleReset,
-    scribe,
-    startFallbackSTT,
-  ]);
+
+    release();
+    if (!startFallbackSTT()) fail(UNSUPPORTED_MESSAGE);
+  }, [cancelCapture, clearResetPhaseTimer, fail, runFinishRecording, startFallbackSTT]);
 
   const stopListening = useCallback(() => {
-    isStartingRef.current = false;
     clearResetPhaseTimer();
-    clearSessionStartTimer();
 
-    if (usingFallbackRef.current) {
-      stopWebSpeech();
-    } else {
-      scribe.disconnect();
+    if (recorderRef.current) {
+      runFinishRecording('manual');
+      return;
     }
+    isStartingRef.current = false;
+    if (usingFallbackRef.current) stopWebSpeech();
 
     if (phase === 'listening') {
       if (partialTranscript.trim()) {
@@ -403,14 +374,7 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
     } else if (phase !== 'processing' && phase !== 'speaking') {
       setPhase('idle');
     }
-  }, [
-    clearResetPhaseTimer,
-    clearSessionStartTimer,
-    partialTranscript,
-    phase,
-    processTranscript,
-    scribe,
-  ]);
+  }, [clearResetPhaseTimer, partialTranscript, phase, processTranscript, runFinishRecording]);
 
   const stopSpeaking = useCallback(() => {
     clearResetPhaseTimer();
@@ -420,12 +384,9 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
   }, [clearResetPhaseTimer]);
 
   const reset = useCallback(() => {
-    isStartingRef.current = false;
     usingFallbackRef.current = false;
     clearResetPhaseTimer();
-    clearSessionStartTimer();
-    scribe.disconnect();
-    stopWebSpeech();
+    cancelCapture();
     stopSpeakingRef.current?.();
     stopSpeakingRef.current = null;
     setPhase('idle');
@@ -435,28 +396,27 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
     setError(null);
     setCurrentAction(null);
     isProcessingRef.current = false;
-  }, [clearResetPhaseTimer, clearSessionStartTimer, scribe]);
+  }, [cancelCapture, clearResetPhaseTimer]);
 
   useEffect(() => {
     return () => {
       clearResetPhaseTimer();
-      clearSessionStartTimer();
-      try {
-        disconnectScribeRef.current();
-      } catch {
-        /* empty */
-      }
-      stopWebSpeech();
+      cancelCapture();
       stopSpeakingRef.current?.();
       stopSpeakingRef.current = null;
     };
-  }, [clearResetPhaseTimer, clearSessionStartTimer]);
+  }, [cancelCapture, clearResetPhaseTimer]);
 
   /** Simulate a voice command from text input (no mic needed) */
-  const simulateCommand = useCallback((text: string) => {
-    if (!text.trim() || isProcessingRef.current) return;
-    processTranscriptRef.current(text.trim());
-  }, []);
+  const simulateCommand = useCallback(
+    (text: string) => {
+      if (!text.trim() || isProcessingRef.current) return;
+      // Senão o microfone segue gravando e capta a própria resposta.
+      cancelCapture();
+      processTranscriptRef.current(text.trim());
+    },
+    [cancelCapture],
+  );
 
   return {
     phase,
@@ -465,7 +425,7 @@ export function useVoiceAgent({ onAction, onError }: UseVoiceAgentOptions = {}) 
     agentResponse,
     error,
     currentAction,
-    isConnected: scribe.isConnected || isWebSpeechActive(),
+    isConnected: phase === 'listening' || isWebSpeechActive(),
     startListening,
     stopListening,
     stopSpeaking,

@@ -10,6 +10,7 @@ import { ehCoordenador } from '@/lib/roles';
 import { isCoordenadorPath } from '@/lib/navigation/restricted-routes';
 import { resolveSafeReturnPath, getLastInternalRoute } from '@/lib/security/lastInternalRoute';
 import { trackMfaGuardDismissedRedirect } from '@/lib/analytics/mfaNavigationAnalytics';
+import { isStrictAdminPath } from '@/lib/navigation/restricted-routes';
 
 const MfaEnrollmentDialog = lazyWithRetry(() =>
   import('@/components/security/MfaEnrollmentDialog').then((m) => ({

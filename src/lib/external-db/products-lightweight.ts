@@ -169,22 +169,14 @@ export async function fetchPromobrindProductsLightweight(options?: {
 
   let nextOffset = baseOffset + LIGHTWEIGHT_INITIAL_BURST * LIGHTWEIGHT_PAGE_SIZE;
   while (products.length < maxTotal) {
-    let page: InvokeResult<LightweightProduct>;
-    try {
-      page = await fetchPage({
-        filters,
-        orderBy,
-        limit: LIGHTWEIGHT_PAGE_SIZE,
-        offset: nextOffset,
-        countMode: 'none',
-      });
-    } catch (err) {
-      logger.warn(
-        `[lightweight] Fase 2 abortada em offset=${nextOffset} (${products.length} produtos):`,
-        err,
-      );
-      break;
-    }
+    // Sem `catch`: uma lista pela metade ficaria "válida" no cache e sem nova tentativa.
+    const page = await fetchPage({
+      filters,
+      orderBy,
+      limit: LIGHTWEIGHT_PAGE_SIZE,
+      offset: nextOffset,
+      countMode: 'none',
+    });
     if (page.records.length === 0) break;
     products.push(...page.records);
     if (page.records.length < LIGHTWEIGHT_PAGE_SIZE) break;

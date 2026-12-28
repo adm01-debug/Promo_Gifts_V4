@@ -9,7 +9,10 @@ import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.t
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
-import { createRoleSchema } from "./authz.ts";
+import { createRoleSchema, decideManageUsersAccess } from "./authz.ts";
+
+/** Cerca de 100 anos: a API do Auth não aceita bloqueio sem prazo. */
+const BLOQUEIO_CONTA_DESATIVADA = '876000h';
 
 const uuidSchema = z.string().uuid();
 const emailSchema = z.string().email().max(255);
@@ -151,7 +154,20 @@ Deno.serve(async (req) => {
 
     const payload = parsed.data;
 
+    // Papéis do caller lidos de user_roles com service role: a decisão por ação
+    // (authz.ts) não depende de is_admin() já estar atualizado em produção.
+    const { data: callerRoleRows, error: callerRoleErr } = await supabaseAdmin
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', caller.id);
+    if (callerRoleErr) {
+      log.error('falha ao ler papel do caller', { error: callerRoleErr.message });
+      return jsonRes(corsHeaders, { error: 'Falha ao verificar papel' }, 500);
+    }
+    const callerRoles = (callerRoleRows ?? []).map((r: { role: string }) => r.role);
+
     let requiresDev = false;
+    let targetRoles: string[] | null = null;
     if (payload.action === 'create') {
       requiresDev = payload.role === 'dev';
     } else if (
@@ -171,7 +187,12 @@ Deno.serve(async (req) => {
         });
         return jsonRes(corsHeaders, { error: 'Falha ao verificar papel do usuário alvo' }, 500);
       }
-      requiresDev = (targetRoleRows ?? []).some((r: { role: string }) => r.role === 'dev');
+      targetRoles = (targetRoleRows ?? []).map((r: { role: string }) => r.role);
+      requiresDev = targetRoles.includes('dev');
+    }
+    const access = decideManageUsersAccess({ action: payload.action, callerRoles, targetRoles });
+    if (!access.allowed) {
+      return jsonRes(corsHeaders, { error: access.error }, access.status);
     }
     if (requiresDev) {
       const { data: callerIsDev, error: callerDevErr } = await supabaseAdmin.rpc(
@@ -196,10 +217,27 @@ Deno.serve(async (req) => {
       }
 
       if (payload.role && payload.role !== 'vendedor' && newUser.user) {
-        await supabaseAdmin
+        // O papel padrão nasce por gatilho; sem linha alterada, a pessoa ficou como vendedor.
+        const { data: roleRows, error: roleErr } = await supabaseAdmin
           .from('user_roles')
           .update({ role: payload.role })
-          .eq('user_id', newUser.user.id);
+          .eq('user_id', newUser.user.id)
+          .select('user_id');
+        if (roleErr || !roleRows?.length) {
+          log.error('conta criada sem o papel pedido', {
+            target_user_id: newUser.user.id,
+            error: roleErr?.message ?? 'nenhuma linha alterada',
+          });
+          return jsonRes(
+            corsHeaders,
+            {
+              error:
+                'Conta criada, mas o papel não foi gravado: ela está como vendedor. Ajuste o papel na lista.',
+              user_id: newUser.user.id,
+            },
+            502,
+          );
+        }
       }
 
       return jsonRes(corsHeaders, { success: true, user_id: newUser.user?.id });
@@ -311,6 +349,24 @@ Deno.serve(async (req) => {
       // A RPC dev-only admin_revoke_user_sessions não serve aqui: exige papel
       // dev + aal=aal2, e quem desativa é supervisor+.
       let sessionsRevoked: boolean | null = null;
+      if (payload.is_active !== undefined) {
+        // `profiles.is_active` só é lido na tela de entrada. O bloqueio que vale no
+        // servidor é o do Auth, e reativar precisa desfazê-lo.
+        const { error: banErr } = await supabaseAdmin.auth.admin.updateUserById(payload.user_id, {
+          ban_duration: payload.is_active ? 'none' : BLOQUEIO_CONTA_DESATIVADA,
+        });
+        if (banErr) {
+          log.error('falha ao ajustar o bloqueio da conta', {
+            target_user_id: payload.user_id,
+            error: banErr.message,
+          });
+          return jsonRes(
+            corsHeaders,
+            { error: 'Perfil atualizado, mas o bloqueio da conta falhou. Tente de novo.' },
+            502,
+          );
+        }
+      }
       if (payload.is_active === false) {
         const { error: revokeErr } = await callerClient.rpc(
           'fn_revoke_sessions_on_deactivate',

@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { validarImagem } from '@/lib/security/file-validation';
 import { validateCnpj, maskCep, normalizeCnpj } from '@/utils/masks';
 import { assertPersistableCnpj } from '@/utils/cnpj-schema';
-import { assertPersistableCep, assertPersistablePhoneBr } from '@/utils/br-schemas';
+import { assertPersistableCepFor, assertPersistablePhoneFor } from '@/utils/br-schemas';
 import { cnpjErrorHaystack, mapCnpjError } from '@/utils/cnpj-errors';
 import { fetchAddressByCep } from '@/utils/viacep';
 import { fetchCnpjData } from '@/utils/cnpj-lookup';
@@ -431,7 +431,9 @@ export function useSuppliersManager() {
       const now = new Date().toISOString();
       const es = editingSupplier;
       // Mesmo contrato do assertPersistableCnpj: normaliza ou bloqueia o save.
-      const cepDigits = assertPersistableCep(es.cep);
+      const cepDigits = assertPersistableCepFor(es.cep, es.pais);
+      const telefone = (value: string | null, previous?: string | null) =>
+        assertPersistablePhoneFor(value, { country: es.pais, previous });
       const addressParts =
         [
           es.tipo_logradouro && es.logradouro
@@ -465,8 +467,8 @@ export function useSuppliersManager() {
         contact_name: contacts[0]?.name?.trim() || null,
         contact_person: contacts[0]?.role?.trim() || null,
         email: contacts[0]?.email?.trim() || null,
-        phone: assertPersistablePhoneBr(foneFixo1.trim() || contacts[0]?.phone?.trim() || null),
-        phone2: assertPersistablePhoneBr(foneFixo2.trim() || null),
+        phone: telefone(foneFixo1.trim() || contacts[0]?.phone?.trim() || null, es.phone),
+        phone2: telefone(foneFixo2.trim() || null, es.phone2),
         address: addressParts,
         website: es.website?.trim() || null,
         ...margemParaSalvar(es.default_markup_percent, isNew || es.margem_conhecida),

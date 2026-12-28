@@ -1,6 +1,6 @@
 /**
  * Validação exaustiva — botão "Gerar PDF" do footer:
- * a11y (aria-label, min-tap-target 44px), tooltip, responsividade,
+ * a11y (aria-label, min-tap-target 44px), descrição, responsividade,
  * estados de interação (hover/focus/active) via classes.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -53,14 +53,10 @@ describe('PdfGenerationDialog — botão "Gerar PDF" (footer)', () => {
     expect(btn.className).toMatch(/focus-visible:ring-offset-2/);
   });
 
-  it('tooltip aparece ao focar o botão', async () => {
-    const user = userEvent.setup();
+  it('a descrição fica visível (também no toque) e ligada ao botão', async () => {
     const btn = await openAndGetGenerateBtn();
-    await user.tab(); // Botão de fechar do dialog
-    btn.focus();
-    // Tooltip Radix renderiza em role="tooltip"
-    const tip = await screen.findByRole('tooltip', {}, { timeout: 1500 });
-    expect(tip).toHaveTextContent(/gera e baixa o pdf final da proposta/i);
+    expect(btn).toHaveAccessibleDescription('Gera e baixa o PDF final da proposta');
+    expect(screen.getByText('Gera e baixa o PDF final da proposta')).toBeVisible();
   });
 
   it('ícone Info interno é aria-hidden', async () => {

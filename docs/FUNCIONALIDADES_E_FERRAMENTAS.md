@@ -1,5 +1,7 @@
 # 📋 Inventário Completo de Funcionalidades e Ferramentas
 
+> **Histórico (retrato de 03/03/2026).** Não é o inventário atual: rotas em `inventario/estado/`, edges em `docs/EDGE_FUNCTIONS.md`.
+
 > Documento de referência para replicação de padrões em outros projetos  
 > **Última atualização:** 03/03/2026
 
@@ -398,16 +400,7 @@
 | Hook | `src/hooks/useQuoteTemplates.ts` | Supabase |
 | Tabela: `quote_templates` | Supabase Database | PostgreSQL |
 
-### 4.4 Aprovação de Orçamentos
-| Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
-|----------------|-------------------|-------------------------|
-| Página Pública | `src/pages/PublicQuoteApproval.tsx` | React |
-| QR Code | `src/components/quotes/QuoteQRCode.tsx` | qrcode.react |
-| Edge Function | `supabase/functions/quote-approval/index.ts` | Deno, Rate Limiter |
-| Hook | `src/hooks/useQuoteApproval.ts` | React |
-| Tabela: `quote_approval_tokens` | Supabase Database | PostgreSQL |
-
-### 4.5 Histórico e Versões
+### 4.4 Histórico e Versões
 | Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
 |----------------|-------------------|-------------------------|
 | Painel de Histórico | `src/components/quotes/QuoteHistoryPanel.tsx` | React |
@@ -842,7 +835,6 @@
 ### 20.6 GitHub
 | Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
 |----------------|-------------------|-------------------------|
-| Edge Function Fix Config | `supabase/functions/github-fix-config/index.ts` | Deno, GitHub API |
 
 ### 20.7 Email
 | Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
@@ -1119,12 +1111,10 @@
 | `generate-ad-image` | Geração de imagens publicitárias | Lovable AI Gateway |
 | `generate-ad-prompt` | Geração de prompts publicitários | Lovable AI Gateway |
 | `generate-mockup` | Composição de mockups (canvas, sem IA) | Deno, Canvas (OffscreenCanvas) |
-| `github-fix-config` | Fix de configuração GitHub | GitHub API |
 | `manage-users` | Gestão de usuários admin | Supabase Admin |
 | `materials-api` | API de materiais | External PostgreSQL |
 | `process-queue` | Processamento de filas | Supabase |
 | `product-webhook` | Webhook de sincronização de produtos | Supabase |
-| `quote-approval` | Aprovação pública de orçamentos | Rate Limiter |
 | `quote-sync` | Sync de orçamentos N8N | N8N Webhooks |
 | `rate-limit-check` | Verificação de rate limit | In-memory cache |
 | `semantic-search` | Busca semântica por IA | Lovable AI Gateway, Cache TTL |
@@ -1174,7 +1164,6 @@
 | embla-carousel-react | ^8.0.0 | Carousel |
 | fuse.js | ^7.1.0 | Busca fuzzy |
 | input-otp | ^1.2.4 | Input OTP |
-| react-resizable-panels | ^2.0.11 | Painéis redimensionáveis |
 | react-helmet-async | ^2.0.5 | SEO/Meta tags |
 | vaul | ^0.9.0 | Drawer mobile |
 | zustand | ^4.5.0 | State management |

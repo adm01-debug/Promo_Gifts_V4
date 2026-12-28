@@ -10,10 +10,13 @@
  * fix_version: quote_items_null_product_graceful_20260627
  */
 import React from 'react';
-import { Package, AlertTriangle } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { QuoteItemDetailSheet } from './QuoteItemDetailSheet';
 import { ProductThumb } from './ProductThumb';
+import { RemovedProductBadge } from './RemovedProductBadge';
+import { SourcedItemTag } from './sourced-item/SourcedItemTag';
+import { isOnRequest, isSourcedItem, lineAmount } from '@/lib/sourced-item/item';
 import { PriceFreshnessBadge } from '@/components/products/PriceFreshnessBadge';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -22,7 +25,6 @@ import { formatEngravingTitle } from '@/lib/customization/format-engraving-title
 import { roundMoney } from '@/lib/money';
 import { SectionEyebrow } from './SectionEyebrow';
 import { EngravingBadge } from './EngravingBadge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 export interface QuotePersonalization {
   id?: string;
   technique_name?: string | null;
@@ -37,6 +39,8 @@ export interface QuotePersonalization {
 export interface QuoteItem {
   id?: string;
   product_id?: string | null;
+  sourced_item_id?: string | null;
+  price_status?: 'a_confirmar' | 'firme' | null;
   product_name: string;
   product_sku?: string | null;
   product_image_url?: string | null;
@@ -54,30 +58,6 @@ export interface QuoteItem {
 
 interface QuoteItemsTableProps {
   items: QuoteItem[];
-}
-
-function RemovedProductBadge() {
-  return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Badge
-            variant="outline"
-            className="bg-destructive/8 gap-1 border-destructive/40 text-xs text-destructive"
-          >
-            <AlertTriangle className="h-3 w-3" />
-            Produto removido do catálogo
-          </Badge>
-        </TooltipTrigger>
-        <TooltipContent side="top" className="max-w-xs">
-          <p className="text-xs">
-            Este produto foi removido do catálogo após o orçamento ser criado. Os valores foram
-            preservados para referência histórica.
-          </p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
 }
 
 export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
@@ -132,7 +112,8 @@ export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
     const itemTotal = roundMoney(item.quantity * item.unit_price + personalizationCost);
     // FIX: product_id == null indica produto removido (FK ON DELETE SET NULL)
     // fix_version: quote_items_null_product_graceful_20260627
-    const isProductRemoved = item.product_id === null || item.product_id === undefined;
+    const isProductRemoved =
+      !isSourcedItem(item) && (item.product_id === null || item.product_id === undefined);
 
     return (
       <tr
@@ -184,6 +165,7 @@ export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
                   <RemovedProductBadge />
                 </div>
               )}
+              {isSourcedItem(item) && <SourcedItemTag onRequest={isOnRequest(item)} />}
             </div>
           </div>
         </td>
@@ -234,12 +216,14 @@ export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
         >
           <div className="flex flex-col gap-0.5">
             <span>
-              {formatCurrency(
+              {lineAmount(
+                item,
                 item.unit_price +
                   allPersonalizations.reduce((sum: number, p: QuotePersonalization) => {
                     const pTotal = p.total_cost ?? 0;
                     return sum + (item.quantity > 0 ? roundMoney(pTotal / item.quantity) : 0);
                   }, 0),
+                formatCurrency,
               )}
             </span>
             {!isProductRemoved && (
@@ -255,31 +239,33 @@ export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
           headers={headersFor('total')}
           className={cn('w-28 text-left', qvSpacing.cell, qvType.rowTotal)}
         >
-          {formatCurrency(itemTotal)}
+          {lineAmount(item, itemTotal, formatCurrency)}
         </td>
         <td headers={headersFor('act')} className={cn('text-center print:hidden', qvSpacing.cell)}>
-          <QuoteItemDetailSheet
-            item={{
-              product_name: item.product_name,
-              product_sku: item.product_sku ?? undefined,
-              product_image_url: item.product_image_url ?? undefined,
-              color_name: item.color_name ?? undefined,
-              color_hex: item.color_hex ?? undefined,
-              quantity: item.quantity,
-              unit_price: item.unit_price,
-              notes: typeof item.notes === 'string' ? item.notes : undefined,
-              personalizations: item.personalizations?.map((p) => ({
-                ...p,
-                technique_name: p.technique_name ?? undefined,
-                unit_cost: p.unit_cost ?? undefined,
-                total_cost: p.total_cost ?? undefined,
-                notes: p.notes ?? undefined,
-                width_cm: p.width_cm ?? undefined,
-                height_cm: p.height_cm ?? undefined,
-                colors_count: p.colors_count ?? undefined,
-              })),
-            }}
-          />
+          {!isOnRequest(item) && (
+            <QuoteItemDetailSheet
+              item={{
+                product_name: item.product_name,
+                product_sku: item.product_sku ?? undefined,
+                product_image_url: item.product_image_url ?? undefined,
+                color_name: item.color_name ?? undefined,
+                color_hex: item.color_hex ?? undefined,
+                quantity: item.quantity,
+                unit_price: item.unit_price,
+                notes: typeof item.notes === 'string' ? item.notes : undefined,
+                personalizations: item.personalizations?.map((p) => ({
+                  ...p,
+                  technique_name: p.technique_name ?? undefined,
+                  unit_cost: p.unit_cost ?? undefined,
+                  total_cost: p.total_cost ?? undefined,
+                  notes: p.notes ?? undefined,
+                  width_cm: p.width_cm ?? undefined,
+                  height_cm: p.height_cm ?? undefined,
+                  colors_count: p.colors_count ?? undefined,
+                })),
+              }}
+            />
+          )}
         </td>
       </tr>
     );

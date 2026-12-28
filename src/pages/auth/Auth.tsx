@@ -30,7 +30,7 @@ import { AccessDeniedNoticeFromState } from '@/pages/auth/AccessDeniedNotice';
 import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
 import { supabase } from '@/integrations/supabase/client';
-import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons';
+import { SocialLoginSection } from '@/components/auth/SocialLoginSection';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { isSupabaseLighthousePlaceholder } from '@/lib/env/supabase-placeholder';
 import { loginSchema, isWeakPassword, type LoginFormData } from '@/lib/validations';
@@ -38,7 +38,7 @@ import { logger } from '@/lib/logger';
 import { cn } from '@/lib/utils';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { createPostLoginGuards } from '@/pages/auth/postLoginGuards';
-import { loginErrorCopy } from '@/pages/auth/loginErrorCopy';
+import { formatWait, loginErrorCopy } from '@/pages/auth/loginErrorCopy';
 import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
@@ -392,7 +392,7 @@ export default function Auth() {
           title: 'Acesso Bloqueado',
           description: 'Sua conta está inativa. Entre em contato com o administrador.',
         });
-        await signOut();
+        await signOut({ allDevices: true });
         return;
       }
 
@@ -682,16 +682,7 @@ export default function Auth() {
                       </div>
                     </div>
                   )}
-                  <div className="relative mb-6 mt-2">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t border-white/10" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-[#030508] px-2 text-white/30 backdrop-blur-xl">ou</span>
-                    </div>
-                  </div>
-
-                  <SocialLoginButtons onError={handleSocialError} retryRef={googleRetryRef} />
+                  <SocialLoginSection onError={handleSocialError} retryRef={googleRetryRef} />
 
                   <form
                     onSubmit={loginForm.handleSubmit(handleLogin)}
@@ -847,7 +838,7 @@ export default function Auth() {
                       ) : rateLimitCountdown > 0 ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Aguarde {rateLimitCountdown}s...
+                          Aguarde {formatWait(rateLimitCountdown)}...
                         </>
                       ) : (
                         'Entrar na Plataforma'

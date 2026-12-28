@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ArrowUpDown, Search, ChevronRight } from 'lucide-react';
+import { Clickable } from '@/components/shared/Clickable';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { ReliabilityBadge } from './ReliabilityBadge';
@@ -149,20 +150,14 @@ export function SupplierReliabilityTable({
             {rows.map((s) => {
               const isSelected = s.supplierId === selectedId;
               return (
-                <tr
+                <Clickable
+                  as="tr"
                   key={s.supplierId}
-                  role="button"
-                  tabIndex={0}
                   data-testid={`reliability-row-${s.supplierId}`}
                   onClick={() => onSelect(s.supplierId)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelect(s.supplierId);
-                    }
-                  }}
+                  showFocusRing={false}
                   className={cn(
-                    'cursor-pointer border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:outline-none',
+                    'border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                     isSelected && 'bg-primary/5',
                   )}
                 >
@@ -198,7 +193,7 @@ export function SupplierReliabilityTable({
                   <td className="px-3 py-2.5 text-right">
                     <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" aria-hidden />
                   </td>
-                </tr>
+                </Clickable>
               );
             })}
           </tbody>

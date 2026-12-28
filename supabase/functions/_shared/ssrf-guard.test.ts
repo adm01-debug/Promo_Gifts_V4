@@ -92,3 +92,33 @@ Deno.test("assertSafeFetchTarget - protocolo nao suportado", async () => {
     assertEquals(r.ok, false, `${url} deveria ser recusado`);
   }
 });
+
+Deno.test("assertSafeFetchTarget - IPv4 interno embutido em IPv6 (forma do parser de URL)", async () => {
+  for (const url of [
+    "https://[::ffff:127.0.0.1]/x",
+    "https://[::ffff:169.254.169.254]/x",
+    "https://[::ffff:10.0.0.5]/x",
+    "https://[64:ff9b::a9fe:a9fe]/x",
+    "https://[2002:7f00:1::1]/x",
+    "https://[::7f00:1]/x",
+    "https://[ff02::1]/x",
+  ]) {
+    const r = await assertSafeFetchTarget(url, { resolve: noDns });
+    assertEquals(r.ok, false, `${url} deveria ser recusado`);
+  }
+  assertEquals(isBlockedIPv6("::ffff:8.8.8.8"), false);
+});
+
+Deno.test("assertSafeFetchTarget - ponto final nao esconde nome interno", async () => {
+  for (const url of ["https://localhost./x", "https://metadata.google.internal./x"]) {
+    const r = await assertSafeFetchTarget(url, { resolve: noDns });
+    assertEquals(r.ok, false, `${url} deveria ser recusado`);
+  }
+});
+
+Deno.test("assertSafeFetchTarget - nome que comeca com fc/fd/fe8 nao e tratado como IPv6", async () => {
+  for (const url of ["https://fcbrindes.com.br/x", "https://fdx.com/x", "https://feab.com.br/x"]) {
+    const r = await assertSafeFetchTarget(url, { resolve: noDns });
+    assertEquals(r.ok, true, `${url} deveria passar`);
+  }
+});

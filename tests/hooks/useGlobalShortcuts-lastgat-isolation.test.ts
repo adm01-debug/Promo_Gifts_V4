@@ -60,6 +60,18 @@ describe('useGlobalShortcuts — BUG-25: isolamento de lastGAt por instância', 
     expect(mockNavigate).toHaveBeenCalledWith('/meus-kits');
   });
 
+  it.each([
+    ['c', '/colecoes'],
+    ['l', '/favoritos'],
+  ])('chord G→%s funciona de qualquer tela', (tecla, destino) => {
+    renderHook(() => useGlobalShortcuts());
+
+    pressKey('g');
+    pressKey(tecla);
+
+    expect(mockNavigate).toHaveBeenCalledWith(destino);
+  });
+
   it('chord G→K não dispara se K vier depois de 800ms', () => {
     vi.useFakeTimers();
     renderHook(() => useGlobalShortcuts());

@@ -80,6 +80,14 @@ export interface DadosDoProduto {
   readonly faixaMin?: number | null;
   /** Teto da faixa de preço do cliente, em reais. */
   readonly faixaMax?: number | null;
+  /** Quando este produto já entrou em orçamento deste cliente (histórico medido). */
+  readonly jaOrcado?: JaOrcado | null;
+}
+
+export interface JaOrcado {
+  readonly vezes: number;
+  /** Data ISO do orçamento mais recente; `null` quando não há. */
+  readonly ultimaEm: string | null;
 }
 
 /** Separador entre os trechos da frase. */
@@ -168,6 +176,15 @@ const TRECHO_POR_SINAL: Readonly<Record<ChaveDeSinal, (dados: DadosDoProduto) =>
   estoque: () => 'pronta entrega',
 };
 
+/** Histórico não pontua: é o fato mais forte da conversa, por isso abre a frase. */
+const trechoHistorico = (jaOrcado: JaOrcado | null | undefined): string | null => {
+  const vezes = contagem(jaOrcado?.vezes);
+  if (vezes === 0) return null;
+  const data = /^(\d{4})-(\d{2})/.exec(jaOrcado?.ultimaEm ?? '');
+  const quando = data ? ` (último em ${data[2]}/${data[1]})` : '';
+  return `já orçado para este cliente ${vezes} ${vezes === 1 ? 'vez' : 'vezes'}${quando}`;
+};
+
 const comInicialMaiuscula = (frase: string): string =>
   frase.charAt(0).toUpperCase() + frase.slice(1);
 
@@ -185,7 +202,8 @@ const comInicialMaiuscula = (frase: string): string =>
  *      se vieram em `dados`.
  */
 export function buildReason(sinais: SinaisDeEncaixe, dados: DadosDoProduto = {}): string {
-  const trechos: string[] = [];
+  const historico = trechoHistorico(dados.jaOrcado);
+  const trechos: string[] = historico ? [historico] : [];
 
   for (const chave of ORDEM_DOS_SINAIS) {
     if (!sinais[chave]) continue;

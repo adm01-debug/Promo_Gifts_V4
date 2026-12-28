@@ -12,6 +12,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { VariantStockRowActions } from '../VariantStockRowActions';
+import { dbInvoke } from '@/lib/db/postgrest';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import type { ProductStockSummary, VariantStock } from '@/types/stock';
@@ -202,6 +203,19 @@ describe('VariantStockRowActions · Orçamento', () => {
     renderActions();
     await user.click(screen.getByTestId('stock-row-quote'));
     await waitFor(() => expect(screen.getByTestId('quote-page')).toBeInTheDocument());
+  });
+
+  it('não busca o preço duas vezes enquanto o primeiro clique está em andamento', async () => {
+    const busca = vi.mocked(dbInvoke);
+    busca.mockClear();
+    busca.mockReturnValueOnce(new Promise(() => {}));
+    const user = userEvent.setup({ writeToClipboard: false });
+    renderActions();
+
+    await user.click(screen.getByTestId('stock-row-quote'));
+    await user.click(screen.getByTestId('stock-row-quote'));
+
+    expect(busca).toHaveBeenCalledOnce();
   });
 });
 

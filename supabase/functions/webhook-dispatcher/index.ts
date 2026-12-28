@@ -12,16 +12,18 @@
 // Ver: supabase/functions/_shared/dispatcher-auth.ts
 import { crypto } from "https://deno.land/std@0.224.0/crypto/mod.ts";
 import { encodeHex } from "https://deno.land/std@0.224.0/encoding/hex.ts";
+import { antiReplayHeaders } from "./anti-replay.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 import { WebhookDispatcherSchemas } from "../_shared/contracts/schemas/webhook-dispatcher.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
-import { authorizeDispatcher } from "../_shared/dispatcher-auth.ts";
+import { authorizeDispatcher, constantTimeEqual } from "../_shared/dispatcher-auth.ts";
 import { assertSwitchEnabled } from "../_shared/kill_switch.ts";
 import { getCredential } from "../_shared/credentials.ts";
 import { getBreaker } from "../_shared/circuit-breaker.ts";
-// QA Etapa 043 (ACH-009): url-allowlist conectada em modo observador.
-// Registra would-block sem bloquear. Etapa 044 liga o bloqueio efetivo.
-import { validateExternalUrl } from "../_shared/url-allowlist.ts";
+// Destino do webhook e qualquer https publico; rede interna e barrada com DNS
+// conferido, e o redirect nao e seguido (um 302 levaria a entrega para dentro).
+import { assertSafeFetchTarget } from "../_shared/ssrf-guard.ts";
 // Métrica por tentativa → webhook_delivery_metrics (painel "Saúde da Aplicação").
 import { endpointHost, recordDeliveryMetric } from "../_shared/delivery-metrics.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
@@ -60,12 +62,13 @@ Deno.serve(async (req) => {
   const killResponse = await assertSwitchEnabled('edge_webhook_dispatcher', req, corsHeaders);
   if (killResponse) return killResponse;
 
-  // Guard: require X-Dispatcher-Secret to prevent unauthorized invocations
+  // Segredo enviado e errado é recusado aqui; chamada sem o header (login do
+  // usuário) segue para authorizeDispatcher, que é fail-closed.
   // fix: ssot-bypass — credential vault
   const dispatcherSecret = await getCredential("WEBHOOK_DISPATCHER_SECRET");
   if (dispatcherSecret) {
     const incoming = req.headers.get("x-dispatcher-secret");
-    if (!incoming || incoming !== dispatcherSecret) {
+    if (incoming !== null && !constantTimeEqual(incoming, dispatcherSecret)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -173,31 +176,31 @@ Deno.serve(async (req) => {
       // fix_version=2026-07-09-webhook-header-compat: lê signature_header do registro (x-webhook-signature para Champions V2)
       const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
       if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
-      // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
-      const _allowlistCheckTest = validateExternalUrl(hook.url);
-      const _hostTest = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
-      if (!_allowlistCheckTest.ok) {
+      Object.assign(headers, await antiReplayHeaders(secret, crypto.randomUUID(), bodyJson));
+      const destino = await assertSafeFetchTarget(hook.url);
+      if (!destino.ok) {
+        const host = endpointHost(hook.url);
         console.error(JSON.stringify({
-          level: "error", context: "allowlist", mode: "enforce",
-          verdict: "blocked", host: _hostTest,
-          reason: _allowlistCheckTest.reason, test_mode: true,
+          level: "error", context: "destination", verdict: "blocked", host, reason: destino.reason, test_mode: true,
+          webhook_id: hook.id, event,
         }));
         return new Response(JSON.stringify({
           ok: false,
-          error: "allowlist_blocked",
-          host: _hostTest,
-          reason: _allowlistCheckTest.reason,
-          message: `Destino bloqueado pela allowlist: ${_hostTest}. Adicione o host à allowlist para habilitar entregas.`,
+          error: "destination_blocked",
+          host,
+          reason: destino.reason,
+          message: `Destino bloqueado: ${destino.reason}. Use uma URL https pública.`,
         }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      } else {
-        console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
-          host: _hostTest, test_mode: true }));
       }
       const start = Date.now();
       try {
         const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
-          signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
+          redirect: "manual", signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
         const respText = (await res.text()).slice(0, 4000);
+        console.log(JSON.stringify({
+          level: "info", context: "test_delivery", test_mode: true,
+          webhook_id: hook.id, event, status_code: res.status, success: res.ok,
+        }));
         return new Response(JSON.stringify({
           ok: true,
           test_mode: true,
@@ -208,6 +211,10 @@ Deno.serve(async (req) => {
           success: res.ok,
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       } catch (err) {
+        console.error(JSON.stringify({
+          level: "error", context: "test_delivery", test_mode: true,
+          webhook_id: hook.id, event, status_code: null, success: false,
+        }));
         return new Response(JSON.stringify({
           ok: true,
           test_mode: true,
@@ -319,6 +326,7 @@ Deno.serve(async (req) => {
           event_type: event, endpoint: metricEndpoint, attempt, payload_bytes: bodyBytes, ...m,
         });
 
+      const deliveryId = crypto.randomUUID();
       while (attempt < max && !success) {
         attempt++;
         let metricRecorded = false;
@@ -349,32 +357,26 @@ Deno.serve(async (req) => {
           // fix_version=2026-07-09-webhook-header-compat: lê signature_header do registro (x-webhook-signature para Champions V2)
           const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
           if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
+          Object.assign(headers, await antiReplayHeaders(secret, deliveryId, bodyJson));
 
-          // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
-          const _allowlistCheck = validateExternalUrl(hook.url);
-          const _host = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
-          if (!_allowlistCheck.ok) {
+          const destino = await assertSafeFetchTarget(hook.url);
+          if (!destino.ok) {
             console.error(JSON.stringify({
-              level: "error", context: "allowlist", mode: "enforce",
-              verdict: "blocked", host: _host,
-              reason: _allowlistCheck.reason, webhook_id: hook.id, event,
+              level: "error", context: "destination", verdict: "blocked",
+              host: metricEndpoint, reason: destino.reason, webhook_id: hook.id, event,
             }));
             await supabase.from("webhook_deliveries").insert({
               webhook_id: hook.id, event, payload: payload ?? null, payload_hash: phash,
-              status_code: null, response_body_truncated: `allowlist_blocked:${_host}`,
-              attempt, success: false,
-              error_message: `allowlist_blocked: host '${_host}' não está na allowlist. Adicione-o para habilitar entregas.`,
+              status_code: null, response_body_truncated: `destination_blocked:${metricEndpoint}`,
+              attempt, success: false, error_message: `destination_blocked: ${destino.reason}`,
             });
-            await track({ success: false, error_class: "AllowlistBlocked", error_message: `allowlist_blocked:${_host}` });
+            await track({ success: false, error_class: "DestinationBlocked", error_message: `destination_blocked:${destino.reason}` });
             break; // não tenta retry — a URL é a causa, não a rede
-          } else {
-            console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
-              host: _host, webhook_id: hook.id }));
           }
 
           const fetchStartedAt = performance.now();
           const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
-            signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
+            redirect: "manual", signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
           const respText = (await res.text()).slice(0, 4000);
           metricRecorded = true;
           await track({
@@ -484,9 +486,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro desconhecido";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível disparar o webhook.', logLabel: '[webhook-dispatcher]' });
   }
 });

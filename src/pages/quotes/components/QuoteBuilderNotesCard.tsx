@@ -2,6 +2,7 @@ import { MessageSquare } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SaveAsTemplateButton } from '@/components/quotes/SaveAsTemplateButton';
+import { baseUnitPrice } from '@/lib/engraving-supply/item';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 import type { QuoteTemplateItem } from '@/hooks/quotes/useQuoteTemplates';
 
@@ -16,17 +17,27 @@ export function toTemplateItems(items: QuoteItem[]): QuoteTemplateItem[] {
     productName: item.product_name,
     productImageUrl: item.product_image_url,
     quantity: item.quantity,
-    unitPrice: item.unit_price,
+    // O modelo não guarda a origem da gravação: vai o preço sem o acréscimo.
+    unitPrice: baseUnitPrice(item),
     colorName: item.color_name,
     colorHex: item.color_hex,
-    personalizations: item.personalizations?.map((p) => ({
-      techniqueId: p.technique_id,
-      techniqueName: p.technique_name ?? '',
-      colorsCount: p.colors_count,
-      positionsCount: p.positions_count,
-      unitCost: p.unit_cost,
-      setupCost: p.setup_cost,
-    })),
+    // A gravação do fornecedor não é cobrança nossa: fora do modelo, a regra a repõe.
+    personalizations: item.personalizations
+      ?.filter((p) => !p.supplier_engraved)
+      .map((p) => ({
+        techniqueId: p.technique_id,
+        techniqueName: p.technique_name ?? '',
+        colorsCount: p.colors_count,
+        positionsCount: p.positions_count,
+        unitCost: p.unit_cost,
+        setupCost: p.setup_cost,
+        locationCode: p.location_code,
+        locationName: p.location_name,
+        widthCm: p.width_cm,
+        heightCm: p.height_cm,
+        areaCm2: p.area_cm2,
+        notes: p.notes,
+      })),
   }));
 }
 
@@ -64,7 +75,9 @@ export function QuoteBuilderNotesCard({
         Observações
       </h3>
       <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground" htmlFor="quote-notes-input">Para o cliente</Label>
+        <Label className="text-xs text-muted-foreground" htmlFor="quote-notes-input">
+          Para o cliente
+        </Label>
         <Textarea
           id="quote-notes-input"
           data-testid="quote-notes-input"

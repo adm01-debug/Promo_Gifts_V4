@@ -3,6 +3,8 @@
  */
 import type { QuoteStatus } from '@/types/quote';
 import type { Json } from '@/integrations/supabase/types';
+import type { EngravingFields } from '@/lib/engraving-supply/types';
+import type { SourcedItemFields } from '@/lib/sourced-item/types';
 
 export interface QuoteItemPersonalization {
   id?: string;
@@ -21,9 +23,11 @@ export interface QuoteItemPersonalization {
   unit_cost?: number;
   total_cost?: number;
   notes?: string;
+  /** Esta gravação já vem do fornecedor: a Promo não cobra. */
+  supplier_engraved?: boolean;
 }
 
-export interface QuoteItem {
+export interface QuoteItem extends EngravingFields, SourcedItemFields {
   id?: string;
   quote_id?: string;
   product_id: string;
@@ -114,6 +118,8 @@ export interface Quote {
   /** Desconto efetivo real vs real_subtotal (validado contra alçada). Somente leitura. */
   real_discount_percent?: number;
   internal_notes?: string;
+  /** Lista de etiquetas ou metadados do Montador de Kit; ler com `lerEtiquetas`. */
+  tags?: unknown;
   valid_until?: string;
   bitrix_deal_id?: string;
   bitrix_quote_id?: string;
@@ -138,6 +144,8 @@ export interface Quote {
   discount_approval_status?: 'approved' | 'expired' | 'pending' | 'rejected' | null;
   /** ISO timestamp da última resposta de aprovação de desconto (espelho do DAR). */
   discount_approved_at?: string | null;
+  /** Coluna `quotes.sent_at`: quando a proposta foi enviada ao cliente. */
+  sent_at?: string | null;
 }
 
 export interface PersonalizationTechnique {

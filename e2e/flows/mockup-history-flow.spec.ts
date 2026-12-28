@@ -51,7 +51,7 @@ test.describe("Mockup History E2E Flow", () => {
     await expect(page.getByTestId("mockup-result-card")).toBeVisible({ timeout: 60000 });
     
     // 3. Go to History
-    await gotoAndSettle(page, "/mockup-historico");
+    await gotoAndSettle(page, "/mockups/historico");
 
     // 4. Verify items in history and data integrity
     const historyItem = page.locator('[data-testid="mockup-history-item"]').first();
@@ -83,7 +83,7 @@ test.describe("Mockup History E2E Flow", () => {
   });
 
   test("should filter history by customer and product accurately", async ({ page }) => {
-    await gotoAndSettle(page, "/mockup-historico");
+    await gotoAndSettle(page, "/mockups/historico");
     
     // Wait for initial load
     await page.locator('[data-testid="mockup-history-item"]').first().waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
@@ -118,7 +118,7 @@ test.describe("Mockup History E2E Flow", () => {
   });
 
   test("should block invalid actions and handle deletion removal", async ({ page }) => {
-    await gotoAndSettle(page, "/mockup-historico");
+    await gotoAndSettle(page, "/mockups/historico");
     
     const historyItem = page.locator('[data-testid="mockup-history-item"]').first();
     const isVisible = await historyItem.isVisible();

@@ -167,13 +167,16 @@ export function MockupConfigPanel({
                 label="Empresa"
                 isCompleted={!!selectedClient}
                 summary={selectedClient?.name}
-                required
               >
                 <MockupClientSelector
                   selectedClient={selectedClient}
                   onClientSelect={onClientSelect}
                   onUseClientLogo={handleUseClientLogo}
+                  technique={selectedTechnique}
                 />
+                <p className="text-xs text-muted-foreground">
+                  Opcional para gerar o mockup; obrigatória no documento timbrado.
+                </p>
               </MobileCollapsibleSection>
 
               {/* Step 2: Product Selection */}
@@ -456,11 +459,14 @@ function MobileCollapsibleSection({
   // renderizavam os mesmos `children` em dois wrappers escondidos por CSS, o que
   // duplicava chamadas ao CRM/catálogo, inputs de arquivo e data-testid.
   const isMobile = useMediaQuery('(max-width: 767px)');
+  const [mobileOpen, setMobileOpen] = useState(!isCompleted);
 
+  // A árvore é a mesma nos dois tamanhos (só muda o cabeçalho): cruzar os 768px
+  // não desmonta o conteúdo nem perde o que foi digitado.
   return (
     <div id={id} className="scroll-mt-20 space-y-2">
-      {isMobile ? (
-        <Collapsible defaultOpen={!isCompleted}>
+      <Collapsible open={!isMobile || mobileOpen} onOpenChange={setMobileOpen}>
+        {isMobile ? (
           <CollapsibleTrigger className="w-full">
             <div className="flex items-center justify-between rounded-lg p-2 transition-colors hover:bg-muted/50">
               <div className="flex items-center gap-2">
@@ -481,17 +487,14 @@ function MobileCollapsibleSection({
               </div>
             </div>
           </CollapsibleTrigger>
-          <CollapsibleContent className="pt-2">{children}</CollapsibleContent>
-        </Collapsible>
-      ) : (
-        <div className="space-y-2">
+        ) : (
           <Label className="flex items-center gap-2">
             {label} {required && <span className="text-destructive">*</span>}
             {trailing}
           </Label>
-          {children}
-        </div>
-      )}
+        )}
+        <CollapsibleContent className="pt-2">{children}</CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }

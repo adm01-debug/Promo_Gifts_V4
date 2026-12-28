@@ -1,7 +1,7 @@
 /**
  * Ordem dos passos do Kit Builder e regra de navegação direta (P0 #49).
  */
-import type { KitBuilderFlow, KitBuilderStep } from '@/lib/kit-builder';
+import type { KitBuilderFlow, KitBuilderStep, KitState } from '@/lib/kit-builder';
 
 export function getWizardSteps(flow: KitBuilderFlow): KitBuilderStep[] {
   return flow === 'items-first'
@@ -67,4 +67,68 @@ export function canAdvanceFromStep(step: KitBuilderStep, context: StepAdvanceCon
     case 'summary':
       return !context.hasPersonalizationIssue && !context.hasNonPersonalizationIssue;
   }
+}
+
+/** Por que o "Continuar" do passo está desabilitado, nas palavras do vendedor. */
+export function getStepBlockReason(
+  step: KitBuilderStep,
+  kit: Pick<KitState, 'items' | 'validationIssues' | 'volumeUsagePercent'>,
+): string {
+  const issues = kit.validationIssues ?? [];
+  switch (step) {
+    case 'box':
+      return 'Escolha uma caixa para continuar.';
+    case 'items': {
+      if (kit.items.length === 0) return 'Adicione pelo menos um item para continuar.';
+      if (kit.volumeUsagePercent > 100) {
+        return 'Os itens passam do volume da caixa: remova itens ou escolha uma caixa maior.';
+      }
+      const incompatible = issues.find((issue) => issue.code === 'item_incompatible');
+      return incompatible?.message ?? 'Há item que não cabe na caixa escolhida.';
+    }
+    case 'personalization':
+    case 'summary': {
+      const pending = issues.find((issue) => issue.target === 'personalization');
+      return pending?.message ?? 'Há pendências no kit para resolver.';
+    }
+  }
+}
+
+/** Primeira etapa que impede abrir o resumo direto, ou `null` quando já pode. */
+export function getReviewBlockingStep(
+  flow: KitBuilderFlow,
+  context: StepAdvanceContext,
+): KitBuilderStep | null {
+  const before = getWizardSteps(flow).filter((step) => step !== 'summary');
+  return before.find((step) => !canAdvanceFromStep(step, context)) ?? null;
+}
+
+/** Etapa onde ficar depois de o percurso mudar: a primeira anterior sem escolha feita. */
+export function firstStepMissingSelection(
+  flow: KitBuilderFlow,
+  current: KitBuilderStep,
+  kit: { box: unknown; items: readonly unknown[] },
+): KitBuilderStep {
+  const steps = getWizardSteps(flow);
+  const missing = steps
+    .slice(0, steps.indexOf(current))
+    .find((step) => (step === 'box' && !kit.box) || (step === 'items' && kit.items.length === 0));
+  return missing ?? current;
+}
+
+/** O mesmo bloqueio nas palavras do vendedor, para o botão que abre o resumo. */
+export function getReviewBlockReason(
+  flow: KitBuilderFlow,
+  kit: Pick<KitState, 'box' | 'items' | 'validationIssues' | 'volumeUsagePercent'>,
+): string | null {
+  const issues = kit.validationIssues ?? [];
+  const step = getReviewBlockingStep(flow, {
+    hasBox: !!kit.box,
+    selectedItemsCount: kit.items.length,
+    volumeUsagePercent: kit.volumeUsagePercent,
+    hasIncompatibleItem: issues.some((issue) => issue.code === 'item_incompatible'),
+    hasPersonalizationIssue: issues.some((issue) => issue.target === 'personalization'),
+    hasNonPersonalizationIssue: issues.some((issue) => issue.target !== 'personalization'),
+  });
+  return step ? getStepBlockReason(step, kit) : null;
 }

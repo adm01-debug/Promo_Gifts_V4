@@ -1,7 +1,7 @@
 {
- "gerado_em": "2026-12-21T12:56:13.963Z",
- "total": 170,
- "total_producao": 151,
+ "gerado_em": "2026-12-27T17:27:16.660Z",
+ "total": 173,
+ "total_producao": 154,
  "sem_tela_resolvida": [],
  "rotas": [
   {
@@ -10,7 +10,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 133,
+   "linha": 134,
    "tela": "src/pages/tools/OptimizedImageDemo.tsx",
    "hooks": [],
    "dados": {
@@ -20,6 +20,11 @@
     "edges": [],
     "arquivos_lidos": 2
    },
+   "testes": [
+    "e2e/optimized-image-detection.spec.ts",
+    "e2e/optimized-image-visual.spec.ts",
+    "e2e/optimized-image.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -28,7 +33,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 138,
+   "linha": 139,
    "tela": "src/pages/__visual/PreviewButtonHarness.tsx",
    "hooks": [],
    "dados": {
@@ -38,6 +43,9 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [
+    "e2e/visual/preview-button.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -46,7 +54,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 141,
+   "linha": 142,
    "tela": "src/pages/__visual/QuoteViewOrderHarness.tsx",
    "hooks": [],
    "dados": {
@@ -56,6 +64,27 @@
     "edges": [],
     "arquivos_lidos": 14
    },
+   "testes": [
+    "e2e/quotes/product-thumb-tokens-and-error.spec.ts",
+    "e2e/quotes/quote-item-detail-sheet-a11y.spec.ts",
+    "e2e/quotes/quote-item-images-aspect-ratio.spec.ts",
+    "e2e/quotes/quote-item-images-cls.spec.ts",
+    "e2e/quotes/quote-item-images-error-state.spec.ts",
+    "e2e/quotes/quote-item-images-scale.spec.ts",
+    "e2e/quotes/quote-items-inner-scroll.spec.ts",
+    "e2e/quotes/quote-items-personalization-column.spec.ts",
+    "e2e/quotes/quote-items-table-header-radius.spec.ts",
+    "e2e/quotes/quote-view-a11y-keyboard.spec.ts",
+    "e2e/quotes/quote-view-mainlayout-overflow.spec.ts",
+    "e2e/quotes/quote-view-no-overflow-typography.spec.ts",
+    "e2e/quotes/quote-view-no-presentation-mode.spec.ts",
+    "e2e/quotes/quote-view-overflow-regression.spec.ts",
+    "e2e/quotes/quote-view-sticky-multi-viewport.spec.ts",
+    "e2e/quotes/quote-view-sticky-sidebar.spec.ts",
+    "e2e/quotes/quote-view-sticky-visual-breakpoints.spec.ts",
+    "e2e/quotes/quote-view-sticky-visual.spec.ts",
+    "e2e/quotes/quote-view-timeline-order.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -64,7 +93,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 144,
+   "linha": 145,
    "tela": "src/pages/__visual/QuoteItemsListMobileHarness.tsx",
    "hooks": [],
    "dados": {
@@ -72,8 +101,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 14
    },
+   "testes": [
+    "e2e/quotes/quote-items-list-mobile-layout.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -82,7 +114,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 150,
+   "linha": 151,
    "tela": "src/pages/__visual/QuoteItemEditorSheetHarness.tsx",
    "hooks": [],
    "dados": {
@@ -93,7 +125,6 @@
      "product_component_locations",
      "product_components",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_items",
      "quotes",
@@ -103,11 +134,12 @@
     "rpcs": [
      "request_discount_approval_transactional"
     ],
-    "edges": [
-     "quote-sync"
-    ],
-    "arquivos_lidos": 72
+    "edges": [],
+    "arquivos_lidos": 77
    },
+   "testes": [
+    "e2e/quotes/quote-item-editor-sheet-header.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -116,7 +148,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 156,
+   "linha": 157,
    "tela": "src/pages/__visual/QuoteAddProductButtonHarness.tsx",
    "hooks": [],
    "dados": {
@@ -157,6 +189,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -173,8 +206,11 @@
      "generate-product-seo",
      "materials-api"
     ],
-    "arquivos_lidos": 229
+    "arquivos_lidos": 234
    },
+   "testes": [
+    "e2e/quotes/quote-add-product-button.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -183,7 +219,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 161,
+   "linha": 162,
    "tela": "src/pages/__visual/CalendarHarness.tsx",
    "hooks": [],
    "dados": {
@@ -193,6 +229,10 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [
+    "e2e/ui/calendar-tap-targets.spec.ts",
+    "e2e/ui/calendar-visual.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -201,7 +241,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 163,
+   "linha": 164,
    "tela": "src/pages/__visual/DatePickerFieldHarness.tsx",
    "hooks": [],
    "dados": {
@@ -211,6 +251,10 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [
+    "e2e/flows/cart-shipping-deadline-picker.spec.ts",
+    "e2e/ui/date-picker-field-visual.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -219,7 +263,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 166,
+   "linha": 167,
    "tela": "src/pages/__visual/NegotiationMarkupCardHarness.tsx",
    "hooks": [],
    "dados": {
@@ -229,6 +273,9 @@
     "edges": [],
     "arquivos_lidos": 4
    },
+   "testes": [
+    "e2e/quotes/negotiation-markup-card-trio.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -237,7 +284,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 172,
+   "linha": 173,
    "tela": "src/pages/__visual/QuoteFreightBlockHarness.tsx",
    "hooks": [],
    "dados": {
@@ -247,6 +294,9 @@
     "edges": [],
     "arquivos_lidos": 2
    },
+   "testes": [
+    "e2e/visual/quote-freight-block.spec.ts"
+   ],
    "arquivo": "src/routes/AppRoutes.tsx"
   },
   {
@@ -257,7 +307,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 91,
+   "linha": 93,
    "tela": "src/pages/bi/TrendsPage.tsx",
    "hooks": [
     {
@@ -341,6 +391,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_conversion_funnel",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -351,7 +402,8 @@
      "fn_should_apply_kill_switch",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
-     "get_promo_sales_ranking"
+     "get_promo_sales_ranking",
+     "record_platform_failure"
     ],
     "edges": [
      "ai-recommendations",
@@ -366,8 +418,13 @@
      "send-transactional-email",
      "trends-insights"
     ],
-    "arquivos_lidos": 263
+    "arquivos_lidos": 273
    },
+   "testes": [
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/reports-bi-module.spec.ts",
+    "e2e/routes/app/tendencias.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -379,7 +436,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 93,
+   "linha": 95,
    "tela": null,
    "hooks": [],
    "dados": {
@@ -389,6 +446,12 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [
+    "e2e/comprehensive-flow.spec.ts",
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/initial-load.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -400,7 +463,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 94,
+   "linha": 96,
    "tela": "src/pages/admin/AdminUsuariosPage.tsx",
    "hooks": [
     {
@@ -418,15 +481,17 @@
    ],
    "dados": {
     "tabelas": [
+     "access_blocked_log",
      "access_security_settings",
      "admin_audit_log",
      "admin_settings",
      "audit_log",
+     "city_whitelist",
      "custom_kits",
      "discount_approval_requests",
      "frontend_telemetry",
      "geo_allowed_countries",
-     "ip_access_control",
+     "ip_whitelist",
      "kit_templates",
      "login_attempts",
      "password_reset_requests",
@@ -436,17 +501,16 @@
      "product_variants",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
      "quotes",
-     "rls_denial_log",
      "role_migration_batches",
      "role_migration_items",
      "role_permissions",
      "security_settings",
      "seller_discount_limits",
+     "system_settings",
      "user_2fa_settings",
      "user_ip_allowlist",
      "user_known_devices",
@@ -460,6 +524,7 @@
      "increment_kit_template_usage",
      "log_rls_denial",
      "log_user_logout",
+     "record_platform_failure",
      "request_discount_approval_transactional",
      "request_password_reset",
      "respond_discount_approval_transactional"
@@ -470,14 +535,34 @@
      "get-visitor-info",
      "log-login-attempt",
      "manage-users",
-     "quote-sync",
      "secrets-manager",
      "step-up-verify",
      "validate-access",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 227
+    "arquivos_lidos": 237
    },
+   "testes": [
+    "e2e/agente-permissions.spec.ts",
+    "e2e/business-flows.spec.ts",
+    "e2e/comprehensive-flow.spec.ts",
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/deep-linking.spec.ts",
+    "e2e/discount-approval.spec.ts",
+    "e2e/editor-permissions.spec.ts",
+    "e2e/flows/04c2-quote-discount-approval-idempotency.spec.ts",
+    "e2e/flows/04c3-discount-approval-detail-page.spec.ts",
+    "e2e/flows/10-admin.spec.ts",
+    "e2e/flows/10c-admin-usuarios-renders.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/flows/mfa-challenge-go-back.spec.ts",
+    "e2e/rbac-crud-uploads.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/admin/usuarios.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "src/tests/AdminStructuralComparison.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -489,7 +574,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 95,
+   "linha": 97,
    "tela": "src/pages/admin/AdminPromoverUsuarioPage.tsx",
    "hooks": [
     {
@@ -507,12 +592,15 @@
      "user_roles"
     ],
     "buckets": [],
-    "rpcs": [],
+    "rpcs": [
+     "record_platform_failure"
+    ],
     "edges": [
      "manage-users"
     ],
-    "arquivos_lidos": 22
+    "arquivos_lidos": 28
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -524,7 +612,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 96,
+   "linha": 98,
    "tela": "src/pages/admin/AdminCrmSellerLinksPage.tsx",
    "hooks": [
     {
@@ -551,6 +639,7 @@
     "edges": [],
     "arquivos_lidos": 12
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -562,7 +651,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 97,
+   "linha": 99,
    "tela": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
    "hooks": [
     {
@@ -580,8 +669,12 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
+   "testes": [
+    "e2e/routes/admin/limites-desconto.spec.ts",
+    "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -593,7 +686,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 98,
+   "linha": 100,
    "tela": "src/pages/admin/RlsDenialsAdminPage.tsx",
    "hooks": [],
    "dados": {
@@ -603,8 +696,38 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 10
+    "arquivos_lidos": 11
    },
+   "testes": [
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/flows/31-orfaos-A-logado.spec.ts",
+    "e2e/routes/admin/rls-denials.spec.ts"
+   ],
+   "arquivo": "src/routes/admin-routes.tsx"
+  },
+  {
+   "path": "/admin/mfa-pendencias",
+   "componente": "MfaPendenciasPage",
+   "grupo": "adminRoutes",
+   "guardas": [
+    "ProtectedRoute",
+    "AdminRoute"
+   ],
+   "somente_dev": false,
+   "linha": 101,
+   "tela": "src/pages/admin/MfaPendenciasPage.tsx",
+   "hooks": [],
+   "dados": {
+    "tabelas": [
+     "v_mfa_pendencias"
+    ],
+    "buckets": [],
+    "rpcs": [],
+    "edges": [],
+    "arquivos_lidos": 12
+   },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -616,7 +739,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 99,
+   "linha": 102,
    "tela": "src/pages/admin/OwnershipAuditAdminPage.tsx",
    "hooks": [],
    "dados": {
@@ -627,15 +750,21 @@
      "v_gravacao_cobertura"
     ],
     "buckets": [],
-    "rpcs": [],
+    "rpcs": [
+     "record_platform_failure"
+    ],
     "edges": [
      "ownership-audit",
      "ownership-repair",
      "rls-integration-tests",
      "rls-matrix-export"
     ],
-    "arquivos_lidos": 20
+    "arquivos_lidos": 24
    },
+   "testes": [
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/flows/31-orfaos-A-logado.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -647,7 +776,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 100,
+   "linha": 103,
    "tela": "src/pages/admin/AdminCadastrosPage.tsx",
    "hooks": [],
    "dados": {
@@ -743,6 +872,7 @@
      "fn_batch_update_cart_item_sort_order",
      "fn_bulk_request_deactivation",
      "fn_categories_health_check",
+     "fn_fontes_custo_produto",
      "fn_get_discontinued_products",
      "fn_get_discontinued_stats",
      "fn_get_replenishment_stats",
@@ -757,7 +887,8 @@
      "get_catalog_bestseller_page",
      "get_category_colors",
      "get_copywriting_config",
-     "log_rls_denial"
+     "log_rls_denial",
+     "record_platform_failure"
     ],
     "edges": [
      "analyze-logo-colors",
@@ -770,8 +901,24 @@
      "product-visual-search",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 431
+    "arquivos_lidos": 446
    },
+   "testes": [
+    "e2e/agente-permissions.spec.ts",
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/editor-permissions.spec.ts",
+    "e2e/flows/10-admin-crud.spec.ts",
+    "e2e/flows/10-admin-products.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/31-orfaos-A-logado.spec.ts",
+    "e2e/rbac-crud-uploads.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/admin/cadastros-caixas.spec.ts",
+    "e2e/routes/admin/cadastros.spec.ts",
+    "src/components/admin/categories-manager/__tests__/CategoriesManager.test.tsx",
+    "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
+    "src/pages/admin/__tests__/AdminCadastrosPage.tabs.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -783,7 +930,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 101,
+   "linha": 104,
    "tela": "src/pages/admin/AdminColaboradoresPage.tsx",
    "hooks": [
     {
@@ -794,12 +941,15 @@
    "dados": {
     "tabelas": [],
     "buckets": [],
-    "rpcs": [],
+    "rpcs": [
+     "record_platform_failure"
+    ],
     "edges": [
      "dp-colaboradores-bridge"
     ],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 20
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -811,7 +961,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 102,
+   "linha": 105,
    "tela": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
    "hooks": [
     {
@@ -832,8 +982,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 12
+    "arquivos_lidos": 13
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -845,7 +998,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 103,
+   "linha": 106,
    "tela": "src/pages/admin/AdminTagsAutomaticasPage.tsx",
    "hooks": [],
    "dados": {
@@ -860,6 +1013,7 @@
     "edges": [],
     "arquivos_lidos": 14
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -871,7 +1025,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 104,
+   "linha": 107,
    "tela": "src/pages/admin/AdminGruposSimilaresPage.tsx",
    "hooks": [
     {
@@ -913,8 +1067,9 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -926,7 +1081,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 105,
+   "linha": 108,
    "tela": "src/pages/admin/AdminFaqsPage.tsx",
    "hooks": [
     {
@@ -976,6 +1131,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -986,8 +1142,9 @@
      "categories-api",
      "generate-product-seo"
     ],
-    "arquivos_lidos": 132
+    "arquivos_lidos": 134
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -999,7 +1156,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 106,
+   "linha": 109,
    "tela": "src/pages/admin/AdminDescontinuadosPage.tsx",
    "hooks": [
     {
@@ -1030,8 +1187,11 @@
      "fn_request_product_deactivation"
     ],
     "edges": [],
-    "arquivos_lidos": 17
+    "arquivos_lidos": 18
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1043,7 +1203,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 107,
+   "linha": 110,
    "tela": "src/pages/admin/AdminProductFormPage.tsx",
    "hooks": [
     {
@@ -1120,6 +1280,7 @@
      "compare_product_ai_versions",
      "fn_batch_update_cart_item_sort_order",
      "fn_calculate_kit_dimensions",
+     "fn_fontes_custo_produto",
      "fn_get_ncm_description",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -1150,8 +1311,12 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 365
+    "arquivos_lidos": 376
    },
+   "testes": [
+    "e2e/dashboard-modules.spec.ts",
+    "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1163,7 +1328,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 108,
+   "linha": 111,
    "tela": "src/pages/admin/AdminFreteSettingsPage.tsx",
    "hooks": [
     {
@@ -1193,8 +1358,12 @@
     "edges": [
      "freight-quote"
     ],
-    "arquivos_lidos": 72
+    "arquivos_lidos": 76
    },
+   "testes": [
+    "e2e/routes/admin/frete.spec.ts",
+    "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1206,7 +1375,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 109,
+   "linha": 112,
    "tela": "src/pages/admin/PermissionsPage.tsx",
    "hooks": [
     {
@@ -1232,8 +1401,14 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
+   "testes": [
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/rbac-crud-uploads.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/admin/permissions.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1245,7 +1420,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 110,
+   "linha": 113,
    "tela": "src/pages/admin/RolesPage.tsx",
    "hooks": [
     {
@@ -1271,8 +1446,13 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
+   "testes": [
+    "e2e/comprehensive-flow.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/routes/admin/roles.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1284,7 +1464,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 111,
+   "linha": 114,
    "tela": "src/pages/admin/RolePermissionsPage.tsx",
    "hooks": [
     {
@@ -1311,8 +1491,13 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
+   "testes": [
+    "e2e/routes/admin/role-permissions.spec.ts",
+    "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
+    "src/pages/admin/__tests__/RolePermissionsPage.save.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1324,7 +1509,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 112,
+   "linha": 115,
    "tela": "src/pages/admin/AdminVideoVariantsPage.tsx",
    "hooks": [
     {
@@ -1398,6 +1583,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -1411,6 +1597,7 @@
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
@@ -1429,8 +1616,12 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 282
+    "arquivos_lidos": 291
    },
+   "testes": [
+    "e2e/routes/admin/video-variants.spec.ts",
+    "tests/pages/AdminVideoVariantsPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1442,9 +1633,17 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 113,
+   "linha": 116,
    "tela": "src/pages/admin/KitTemplatesAdminPage.tsx",
    "hooks": [
+    {
+     "hook": "useAuth",
+     "arquivo": "src/contexts/AuthContext.tsx"
+    },
+    {
+     "hook": "useKitSourceKits",
+     "arquivo": "src/hooks/admin/useKitSourceKits.ts"
+    },
     {
      "hook": "useAdminKitTemplates",
      "arquivo": "src/hooks/admin/index.ts"
@@ -1469,6 +1668,8 @@
      "role_migration_batches",
      "role_migration_items",
      "security_settings",
+     "seller_discount_limits",
+     "system_settings",
      "user_ip_allowlist",
      "user_known_devices",
      "vw_products_min_quantity"
@@ -1479,6 +1680,7 @@
      "create_kit_quote_transactional",
      "fn_check_item_fits",
      "increment_kit_template_usage",
+     "record_platform_failure",
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
@@ -1490,8 +1692,11 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 94
+    "arquivos_lidos": 120
    },
+   "testes": [
+    "src/pages/admin/__tests__/KitTemplatesAdminPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1503,7 +1708,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 114,
+   "linha": 117,
    "tela": "src/pages/admin/KitTemplatesMetricsPage.tsx",
    "hooks": [],
    "dados": {
@@ -1516,8 +1721,9 @@
      "save_custom_kit_atomic"
     ],
     "edges": [],
-    "arquivos_lidos": 26
+    "arquivos_lidos": 27
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1529,7 +1735,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 115,
+   "linha": 118,
    "tela": "src/pages/admin/AdminEmbalagensPage.tsx",
    "hooks": [
     {
@@ -1556,8 +1762,12 @@
      "fn_add_packaging_compatibility"
     ],
     "edges": [],
-    "arquivos_lidos": 13
+    "arquivos_lidos": 14
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+    "src/pages/admin/__tests__/AdminEmbalagensPage.vinculo.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1569,7 +1779,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 116,
+   "linha": 119,
    "tela": "src/pages/admin/AdminEmbalagensFerramentasPage.tsx",
    "hooks": [
     {
@@ -1594,8 +1804,11 @@
      "fn_count_products_by_packing"
     ],
     "edges": [],
-    "arquivos_lidos": 13
+    "arquivos_lidos": 14
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminEmbalagensFerramentasPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1607,7 +1820,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 117,
+   "linha": 120,
    "tela": "src/pages/admin/AdminUsoCatalogoPage.tsx",
    "hooks": [
     {
@@ -1623,8 +1836,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminUsoCatalogoPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1636,7 +1852,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 118,
+   "linha": 121,
    "tela": "src/pages/admin/AdminDatasComemorativasPage.tsx",
    "hooks": [
     {
@@ -1675,8 +1891,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 12
+    "arquivos_lidos": 13
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1688,7 +1907,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 119,
+   "linha": 122,
    "tela": "src/pages/admin/DiscountApprovalsPage.tsx",
    "hooks": [],
    "dados": {
@@ -1704,8 +1923,12 @@
      "respond_discount_approval_transactional"
     ],
     "edges": [],
-    "arquivos_lidos": 17
+    "arquivos_lidos": 18
    },
+   "testes": [
+    "e2e/discount-approval.spec.ts",
+    "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1717,7 +1940,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 120,
+   "linha": 123,
    "tela": null,
    "hooks": [],
    "dados": {
@@ -1727,6 +1950,9 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [
+    "e2e/discount-approval.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1738,7 +1964,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 124,
+   "linha": 127,
    "tela": "src/pages/admin/DiscountRequestDetailPage.tsx",
    "hooks": [
     {
@@ -1755,8 +1981,16 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 19
+    "arquivos_lidos": 20
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/flows/04c3-discount-approval-detail-page.spec.ts",
+    "e2e/flows/04c4-discount-approval-seller-denied.spec.ts",
+    "e2e/flows/04c6-discount-approval-notification-deeplink.spec.ts",
+    "e2e/flows/04c8-discount-approval-deeplink-invalid.spec.ts",
+    "tests/pages/DiscountRequestDetailPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1768,7 +2002,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 129,
+   "linha": 132,
    "tela": "src/pages/admin/AdminAlertasPage.tsx",
    "hooks": [
     {
@@ -1785,6 +2019,9 @@
     "edges": [],
     "arquivos_lidos": 9
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminAlertasPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1796,7 +2033,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 130,
+   "linha": 133,
    "tela": "src/pages/admin/AdminExperienciaUsuarioPage.tsx",
    "hooks": [
     {
@@ -1811,8 +2048,11 @@
      "fn_frontend_telemetry_overview"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminExperienciaUsuarioPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1824,7 +2064,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 131,
+   "linha": 134,
    "tela": "src/pages/admin/AdminSeoCatalogoPage.tsx",
    "hooks": [
     {
@@ -1855,6 +2095,9 @@
     "edges": [],
     "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1866,7 +2109,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 132,
+   "linha": 135,
    "tela": "src/pages/admin/RupturePurchasePlanPage.tsx",
    "hooks": [
     {
@@ -1897,6 +2140,9 @@
     "edges": [],
     "arquivos_lidos": 9
    },
+   "testes": [
+    "src/pages/admin/__tests__/RupturePurchasePlanPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1908,7 +2154,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 133,
+   "linha": 136,
    "tela": "src/pages/admin/AdminNovidadesPipelinePage.tsx",
    "hooks": [
     {
@@ -1945,6 +2191,9 @@
     "edges": [],
     "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminNovidadesPipelinePage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1956,7 +2205,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 134,
+   "linha": 137,
    "tela": "src/pages/admin/AdminSaudeFiscalPage.tsx",
    "hooks": [
     {
@@ -1974,8 +2223,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminSaudeFiscalPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -1987,7 +2239,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 135,
+   "linha": 138,
    "tela": "src/pages/admin/AdminPromessasFornecedorPage.tsx",
    "hooks": [
     {
@@ -2006,8 +2258,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminPromessasFornecedorPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2019,7 +2274,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 136,
+   "linha": 139,
    "tela": "src/pages/admin/AdminCurvaAbcPage.tsx",
    "hooks": [
     {
@@ -2034,8 +2289,11 @@
      "get_abc_curve"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminCurvaAbcPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2047,7 +2305,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 137,
+   "linha": 140,
    "tela": "src/pages/admin/AdminFilaImagensAsiaPage.tsx",
    "hooks": [
     {
@@ -2067,8 +2325,11 @@
      "fn_asia_image_queue_requeue"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminFilaImagensAsiaPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2080,7 +2341,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 138,
+   "linha": 141,
    "tela": "src/pages/admin/AdminCategoriaRevisarPage.tsx",
    "hooks": [
     {
@@ -2116,6 +2377,7 @@
      "role_migration_items",
      "security_settings",
      "suppliers",
+     "system_settings",
      "user_ip_allowlist",
      "user_known_devices"
     ],
@@ -2135,8 +2397,42 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 43
+    "arquivos_lidos": 49
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminCategoriaRevisarPage.test.tsx"
+   ],
+   "arquivo": "src/routes/admin-routes.tsx"
+  },
+  {
+   "path": "/admin/portao-publicacao",
+   "componente": "AdminPortaoPublicacaoPage",
+   "grupo": "adminRoutes",
+   "guardas": [
+    "ProtectedRoute",
+    "AdminRoute"
+   ],
+   "somente_dev": false,
+   "linha": 142,
+   "tela": "src/pages/admin/AdminPortaoPublicacaoPage.tsx",
+   "hooks": [
+    {
+     "hook": "usePublicationHolds",
+     "arquivo": "src/hooks/products/usePublicationHolds.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [],
+    "buckets": [],
+    "rpcs": [
+     "fn_admin_list_publication_holds"
+    ],
+    "edges": [],
+    "arquivos_lidos": 9
+   },
+   "testes": [
+    "src/pages/admin/__tests__/AdminPortaoPublicacaoPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2148,7 +2444,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 140,
+   "linha": 144,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -2158,6 +2454,7 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2169,7 +2466,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 149,
+   "linha": 153,
    "tela": "src/pages/admin/AdminDadosBackendPage.tsx",
    "hooks": [],
    "dados": {
@@ -2179,6 +2476,9 @@
     "edges": [],
     "arquivos_lidos": 15
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminDadosBackendPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2190,7 +2490,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 150,
+   "linha": 154,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -2200,6 +2500,7 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2211,7 +2512,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 159,
+   "linha": 163,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -2221,6 +2522,7 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2233,24 +2535,25 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 172,
+   "linha": 176,
    "tela": "src/pages/admin/AdminSegurancaPage.tsx",
    "hooks": [],
    "dados": {
     "tabelas": [
+     "access_blocked_log",
      "access_security_settings",
      "admin_settings",
      "audit_log",
+     "city_whitelist",
      "device_login_notifications",
      "file_scan_logs",
      "geo_allowed_countries",
-     "ip_access_control",
+     "ip_whitelist",
      "kit_templates",
      "login_attempts",
      "notifications",
      "password_reset_requests",
      "profiles",
-     "rls_denial_log",
      "role_migration_batches",
      "role_migration_items",
      "role_permissions",
@@ -2267,6 +2570,7 @@
      "admin_execute_role_migration_batch",
      "get_profile_and_roles",
      "log_user_logout",
+     "record_platform_failure",
      "request_password_reset"
     ],
     "edges": [
@@ -2279,8 +2583,19 @@
      "validate-access",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 80
+    "arquivos_lidos": 90
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/agente-permissions.spec.ts",
+    "e2e/editor-permissions.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/main-flow-exhaustive.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/admin/privilege-escalation.spec.ts",
+    "e2e/routes/admin/seguranca.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2293,7 +2608,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 173,
+   "linha": 177,
    "tela": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
    "hooks": [
     {
@@ -2328,14 +2643,19 @@
      "check_hardening_status",
      "fn_admin_anon_access_audit",
      "fn_anon_catalog_grant_audit_run",
-     "fn_should_apply_kill_switch"
+     "fn_should_apply_kill_switch",
+     "record_platform_failure"
     ],
     "edges": [
      "block-ip-temporarily",
      "force-global-logout"
     ],
-    "arquivos_lidos": 64
+    "arquivos_lidos": 68
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/editor-permissions.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2348,7 +2668,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 174,
+   "linha": 178,
    "tela": "src/pages/admin/AdminSegurancaChavesPage.tsx",
    "hooks": [],
    "dados": {
@@ -2363,7 +2683,8 @@
     "rpcs": [
      "can_grant_mcp_full",
      "get_full_scope_grants",
-     "get_step_up_audit"
+     "get_step_up_audit",
+     "record_platform_failure"
     ],
     "edges": [
      "cors-audit",
@@ -2374,8 +2695,12 @@
      "mcp-keys-update",
      "rls-audit"
     ],
-    "arquivos_lidos": 52
+    "arquivos_lidos": 56
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/routes/admin/seguranca-chaves.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2388,7 +2713,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 175,
+   "linha": 179,
    "tela": "src/pages/admin/DevChallengeExamplesPage.tsx",
    "hooks": [
     {
@@ -2398,13 +2723,13 @@
    ],
    "dados": {
     "tabelas": [
+     "access_blocked_log",
      "access_security_settings",
-     "geo_allowed_countries",
-     "ip_access_control",
+     "city_whitelist",
+     "ip_whitelist",
      "login_attempts",
      "password_reset_requests",
      "profiles",
-     "rls_denial_log",
      "role_permissions",
      "user_2fa_settings",
      "user_roles"
@@ -2413,6 +2738,7 @@
     "rpcs": [
      "get_profile_and_roles",
      "log_user_logout",
+     "record_platform_failure",
      "request_password_reset"
     ],
     "edges": [
@@ -2422,8 +2748,11 @@
      "step-up-verify",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 27
+    "arquivos_lidos": 32
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2436,7 +2765,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 176,
+   "linha": 180,
    "tela": "src/pages/admin/AdminMigracaoPapeisPage.tsx",
    "hooks": [],
    "dados": {
@@ -2450,6 +2779,7 @@
      "role_migration_batches",
      "role_migration_items",
      "security_settings",
+     "system_settings",
      "user_ip_allowlist",
      "user_known_devices",
      "user_roles"
@@ -2466,8 +2796,12 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 45
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/routes/admin/migracao-papeis.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2480,7 +2814,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 177,
+   "linha": 181,
    "tela": "src/pages/admin/AdminPromptsIAPage.tsx",
    "hooks": [],
    "dados": {
@@ -2501,8 +2835,12 @@
      "fn_admin_mockup_credits_resetar"
     ],
     "edges": [],
-    "arquivos_lidos": 18
+    "arquivos_lidos": 19
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/routes/admin/prompts-ia.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2515,7 +2853,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 178,
+   "linha": 182,
    "tela": "src/pages/admin/PriceFreshnessSettings.tsx",
    "hooks": [
     {
@@ -2600,6 +2938,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -2612,6 +2951,7 @@
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
@@ -2630,8 +2970,12 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 286
+    "arquivos_lidos": 295
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/routes/admin/price-freshness.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2644,7 +2988,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 179,
+   "linha": 183,
    "tela": "src/pages/admin/IntelligenceBadgeSettingsPage.tsx",
    "hooks": [
     {
@@ -2659,8 +3003,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 10
+    "arquivos_lidos": 11
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2673,7 +3020,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 180,
+   "linha": 184,
    "tela": "src/pages/admin/AdminTelemetriaPage.tsx",
    "hooks": [
     {
@@ -2709,8 +3056,18 @@
     "edges": [
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 78
+    "arquivos_lidos": 79
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/agente-permissions.spec.ts",
+    "e2e/deep-linking.spec.ts",
+    "e2e/editor-permissions.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/admin/telemetry.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "tests/pages/AdminTelemetriaPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2723,7 +3080,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 181,
+   "linha": 185,
    "tela": "src/pages/admin/AdminDiagnosticosPage.tsx",
    "hooks": [
     {
@@ -2738,6 +3095,10 @@
     "edges": [],
     "arquivos_lidos": 11
    },
+   "testes": [
+    "e2e/flows/p0/05-admin-down.spec.ts",
+    "src/pages/admin/__tests__/AdminDiagnosticosPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2750,7 +3111,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 182,
+   "linha": 186,
    "tela": "src/pages/admin/EmaHealthPage.tsx",
    "hooks": [
     {
@@ -2768,8 +3129,11 @@
     "edges": [
      "ema-pipeline-health"
     ],
-    "arquivos_lidos": 12
+    "arquivos_lidos": 13
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2782,7 +3146,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 183,
+   "linha": 187,
    "tela": "src/pages/admin/AdminV4CallbacksPage.tsx",
    "hooks": [
     {
@@ -2811,8 +3175,11 @@
     "edges": [
      "crm-callback-reprocess"
     ],
-    "arquivos_lidos": 10
+    "arquivos_lidos": 11
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2825,7 +3192,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 185,
+   "linha": 189,
    "tela": "src/pages/admin/AdminDesignTokensPage.tsx",
    "hooks": [],
    "dados": {
@@ -2835,6 +3202,9 @@
     "edges": [],
     "arquivos_lidos": 2
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2847,7 +3217,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 186,
+   "linha": 190,
    "tela": "src/pages/admin/AdminClientPerformancePage.tsx",
    "hooks": [],
    "dados": {
@@ -2859,6 +3229,9 @@
     "edges": [],
     "arquivos_lidos": 12
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2871,7 +3244,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 187,
+   "linha": 191,
    "tela": "src/pages/system/RateLimitDashboardPage.tsx",
    "hooks": [
     {
@@ -2896,8 +3269,13 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 37
+    "arquivos_lidos": 38
    },
+   "testes": [
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/routes/admin/rate-limit.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2910,7 +3288,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 188,
+   "linha": 192,
    "tela": "src/pages/admin/AdminWorkflowsPage.tsx",
    "hooks": [],
    "dados": {
@@ -2919,12 +3297,23 @@
      "ai_workflows"
     ],
     "buckets": [],
-    "rpcs": [],
+    "rpcs": [
+     "record_platform_failure"
+    ],
     "edges": [
      "run-workflow"
     ],
-    "arquivos_lidos": 16
+    "arquivos_lidos": 24
    },
+   "testes": [
+    "e2e/agente-permissions.spec.ts",
+    "e2e/dashboard-modules.spec.ts",
+    "e2e/editor-permissions.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/admin/workflows.spec.ts",
+    "src/pages/admin/__tests__/AdminWorkflowsPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2937,7 +3326,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 189,
+   "linha": 193,
    "tela": "src/pages/admin/AdminLoginAttemptsPage.tsx",
    "hooks": [
     {
@@ -2951,13 +3340,13 @@
    ],
    "dados": {
     "tabelas": [
+     "access_blocked_log",
      "access_security_settings",
-     "geo_allowed_countries",
-     "ip_access_control",
+     "city_whitelist",
+     "ip_whitelist",
      "login_attempts",
      "password_reset_requests",
      "profiles",
-     "rls_denial_log",
      "role_permissions",
      "user_2fa_settings",
      "user_roles"
@@ -2966,14 +3355,20 @@
     "rpcs": [
      "get_profile_and_roles",
      "log_user_logout",
+     "record_platform_failure",
      "request_password_reset"
     ],
     "edges": [
      "step-up-verify",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 25
+    "arquivos_lidos": 29
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/routes/admin/login-attempts.spec.ts",
+    "tests/pages/AdminLoginAttemptsPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -2986,7 +3381,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 190,
+   "linha": 194,
    "tela": "src/pages/admin/AdminSessionsPage.tsx",
    "hooks": [
     {
@@ -3006,13 +3401,15 @@
     "tabelas": [],
     "buckets": [],
     "rpcs": [
-     "admin_active_sessions"
+     "admin_active_sessions",
+     "record_platform_failure"
     ],
     "edges": [
      "manage-users"
     ],
-    "arquivos_lidos": 15
+    "arquivos_lidos": 20
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3025,7 +3422,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 191,
+   "linha": 195,
    "tela": "src/pages/admin/AdminExternalDbPage.tsx",
    "hooks": [
     {
@@ -3050,7 +3447,6 @@
      "magic_up_brand_kits",
      "magic_up_campaigns",
      "magic_up_generations",
-     "mockup_drafts",
      "mv_product_intelligence",
      "mv_stock_velocity",
      "order_items",
@@ -3076,7 +3472,9 @@
      "tecnicas_gravacao",
      "voice_command_logs"
     ],
-    "buckets": [],
+    "buckets": [
+     "mockup-assets"
+    ],
     "rpcs": [
      "check_ai_quota",
      "expert_chat_send_message",
@@ -3093,17 +3491,20 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
      "magic-up-score",
      "send-transactional-email",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 208
+    "arquivos_lidos": 195
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/editor-permissions.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3116,7 +3517,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 192,
+   "linha": 196,
    "tela": "src/pages/admin/AdminAiUsagePage.tsx",
    "hooks": [
     {
@@ -3146,7 +3547,6 @@
      "magic_up_brand_kits",
      "magic_up_campaigns",
      "magic_up_generations",
-     "mockup_drafts",
      "mv_product_intelligence",
      "mv_stock_velocity",
      "order_items",
@@ -3168,7 +3568,9 @@
      "tabela_preco_gravacao_oficial_faixa",
      "voice_command_logs"
     ],
-    "buckets": [],
+    "buckets": [
+     "mockup-assets"
+    ],
     "rpcs": [
      "check_ai_quota",
      "ensure_default_favorite_list",
@@ -3187,17 +3589,20 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
      "magic-up-score",
      "send-transactional-email",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 235
+    "arquivos_lidos": 227
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/routes/admin/ai-usage.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3210,7 +3615,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 193,
+   "linha": 197,
    "tela": "src/pages/admin/AdminConexoesPage.tsx",
    "hooks": [
     {
@@ -3286,6 +3691,9 @@
      "stock_daily_summary",
      "suppliers",
      "system_kill_switches",
+     "system_settings",
+     "tabela_preco_gravacao_oficial",
+     "tabela_preco_gravacao_oficial_faixa",
      "user_ip_allowlist",
      "user_known_devices",
      "voice_command_logs",
@@ -3312,6 +3720,7 @@
      "get_connections_auto_test_interval",
      "get_promo_sales_ranking",
      "increment_kit_template_usage",
+     "record_platform_failure",
      "set_connection_failure_window_minutes",
      "set_connections_auto_test_interval",
      "set_custom_kit_pinned"
@@ -3323,8 +3732,6 @@
      "connections-hub-audit",
      "detect-new-device",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
@@ -3335,15 +3742,30 @@
      "mcp-keys-issue",
      "mcp-keys-revoke",
      "mcp-server",
+     "receive-quote-webhook",
      "secrets-manager",
      "send-transactional-email",
      "validate-access",
      "voice-agent",
+     "voice-transcribe",
      "webhook-dispatcher",
      "webhook-inbound"
     ],
-    "arquivos_lidos": 339
+    "arquivos_lidos": 355
    },
+   "testes": [
+    "e2e/admin-conexoes-credentials-active-products.spec.ts",
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/admin-conexoes-zone-collapse.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/27-admin-critical-routes.spec.ts",
+    "e2e/main-flow-exhaustive.spec.ts",
+    "e2e/routes/admin/conexoes.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "src/tests/AdminLayout.test.tsx",
+    "src/tests/AdminStructuralComparison.test.tsx",
+    "src/tests/orphan-mounts.test.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3356,7 +3778,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 194,
+   "linha": 198,
    "tela": "src/pages/admin/AdminConexoesStatusPage.tsx",
    "hooks": [],
    "dados": {
@@ -3368,8 +3790,13 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "src/tests/AdminLayout.test.tsx",
+    "src/tests/orphan-mounts.test.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3382,7 +3809,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 195,
+   "linha": 199,
    "tela": "src/pages/system/SystemStatusPage.tsx",
    "hooks": [
     {
@@ -3412,13 +3839,19 @@
      "fn_dev_pipeline_known_issues",
      "fn_dev_public_contract",
      "fn_dev_supplier_pipeline_health",
-     "get_automation_stats"
+     "get_automation_stats",
+     "record_platform_failure"
     ],
     "edges": [
-     "crm-db-bridge"
+     "crm-db-bridge",
+     "site-watch"
     ],
-    "arquivos_lidos": 56
+    "arquivos_lidos": 62
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts",
+    "e2e/flows/31-orfaos-A-logado.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3431,7 +3864,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 196,
+   "linha": 200,
    "tela": "src/pages/system/ExternalDatabaseTest.tsx",
    "hooks": [
     {
@@ -3459,7 +3892,6 @@
      "magic_up_brand_kits",
      "magic_up_campaigns",
      "magic_up_generations",
-     "mockup_drafts",
      "mv_product_intelligence",
      "mv_stock_velocity",
      "order_items",
@@ -3481,7 +3913,9 @@
      "tabela_preco_gravacao_oficial_faixa",
      "voice_command_logs"
     ],
-    "buckets": [],
+    "buckets": [
+     "mockup-assets"
+    ],
     "rpcs": [
      "check_ai_quota",
      "expert_chat_send_message",
@@ -3497,17 +3931,19 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
      "magic-up-score",
      "send-transactional-email",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 169
+    "arquivos_lidos": 160
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3520,7 +3956,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 197,
+   "linha": 201,
    "tela": "src/pages/admin/AdminRbacRoutesPage.tsx",
    "hooks": [
     {
@@ -3533,8 +3969,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 4
+    "arquivos_lidos": 5
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3547,7 +3986,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 198,
+   "linha": 202,
    "tela": "src/pages/admin/StorageTestPage.tsx",
    "hooks": [
     {
@@ -3569,13 +4008,17 @@
     ],
     "buckets": [],
     "rpcs": [
-     "fn_should_apply_kill_switch"
+     "fn_should_apply_kill_switch",
+     "record_platform_failure"
     ],
     "edges": [
      "sync-external-db"
     ],
-    "arquivos_lidos": 41
+    "arquivos_lidos": 45
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3588,7 +4031,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 199,
+   "linha": 203,
    "tela": "src/pages/QAPage.tsx",
    "hooks": [
     {
@@ -3606,6 +4049,7 @@
      "role_migration_batches",
      "role_migration_items",
      "security_settings",
+     "system_settings",
      "user_ip_allowlist",
      "user_known_devices"
     ],
@@ -3613,6 +4057,7 @@
     "rpcs": [
      "admin_execute_role_migration_batch",
      "increment_kit_template_usage",
+     "record_platform_failure",
      "set_custom_kit_pinned"
     ],
     "edges": [
@@ -3622,8 +4067,11 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 43
+    "arquivos_lidos": 50
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3636,7 +4084,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 200,
+   "linha": 204,
    "tela": "src/pages/SidebarQAPage.tsx",
    "hooks": [],
    "dados": {
@@ -3646,6 +4094,9 @@
     "edges": [],
     "arquivos_lidos": 3
    },
+   "testes": [
+    "e2e/admin-conexoes-module.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3658,7 +4109,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 201,
+   "linha": 205,
    "tela": "src/components/audit/AuditReport.tsx",
    "hooks": [],
    "dados": {
@@ -3666,12 +4117,15 @@
      "v_product_compositions_public"
     ],
     "buckets": [],
-    "rpcs": [],
+    "rpcs": [
+     "record_platform_failure"
+    ],
     "edges": [
      "audit-suite"
     ],
-    "arquivos_lidos": 15
+    "arquivos_lidos": 20
    },
+   "testes": [],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3684,7 +4138,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 202,
+   "linha": 206,
    "tela": "src/pages/admin/ObservabilityDashboard.tsx",
    "hooks": [
     {
@@ -3709,8 +4163,11 @@
      "fn_capacity_forecast"
     ],
     "edges": [],
-    "arquivos_lidos": 20
+    "arquivos_lidos": 21
    },
+   "testes": [
+    "e2e/dashboard-modules.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3723,7 +4180,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 203,
+   "linha": 207,
    "tela": "src/pages/admin/AdminInfraOpsPage.tsx",
    "hooks": [
     {
@@ -3749,6 +4206,9 @@
     "edges": [],
     "arquivos_lidos": 22
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminInfraOpsPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3761,7 +4221,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 204,
+   "linha": 208,
    "tela": "src/pages/admin/AdminCloudflareImagesPage.tsx",
    "hooks": [],
    "dados": {
@@ -3774,8 +4234,11 @@
     "edges": [
      "image-proxy"
     ],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 15
    },
+   "testes": [
+    "e2e/dashboard-modules.spec.ts"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3788,7 +4251,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 205,
+   "linha": 209,
    "tela": "src/pages/admin/AdminSaudeBancoPage.tsx",
    "hooks": [
     {
@@ -3803,8 +4266,11 @@
      "fn_system_health_overview"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/admin/__tests__/AdminSaudeBancoPage.test.tsx"
+   ],
    "arquivo": "src/routes/admin-routes.tsx"
   },
   {
@@ -3815,7 +4281,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 22,
+   "linha": 23,
    "tela": "src/pages/Index.tsx",
    "hooks": [
     {
@@ -3848,6 +4314,8 @@
      "color_variations",
      "companies",
      "component_media",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "device_login_notifications",
      "expert_conversations",
@@ -3907,6 +4375,8 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -3914,11 +4384,13 @@
      "fn_log_search_analytics",
      "fn_market_intelligence_macro",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart",
      "search_records_rerank"
@@ -3940,8 +4412,12 @@
      "send-transactional-email",
      "visual-search"
     ],
-    "arquivos_lidos": 432
+    "arquivos_lidos": 444
    },
+   "testes": [
+    "src/tests/CatalogSortingIntegration.test.tsx",
+    "tests/components/pages/Index.test.tsx"
+   ],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
@@ -3952,7 +4428,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 23,
+   "linha": 24,
    "tela": "src/pages/CustomizableDashboard.tsx",
    "hooks": [
     {
@@ -4011,7 +4487,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -4025,6 +4500,8 @@
      "supplier_branches",
      "suppliers",
      "system_kill_switches",
+     "tabela_preco_gravacao_oficial",
+     "tabela_preco_gravacao_oficial_faixa",
      "v_catalog_stats",
      "variant_supplier_sources",
      "video_variant_links",
@@ -4036,6 +4513,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -4046,6 +4524,7 @@
      "get_catalog_bestseller_page",
      "get_promo_sales_ranking",
      "log_rls_denial",
+     "record_platform_failure",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
@@ -4056,19 +4535,33 @@
      "commemorative-dates",
      "connection-tester",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
      "generate-product-seo",
      "magic-up-score",
-     "quote-sync",
      "send-transactional-email",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 334
+    "arquivos_lidos": 348
    },
+   "testes": [
+    "e2e/auth-guard-redirect.spec.ts",
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/11-errors.spec.ts",
+    "e2e/flows/22-header-sticky.spec.ts",
+    "e2e/flows/23-scroll-to-top-button.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/26-non-dev-infra-leak.spec.ts",
+    "e2e/flows/28-error-boundaries.spec.ts",
+    "e2e/flows/29-mobile-critical-routes.spec.ts",
+    "e2e/flows/auth-google.spec.ts",
+    "e2e/flows/p0/09-auth-session-expiration.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-builder-personalization-ux.spec.ts",
+    "e2e/routes/app/dashboard.spec.ts"
+   ],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
@@ -4079,7 +4572,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 26,
+   "linha": 27,
    "tela": "src/pages/admin/AdminTemasPage.tsx",
    "hooks": [
     {
@@ -4094,30 +4587,11 @@
     "edges": [],
     "arquivos_lidos": 7
    },
+   "testes": [],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
    "path": "/configuracoes",
-   "componente": "Navigate",
-   "grupo": "homeAndClientRoutes",
-   "guardas": [
-    "ProtectedRoute"
-   ],
-   "somente_dev": false,
-   "linha": 29,
-   "tela": null,
-   "hooks": [],
-   "dados": {
-    "tabelas": [],
-    "buckets": [],
-    "rpcs": [],
-    "edges": [],
-    "arquivos_lidos": 0
-   },
-   "arquivo": "src/routes/client-routes.tsx"
-  },
-  {
-   "path": "/admin/personalizacao",
    "componente": "Navigate",
    "grupo": "homeAndClientRoutes",
    "guardas": [
@@ -4134,10 +4608,11 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
-   "path": "/cadastro-produtos",
+   "path": "/admin/personalizacao",
    "componente": "Navigate",
    "grupo": "homeAndClientRoutes",
    "guardas": [
@@ -4154,10 +4629,11 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
-   "path": "/cadastro-gravacao",
+   "path": "/cadastro-produtos",
    "componente": "Navigate",
    "grupo": "homeAndClientRoutes",
    "guardas": [
@@ -4174,6 +4650,28 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [],
+   "arquivo": "src/routes/client-routes.tsx"
+  },
+  {
+   "path": "/cadastro-gravacao",
+   "componente": "Navigate",
+   "grupo": "homeAndClientRoutes",
+   "guardas": [
+    "ProtectedRoute"
+   ],
+   "somente_dev": false,
+   "linha": 33,
+   "tela": null,
+   "hooks": [],
+   "dados": {
+    "tabelas": [],
+    "buckets": [],
+    "rpcs": [],
+    "edges": [],
+    "arquivos_lidos": 0
+   },
+   "testes": [],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
@@ -4184,7 +4682,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 33,
+   "linha": 34,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -4194,6 +4692,7 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
@@ -4204,12 +4703,16 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 44,
+   "linha": 45,
    "tela": "src/pages/clients/ClientsPage.tsx",
    "hooks": [
     {
      "hook": "useCrmCompanies",
      "arquivo": "src/hooks/crm/index.ts"
+    },
+    {
+     "hook": "useCrmCompanySearch",
+     "arquivo": "src/hooks/crm/useCrmCompanySearch.ts"
     },
     {
      "hook": "useSearchHistory",
@@ -4237,6 +4740,8 @@
      "color_nuances",
      "color_variations",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "expert_conversations",
      "expert_messages",
      "external_connections",
@@ -4278,14 +4783,18 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
      "fn_log_search_analytics",
      "fn_market_intelligence_macro",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "rpc_sales_assistant_candidates"
     ],
     "edges": [
@@ -4302,8 +4811,13 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 248
+    "arquivos_lidos": 266
    },
+   "testes": [
+    "e2e/auth-guard-redirect.spec.ts",
+    "e2e/flows/05-clients-crud.spec.ts",
+    "src/pages/clients/__tests__/ClientsPage.search.test.tsx"
+   ],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
@@ -4314,7 +4828,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 45,
+   "linha": 46,
    "tela": "src/pages/clients/ClientDetailPage.tsx",
    "hooks": [
     {
@@ -4332,41 +4846,63 @@
      "color_nuances",
      "color_variations",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "order_items",
      "orders",
      "produto_ramo_atividade",
+     "quotes",
      "system_kill_switches"
     ],
     "buckets": [],
     "rpcs": [
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage",
      "rpc_sales_assistant_candidates"
     ],
     "edges": [
      "crm-db-bridge",
      "image-proxy"
     ],
-    "arquivos_lidos": 50
+    "arquivos_lidos": 63
    },
+   "testes": [],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
    "path": "/perfil",
-   "componente": "Navigate",
+   "componente": "ProfilePage",
    "grupo": "homeAndClientRoutes",
    "guardas": [
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 48,
-   "tela": null,
-   "hooks": [],
+   "linha": 49,
+   "tela": "src/pages/profile/ProfilePage.tsx",
+   "hooks": [
+    {
+     "hook": "useAuth",
+     "arquivo": "src/contexts/AuthContext.tsx"
+    }
+   ],
    "dados": {
-    "tabelas": [],
+    "tabelas": [
+     "consent_logs",
+     "profiles",
+     "user_roles"
+    ],
     "buckets": [],
-    "rpcs": [],
+    "rpcs": [
+     "get_profile_and_roles",
+     "log_user_logout",
+     "record_consent"
+    ],
     "edges": [],
-    "arquivos_lidos": 0
+    "arquivos_lidos": 25
    },
+   "testes": [
+    "src/pages/profile/__tests__/ProfilePage.test.tsx"
+   ],
    "arquivo": "src/routes/client-routes.tsx"
   },
   {
@@ -4375,7 +4911,7 @@
    "grupo": "notFoundRoute",
    "guardas": [],
    "somente_dev": false,
-   "linha": 62,
+   "linha": 63,
    "tela": "src/pages/NotFound.tsx",
    "hooks": [],
    "dados": {
@@ -4385,7 +4921,83 @@
     "edges": [],
     "arquivos_lidos": 4
    },
+   "testes": [
+    "tests/e2e/navigation-layout.test.tsx",
+    "tests/pages/NotFound.test.tsx"
+   ],
    "arquivo": "src/routes/client-routes.tsx"
+  },
+  {
+   "path": "/crm/negocios",
+   "componente": "CrmDealsPage",
+   "grupo": "crmRoutes",
+   "guardas": [
+    "ProtectedRoute"
+   ],
+   "somente_dev": false,
+   "linha": 14,
+   "tela": "src/pages/crm/CrmDealsPage.tsx",
+   "hooks": [
+    {
+     "hook": "useCrmDeals",
+     "arquivo": "src/hooks/crm/useCrmDeals.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [
+     "crm_deal_items",
+     "crm_deals"
+    ],
+    "buckets": [],
+    "rpcs": [
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage"
+    ],
+    "edges": [],
+    "arquivos_lidos": 17
+   },
+   "testes": [
+    "src/pages/crm/__tests__/CrmDealsPage.test.tsx"
+   ],
+   "arquivo": "src/routes/crm-routes.tsx"
+  },
+  {
+   "path": "/crm/negocios/:dealId",
+   "componente": "CrmDealDetailPage",
+   "grupo": "crmRoutes",
+   "guardas": [
+    "ProtectedRoute"
+   ],
+   "somente_dev": false,
+   "linha": 15,
+   "tela": "src/pages/crm/CrmDealDetailPage.tsx",
+   "hooks": [
+    {
+     "hook": "useCrmDeal",
+     "arquivo": "src/hooks/crm/useCrmDeals.ts"
+    },
+    {
+     "hook": "useUpdateCrmDealStage",
+     "arquivo": "src/hooks/crm/useCrmDeals.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [
+     "crm_deal_items",
+     "crm_deals"
+    ],
+    "buckets": [],
+    "rpcs": [
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage"
+    ],
+    "edges": [],
+    "arquivos_lidos": 17
+   },
+   "testes": [
+    "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx"
+   ],
+   "arquivo": "src/routes/crm-routes.tsx"
   },
   {
    "path": "/produtos",
@@ -4443,6 +5055,8 @@
      "color_variations",
      "companies",
      "component_media",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "customization_price_tables",
      "device_login_notifications",
@@ -4508,6 +5122,8 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -4516,12 +5132,14 @@
      "fn_market_intelligence_macro",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_bundle_suggestions",
      "get_catalog_bestseller_page",
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart",
      "search_records_rerank"
@@ -4533,8 +5151,6 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
@@ -4545,10 +5161,143 @@
      "semantic-search",
      "send-transactional-email",
      "visual-search",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 441
+    "arquivos_lidos": 453
    },
+   "testes": [
+    "e2e/actions-order.spec.ts",
+    "e2e/auth-guard-redirect.spec.ts",
+    "e2e/carts-excellence.spec.ts",
+    "e2e/catalog-exhaustive-validation.spec.ts",
+    "e2e/catalog-flow.spec.ts",
+    "e2e/catalog-flows.spec.ts",
+    "e2e/catalog-regression.spec.ts",
+    "e2e/catalog-resilience.spec.ts",
+    "e2e/catalog-scroll-stress.spec.ts",
+    "e2e/catalog-scroll.spec.ts",
+    "e2e/catalog-selection-fix.spec.ts",
+    "e2e/catalog.spec.ts",
+    "e2e/catalog/badge-toggle-low-stock.spec.ts",
+    "e2e/catalog/catalog-search-audit.spec.ts",
+    "e2e/catalog/catalog-to-pdp-scroll.spec.ts",
+    "e2e/catalog/color-swatch-selected-no-clip.spec.ts",
+    "e2e/catalog/color-swatch-two-lines-grid.spec.ts",
+    "e2e/catalog/color-swatch-wrap-visual.spec.ts",
+    "e2e/catalog/daily-first-login-defaults.spec.ts",
+    "e2e/catalog/daily-logout-relogin-same-day.spec.ts",
+    "e2e/catalog/grid-color-swatches-wrap.spec.ts",
+    "e2e/catalog/image-quickview.spec.ts",
+    "e2e/catalog/list-color-swatches-wrap.spec.ts",
+    "e2e/catalog/pagination-filters.spec.ts",
+    "e2e/catalog/pdp-scroll-sticky.spec.ts",
+    "e2e/catalog/product-card-badges-visual.spec.ts",
+    "e2e/catalog/product-card-to-superfilter.spec.ts",
+    "e2e/catalog/product-sorting.spec.ts",
+    "e2e/catalog/quickview-actions-matrix.spec.ts",
+    "e2e/catalog/swatch-picker-v2-focus-and-quickview.spec.ts",
+    "e2e/catalog/swatch-picker-v2-visual-baseline.spec.ts",
+    "e2e/catalog/swatch-quickview-list-table.spec.ts",
+    "e2e/catalog/swatch-quickview-v2-list-table.spec.ts",
+    "e2e/chaos-validation.spec.ts",
+    "e2e/color-swatch-selection.spec.ts",
+    "e2e/color-swatch-sweep.spec.ts",
+    "e2e/color-variations.spec.ts",
+    "e2e/comprehensive-flow.spec.ts",
+    "e2e/deep-linking.spec.ts",
+    "e2e/editor-permissions.spec.ts",
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/03-products.spec.ts",
+    "e2e/flows/03b-product-thumb-quickview.spec.ts",
+    "e2e/flows/03b-thumb-quickview.smoke.spec.ts",
+    "e2e/flows/03d-superfiltro-toolbar-alignment.spec.ts",
+    "e2e/flows/08-favorites.spec.ts",
+    "e2e/flows/09-favorite-from-detail.spec.ts",
+    "e2e/flows/10-favorites-persistence-storage.spec.ts",
+    "e2e/flows/11-errors.spec.ts",
+    "e2e/flows/12-cart-checkout.spec.ts",
+    "e2e/flows/12b-cart-variant-and-create-on-the-fly.spec.ts",
+    "e2e/flows/12g-cart-switch-no-selector-loop.spec.ts",
+    "e2e/flows/12h-cart-no-active-picker-once.spec.ts",
+    "e2e/flows/12i-cart-switch-error-recovery.spec.ts",
+    "e2e/flows/12j-cart-single-remaining-no-selector.spec.ts",
+    "e2e/flows/12k-cart-quickadd-finalize-loop.spec.ts",
+    "e2e/flows/12l-cart-analytics-order.spec.ts",
+    "e2e/flows/12m-cart-switch-api-abort.spec.ts",
+    "e2e/flows/12n-cart-switch-rls-denied.spec.ts",
+    "e2e/flows/12p-cart-switch-same-company-no-dup.spec.ts",
+    "e2e/flows/12q-cart-switch-source-discriminant.spec.ts",
+    "e2e/flows/12s-cart-switch-4xx-preserves-previous-company.spec.ts",
+    "e2e/flows/12t-cart-switch-jwt-expired.spec.ts",
+    "e2e/flows/12u-cart-switch-rate-limited.spec.ts",
+    "e2e/flows/12v-cart-switch-failed-analytics.spec.ts",
+    "e2e/flows/12w-cart-switch-sidebar-rate-limited.spec.ts",
+    "e2e/flows/13-favorites-empty-state.spec.ts",
+    "e2e/flows/14-favorites-remove-persistence.spec.ts",
+    "e2e/flows/15-favorites-spa-navigation.spec.ts",
+    "e2e/flows/16-favorites-storage-persistence.spec.ts",
+    "e2e/flows/17-favorites-cookies-persistence.spec.ts",
+    "e2e/flows/18-favorites-clear-reload-cycle.spec.ts",
+    "e2e/flows/19-favorites-api-intercept.spec.ts",
+    "e2e/flows/20-all-features-smoke.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/flows/22-header-sticky.spec.ts",
+    "e2e/flows/23-scroll-to-top-button.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/26-catalog-to-kit-flow.spec.ts",
+    "e2e/flows/26-non-dev-infra-leak.spec.ts",
+    "e2e/flows/28-error-boundaries.spec.ts",
+    "e2e/flows/29-mobile-critical-routes.spec.ts",
+    "e2e/flows/31-filters-ui-validation.spec.ts",
+    "e2e/flows/31-orfaos-A-logado.spec.ts",
+    "e2e/flows/34-catalog-sort-stability.spec.ts",
+    "e2e/flows/35-catalog-sort-correctness.spec.ts",
+    "e2e/flows/36-freight-dashboard-stress.spec.ts",
+    "e2e/flows/37-state-consistency.spec.ts",
+    "e2e/flows/38-visual-regression-swatches.spec.ts",
+    "e2e/flows/40-catalog-persistence.spec.ts",
+    "e2e/flows/90-personalization-pdp-flow.spec.ts",
+    "e2e/flows/91-personalization-variant-flow.spec.ts",
+    "e2e/flows/92-personalization-auth-redirect.spec.ts",
+    "e2e/flows/elite-ux-validation.spec.ts",
+    "e2e/flows/p0/01-auth-recovery.spec.ts",
+    "e2e/flows/p0/02-catalog-degraded.spec.ts",
+    "e2e/flows/p0/06-auth-lifecycle.spec.ts",
+    "e2e/flows/p0/09-auth-session-expiration.spec.ts",
+    "e2e/flows/p0/critical-audit-validation.spec.ts",
+    "e2e/initial-load.spec.ts",
+    "e2e/price-freshness.spec.ts",
+    "e2e/product-card-colors-sync.spec.ts",
+    "e2e/product-card-colors.spec.ts",
+    "e2e/product-card-layout.spec.ts",
+    "e2e/product-card-visual-regression.spec.ts",
+    "e2e/product-color-isolation.spec.ts",
+    "e2e/product-colors-advanced.spec.ts",
+    "e2e/product-colors-full.spec.ts",
+    "e2e/product-detail-exhaustive.spec.ts",
+    "e2e/product-detail-price-size.spec.ts",
+    "e2e/product-gallery-tooltip.spec.ts",
+    "e2e/product-grid-colors-hydration.spec.ts",
+    "e2e/product-out-of-stock-carousel.spec.ts",
+    "e2e/products-module.spec.ts",
+    "e2e/products-postgrest-load.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/rbac-crud-uploads.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/regression-matrix.spec.ts",
+    "e2e/regression-visual.spec.ts",
+    "e2e/routes/app/produtos.spec.ts",
+    "e2e/smoke.spec.ts",
+    "e2e/sort-regression.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "e2e/stock-410-resilience.spec.ts",
+    "e2e/teleport-comprehensive.spec.ts",
+    "e2e/tooltips-a11y.spec.ts",
+    "e2e/tooltips.spec.ts",
+    "src/pages/products/__tests__/FiltersPage.error.test.tsx",
+    "tests/components/pages/FiltersPage.test.tsx"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -4569,6 +5318,9 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [
+    "e2e/products-module.spec.ts"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -4652,7 +5404,6 @@
      "magic_up_brand_kits",
      "magic_up_campaigns",
      "magic_up_generations",
-     "mockup_drafts",
      "mv_product_intelligence",
      "mv_stock_velocity",
      "notifications",
@@ -4693,18 +5444,22 @@
      "user_onboarding",
      "v_catalog_stats",
      "v_kit_component_complete",
+     "v_variant_sale_prices_public",
      "variant_supplier_sources",
      "video_variant_links",
      "voice_command_logs",
      "workspace_notifications"
     ],
-    "buckets": [],
+    "buckets": [
+     "mockup-assets"
+    ],
     "rpcs": [
      "check_ai_quota",
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
      "fn_find_compatible_packagings",
+     "fn_fontes_custo_produto",
      "fn_get_product_accessories",
      "fn_get_product_properties",
      "fn_get_replenishment_stats",
@@ -4735,8 +5490,6 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
@@ -4745,10 +5498,26 @@
      "magic-up-score",
      "materials-api",
      "send-transactional-email",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 462
+    "arquivos_lidos": 454
    },
+   "testes": [
+    "e2e/flows/31-orfaos-A-logado.spec.ts",
+    "e2e/flows/92-personalization-auth-redirect.spec.ts",
+    "e2e/flows/supplier-comparison-visual.spec.ts",
+    "e2e/future-stock.spec.ts",
+    "e2e/market-intelligence-tooltips.spec.ts",
+    "e2e/product-card-colors-sync.spec.ts",
+    "e2e/product-gallery-tooltip.spec.ts",
+    "e2e/product-grid-colors-hydration.spec.ts",
+    "e2e/product-quick-actions.spec.ts",
+    "e2e/products-module.spec.ts",
+    "e2e/routes/app/indication-button.spec.ts",
+    "e2e/routes/app/niche-button.spec.ts",
+    "e2e/routes/app/produto-detail.spec.ts"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -4807,6 +5576,8 @@
      "color_variations",
      "companies",
      "component_media",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "customization_price_tables",
      "device_login_notifications",
@@ -4872,6 +5643,8 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -4880,12 +5653,14 @@
      "fn_market_intelligence_macro",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_bundle_suggestions",
      "get_catalog_bestseller_page",
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart",
      "search_records_rerank"
@@ -4897,8 +5672,6 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
@@ -4909,10 +5682,31 @@
      "semantic-search",
      "send-transactional-email",
      "visual-search",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 441
+    "arquivos_lidos": 453
    },
+   "testes": [
+    "e2e/actions-order.spec.ts",
+    "e2e/catalog/grid-color-swatches-wrap.spec.ts",
+    "e2e/catalog/image-quickview.spec.ts",
+    "e2e/catalog/list-color-swatches-wrap.spec.ts",
+    "e2e/catalog/product-card-to-superfilter.spec.ts",
+    "e2e/catalog/quickview-actions-matrix.spec.ts",
+    "e2e/catalog/superfiltro-toolbar-actions-alignment.spec.ts",
+    "e2e/catalog/swatch-picker-v2-focus-and-quickview.spec.ts",
+    "e2e/catalog/swatch-picker-v2-visual-baseline.spec.ts",
+    "e2e/catalog/swatch-quickview-v2-list-table.spec.ts",
+    "e2e/mobile-responsiveness.spec.ts",
+    "e2e/packaging-filter.spec.ts",
+    "e2e/products-module.spec.ts",
+    "e2e/routes/app/super-filtro-estoque-section.spec.ts",
+    "e2e/super-filtro-exaustivo.spec.ts",
+    "e2e/visual-regression.spec.ts",
+    "src/pages/products/__tests__/FiltersPage.error.test.tsx",
+    "tests/components/pages/FiltersPage.test.tsx"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -4977,6 +5771,7 @@
     "rpcs": [
      "ensure_default_favorite_list",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -4995,8 +5790,41 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 328
+    "arquivos_lidos": 332
    },
+   "testes": [
+    "e2e/actions-order.spec.ts",
+    "e2e/catalog/grid-color-swatches-wrap.spec.ts",
+    "e2e/catalog/image-quickview.spec.ts",
+    "e2e/catalog/list-color-swatches-wrap.spec.ts",
+    "e2e/catalog/novelties-body-lock-and-jitter.spec.ts",
+    "e2e/catalog/novelties-card-price-footer.spec.ts",
+    "e2e/catalog/novelties-infinite-loader.spec.ts",
+    "e2e/catalog/novelties-loading-height-stability.spec.ts",
+    "e2e/catalog/novelties-scroll.spec.ts",
+    "e2e/catalog/novelties-sidebar-sticky-visual.spec.ts",
+    "e2e/catalog/novelties-virtualization-perf.spec.ts",
+    "e2e/catalog/novelties-visual-snapshot.spec.ts",
+    "e2e/catalog/novidades-reposicao-card-parity.spec.ts",
+    "e2e/catalog/quickview-actions-matrix.spec.ts",
+    "e2e/catalog/swatch-picker-v2-focus-and-quickview.spec.ts",
+    "e2e/catalog/swatch-picker-v2-visual-baseline.spec.ts",
+    "e2e/catalog/swatch-quickview-v2-list-table.spec.ts",
+    "e2e/color-swatch-sweep.spec.ts",
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/03b-product-thumb-quickview.spec.ts",
+    "e2e/flows/03b-thumb-quickview.smoke.spec.ts",
+    "e2e/flows/26-non-dev-infra-leak.spec.ts",
+    "e2e/flows/catalog-resilience.spec.ts",
+    "e2e/novidades-exaustivo.spec.ts",
+    "e2e/novidades-gaps.spec.ts",
+    "e2e/product-colors-advanced.spec.ts",
+    "e2e/product-colors-full.spec.ts",
+    "e2e/products-module.spec.ts",
+    "e2e/routes/app/novelty-card-variations.spec.ts",
+    "e2e/routes/app/novelty-grid-visual.spec.ts",
+    "e2e/routes/app/novidades.spec.ts"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5060,6 +5888,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -5079,8 +5908,30 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 338
+    "arquivos_lidos": 342
    },
+   "testes": [
+    "e2e/actions-order.spec.ts",
+    "e2e/catalog/grid-color-swatches-wrap.spec.ts",
+    "e2e/catalog/image-quickview.spec.ts",
+    "e2e/catalog/list-color-swatches-wrap.spec.ts",
+    "e2e/catalog/novidades-reposicao-card-parity.spec.ts",
+    "e2e/catalog/quickview-actions-matrix.spec.ts",
+    "e2e/catalog/swatch-picker-v2-focus-and-quickview.spec.ts",
+    "e2e/catalog/swatch-picker-v2-visual-baseline.spec.ts",
+    "e2e/catalog/swatch-quickview-v2-list-table.spec.ts",
+    "e2e/color-swatch-sweep.spec.ts",
+    "e2e/flows/03b-product-thumb-quickview.spec.ts",
+    "e2e/flows/03b-thumb-quickview.smoke.spec.ts",
+    "e2e/product-colors-full.spec.ts",
+    "e2e/products-module.spec.ts",
+    "e2e/replenishment-flows.spec.ts",
+    "e2e/replenishment-stress.spec.ts",
+    "e2e/replenishment-swatches.spec.ts",
+    "e2e/reposicao-exaustivo.spec.ts",
+    "e2e/routes/app/replenishment-grid-visual.spec.ts",
+    "e2e/routes/app/replenishments.spec.ts"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5115,8 +5966,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 15
+    "arquivos_lidos": 17
    },
+   "testes": [
+    "src/pages/__tests__/CommemorativeCalendarPage.test.tsx"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5235,6 +6089,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -5248,6 +6103,7 @@
      "get_favorites_weekly_count",
      "get_promo_sales_ranking",
      "get_top_favorited_products",
+     "record_platform_failure",
      "restore_favorite_from_trash"
     ],
     "edges": [
@@ -5264,8 +6120,42 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 343
+    "arquivos_lidos": 354
    },
+   "testes": [
+    "e2e/auth/session-recovery.spec.ts",
+    "e2e/collections-module.spec.ts",
+    "e2e/compare-module.spec.ts",
+    "e2e/favorites-module.spec.ts",
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/08-favorites.spec.ts",
+    "e2e/flows/09-favorite-from-detail.spec.ts",
+    "e2e/flows/10-favorites-persistence-storage.spec.ts",
+    "e2e/flows/13-favorites-empty-state.spec.ts",
+    "e2e/flows/14-favorites-remove-persistence.spec.ts",
+    "e2e/flows/15-favorites-invalid-payload.spec.ts",
+    "e2e/flows/15-favorites-spa-navigation.spec.ts",
+    "e2e/flows/16-favorites-storage-persistence.spec.ts",
+    "e2e/flows/17-favorites-cookies-persistence.spec.ts",
+    "e2e/flows/18-favorites-clear-reload-cycle.spec.ts",
+    "e2e/flows/19-favorites-api-intercept.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/flows/22-header-sticky.spec.ts",
+    "e2e/flows/23-scroll-to-top-button.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/26-non-dev-infra-leak.spec.ts",
+    "e2e/flows/27-logout-flow.spec.ts",
+    "e2e/flows/40-catalog-persistence.spec.ts",
+    "e2e/flows/catalog-resilience.spec.ts",
+    "e2e/initial-load.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/app/favoritos.spec.ts",
+    "e2e/routes/app/stock-actions-parity.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "e2e/teleport-comprehensive.spec.ts",
+    "tests/e2e/favorites-ui.test.tsx",
+    "tests/pages/FavoritesPage.apresentar-lista.test.tsx"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5359,6 +6249,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5371,6 +6262,7 @@
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
@@ -5389,8 +6281,55 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 299
+    "arquivos_lidos": 309
    },
+   "testes": [
+    "e2e/carrinhos/active-cart-edge-cases.spec.ts",
+    "e2e/carrinhos/active-cart-intermittent-failure.spec.ts",
+    "e2e/carrinhos/active-cart-mutations-parallel.spec.ts",
+    "e2e/carrinhos/active-cart-network-failure.spec.ts",
+    "e2e/carrinhos/active-cart-parallel-actions.spec.ts",
+    "e2e/carrinhos/active-cart-refresh-consistency.spec.ts",
+    "e2e/carrinhos/cart-limit-10.spec.ts",
+    "e2e/carrinhos/cart-status-empty-cart-blocked.spec.ts",
+    "e2e/carrinhos/cart-status-select.spec.ts",
+    "e2e/carrinhos/cart-to-quote-handoff-persistence.spec.ts",
+    "e2e/carrinhos/cart-to-quote-handoff.spec.ts",
+    "e2e/carrinhos/header-reflects-active-cart.spec.ts",
+    "e2e/carrinhos/list-to-detail.spec.ts",
+    "e2e/carrinhos/list-url-state-clear-filters.spec.ts",
+    "e2e/carrinhos/list-url-state-overdue-chip.spec.ts",
+    "e2e/carrinhos/list-url-state-restore.spec.ts",
+    "e2e/carrinhos/list-url-state-search-debounce.spec.ts",
+    "e2e/carrinhos/no-gerenciar-carrinho-anywhere.spec.ts",
+    "e2e/carrinhos/purge-orphan-prefs.spec.ts",
+    "e2e/carrinhos/qty-edge-cases.spec.ts",
+    "e2e/carrinhos/sidebar-reflects-active-cart.spec.ts",
+    "e2e/carrinhos/table-overflow-mobile.spec.ts",
+    "e2e/carrinhos/viewmode-daily-reset.spec.ts",
+    "e2e/carrinhos/viewmode-navigation-persistence.spec.ts",
+    "e2e/carts-excellence.spec.ts",
+    "e2e/carts-module.spec.ts",
+    "e2e/favorites-module.spec.ts",
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/12-cart-checkout.spec.ts",
+    "e2e/flows/12c-carts-bulk-selection.spec.ts",
+    "e2e/flows/12d-carts-header-and-row-menu.spec.ts",
+    "e2e/flows/12e-carts-duplicate-a11y-empty.spec.ts",
+    "e2e/flows/12f-carts-duplicate-failure.spec.ts",
+    "e2e/flows/12o-cart-switch-sidebar-analytics.spec.ts",
+    "e2e/flows/12r-cart-switch-empty-cart.spec.ts",
+    "e2e/flows/13-carts-delete-undo.spec.ts",
+    "e2e/flows/13b-carts-undo-rpc-atomic.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/flows/catalog-resilience.spec.ts",
+    "e2e/flows/p0/04-checkout-blocked.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/regression-matrix.spec.ts",
+    "e2e/routes/app/carrinhos.spec.ts",
+    "e2e/stock-module.spec.ts",
+    "e2e/visual/cart-header-actions.spec.ts"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5489,6 +6428,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5501,6 +6441,7 @@
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
@@ -5519,8 +6460,41 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 309
+    "arquivos_lidos": 318
    },
+   "testes": [
+    "e2e/carrinhos/active-cart-edge-cases.spec.ts",
+    "e2e/carrinhos/active-cart-intermittent-failure.spec.ts",
+    "e2e/carrinhos/active-cart-mutations-parallel.spec.ts",
+    "e2e/carrinhos/active-cart-network-failure.spec.ts",
+    "e2e/carrinhos/active-cart-parallel-actions.spec.ts",
+    "e2e/carrinhos/active-cart-refresh-consistency.spec.ts",
+    "e2e/carrinhos/cart-limit-10.spec.ts",
+    "e2e/carrinhos/cart-status-empty-cart-blocked.spec.ts",
+    "e2e/carrinhos/cart-status-select.spec.ts",
+    "e2e/carrinhos/header-reflects-active-cart.spec.ts",
+    "e2e/carrinhos/list-to-detail.spec.ts",
+    "e2e/carrinhos/mobile-no-gerenciar-menu.spec.ts",
+    "e2e/carrinhos/no-gerenciar-carrinho-anywhere.spec.ts",
+    "e2e/carrinhos/sidebar-no-legacy-labels.spec.ts",
+    "e2e/carrinhos/sidebar-reflects-active-cart.spec.ts",
+    "e2e/carts-module.spec.ts",
+    "e2e/flows/12-cart-checkout.spec.ts",
+    "e2e/flows/12g-cart-switch-no-selector-loop.spec.ts",
+    "e2e/flows/12h-cart-no-active-picker-once.spec.ts",
+    "e2e/flows/12j-cart-single-remaining-no-selector.spec.ts",
+    "e2e/flows/12k-cart-quickadd-finalize-loop.spec.ts",
+    "e2e/flows/12l-cart-analytics-order.spec.ts",
+    "e2e/flows/12o-cart-switch-sidebar-analytics.spec.ts",
+    "e2e/flows/12q-cart-switch-source-discriminant.spec.ts",
+    "e2e/flows/12r-cart-switch-empty-cart.spec.ts",
+    "e2e/flows/12w-cart-switch-sidebar-rate-limited.spec.ts",
+    "src/pages/products/seller-carts/__tests__/CartStatusSelect.contract.test.tsx",
+    "src/pages/products/seller-carts/__tests__/CartStatusSelect.emptyCart.test.tsx",
+    "src/pages/products/seller-carts/__tests__/CartStatusSelect.fuzz.test.tsx",
+    "src/pages/products/seller-carts/__tests__/CartStatusSelect.test.tsx",
+    "src/pages/products/seller-carts/__tests__/CartStatusSelect.timeout.test.tsx"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5597,6 +6571,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5607,6 +6582,7 @@
      "get_promo_sales_ranking",
      "get_top_compared_products",
      "get_user_recent_comparisons",
+     "record_platform_failure",
      "restore_seller_cart"
     ],
     "edges": [
@@ -5617,8 +6593,22 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 265
+    "arquivos_lidos": 279
    },
+   "testes": [
+    "e2e/compare-module.spec.ts",
+    "e2e/compare/compare-colors-no-overflow.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/flows/26-catalog-to-kit-flow.spec.ts",
+    "e2e/flows/31-orfaos-A-logado.spec.ts",
+    "e2e/flows/catalog-resilience.spec.ts",
+    "e2e/routes/app/comparar.spec.ts",
+    "tests/e2e/compare-exhaustive.test.tsx",
+    "tests/e2e/compare-module.test.tsx",
+    "tests/e2e/compare-ultra.test.tsx",
+    "tests/e2e/compare-viewer-a11y.test.tsx",
+    "tests/e2e/compare-visual.test.tsx"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5674,6 +6664,7 @@
     "rpcs": [
      "ensure_default_favorite_list",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5692,6 +6683,20 @@
     ],
     "arquivos_lidos": 188
    },
+   "testes": [
+    "e2e/colecoes-exaustivo.spec.ts",
+    "e2e/collections-module.spec.ts",
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/07-collections.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/flows/22-header-sticky.spec.ts",
+    "e2e/flows/23-scroll-to-top-button.spec.ts",
+    "e2e/flows/26-non-dev-infra-leak.spec.ts",
+    "e2e/flows/sidebar-navigation.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/routes/app/colecoes.spec.ts",
+    "e2e/spa-rewrite.spec.ts"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5731,8 +6736,9 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 15
    },
+   "testes": [],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5828,6 +6834,8 @@
      "supplier_branches",
      "suppliers",
      "system_kill_switches",
+     "tabela_preco_gravacao_oficial",
+     "tabela_preco_gravacao_oficial_faixa",
      "user_onboarding",
      "v_catalog_stats",
      "v_kit_component_complete",
@@ -5841,6 +6849,7 @@
      "check_ai_quota",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -5863,8 +6872,6 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
@@ -5872,10 +6879,15 @@
      "image-proxy",
      "magic-up-score",
      "materials-api",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 376
+    "arquivos_lidos": 385
    },
+   "testes": [
+    "e2e/collections-module.spec.ts",
+    "e2e/routes/app/colecao-detail.spec.ts"
+   ],
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
@@ -5884,7 +6896,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 52,
+   "linha": 51,
    "tela": "src/pages/auth/Auth.tsx",
    "hooks": [
     {
@@ -5916,6 +6928,7 @@
      "get_profile_and_roles",
      "log_user_logout",
      "record_consent",
+     "record_platform_failure",
      "request_password_reset"
     ],
     "edges": [
@@ -5925,8 +6938,26 @@
      "log-login-attempt",
      "validate-access"
     ],
-    "arquivos_lidos": 51
+    "arquivos_lidos": 60
    },
+   "testes": [
+    "e2e/auth-debug-removal.spec.ts",
+    "e2e/auth-legal-pages.spec.ts",
+    "e2e/carts-module.spec.ts",
+    "e2e/collections-module.spec.ts",
+    "e2e/compare-module.spec.ts",
+    "e2e/favorites-module.spec.ts",
+    "e2e/flows/p0/01-auth-recovery.spec.ts",
+    "e2e/mobile-responsiveness.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-creation-module.spec.ts",
+    "e2e/stock-module.spec.ts",
+    "e2e/theme-validation.spec.ts",
+    "e2e/visual-search-module.spec.ts",
+    "src/pages/auth/__tests__/Auth.test.tsx",
+    "src/pages/auth/__tests__/auth-render.test.tsx",
+    "tests/components/pages/Auth.test.tsx"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -5935,7 +6966,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 54,
+   "linha": 53,
    "tela": "src/pages/auth/Auth.tsx",
    "hooks": [
     {
@@ -5967,6 +6998,7 @@
      "get_profile_and_roles",
      "log_user_logout",
      "record_consent",
+     "record_platform_failure",
      "request_password_reset"
     ],
     "edges": [
@@ -5976,8 +7008,46 @@
      "log-login-attempt",
      "validate-access"
     ],
-    "arquivos_lidos": 51
+    "arquivos_lidos": 60
    },
+   "testes": [
+    "e2e/auth-session-recovery.spec.ts",
+    "e2e/auth-stability.spec.ts",
+    "e2e/auth.spec.ts",
+    "e2e/auth/session-recovery.spec.ts",
+    "e2e/business-flows.spec.ts",
+    "e2e/flows/01-auth.spec.ts",
+    "e2e/flows/10-admin-crud.spec.ts",
+    "e2e/flows/10-admin-products.spec.ts",
+    "e2e/flows/10-admin.spec.ts",
+    "e2e/flows/12t-cart-switch-jwt-expired.spec.ts",
+    "e2e/flows/17-favorites-cookies-persistence.spec.ts",
+    "e2e/flows/20-all-features-smoke.spec.ts",
+    "e2e/flows/22-google-oauth-smoke.spec.ts",
+    "e2e/flows/23-rocket-animation-snapshot.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/24-visual-regression-stars.spec.ts",
+    "e2e/flows/28-error-boundaries.spec.ts",
+    "e2e/flows/29-mobile-critical-routes.spec.ts",
+    "e2e/flows/92-personalization-auth-redirect.spec.ts",
+    "e2e/flows/99-auth-ui-baseline.spec.ts",
+    "e2e/flows/auth-google.spec.ts",
+    "e2e/flows/forgot-password-flow.spec.ts",
+    "e2e/flows/login-errors.spec.ts",
+    "e2e/flows/login-success.spec.ts",
+    "e2e/flows/p0/08-password-recovery.spec.ts",
+    "e2e/flows/p0/09-auth-session-expiration.spec.ts",
+    "e2e/initial-load.spec.ts",
+    "e2e/login.spec.ts",
+    "e2e/main-flow-exhaustive.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-autosave-calculations.spec.ts",
+    "e2e/routes/public/login.spec.ts",
+    "e2e/smoke.spec.ts",
+    "src/pages/auth/__tests__/Auth.test.tsx",
+    "src/pages/auth/__tests__/auth-render.test.tsx",
+    "tests/components/pages/Auth.test.tsx"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -5986,7 +7056,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 55,
+   "linha": 54,
    "tela": "src/pages/auth/ResetPassword.tsx",
    "hooks": [
     {
@@ -6005,8 +7075,18 @@
      "log_user_logout"
     ],
     "edges": [],
-    "arquivos_lidos": 23
+    "arquivos_lidos": 24
    },
+   "testes": [
+    "e2e/flows/20-all-features-smoke.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/25-password-reset-smoke.spec.ts",
+    "e2e/flows/p0/08-password-recovery.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/routes/public/reset-password.spec.ts",
+    "src/pages/auth/__tests__/ResetPassword.test.tsx",
+    "src/pages/auth/__tests__/ResetPassword.updatePassword.test.tsx"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6015,7 +7095,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 56,
+   "linha": 55,
    "tela": "src/pages/auth/ForgotPasswordConfirmation.tsx",
    "hooks": [],
    "dados": {
@@ -6025,6 +7105,9 @@
     "edges": [],
     "arquivos_lidos": 6
    },
+   "testes": [
+    "e2e/protected-routes.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6033,7 +7116,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 57,
+   "linha": 56,
    "tela": "src/pages/auth/SSOCallbackPage.tsx",
    "hooks": [
     {
@@ -6058,7 +7141,8 @@
     "buckets": [],
     "rpcs": [
      "get_profile_and_roles",
-     "log_user_logout"
+     "log_user_logout",
+     "record_platform_failure"
     ],
     "edges": [
      "detect-new-device",
@@ -6066,8 +7150,14 @@
      "log-login-attempt",
      "validate-access"
     ],
-    "arquivos_lidos": 31
+    "arquivos_lidos": 35
    },
+   "testes": [
+    "e2e/flows/22-google-oauth-smoke.spec.ts",
+    "e2e/flows/auth-google.spec.ts",
+    "src/pages/__tests__/SSOCallbackPage.race.test.tsx",
+    "src/pages/__tests__/SSOCallbackPage.test.tsx"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6076,7 +7166,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 58,
+   "linha": 57,
    "tela": "src/components/access/UnauthorizedPage.tsx",
    "hooks": [],
    "dados": {
@@ -6086,6 +7176,9 @@
     "edges": [],
     "arquivos_lidos": 2
    },
+   "testes": [
+    "e2e/protected-routes.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6094,7 +7187,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 59,
+   "linha": 58,
    "tela": "src/pages/auth/TermsPage.tsx",
    "hooks": [],
    "dados": {
@@ -6104,6 +7197,11 @@
     "edges": [],
     "arquivos_lidos": 6
    },
+   "testes": [
+    "e2e/auth-legal-pages.spec.ts",
+    "e2e/mobile-responsiveness.spec.ts",
+    "e2e/protected-routes.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6112,7 +7210,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 60,
+   "linha": 59,
    "tela": "src/pages/auth/PrivacyPage.tsx",
    "hooks": [],
    "dados": {
@@ -6122,6 +7220,10 @@
     "edges": [],
     "arquivos_lidos": 6
    },
+   "testes": [
+    "e2e/auth-legal-pages.spec.ts",
+    "e2e/protected-routes.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6130,7 +7232,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 61,
+   "linha": 60,
    "tela": "src/pages/magazine/PublicMagazineView.tsx",
    "hooks": [
     {
@@ -6174,6 +7276,12 @@
     ],
     "arquivos_lidos": 42
    },
+   "testes": [
+    "e2e/flows/magazine-smoke.spec.ts",
+    "e2e/magazine/magazine-ring-focus.spec.ts",
+    "e2e/magazine/magazine-viewer.spec.ts",
+    "e2e/protected-routes.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6182,7 +7290,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 62,
+   "linha": 61,
    "tela": "src/pages/magazine/RecipientMagazineView.tsx",
    "hooks": [],
    "dados": {
@@ -6217,75 +7325,39 @@
      "magazine-reader-state-read",
      "magazine-reader-state-write"
     ],
-    "arquivos_lidos": 44
+    "arquivos_lidos": 45
    },
+   "testes": [
+    "tests/magazine/magazine-recipient-link.test.tsx"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
-   "path": "/aprovar/:token",
-   "componente": "QuoteApprovalPage",
+   "path": "/colecao-publica/:token",
+   "componente": "PublicCollectionPage",
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 64,
-   "tela": "src/pages/public/QuoteApprovalPage.tsx",
+   "linha": 65,
+   "tela": "src/pages/collections/PublicCollectionPage.tsx",
    "hooks": [
     {
-     "hook": "useQuotePublicPortal",
-     "arquivo": "src/hooks/quotes/useQuotePublicPortal.ts"
+     "hook": "usePublicCollection",
+     "arquivo": "src/hooks/collections/usePublicCollection.ts"
     }
    ],
    "dados": {
     "tabelas": [],
     "buckets": [],
     "rpcs": [
-     "get_quote_public_portal",
-     "mark_quote_token_viewed",
-     "sign_quote_response"
-    ],
-    "edges": [],
-    "arquivos_lidos": 16
-   },
-   "arquivo": "src/routes/public-routes.tsx"
-  },
-  {
-   "path": "/aprovacao/:token",
-   "componente": "PublicQuoteApprovalPage",
-   "grupo": "publicRoutes",
-   "guardas": [],
-   "somente_dev": false,
-   "linha": 68,
-   "tela": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-   "hooks": [
-    {
-     "hook": "useMarkQuoteViewed",
-     "arquivo": "src/hooks/quotes/usePublicQuoteApproval.ts"
-    },
-    {
-     "hook": "usePublicQuote",
-     "arquivo": "src/hooks/quotes/usePublicQuoteApproval.ts"
-    },
-    {
-     "hook": "useRespondPublicQuote",
-     "arquivo": "src/hooks/quotes/usePublicQuoteApproval.ts"
-    },
-    {
-     "hook": "useSignPublicQuote",
-     "arquivo": "src/hooks/quotes/usePublicQuoteApproval.ts"
-    }
-   ],
-   "dados": {
-    "tabelas": [],
-    "buckets": [],
-    "rpcs": [
-     "get_quote_public_by_token",
-     "mark_quote_viewed",
-     "sign_quote_public",
-     "submit_quote_response"
+     "get_colecao_publica"
     ],
     "edges": [],
     "arquivos_lidos": 12
    },
+   "testes": [
+    "e2e/routes/public/colecao-publica.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6294,7 +7366,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 69,
+   "linha": 66,
    "tela": "src/pages/magazine/components/MagazineErrorBoundary.tsx",
    "hooks": [],
    "dados": {
@@ -6302,8 +7374,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 8
+    "arquivos_lidos": 9
    },
+   "testes": [
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6312,7 +7387,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 78,
+   "linha": 75,
    "tela": "src/pages/dev/ColorSwatchesHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6322,6 +7397,7 @@
     "edges": [],
     "arquivos_lidos": 4
    },
+   "testes": [],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6330,7 +7406,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 81,
+   "linha": 78,
    "tela": "src/pages/dev/ConfirmDialogHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6340,6 +7416,10 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [
+    "e2e/ui/confirm-dialog-height-26px.spec.ts",
+    "e2e/ui/confirm-dialog-visual.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6348,7 +7428,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 83,
+   "linha": 80,
    "tela": "src/pages/dev/AlertDialogHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6358,6 +7438,9 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [
+    "e2e/ui/alert-dialog-visual.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6366,7 +7449,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 84,
+   "linha": 81,
    "tela": "src/pages/dev/DialogHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6376,6 +7459,9 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [
+    "e2e/ui/dialog-visual.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6384,7 +7470,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 85,
+   "linha": 82,
    "tela": "src/pages/dev/UndoToastHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6394,6 +7480,10 @@
     "edges": [],
     "arquivos_lidos": 3
    },
+   "testes": [
+    "e2e/flows/04r-undo-toast-a11y-keyboard.spec.ts",
+    "e2e/ui/undo-toast-visual.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6402,7 +7492,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 86,
+   "linha": 83,
    "tela": "src/pages/dev/CnpjFormHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6412,6 +7502,15 @@
     "edges": [],
     "arquivos_lidos": 3
    },
+   "testes": [
+    "e2e/ui/cnpj-create-product.spec.ts",
+    "e2e/ui/cnpj-dirty-input-errors.spec.ts",
+    "e2e/ui/cnpj-edit-product.spec.ts",
+    "e2e/ui/cnpj-edit-supplier.spec.ts",
+    "e2e/ui/cnpj-matrix.spec.ts",
+    "e2e/ui/cnpj-normalize.spec.ts",
+    "e2e/ui/cnpj-validation-errors.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6420,7 +7519,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 88,
+   "linha": 85,
    "tela": "src/pages/dev/MagazineRingHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6430,6 +7529,10 @@
     "edges": [],
     "arquivos_lidos": 2
    },
+   "testes": [
+    "e2e/ui/magazine-ring-tab-wrap-focus-visible.spec.ts",
+    "e2e/ui/magazine-ring-visual.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6438,7 +7541,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 90,
+   "linha": 87,
    "tela": "src/pages/dev/TabSkipHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6448,6 +7551,10 @@
     "edges": [],
     "arquivos_lidos": 2
    },
+   "testes": [
+    "e2e/ui/tab-skip-dom-mutation.spec.ts",
+    "e2e/ui/tab-skip-non-focusable.spec.ts"
+   ],
    "arquivo": "src/routes/public-routes.tsx"
   },
   {
@@ -6480,7 +7587,6 @@
      "product_variants",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_comments",
      "quote_history",
      "quote_item_personalizations",
@@ -6496,8 +7602,8 @@
      "art-files"
     ],
     "rpcs": [
-     "create_quote_approval_link",
      "ensure_default_favorite_list",
+     "fn_sync_quote_to_crm",
      "log_rls_denial",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
@@ -6505,13 +7611,75 @@
     "edges": [
      "connection-tester",
      "crm-db-bridge",
-     "quote-sync",
      "quote-sync-promo-champions",
-     "send-transactional-email",
-     "sync-quote-bitrix"
+     "send-transactional-email"
     ],
-    "arquivos_lidos": 384
+    "arquivos_lidos": 394
    },
+   "testes": [
+    "e2e/auth-guard-redirect.spec.ts",
+    "e2e/carrinhos/no-gerenciar-carrinho-anywhere.spec.ts",
+    "e2e/editor-permissions.spec.ts",
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/04-quotes.spec.ts",
+    "e2e/flows/04l-quote-invalid-status-transition.spec.ts",
+    "e2e/flows/04m-quotes-awaiting-tooltip-viewports.spec.ts",
+    "e2e/flows/04m-quotes-list-infinite-scroll.spec.ts",
+    "e2e/flows/04m-quotes-status-chips.spec.ts",
+    "e2e/flows/04m-quotes-status-tooltip-fallback.spec.ts",
+    "e2e/flows/04m-quotes-status-tooltips-a11y.spec.ts",
+    "e2e/flows/04m-quotes-status-tooltips.spec.ts",
+    "e2e/flows/04n-quotes-bulk-delete.spec.ts",
+    "e2e/flows/04o-quotes-columns-always-visible.spec.ts",
+    "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
+    "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts",
+    "e2e/flows/04p-quotes-expiration-column.spec.ts",
+    "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
+    "e2e/flows/04s-quotes-duplicate-undo-a11y-rapid.spec.ts",
+    "e2e/flows/22-header-sticky.spec.ts",
+    "e2e/flows/23-scroll-to-top-button.spec.ts",
+    "e2e/flows/24-rbac-navigation.spec.ts",
+    "e2e/flows/25-quote-full-flow.spec.ts",
+    "e2e/flows/26-non-dev-infra-leak.spec.ts",
+    "e2e/flows/29-mobile-critical-routes.spec.ts",
+    "e2e/flows/33-quote-freight-delivery.spec.ts",
+    "e2e/flows/36-freight-dashboard-stress.spec.ts",
+    "e2e/flows/catalog-resilience.spec.ts",
+    "e2e/orcamentos/list-url-state-restore.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-create.spec.ts",
+    "e2e/quote-creation-module.spec.ts",
+    "e2e/quotes/internal-notes-contract.spec.ts",
+    "e2e/quotes/quote-client-logo.spec.ts",
+    "e2e/quotes/quote-legacy-variant-sku.spec.ts",
+    "e2e/quotes/quote-new-fab.spec.ts",
+    "e2e/quotes/quote-row-menu-width-zoom.spec.ts",
+    "e2e/quotes/quote-row-menu-width.spec.ts",
+    "e2e/quotes/quote-status-badges.spec.ts",
+    "e2e/quotes/quote-subtitle-differentiation.spec.ts",
+    "e2e/quotes/templates.spec.ts",
+    "e2e/rbac-crud-uploads.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/quotes/lista.spec.ts",
+    "e2e/routes/quotes/quote-list-banner.spec.ts",
+    "e2e/routes/quotes/quote-list-column-alignment.spec.ts",
+    "e2e/routes/quotes/quote-list-columns.spec.ts",
+    "e2e/routes/quotes/quote-list-delivery-order.spec.ts",
+    "e2e/routes/quotes/quote-list-expiring.spec.ts",
+    "e2e/routes/quotes/quote-list-final-column.spec.ts",
+    "e2e/routes/quotes/quote-list-focus-ring.spec.ts",
+    "e2e/routes/quotes/quote-list-keyboard.spec.ts",
+    "e2e/routes/quotes/quote-list-responsive-scroll.spec.ts",
+    "e2e/routes/quotes/quote-list-responsive.spec.ts",
+    "e2e/routes/quotes/quote-list-truncation.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "e2e/teleport-comprehensive.spec.ts",
+    "src/pages/quotes/__tests__/QuotesListPage.deleteDisabled.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.fab.focus.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.fab.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.layout.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.render.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -6542,7 +7710,6 @@
      "product_variants",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -6553,15 +7720,24 @@
     "buckets": [],
     "rpcs": [
      "log_rls_denial",
+     "record_platform_failure",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
     "edges": [
-     "crm-db-bridge",
-     "quote-sync"
+     "crm-db-bridge"
     ],
-    "arquivos_lidos": 175
+    "arquivos_lidos": 180
    },
+   "testes": [
+    "e2e/flows/04-quotes.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-create.spec.ts",
+    "e2e/quote-creation-module.spec.ts",
+    "e2e/quotes/templates.spec.ts",
+    "e2e/routes/quotes/dashboard.spec.ts",
+    "src/pages/quotes/__tests__/QuotesDashboardPage.pdfDisabled.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -6594,7 +7770,6 @@
      "product_variants",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_comments",
      "quote_history",
      "quote_item_personalizations",
@@ -6610,8 +7785,8 @@
      "art-files"
     ],
     "rpcs": [
-     "create_quote_approval_link",
      "ensure_default_favorite_list",
+     "fn_sync_quote_to_crm",
      "log_rls_denial",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
@@ -6619,13 +7794,18 @@
     "edges": [
      "connection-tester",
      "crm-db-bridge",
-     "quote-sync",
      "quote-sync-promo-champions",
-     "send-transactional-email",
-     "sync-quote-bitrix"
+     "send-transactional-email"
     ],
-    "arquivos_lidos": 384
+    "arquivos_lidos": 394
    },
+   "testes": [
+    "src/pages/quotes/__tests__/QuotesListPage.deleteDisabled.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.fab.focus.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.fab.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.layout.test.tsx",
+    "src/pages/quotes/__tests__/QuotesListPage.render.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -6670,7 +7850,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -6688,12 +7867,14 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
      "fn_log_search_analytics",
      "get_catalog_bestseller_page",
      "log_rls_denial",
+     "record_platform_failure",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
@@ -6702,11 +7883,20 @@
      "connection-tester",
      "crm-db-bridge",
      "generate-product-seo",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 247
+    "arquivos_lidos": 256
    },
+   "testes": [
+    "e2e/flows/04-quotes.spec.ts",
+    "e2e/flows/25-quote-full-flow.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-create.spec.ts",
+    "e2e/quote-creation-module.spec.ts",
+    "e2e/quotes/templates.spec.ts",
+    "e2e/routes/quotes/kanban.spec.ts",
+    "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -6736,8 +7926,11 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 16
    },
+   "testes": [
+    "src/pages/quotes/__tests__/FollowUpsPage.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -6772,8 +7965,13 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 47
+    "arquivos_lidos": 48
    },
+   "testes": [
+    "e2e/quotes/templates.spec.ts",
+    "e2e/routes/quotes/templates.spec.ts",
+    "src/routes/__tests__/quote-templates-route.integration.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -6847,7 +8045,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -6878,6 +8075,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -6889,6 +8087,7 @@
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
      "log_rls_denial",
+     "record_platform_failure",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional",
      "restore_seller_cart"
@@ -6906,11 +8105,82 @@
      "generate-product-seo",
      "magic-up-score",
      "materials-api",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 448
+    "arquivos_lidos": 462
    },
+   "testes": [
+    "e2e/carrinhos/quote-handoff-url-params.spec.ts",
+    "e2e/colecoes-exaustivo.spec.ts",
+    "e2e/flows/04-quotes.spec.ts",
+    "e2e/flows/04b-quote-create-end-to-end.spec.ts",
+    "e2e/flows/04c-quote-discount-approval.spec.ts",
+    "e2e/flows/04c2-quote-discount-approval-idempotency.spec.ts",
+    "e2e/flows/04cb-discount-approval-idempotency-db.spec.ts",
+    "e2e/flows/04ce-discount-approval-ui-errors.spec.ts",
+    "e2e/flows/04cf-discount-approval-multi-tab.spec.ts",
+    "e2e/flows/04cg-discount-approval-loading-cycle.spec.ts",
+    "e2e/flows/04cj-discount-approval-retry-intermittent.spec.ts",
+    "e2e/flows/04h-quote-summary-reorder.spec.ts",
+    "e2e/flows/04i-quote-builder-stepper-responsive.spec.ts",
+    "e2e/flows/04j-quote-autosave-silent.spec.ts",
+    "e2e/flows/04k-quote-autosave-cls-and-error.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/flows/25-quote-full-flow.spec.ts",
+    "e2e/flows/28-crm-callback-approved.spec.ts",
+    "e2e/flows/30-quote-wizard-validations.spec.ts",
+    "e2e/flows/33-quote-freight-delivery.spec.ts",
+    "e2e/flows/36-freight-dashboard-stress.spec.ts",
+    "e2e/flows/elite-ux-validation.spec.ts",
+    "e2e/flows/freight-quest-complete-flow.spec.ts",
+    "e2e/flows/p0/03-quote-blocked.spec.ts",
+    "e2e/flows/quote-math-refresh.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-autosave-calculations.spec.ts",
+    "e2e/quote-builder-delivery.spec.ts",
+    "e2e/quote-builder-navigation.spec.ts",
+    "e2e/quote-builder-shipping-validation.spec.ts",
+    "e2e/quote-builder-shipping.spec.ts",
+    "e2e/quote-builder-wizard.spec.ts",
+    "e2e/quote-comprehensive-elite.spec.ts",
+    "e2e/quote-create.spec.ts",
+    "e2e/quote-creation-module.spec.ts",
+    "e2e/quote-personalization-auto-expand.spec.ts",
+    "e2e/quotes/add-product-modal-width.spec.ts",
+    "e2e/quotes/autosave-indicator.spec.ts",
+    "e2e/quotes/color-required.spec.ts",
+    "e2e/quotes/internal-notes-contract.spec.ts",
+    "e2e/quotes/no-internal-notes.spec.ts",
+    "e2e/quotes/personalizacao-tecnicas.spec.ts",
+    "e2e/quotes/quote-builder-scroll-and-sidebar.spec.ts",
+    "e2e/quotes/quote-discount-tooltip.spec.ts",
+    "e2e/quotes/quote-missing-fields-popover.spec.ts",
+    "e2e/quotes/quote-new-fab.spec.ts",
+    "e2e/quotes/quote-pdf-quote-number.spec.ts",
+    "e2e/quotes/quote-reset-stepper-layout.spec.ts",
+    "e2e/quotes/quote-subtitle-differentiation.spec.ts",
+    "e2e/quotes/quote-summary-action-buttons-states.spec.ts",
+    "e2e/quotes/quote-summary-action-buttons.spec.ts",
+    "e2e/quotes/quote-summary-card-collapse-full.spec.ts",
+    "e2e/quotes/quote-summary-card-collapse-isolation.spec.ts",
+    "e2e/quotes/quote-summary-card-collapse.spec.ts",
+    "e2e/quotes/quote-summary-collapse-all.spec.ts",
+    "e2e/quotes/quote-summary-sticky-bottom-visual.spec.ts",
+    "e2e/quotes/quote-summary-sticky-header-visual.spec.ts",
+    "e2e/quotes/quote-summary-sticky-header.spec.ts",
+    "e2e/quotes/templates.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/quotes/novo.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "e2e/visual/quote-delivery-toggle.spec.ts",
+    "src/pages/__tests__/QuoteBuilderDeliveryTooltip.test.tsx",
+    "tests/e2e/new-quote-advanced.test.tsx",
+    "tests/e2e/new-quote-cycle.test.tsx",
+    "tests/e2e/new-quote-exhaustive.test.tsx",
+    "tests/e2e/new-quote-full-audit.test.tsx",
+    "tests/e2e/new-quote-resilience.test.tsx",
+    "tests/pages/legacy-QuoteBuilder.partial-preservation.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -6985,7 +8255,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -7016,6 +8285,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7027,6 +8297,7 @@
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
      "log_rls_denial",
+     "record_platform_failure",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional",
      "restore_seller_cart"
@@ -7044,11 +8315,20 @@
      "generate-product-seo",
      "magic-up-score",
      "materials-api",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 448
+    "arquivos_lidos": 462
    },
+   "testes": [
+    "e2e/routes/quotes/editar.spec.ts",
+    "src/pages/__tests__/QuoteBuilderDeliveryTooltip.test.tsx",
+    "tests/e2e/new-quote-advanced.test.tsx",
+    "tests/e2e/new-quote-cycle.test.tsx",
+    "tests/e2e/new-quote-exhaustive.test.tsx",
+    "tests/e2e/new-quote-full-audit.test.tsx",
+    "tests/e2e/new-quote-resilience.test.tsx",
+    "tests/pages/legacy-QuoteBuilder.partial-preservation.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -7064,10 +8344,6 @@
    "tela": "src/pages/quotes/QuoteViewPage.tsx",
    "hooks": [
     {
-     "hook": "useDiscountApproval",
-     "arquivo": "src/hooks/quotes/index.ts"
-    },
-    {
      "hook": "useQuotes",
      "arquivo": "src/hooks/quotes/index.ts"
     },
@@ -7078,6 +8354,10 @@
     {
      "hook": "useFreightPlanView",
      "arquivo": "src/pages/quotes/quote-view/useFreightPlanView.ts"
+    },
+    {
+     "hook": "useQuoteApprovalRequest",
+     "arquivo": "src/pages/quotes/quote-view/useQuoteApprovalRequest.ts"
     }
    ],
    "dados": {
@@ -7110,7 +8390,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_comments",
      "quote_history",
      "quote_item_personalizations",
@@ -7133,15 +8412,16 @@
      "art-files"
     ],
     "rpcs": [
-     "convert_quote_to_order",
-     "create_quote_approval_link",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
      "fn_log_search_analytics",
+     "fn_sync_quote_to_crm",
      "get_catalog_bestseller_page",
      "log_rls_denial",
+     "record_platform_failure",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional",
      "soft_delete_quote"
@@ -7151,13 +8431,85 @@
      "connection-tester",
      "crm-db-bridge",
      "generate-product-seo",
-     "quote-sync",
      "quote-sync-promo-champions",
-     "send-transactional-email",
-     "sync-quote-bitrix"
+     "quotes-lifecycle",
+     "send-transactional-email"
     ],
-    "arquivos_lidos": 338
+    "arquivos_lidos": 349
    },
+   "testes": [
+    "e2e/carrinhos/quote-handoff-url-params.spec.ts",
+    "e2e/colecoes-exaustivo.spec.ts",
+    "e2e/flows/04-quotes.spec.ts",
+    "e2e/flows/04b-quote-create-end-to-end.spec.ts",
+    "e2e/flows/04c-quote-discount-approval.spec.ts",
+    "e2e/flows/04c2-quote-discount-approval-idempotency.spec.ts",
+    "e2e/flows/04cb-discount-approval-idempotency-db.spec.ts",
+    "e2e/flows/04ce-discount-approval-ui-errors.spec.ts",
+    "e2e/flows/04cf-discount-approval-multi-tab.spec.ts",
+    "e2e/flows/04cg-discount-approval-loading-cycle.spec.ts",
+    "e2e/flows/04cj-discount-approval-retry-intermittent.spec.ts",
+    "e2e/flows/04h-quote-summary-reorder.spec.ts",
+    "e2e/flows/04i-quote-builder-stepper-responsive.spec.ts",
+    "e2e/flows/04j-quote-autosave-silent.spec.ts",
+    "e2e/flows/04k-quote-autosave-cls-and-error.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/flows/25-quote-full-flow.spec.ts",
+    "e2e/flows/28-crm-callback-approved.spec.ts",
+    "e2e/flows/28-error-boundaries.spec.ts",
+    "e2e/flows/30-quote-wizard-validations.spec.ts",
+    "e2e/flows/33-quote-freight-delivery.spec.ts",
+    "e2e/flows/36-freight-dashboard-stress.spec.ts",
+    "e2e/flows/elite-ux-validation.spec.ts",
+    "e2e/flows/freight-quest-complete-flow.spec.ts",
+    "e2e/flows/p0/03-quote-blocked.spec.ts",
+    "e2e/flows/quote-math-refresh.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/quote-autosave-calculations.spec.ts",
+    "e2e/quote-builder-delivery.spec.ts",
+    "e2e/quote-builder-navigation.spec.ts",
+    "e2e/quote-builder-shipping-validation.spec.ts",
+    "e2e/quote-builder-shipping.spec.ts",
+    "e2e/quote-builder-wizard.spec.ts",
+    "e2e/quote-comprehensive-elite.spec.ts",
+    "e2e/quote-create.spec.ts",
+    "e2e/quote-creation-module.spec.ts",
+    "e2e/quote-personalization-auto-expand.spec.ts",
+    "e2e/quotes/add-product-modal-width.spec.ts",
+    "e2e/quotes/autosave-indicator.spec.ts",
+    "e2e/quotes/color-required.spec.ts",
+    "e2e/quotes/internal-notes-contract.spec.ts",
+    "e2e/quotes/no-internal-notes.spec.ts",
+    "e2e/quotes/personalizacao-tecnicas.spec.ts",
+    "e2e/quotes/quote-builder-scroll-and-sidebar.spec.ts",
+    "e2e/quotes/quote-discount-tooltip.spec.ts",
+    "e2e/quotes/quote-missing-fields-popover.spec.ts",
+    "e2e/quotes/quote-new-fab.spec.ts",
+    "e2e/quotes/quote-pdf-quote-number.spec.ts",
+    "e2e/quotes/quote-reset-stepper-layout.spec.ts",
+    "e2e/quotes/quote-subtitle-differentiation.spec.ts",
+    "e2e/quotes/quote-summary-action-buttons-states.spec.ts",
+    "e2e/quotes/quote-summary-action-buttons.spec.ts",
+    "e2e/quotes/quote-summary-card-collapse-full.spec.ts",
+    "e2e/quotes/quote-summary-card-collapse-isolation.spec.ts",
+    "e2e/quotes/quote-summary-card-collapse.spec.ts",
+    "e2e/quotes/quote-summary-collapse-all.spec.ts",
+    "e2e/quotes/quote-summary-sticky-bottom-visual.spec.ts",
+    "e2e/quotes/quote-summary-sticky-header-visual.spec.ts",
+    "e2e/quotes/quote-summary-sticky-header.spec.ts",
+    "e2e/quotes/templates.spec.ts",
+    "e2e/rbac-navigation.spec.ts",
+    "e2e/routes/quotes/dashboard.spec.ts",
+    "e2e/routes/quotes/detail.spec.ts",
+    "e2e/routes/quotes/kanban.spec.ts",
+    "e2e/routes/quotes/novo.spec.ts",
+    "e2e/routes/quotes/templates.spec.ts",
+    "e2e/routes/quotes/view.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "e2e/visual/quote-delivery-toggle.spec.ts",
+    "src/pages/quotes/__tests__/QuoteViewPage.delete-denied.test.tsx",
+    "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -7186,6 +8538,9 @@
     "edges": [],
     "arquivos_lidos": 10
    },
+   "testes": [
+    "src/pages/orders/__tests__/OrderViewPage.test.tsx"
+   ],
    "arquivo": "src/routes/quote-routes.tsx"
   },
   {
@@ -7216,6 +8571,9 @@
      "personalization_simulations",
      "personalization_techniques",
      "print_area_techniques",
+     "product_images",
+     "product_print_positions",
+     "product_variants",
      "profiles",
      "simulator_wizard_drafts",
      "system_kill_switches",
@@ -7231,8 +8589,17 @@
      "analyze-logo-colors",
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 99
+    "arquivos_lidos": 132
    },
+   "testes": [
+    "e2e/flows/02-navigation.spec.ts",
+    "e2e/flows/09-simulator.spec.ts",
+    "e2e/flows/catalog-resilience.spec.ts",
+    "e2e/protected-routes.spec.ts",
+    "e2e/routes/app/simulador.spec.ts",
+    "e2e/teleport-comprehensive.spec.ts",
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7265,8 +8632,12 @@
      "analyze-logo-colors",
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 99
+    "arquivos_lidos": 103
    },
+   "testes": [
+    "e2e/routes/app/simulador-precos.spec.ts",
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7338,7 +8709,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -7368,6 +8738,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7400,11 +8771,14 @@
      "generate-product-seo",
      "magic-up-score",
      "materials-api",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 383
+    "arquivos_lidos": 394
    },
+   "testes": [
+    "e2e/freight/simulator.spec.ts",
+    "src/pages/freight/__tests__/FreightSimulatorPage.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7474,6 +8848,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_rupture_alerts",
@@ -7496,8 +8871,43 @@
      "generate-product-seo",
      "materials-api"
     ],
-    "arquivos_lidos": 359
+    "arquivos_lidos": 363
    },
+   "testes": [
+    "e2e/actions-order.spec.ts",
+    "e2e/admin/stock-dashboard-empty.spec.ts",
+    "e2e/admin/stock-dashboard-layout.spec.ts",
+    "e2e/admin/stock-dashboard-visual.spec.ts",
+    "e2e/admin/stock-description-single-line.spec.ts",
+    "e2e/admin/stock-future-stock-a11y.spec.ts",
+    "e2e/admin/stock-future-stock-visual.spec.ts",
+    "e2e/admin/stock-future-stock.spec.ts",
+    "e2e/admin/stock-header-slot-alignment.spec.ts",
+    "e2e/admin/stock-health-badges.spec.ts",
+    "e2e/admin/stock-rupture-risk-toggle.spec.ts",
+    "e2e/admin/stock-search-button.spec.ts",
+    "e2e/admin/stock-search-race-and-keyboard.spec.ts",
+    "e2e/admin/stock-stat-card-content.spec.ts",
+    "e2e/admin/stock-stat-card-visual.spec.ts",
+    "e2e/estoque-exaustivo.spec.ts",
+    "e2e/flows/03b-product-thumb-quickview.spec.ts",
+    "e2e/flows/03b-thumb-quickview.smoke.spec.ts",
+    "e2e/flows/catalog-resilience.spec.ts",
+    "e2e/flows/sidebar-navigation.spec.ts",
+    "e2e/product-colors-full.spec.ts",
+    "e2e/routes/app/stock-actions-parity.spec.ts",
+    "e2e/routes/app/stock-dashboard.spec.ts",
+    "e2e/routes/app/stock-filter-switching.spec.ts",
+    "e2e/routes/app/stock-filters-no-text.spec.ts",
+    "e2e/routes/app/stock-rupture-horizon-matrix.spec.ts",
+    "e2e/routes/app/stock-rupture-horizon-missing-data.spec.ts",
+    "e2e/routes/app/stock-rupture-horizon-missing-fields.spec.ts",
+    "e2e/routes/app/stock-rupture-horizon.spec.ts",
+    "e2e/routes/app/stock-table-sticky.spec.ts",
+    "e2e/stock-module.spec.ts",
+    "e2e/stock-regression.spec.ts",
+    "e2e/visual-search-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7583,6 +8993,7 @@
      "check_ai_quota",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7604,18 +9015,22 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
      "generate-product-seo",
      "magic-up-score",
      "materials-api",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 277
+    "arquivos_lidos": 285
    },
+   "testes": [
+    "e2e/routes/app/advanced-price-search.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "tests/components/pages/AdvancedPriceSearchPage.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7652,6 +9067,7 @@
    ],
    "dados": {
     "tabelas": [
+     "access_blocked_log",
      "access_security_settings",
      "art_file_attachments",
      "business_calendar",
@@ -7660,6 +9076,7 @@
      "categories",
      "categories_tree_visual",
      "category_icons",
+     "city_whitelist",
      "color_groups",
      "color_nuances",
      "color_variations",
@@ -7668,8 +9085,7 @@
      "freight_settings",
      "frontend_telemetry",
      "generated_mockups",
-     "geo_allowed_countries",
-     "ip_access_control",
+     "ip_whitelist",
      "kit_collaborators",
      "kit_comments",
      "kit_quote_requests",
@@ -7692,14 +9108,15 @@
      "products",
      "profiles",
      "quote_items",
-     "rls_denial_log",
      "role_permissions",
      "seller_cart_items",
      "seller_carts",
+     "seller_discount_limits",
      "shipping_boxes",
      "supplier_branches",
      "supplier_settings",
      "suppliers",
+     "system_settings",
      "tabela_preco_gravacao_oficial",
      "tabela_preco_gravacao_oficial_faixa",
      "tecnicas_gravacao",
@@ -7718,6 +9135,7 @@
      "create_kit_quote_transactional",
      "fn_batch_update_cart_item_sort_order",
      "fn_check_item_fits",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7726,6 +9144,7 @@
      "get_profile_and_roles",
      "increment_kit_template_usage",
      "log_user_logout",
+     "record_platform_failure",
      "request_password_reset",
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
@@ -7742,8 +9161,17 @@
      "step-up-verify",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 362
+    "arquivos_lidos": 384
    },
+   "testes": [
+    "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
+    "e2e/flows/06c-kit-box-first-quote.spec.ts",
+    "e2e/routes/app/kit-builder.spec.ts",
+    "e2e/spa-rewrite.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "tests/components/pages/KitBuilderPage.test.tsx",
+    "tests/pages/legacy-KitBuilder.partial-preservation.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7764,6 +9192,15 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [
+    "e2e/flows/06-kit-builder.spec.ts",
+    "e2e/flows/31-orfaos-A-logado.spec.ts",
+    "e2e/flows/33-quote-freight-delivery.spec.ts",
+    "e2e/flows/36-freight-dashboard-stress.spec.ts",
+    "e2e/flows/freight-quest-complete-flow.spec.ts",
+    "e2e/kit-builder.spec.ts",
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7803,6 +9240,7 @@
      "product_variants",
      "products",
      "profiles",
+     "system_settings",
      "vw_products_min_quantity"
     ],
     "buckets": [],
@@ -7810,6 +9248,7 @@
      "create_kit_quote_transactional",
      "fn_check_item_fits",
      "increment_kit_template_usage",
+     "record_platform_failure",
      "save_custom_kit_atomic",
      "set_custom_kit_favorite",
      "set_custom_kit_pinned"
@@ -7817,8 +9256,15 @@
     "edges": [
      "kit-identity-suggest"
     ],
-    "arquivos_lidos": 86
+    "arquivos_lidos": 106
    },
+   "testes": [
+    "e2e/flows/31-orfaos-A-logado.spec.ts",
+    "e2e/routes/app/kit-library.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "src/pages/kit-builder/__tests__/kitLibraryActions.test.ts",
+    "tests/pages/kit-builder/KitLibraryPage.ownership.test.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7839,6 +9285,9 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7859,6 +9308,7 @@
     "edges": [],
     "arquivos_lidos": 0
    },
+   "testes": [],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -7903,6 +9353,10 @@
     {
      "hook": "useMockupCompletionStatus",
      "arquivo": "src/pages/mockups/mockup-generator/useMockupCompletionStatus.ts"
+    },
+    {
+     "hook": "useColorLimitConfirm",
+     "arquivo": "src/pages/mockups/mockup-generator/useColorLimitConfirm.ts"
     }
    ],
    "dados": {
@@ -7924,6 +9378,8 @@
      "color_nuances",
      "color_variations",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "customization_price_tables",
      "expert_conversations",
      "expert_messages",
@@ -7964,6 +9420,7 @@
      "tabela_preco_gravacao_oficial",
      "tabela_preco_gravacao_oficial_faixa",
      "tecnicas_gravacao",
+     "user_roles",
      "v_catalog_stats",
      "v_kit_component_complete",
      "variant_supplier_sources",
@@ -7977,17 +9434,22 @@
      "check_ai_quota",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
      "fn_log_search_analytics",
      "fn_market_intelligence_macro",
+     "fn_notify_user",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_seller_cart"
     ],
     "edges": [
@@ -8008,8 +9470,22 @@
      "mockup-assistant",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 404
+    "arquivos_lidos": 425
    },
+   "testes": [
+    "e2e/flows/mockup-comprehensive.spec.ts",
+    "e2e/flows/mockup-generation-ia.spec.ts",
+    "e2e/flows/mockup-generator.spec.ts",
+    "e2e/flows/mockup-history-flow.spec.ts",
+    "e2e/flows/mockup-keyboard.spec.ts",
+    "e2e/flows/mockup-resilience.spec.ts",
+    "e2e/flows/mockup-upload-flow.spec.ts",
+    "e2e/mockup-generate.spec.ts",
+    "e2e/routes/app/mockup-generator.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "src/tests/MockupDeletion.test.tsx",
+    "tests/pages/MockupGenerator.a11y.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8091,6 +9567,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -8098,7 +9575,8 @@
      "fn_market_intelligence_macro",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
-     "get_promo_sales_ranking"
+     "get_promo_sales_ranking",
+     "record_platform_failure"
     ],
     "edges": [
      "ai-recommendations",
@@ -8113,8 +9591,15 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 225
+    "arquivos_lidos": 237
    },
+   "testes": [
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/routes/app/mockup-history.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "src/pages/mockups/__tests__/MockupHistoryPage.test.tsx",
+    "tests/pages/MockupHistoryPage.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8149,7 +9634,6 @@
      "magic_up_brand_kits",
      "magic_up_campaigns",
      "magic_up_generations",
-     "mockup_drafts",
      "mv_product_intelligence",
      "mv_stock_velocity",
      "order_items",
@@ -8171,7 +9655,9 @@
      "tabela_preco_gravacao_oficial_faixa",
      "voice_command_logs"
     ],
-    "buckets": [],
+    "buckets": [
+     "mockup-assets"
+    ],
     "rpcs": [
      "check_ai_quota",
      "expert_chat_send_message",
@@ -8187,18 +9673,29 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
      "generate-ad-prompt",
      "magic-up-score",
      "send-transactional-email",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 189
+    "arquivos_lidos": 180
    },
+   "testes": [
+    "e2e/flows/13-uploads.spec.ts",
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/mockup-generate.spec.ts",
+    "e2e/routes/app/magic-up.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "src/pages/tools/__tests__/MagicUp.stepper.test.tsx",
+    "tests/components/pages/MagicUp.test.tsx",
+    "tests/pages/MagicUp.a11y.test.tsx",
+    "tests/pages/MagicUp.search-lifetime.test.tsx",
+    "tests/pages/legacy-MagicUp.search-lifetime.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8249,7 +9746,6 @@
      "magic_up_brand_kits",
      "magic_up_campaigns",
      "magic_up_generations",
-     "mockup_drafts",
      "mv_product_intelligence",
      "mv_stock_velocity",
      "notifications",
@@ -8288,17 +9784,21 @@
      "voice_command_logs",
      "workspace_notifications"
     ],
-    "buckets": [],
+    "buckets": [
+     "mockup-assets"
+    ],
     "rpcs": [
      "check_ai_quota",
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
      "fn_log_search_analytics",
      "fn_market_intelligence_macro",
+     "fn_rupture_anomalia_report",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
      "get_ai_generation_stats",
@@ -8315,8 +9815,6 @@
      "connection-tester",
      "crm-db-bridge",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
@@ -8326,10 +9824,16 @@
      "market-intelligence-insights",
      "materials-api",
      "send-transactional-email",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 352
+    "arquivos_lidos": 342
    },
+   "testes": [
+    "e2e/flows/intelligence-substitute-applied-analytics.spec.ts",
+    "e2e/reports-bi-module.spec.ts",
+    "e2e/routes/app/comercial-intelligence.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8364,6 +9868,8 @@
     "tabelas": [
      "categories",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "favorite_items",
      "frontend_telemetry",
      "order_items",
@@ -8376,12 +9882,15 @@
     "buckets": [],
     "rpcs": [
      "ensure_default_favorite_list",
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage",
      "get_bundle_suggestions",
      "get_client_seasonality",
      "get_client_top_products",
      "get_industry_benchmark_stats",
      "get_industry_seasonality",
-     "get_industry_top_products"
+     "get_industry_top_products",
+     "record_platform_failure"
     ],
     "edges": [
      "bi-copilot",
@@ -8389,8 +9898,14 @@
      "crm-db-bridge",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 206
+    "arquivos_lidos": 212
    },
+   "testes": [
+    "e2e/flows/21-feature-matrix.spec.ts",
+    "e2e/reports-bi-module.spec.ts",
+    "e2e/routes/app/business-intelligence.spec.ts",
+    "e2e/routes/public/dossie.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8408,6 +9923,8 @@
     "tabelas": [
      "categories",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "favorite_items",
      "order_items",
      "orders",
@@ -8418,6 +9935,8 @@
     "buckets": [],
     "rpcs": [
      "ensure_default_favorite_list",
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage",
      "get_client_seasonality",
      "get_client_top_products",
      "get_industry_benchmark_stats",
@@ -8429,8 +9948,12 @@
      "crm-db-bridge",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 164
+    "arquivos_lidos": 172
    },
+   "testes": [
+    "e2e/reports-bi-module.spec.ts",
+    "e2e/routes/app/cliente-comparator.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8523,6 +10046,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -8535,6 +10059,7 @@
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
@@ -8553,8 +10078,12 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 285
+    "arquivos_lidos": 294
    },
+   "testes": [
+    "e2e/routes/app/product-match.spec.ts",
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8593,7 +10122,6 @@
      "magic_up_brand_kits",
      "magic_up_campaigns",
      "magic_up_generations",
-     "mockup_drafts",
      "mv_product_intelligence",
      "mv_stock_velocity",
      "order_items",
@@ -8620,7 +10148,9 @@
      "user_known_devices",
      "voice_command_logs"
     ],
-    "buckets": [],
+    "buckets": [
+     "mockup-assets"
+    ],
     "rpcs": [
      "admin_execute_role_migration_batch",
      "check_ai_quota",
@@ -8638,8 +10168,6 @@
      "crm-db-bridge",
      "detect-new-device",
      "dropbox-list",
-     "elevenlabs-scribe-token",
-     "elevenlabs-tts",
      "external-db-bridge",
      "external-db-inspect",
      "generate-ad-image",
@@ -8649,10 +10177,15 @@
      "secrets-manager",
      "send-transactional-email",
      "validate-access",
-     "voice-agent"
+     "voice-agent",
+     "voice-transcribe"
     ],
-    "arquivos_lidos": 189
+    "arquivos_lidos": 182
    },
+   "testes": [
+    "e2e/routes/app/dropbox.spec.ts",
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8670,13 +10203,19 @@
    "dados": {
     "tabelas": [],
     "buckets": [],
-    "rpcs": [],
+    "rpcs": [
+     "record_platform_failure"
+    ],
     "edges": [
      "audit-suite",
      "simulation-orchestrator"
     ],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 19
    },
+   "testes": [
+    "e2e/tools-module.spec.ts",
+    "src/pages/__tests__/SimulationPage.blocked.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8697,6 +10236,9 @@
     "edges": [],
     "arquivos_lidos": 1
    },
+   "testes": [
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8786,6 +10328,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -8798,6 +10341,7 @@
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
+     "record_platform_failure",
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
@@ -8817,8 +10361,12 @@
      "send-transactional-email",
      "visual-search"
     ],
-    "arquivos_lidos": 281
+    "arquivos_lidos": 290
    },
+   "testes": [
+    "e2e/raio-x.spec.ts",
+    "e2e/visual-search-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8890,8 +10438,16 @@
      "magazine-import-local",
      "magazine-public-view"
     ],
-    "arquivos_lidos": 81
+    "arquivos_lidos": 82
    },
+   "testes": [
+    "e2e/flows/magazine-header-align.spec.ts",
+    "e2e/flows/magazine-header-responsive.spec.ts",
+    "e2e/flows/magazine-preview-sticky-smoke.spec.ts",
+    "e2e/flows/magazine-publish-smoke.spec.ts",
+    "e2e/flows/magazine-smoke.spec.ts",
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8945,6 +10501,12 @@
     ],
     "arquivos_lidos": 49
    },
+   "testes": [
+    "e2e/magazine/magazine-templates-gallery-visual.spec.ts",
+    "e2e/magazine/magazine-templates-gallery.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "src/pages/magazine/templates-gallery/__tests__/gallery.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -8977,6 +10539,7 @@
    ],
    "dados": {
     "tabelas": [
+     "companies",
      "magazine_items",
      "magazine_templates",
      "magazines",
@@ -9002,8 +10565,14 @@
      "crm-db-bridge",
      "magazine-public-view"
     ],
-    "arquivos_lidos": 86
+    "arquivos_lidos": 92
    },
+   "testes": [
+    "e2e/magazine/magazine-templates-gallery-visual.spec.ts",
+    "e2e/magazine/magazine-templates-gallery.spec.ts",
+    "e2e/tools-module.spec.ts",
+    "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -9043,6 +10612,10 @@
     ],
     "arquivos_lidos": 36
    },
+   "testes": [
+    "e2e/tools-module.spec.ts",
+    "tests/magazine/pdf-export.test.tsx"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   },
   {
@@ -9072,6 +10645,11 @@
     ],
     "arquivos_lidos": 44
    },
+   "testes": [
+    "e2e/flows/31-promoflix-player.spec.ts",
+    "e2e/promoflix-player.spec.ts",
+    "e2e/tools-module.spec.ts"
+   ],
    "arquivo": "src/routes/tools-routes.tsx"
   }
  ]

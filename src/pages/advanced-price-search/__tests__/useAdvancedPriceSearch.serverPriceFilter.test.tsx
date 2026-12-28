@@ -25,6 +25,7 @@ const lastFilters = () => useProductsMock.mock.calls.at(-1)?.[0];
 
 describe('useAdvancedPriceSearch — faixa de preço no servidor', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     useProductsMock.mockReset();
     useProductsMock.mockImplementation(emptyProducts);
   });
@@ -92,6 +93,25 @@ describe('useAdvancedPriceSearch — faixa de preço no servidor', () => {
     // Referência estável = a chave do React Query não muda e não há refetch.
     expect(lastFilters()).toBe(before);
     expect(lastFilters()).toMatchObject({ maxPrice: 100 });
+  });
+
+  it('depois de recarregar, volta com os filtros e a busca feita', () => {
+    const antes = renderHook(() => useAdvancedPriceSearch());
+    act(() => {
+      antes.result.current.setFilters((prev) => ({
+        ...prev,
+        searchQuery: 'caneta',
+        priceRange: [0, 15],
+      }));
+    });
+    act(() => antes.result.current.runSearch());
+    antes.unmount();
+
+    const { result } = renderHook(() => useAdvancedPriceSearch());
+
+    expect(result.current.isSearching).toBe(true);
+    expect(result.current.filters.searchQuery).toBe('caneta');
+    expect(lastFilters()).toMatchObject({ search: 'caneta', maxPrice: 15 });
   });
 
   it('avisa truncamento quando o limite de itens é atingido', () => {

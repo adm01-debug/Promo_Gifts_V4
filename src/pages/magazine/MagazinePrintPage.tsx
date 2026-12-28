@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Loader2, Printer } from 'lucide-react';
 import { magazineService } from '@/services/magazineService';
 import type { Magazine } from '@/types/magazine';
@@ -17,8 +17,6 @@ import './magazine.css';
 
 export default function MagazinePrintPage() {
   const { id } = useParams<{ id: string }>();
-  const [params] = useSearchParams();
-  const token = params.get('token');
   const [magazine, setMagazine] = useState<Magazine | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -31,13 +29,7 @@ export default function MagazinePrintPage() {
     setMagazine(null);
     setLoadError(null);
     (async () => {
-      let m: Magazine | null = null;
-      if (id) m = await magazineService.get(id);
-      else if (token) {
-        const found = await magazineService.loadPublicByToken(token);
-        if (found === 'unavailable') throw new Error('Leitura pública indisponível');
-        m = found;
-      }
+      const m = id ? await magazineService.get(id) : null;
       if (cancelled) return;
       setMagazine(m);
       setLoaded(true);
@@ -51,7 +43,7 @@ export default function MagazinePrintPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, token]);
+  }, [id]);
 
   const pages = useMemo(() => (magazine ? paginateMagazine(magazine) : []), [magazine]);
 

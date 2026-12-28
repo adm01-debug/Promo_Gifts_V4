@@ -20,6 +20,7 @@ import { useCopywritingCategoryIds } from '@/hooks/admin/useCategoryCopywriting'
 import { CategoryCopywritingForm } from './CategoryCopywritingForm';
 import { CategoryMarketingLinksPanel } from './CategoryMarketingLinksPanel';
 import { CategoryVariationTypesPanel } from './CategoryVariationTypesPanel';
+import { CategoryPrintAreasPanel } from './CategoryPrintAreasPanel';
 
 /** Caminho "Pai › Filho" de cada categoria (com guarda contra ciclo). */
 function buildPaths(categories: readonly ExternalCategory[]): Map<string, string> {
@@ -130,6 +131,7 @@ export function CategoryConfigManager() {
               <TabsTrigger value="copywriting">Copywriting IA</TabsTrigger>
               <TabsTrigger value="marketing">Marketing</TabsTrigger>
               <TabsTrigger value="variacoes">Variações</TabsTrigger>
+              <TabsTrigger value="gravacao">Áreas de gravação</TabsTrigger>
             </TabsList>
             <TabsContent value="copywriting">
               <CategoryCopywritingForm categoryId={selectedId} />
@@ -143,6 +145,9 @@ export function CategoryConfigManager() {
                 parentOf={parentOf}
                 nameOf={nameOf}
               />
+            </TabsContent>
+            <TabsContent value="gravacao">
+              <CategoryPrintAreasPanel categoryId={selectedId} />
             </TabsContent>
           </Tabs>
         )}

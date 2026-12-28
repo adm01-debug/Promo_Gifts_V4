@@ -10,6 +10,7 @@ import {
   Info,
   AlertCircle,
 } from 'lucide-react';
+import { Clickable } from '@/components/shared/Clickable';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { LatencyBadge } from './LatencyBadge';
@@ -297,20 +298,12 @@ function HistoryRow({ item: it, onClick, highlighted, rowRef }: RowProps) {
   const kindCopy = resolvedKind ? getErrorCopy(resolvedKind, it.status, it.message) : null;
   return (
     <li>
-      <div
+      <Clickable
         ref={rowRef}
-        role="button"
-        tabIndex={0}
         onClick={onClick}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onClick();
-          }
-        }}
         className={cn(
-          'grid w-full cursor-pointer scroll-mt-4 grid-cols-[14px_minmax(80px,auto)_minmax(54px,auto)_1fr_auto] items-center gap-2 rounded px-1.5 py-1 text-left text-xs transition-all',
-          'hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'grid w-full scroll-mt-4 grid-cols-[14px_minmax(80px,auto)_minmax(54px,auto)_1fr_auto] items-center gap-2 rounded px-1.5 py-1 text-left text-xs transition-all',
+          'hover:bg-muted/60',
           !it.ok && 'bg-destructive/[0.03] hover:bg-destructive/10',
           highlighted && 'animate-pulse-once bg-destructive/15 ring-2 ring-destructive/70',
         )}
@@ -397,7 +390,7 @@ function HistoryRow({ item: it, onClick, highlighted, rowRef }: RowProps) {
             Ver →
           </span>
         )}
-      </div>
+      </Clickable>
     </li>
   );
 }

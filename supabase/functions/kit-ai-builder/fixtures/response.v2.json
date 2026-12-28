@@ -1,0 +1,15 @@
+{
+  "contract_version": 2,
+  "candidate_resolution": "client_catalog",
+  "price_scope": { "included": ["caixa", "itens"], "not_included": ["gravacao", "frete"] },
+  "suggestion": {
+    "kit_type": "montado",
+    "box_keywords": ["kraft", "premium"],
+    "item_keywords": ["garrafa termica", "caderno", "caneta metal"],
+    "target_price_brl": { "min": 90, "max": 150 },
+    "narrative": "Boas-vindas com itens de uso diário.",
+    "title": "Kit Boas-Vindas",
+    "description": "Três itens de rotina em embalagem presente.",
+    "style_tag": "Executivo"
+  }
+}

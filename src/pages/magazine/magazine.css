@@ -123,11 +123,15 @@
     padding: 0 !important;
     background: white !important;
   }
-  .mag-print-root header,
-  .mag-print-root nav,
-  .mag-print-root aside,
-  .mag-print-root [role='navigation'] {
+  /* O print global esconde header/nav/aside; os dos modelos voltam com o display deles. */
+  .mag-print-root :is(header, nav, aside, [role='navigation']):not(.flex, .grid) {
     display: revert !important;
+  }
+  .mag-print-root :is(header, nav, aside, [role='navigation']).flex {
+    display: flex !important;
+  }
+  .mag-print-root :is(header, nav, aside, [role='navigation']).grid {
+    display: grid !important;
   }
   .mag-print-pages {
     page: magazine;

@@ -951,29 +951,6 @@ fora do SSOT `resolveCredential` — rotação de segredo de webhook exige redep
 
 ---
 
-### 43. VirusTotal 🟨 IMPLEMENTADO_PARCIAL
-
-**(a)** Verificação antivírus de arquivos enviados por usuários (logos, artes de personalização).
-**(b)** `supabase/functions/secure-upload/index.ts:82` (`/api/v3/files/{sha256}`).
-**(c)** `VIRUSTOTAL_API_KEY` — `supabase/functions/secure-upload/index.ts:75`
-(via `getCredential`, SSOT). **`.env.example`: NÃO.**
-Também **não está** no `ALLOWED_SECRETS` do `secrets-manager/index.ts:16-30`
-nem na `KeysValidationTab.tsx` — ou seja, **não é gerenciável pela UI**.
-**(d)** `src/components/admin/ImageUploadButton.tsx:59` e
-`src/components/admin/security/SecureUploadManager.tsx:75`.
-**(e)** `file_scan_logs` (`secure-upload/index.ts:114`, `:148`, `:184`), lido por
-`src/components/admin/security/SecureUploadManager.tsx:46`.
-**(f)** **Degrada silenciosamente**: se `vtApiKey` for nulo, o bloco inteiro é pulado
-(`secure-upload/index.ts:77`) e o arquivo é aceito com
-`scan_result: { message: "Arquivo recebido para análise" }` (`:64`) — ou seja,
-**um log que parece verificação, mas não é**. Timeout de 10s (`:79`);
-404 do VirusTotal = "arquivo novo, permitido" (`:101-103`).
-**(g)** 🟨 **PARCIAL — falha aberta por design.** Falta: (1) tornar a chave gerenciável pela UI;
-(2) declarar no `.env.example`; (3) distinguir no `file_scan_logs` entre "verificado e limpo" e
-"não verificado por falta de credencial" — hoje o operador não consegue saber se a varredura ocorreu.
-
----
-
 ### 44. Dropbox 🟨 IMPLEMENTADO_PARCIAL
 
 **(a)** Navegação de arquivos de uma pasta Dropbox (fonte de artes/catálogos).
@@ -1067,7 +1044,6 @@ secrets de servidor de integração; o código exige no mínimo **28**. Lista co
 | `DROPBOX_ACCESS_TOKEN` | `supabase/functions/dropbox-list/index.ts:43` | Dropbox (nº 44) | ❌ |
 | `DEEPSEEK_API_KEY` | `supabase/functions/word-magic/index.ts:213` | DeepSeek (nº 3) | ❌ |
 | `HF_ACCESS_TOKEN` | `supabase/functions/visual-search/index.ts:113` | Hugging Face (nº 4) | ❌ |
-| `VIRUSTOTAL_API_KEY` | `supabase/functions/secure-upload/index.ts:75` | VirusTotal (nº 43) | ❌ |
 | `BITRIX24_WEBHOOK_URL` | `supabase/functions/bitrix-sync/index.ts:51` | Bitrix24 (nº 13, 20) | ✅ `secrets-manager:23` |
 | `N8N_QUOTE_WEBHOOK_URL` | `supabase/functions/quote-sync/index.ts:131` | n8n (nº 14) | ✅ `N8nTab.tsx` |
 | `SALESPRO_WEBHOOK_URL` | `supabase/functions/quote-sync/index.ts:233` | SalesPro (nº 15) | ❌ |
@@ -1220,7 +1196,7 @@ Inversamente, a CSP libera hosts de integrações **mortas** — `api.lovable.de
 
 Total: **44 integrações numeradas** na tabela mestra + 11 sugestões só documentais.
 
-## E.4 — Os cinco fios partidos, em ordem de gravidade
+## E.4 — Os quatro fios partidos, em ordem de gravidade
 
 1. **`webhook-inbound` grava numa tabela inexistente** e chama uma RPC com assinatura errada;
    o painel de leitura aponta para outra tabela que ninguém escreve (nº 42).
@@ -1229,8 +1205,6 @@ Total: **44 integrações numeradas** na tabela mestra + 11 sugestões só docum
    nenhuma automação os envia.
 3. **`viacep` e `ipify` são bloqueados pela própria CSP do projeto** (§D.2) e falham em silêncio.
 4. **`bitrix-sync` está morto** (nº 13) — 8 chamadas ao CRM, 3 tabelas de destino, zero caminhos de execução.
-5. **VirusTotal falha aberto** (nº 43) — sem chave, o upload é aceito e o log registra
-   "Arquivo recebido para análise", indistinguível de uma varredura real.
 
 ---
 

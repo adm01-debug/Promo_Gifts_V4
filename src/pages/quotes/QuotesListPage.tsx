@@ -11,6 +11,7 @@ import {
   Info,
   CheckSquare,
   Trash2,
+  Tag,
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { PageSEO } from '@/components/seo/PageSEO';
@@ -33,10 +34,15 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { QuotesSkeleton } from '@/components/layout/SkeletonLoaders';
 import { FadeInView, AnimatedCounter } from '@/components/common/MicroInteractions';
 import { QuotesConfigurableList } from '@/components/quotes/QuotesConfigurableList';
+import { QuoteListIndicators } from '@/components/quotes/QuoteListIndicators';
 import { QuotesStatusChips } from '@/components/quotes/QuotesStatusChips';
 
 import { useQuotesListPage, sortOptions, type SortOption } from '@/pages/quotes/useQuotesListPage';
 import type { QuoteStatus } from '@/types/quote';
+import { etiquetasEmUso } from '@/lib/quotes/quoteTags';
+
+// Não pode colidir com uma etiqueta digitada: tem mais caracteres que o limite.
+const TODAS_AS_ETIQUETAS = '__todas_as_etiquetas_do_orcamento__';
 
 export default function QuotesListPage() {
   const {
@@ -52,6 +58,8 @@ export default function QuotesListPage() {
     setStatusFilter,
     sortBy,
     setSortBy,
+    tagFilter,
+    setTagFilter,
     deleteConfirmId,
     setDeleteConfirmId,
     isDeleting,
@@ -104,7 +112,8 @@ export default function QuotesListPage() {
     return <QuotesSkeleton />;
   }
 
-  const hasActiveFilters = !!searchTerm || statusFilter !== 'all';
+  const hasActiveFilters = !!searchTerm || statusFilter !== 'all' || !!tagFilter;
+  const etiquetas = etiquetasEmUso(quotes);
 
   return (
     <>
@@ -144,6 +153,29 @@ export default function QuotesListPage() {
                   className="pl-9"
                 />
               </div>
+              {(etiquetas.length > 0 || tagFilter) && (
+                <Select
+                  value={tagFilter || TODAS_AS_ETIQUETAS}
+                  onValueChange={(v) => setTagFilter(v === TODAS_AS_ETIQUETAS ? '' : v)}
+                >
+                  <SelectTrigger
+                    data-testid="quotes-tag-trigger"
+                    aria-label="Filtrar por etiqueta"
+                    className="w-full sm:w-[170px]"
+                  >
+                    <Tag className="mr-2 h-4 w-4" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={TODAS_AS_ETIQUETAS}>Todas as etiquetas</SelectItem>
+                    {etiquetas.map((etiqueta) => (
+                      <SelectItem key={etiqueta} value={etiqueta}>
+                        {etiqueta}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
                 <SelectTrigger data-testid="quotes-sort-trigger" className="w-full sm:w-[170px]">
                   <ArrowUpDown className="mr-2 h-4 w-4" />
@@ -247,6 +279,9 @@ export default function QuotesListPage() {
             </div>
           )}
 
+          {/* Falha de leitura não vira indicador zerado */}
+          {!error && <QuoteListIndicators quotes={quotes} />}
+
           {/* Status chips */}
           <QuotesStatusChips
             quotes={quotes}
@@ -320,7 +355,9 @@ export default function QuotesListPage() {
                     ? { label: 'Ver todos (mais recentes)', onClick: () => setSortBy('newest') }
                     : hasActiveFilters
                       ? { label: 'Limpar filtros', onClick: handleClearFilters }
-                      : { label: 'Criar Orçamento', onClick: () => navigate('/orcamentos/novo') }
+                      : error
+                        ? undefined // lista vazia por falha: não convidar a recriar o que já existe
+                        : { label: 'Criar Orçamento', onClick: () => navigate('/orcamentos/novo') }
                 }
               />
             ) : (
@@ -339,9 +376,14 @@ export default function QuotesListPage() {
                     const ok = await updateQuoteStatus(id, status as QuoteStatus);
                     if (ok) successCount++;
                   }
-                  toast.success(`${successCount} orçamento(s) atualizado(s)`);
+                  if (successCount > 0) {
+                    toast.success(`${successCount} orçamento(s) atualizado(s)`);
+                  } else {
+                    toast.error('Nenhum orçamento foi atualizado');
+                  }
                   if (status === 'approved' && successCount > 0) {
                     confetti({
+                      disableForReducedMotion: true,
                       particleCount: 80,
                       spread: 60,
                       origin: { y: 0.7 },
@@ -405,7 +447,7 @@ export default function QuotesListPage() {
           bulkDeleteProgress={bulkDeleteProgress}
           cancelBulkDelete={cancelBulkDelete}
           handleBulkDelete={handleBulkDelete}
-          filteredQuotes={filteredQuotes}
+          quotes={quotes}
         />
       </TooltipProvider>
     </>

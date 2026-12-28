@@ -55,6 +55,7 @@ export function ClientSeasonalityHeatmap({ clientId, ramoAtividade }: Props) {
   // Forecast: regressão linear sobre 12 meses do cliente, projetar 6 meses
   const forecastSeries = useMemo(() => {
     if (!seasonality.client || seasonality.client.length < 6) return [];
+    if (!seasonality.hasEnoughData && !seasonality.isMock) return [];
     const values = seasonality.client.map((c) => c.quotesCount);
     const { slope, intercept } = linearRegression(values);
     const today = new Date();
@@ -91,7 +92,7 @@ export function ClientSeasonalityHeatmap({ clientId, ramoAtividade }: Props) {
       });
     }
     return series;
-  }, [seasonality.client, currentMonth]);
+  }, [seasonality.client, seasonality.hasEnoughData, seasonality.isMock, currentMonth]);
 
   if (seasonality.isLoading) return <HeatmapSkeleton />;
 
@@ -120,7 +121,9 @@ export function ClientSeasonalityHeatmap({ clientId, ramoAtividade }: Props) {
           >
             {seasonality.isMock
               ? 'Dados simulados'
-              : `Dados reais · ${seasonality.monthsCovered} mês${seasonality.monthsCovered === 1 ? '' : 'es'}`}
+              : seasonality.hasEnoughData
+                ? `Dados reais · ${seasonality.monthsCovered} mês${seasonality.monthsCovered === 1 ? '' : 'es'}`
+                : 'Sem histórico suficiente'}
           </Badge>
         </div>
       </CardHeader>

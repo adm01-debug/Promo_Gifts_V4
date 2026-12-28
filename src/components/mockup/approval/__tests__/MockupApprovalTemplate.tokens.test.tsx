@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { DOC_TOKENS, MockupApprovalTemplate } from '../MockupApprovalTemplate';
 import type { MockupApprovalData } from '@/types/mockup-approval';
+import { PREVIA_INDICATIVA } from '../ApprovalCaption';
 
 vi.mock('@/components/pdf/proposal/LogoWithTransparentBg', () => ({
   LogoWithTransparentBg: (props: { src: string; alt?: string; style?: CSSProperties }) => (
@@ -112,5 +113,11 @@ describe('MockupApprovalTemplate — tokens do documento', () => {
     expect(renderDocument({ ...DATA, layoutMode: 'static' }).textContent).toContain(
       'Composição Estática',
     );
+  });
+
+  it('avisa que a imagem é uma prévia indicativa, com IA ou estática', () => {
+    for (const layoutMode of ['ai', 'static'] as const) {
+      expect(renderDocument({ ...DATA, layoutMode }).textContent).toContain(PREVIA_INDICATIVA);
+    }
   });
 });

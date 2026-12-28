@@ -13,7 +13,7 @@
  *   try { ... } catch (err) { log.error('signin_failed', { err }); }
  */
 
-import { captureException } from '@/lib/sentry';
+import { captureException, captureMessage } from '@/lib/sentry';
 import { newRequestId, REQUEST_ID_HEADER } from '@/lib/telemetry/requestId';
 
 export type LogLevel = 'debug' | 'error' | 'info' | 'warn';
@@ -92,6 +92,9 @@ function emit(
     const err = (fields?.err ?? fields?.error) as unknown;
     const errorObj = err instanceof Error ? err : new Error(`${scope}.${event}`);
     captureException(errorObj, { tags: { scope, event, request_id: requestId }, extra: payload });
+  } else if (level === 'warn') {
+    // Só as tags: os campos livres do aviso podem carregar dado de pessoa.
+    captureMessage(`${scope}.${event}`, 'warning', { scope, event, request_id: requestId });
   }
 }
 

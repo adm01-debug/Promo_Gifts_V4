@@ -1,5 +1,6 @@
 import { dbInvoke } from '@/lib/db/postgrest';
 import { useQuery } from '@tanstack/react-query';
+import { STOCK_STALE_TIME_MS } from '@/lib/inventory/stock-cache';
 
 export interface ExternalVariantStock {
   id: string;
@@ -127,7 +128,7 @@ export function useExternalVariantStock(productId: string | undefined) {
       });
     },
     enabled: !!productId,
-    staleTime: 15 * 60 * 1000,
+    staleTime: STOCK_STALE_TIME_MS,
     gcTime: 60 * 60 * 1000,
   });
 }

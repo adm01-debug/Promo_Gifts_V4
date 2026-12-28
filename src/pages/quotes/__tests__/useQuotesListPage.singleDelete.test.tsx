@@ -32,6 +32,13 @@ vi.mock('@/hooks/quotes', async () => {
       quotes: [
         { id: 'q1', quote_number: 'ORC-1', status: 'pending', total: 10, created_at: '2026-01-01' },
         { id: 'q2', quote_number: 'ORC-2', status: 'pending', total: 20, created_at: '2026-01-02' },
+        {
+          id: 'q3',
+          quote_number: 'ORC-3',
+          status: 'approved',
+          total: 30,
+          created_at: '2026-01-03',
+        },
       ],
       isLoading: false,
       error: null,
@@ -84,6 +91,20 @@ describe('useQuotesListPage — handleDelete (individual)', () => {
     mockFetchQuote.mockResolvedValue(SNAPSHOT);
     mockDeleteQuote.mockResolvedValue(true);
     mockCreateQuote.mockResolvedValue({ id: 'restored' });
+  });
+
+  it('orçamento aprovado: diz o motivo e nem tenta excluir', async () => {
+    const { result } = renderHook(() => useQuotesListPage(), { wrapper });
+    act(() => result.current.setDeleteConfirmId('q3'));
+    await act(async () => {
+      await result.current.handleDelete();
+    });
+
+    expect(mockDeleteQuote).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledWith(
+      'Orçamento aprovado ou convertido não pode ser excluído.',
+    );
+    expect(result.current.deleteConfirmId).toBeNull();
   });
 
   it('sucesso: mostra showUndoToast com título "Orçamento excluído" e duration 8000', async () => {

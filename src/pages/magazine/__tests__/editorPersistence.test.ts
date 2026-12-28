@@ -275,4 +275,20 @@ describe('EditorPersistence — falhas e concorrência da sessão', () => {
     expect(first).toHaveBeenCalledTimes(2);
     expect(editor.error).toBeNull();
   });
+
+  it('carregar a versão nova do servidor não some com a edição pendente da tela', async () => {
+    const stored = buildMockMagazine('editorial-vogue');
+    const latest = { ...stored, editVersion: stored.editVersion + 1 };
+    const editor = new EditorPersistence(stored, vi.fn(), vi.fn(), () => Promise.resolve(latest));
+
+    const mutation = editor.mutate(() => {
+      editor.edit({ title: 'ainda não gravado' });
+      return Promise.reject(new Error('offline'));
+    });
+
+    await expect(mutation).rejects.toThrow('versão mais recente');
+    expect(editor.magazine.title).toBe('ainda não gravado');
+    expect(editor.magazine.editVersion).toBe(latest.editVersion);
+    editor.cancelTimer();
+  });
 });

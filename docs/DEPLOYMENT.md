@@ -125,9 +125,11 @@ Para edge functions e backend (configuradas no Supabase Dashboard, não no repo)
 
 ## Rollback
 
+> Procedimento atual: `docs/runbooks/ROLLBACK_DEPLOY.md` (o deploy é pela Vercel).
+
 Se um deploy quebrar produção:
 
-1. **Frontend:** reverter o commit em `main` via `git revert` + push → Lovable redeploys
+1. **Frontend:** Instant Rollback na Vercel e `git revert` por PR
 2. **Schema (Postgres):** restaurar via Supabase point-in-time recovery (PITR) — dashboard → Database → Backups
 3. **Storage (arquivos):** ⚠️ **PITR NÃO recupera arquivos do Storage** — restaura apenas a tabela `storage.objects` (metadados). Os objetos físicos ficam num backend S3-compatible separado, fora do escopo do backup. Estratégia atual:
    - Buckets em uso (`recibos-entrega`, `scripts`) **não têm versionamento ativo**

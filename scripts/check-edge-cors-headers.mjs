@@ -66,6 +66,8 @@ const SERVER_ONLY_ALLOWLIST = new Set([
   // (HMAC), nunca por preflight de browser.
   "eventos-inbox",
   "eventos-despachante",
+  // o Zapp busca arquivo de envio ao cliente com HMAC (servidor a servidor)
+  "material-arquivo",
 ]);
 
 function listFunctionDirs() {

@@ -35,6 +35,7 @@ import {
 } from "./auth.ts";
 import { authorizeCron } from "./dispatcher-auth.ts";
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from "./request-id.ts";
+import { reportServerError } from "./error-report.ts";
 
 // ---------------------------------------------------------------------------
 // Tipos públicos
@@ -103,12 +104,20 @@ export function createEdge(
       });
     }
 
+    const fn = new URL(req.url).pathname.split("/").filter(Boolean).pop() ?? "edge";
+    let userId: string | undefined;
+    const report = (res: Response) => {
+      reportServerError({ fn, status: res.status, requestId, userId });
+      return res;
+    };
+
     try {
       // ── Modo jwt ──────────────────────────────────────────────────────────
       if (config.auth === "jwt") {
         const auth = await authenticateRequest(req);
+        userId = auth.userId;
         if (config.role) requireRole(auth, config.role);
-        return await handler(req, { user: auth, corsHeaders, requestId });
+        return report(await handler(req, { user: auth, corsHeaders, requestId }));
       }
 
       // ── Modo cron ─────────────────────────────────────────────────────────
@@ -119,11 +128,11 @@ export function createEdge(
           headerName: config.headerName ?? "x-cron-secret",
         });
         if (!result.ok) return result.response;
-        return await handler(req, { corsHeaders, requestId });
+        return report(await handler(req, { corsHeaders, requestId }));
       }
 
       // ── Modo public ───────────────────────────────────────────────────────
-      return await handler(req, { corsHeaders, requestId });
+      return report(await handler(req, { corsHeaders, requestId }));
 
     } catch (err) {
       // Erros lançados por authenticateRequest / requireRole (status + message)
@@ -132,6 +141,7 @@ export function createEdge(
       }
       // Erros inesperados — inclui requestId para correlação nos logs do cliente
       console.error("[createEdge] unhandled error:", requestId, err);
+      reportServerError({ fn, status: 500, error: err, requestId, userId });
       return new Response(
         JSON.stringify({ error: "internal_error", request_id: requestId }),
         {

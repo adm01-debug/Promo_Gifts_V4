@@ -25,7 +25,7 @@ import {
   formatDurationMs,
   formatPct,
   formatSignedBytes,
-  freshnessStatus,
+  capturesStatus,
   growthStatus,
   isEmptyTelemetry,
   lastVacuumAt,
@@ -166,7 +166,7 @@ export default function AdminInfraOpsPage(): ReactElement {
         </div>
         <div className="flex items-center gap-2">
           <label htmlFor="infra-window" className="text-sm text-gray-600">
-            Janela
+            Janela do crescimento
           </label>
           <select
             id="infra-window"
@@ -230,7 +230,7 @@ export default function AdminInfraOpsPage(): ReactElement {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi
-              title="Tabelas monitoradas"
+              title="Tabelas no ranking (até 15)"
               value={formatCount(telemetry.table_growth.length)}
               hint={`maior crescimento: ${formatSignedBytes(maxGrowthBytes(telemetry.table_growth))}`}
             />
@@ -254,8 +254,8 @@ export default function AdminInfraOpsPage(): ReactElement {
             <Kpi
               title="Captura mais antiga"
               value={formatCapturedAt(oldestCapture)}
-              hint={`frescor: ${STATUS_LABEL[freshnessStatus(oldestCapture)]}`}
-              status={freshnessStatus(oldestCapture)}
+              hint={`frescor: ${STATUS_LABEL[capturesStatus(telemetry.captured_at)]}`}
+              status={capturesStatus(telemetry.captured_at)}
             />
           </div>
 

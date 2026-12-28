@@ -47,7 +47,7 @@ export function LogoQuickActions({
                 size="sm"
                 onClick={() => onPositionChange(50, positionY)}
                 disabled={!logoPreview}
-                className="flex-1"
+                className="min-h-11 min-w-11 flex-1"
               >
                 <Target aria-hidden="true" className="mr-1 h-3.5 w-3.5" />
                 Centro V
@@ -62,7 +62,7 @@ export function LogoQuickActions({
                 size="sm"
                 onClick={() => onPositionChange(50, 50)}
                 disabled={!logoPreview}
-                className="flex-1"
+                className="min-h-11 min-w-11 flex-1"
               >
                 <Target aria-hidden="true" className="mr-1 h-3.5 w-3.5" />
                 Centro
@@ -79,7 +79,7 @@ export function LogoQuickActions({
                 size="sm"
                 onClick={() => onPositionChange(positionX, 50)}
                 disabled={!logoPreview}
-                className="flex-1"
+                className="min-h-11 min-w-11 flex-1"
               >
                 <Target aria-hidden="true" className="mr-1 h-3.5 w-3.5" />
                 Centro H
@@ -95,7 +95,7 @@ export function LogoQuickActions({
               size="sm"
               onClick={toggleOrientation}
               disabled={!logoPreview}
-              className="flex-1"
+              className="min-h-11 min-w-11 flex-1"
             >
               {(logoRotation || 0) % 180 === 0 ? (
                 <FlipVertical2 aria-hidden="true" className="mr-1 h-4 w-4" />
@@ -116,7 +116,7 @@ export function LogoQuickActions({
           size="sm"
           onClick={rotateCounterClockwise}
           disabled={!logoPreview}
-          className="flex-1"
+          className="min-h-11 min-w-11 flex-1"
         >
           <RotateCcw aria-hidden="true" className="mr-1 h-4 w-4" />
           -15°
@@ -128,7 +128,7 @@ export function LogoQuickActions({
               size="sm"
               onClick={() => onRotationChange?.(0)}
               disabled={!logoPreview || !logoRotation}
-              className="min-w-[48px]"
+              className="min-h-11 min-w-[48px]"
             >
               {logoRotation || 0}°
             </Button>
@@ -140,7 +140,7 @@ export function LogoQuickActions({
           size="sm"
           onClick={rotateClockwise}
           disabled={!logoPreview}
-          className="flex-1"
+          className="min-h-11 min-w-11 flex-1"
         >
           <RotateCw aria-hidden="true" className="mr-1 h-4 w-4" />
           +15°

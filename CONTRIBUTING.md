@@ -146,7 +146,7 @@ Se nenhum encaixa, o PR está introduzindo instrução operacional legado — **
 
 #### ⛔ NUNCA rodar `supabase db push` neste projeto
 O banco tem 209 migrations aplicadas que **não têm intersecção** com as 332 no repo.
-Rodar `db push` destruiria o banco. Ver `supabase/migrations/README.md`.
+Rodar `db push` destruiria o banco. Ver `docs/db/POLITICA_DDL.md`.
 
 #### Processo correto para DDL
 1. Escreva o SQL da migration

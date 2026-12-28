@@ -22,10 +22,15 @@ import { usePreservedMockupResult } from '@/components/mockup/usePreservedMockup
 
 type MockupGeneratorState = ReturnType<typeof useMockupGenerator>;
 
-export function useMockupCompletionStatus(mg: MockupGeneratorState): {
+export function useMockupCompletionStatus(
+  mg: MockupGeneratorState,
+  /** Pedido de captura da ficha de aprovação em andamento, se houver. */
+  sheetRequest?: { recordId: string } | null,
+): {
   projectSave: MockupCompletionState;
   projectSaveStatus: MockupCompletionStatus;
-  handleLayoutCaptured: () => void;
+  sheet: MockupCompletionState;
+  handleLayoutCaptured: (recordId?: string) => void;
   handleLayoutFailed: (recordId: string) => void;
 } {
   const {
@@ -36,6 +41,10 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
     lastSavedMockupUrl,
     setLastSavedRecordId,
     setLastSavedMockupUrl,
+    lastSavedArea,
+    setLastSavedArea,
+    lastSavedLayoutMode,
+    setLastSavedLayoutMode,
     fetchHistory,
     saveFailure,
     recordSave,
@@ -59,11 +68,43 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
       setSavedMockupUrl(lastSavedMockupUrl);
   }, [lastSavedRecordId, lastSavedMockupUrl, displayedMockup]);
 
-  const handleLayoutCaptured = useCallback(() => {
-    setLastSavedRecordId(null);
-    setLastSavedMockupUrl(null);
-    fetchHistory();
-  }, [setLastSavedRecordId, setLastSavedMockupUrl, fetchHistory]);
+  // A ficha é a terceira condição: segue o pedido de captura da imagem exibida.
+  const [capture, setCapture] = useState<{
+    url: string;
+    recordId: string;
+    status: MockupCompletionStatus;
+  } | null>(null);
+  const requestedRecordId = sheetRequest?.recordId;
+  // Área e modo do pedido em andamento, para repetir a MESMA ficha se ela falhar.
+  const requestContextRef = useRef({ area: lastSavedArea, layoutMode: lastSavedLayoutMode });
+  useEffect(() => {
+    if (!requestedRecordId || !displayedMockup || lastSavedMockupUrl !== displayedMockup) return;
+    requestContextRef.current = { area: lastSavedArea, layoutMode: lastSavedLayoutMode };
+    setCapture({ url: displayedMockup, recordId: requestedRecordId, status: 'running' });
+  }, [requestedRecordId, lastSavedMockupUrl, displayedMockup, lastSavedArea, lastSavedLayoutMode]);
+
+  const retrySheet = () => {
+    if (!capture) return;
+    const { area, layoutMode } = requestContextRef.current;
+    setLastSavedArea(area);
+    setLastSavedLayoutMode(layoutMode);
+    setLastSavedMockupUrl(capture.url);
+    setLastSavedRecordId(capture.recordId);
+  };
+
+  const finishCapture = useCallback((recordId: string | undefined, status: 'done' | 'error') => {
+    setCapture((prev) => (prev && prev.recordId === recordId ? { ...prev, status } : prev));
+  }, []);
+
+  const handleLayoutCaptured = useCallback(
+    (recordId?: string) => {
+      finishCapture(recordId, 'done');
+      setLastSavedRecordId(null);
+      setLastSavedMockupUrl(null);
+      fetchHistory();
+    },
+    [finishCapture, setLastSavedRecordId, setLastSavedMockupUrl, fetchHistory],
+  );
 
   // Falha na ficha: avisa o vendedor e libera o pedido pendente. Sem isto o
   // pedido ficava preso (o processedRef da captura barra nova tentativa) e a
@@ -88,6 +129,7 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
       toast.error(
         'Não foi possível preparar a ficha de aprovação deste mockup. O mockup está salvo — gere a ficha de novo.',
       );
+      finishCapture(recordId, 'error');
       // Mas so libera o pedido QUE falhou. Os botoes nao ficam bloqueados
       // durante a captura (MockupGenerator.tsx), entao outro mockup pode ter
       // sido salvo enquanto o upload anterior ainda corria; zerar sem conferir
@@ -96,7 +138,7 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
       setLastSavedRecordId(null);
       setLastSavedMockupUrl(null);
     },
-    [setLastSavedRecordId, setLastSavedMockupUrl],
+    [finishCapture, setLastSavedRecordId, setLastSavedMockupUrl],
   );
 
   const [isRetryingSave, setIsRetryingSave] = useState(false);
@@ -127,9 +169,19 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
     };
   })();
 
+  const sheet: MockupCompletionState =
+    capture && capture.url === displayedMockup
+      ? {
+          status: capture.status,
+          error: capture.status === 'error' ? 'O mockup está salvo; a ficha não saiu.' : null,
+          onRetry: capture.status === 'error' ? retrySheet : undefined,
+        }
+      : { status: 'idle' };
+
   return {
     projectSave,
     projectSaveStatus: projectSave.status,
+    sheet,
     handleLayoutCaptured,
     handleLayoutFailed,
   };

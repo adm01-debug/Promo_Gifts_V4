@@ -34,7 +34,12 @@ import {
 
 import { logger } from '@/lib/logger';
 
-import { evaluateLoginGate, GOTRUE_CAPTCHA_ENABLED } from '@/lib/auth/checkLoginGate';
+import {
+  evaluateLocalLock,
+  evaluateLoginGate,
+  GOTRUE_CAPTCHA_ENABLED,
+} from '@/lib/auth/checkLoginGate';
+import { recordLoginOutcome } from '@/lib/telemetry/navigationMetrics';
 
 // Tipos de role conforme app_role enum no banco.
 export type AppRole =
@@ -87,7 +92,7 @@ interface AuthContextType {
     error: AuthError | { message: string; status?: number } | null;
     data: { user: User | null; session: Session | null } | null;
   }>;
-  signOut: () => Promise<void>;
+  signOut: (opts?: { allDevices?: boolean }) => Promise<void>;
   refreshProfile: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }
@@ -394,32 +399,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
 
       const { allowed, remainingSeconds } = checkLoginAllowed(email);
-      if (!allowed) {
-        // Sem escrita em login_attempts: recusas por rate-limit/bloqueio não
-        // podem virar "última falha" e renovar o próprio bloqueio.
-        return {
-          error: {
-            message: `Bloqueado. Tente em ${Math.ceil(remainingSeconds / 60)} min.`,
-            status: 429,
-          },
-          data: null,
-        };
-      }
-
       // Gate server-side: access_security_settings (IP/city whitelist, lockout)
       // + Turnstile. Edge indisponível → fail-open com warn; com turnstileToken
       // presente → fail-closed (prosseguir contornaria o anti-bot). Decisão
       // completa em lib/auth/checkLoginGate.
-      const gateBlock = await evaluateLoginGate(log, email, opts?.turnstileToken);
+      const gateBlock = allowed
+        ? await evaluateLoginGate(log, email, opts?.turnstileToken)
+        : await evaluateLocalLock(log, email, remainingSeconds, opts?.turnstileToken);
       // Não grava login_attempts no bloqueio do gate: a recusa é consequência
       // do bloqueio, não uma nova falha de credencial — registrar success=false
       // moveria "última falha" pra frente e adiaria o desbloqueio a cada tentativa.
-      if (gateBlock) {
-        return {
-          error: { message: gateBlock.message, status: gateBlock.status },
-          data: null,
-        };
-      }
+      if (gateBlock) return { error: gateBlock, data: null };
 
       // Turnstile é single-use: o token do formulário já foi consumido pelo
       // siteverify da check-login. Com CAPTCHA ativo no Supabase Auth
@@ -437,6 +427,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else if (!error) {
         clearLoginAttempts(email);
       }
+      if (!credentialRefused) recordLoginOutcome(!error);
 
       const attemptUserId = data?.user?.id ?? null;
       // Só falhas são logadas aqui — a linha success VERIFICADA é escrita
@@ -451,9 +442,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (opts?: { allDevices?: boolean }) => {
     try {
-      await authService.signOut();
+      await authService.signOut(opts);
     } finally {
       setUser(null);
       setSession(null);
@@ -483,7 +474,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isSupervisor: userRoles.some((r) => ['supervisor', 'admin', 'manager'].includes(r)),
       isAgente: userRoles.some((r) => ['agente', 'vendedor'].includes(r)),
       isSupervisorOrAbove,
-      isAdmin: isSupervisorOrAbove,
+      isAdmin: userRoles.some((r) => ['dev', 'admin', 'manager'].includes(r)), // = public.is_admin(), sem supervisor
       isManager: userRoles.includes('manager'),
       isSeller: userRoles.some((r) => ['agente', 'vendedor'].includes(r)),
       canManage: isSupervisorOrAbove,

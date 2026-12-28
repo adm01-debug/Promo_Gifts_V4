@@ -29,7 +29,7 @@ interface ChecklistLine {
 /** Uma linha por categoria de pendência; o agrupamento usa `category`, nunca o texto. */
 const CATEGORY_LINES: Array<{ category: KitValidationCategory; label: string }> = [
   { category: 'cadastral', label: 'Caixa, itens e dimensões cadastrados' },
-  { category: 'fisica', label: 'Itens compatíveis com a caixa (encaixe, volume e peso)' },
+  { category: 'fisica', label: 'Itens compatíveis com a caixa (encaixe e volume)' },
   { category: 'personalizacao', label: 'Personalização com técnica e área definidas' },
   { category: 'financeira', label: 'Preços do kit e da personalização confirmados' },
 ];
@@ -54,11 +54,15 @@ export function KitValidationChecklist({
   const { box, items, isValid } = kitState;
   const issues = kitState.validationIssues ?? [];
 
+  const unmeasured = issues.some((issue) => issue.code.endsWith('_dimensions_unknown'));
+
   const lines: ChecklistLine[] = CATEGORY_LINES.map(({ category, label }) => {
     const issue = issues.find((candidate) => candidate.category === category);
     if (issue) return { label, state: 'alert', issue };
     // Sem caixa ou sem itens não há o que medir: a checagem física fica pendente.
-    if (category === 'fisica' && (!box || items.length === 0)) return { label, state: 'pending' };
+    // Com medida desconhecida o encaixe também não foi conferido.
+    if (category === 'fisica' && (!box || items.length === 0 || unmeasured))
+      return { label, state: 'pending' };
     return { label, state: 'ok' };
   });
 
@@ -91,7 +95,11 @@ export function KitValidationChecklist({
                 : ICON_BY_STATE[line.state];
             const { issue } = line;
             return (
-              <li key={line.label} className="flex items-start gap-2 text-sm">
+              <li
+                key={line.label}
+                data-state={line.state}
+                className="flex items-start gap-2 text-sm"
+              >
                 <Icon
                   className={cn(
                     'mt-0.5 h-4 w-4 flex-shrink-0',

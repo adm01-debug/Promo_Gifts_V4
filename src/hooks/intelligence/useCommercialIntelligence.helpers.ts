@@ -7,6 +7,7 @@ import { logger } from '@/lib/logger';
 import { aggregateSegments, aggregateClients } from '@/hooks/intelligence/intelligenceHelpers';
 import { degradeOrThrow } from '@/lib/intelligence/degradation';
 import { fetchAllPages } from '@/lib/db/fetch-all-pages';
+import { fetchProductSupplierNames } from './supplierNames';
 
 /** Tipos derivados dos agregadores — usados como fallback degradado. */
 type ClientAggregate = ReturnType<typeof aggregateClients>[number];
@@ -730,14 +731,9 @@ export async function fetchSupplierSales(args: {
   }
   if (!orderItems.length) return [];
 
-  const products = await fetchActiveProductRows<{
-    id: string;
-    supplier_reference: string | null;
-  }>('id, supplier_reference');
-  const productSupplierMap = new Map<string, string>();
-  products.forEach((p) => {
-    productSupplierMap.set(p.id, p.supplier_reference || 'Sem fornecedor');
-  });
+  const productSupplierMap = await fetchProductSupplierNames(
+    await fetchActiveProductRows('id, supplier_id'),
+  );
 
   const supplierMap = new Map<
     string,

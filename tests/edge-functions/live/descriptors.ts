@@ -28,9 +28,6 @@ const FREIGHT_VOLUME_BASE = {
   volumes: [{ height_cm: 10, width_cm: 20, length_cm: 30, weight_g: 500 }],
 } as const;
 
-// Token sintaticamente válido (hex, 32 chars) mas que nunca existiu no banco.
-const MAGAZINE_TOKEN_HEX = 'a'.repeat(32);
-
 export const DESCRIPTORS: Record<string, Descriptor> = {
   // ---------------- Públicas (read-only / catálogo / health) ----------------
   'health-check': {
@@ -66,34 +63,11 @@ export const DESCRIPTORS: Record<string, Descriptor> = {
     invalidInputs: [{ label: 'url ausente', body: undefined }],
   },
   'get-visitor-info': { method: 'GET' },
-  // Revista digital: 4 edges públicas (verify_jwt=false) com bodySchema próprio.
-  // Token hex de 32 chars é bem-formado mas inexistente → 401 invalid_or_expired
-  // (não-5xx), então a fronteira de auth "handler alcançado" fica comprovada.
-  'magazine-public-view': {
-    validBody: { token: MAGAZINE_TOKEN_HEX },
-    invalidInputs: [
-      { label: 'token curto', body: { token: 'abc' } },
-      { label: 'token não-hexadecimal', body: { token: 'z'.repeat(32) } },
-    ],
-  },
-  'magazine-public-react': {
-    validBody: { token: MAGAZINE_TOKEN_HEX, fingerprint: 'f'.repeat(32), kind: 'like' },
-    invalidInputs: [
-      { label: 'kind fora do enum', body: { token: MAGAZINE_TOKEN_HEX, fingerprint: 'f'.repeat(32), kind: 'nope' } },
-      { label: 'pageIndex negativo', body: { token: MAGAZINE_TOKEN_HEX, fingerprint: 'f'.repeat(32), kind: 'like', pageIndex: -1 } },
-    ],
-  },
-  'magazine-reader-state-read': {
-    validBody: { token: MAGAZINE_TOKEN_HEX, fingerprint: 'f'.repeat(32) },
-    // E090: fingerprint < 32 chars é rejeitado para impedir brute-force.
-    invalidInputs: [{ label: 'fingerprint curto', body: { token: MAGAZINE_TOKEN_HEX, fingerprint: 'abc' } }],
-  },
-  'magazine-reader-state-write': {
-    validBody: { token: MAGAZINE_TOKEN_HEX, fingerprint: 'f'.repeat(32), lastPageIndex: 0 },
-    invalidInputs: [
-      { label: 'lastPageIndex negativo', body: { token: MAGAZINE_TOKEN_HEX, fingerprint: 'f'.repeat(32), lastPageIndex: -1 } },
-    ],
-  },
+  // Revista digital: o link público foi desligado; as 4 edges respondem 410.
+  'magazine-public-view': { happyPath: { method: 'GET', expectStatus: [410] }, invalidInputs: [] },
+  'magazine-public-react': { happyPath: { method: 'GET', expectStatus: [410] }, invalidInputs: [] },
+  'magazine-reader-state-read': { happyPath: { method: 'GET', expectStatus: [410] }, invalidInputs: [] },
+  'magazine-reader-state-write': { happyPath: { method: 'GET', expectStatus: [410] }, invalidInputs: [] },
   'rate-limit-check': { validBody: { action: 'check', key: 'test' } },
   'log-login-attempt': { validBody: { email: 'x@example.com', success: false } },
   'detect-new-device': { validBody: { user_id: '00000000-0000-0000-0000-000000000000' } },
@@ -199,6 +173,11 @@ export const DESCRIPTORS: Record<string, Descriptor> = {
     // No happy-path: full catalog sync is expensive and destructive.
     invalidInputs: [],
   },
+  'ai-textos-produto': {
+    skipCors: true,
+    // Só o cron chama (x-cron-secret). Sem caminho feliz: gastaria IA e gravaria produto.
+    invalidInputs: [],
+  },
   'backfill-image-dimensions': {
     skipCors: true,
     // Same auth pattern as asia-ingestion.
@@ -270,6 +249,11 @@ export const DESCRIPTORS: Record<string, Descriptor> = {
     pendingDeploy: true,
   },
   'voice-agent': {},
+  'voice-transcribe': {
+    // Recebe multipart com áudio e consome crédito do DeepSeek: sem happy-path.
+    // Deploy por deploy-edge-functions.yml; até lá aceita 404 na fronteira de auth.
+    pendingDeploy: true,
+  },
   'visual-search': {},
   'product-visual-search': {
     // Roboflow-powered product image search

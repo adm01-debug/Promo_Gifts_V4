@@ -5,7 +5,7 @@
  * O preview A4 não é coluna permanente nesta etapa — abre pelo drawer.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { paginateMagazine } from '../../pagination';
 import { productToSnapshot } from '@/services/magazineService';
@@ -49,13 +49,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useProducts } from '@/hooks/products/useProducts';
+import { useMagazineCatalog, type CatalogSort } from '../../hooks/useMagazineCatalog';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/types/product-catalog';
 import type { Magazine, MagazineItem } from '@/types/magazine';
 import { getTemplate } from '../templates/TemplateRegistry';
 import { formatPrice, resolveItemImage } from '../templates/shared';
 import { VariantColorSelect } from '../VariantColorSelect';
+import { CardColorPicker } from '../CardColorPicker';
+import { withChosenColor } from '../../utils/chosenColor';
 import { useMagazineProductFavorites } from '../../useMagazineProductFavorites';
 import { useAuth } from '@/contexts/AuthContext';
 import { MagazinePageRenderer } from '../MagazinePageRenderer';
@@ -80,8 +82,6 @@ interface Props {
   onGoToDesign?: () => void;
 }
 
-type SortMode = 'name' | 'price-asc' | 'price-desc';
-
 const FAMILY_LABEL: Record<'catalog' | 'corporate' | 'editorial', string> = {
   editorial: 'Editorial',
   catalog: 'Catálogo',
@@ -89,7 +89,6 @@ const FAMILY_LABEL: Record<'catalog' | 'corporate' | 'editorial', string> = {
 };
 
 const MAX_VISIBLE_CATEGORIES = 7;
-const PRODUCT_RENDER_PAGE_SIZE = 48;
 
 function productPrice(p: Product): number | undefined {
   return p.sale_price ?? p.price;
@@ -108,68 +107,43 @@ export function ProductsStep({
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Map<string, Product>>(new Map());
+  const [cardColors, setCardColors] = useState<ReadonlyMap<string, string>>(new Map());
   const adding = useRef(false);
   const [isAdding, setIsAdding] = useState(false);
   const [category, setCategory] = useState<string | null>(null);
   const [onlyPersonalizable, setOnlyPersonalizable] = useState(false);
   const [hideAdded, setHideAdded] = useState(true);
-  const [sort, setSort] = useState<SortMode>('name');
+  const [sort, setSort] = useState<CatalogSort>('name');
   const [confirmClear, setConfirmClear] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
-  const [visibleProductCount, setVisibleProductCount] = useState(PRODUCT_RENDER_PAGE_SIZE);
   const { favorites, toggleFavorite } = useMagazineProductFavorites(user?.id ?? 'anonymous');
-
-  const {
-    data: products = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useProducts(
-    {
-      search: query,
-      // Sem `limit`, o bridge pagina o catálogo com hard cap e time budget.
-      // Isso permite ordenar por `sale_price ?? price` sobre o conjunto
-      // integral, em vez de prometer uma ordem global para apenas 80 itens.
-      sortBy: sort === 'price-asc' || sort === 'price-desc' ? 'name' : sort,
-    },
-    { throwOnError: false },
-    { requireComplete: true, enrichment: 'base' },
-  );
 
   const items = useMemo(() => magazine.items ?? [], [magazine.items]);
 
   const alreadyAdded = useMemo(() => new Set(items.map((i) => i.productId)), [items]);
 
-  const categoryOptions = useMemo(() => {
-    const set = new Map<string, number>();
-    for (const p of products) {
-      const c = p.category_name ?? null;
-      if (!c) continue;
-      set.set(c, (set.get(c) ?? 0) + 1);
-    }
-    return [...set.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [products]);
+  const {
+    products,
+    total,
+    isLoading,
+    isError,
+    refetch,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+    categoryOptions,
+    searchTotal,
+  } = useMagazineCatalog({
+    search: query,
+    category,
+    onlyPersonalizable,
+    sort,
+    excludedIds: hideAdded ? alreadyAdded : null,
+  });
 
-  const filtered = useMemo(() => {
-    const out = products.filter((p) => {
-      if (hideAdded && alreadyAdded.has(p.id)) return false;
-      if (category && p.category_name !== category) return false;
-      if (onlyPersonalizable && !p.hasPersonalization) return false;
-      return true;
-    });
-    return [...out].sort((a, b) => {
-      if (sort === 'name') return a.name.localeCompare(b.name, 'pt-BR');
-      const pa = productPrice(a) ?? 0;
-      const pb = productPrice(b) ?? 0;
-      return sort === 'price-asc' ? pa - pb : pb - pa;
-    });
-  }, [products, hideAdded, alreadyAdded, category, onlyPersonalizable, sort]);
-
-  useEffect(() => {
-    setVisibleProductCount(PRODUCT_RENDER_PAGE_SIZE);
-  }, [query, category, onlyPersonalizable, hideAdded, sort]);
-
-  const visibleProducts = filtered.slice(0, visibleProductCount);
+  // O servidor já filtra e ordena; aqui só somem os adicionados depois da consulta.
+  const visibleProducts = hideAdded ? products.filter((p) => !alreadyAdded.has(p.id)) : products;
+  const filteredTotal = total === null ? null : total - (products.length - visibleProducts.length);
 
   const toggle = (product: Product) => {
     const id = product.id;
@@ -186,7 +160,7 @@ export function ProductsStep({
     adding.current = true;
     setIsAdding(true);
     try {
-      await onAdd(toAdd);
+      await onAdd(toAdd.map((p) => withChosenColor(p, cardColors.get(p.id))));
       setSelected((prev) => {
         const next = new Map(prev);
         for (const product of toAdd) next.delete(product.id);
@@ -218,8 +192,14 @@ export function ProductsStep({
       await onRemoveMany(items.map((item) => item.id));
       setConfirmClear(false);
       toast.success('Todos os produtos foram removidos da revista.');
-    } catch {
-      toast.error('Não foi possível limpar a revista. Nenhum produto foi removido.');
+    } catch (error) {
+      // A resposta pode ter se perdido depois de gravar: não afirma que nada saiu.
+      toast.error('Não foi possível limpar a revista.', {
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Confira a lista antes de tentar de novo.',
+      });
     } finally {
       setIsClearing(false);
     }
@@ -235,7 +215,7 @@ export function ProductsStep({
       id: `pending-${p.id}`,
       productId: p.id,
       productSnapshot: productToSnapshot(p),
-      variantColorName: null,
+      variantColorName: cardColors.get(p.id) ?? null,
       position: totalItems + index,
       pageNumber: null,
       overrides: {},
@@ -337,7 +317,7 @@ export function ProductsStep({
               aria-label="Buscar produtos"
             />
           </div>
-          <Select value={sort} onValueChange={(v) => setSort(v as SortMode)}>
+          <Select value={sort} onValueChange={(v) => setSort(v as CatalogSort)}>
             <SelectTrigger
               className={cn(PG_SELECT, 'h-11 w-[200px]')}
               aria-label="Ordenar produtos"
@@ -369,7 +349,7 @@ export function ProductsStep({
             aria-pressed={category === null}
             className={pgPill(category === null, 'h-10')}
           >
-            Todos ({products.length})
+            Todos{searchTotal === null ? '' : ` (${searchTotal})`}
           </button>
           {visibleCategories.map(([cat, count]) => {
             const active = category === cat;
@@ -426,9 +406,9 @@ export function ProductsStep({
               visibleProducts.map((p) => {
                 const isIn = alreadyAdded.has(p.id);
                 const isSel = selected.has(p.id);
-                const image = p.primary_image_url || p.image_url;
-                const swatches = (p.colors ?? []).slice(0, 3);
-                const extraSwatches = Math.max(0, (p.colors ?? []).length - swatches.length);
+                const colorName = cardColors.get(p.id);
+                const colorImage = p.colors?.find((c) => c.name === colorName)?.image;
+                const image = colorImage || p.primary_image_url || p.image_url;
                 return (
                   <div
                     key={p.id}
@@ -503,32 +483,13 @@ export function ProductsStep({
                       <span className="text-[14px] font-semibold text-primary">
                         {formatPrice(productPrice(p))}
                       </span>
-                      <span
-                        className="flex items-center gap-1"
-                        role="img"
-                        aria-label={
-                          swatches.length > 0
-                            ? `Cores disponíveis: ${swatches.map((c) => c.name).join(', ')}${
-                                extraSwatches > 0 ? ` e mais ${extraSwatches}` : ''
-                              }`
-                            : 'Sem cores cadastradas'
-                        }
-                      >
-                        {swatches.map((c) => (
-                          <span
-                            key={c.name}
-                            className="h-3.5 w-3.5 rounded-full ring-1 ring-border-strong"
-                            style={{ background: c.hex }}
-                            title={c.name}
-                            aria-hidden
-                          />
-                        ))}
-                        {extraSwatches > 0 && (
-                          <span className="text-[10px] text-muted-foreground" aria-hidden>
-                            +{extraSwatches}
-                          </span>
-                        )}
-                      </span>
+                      <CardColorPicker
+                        productName={p.name}
+                        colors={p.colors ?? []}
+                        selected={colorName}
+                        disabled={isIn}
+                        onSelect={(name) => setCardColors((prev) => new Map(prev).set(p.id, name))}
+                      />
                       <button
                         type="button"
                         onClick={() => handleQuickAdd(p)}
@@ -561,14 +522,13 @@ export function ProductsStep({
                 </Button>
               </div>
             )}
-            {!isError && !isLoading && filtered.length === 0 && (
+            {!isError && !isLoading && visibleProducts.length === 0 && (
               <div className="col-span-full rounded-md border border-dashed border-border-strong p-8 text-center text-[13px] text-muted-foreground">
                 Nenhum produto corresponde aos filtros.
               </div>
             )}
             {!isError &&
               isLoading &&
-              filtered.length === 0 &&
               Array.from({ length: 8 }, (_, i) => (
                 <div
                   key={i}
@@ -583,17 +543,17 @@ export function ProductsStep({
                 </div>
               ))}
           </div>
-          {!isError && !isLoading && visibleProducts.length < filtered.length && (
+          {!isError && hasMore && (
             <div className="flex justify-center pt-4">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() =>
-                  setVisibleProductCount((current) => current + PRODUCT_RENDER_PAGE_SIZE)
-                }
-                aria-label={`Mostrar mais produtos. ${filtered.length - visibleProducts.length} restantes`}
+                disabled={isLoadingMore}
+                onClick={() => {
+                  loadMore().catch(() => toast.error('Não foi possível carregar mais produtos.'));
+                }}
               >
-                Mostrar mais ({filtered.length - visibleProducts.length})
+                {isLoadingMore ? 'Carregando…' : 'Mostrar mais'}
               </Button>
             </div>
           )}
@@ -605,7 +565,7 @@ export function ProductsStep({
               ? 'Catálogo indisponível'
               : isLoading
                 ? 'Carregando…'
-                : `${visibleProducts.length} de ${filtered.length} produto${filtered.length === 1 ? '' : 's'} · ${selected.size} selecionado${selected.size === 1 ? '' : 's'}`}
+                : `${visibleProducts.length} de ${filteredTotal ?? visibleProducts.length} produto${filteredTotal === 1 ? '' : 's'} · ${selected.size} selecionado${selected.size === 1 ? '' : 's'}`}
           </span>
           <Button
             size="sm"

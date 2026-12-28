@@ -57,11 +57,7 @@ o `ddl-out-of-band-detector` (advisory semanal) detecta. Lista canônica:
 
 ## 5. Storage
 
-| Bucket | Público? | Observação |
-|---|---|---|
-| `mockups` | conforme policy | upload via `generate-mockup`/`secure-upload` |
-| `magazines` | público (capas/páginas publicadas) | servido por `magazine-public-view` |
-| `uploads` | privado | via `secure-upload` com magic-bytes + MIME |
+Nenhum bucket público (12 buckets, conferido em 27/12/2026). Tabela por bucket: `storage/PUBLIC_BUCKETS.md`.
 
 ## 6. API / PostgREST
 
@@ -82,3 +78,11 @@ para os limites por endpoint público.
   novo fora de migration), atualizar aqui no mesmo PR.
 - Auditoria trimestral: conferir painel × este doc (o mesmo espírito do
   `policies-baseline` para RLS).
+
+### Registro das auditorias trimestrais
+
+Abrir o painel, conferir cada seção acima e anotar. Divergência vira correção do doc ou do painel no mesmo mês.
+
+| Data | Conferido | Ficou pendente | Próxima |
+|---|---|---|---|
+| 2026-12-27 | §3 (178 jobs no banco) e §5 (buckets), por consulta | §1, §2, §4, §6, §7 (exigem o painel) | 2027-03 |

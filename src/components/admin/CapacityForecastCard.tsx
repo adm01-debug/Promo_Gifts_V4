@@ -41,7 +41,7 @@ export function CapacityForecastCard(): ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">
           💾 Capacidade do banco
-          <span className="ml-2 text-xs font-normal text-gray-500">
+          <span className="ml-2 text-xs font-normal text-muted-foreground">
             · projeção de {CAPACITY_DAYS_AHEAD} dias
           </span>
         </h2>
@@ -51,13 +51,15 @@ export function CapacityForecastCard(): ReactElement {
             refetch().catch(() => undefined);
           }}
           disabled={isRefetching}
-          className="rounded border bg-white px-3 py-1 text-sm shadow-sm hover:bg-gray-50 disabled:opacity-50"
+          className="rounded border bg-card px-3 py-1 text-sm shadow-sm hover:bg-muted disabled:opacity-50"
         >
           {isRefetching ? 'Atualizando...' : 'Atualizar'}
         </button>
       </div>
 
-      {isLoading && <p className="text-sm text-gray-500">Carregando previsão de capacidade...</p>}
+      {isLoading && (
+        <p className="text-sm text-muted-foreground">Carregando previsão de capacidade...</p>
+      )}
 
       {isError && (
         <p
@@ -69,14 +71,14 @@ export function CapacityForecastCard(): ReactElement {
       )}
 
       {!isLoading && !isError && rows.length === 0 && (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           A previsão de capacidade não devolveu nenhuma métrica.
         </p>
       )}
 
       {sizeRow && (
-        <div className="rounded border bg-white p-3 text-sm">
-          <div className="text-gray-500">Tamanho do banco</div>
+        <div className="rounded border bg-card p-3 text-sm">
+          <div className="text-muted-foreground">Tamanho do banco</div>
           <div className="text-lg font-semibold" data-testid="capacity-db-size">
             {nf.format(sizeRow.current_value)} MB
           </div>
@@ -86,7 +88,7 @@ export function CapacityForecastCard(): ReactElement {
       {projectionRows.length > 0 && (
         <div className="overflow-x-auto rounded-md border">
           <table className="min-w-full text-sm" data-testid="capacity-table">
-            <thead className="bg-gray-50 text-xs uppercase text-gray-600">
+            <thead className="bg-muted text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left">Métrica</th>
                 <th className="px-3 py-2 text-right">Atual</th>
@@ -98,7 +100,7 @@ export function CapacityForecastCard(): ReactElement {
             </thead>
             <tbody className="divide-y">
               {projectionRows.map((row) => (
-                <tr key={row.metric} className="hover:bg-gray-50">
+                <tr key={row.metric} className="hover:bg-muted">
                   <td className="px-3 py-2">{capacityMetricLabel(row.metric)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {nf.format(row.current_value)}
@@ -109,7 +111,7 @@ export function CapacityForecastCard(): ReactElement {
                   <td className="px-3 py-2 text-right tabular-nums">
                     {nf.format(row.projected_value)}
                   </td>
-                  <td className="px-3 py-2 text-right text-xs text-gray-500">
+                  <td className="px-3 py-2 text-right text-xs text-muted-foreground">
                     {formatDay(row.projection_date)}
                   </td>
                   <td className="px-3 py-2">

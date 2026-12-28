@@ -24,6 +24,7 @@ import {
   type DetailFormState,
 } from './types';
 import { parseProductionDays } from './productionDays';
+import { FREIGHT_QUERY_KEYS } from '@/hooks/freight/keys';
 
 export function useEngravingWizard(productId: string | undefined, isEdit: boolean) {
   const queryClient = useQueryClient();
@@ -101,8 +102,11 @@ export function useEngravingWizard(productId: string | undefined, isEdit: boolea
   const displayAreas: EnrichedArea[] = isEdit && productId ? savedAreas : enrichedLocalAreas;
 
   // Mutations
-  const invalidate = () =>
+  const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['print-area-techniques', productId] });
+    // O prazo de produção fica 24h em cache e depende da técnica salva no produto.
+    queryClient.invalidateQueries({ queryKey: FREIGHT_QUERY_KEYS.productionLeadTime.all });
+  };
 
   const createMutation = useMutation({
     mutationFn: async (area: Omit<PrintAreaTechnique, 'created_at' | 'id' | 'updated_at'>) => {

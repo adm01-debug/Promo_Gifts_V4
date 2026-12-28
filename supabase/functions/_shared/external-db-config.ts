@@ -91,7 +91,6 @@ export const PRODUCT_VIEWS = [
   'v_product_videos_cdn',
   'v_product_attributes_formatted',
   'v_kit_with_components',
-  'v_kit_component_print_areas',
   'v_customization_price_summary',
   'v_variant_pricing_complete',
   'v_technique_stats',

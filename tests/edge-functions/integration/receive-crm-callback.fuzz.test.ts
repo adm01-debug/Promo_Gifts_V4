@@ -663,7 +663,7 @@ describe("FUZZ — 500 payloads INVÁLIDOS devem ser rejeitados", () => {
 // ─────────────────────────────────────────────────────────────────────────
 describe("Migration SQL — crm_callback_events", () => {
   const SQL = readFileSync(
-    resolve(__dirname, "../../../qa/migrations-draft/2026-07-06_crm_callback_events.sql"),
+    resolve(__dirname, "../../../qa/migrations-draft/_archived/2026-07-06_crm_callback_events.sql"),
     "utf8",
   );
 

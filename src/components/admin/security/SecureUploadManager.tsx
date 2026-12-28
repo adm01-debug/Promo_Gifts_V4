@@ -30,7 +30,7 @@ interface FileScanLog {
   storage_path: string | null;
   file_hash: string | null;
   scan_result: string;
-  scan_response?: { status_code?: number; bucket?: string | null; malicious?: number } | null;
+  scan_response?: { status_code?: number; bucket?: string | null; reason?: string } | null;
 }
 
 export function SecureUploadManager() {
@@ -77,15 +77,14 @@ export function SecureUploadManager() {
       });
 
       if (error) {
-        if (error.status === 403) {
-          toast.error('Upload Bloqueado: Ameaça detectada ou falha na verificação!');
-        } else {
-          toast.error('Erro no upload');
-        }
+        // 4xx traz o motivo da recusa já em português; o resto é falha interna.
+        const refusal = error.status >= 400 && error.status < 500 ? error.message : '';
+        toast.error(refusal || 'Erro no envio');
+        fetchLogs();
         return;
       }
 
-      toast.success('Upload realizado com sucesso e verificado!');
+      toast.success('Arquivo aprovado');
       fetchLogs();
     } catch (error) {
       logger.error('Test upload error:', error);
@@ -113,7 +112,7 @@ export function SecureUploadManager() {
               Teste de Upload Seguro
             </CardTitle>
             <CardDescription>
-              Simule um upload para validar a lógica de verificação VirusTotal e auditoria.
+              Envie um arquivo para testar a conferência e o registro.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -148,10 +147,10 @@ export function SecureUploadManager() {
             <div className="flex items-start gap-2 rounded bg-muted p-3 text-xs text-muted-foreground">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <div>
-                <p className="font-medium text-foreground">Aviso de Segurança:</p>
+                <p className="font-medium text-foreground">O que é conferido:</p>
                 <p>
-                  Arquivos suspeitos serão automaticamente movidos para o bucket de{' '}
-                  <strong>quarantine</strong> e o acesso público será bloqueado.
+                  Tipo real, tamanho, extensão dupla e conteúdo ativo em SVG e PDF. O que não passa
+                  é recusado com o motivo.
                 </p>
               </div>
             </div>
@@ -175,18 +174,12 @@ export function SecureUploadManager() {
                 <Badge variant="outline">Privado</Badge>
               </div>
               <div className="flex items-center justify-between border-b p-2">
-                <span className="text-sm text-muted-foreground">Bucket: quarantine</span>
-                <Badge variant="destructive">Restrito (Admin Only)</Badge>
-              </div>
-              <div className="flex items-center justify-between border-b p-2">
                 <span className="text-sm text-muted-foreground">Edge Function: secure-upload</span>
                 <Badge className="border-success/30 bg-success/20 text-success">Ativa</Badge>
               </div>
               <div className="flex items-center justify-between p-2">
-                <span className="text-sm text-muted-foreground">Verificação Antimalware</span>
-                <Badge className="border-primary/30 bg-primary/20 text-primary">
-                  VirusTotal V3
-                </Badge>
+                <span className="text-sm text-muted-foreground">Conferência do arquivo</span>
+                <Badge className="border-primary/30 bg-primary/20 text-primary">No envio</Badge>
               </div>
             </div>
           </CardContent>
@@ -199,11 +192,9 @@ export function SecureUploadManager() {
           <div>
             <CardTitle className="flex items-center gap-2 text-lg">
               <History className="h-5 w-5" />
-              Audit Log (Últimos 20 scans)
+              Registro (últimos 20 envios)
             </CardTitle>
-            <CardDescription>
-              Monitoramento em tempo real das varreduras de arquivos.
-            </CardDescription>
+            <CardDescription>Resultado da conferência de cada arquivo enviado.</CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={fetchLogs} disabled={isLoading}>
             <RefreshCw className={cn('mr-2 h-4 w-4', isLoading && 'animate-spin')} />
@@ -229,7 +220,7 @@ export function SecureUploadManager() {
                   <th className="p-3 text-left font-medium">Arquivo</th>
                   <th className="p-3 text-left font-medium">Bucket</th>
                   <th className="p-3 text-left font-medium">Status</th>
-                  <th className="p-3 text-left font-medium">Malicious</th>
+                  <th className="p-3 text-left font-medium">Motivo</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -268,23 +259,19 @@ export function SecureUploadManager() {
                       <td className="p-3">
                         {log.scan_response?.status_code === 200 ? (
                           <Badge className="gap-1 border-success/20 bg-success/10 text-success hover:bg-success/20">
-                            <CheckCircle2 className="h-3 w-3" /> OK
+                            <CheckCircle2 className="h-3 w-3" /> Aprovado
                           </Badge>
                         ) : (
                           <Badge variant="destructive" className="gap-1">
                             <XCircle className="h-3 w-3" />{' '}
-                            {log.scan_response?.status_code === 403 ? 'Bloqueado' : 'Erro'}
+                            {(log.scan_response?.status_code ?? 500) < 500 ? 'Recusado' : 'Erro'}
                           </Badge>
                         )}
                       </td>
                       <td className="p-3">
-                        {(log.scan_response?.malicious ?? 0) > 0 ? (
-                          <span className="font-bold text-destructive">
-                            {log.scan_response?.malicious}!
-                          </span>
-                        ) : (
-                          <span className="text-success">0</span>
-                        )}
+                        <span className="text-muted-foreground">
+                          {log.scan_response?.reason ?? '—'}
+                        </span>
                       </td>
                     </tr>
                   ))

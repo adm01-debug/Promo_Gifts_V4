@@ -21,9 +21,9 @@ import { Sel } from '../fixtures/selectors';
 
 const KNOWN_IDS = [
   'editorial-vogue',
-  'editorial-drop-cap',
-  'catalog-grid',
-  'corporate-clean',
+  'editorial-mono',
+  'catalog-grid-3x3',
+  'corporate-executive',
 ] as const;
 
 test.describe('Magazine Templates Gallery — Visual @visual', () => {

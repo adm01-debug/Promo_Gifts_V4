@@ -35,6 +35,8 @@ interface ProductQuickActionsProps {
   onRetryTags?: () => void;
   onRetryNiches?: () => void;
   selectedVariant?: {
+    /** Cor/variação escolhida: as faixas de preço são as dela. */
+    variantId?: string | null;
     variantName?: string | null;
     colorHex?: string | null;
     thumbnailUrl?: string | null;
@@ -227,6 +229,7 @@ export function ProductQuickActions({
           </DialogHeader>
           <InlinePriceCalculator
             productId={productId}
+            variantId={selectedVariant?.variantId ?? undefined}
             productName={productName}
             basePrice={basePrice}
             minQuantity={minQuantity}

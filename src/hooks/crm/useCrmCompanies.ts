@@ -17,6 +17,9 @@ import { logger } from '@/lib/logger';
 import { maskSensitiveText } from '@/lib/sensitive-masking';
 import { toErrorMessage } from '@/lib/to-error-message';
 
+/** Tamanho da lista carregada de uma vez (ordem alfabética). */
+export const CRM_COMPANIES_PAGE = 200;
+
 /**
  * Lista empresas do CRM com filtros opcionais
  */
@@ -50,7 +53,7 @@ export function useCrmCompanies(filters?: CrmCompanyFilters) {
       const results = await selectCrm<CrmCompany>('companies', {
         filters: Object.keys(queryFilters).length > 0 ? queryFilters : undefined,
         orderBy: { column: 'razao_social', ascending: true },
-        limit: 200,
+        limit: CRM_COMPANIES_PAGE,
       });
       logger.debug('[CRM-DB] useCrmCompanies: Busca concluída (select). Total:', results.length);
       return results;

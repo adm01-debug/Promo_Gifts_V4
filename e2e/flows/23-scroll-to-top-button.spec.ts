@@ -29,7 +29,7 @@ const MAIN_MODULES = [
   "/orcamentos",
   "/colecoes",
   "/favoritos",
-  "/kits",
+  "/meus-kits",
 ] as const;
 
 test.describe("ScrollToTopButton — módulos principais", () => {

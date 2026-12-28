@@ -20,7 +20,8 @@ import {
   transformToKitBox,
   transformToKitItem,
 } from '@/hooks/kit-builder/useKitBuilderTransformers';
-import { fetchKitStockVariants, evaluateKitStock } from '@/hooks/kit-builder/useKitStockValidation';
+import { fetchKitStockVariants } from '@/hooks/kit-builder/useKitStockValidation';
+import { applyItemStock } from '@/hooks/kit-builder/applyItemStock';
 import { logger } from '@/lib/logger';
 import { fetchAllowedVariantsByProduct, withAllowedVariants } from '@/lib/kit-builder/allowed-variants';
 
@@ -31,7 +32,7 @@ const PAGE_CONCURRENCY = 6;
 // module from PostgREST 42703 regressions. The Gold view intentionally exposes
 // `sale_price`, not the private/legacy `base_price` field.
 export const KIT_PACKAGING_SELECT =
-  'id, name, sku, sale_price, primary_image_url, images, dimensions, weight_g, materials, internal_width_cm, internal_height_cm, internal_length_cm, packing_type, packing_classification, packaging_finish, product_type, box_weight_kg';
+  'id, name, sku, sale_price, primary_image_url, images, dimensions, weight_g, materials, internal_width_cm, internal_height_cm, internal_length_cm, packing_type, packing_classification, packaging_finish, product_type, box_weight_kg, stock_quantity';
 
 // `category_name` não existe em `v_products_public` — só a tabela-base
 // `products` tem essa coluna (auditoria de 2026-09-24, PostgREST 42703 em
@@ -40,7 +41,7 @@ export const KIT_PACKAGING_SELECT =
 // o alias `category_name:leaf_category_name` mantém a chave que
 // useKitBuilderTransformers.ts já lê, sem tocar no transformer/tipo.
 export const KIT_ITEM_SELECT =
-  'id, name, sku, sale_price, primary_image_url, images, dimensions, category_id, category_name:leaf_category_name, weight_g, materials, width_cm, height_cm, length_cm, colors, packing_classification, packing_type, product_type, allows_personalization';
+  'id, name, sku, sale_price, primary_image_url, images, dimensions, category_id, category_name:leaf_category_name, weight_g, materials, width_cm, height_cm, length_cm, capacity_ml, colors, packing_classification, packing_type, product_type, allows_personalization, tags';
 
 export function isCanonicalPackagingProduct(product: ExternalProductForKit): boolean {
   return product.product_type === 'packaging';
@@ -180,7 +181,7 @@ export function filterItems(items: KitItem[], search: string): KitItem[] {
   if (!search) return items;
   const q = normalizeKitSearchTerm(search);
   return items.filter((item) =>
-    [item.name, item.sku, item.category, item.material]
+    [item.name, item.sku, item.category, item.material, ...(item.tags ?? [])]
       .filter((value): value is string => typeof value === 'string')
       .some((value) => normalizeKitSearchTerm(value).includes(q)),
   );
@@ -246,7 +247,7 @@ export function useKitComponentPrintAreas(productId: string | null) {
   });
 }
 
-export function useKitBuilderQueries() {
+export function useKitBuilderQueries(catalogEnabled = true) {
   // Debounced search state
   const [boxSearchInput, setBoxSearchInput] = useState('');
   const [itemSearchInput, setItemSearchInput] = useState('');
@@ -298,6 +299,7 @@ export function useKitBuilderQueries() {
     refetch: refetchBoxes,
   } = useQuery({
     queryKey: ['kit-builder', 'boxes', 'complete-catalog'],
+    enabled: catalogEnabled,
     queryFn: async () => {
       try {
         const products = await fetchAllActiveProducts(KIT_PACKAGING_SELECT, '', {
@@ -324,6 +326,7 @@ export function useKitBuilderQueries() {
     refetch: refetchItems,
   } = useQuery({
     queryKey: ['kit-builder', 'items', 'complete-catalog'],
+    enabled: catalogEnabled,
     queryFn: async () => {
       try {
         const products = await fetchAllActiveProducts(KIT_ITEM_SELECT, '');
@@ -359,28 +362,10 @@ export function useKitBuilderQueries() {
     retry: 1,
   });
 
-  // `null` (desconhecido) e `0` (sem estoque) nunca podem ser confundidos —
-  // mesma semântica já validada em `evaluateKitStock`/`useKitStockValidation`.
-  // Quando as retries se esgotam, a query erra e `itemStockData` nunca chega
-  // a existir; sem tratar isso à parte, `stock` ficaria `undefined` (lido
-  // pelo StockBadge como "carregando") para sempre, mesmo sem requisição em
-  // andamento — precisa virar `null` (desconhecido) assim que a busca falhar.
-  const completeItemCatalog = useMemo(() => {
-    if (itemStockErrored) {
-      return rawItemCatalog.map((item) => ({ ...item, stock: null }));
-    }
-    if (!itemStockData) return rawItemCatalog;
-    const { stockByProduct, unknownProductIds } = evaluateKitStock(
-      itemStockData,
-      rawItemCatalog,
-      null,
-      1,
-    );
-    return rawItemCatalog.map((item) => ({
-      ...item,
-      stock: unknownProductIds.has(item.id) ? null : (stockByProduct.get(item.id) ?? 0),
-    }));
-  }, [rawItemCatalog, itemStockData, itemStockErrored]);
+  const completeItemCatalog = useMemo(
+    () => applyItemStock(rawItemCatalog, itemStockData, itemStockErrored),
+    [rawItemCatalog, itemStockData, itemStockErrored],
+  );
 
   // Selector filters are projections over the complete cached catalogs. The
   // AI resolver receives the unfiltered arrays below, so a previous human

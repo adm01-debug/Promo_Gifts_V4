@@ -29,6 +29,8 @@ const COLUMNS = 'id,checked_at,violation_count,violations';
 
 export interface UseAnonExposureAuditResult {
   snapshots: AnonAuditSnapshot[];
+  /** A verificação logo antes da última exibida, quando existe. */
+  previous?: AnonAuditSnapshot;
   limit: number;
   isLoading: boolean;
   error: Error | null;
@@ -45,7 +47,7 @@ export function useAnonExposureAudit(
         .from('anon_catalog_grant_audit_log')
         .select(COLUMNS)
         .order('checked_at', { ascending: false })
-        .limit(limit);
+        .limit(limit + 1);
       if (queryError) throw new Error(queryError.message);
       return (rowsData ?? []).map((row) => ({
         id: row.id,
@@ -60,7 +62,8 @@ export function useAnonExposureAudit(
   });
 
   return {
-    snapshots: data ?? [],
+    snapshots: data?.slice(0, limit) ?? [],
+    previous: data?.[limit],
     limit,
     isLoading,
     error: error ?? null,

@@ -10,6 +10,7 @@ import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { getCredential } from "../_shared/credentials.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const corsHeaders = buildPublicCorsHeaders();
 
@@ -119,11 +120,7 @@ Deno.serve(async (req) => {
     );
 
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    log.error("sync_error", { message: errorMessage });
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    log.error("sync_error", { err: error });
+    return safeErrorResponse(error, { corsHeaders, req, logLabel: "[sync-external-db] error" });
   }
 });

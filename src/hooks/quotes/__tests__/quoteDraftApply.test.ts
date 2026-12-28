@@ -243,10 +243,23 @@ describe('applyDraftToBuilder', () => {
     expect(target.setShippingType).not.toHaveBeenCalled();
   });
 
-  it('ignora markup zero ou negativo, como o onRestore original', () => {
+  it('ignora markup negativo', () => {
     const { target } = makeTarget();
-    applyDraftToBuilder({ negotiationMarkup: 0 }, target);
+    applyDraftToBuilder({ negotiationMarkup: -5 }, target);
     expect(target.setNegotiationMarkup).not.toHaveBeenCalled();
+  });
+
+  it('campo apagado continua apagado depois de restaurar', () => {
+    const { target } = makeTarget();
+    applyDraftToBuilder(
+      { negotiationMarkup: 0, notes: '', paymentMethod: '', paymentTerms: '', deliveryTime: '' },
+      target,
+    );
+    expect(target.setNegotiationMarkup).toHaveBeenCalledWith(0);
+    expect(target.setNotes).toHaveBeenCalledWith('');
+    expect(target.setPaymentMethod).toHaveBeenCalledWith('');
+    expect(target.setPaymentTerms).toHaveBeenCalledWith('');
+    expect(target.setDeliveryTime).toHaveBeenCalledWith('');
   });
 
   it('aplica itens e cliente do rascunho', () => {
@@ -387,5 +400,60 @@ describe('inspectStoredQuoteDraft — distingue ausente de ilegível', () => {
     expect(readStoredQuoteDraft(KEY)).toBeNull();
     localStorage.clear();
     expect(readStoredQuoteDraft(KEY)).toBeNull();
+  });
+});
+
+describe('rascunho de orçamento vindo do banco', () => {
+  const doBanco = {
+    product_id: 'p1',
+    product_name: 'Caneca',
+    quantity: 10,
+    unit_price: 12.5,
+    product_sku: null,
+    product_image_url: null,
+    color_name: null,
+    color_hex: null,
+    notes: null,
+    sort_order: null,
+    mockup_urls: null,
+    personalizations: [
+      { technique_id: 't1', location_code: null, width_cm: null, area_cm2: null, notes: null },
+    ],
+  };
+
+  it('campos vazios em null não tornam o rascunho ilegível', () => {
+    storeDraft({ items: [doBanco] });
+    expect(inspectStoredQuoteDraft(KEY).estado).toBe('ok');
+  });
+
+  it('a mesma tela não vira "alteração não salva" por null ou ordem das chaves', () => {
+    storeDraft({ items: [doBanco] });
+    const lido = readStoredQuoteDraft(KEY);
+    expect(lido).not.toBeNull();
+    expect(
+      draftDiffersFromCurrent(lido?.data ?? {}, { ...emptyCurrent, items: [doBanco] as never }),
+    ).toBe(false);
+  });
+
+  it('mudar só o modo de entrega, a validade ou o contato abre a recuperação', () => {
+    const tela = {
+      ...emptyCurrent,
+      deliveryMode: 'prazo' as const,
+      validityDays: '7',
+      contactInfo: { id: 'c1', name: 'Ana', phone: '11' },
+    };
+    expect(draftDiffersFromCurrent({ deliveryMode: 'data' }, tela)).toBe(true);
+    expect(draftDiffersFromCurrent({ validityDays: '5' }, tela)).toBe(true);
+    expect(
+      draftDiffersFromCurrent({ contactInfo: { id: 'c1', name: 'Ana', phone: '22' } }, tela),
+    ).toBe(true);
+    expect(draftDiffersFromCurrent({}, tela)).toBe(false);
+    // o orçamento reaberto traz o contato sem id: não é alteração
+    expect(
+      draftDiffersFromCurrent(
+        { contactInfo: { id: 'c1', name: 'Ana', phone: '11' } },
+        { ...tela, contactInfo: { id: '', name: 'Ana', phone: '11' } },
+      ),
+    ).toBe(false);
   });
 });

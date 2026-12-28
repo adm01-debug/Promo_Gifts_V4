@@ -14,9 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Share2, Download, Link2, Mail, MessageCircle, FileText } from 'lucide-react';
 import { toast } from 'sonner';
+import { saveMockupPdf } from '@/lib/mockup-pdf';
 import { resolveMockupAssetUrl } from '@/lib/mockup-storage';
-
-const getJsPDF = () => import('jspdf').then((m) => m.default);
 
 interface ShareMenuProps {
   mockupUrl: string;
@@ -75,26 +74,16 @@ export function ShareMenu({ mockupUrl, productName, techniqueName, className }: 
         img.onerror = reject;
       });
 
-      const jsPDF = await getJsPDF();
-      const pdf = new jsPDF({
-        orientation: img.width > img.height ? 'landscape' : 'portrait',
-        unit: 'px',
-        format: [img.width + 80, img.height + 140],
-      });
-
-      // Header
-      pdf.setFontSize(16);
-      pdf.text(productName || 'Mockup', 40, 40);
-      if (techniqueName) {
-        pdf.setFontSize(10);
-        pdf.setTextColor(120);
-        pdf.text(`Técnica: ${techniqueName}`, 40, 60);
-      }
-
-      // Image
-      pdf.addImage(img, 'PNG', 40, 80, img.width, img.height);
-
-      pdf.save(`${fileName}.pdf`);
+      await saveMockupPdf(
+        { data: img, format: 'PNG', width: img.width, height: img.height },
+        {
+          fileName,
+          heading: {
+            title: productName || 'Mockup',
+            subtitle: techniqueName ? `Técnica: ${techniqueName}` : undefined,
+          },
+        },
+      );
       toast.success('PDF gerado!');
     } catch (err: unknown) {
       logger.error('[ShareMenu] Falha ao gerar PDF:', err);

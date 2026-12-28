@@ -85,7 +85,11 @@ export function useQuoteTemplates() {
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { user, isAdmin } = useAuth();
+  // A falha da visão geral não pode esconder os modelos próprios que carregaram.
+  const [allError, setAllError] = useState<string | null>(null);
+  // Visão de todos os templates/vendedores é de supervisor ou acima (can_view_all_sales,
+  // profiles via is_admin_or_above); o nome isAdmin segue exportado para as telas.
+  const { user, isSupervisorOrAbove: isAdmin } = useAuth();
   const { toast } = useToast();
 
   const fetchTemplates = useCallback(async () => {
@@ -122,6 +126,7 @@ export function useQuoteTemplates() {
     }
 
     try {
+      setAllError(null);
       const { data, error: qErr } = await supabase
         .from('quote_templates')
         .select('*')
@@ -132,8 +137,7 @@ export function useQuoteTemplates() {
       setAllTemplates(transformTemplates(data || []));
     } catch (err) {
       logger.error('Error fetching all templates:', err);
-      // Etapa 079: usa o MESMO estado de erro de fetchTemplates (sem criar errorAll).
-      setError('Erro ao carregar templates');
+      setAllError('Erro ao carregar templates');
     }
   }, [user, isAdmin]);
 
@@ -273,15 +277,6 @@ export function useQuoteTemplates() {
       }
 
       try {
-        if (updates.is_default) {
-          const resetPayload: TablesUpdate<'quote_templates'> = { is_default: false };
-          await supabase
-            .from('quote_templates')
-            .update(resetPayload)
-            .eq('seller_id', user.id)
-            .eq('is_default', true);
-        }
-
         const updatePayload: TablesUpdate<'quote_templates'> = {
           ...(updates as TablesUpdate<'quote_templates'>),
           updated_at: new Date().toISOString(),
@@ -300,8 +295,18 @@ export function useQuoteTemplates() {
         if (!result?.[0])
           throw new Error('Nenhum template foi atualizado. Verifique sua permissão de edição.');
 
+        // Só tira o padrão anterior depois que o novo foi aceito pelo banco.
+        if (updates.is_default) {
+          await supabase
+            .from('quote_templates')
+            .update({ is_default: false })
+            .eq('seller_id', user.id)
+            .eq('is_default', true)
+            .neq('id', id);
+        }
+
         toast({ title: 'Template atualizado', description: 'Alterações salvas com sucesso' });
-        await fetchTemplates();
+        await Promise.all([fetchTemplates(), fetchAllTemplates()]);
         return result?.[0] ? transformTemplates([result[0]])[0] : null;
       } catch (err) {
         logger.error('Error updating template:', err);
@@ -313,7 +318,7 @@ export function useQuoteTemplates() {
         return null;
       }
     },
-    [user, toast, fetchTemplates],
+    [user, toast, fetchTemplates, fetchAllTemplates],
   );
 
   const deleteTemplate = useCallback(
@@ -331,7 +336,7 @@ export function useQuoteTemplates() {
           throw new Error('Nenhum template foi excluído. Verifique sua permissão de exclusão.');
 
         toast({ title: 'Template excluído', description: 'Template removido com sucesso' });
-        await fetchTemplates();
+        await Promise.all([fetchTemplates(), fetchAllTemplates()]);
         return true;
       } catch (err) {
         logger.error('Error deleting template:', err);
@@ -343,7 +348,7 @@ export function useQuoteTemplates() {
         return false;
       }
     },
-    [user, toast, fetchTemplates],
+    [user, toast, fetchTemplates, fetchAllTemplates],
   );
 
   const setDefaultTemplate = useCallback(
@@ -470,6 +475,8 @@ export function useQuoteTemplates() {
     sellers,
     loading,
     error,
+    allError,
+    userId: user?.id,
     isAdmin,
     fetchTemplates,
     fetchAllTemplates,

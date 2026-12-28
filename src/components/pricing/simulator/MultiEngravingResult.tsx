@@ -66,6 +66,7 @@ export function MultiEngravingResult({
     const calculateAll = async () => {
       if (engravings.length === 0) {
         setCalculations([]);
+        setIsCalculating(false); // o cálculo superado não desliga mais o indicador
         return;
       }
 

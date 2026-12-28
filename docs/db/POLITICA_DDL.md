@@ -66,6 +66,26 @@ o caminho de reconciliação autorizado é `mode: repair-only`:
   só a linha `pendente` era o que gerava recibo duplicado quando o pré-registro da PR usava
   `aguardando_merge`, e o gate acima reprova versão duplicada.
 
+## Opt-out de transação (`transaction: none`)
+
+`db-apply-migration.yml` aplica cada migration em uma única transação (`psql -1`). Comando que não roda dentro
+de transação (`CREATE/DROP/REINDEX INDEX CONCURRENTLY`, entre outros) precisa das duas linhas no cabeçalho do
+arquivo (primeiras 40 linhas):
+
+```sql
+-- transaction: none
+-- approved-by: <nome>
+```
+
+Sem as duas, o preflight (`scripts/preflight-migration-apply.mjs`) barra. Sem transação não há rollback
+automático: cada comando deve ser idempotente (`IF [NOT] EXISTS`) e usar `SET` (não `SET LOCAL`).
+
+## Cron (`pg_cron`) só via migration
+
+`cron.schedule`, `cron.alter_job` e `cron.unschedule` seguem a mesma regra de DDL: entram por migration em
+`supabase/migrations/` e são aplicados pelo workflow. Alterar job pelo painel ou por MCP deixa o banco diferente
+do repositório. Referencie o job pelo `jobname`, nunca pelo `jobid` (muda ao recriar).
+
 ## Por que isso importa (casos medidos)
 
 - `catalog_e24_zapp_catalog_stats` (2026-09-12) — objeto criado, ledger atualizado depois.

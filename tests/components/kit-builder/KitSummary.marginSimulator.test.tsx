@@ -16,6 +16,9 @@ vi.mock('@/hooks/kit-builder', () => ({
     stockStatus: 'available',
   }),
 }));
+vi.mock('@/hooks/kit-builder/useKitQuantityDiscount', () => ({
+  useKitQuantityDiscount: () => ({ discountFor: () => null, isError: false }),
+}));
 vi.mock('@/hooks/freight', () => ({
   useKitFreightPlan: () => ({ plan: null, isLoading: false, error: null, products: [] }),
   // ProductionLeadTimeCard.tsx:96 lê useProductionLeadTime do mesmo índice;
@@ -55,6 +58,7 @@ vi.mock('@/components/kit-builder/KitPersonalizationPreview', () => ({
 }));
 vi.mock('@/components/kit-builder/KitStockForecastCard', () => ({ KitStockForecastCard: stub }));
 vi.mock('@/components/kit-builder/SimilarKitsWidget', () => ({ SimilarKitsWidget: stub }));
+vi.mock('@/components/kit-builder/KitPriceHistoryCard', () => ({ KitPriceHistoryCard: stub }));
 vi.mock('@/components/quotes/ClientPicker', () => ({ ClientPicker: stub }));
 
 import { KitSummary } from '@/components/kit-builder/KitSummary';

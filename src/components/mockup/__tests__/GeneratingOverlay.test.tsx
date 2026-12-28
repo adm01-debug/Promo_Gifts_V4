@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { GeneratingOverlay } from '../GeneratingOverlay';
 
 describe('GeneratingOverlay', () => {
@@ -45,5 +45,19 @@ describe('GeneratingOverlay', () => {
         if (/(^|:)animate-/.test(c)) expect(c.startsWith('motion-safe:')).toBe(true);
       }
     }
+  });
+});
+
+describe('GeneratingOverlay — cancelar', () => {
+  it('oferece Cancelar quando há como cancelar, e chama a ação', () => {
+    const onCancel = vi.fn();
+    render(<GeneratingOverlay isVisible onCancel={onCancel} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem ação de cancelar não mostra botão', () => {
+    render(<GeneratingOverlay isVisible />);
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

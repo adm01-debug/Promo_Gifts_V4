@@ -29,6 +29,7 @@ export const PrivacyPage = lazyWithRetry(() => import('@/pages/auth/PrivacyPage'
 export const Index = lazyWithRetry(() => import('@/pages/Index'));
 export const NotFound = lazyWithRetry(() => import('@/pages/NotFound'));
 export const CustomizableDashboard = lazyWithRetry(() => import('@/pages/CustomizableDashboard'));
+export const ProfilePage = lazyWithRetry(() => import('@/pages/profile/ProfilePage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Products
@@ -105,6 +106,9 @@ export const AdminDescontinuadosPage = lazyWithRetry(
 );
 export const AdminFreteSettingsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFreteSettingsPage'),
+);
+export const AdminSourcedItemPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSourcedItemPage'),
 );
 export const AdminPromptsIAPage = lazyWithRetry(() => import('@/pages/admin/AdminPromptsIAPage'));
 export const AdminProductFormPage = lazyWithRetry(
@@ -245,27 +249,10 @@ export const MagazineEditorPage = lazyWithRetry(
   () => import('@/pages/magazine/MagazineEditorPage'),
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
-export const QuoteApprovalPage = lazyWithRetry(() => import('@/pages/public/QuoteApprovalPage'));
-export const PublicMagazineView = lazyWithRetry(
-  () => import('@/pages/magazine/PublicMagazineView'),
-);
-// Link da revista por cliente (/r/:code) — registra quem abriu.
-export const RecipientMagazineView = lazyWithRetry(
-  () => import('@/pages/magazine/RecipientMagazineView'),
-);
-// N02 — portal público de aprovação de orçamento (sem login).
-export const PublicQuoteApprovalPage = lazyWithRetry(
-  () => import('@/pages/quotes/PublicQuoteApprovalPage'),
-);
-// Kit compartilhado por token (/kit/:token) — sem login, só leitura.
 export const AdminPortaoPublicacaoPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPortaoPublicacaoPage'),
 );
 
-export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
-export const PublicCollectionPage = lazyWithRetry(
-  () => import('@/pages/collections/PublicCollectionPage'),
-);
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );

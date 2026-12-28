@@ -8,12 +8,12 @@
 
 | Métrica | Valor |
 |---|---|
-| Migrations versionadas | <!-- counts:migrations -->3.147<!-- /counts:migrations --> |
-| Edge functions | <!-- counts:edge_functions -->112<!-- /counts:edge_functions --> |
-| Workflows de CI | <!-- counts:workflows -->89<!-- /counts:workflows --> |
-| Componentes React (`.tsx`) | <!-- counts:components -->1.006<!-- /counts:components --> |
-| Páginas React (`.tsx`) | <!-- counts:pages -->186<!-- /counts:pages --> |
-| Arquivos de teste em `src/` | <!-- counts:test_files -->881<!-- /counts:test_files --> |
+| Migrations versionadas | <!-- counts:migrations -->3.482<!-- /counts:migrations --> |
+| Edge functions | <!-- counts:edge_functions -->119<!-- /counts:edge_functions --> |
+| Workflows de CI | <!-- counts:workflows -->94<!-- /counts:workflows --> |
+| Componentes React (`.tsx`) | <!-- counts:components -->1.156<!-- /counts:components --> |
+| Páginas React (`.tsx`) | <!-- counts:pages -->251<!-- /counts:pages --> |
+| Arquivos de teste em `src/` | <!-- counts:test_files -->1.307<!-- /counts:test_files --> |
 
 > Blocos `<!-- counts:* -->` são reescritos por `node scripts/generate-doc-counts.mjs --write`;
 > `node scripts/generate-doc-counts.mjs --check` reprova o CI quando algum número fica defasado.

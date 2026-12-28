@@ -43,24 +43,24 @@ export function SpotHealthCard(): ReactElement {
           onClick={() => {
             refetch().catch(() => undefined);
           }}
-          className="rounded border px-3 py-1 text-sm hover:bg-gray-50"
+          className="rounded border px-3 py-1 text-sm hover:bg-muted"
         >
           Atualizar
         </button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-gray-500">Carregando...</p>
+        <p className="text-sm text-muted-foreground">Carregando...</p>
       ) : error ? (
         <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
           Erro ao carregar a saúde do catálogo Spot: {toErrorMessage(error)}
         </div>
       ) : !latest ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           Sem registros. O cron spot-health-check-daily grava uma nota por dia.
         </p>
       ) : (
-        <div className="space-y-3 rounded-md border bg-white p-3">
+        <div className="space-y-3 rounded-md border bg-card p-3">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold tabular-nums">
@@ -73,7 +73,7 @@ export function SpotHealthCard(): ReactElement {
                 {BADGE_LABEL[level]}
               </span>
             </div>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-muted-foreground">
               verificado em {formatCheckAt(latest.check_at)}
             </span>
             <MiniSparkline
@@ -83,27 +83,27 @@ export function SpotHealthCard(): ReactElement {
               max={100}
             />
           </div>
-          <dl className="grid grid-cols-2 gap-2 text-xs text-gray-600 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4">
             <div>
-              <dt className="text-gray-400">Produtos ativos</dt>
+              <dt className="text-muted-foreground">Produtos ativos</dt>
               <dd className="tabular-nums">{latest.active_products ?? '—'}</dd>
             </div>
             <div>
-              <dt className="text-gray-400">Com imagem principal</dt>
+              <dt className="text-muted-foreground">Com imagem principal</dt>
               <dd className="tabular-nums">{latest.products_with_main ?? '—'}</dd>
             </div>
             <div>
-              <dt className="text-gray-400">Imagens sem CF ID</dt>
+              <dt className="text-muted-foreground">Imagens sem CF ID</dt>
               <dd className="tabular-nums">{latest.missing_cf_id ?? '—'}</dd>
             </div>
             <div>
-              <dt className="text-gray-400">Vídeos com erro / travados</dt>
+              <dt className="text-muted-foreground">Vídeos com erro / travados</dt>
               <dd className="tabular-nums">
                 {latest.error_videos ?? '—'} / {latest.downloading_stuck ?? '—'}
               </dd>
             </div>
           </dl>
-          {latest.notes ? <p className="text-sm text-gray-700">{latest.notes}</p> : null}
+          {latest.notes ? <p className="text-sm text-foreground">{latest.notes}</p> : null}
         </div>
       )}
     </section>

@@ -55,6 +55,11 @@ export function isDimensionsUnverified(item: KitItem): boolean {
   );
 }
 
+/** Código do produto: é por ele que o vendedor confere com o fornecedor. */
+function SkuLine({ sku }: { sku: string }) {
+  return <p className="truncate font-mono text-[11px] text-muted-foreground">{sku}</p>;
+}
+
 /**
  * `undefined` (catálogo carregando o agregado de estoque, etapa 13),
  * `null` (produto não encontrado nas variantes — desconhecido) e `0`
@@ -160,14 +165,15 @@ function AddButton({
         variant="outline"
         size="sm"
         className="ml-auto shrink-0 focus-visible:ring-2 focus-visible:ring-primary/60"
+        aria-label={`Adicionado: remover ${item.name} do kit`}
         onClick={(e) => {
           e.stopPropagation();
           if (selectedItem) onRemove(selectedItem);
         }}
       >
         <Check className="mr-1 h-3 w-3 text-success" />
-        <span className="group-hover:hidden">Adicionado</span>
-        <span className="hidden group-hover:inline">Remover</span>
+        <span className="group-focus-within:hidden group-hover:hidden">Adicionado</span>
+        <span className="hidden group-focus-within:inline group-hover:inline">Remover</span>
       </Button>
     );
   }
@@ -216,7 +222,7 @@ export function ItemCard({
           !cantFit && !isSelected && 'cursor-pointer hover:border-primary/40 hover:bg-card',
         )}
       >
-        <CardContent className="flex items-center gap-3 p-2.5">
+        <CardContent className="flex flex-wrap items-center gap-3 p-2.5 sm:flex-nowrap">
           <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-md bg-secondary">
             {item.imageUrl ? (
               <img
@@ -231,8 +237,9 @@ export function ItemCard({
               </div>
             )}
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[60%] flex-1 sm:min-w-0">
             <h4 className="truncate text-sm font-medium">{item.name}</h4>
+            {item.sku && <SkuLine sku={item.sku} />}
             {attributes.length > 0 && (
               <p className="truncate text-xs text-muted-foreground">{attributes.join(' · ')}</p>
             )}
@@ -244,7 +251,11 @@ export function ItemCard({
             {formatKitLinePrice(item)}
           </span>
           {boxSelected && <CompatibilityBadge item={item} />}
-          <FavoriteToggleButton productId={item.id} productName={item.name} />
+          <FavoriteToggleButton
+            productId={item.id}
+            productName={item.name}
+            price={item.priceKnown === false ? undefined : item.price}
+          />
           <AddButton
             isSelected={isSelected}
             cantFit={cantFit}
@@ -290,11 +301,13 @@ export function ItemCard({
         <FavoriteToggleButton
           productId={item.id}
           productName={item.name}
+          price={item.priceKnown === false ? undefined : item.price}
           className="absolute right-1.5 top-1.5 bg-background/80 backdrop-blur-sm hover:bg-background"
         />
       </div>
       <CardContent className="flex flex-1 flex-col p-3">
         <h4 className="truncate text-sm font-medium">{item.name}</h4>
+        {item.sku && <SkuLine sku={item.sku} />}
         {attributes.length > 0 && (
           <p className="truncate text-xs text-muted-foreground">{attributes.join(' · ')}</p>
         )}

@@ -330,10 +330,8 @@ export function useCatalogState() {
     colors: filters.colors || [],
   });
 
-  // BUG-META-01 FIX: wiring de useProductsByMetadata — filtros de metadados
-  // (público-alvo, datas comemorativas, ramos/segmentos, tags) existiam no
-  // FilterState e eram contados em activeFiltersCount mas NUNCA aplicados à grade
-  // porque este hook nunca era chamado aqui. Padrão idêntico ao de cor/categoria/material.
+  // BUG-META-01 FIX: metadados (público-alvo, datas, ramos/segmentos, tags) eram contados
+  // em activeFiltersCount e nunca aplicados à grade; `attributes` segue o mesmo caminho.
   const {
     productIds: metadataFilteredProductIds,
     hasFilter: hasMetadataFilter,
@@ -346,6 +344,7 @@ export function useCatalogState() {
     segmentos: filters.segmentosAtividade,
     publico: filters.publicoAlvo,
     endomarketing: filters.endomarketing,
+    attributes: filters,
   });
 
   // BUG-CATALOG-SIZES FIX: filtro de tamanho estava disponível no painel de

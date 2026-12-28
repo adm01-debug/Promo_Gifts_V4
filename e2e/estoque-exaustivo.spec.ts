@@ -23,27 +23,38 @@ test.describe('Módulo Estoque - Testes Exaustivos', () => {
     const breadcrumb = page.locator('nav[aria-label="Breadcrumb"]');
     await expect(breadcrumb).toContainText('Estoque');
     
-    // Valida heading principal (se houver um explícito ou no MainLayout/Breadcrumbs)
-    await expect(page.getByRole('heading', { name: 'Visão Geral' })).toBeVisible();
-    await expect(page.locator('text=/Saúde do Estoque:/i')).toBeVisible();
-    
-    const summaryCards = ['Total de Produtos', 'Em Estoque', 'Crítico', 'Sem Estoque', 'Estoque Futuro'];
-    for (const card of summaryCards) {
-      await expect(page.locator(`text=${card}`)).toBeVisible();
+    await expect(page.getByTestId('page-title-estoque')).toBeVisible();
+
+    const summaryCards = [
+      'total-de-variacoes',
+      'em-estoque',
+      'risco-de-ruptura',
+      'sem-estoque',
+      'estoque-futuro-30-dias',
+    ];
+    for (const slug of summaryCards) {
+      await expect(page.locator(`[data-stat-slug="${slug}"]`)).toBeVisible();
     }
-    
+
     await expect(page.locator('text=/Estoque por Cor/Variação/i')).toBeVisible();
   });
 
   test('Deve alternar filtros rápidos através dos cards de sumário', async ({ page }) => {
-    await page.click('text=/Em Estoque/i');
-    await expect(page.locator('text=/Filtro ativo: Em Estoque/i')).toBeVisible();
-    
-    await page.click('text=/Sem Estoque/i');
-    await expect(page.locator('text=/Filtro ativo: Sem Estoque/i')).toBeVisible();
-    
-    await page.locator('button[aria-label="Remover filtro"]').click();
-    await expect(page.locator('text=/Filtro ativo:/i')).not.toBeVisible();
+    const inStock = page.locator('[data-stat-slug="em-estoque"]');
+    const outOfStock = page.locator('[data-stat-slug="sem-estoque"]');
+
+    await inStock.click();
+    await expect(inStock).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Filtro ativo:')).toBeVisible();
+
+    await outOfStock.click();
+    // Com alertas críticos o card também abre o diálogo de rupturas.
+    await page.keyboard.press('Escape');
+    await expect(outOfStock).toHaveAttribute('aria-pressed', 'true');
+    await expect(inStock).toHaveAttribute('aria-pressed', 'false');
+
+    await page.getByRole('button', { name: 'Remover filtro', exact: true }).click();
+    await expect(page.getByText('Filtro ativo:')).not.toBeVisible();
   });
 
   test('Deve testar paginação na tabela de estoque', async ({ page }) => {

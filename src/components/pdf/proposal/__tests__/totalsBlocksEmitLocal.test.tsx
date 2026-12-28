@@ -1,7 +1,7 @@
 /**
- * Emissor local (não roda em CI) — usado por <tmpdir>/pdf-diff para
- * gerar HTMLs isolados de TotalsSection (PDF interno) e ProposalTotals
- * (proposta exportada) e diffar pixel-a-pixel.
+ * Totais da proposta: o PDF interno (TotalsSection) e a proposta exportada
+ * (ProposalTotals) têm de mostrar os mesmos valores. Também emite os dois
+ * blocos em <tmpdir>/pdf-diff para o diff pixel a pixel.
  *
  * Rodar com: bunx vitest run totalsBlocksEmitLocal
  */
@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { TotalsSection } from '../../ProposalSections';
 import { ProposalTotals } from '../ProposalTotals';
 import { PROPOSAL_10015_26 } from './fixtures/proposal-10015-26';
+import type { ProposalTemplateData } from '../../ProposalHtmlTemplate';
 
 const OUT = join(tmpdir(), 'pdf-diff');
 
@@ -24,19 +25,46 @@ function wrap(title: string, body: string): string {
 <title>${title}</title></head><body><div id="block">${body}</div></body></html>`;
 }
 
-describe('emitter local — blocos de totais isolados', () => {
-  it('emite HTMLs em pdf-diff', () => {
+const brl = (value: number) =>
+  value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const visibleText = (markup: string) =>
+  new DOMParser().parseFromString(markup, 'text/html').body.textContent;
+
+function bothBlocks(data: ProposalTemplateData) {
+  return {
+    internal: renderToStaticMarkup(<TotalsSection data={data} />),
+    exported: renderToStaticMarkup(<ProposalTotals data={data} />),
+  };
+}
+
+describe('blocos de totais da proposta', () => {
+  it('mostram subtotal, economia, frete e total iguais nos dois PDFs', () => {
+    const { internal, exported } = bothBlocks(PROPOSAL_10015_26);
+    const expected =
+      `Subtotal:${brl(14710)}Você economiza− ${brl(210)}` +
+      `Frete:CIF — Frete grátis (Cortesia)Total:${brl(14500)}`;
+    expect(visibleText(internal)).toBe(expected);
+    expect(visibleText(exported)).toBe(expected);
+
     mkdirSync(OUT, { recursive: true });
-    writeFileSync(
-      `${OUT}/totals-internal.html`,
-      wrap('internal', renderToStaticMarkup(<TotalsSection data={PROPOSAL_10015_26} />)),
-      'utf8',
-    );
-    writeFileSync(
-      `${OUT}/totals-exported.html`,
-      wrap('exported', renderToStaticMarkup(<ProposalTotals data={PROPOSAL_10015_26} />)),
-      'utf8',
-    );
-    expect(true).toBe(true);
+    writeFileSync(`${OUT}/totals-internal.html`, wrap('internal', internal), 'utf8');
+    writeFileSync(`${OUT}/totals-exported.html`, wrap('exported', exported), 'utf8');
+  });
+
+  it('sem desconto e com frete pré-negociado, cobra o frete e não anuncia economia', () => {
+    const data: ProposalTemplateData = {
+      ...PROPOSAL_10015_26,
+      discount: undefined,
+      shippingType: 'fob_pre',
+      shippingCost: 90.5,
+      total: 14800.5,
+    };
+    const expected =
+      `Subtotal:${brl(14710)}` +
+      `Frete:FOB — Valor pré-negociado (${brl(90.5)})Total:${brl(14800.5)}`;
+    const { internal, exported } = bothBlocks(data);
+    expect(visibleText(internal)).toBe(expected);
+    expect(visibleText(exported)).toBe(expected);
   });
 });

@@ -113,7 +113,25 @@ export async function acquireAiQuota(userId: string, functionName: string, model
       reason: "acquire_failed_security_lock",
     };
   }
-  return data as QuotaResult;
+  const quota = data as QuotaResult;
+  if (!quota.allowed) await logQuotaBlock(userId, functionName, model, quota);
+  return quota;
+}
+
+/**
+ * Deixa rastro do pedido barrado para o monitor avisar os administradores.
+ * `status: "error"` não entra na contagem da cota.
+ */
+async function logQuotaBlock(userId: string, functionName: string, model: string, quota: QuotaResult) {
+  const { error } = await getServiceClient().from("ai_usage_logs").insert({
+    user_id: userId,
+    function_name: functionName,
+    model,
+    status: "error",
+    error_message: "quota_blocked",
+    metadata: { quota_blocked: true, used: quota.used, limit: quota.limit },
+  });
+  if (error) console.error("[ai-usage] Failed to log quota block:", error.message);
 }
 
 interface LogParams {
@@ -166,6 +184,26 @@ export async function logAiUsage(params: LogParams): Promise<void> {
   } catch (e) {
     console.error("[ai-usage] Log error:", e);
   }
+}
+
+/**
+ * Fecha a linha reservada por `acquireAiQuota` (uma chamada = uma linha).
+ * Sem reserva, grava uma linha nova.
+ */
+export async function finishAiUsage(logId: string | undefined, params: LogParams): Promise<void> {
+  if (!logId) return await logAiUsage(params);
+  const { model, inputTokens = 0, outputTokens = 0 } = params;
+  await updateAiLog(logId, {
+    model,
+    inputTokens,
+    outputTokens,
+    totalTokens: inputTokens + outputTokens,
+    estimatedCostUsd: estimateCost(model, inputTokens, outputTokens),
+    durationMs: params.durationMs,
+    status: params.status ?? "success",
+    errorMessage: params.errorMessage,
+    metadata: params.metadata,
+  });
 }
 
 /**
@@ -358,7 +396,11 @@ export async function callAiWithTracking(options: {
       estimatedCostUsd: cost,
       durationMs,
       status: response.ok ? "success" : "error",
-      errorMessage: response.ok ? undefined : body?.error?.message || `HTTP ${response.status}`,
+      errorMessage: response.ok
+        ? undefined
+        : response.status === 402
+        ? "HTTP 402"
+        : body?.error?.message || `HTTP ${response.status}`,
       metadata: { via: "legacy" },
     });
   } catch {
@@ -377,6 +419,7 @@ export async function callAiWithTracking(options: {
  * Update an existing AI usage log entry with actual results.
  */
 async function updateAiLog(logId: string | undefined, params: {
+  model?: string;
   inputTokens?: number;
   outputTokens?: number;
   totalTokens?: number;
@@ -396,6 +439,7 @@ async function updateAiLog(logId: string | undefined, params: {
     const updateData: Record<string, unknown> = {
       status: params.status || "success",
     };
+    if (params.model) updateData.model = params.model;
     if (params.inputTokens !== undefined) updateData.input_tokens = params.inputTokens;
     if (params.outputTokens !== undefined) updateData.output_tokens = params.outputTokens;
     if (params.totalTokens !== undefined) updateData.total_tokens = params.totalTokens;
@@ -416,8 +460,14 @@ async function updateAiLog(logId: string | undefined, params: {
 
 export class QuotaExceededError extends Error {
   public quota: QuotaResult;
+  /** Lido por quem só repassa `error.status` para a resposta HTTP. */
+  public status = 429;
   constructor(quota: QuotaResult) {
-    super(`AI quota exceeded: ${quota.used}/${quota.limit} requests used this month`);
+    super(
+      quota.reason?.endsWith("_security_lock")
+        ? "Não foi possível conferir a cota de IA agora. Tente novamente em instantes."
+        : `Cota mensal de IA esgotada (${quota.used} de ${quota.limit} usos). Fale com o administrador para liberar mais.`,
+    );
     this.name = "QuotaExceededError";
     this.quota = quota;
   }

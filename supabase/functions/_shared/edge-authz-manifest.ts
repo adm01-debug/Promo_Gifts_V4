@@ -55,6 +55,8 @@ export interface AuthzEntry {
 }
 
 export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
+  "web-push": { category: "authenticated", rationale: "Avisos Web Push: cron com x-cron-secret em `dispatch`; demais ações com JWT e só sobre o que é do usuário" },
+  "site-watch": { category: "dev", rationale: "Vigia do site: cron com x-cron-secret em `run`; `status` exige dev via shared-authorize" },
   // ---------------- Públicas por design ----------------
   "cors-audit": { category: "dev", rationale: "Auditoria CORS — dev only via shared-authorize" },
   "contract-check": { category: "dev", rationale: "Verificação de contrato das bridges internas — dev only via shared-authorize" },
@@ -78,10 +80,10 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "elevenlabs-scribe-token": { category: "public", rationale: "Token temporário para ElevenLabs scribe" },
   "elevenlabs-tts": { category: "public", rationale: "TTS público via ElevenLabs" },
   "check-login": { category: "public", rationale: "Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn()", skipAnonBypassTest: true },
-  "notify-quote-client-response": { category: "public", rationale: "Portal público de aprovação: recebe só o token de aprovação e só publica se ele já foi respondido; assina o envelope com HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET e não devolve dado sensível", enforcedBy: "custom", skipAnonBypassTest: true },
   // ---------------- Autenticadas (JWT obrigatório) ----------------
-  "quotes-lifecycle": { category: "authenticated", rationale: "Ações do vendedor no orçamento — JWT via helper compartilhado; dono, equipe e papel conferidos no banco em nome da pessoa da sessão", enforcedBy: "custom" },
+  "quotes-lifecycle": { category: "authenticated", rationale: "Porta de servidor da conversão de orçamento em pedido (RPC service_role-only). Exige JWT válido (validado no Auth) e a RPC revalida dono/gestão em cada escrita. Rate-limit por IP", enforcedBy: "custom", skipAnonBypassTest: true },
   "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para o vendedor escolher no envio do orcamento; exige JWT valido via authenticateRequest e repassa a chave entre sistemas (QUOTE_SYNC_API_KEY) ao Champions — nada e gravado aqui" },
+  "envio-canais": { category: "authenticated", rationale: "Pergunta ao Zapp quais canais estão prontos para o vendedor logado; exige JWT válido via authenticateRequest, envia só o dp_colaborador_id dele, assinado" },
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
   "send-digest": { category: "authenticated", rationale: "Digest do próprio user" },
@@ -119,6 +121,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // (orienta por texto, NÃO gera imagem). verify_jwt=true (config.toml).
   "mockup-assistant": { category: "authenticated", rationale: "Assistente Matheus — JWT user, IA Flash sem geração de imagem", enforcedBy: "custom" },
   "voice-agent": { category: "authenticated", rationale: "Voice agent do user" },
+  "voice-transcribe": { category: "authenticated", rationale: "Transcreve a fala do assistente no DeepSeek; limite por pessoa e sem gravar audio" },
   "trends-insights": { category: "authenticated", rationale: "Insights do BI" },
   "comparison-ai-advisor": { category: "authenticated", rationale: "Conselheiro IA na comparação" },
   "market-intelligence-insights": { category: "authenticated", rationale: "BI insights" },
@@ -127,7 +130,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "step-up-verify": { category: "authenticated", rationale: "MFA step-up — quem está fazendo" },
   "validate-access": { category: "authenticated", rationale: "Validação de acesso pós-login" },
   "force-global-logout": { category: "authenticated", rationale: "Logout global do próprio user" },
-  "secure-upload": { category: "authenticated", rationale: "Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
+  "secure-upload": { category: "authenticated", rationale: "Envio de arquivo com conferência (tipo real, tamanho, extensão dupla e conteúdo ativo em SVG/PDF) — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
 
   // ---------------- Supervisor (admin) ----------------
   "run-workflow": { category: "supervisor", rationale: "Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth", enforcedBy: "shared-authorize" },
@@ -159,10 +162,10 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "champions-cadencias": { category: "authenticated", rationale: "Proxy de cad?ncias do Champions ? exige JWT via authenticateRequest antes de repassar ao servi?o externo", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
-  "magazine-public-view": { category: "public", rationale: "Leitura por public_token publicado", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-public-react": { category: "public", rationale: "Reação anônima limitada por public_token", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-read": { category: "public", rationale: "Estado anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-write": { category: "public", rationale: "Upsert anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-view": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-react": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-read": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-write": { category: "public", rationale: "Desligada: responde 410 (link publico da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
   "mcp-keys-issue": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
   "mcp-keys-revoke": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
   "mcp-keys-rotate": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
@@ -178,6 +181,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "mcp-query": { category: "public", rationale: "DESCOMISSIONADA 2026-09-05 — tombstone que devolve 410 Gone para qualquer chamada (verify_jwt=false)", enforcedBy: "custom" },
   "crm-db-bridge": { category: "scoped", rationale: "JWT + RBAC custom interno", enforcedBy: "custom" },
   "simulation-orchestrator": { category: "dev", rationale: "Orquestrador de simulacoes — JWT dev via authorize compartilhado", enforcedBy: "shared-authorize" },
+  "material-arquivo": { category: "scoped", rationale: "O Zapp busca o arquivo de um envio ao cliente — HMAC com a chave própria dele (MATERIAL_ARQUIVO_CHAVE_ZAPP), só o arquivo daquele envio, por 7 dias", enforcedBy: "custom", skipAnonBypassTest: true, skipAuthBypassTest: true },
   "receive-crm-callback": { category: "scoped", rationale: "Callback do CRM Promo Champions — x-api-key custom (timing-safe)", enforcedBy: "custom", skipAnonBypassTest: true, skipAuthBypassTest: true },
 
   // ---------------- Service (server-to-server) ----------------
@@ -187,6 +191,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "backfill-image-dimensions": { category: "service", rationale: "Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET)", enforcedBy: "custom" },
   "generate-blurhashes": { category: "service", rationale: "Gera blurhashes — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "ci-vitality-monitor": { category: "service", rationale: "Monitor de vitalidade da CI (anexo A linha 476) — cron via authorizeCron (x-cron-secret: CI_VITALITY_SECRET)", enforcedBy: "custom" },
+  "ai-textos-produto": { category: "service", rationale: "Texto de venda automático — só o cron, x-cron-secret via authorizeCron", enforcedBy: "custom" },
   "hash-product-images": { category: "service", rationale: "Hash perceptual de imagens — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "audit-suite": { category: "dev", rationale: "Suite de auditoria — authorize(dev) + finally cleanup (E022/E023)" },
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },

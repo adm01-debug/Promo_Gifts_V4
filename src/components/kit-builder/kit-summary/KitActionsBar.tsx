@@ -19,6 +19,20 @@ interface KitActionsBarProps {
   onExportPDF?: () => void;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
+  /** O plano de volumes ainda está sendo calculado e entra no PDF. */
+  isFreightLoading?: boolean;
+}
+
+/** Por que o PDF não sai agora, ou `null` quando pode sair. */
+function pdfBlockReason(
+  isValid: boolean,
+  hasStockIssues: boolean,
+  isFreightLoading: boolean,
+): string | null {
+  if (!isValid) return 'Resolva as pendências do kit antes de exportar o PDF.';
+  if (hasStockIssues) return 'O PDF só sai com o estoque de todos os itens confirmado.';
+  if (isFreightLoading) return 'Calculando os volumes: aguarde para exportar o PDF.';
+  return null;
 }
 
 export function KitActionsBar({
@@ -37,7 +51,9 @@ export function KitActionsBar({
   onExportPDF,
   onSaveDraft,
   isSavingDraft,
+  isFreightLoading = false,
 }: KitActionsBarProps) {
+  const pdfBlocked = pricesKnown ? pdfBlockReason(isValid, hasStockIssues, isFreightLoading) : null;
   return (
     <div className={`grid grid-cols-1 gap-3 ${onSaveDraft ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
       {onSaveDraft && (
@@ -50,7 +66,12 @@ export function KitActionsBar({
           Salvar rascunho
         </Button>
       )}
-      <Button variant="outline" onClick={onExportPDF} disabled={!pricesKnown}>
+      <Button
+        variant="outline"
+        onClick={onExportPDF}
+        disabled={!pricesKnown || !!pdfBlocked}
+        aria-describedby={pdfBlocked ? 'kit-pdf-note' : undefined}
+      >
         <Download className="mr-2 h-4 w-4" />
         Exportar PDF
       </Button>
@@ -77,6 +98,7 @@ export function KitActionsBar({
         variant="outline"
         className="border-primary/50 text-primary hover:bg-primary/10 dark:text-primary"
         disabled={!pricesKnown || !isValid}
+        aria-describedby="kit-whatsapp-note"
         onClick={() => {
           const kitLabel = kitName || 'Kit Personalizado';
           const title = kitTag ? `*${kitLabel} — ${kitTag}*` : `*${kitLabel}*`;
@@ -88,6 +110,17 @@ export function KitActionsBar({
         <MessageCircle className="mr-2 h-4 w-4" />
         WhatsApp
       </Button>
+      {pdfBlocked && (
+        <p id="kit-pdf-note" className="text-center text-xs text-muted-foreground sm:col-span-full">
+          {pdfBlocked}
+        </p>
+      )}
+      <p
+        id="kit-whatsapp-note"
+        className="text-center text-xs text-muted-foreground sm:col-span-full sm:text-right"
+      >
+        O WhatsApp envia só o texto, sem as fotos.
+      </p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * Integration tests — secure-upload edge function
  * Cobre: upload válido, missing file, tipo inválido, tamanho excedido,
- * auth ausente, varredura de vírus (mock), hash SHA-256, audit log.
+ * auth ausente, recusa por conteúdo (mock), hash SHA-256, audit log.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mockEdgeFunctionFetch, resetExternalMocks, type EdgeFnResponseSpec } from "../../p0/_mocks";
@@ -128,21 +128,21 @@ describe("secure-upload", () => {
     });
   });
 
-  describe("scan de vírus / segurança", () => {
-    it("retorna 422 quando arquivo detectado como malicioso", async () => {
-      const virus: EdgeFnResponseSpec = {
-        status: 422,
-        body: { error: "malicious_file_detected", scan_result: { threat: "EICAR-Test-Signature" } },
+  describe("conferência do arquivo — recusa", () => {
+    it("retorna 415 com o motivo quando o conteúdo não é aceito", async () => {
+      const recusa: EdgeFnResponseSpec = {
+        status: 415,
+        body: { error: "SVG com conteúdo ativo ou referência externa não é aceito" },
       };
-      mockEdgeFunctionFetch({ "/secure-upload": virus });
+      mockEdgeFunctionFetch({ "/secure-upload": recusa });
       const res = await fetch(`${BASE}/secure-upload`, {
         method: "POST",
         headers: { Authorization: "Bearer valid-jwt" },
-        body: "eicar-test-string",
+        body: "<svg><script/></svg>",
       });
-      expect([400, 422]).toContain(res.status);
+      expect(res.status).toBe(415);
       const data = await res.json();
-      expect(data.error).toMatch(/malicio|threat|virus/i);
+      expect(data.error).toMatch(/não é aceito/);
     });
   });
 
