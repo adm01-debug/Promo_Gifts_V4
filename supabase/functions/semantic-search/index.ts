@@ -4,7 +4,7 @@ import { safeErrorResponse } from '../_shared/error-response.ts';
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, z } from '../_shared/zod-validate.ts';
 import { rateLimiters, applyRateLimit } from '../_shared/rate-limiter.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
@@ -207,23 +207,13 @@ Deno.serve(async (req) => {
       limit: z.number().int().min(1).max(100).optional().default(20),
     });
 
-    let rawBody: unknown;
-    try {
-      rawBody = await req.json();
-    } catch {
-      return new Response(
-        JSON.stringify({ success: false, error: 'Invalid request body' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const parsed = SearchSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ success: false, error: parsed.error.issues[0]?.message || 'Invalid input' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, SearchSchema, corsHeaders, {
+      legacy: {
+        json: { success: false, error: 'Invalid request body' },
+        validation: (e) => ({ success: false, error: e.issues[0]?.message || 'Invalid input' }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
     const { query, products: productsForRank, limit: rankLimit } = parsed.data;
 
     // Periodic cleanup
