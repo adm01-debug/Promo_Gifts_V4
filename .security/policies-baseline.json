@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-28T20:33:51.841Z",
+  "generated_at": "2026-12-28T20:34:36.416Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "e15b8258bb1271d4db1278851a9156f05d975bf6f82b793d7992446b5188401d",
+  "sha256": "71b3cdf9d34f53d8707651be44f9e61aec9e0238a65b43724c99335342fe24a5",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -804,16 +804,6 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "((( SELECT auth.uid() AS uid) = user_id) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "ai_usage_logs",
-      "policyname": "Authenticated users can view own usage",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "true",
       "with_check": ""
     },
     {
@@ -3074,7 +3064,7 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))"
+      "with_check": "((seller_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = discount_approval_requests.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)))))))"
     },
     {
       "schemaname": "public",
@@ -3204,6 +3194,66 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules",
+      "policyname": "engraving_supply_rules_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules",
+      "policyname": "engraving_supply_rules_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules",
+      "policyname": "engraving_supply_rules_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules_history",
+      "policyname": "engraving_supply_rules_history_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_settings",
+      "policyname": "engraving_supply_settings_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_settings",
+      "policyname": "engraving_supply_settings_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -8248,6 +8298,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "quote_change_requests",
+      "policyname": "quote_change_requests_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_change_requests.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (is_supervisor_or_above(( SELECT auth.uid() AS uid)) AND user_is_org_member(q.organization_id))))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "quote_client_sends",
       "policyname": "quote_client_sends_select_scope",
       "permissive": "PERMISSIVE",
@@ -8364,6 +8424,16 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(( SELECT has_role(auth.uid(), 'coordenador'::app_role) AS has_role) AND coordenador_ve_orcamento(quote_id))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_item_decisions",
+      "policyname": "quote_item_decisions_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -9364,6 +9434,86 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_cost_sellers",
+      "policyname": "sourced_item_cost_sellers_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_cost_sellers",
+      "policyname": "sourced_item_cost_sellers_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_cost_sellers",
+      "policyname": "sourced_item_cost_sellers_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) OR is_admin(( SELECT auth.uid() AS uid)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_costs",
+      "policyname": "sourced_item_costs_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(is_supervisor_or_above(( SELECT auth.uid() AS uid)) OR ((source = 'vendedor'::text) AND (informed_by = ( SELECT auth.uid() AS uid)) AND ( SELECT fn_pode_informar_custo() AS fn_pode_informar_custo)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_requests",
+      "policyname": "sourced_item_requests_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = sourced_item_requests.quote_id)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_settings",
+      "policyname": "sourced_item_settings_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_item_settings",
+      "policyname": "sourced_item_settings_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sourced_items",
+      "policyname": "sourced_items_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "user_is_org_member(organization_id)",
       "with_check": ""
     },
     {
