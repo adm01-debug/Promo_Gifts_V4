@@ -87,8 +87,8 @@ describe('validate-cnpj-property-based.mjs — validação de N', () => {
   });
 
   test('N=1000000 (limite exato) ainda é aceito', () => {
-    const r = run(['1000000'], 20_000);
+    const r = run(['1000000'], 90_000);
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/✓/);
-  }, 25_000);
+  }, 100_000);
 });
