@@ -117,8 +117,11 @@ export function checkC4NoDeadBranches({ file, text }) {
   return violations;
 }
 
-const INJECTION_RE =
-  /\$\{\{\s*(inputs\.|github\.event\.inputs\.|github\.head_ref\s*\}\}|github\.event\.\w+\.(title|body))/;
+// Texto que quem abre a PR ou dispara o workflow escolhe, em qualquer forma dentro de `${{ }}`:
+// notação de ponto ou colchetes, sozinho ou no meio de uma expressão (`head_ref || 'x'`).
+const UNTRUSTED_RE =
+  /(?<![\w.])inputs\s*[.[]|github\.event\.inputs\b|github\.head_ref\b|github\.event(?:\.\w+|\[[^\]]*\])*(?:\.(?:title|body)\b|\[\s*'(?:title|body)'\s*\])/;
+const hasInjection = (run) => (run.match(/\$\{\{[\s\S]*?\}\}/g) ?? []).some((expr) => UNTRUSTED_RE.test(expr));
 
 function getWorkflowDocument(doc, text) {
   if (doc && typeof doc === 'object') return doc;
@@ -141,7 +144,7 @@ function getWorkflowSteps(doc) {
 export function checkC5NoInjection({ file, text, doc }) {
   const workflow = getWorkflowDocument(doc, text);
   const commands = [workflow?.run, ...getWorkflowSteps(workflow).map((step) => step?.run)];
-  if (commands.some((run) => typeof run === 'string' && INJECTION_RE.test(run))) {
+  if (commands.some((run) => typeof run === 'string' && hasInjection(run))) {
     return [`${file}: run: block contains potentially injectable expression`];
   }
   return [];
@@ -151,7 +154,7 @@ export function checkC6PlaywrightProjects({ file, text }, knownProjects) {
   if (!knownProjects || knownProjects.size === 0) return [];
   const violations = [];
   const seen = new Set();
-  for (const m of text.matchAll(/--project[= ]([A-Za-z0-9_-]+)/g)) {
+  for (const m of text.matchAll(/--project[= ]["']?([A-Za-z0-9_-]+)/g)) {
     const proj = m[1];
     if (!knownProjects.has(proj) && !seen.has(proj)) {
       seen.add(proj);
@@ -570,6 +573,10 @@ export function checkC25E2ECredsOnlyInAuthedJobs({ file, text, doc }) {
 
   // If the whole workflow has creds + playwright test but NEVER an authed project ref → flag
   const anyJobHasCreds = Object.values(doc.jobs).some((job) => envHasCreds(job.env));
+  // No env do workflow a credencial chega a todos os jobs: só vale em E2E autenticado.
+  if (envHasCreds(doc.env) && !(hasPWTest && fileHasAuthedRef)) {
+    violations.push(`${file}: E2E_USER_* no env do workflow chega a todos os jobs — mova para o job autenticado (E33/C25)`);
+  }
   if (!anyJobHasCreds) return violations;
 
   if (hasPWTest && fileHasAuthedRef) return violations; // legitimate

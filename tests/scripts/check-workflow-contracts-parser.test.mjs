@@ -187,3 +187,25 @@ describe('runChecks com YAML inválido', () => {
     expect(violations.some((v) => v.startsWith('zz-quebrado.yml: YAML inválido'))).toBe(true);
   });
 });
+
+describe('C5 cobre colchetes e expressões compostas', () => {
+  const run = (expr) => wf(`jobs:\n  a:\n    steps:\n      - run: echo "\${{ ${expr} }}"\n`);
+
+  it.each([
+    "inputs['nome']",
+    "github.event.inputs['nome']",
+    "github.head_ref || 'main'",
+    "format('{0}', github.head_ref)",
+    "github.event.pull_request['title']",
+    'github.event.issue.body',
+  ])('%s é injetável', (expr) => {
+    expect(checkC5NoInjection(run(expr))).toHaveLength(1);
+  });
+
+  it.each(['github.event.pull_request.number', 'needs.a.outputs.inputs_count', 'github.base_ref'])(
+    '%s não é',
+    (expr) => {
+      expect(checkC5NoInjection(run(expr))).toEqual([]);
+    },
+  );
+});
