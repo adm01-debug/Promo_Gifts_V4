@@ -267,7 +267,6 @@ export function ProductDetailHero({
 
         {/* Price + Specs */}
         <div className="grid flex-1 grid-cols-1 items-stretch gap-3 md:grid-cols-2 xl:gap-4">
-          {/* Price & CTA */}
           <div className="group/price relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-card via-card to-secondary/10 p-5 shadow-lg transition-all duration-500 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/10 xl:p-6">
             {product.featured && (
               <div className="from-primary/8 absolute right-0 top-0 h-24 w-24 rounded-bl-full bg-gradient-to-br to-transparent transition-opacity duration-500 group-hover/price:from-primary/15" />

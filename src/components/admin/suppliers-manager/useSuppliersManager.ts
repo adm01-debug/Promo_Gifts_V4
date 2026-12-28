@@ -431,6 +431,8 @@ export function useSuppliersManager() {
       const es = editingSupplier;
       // Mesmo contrato do assertPersistableCnpj: normaliza ou bloqueia o save.
       const cepDigits = assertPersistableCepFor(es.cep, es.pais);
+      const telefone = (value: string | null, previous?: string | null) =>
+        assertPersistablePhoneFor(value, { country: es.pais, previous });
       const addressParts =
         [
           es.tipo_logradouro && es.logradouro
@@ -464,14 +466,8 @@ export function useSuppliersManager() {
         contact_name: contacts[0]?.name?.trim() || null,
         contact_person: contacts[0]?.role?.trim() || null,
         email: contacts[0]?.email?.trim() || null,
-        phone: assertPersistablePhoneFor(foneFixo1.trim() || contacts[0]?.phone?.trim() || null, {
-          country: es.pais,
-          previous: es.phone,
-        }),
-        phone2: assertPersistablePhoneFor(foneFixo2.trim() || null, {
-          country: es.pais,
-          previous: es.phone2,
-        }),
+        phone: telefone(foneFixo1.trim() || contacts[0]?.phone?.trim() || null, es.phone),
+        phone2: telefone(foneFixo2.trim() || null, es.phone2),
         address: addressParts,
         website: es.website?.trim() || null,
         default_markup_percent: es.default_markup_percent ?? null,

@@ -142,7 +142,6 @@ export const quoteService = {
     // (itens legados gravados antes do fix de useQuoteItems.ts). Mantém PDF/tela
     // consistentes mostrando ex. "94297-7.1" em vez de "94297".
     try {
-      // Com a variante identificada, o SKU base pode ter hífen: hidrata assim mesmo.
       const candidates = items.filter(
         (it) =>
           it.product_id &&
@@ -257,9 +256,8 @@ export const quoteService = {
         trigger_strategy: 'max_plus_one_no_lock', // SSOT: docs/QUOTE_NUMBERING.md
       });
     } catch (err) {
-      log.warn('quote_numbering_telemetry_failed', {
-        error: err instanceof Error ? err.message : String(err),
-      }); // nunca quebra a criação
+      // nunca quebra a criação
+      log.warn('quote_numbering_telemetry_failed', { error: String(err) });
     }
 
     return { ...(created as Quote), items: validItems } as Quote;
