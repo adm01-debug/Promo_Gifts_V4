@@ -14,7 +14,7 @@ const SEGREDOS = [
   '(11) 98888-7777',
   'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.c2lnbmF0dXJhMTIz',
   'sk-proj-abcdefghijklmnop1234',
-  'sbp_0123456789abcdef0123456789abcdef',
+  `sbp_${'0123456789abcdef'.repeat(2)}`,
 ];
 
 Deno.test('máscara: e-mail, CPF, CNPJ, telefone, JWT, chaves e token em URL', () => {

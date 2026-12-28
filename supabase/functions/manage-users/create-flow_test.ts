@@ -36,7 +36,8 @@ async function load(): Promise<Handler> {
     if (url.pathname === "/rest/v1/rpc/is_supervisor_or_above") return json(true);
     if (url.pathname === "/auth/v1/admin/users") return json({ id: NEW_USER });
     if (url.pathname === "/rest/v1/user_roles") {
-      return req.method === "GET" ? json(callerRoles.map((role) => ({ role }))) : json([]);
+      // A função confere pela linha devolvida se o papel foi mesmo gravado.
+      return json(req.method === "GET" ? callerRoles.map((role) => ({ role })) : [{ user_id: NEW_USER }]);
     }
     return json([]);
   };
@@ -76,7 +77,7 @@ Deno.test({
     assertEquals(result.body.user_id, NEW_USER);
     const roleWrite = writes.find((w) => w.path === "/rest/v1/user_roles");
     assertEquals(roleWrite?.method, "PATCH");
-    assertEquals(roleWrite?.query, `?user_id=eq.${NEW_USER}`);
+    assertEquals(roleWrite?.query, `?user_id=eq.${NEW_USER}&select=user_id`);
     assertEquals(roleWrite?.body, { role: "supervisor" });
   },
 });

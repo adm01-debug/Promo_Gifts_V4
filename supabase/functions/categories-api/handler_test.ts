@@ -57,11 +57,11 @@ Deno.test({
 
 Deno.test({
   ...opts,
-  name: 'categories-api: ação desconhecida responde 400 sem consultar o catálogo',
+  name: 'categories-api: ação desconhecida responde 422 sem consultar o catálogo',
   fn: async () => {
     const antes = chamadasAoCatalogo();
     const res = await pedir({ action: 'apagar_tudo' });
-    assertEquals([res.status, (await res.json()).error], [400, 'Validation failed']);
+    assertEquals([res.status, (await res.json()).error], [422, 'Validation failed']);
     assertEquals(chamadasAoCatalogo(), antes);
   },
 });

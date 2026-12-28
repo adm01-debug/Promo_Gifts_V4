@@ -639,6 +639,18 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["user_id", 1],
     vazio: ["user_id", ""],
   },
+  "site-watch": {
+    valido: { action: "status" },
+    obrigatorios: ["action"],
+    tipoErrado: ["action", 1],
+    vazio: ["action", ""],
+  },
+  "web-push": {
+    valido: { action: "config" },
+    obrigatorios: ["action"],
+    tipoErrado: ["action", 1],
+    vazio: ["action", ""],
+  },
   "verify-2fa-token": {
     valido: { action: "verify", token: "123456" },
     obrigatorios: ["action"],
@@ -774,6 +786,7 @@ const FORA_DO_FORMATO: Record<string, string> = {
   "connection-tester": "padronização pendente: ainda responde 400",
   "expert-chat": "em alteração na PR 6029",
   "secure-upload": "padronização pendente: recebe multipart e responde 400",
+  "voice-transcribe": "recebe áudio em multipart: recusa por tamanho e formato com 413 e 415",
   "quote-sync-promo-champions": "em alteração na PR 6032",
   "quotes-lifecycle": "em alteração nas PRs 6029 e 6032",
 };

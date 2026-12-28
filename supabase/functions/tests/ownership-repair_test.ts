@@ -41,6 +41,7 @@ Deno.test(
     const res = await handler(pedido({ dry_run: false }, sessao));
     assertEquals(chamadasDaRpc()[0]?.autorizacao, `Bearer ${sessao}`);
     assertEquals(res.status, 400);
-    assertEquals((await res.json()).error, 'forbidden');
+    // A causa do banco fica no registro; quem chamou recebe só a mensagem pública.
+    assertEquals((await res.json()).error, 'Não foi possível executar o reparo.');
   },
 );

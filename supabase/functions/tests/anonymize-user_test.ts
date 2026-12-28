@@ -34,10 +34,10 @@ Deno.test('anonimização: sem login é 401 e nada é escrito', async () => {
   assertEquals(escritas(), []);
 });
 
-Deno.test('anonimização: sem a frase exata é 400 e nada é escrito', async () => {
+Deno.test('anonimização: sem a frase exata é 422 e nada é escrito', async () => {
   banco();
   const res = await handler(pedido({ confirm_phrase: 'excluir' }, token('vendedor')));
-  assertEquals(res.status, 400);
+  assertEquals(res.status, 422);
   assertEquals((await res.json()).error, 'confirmation_required');
   assertEquals(escritas(), []);
 });

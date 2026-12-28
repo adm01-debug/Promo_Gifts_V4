@@ -11,8 +11,10 @@ import { readLimited } from '../_shared/limited-body.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { checkWav, MAX_AUDIO_BYTES } from './wav.ts';
+import { z } from '../_shared/zod-validate.ts';
 
 const ASR_URL = 'https://api.deepseek.com/v1/tools/asr';
+const AudioFile = z.instanceof(Blob);
 const MAX_BODY_BYTES = MAX_AUDIO_BYTES + 16 * 1024;
 
 Deno.serve(async (req) => {
@@ -74,10 +76,12 @@ Deno.serve(async (req) => {
     } catch {
       return reply(400, { error: 'invalid_body' });
     }
-    if (!(file instanceof Blob)) return reply(400, { error: 'file_required' });
-    if (file.size > MAX_AUDIO_BYTES) return reply(413, { error: 'audio_too_large' });
+    const parsed = AudioFile.safeParse(file);
+    if (!parsed.success) return reply(400, { error: 'file_required' });
+    const audioFile = parsed.data;
+    if (audioFile.size > MAX_AUDIO_BYTES) return reply(413, { error: 'audio_too_large' });
 
-    const audio = new Uint8Array(await file.arrayBuffer());
+    const audio = new Uint8Array(await audioFile.arrayBuffer());
     const check = checkWav(audio);
     if (check === 'too_long') return reply(413, { error: 'audio_too_long' });
     if (check !== 'ok') return reply(415, { error: 'unsupported_audio' });
