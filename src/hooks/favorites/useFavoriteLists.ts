@@ -200,50 +200,6 @@ export function useFavoriteLists() {
     onError: (e: Error) => toast.error('Operação falhou', { description: sanitizeError(e) }),
   });
 
-  const generateShareToken = useMutation({
-    mutationFn: async ({
-      listId,
-      expiresInDays = 30,
-    }: {
-      listId: string;
-      expiresInDays?: number;
-    }) => {
-      // Gera token aleatório de 32 bytes em hex
-      const bytes = new Uint8Array(32);
-      crypto.getRandomValues(bytes);
-      const token = Array.from(bytes)
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join('');
-      const expiresAt = new Date(Date.now() + expiresInDays * 86400_000).toISOString();
-      const { data, error } = await supabase
-        .from('favorite_lists')
-        .update({ shared_token: token, shared_expires_at: expiresAt })
-        .eq('id', listId)
-        .select()
-        .single();
-      if (error) throw error;
-      return data as FavoriteList;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: LISTS_KEY });
-      toast.success('Link de compartilhamento gerado');
-    },
-  });
-
-  const revokeShareToken = useMutation({
-    mutationFn: async (listId: string) => {
-      const { error } = await supabase
-        .from('favorite_lists')
-        .update({ shared_token: null, shared_expires_at: null })
-        .eq('id', listId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: LISTS_KEY });
-      toast.success('Link revogado');
-    },
-  });
-
   const defaultList = useMemo(
     () => listsQuery.data?.find((l) => l.is_default) ?? listsQuery.data?.[0] ?? null,
     [listsQuery.data],
@@ -258,8 +214,6 @@ export function useFavoriteLists() {
     createList,
     updateList,
     deleteList,
-    generateShareToken,
-    revokeShareToken,
     refetch: listsQuery.refetch,
   };
 }

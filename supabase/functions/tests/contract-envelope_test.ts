@@ -516,30 +516,6 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["magazines", "texto"],
     vazio: ["magazines", [{ localId: "" }]],
   },
-  "magazine-public-react": {
-    valido: { token: HEX, fingerprint: HEX, kind: "like" },
-    obrigatorios: ["token", "fingerprint", "kind"],
-    tipoErrado: ["pageIndex", "1"],
-    vazio: ["token", ""],
-  },
-  "magazine-public-view": {
-    valido: { token: HEX },
-    obrigatorios: ["token"],
-    tipoErrado: ["token", 1],
-    vazio: ["token", ""],
-  },
-  "magazine-reader-state-read": {
-    valido: { token: HEX, fingerprint: HEX },
-    obrigatorios: ["token", "fingerprint"],
-    tipoErrado: ["token", 1],
-    vazio: ["fingerprint", ""],
-  },
-  "magazine-reader-state-write": {
-    valido: { token: HEX, fingerprint: HEX },
-    obrigatorios: ["token", "fingerprint"],
-    tipoErrado: ["bookmarks", "texto"],
-    vazio: ["fingerprint", ""],
-  },
   "magic-up-score": {
     valido: { imageUrl: "https://example.com/p.png" },
     obrigatorios: ["imageUrl"],

@@ -32,7 +32,7 @@ export type FeatureFlag =
   /**
    * Módulo Magazine — criação de revistas/catálogos personalizados a partir
    * do catálogo, com 10 templates de design, branding do cliente CRM,
-   * PDF (browser print) e link público via token. Rota /magazine.
+   * PDF pela impressão do navegador. Rota /magazine.
    */
   | 'magazineModule'
   | 'magic_up'
@@ -147,8 +147,8 @@ const FLAG_REGISTRY: Record<FeatureFlag, FlagConfig> = {
     enabled: true,
     description:
       'Módulo Magazine (/magazine) — cria revistas de produtos com 10 ' +
-      'templates de design, branding do cliente CRM, PDF via print e link ' +
-      'público /revista-publica/:token. Persiste no banco (tabelas magazines*).',
+      'templates de design, branding do cliente CRM e PDF via print. ' +
+      'Persiste no banco (tabelas magazines*).',
   },
 };
 

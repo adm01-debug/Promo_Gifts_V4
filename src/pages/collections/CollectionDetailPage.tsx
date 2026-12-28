@@ -36,10 +36,6 @@ import { CollectionDetailHeader } from '@/components/collections/CollectionDetai
 import { SortableProductItem } from '@/components/collections/SortableProductItem';
 import { CollectionPresentationLauncher } from '@/components/collections/CollectionPresentationLauncher';
 import { CollectionsTrashView } from '@/components/collections/CollectionsTrashView';
-import {
-  ShareCollectionPublicDialog,
-  type ShareCollectionState,
-} from '@/components/collections/ShareCollectionPublicDialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   DropdownMenu,
@@ -72,7 +68,6 @@ export default function CollectionDetailPage() {
     reorderProducts,
     updateProductNotes,
     restoreFromTrash,
-    updateCollection,
   } = useCollectionsContext();
   const { getProductsByIds, products: _cacheSignal } = useProductsContext();
   const isFavorite = useFavoritesStore((s) => s.isFavorite);
@@ -93,7 +88,6 @@ export default function CollectionDetailPage() {
   const [activeTab, setActiveTab] = useState<'products' | 'trash'>('products');
   const [trashCount, setTrashCount] = useState(0);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
-  const [showShareDialog, setShowShareDialog] = useState(false);
 
   // --- Local collection lookup ---
   const localCollection = useMemo(() => collections.find((c) => c.id === id), [collections, id]);
@@ -383,25 +377,6 @@ export default function CollectionDetailPage() {
 
   return (
     <>
-      {!isExternal && (
-        <ShareCollectionPublicDialog
-          open={showShareDialog}
-          onOpenChange={setShowShareDialog}
-          collectionName={collection.name}
-          state={{
-            isPublic: Boolean(localCollection?.isPublic),
-            shareToken: localCollection?.shareToken ?? null,
-            shareExpiresAt: localCollection?.shareExpiresAt ?? null,
-          }}
-          onSave={(next: ShareCollectionState) => {
-            if (!id) return Promise.reject(new Error('Coleção não identificada'));
-            // updateCollection persiste sem retornar promise; o erro de rede
-            // aparece no toast do próprio hook.
-            updateCollection(id, next);
-            return Promise.resolve();
-          }}
-        />
-      )}
       <PageSEO
         title={`Coleção: ${collection.name}`}
         description={`Explore os produtos da coleção ${collection.name}.`}
@@ -420,8 +395,6 @@ export default function CollectionDetailPage() {
           onBack={() => navigate('/colecoes')}
           onCreateQuote={handleCreateQuote}
           onPresent={() => setShowPresentation(true)}
-          showShare={!isExternal}
-          onShare={() => setShowShareDialog(true)}
         />
 
         <div role="status" aria-live="polite" className="sr-only">
