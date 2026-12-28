@@ -17,17 +17,22 @@ fi
 
 npx lint-staged
 
-# Regeneração seletiva de fixtures de PDF quando arquivos de layout mudam.
+# Segredo no que vai ser commitado (o CI também barra; aqui é antes de sair da máquina).
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --config .gitleaks.toml || exit 1
+fi
+
+# Fixtures de PDF quando arquivos de layout mudam: os snapshots são CONFERIDOS, nunca
+# regravados sozinhos (regravar aqui fazia o teste de snapshot passar sempre).
 # Fast-path: nada é executado se nenhum arquivo relevante estiver no stage.
 changed=$(git diff --cached --name-only | grep -E '^(src/components/pdf/|src/lib/pdf/|src/lib/quotes/personalizationSummary\.ts)' || true)
 if [ -n "$changed" ]; then
-  echo "🎨 Layout do PDF alterado — regerando fixtures de proposta..."
-  bunx vitest run exportSampleProposal ProposalSections.snapshots -u --silent >/dev/null 2>&1 || {
-    echo "❌ Falha ao regerar snapshots do PDF. Rode manualmente:"
+  echo "🎨 Layout do PDF alterado — conferindo snapshots e regerando fixtures de proposta..."
+  bunx vitest run exportSampleProposal ProposalSections.snapshots --silent >/dev/null 2>&1 || {
+    echo "❌ Snapshot do PDF diferente (ou o teste falhou). Confira a mudança e, se for a esperada:"
     echo "   bunx vitest run exportSampleProposal ProposalSections.snapshots -u"
     exit 1
   }
-  git add qa/exports/proposal-*.html \
-          src/components/pdf/**/__snapshots__/*.snap 2>/dev/null || true
-  echo "✅ Snapshots do PDF atualizados e re-adicionados ao commit."
+  git add qa/exports/proposal-*.html 2>/dev/null || true
+  echo "✅ Snapshots do PDF conferidos."
 fi
