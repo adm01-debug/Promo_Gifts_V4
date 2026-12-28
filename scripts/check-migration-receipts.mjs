@@ -152,6 +152,15 @@ function declaraNaoAplicada(line) {
   return celulas.some((c) => STATUS_NAO_FINAL.test(normalizeCell(c)));
 }
 
+// Recibo que o db-apply-migration.yml grava no modo repair-only: a versão já estava aplicada
+// (o preflight exige que conste no ledger) e a run só a registrou. É recibo final; recusá-lo
+// deixava a versão sem comprovante e reprovava toda PR. Só vale com o método `repair` na linha.
+function ehReciboDeRepair(line) {
+  if (!line.trimStart().startsWith('|')) return false;
+  const celulas = line.split('|').slice(1, -1).map(normalizeCell);
+  return celulas.includes('repair') && celulas.at(-1) === 'registrada-sem-aplicar';
+}
+
 export function hasReceiptForVersion(logContent, version) {
   // Usa word-boundary numérico para evitar falso positivo por substring.
   // Ex: versão "2026091615572" (13 dígitos) não faz match em "20260916155725".
@@ -185,6 +194,7 @@ export function hasReceiptForVersion(logContent, version) {
   // migration FORA de produção — funcionavam como comprovante: uma versão aplicada no banco
   // com recibo nesses status dava verde para sempre e o ledger mentia sem ninguém ver.
   return linhas.some((l) => {
+    if (ehReciboDeRepair(l)) return true;
     if (declaraNaoAplicada(l)) return false;
     // Formatos legados sem coluna de status: "pendente" no texto só passa se houver
     // "aplicada" positivo (não "não aplicada").
