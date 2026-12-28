@@ -175,16 +175,16 @@ describe("F-07 — corpo válido continua passando", () => {
     expect(res.status).toBe(200);
   });
 
-  it("campo obrigatório ausente continua 400 (não vira 413)", async () => {
+  it("campo obrigatório ausente responde 422 (não vira 413)", async () => {
     const { body } = bodyStream(bodyOf({ productName: "sem imagem" }));
-    expect((await mod.handleRequest(fakeRequest({ body }))).status).toBe(400);
+    expect((await mod.handleRequest(fakeRequest({ body }))).status).toBe(422);
   });
 
   it("corpo não-JSON responde 400 invalid_json (falha mostrada ao cliente)", async () => {
     const { body } = bodyStream("nao-e-json");
     const res = await mod.handleRequest(fakeRequest({ body }));
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "invalid_json" });
+    expect(await res.json()).toMatchObject({ error: "invalid_json", code: "invalid_json", fields: [] });
   });
 });
 
