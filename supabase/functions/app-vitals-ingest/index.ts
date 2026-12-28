@@ -18,7 +18,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { authenticateRequest, authErrorResponse } from "../_shared/auth.ts";
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
-import { z } from "../_shared/zod-validate.ts";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 
 const VITAL_NAMES = ["cls", "inp_approx", "lcp", "ttfb"] as const;
 
@@ -69,15 +69,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ error: "internal_error" }, 500, corsHeaders, requestId);
   }
 
-  let raw: unknown;
-  try {
-    raw = await req.json();
-  } catch {
-    return json({ error: "invalid_json" }, 400, corsHeaders, requestId);
-  }
-
-  const parsed = BodySchema.safeParse(raw);
-  if (!parsed.success) return json({ error: "invalid_payload" }, 400, corsHeaders, requestId);
+  const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+    requestId,
+    legacy: { json: { error: "invalid_json" }, validation: () => ({ error: "invalid_payload" }) },
+  });
+  if ('error' in parsed) return parsed.error;
 
   const userAgent = (req.headers.get("user-agent") ?? "").slice(0, 512) || null;
 
