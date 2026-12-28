@@ -19,7 +19,7 @@ const inteiro = (n: number) => n.toLocaleString('pt-BR');
 const dolar = (n: number, casas = 2) =>
   `US$ ${n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}`;
 
-function Numero({ label, value, hint }: { label: string; value: string; hint?: string }) {
+export function Numero({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-lg border border-border/50 bg-card/60 p-3">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
