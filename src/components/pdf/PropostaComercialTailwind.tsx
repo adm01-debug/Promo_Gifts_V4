@@ -77,7 +77,7 @@ const ROW_H = 100; // altura TÍPICA de uma linha (foto 92px + respiro). Linhas 
 const NOTES_H = 300; // bloco "Condições + Termos" (renderizado SÓ na última página — ver #5a)
 const HINT_H = 28; // lembrete enxuto "Condições na última página" nas páginas intermediárias (#5b)
 const TOTALS_H = 180; // bloco de totais (subtotal/desconto/frete/total)
-const FREIGHT_H = 140; // bloco "Volumes para transporte" (só quando showFreightPlanToClient + plano ok)
+const FREIGHT_H = 96; // bloco "Volumes para transporte" (só quando showFreightPlanToClient + plano ok)
 const SIGNATURE_H = 120; // assinatura do vendedor + disclaimer eletrônico
 const SAFETY = 24; // folga anti-clipping
 
@@ -186,6 +186,10 @@ function paginateItems(items: ProposalItem[], freightBlock = false): ProposalIte
   let pageCount = 2;
   while (capacityFor(pageCount) < n) pageCount++;
 
+  // Menos itens que páginas (1 item que não cabe junto dos totais): os totais vão
+  // sozinhos para a 2ª página. Forçar 1 item por página gerava páginas em branco.
+  if (n < pageCount) return [items, []];
+
   // Distribui equilibrado e corrige estouros (cascata p/ a esquerda). O laço
   // com guarda aumenta pageCount caso um estouro não seja absorvível (segurança).
   let counts: number[] = [];
@@ -243,7 +247,11 @@ export const PropostaComercialTailwind = forwardRef<
   HTMLDivElement,
   { data: ProposalTemplateData; isDraft?: boolean }
 >(({ data, isDraft = false }, ref) => {
-  const showFreight = data.freightPlan?.status === 'ok' && data.showFreightPlanToClient === true;
+  // `freightPlan.status` diz se o JSON foi lido; o cálculo em si pode não ter fechado.
+  const showFreight =
+    data.freightPlan?.status === 'ok' &&
+    data.freightPlan.plan.status === 'ok' &&
+    data.showFreightPlanToClient === true;
   const pages = paginateItems(data.items, showFreight);
   const totalPages = pages.length;
 
