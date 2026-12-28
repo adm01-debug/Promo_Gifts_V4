@@ -3,7 +3,7 @@ import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 // BUG-A12 FIX (26/05/2026): padronizado para npm:zod@3.23.8.
 // Anteriormente usava https://deno.land/x/zod@v3.22.4/mod.ts (versão mais antiga,
 // fonte diferente), causando inconsistência de validação entre edge functions.
-import { z } from 'npm:zod@3.23.8';
+import { parseBodyWithSchema, z } from '../_shared/zod-validate.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
@@ -52,23 +52,13 @@ Deno.serve(async (req) => {
       throw new Error('ELEVENLABS_API_KEY is not configured');
     }
 
-    let body: unknown;
-    try {
-      body = await req.json();
-    } catch {
-      return new Response(
-        JSON.stringify({ error: 'Invalid JSON body' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const parsed = TtsRequestSchema.safeParse(body);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, TtsRequestSchema, corsHeaders, {
+      legacy: {
+        json: { error: 'Invalid JSON body' },
+        validation: (e) => ({ error: e.flatten().fieldErrors }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
 
     const { text, voiceId } = parsed.data;
     const selectedVoiceId = voiceId || '5lrBPYY4YvMbKHTo8kvZ';

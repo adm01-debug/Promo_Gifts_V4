@@ -3,7 +3,7 @@ import { authenticateRequest, requireRole, authErrorResponse } from '../_shared/
 // Comparison AI Advisor — Lovable AI Gateway
 // Recebe lista slim de produtos e retorna 3-5 bullets + bestFor highVolume/fastDelivery/premium.
 
-import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { parseBodyWithSchema, z } from '../_shared/zod-validate.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
@@ -77,14 +77,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const json = await req.json().catch(() => ({}));
-    const parsed = BodySchema.safeParse(json);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'invalid_input', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      emptyBody: {},
+      legacy: {
+        json: { error: 'invalid_input' },
+        validation: (e) => ({ error: 'invalid_input', details: e.flatten() }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
 
     // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
     // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
