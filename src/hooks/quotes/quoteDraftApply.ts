@@ -186,9 +186,14 @@ function comparable(snapshot: {
   ]);
 }
 
-type CamposDeContexto = Partial<
-  Pick<QuoteDraftSnapshot, 'companyInfo' | 'contactInfo' | 'deliveryMode' | 'validityDays'>
-> & { deliveryDate?: Date | string | null };
+/** Aceita a tela (tipos do construtor) e o rascunho lido (que pode trazer `null` e texto). */
+interface CamposDeContexto {
+  companyInfo?: QuoteDraftSnapshot['companyInfo'];
+  contactInfo?: QuoteDraftSnapshot['contactInfo'];
+  deliveryDate?: Date | string | null;
+  deliveryMode?: string | null;
+  validityDays?: string | null;
+}
 
 function chaveDoContexto(campo: keyof CamposDeContexto, fonte: CamposDeContexto): string {
   if (campo === 'deliveryDate') {
