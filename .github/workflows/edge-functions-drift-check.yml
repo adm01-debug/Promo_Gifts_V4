@@ -278,7 +278,7 @@ jobs:
                   try:
                       fixed = text.encode("cp1252").decode("utf-8")
                   except (UnicodeEncodeError, UnicodeDecodeError):
-                      continue  # já UTF-8 limpo
+                      fixed = text  # já UTF-8 limpo: só o fim de linha é normalizado
                   fixed = fixed.replace("\r\n", "\n")
                   if fixed != text:
                       with open(path, "wb") as fh:
