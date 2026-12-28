@@ -1,5 +1,6 @@
 /** A IA sugere, o catálogo decide: sem saldo, sem preço que caiba ou com produto repetido. */
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { KitAIPromptDialog } from '@/components/kit-builder/KitAIPromptDialog';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
@@ -49,6 +50,7 @@ async function sugerir(catalogItems: KitItem[], max = 150) {
   });
   render(
     <KitAIPromptDialog catalogItems={catalogItems} catalogBoxes={[caixa]} onApply={vi.fn()} />,
+    { wrapper: MemoryRouter },
   );
   fireEvent.click(screen.getByRole('button', { name: /montar com ia/i }));
   fireEvent.change(screen.getByLabelText(/o que você deseja/i), {

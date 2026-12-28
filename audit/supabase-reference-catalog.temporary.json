@@ -21,6 +21,7 @@
   "relations": [
     "access_blocked_log",
     "access_security_settings",
+    "acesso_usuario",
     "admin_audit_log",
     "admin_settings",
     "ai_enrichment_queue",
@@ -53,6 +54,7 @@
     "category_commemorative_dates",
     "category_copywriting_config",
     "category_icons",
+    "category_print_areas",
     "category_target_audiences",
     "category_variation_types",
     "ci_vitality_alerts",
@@ -264,6 +266,8 @@
     "v_kill_switch_hits_summary",
     "v_kit_component_complete",
     "v_kit_component_print_areas_public",
+    "v_kit_enrichment_dashboard",
+    "v_mfa_pendencias",
     "v_pipeline_progress",
     "v_product_compositions_public",
     "v_product_tags_public",
@@ -276,6 +280,7 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
     "variant_supplier_sources",
     "variation_types",
     "video_types",
@@ -298,9 +303,7 @@
     "webhook_delivery_metrics",
     "webhook_dispatcher_log",
     "workspace_notifications",
-    "xbz_gallery_staging",
-    "v_mfa_pendencias",
-    "v_variant_sale_prices_public"
+    "xbz_gallery_staging"
   ],
   "rpcs": [
     "acquire_ai_quota",
@@ -357,6 +360,7 @@
     "fn_admin_discover_packagings",
     "fn_admin_link_crm_seller",
     "fn_admin_list_crm_seller_links",
+    "fn_admin_list_publication_holds",
     "fn_admin_mockup_credits_ajustar",
     "fn_admin_mockup_credits_definir_limites",
     "fn_admin_mockup_credits_painel",
@@ -389,9 +393,11 @@
     "fn_check_item_fits",
     "fn_check_login_allowed",
     "fn_count_products_by_packing",
+    "fn_create_crm_deal",
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
+    "fn_dequeue_ai_enrichment",
     "fn_dev_ci_vitality",
     "fn_dev_funil_produtos",
     "fn_dev_index_usage_report",
@@ -437,6 +443,7 @@
     "fn_log_search_analytics",
     "fn_market_intelligence_macro",
     "fn_master_classify_product",
+    "fn_notify_user",
     "fn_novelties_by_source",
     "fn_novelties_pipeline_list",
     "fn_novelties_pipeline_stats",
@@ -450,6 +457,7 @@
     "fn_request_product_deactivation",
     "fn_revoke_sessions_on_deactivate",
     "fn_run_and_persist_smoke_tests",
+    "fn_rupture_anomalia_report",
     "fn_rupture_by_level",
     "fn_rupture_confidence_audit",
     "fn_rupture_gap_purchase",
@@ -586,9 +594,7 @@
     "tarefas_api_listar",
     "tarefas_processar_evento",
     "validate_mcp_key",
-    "verify_step_up_otp",
-    "fn_admin_list_publication_holds",
-    "fn_create_crm_deal"
+    "verify_step_up_otp"
   ],
   "relation_aliases": {
     "customization_price_tables": {
@@ -772,6 +778,38 @@
       "occurrences": 1,
       "stage": 105,
       "reason": "Criado pela migration 20270103223000_item_fora_do_catalogo, ainda fora da produção; a tela fica escondida ou responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "rpc",
+      "name": "registrar_envio_cliente",
+      "file": "src/lib/envio-cliente/emissao.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Criado por migration do envio de material ao cliente, ainda fora da produção; a chamada responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "rpc",
+      "name": "listar_envios_cliente",
+      "file": "src/lib/envio-cliente/emissao.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Criado por migration do envio de material ao cliente, ainda fora da produção; a chamada responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "relation",
+      "name": "envios_cliente",
+      "file": "supabase/functions/material-arquivo/index.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Criado por migration do envio de material ao cliente, ainda fora da produção; a chamada responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
+    },
+    {
+      "kind": "rpc",
+      "name": "request_step_up_challenge_for",
+      "file": "supabase/functions/step-up-verify/index.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "Criado por 20270103225000_codigo_de_confirmacao, ainda fora da produção; a chamada responde 'ainda não disponível' até lá. Remover a exceção quando a migration for aplicada e o objeto entrar no catálogo."
     }
   ],
   "dynamic_baseline": [
@@ -1198,6 +1236,14 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "supabase/functions/send-transactional-email/access.ts",
+      "receiver": "caller",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "find() recebe a tabela por parâmetro das regras de acesso do próprio arquivo e lê com o token de quem chamou (RLS vale). Nova ocorrência exige revisão."
     }
   ]
 }

@@ -738,7 +738,7 @@ async function requestDeactivation(
   let opened = 0;
   let already = 0;
   for (const product of products) {
-    const { data, error } = await supabase.rpc('fn_request_product_deactivation' as never, {
+    const { data, error } = await supabase.rpc('fn_request_product_deactivation', {
       p_product_id: product.id,
       p_reason: 'Pedido recebido pela integração de produtos',
       p_reason_code: 'discontinued',

@@ -63,7 +63,12 @@ export function ExportFavoritesButton({ products, rawItems, listName }: Props) {
       .replace(/^-|-$/g, '') || 'favoritos';
   const date = new Date().toISOString().slice(0, 10);
 
-  const itemMap = new Map(rawItems?.map((i) => [i.product_id, i]) ?? []);
+  // Por item da lista (duas cores do mesmo produto são itens diferentes); senão, por produto.
+  const itemById = new Map(rawItems?.map((i) => [i.id, i]) ?? []);
+  const itemByProduct = new Map(rawItems?.map((i) => [i.product_id, i]) ?? []);
+  const itemOf = (p: Product) => itemById.get(p.favoriteItemId ?? '') ?? itemByProduct.get(p.id);
+  // O preço vigente é o de venda; `price` é o original.
+  const salePrice = (p: Product) => p.sale_price ?? p.price;
 
   const exportCsv = () => {
     setBusy('csv');
@@ -79,7 +84,7 @@ export function ExportFavoritesButton({ products, rawItems, listName }: Props) {
         'Adicionado em',
       ];
       const rows = products.map((p) => {
-        const item = itemMap.get(p.id);
+        const item = itemOf(p);
         const variant = item?.variant_info;
         // `category_name` faz parte de Product (Gate 1.1 do AGENTS.md), entao a
         // supressao de tipo do original saiu: nao ha mais erro para suprimir.
@@ -87,7 +92,7 @@ export function ExportFavoritesButton({ products, rawItems, listName }: Props) {
         return [
           p.sku ?? '',
           p.name,
-          (p.price ?? 0).toFixed(2),
+          (salePrice(p) ?? 0).toFixed(2),
           cat,
           variant?.color_name ?? '',
           item?.note ?? '',
@@ -116,12 +121,12 @@ export function ExportFavoritesButton({ products, rawItems, listName }: Props) {
         exported_at: new Date().toISOString(),
         total: products.length,
         items: products.map((p) => {
-          const item = itemMap.get(p.id);
+          const item = itemOf(p);
           return {
             product_id: p.id,
             sku: p.sku,
             name: p.name,
-            price: p.price,
+            price: salePrice(p),
             category: p.category_name ?? null,
             image: p.images?.[0],
             variant: item?.variant_info ?? null,
@@ -179,7 +184,7 @@ export function ExportFavoritesButton({ products, rawItems, listName }: Props) {
         const y = margin + 20 + row * cellH;
 
         const p = products[i];
-        const item = itemMap.get(p.id);
+        const item = itemOf(p);
         // borda card
         doc.setDrawColor(200);
         doc.roundedRect(x + 1, y + 1, cellW - 2, cellH - 2, 2, 2);
@@ -209,7 +214,7 @@ export function ExportFavoritesButton({ products, rawItems, listName }: Props) {
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(20);
         doc.setFontSize(11);
-        doc.text(formatProductPrice(p.price), x + 4, y + cellH * 0.6 + 22);
+        doc.text(formatProductPrice(salePrice(p)), x + 4, y + cellH * 0.6 + 22);
 
         // variante + nota
         doc.setFont('helvetica', 'normal');

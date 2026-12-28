@@ -24,7 +24,7 @@ vi.mock('@/hooks/quotes', () => ({
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/quotes/useQuoteIssuerCompany', () => ({
-  useQuoteIssuerCompany: () => null,
+  useQuoteIssuerCompany: () => ({ issuer: null }),
 }));
 vi.mock('@/hooks/quotes/useQuoteSeller', () => ({
   useQuoteSeller: () => ({ name: 'Vendedor', email: 'vendedor@teste.invalid' }),
@@ -150,7 +150,9 @@ const texto = (markup: string) =>
   new DOMParser().parseFromString(markup, 'text/html').body.textContent ?? '';
 
 describe('dinheiro do orçamento entre gravação, tela e PDFs', () => {
-  beforeEach(() => fetchQuote.mockReset());
+  beforeEach(() => {
+    fetchQuote.mockReset();
+  });
 
   it.each(CASOS)('$nome', async ({ items, quote = {}, subtotal, desconto, total, linhas }) => {
     const totals = calculateQuoteTotals(quote, items);

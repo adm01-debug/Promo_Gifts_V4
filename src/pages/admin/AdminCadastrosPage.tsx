@@ -157,7 +157,8 @@ export default function AdminCadastrosPage() {
         </div>
 
         <Tabs value={activeTab ?? undefined} onValueChange={handleTabChange} className="space-y-4">
-          <TabsList>
+          {/* No celular as últimas abas rolam na horizontal */}
+          <TabsList className="flex max-w-full justify-start overflow-x-auto">
             {TABS.map(({ value, label, Icon }) => (
               <TabsTrigger key={value} value={value} className="gap-2">
                 <Icon className="h-4 w-4" />
