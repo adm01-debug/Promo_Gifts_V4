@@ -569,6 +569,7 @@ jobs:
           node scripts/check-any-type-baseline.mjs
           node scripts/check-cnpj-render.mjs
           node scripts/check-clickable-drift.mjs
+          node scripts/check-no-bypass-literals.mjs
       - name: Gate 1.18 — Ledger de conflitos semânticos (E188)
         # Roda fora de docs-only E também quando o PR mexe no próprio ledger (E188).
         if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true'

@@ -13,7 +13,8 @@ import { missingPrerequisite } from './lib/missing-prerequisite.mjs';
 if (process.argv.length > 2)
   throw new Error('Offline only: no CLI target or deployment options accepted');
 
-const dockerCheck = spawnSync('docker', ['info'], { stdio: 'ignore', timeout: 5000 });
+// 5 s estourava em runner carregado e reprovava como se faltasse o Docker.
+const dockerCheck = spawnSync('docker', ['info'], { stdio: 'ignore', timeout: 30_000 });
 if (dockerCheck.status !== 0 || dockerCheck.error) {
   missingPrerequisite('simulate-quote-rpc-proposals', 'Docker indisponível', { exitCode: 1 });
 }

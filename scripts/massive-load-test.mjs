@@ -34,13 +34,13 @@ const CANONICAL_PROJECT = 'doufsxqlfjyuvxuezpln';
 const DRY_RUN = process.env.DRY_RUN !== '0';
 
 if (!SUPABASE_URL) {
-  console.log('[massive-load-test] credenciais ausentes. Pulando teste de carga real.');
-  process.exit(0);
+  console.log('[massive-load-test] credenciais ausentes. INCONCLUSIVO: nada foi testado.');
+  process.exit(2);
 }
 
 if (!SERVICE_ROLE_KEY) {
-  console.log('[massive-load-test] token ausente. Pulando teste de carga real.');
-  process.exit(0);
+  console.log('[massive-load-test] token ausente. INCONCLUSIVO: nada foi testado.');
+  process.exit(2);
 }
 
 if (SUPABASE_URL.includes(CANONICAL_PROJECT) && process.env.ALLOW_PROD_LOAD !== '1') {

@@ -45,9 +45,9 @@ const DRY_RUN = process.env.DRY_RUN !== '0';
 
 if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.log(
-    "[stress-burst] credenciais ausentes. Pulando teste de stress burst."
+    "[stress-burst] credenciais ausentes. INCONCLUSIVO: nada foi testado."
   );
-  process.exit(0);
+  process.exit(2);
 }
 
 if (SUPABASE_URL.includes(CANONICAL_PROJECT) && process.env.ALLOW_PROD_LOAD !== '1') {
