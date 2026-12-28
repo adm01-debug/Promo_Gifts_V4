@@ -1,6 +1,6 @@
 -- Cotacao de item fora do catalogo: o pedido sai para o Supply, a resposta entra e o Champions e avisado.
 --
--- Rollback: supabase/rollbacks/20270103227000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103225100_rollback.sql
 --
 -- 1) sourced_item_requests aberta ou cancelada vira cotacao.solicitada / cotacao.cancelada v1 no barramento (eventos_publicar).
 -- 2) cotacao.respondida v1, recebida e assinada pela eventos-inbox, vira custo de Compras. Falhou: a linha nao entra, a porta
