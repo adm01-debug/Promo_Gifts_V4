@@ -15,7 +15,7 @@ export const CONSENT_KINDS: readonly ConsentKind[] = ['terms', 'privacy'];
 
 export const CONSENT_LABELS: Record<ConsentKind, string> = {
   terms: 'Termos de Uso',
-  privacy: 'Politica de Privacidade',
+  privacy: 'Política de Privacidade',
 };
 
 export interface AcceptedConsent {

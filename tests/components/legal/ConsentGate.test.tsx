@@ -55,7 +55,7 @@ describe("ConsentGate", () => {
 
     expect(screen.getByTestId("consent-gate-dialog")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Termos de Uso" })).toHaveAttribute("href", "/termos");
-    expect(screen.getByRole("link", { name: "Politica de Privacidade" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Política de Privacidade" })).toHaveAttribute(
       "href",
       "/privacidade",
     );

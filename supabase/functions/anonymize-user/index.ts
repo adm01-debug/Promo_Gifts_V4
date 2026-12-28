@@ -27,7 +27,7 @@
  *   - Não reescreve admin_audit_log/audit_log: trilhas de segurança são
  *     interesse legítimo e não contêm PII além do user_id (uuid opaco).
  */
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { authorize } from "../_shared/authorize.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
@@ -70,19 +70,17 @@ Deno.serve(async (req: Request) => {
   const email = user.email ?? null;
 
   try {
-    const rawBody = await req.json().catch(() => ({}));
-    const parsed = AnonymizeUserSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return jsonRes(
-        corsHeaders,
-        {
-          error: "confirmation_required",
-          message:
-            "Envie { confirm_phrase: 'EXCLUIR MINHA CONTA' } para confirmar a anonimização irreversível.",
-        },
-        400,
-      );
-    }
+    const confirmationRequired = {
+      error: "confirmation_required",
+      message:
+        "Envie { confirm_phrase: 'EXCLUIR MINHA CONTA' } para confirmar a anonimização irreversível.",
+    };
+    const parsed = await parseBodyWithSchema(req, AnonymizeUserSchema, corsHeaders, {
+      requestId,
+      emptyBody: {},
+      legacy: { json: confirmationRequired, validation: () => confirmationRequired },
+    });
+    if ('error' in parsed) return parsed.error;
 
     const anonymizedEmail = `deleted-${userId}@anonymized.invalid`;
 

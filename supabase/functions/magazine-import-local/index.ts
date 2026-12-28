@@ -14,7 +14,7 @@
 // registros locais com os novos IDs retornados.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { z } from 'npm:zod@3.23.8';
+import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
@@ -104,20 +104,11 @@ Deno.serve(async (req) => {
         }),
       );
     }
-    const body = await req.json().catch(() => null);
-    const parsed = bodySchema.safeParse(body);
-    if (!parsed.success) {
-      return log.respond(
-        new Response(
-          JSON.stringify({
-            error: 'invalid_request',
-            request_id: requestId,
-            details: parsed.error.flatten().fieldErrors,
-          }),
-          { status: 400, headers: jsonHeaders },
-        ),
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, bodySchema, jsonHeaders, {
+      requestId,
+      legacy: legacyDetails('invalid_request', 'invalid_request'),
+    });
+    if ('error' in parsed) return log.respond(parsed.error);
 
     // Cada chamada é uma transação no BD. O localId é a chave idempotente:
     // resposta perdida e retry retornam a mesma revista, sem cópia órfã.
