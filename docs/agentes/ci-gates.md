@@ -39,6 +39,7 @@ agregador (`static-gates`, `drift-gates`, `security-gates` ou `build`; procure p
 | Gate 1.10 | indexed-access ratchet — `object[key]` não aumenta (E15: promovido de advisory para bloqueante) | step | sim |
 | Gate 1.11 | Workflow contracts `check-workflow-contracts --gate` (C10–C26) | step | sim |
 | Gate 1.12 | Contract coverage + soft-delete policy commitada | step | sim |
+| Gate 1.12.1 | Matriz `RBAC_ROUTES` vs roteador real — `check-rbac-route-matrix.mjs` (rota protegida no código e ausente da matriz, ou o contrário, reprova) | step | sim |
 | Gate 1.13 | RLS policies baseline vs pg_policies live (bloqueante com credenciais) | step | sim |
 | Gate 1.13.1 | Tabelas com RLS habilitada e zero policies (deny-all silencioso) — `check-rls-no-policy-drift.mjs --gate` (E045) | step | sim |
 | Gate 1.13.2 | Anon-insert rate guard manifest (E049) — 7 tabelas com INSERT anônimo têm trigger de rate guard | step | sim |

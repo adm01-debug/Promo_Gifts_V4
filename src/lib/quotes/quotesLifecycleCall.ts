@@ -11,7 +11,7 @@
  * serviço no servidor e mantém a autorização: JWT obrigatório nas ações do
  * vendedor (as RPCs ainda revalidam dono/gestão) e token de aprovação no portal.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
 export type QuotesLifecycleOp =
   | 'convert_quote_to_order'
@@ -30,8 +30,8 @@ export interface QuotesLifecycleResult<T> {
   error: QuotesLifecycleError | null;
 }
 
-interface Resposta {
-  data?: unknown;
+interface Resposta<T> {
+  data?: T | null;
   error?: { code?: string; message?: string } | null;
 }
 
@@ -43,20 +43,26 @@ export async function callQuotesLifecycle<T>(
   op: QuotesLifecycleOp,
   params: Record<string, unknown>,
 ): Promise<QuotesLifecycleResult<T>> {
-  const { data, error } = await supabase.functions.invoke('quotes-lifecycle', {
+  const { data, error } = await invokeEdge<Resposta<T>>('quotes-lifecycle', {
     body: { op, params },
+    op: `quotes-lifecycle.${op}`,
+    // São escritas e a edge não deduplica: repetir sozinho poderia gravar duas vezes.
+    maxRetries: 1,
   });
 
   if (error) {
     return { data: null, error: { message: error.message, code: 'edge_invoke_failed' } };
   }
 
-  const resposta = (data ?? {}) as Resposta;
+  const resposta: Resposta<T> = data ?? {};
   if (resposta.error) {
     return {
       data: null,
-      error: { message: resposta.error.message ?? 'Falha ao executar a ação', code: resposta.error.code },
+      error: {
+        message: resposta.error.message ?? 'Falha ao executar a ação',
+        code: resposta.error.code,
+      },
     };
   }
-  return { data: (resposta.data ?? null) as T | null, error: null };
+  return { data: resposta.data ?? null, error: null };
 }

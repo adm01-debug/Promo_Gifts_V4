@@ -110,14 +110,14 @@ export function FaqFormDialog({ open, faq, saving, onClose, onSave }: Props) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Vale para</Label>
+              <Label htmlFor="faq-scope">Vale para</Label>
               <Select
                 value={form.faq_scope}
                 onValueChange={(v) => {
                   if (isFaqScope(v)) set('faq_scope', v);
                 }}
               >
-                <SelectTrigger data-testid="faq-scope">
+                <SelectTrigger id="faq-scope" data-testid="faq-scope">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -193,11 +193,12 @@ export function FaqFormDialog({ open, faq, saving, onClose, onSave }: Props) {
 
           {form.faq_scope === 'category' && (
             <div className="space-y-1.5">
-              <Label>Categoria</Label>
+              <Label id="faq-category-label">Categoria</Label>
               <CategorySelect
                 value={form.category_id}
                 onChange={(id) => set('category_id', id)}
                 error={errors.category_id}
+                labelledBy="faq-category-label"
               />
               <FieldError message={errors.category_id} />
             </div>
