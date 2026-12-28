@@ -199,6 +199,11 @@ export const DESCRIPTORS: Record<string, Descriptor> = {
     // No happy-path: full catalog sync is expensive and destructive.
     invalidInputs: [],
   },
+  'ai-textos-produto': {
+    skipCors: true,
+    // Só o cron chama (x-cron-secret). Sem caminho feliz: gastaria IA e gravaria produto.
+    invalidInputs: [],
+  },
   'backfill-image-dimensions': {
     skipCors: true,
     // Same auth pattern as asia-ingestion.
