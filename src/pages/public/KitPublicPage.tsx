@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
 import { Loader2 } from 'lucide-react';
 
 interface KitPublicItem {
@@ -52,7 +52,7 @@ export default function KitPublicPage() {
         setLoading(false);
         return;
       }
-      const { data: payload } = await supabase.rpc('get_kit_public_by_token', { _token: token });
+      const { data: payload } = await untypedRpc('get_kit_public_by_token', { _token: token });
       if (!vivo) return;
       setData((payload as KitPublicData | null) ?? null);
       setLoading(false);

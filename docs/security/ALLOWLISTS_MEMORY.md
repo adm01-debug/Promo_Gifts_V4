@@ -304,6 +304,8 @@ rationale aqui. Razão transcrita da própria allowlist, sem alteração.
 - `image-proxy` — proxy de imagens público, sem contexto de autenticação
 - `log-login-attempt` — log de tentativas de login, pré-autenticação
 - `magazine-import-local` — importação de revistas, job interno com service role
+- `material-arquivo` — servidor a servidor: o Zapp assina com HMAC (`MATERIAL_ARQUIVO_CHAVE_ZAPP`,
+  `x-timestamp` + `x-webhook-signature`) e não tem sessão JWT deste projeto
 - `magazine-public-react` — renderização pública de revistas, acesso sem autenticação
 - `magazine-public-view` — visualização pública de revistas, acesso sem autenticação
 - `magazine-reader-state-read` — leitura de estado de leitor, token próprio de sessão de leitura
@@ -317,6 +319,8 @@ rationale aqui. Razão transcrita da própria allowlist, sem alteração.
 - `send-digest` — envio de digest, job cron com service role
 - `send-notification` — envio de notificações, chamado internamente com service role
 - `send-scheduled-reports` — envio de relatórios agendados, job cron com service role
+- `site-watch` — vigia do site: `run` vem do cron com `x-cron-secret` (authorizeCron), `status` exige papel dev
 - `sync-external-db` — sincronização de BD externo, autenticação gerenciada pelo caller
+- `web-push` — avisos Web Push: `dispatch` vem do cron com `x-cron-secret`, as demais ações validam o JWT do usuário
 - `webhook-dispatcher` — dispatcher de webhooks internos, protegido por secret
 - `webhook-inbound` — recebimento de webhooks externos, autenticação via HMAC do payload

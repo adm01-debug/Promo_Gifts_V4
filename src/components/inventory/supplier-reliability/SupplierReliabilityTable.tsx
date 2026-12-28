@@ -157,7 +157,7 @@ export function SupplierReliabilityTable({
                   onClick={() => onSelect(s.supplierId)}
                   showFocusRing={false}
                   className={cn(
-                    'border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:outline-none',
+                    'border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                     isSelected && 'bg-primary/5',
                   )}
                 >
