@@ -142,7 +142,10 @@ export function auditServiceRoleConsumers({
   const serviceRoleOnly = findServiceRoleOnlyFunctions(grants);
   const consumers = collectSrcRpcConsumers({ root, references });
   const allowlist = loadAllowlist(allowlistPath ?? join(root, ALLOWLIST_RELATIVE));
-  const allowed = new Set(allowlist.entries.map((entry) => allowlistKey(entry.name, entry.file)));
+  // Cada entrada vale pelas chamadas que foram analisadas (`occurrences`, padrão 1).
+  const allowed = new Map(
+    allowlist.entries.map((entry) => [allowlistKey(entry.name, entry.file), entry.occurrences ?? 1]),
+  );
 
   const violations = [];
   const accepted = [];
@@ -160,7 +163,7 @@ export function auditServiceRoleConsumers({
         lines: lines.filter((line) => line !== null),
         occurrences: lines.length,
       };
-      if (allowed.has(allowlistKey(name, file))) accepted.push(item);
+      if (lines.length <= (allowed.get(allowlistKey(name, file)) ?? 0)) accepted.push(item);
       else violations.push(item);
     }
   }

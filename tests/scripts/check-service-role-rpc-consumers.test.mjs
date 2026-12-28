@@ -157,6 +157,22 @@ describe('auditServiceRoleConsumers', () => {
     expect(audit.unusedAllowlistEntries).toEqual([]);
   });
 
+  it('chamada a mais no arquivo ja isento volta a ser violacao', () => {
+    const root = baselineFixture({
+      '.security/service-role-rpc-consumers-allowlist.json': JSON.stringify({
+        entries: [{ name: 'fn_ai_quota_summary', file: 'src/a.ts', occurrences: 1, reason: 'canario' }],
+      }),
+    });
+    const audit = auditServiceRoleConsumers({
+      root,
+      references: [
+        rpcReference('fn_ai_quota_summary', 'src/a.ts', 1),
+        rpcReference('fn_ai_quota_summary', 'src/a.ts', 2),
+      ],
+    });
+    expect(audit.violations.map((item) => item.occurrences)).toEqual([2]);
+  });
+
   it('acusa violacao quando o mesmo nome e consumido por outro arquivo fora da allowlist', () => {
     const root = baselineFixture({
       '.security/service-role-rpc-consumers-allowlist.json': JSON.stringify({
