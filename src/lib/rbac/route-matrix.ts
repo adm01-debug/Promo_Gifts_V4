@@ -12,7 +12,7 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-import type { RbacRouteEntry, RouteRole } from './route-matrix.types';
+import type { RbacRouteEntry } from './route-matrix.types';
 
 export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types';
 
@@ -38,14 +38,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   {
     path: '/aprovar/:token',
     label: 'Aprovação pública de orçamento',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/kit/:token',
-    label: 'Kit de demonstração compartilhado por link (público)',
     guard: 'public',
     role: 'public',
     mfaAal2: false,
@@ -78,27 +70,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
 
   // ─── Autenticadas (qualquer papel logado) ────────────────────────────
-  {
-    path: '/crm/negocios',
-    label: 'CRM interno — lista de negócios (substituto do Bitrix24)',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'is_salesperson',
-    notes:
-      'Alimentada por fn_sync_quote_to_crm ao enviar orçamento ao CRM. RLS de crm_deals restringe por vendedor.',
-    category: 'ops',
-  },
-  {
-    path: '/crm/negocios/:dealId',
-    label: 'CRM interno — detalhe do negócio (itens e orçamento de origem)',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'is_salesperson',
-    notes: 'Itens em crm_deal_items; link de volta ao orçamento que originou o negócio.',
-    category: 'ops',
-  },
   {
     path: '/',
     label: 'Início / Catálogo',
@@ -273,6 +244,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     rlsHelper: 'is_admin_or_above',
     category: 'catalog',
     notes: 'fila pela RPC fn_produtos_categoria_a_revisar; grava products.category_id.',
+  },
+  {
+    path: '/admin/portao-publicacao',
+    label: 'Portão de publicação',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'catalog',
+    notes:
+      'leitura pela RPC fn_admin_list_publication_holds (migration 20261209070000); a tela nao escreve nada, a liberacao e automatica pelo gatilho.',
   },
   {
     path: '/admin/frete',
@@ -460,6 +442,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
     notes:
       'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
+  },
+  {
+    path: '/admin/mfa-pendencias',
+    label: 'Pendências de MFA',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_supervisor_or_above em v_mfa_pendencias',
+    category: 'admin',
+    notes: 'quem ainda opera sem AAL2 e quem esta liberado por excecao.',
   },
   {
     path: '/admin/limites-desconto',
@@ -758,6 +750,43 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'public',
     mfaAal2: false,
     category: 'public',
+  },
+  {
+    path: '/colecao-publica/:token',
+    label: 'Colecao publica por token',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+    notes:
+      'link publico gerado pelo dono da colecao; leitura por token, nada de dado de outro tenant.',
+  },
+  {
+    path: '/kit/:token',
+    label: 'Kit publico por token',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+    notes: 'link publico do kit gerado pelo dono; leitura por token.',
+  },
+  {
+    path: '/crm/negocios',
+    label: 'CRM - Negocios',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'ops',
+    notes: 'lista de negocios do CRM proprio; RLS por organizacao.',
+  },
+  {
+    path: '/crm/negocios/:dealId',
+    label: 'CRM - Negocio',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'ops',
+    notes: 'detalhe do negocio; RLS por organizacao.',
   },
   {
     path: '/revista-publica/:token',
@@ -1352,37 +1381,3 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
 ];
-
-/** Resumo agregado para cards de overview. */
-export function summarizeRoutes(routes: RbacRouteEntry[] = RBAC_ROUTES) {
-  const byRole = { public: 0, authenticated: 0, admin: 0, dev: 0 } as Record<RouteRole, number>;
-  let mfa = 0;
-  for (const r of routes) {
-    byRole[r.role]++;
-    if (r.mfaAal2) mfa++;
-  }
-  return { total: routes.length, byRole, mfa };
-}
-
-/**
- * Validação leve de consistência: rotas dev SEMPRE devem exigir AAL2
- * e usar o guard DevRoute. Retorna lista de inconsistências.
- */
-export function findInconsistencies(routes: RbacRouteEntry[] = RBAC_ROUTES): string[] {
-  const issues: string[] = [];
-  for (const r of routes) {
-    if (r.role === 'dev' && r.guard !== 'DevRoute') {
-      issues.push(`${r.path}: role=dev mas guard=${r.guard}`);
-    }
-    if (r.role === 'dev' && !r.mfaAal2) {
-      issues.push(`${r.path}: role=dev sem MFA/AAL2`);
-    }
-    if (r.role === 'admin' && !['AdminRoute', 'DevRoute'].includes(r.guard)) {
-      issues.push(`${r.path}: role=admin mas guard=${r.guard}`);
-    }
-    if (r.role === 'admin' && !r.mfaAal2) {
-      issues.push(`${r.path}: role=admin sem MFA/AAL2`);
-    }
-  }
-  return issues;
-}

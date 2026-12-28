@@ -45,7 +45,15 @@ export function ProtectedRoute({
     createClientLogger('auth.protected_route').info('redirect_to_auth', {
       from: location.pathname,
     });
-    return <Navigate to="/auth" state={{ from: location }} replace />;
+    // Mesmo contrato do AdminRoute: o /auth le `accessDenied.reason` para
+    // explicar por que o visitante foi desviado.
+    return (
+      <Navigate
+        to="/auth"
+        state={{ from: location, accessDenied: { reason: 'unauthenticated' } }}
+        replace
+      />
+    );
   }
 
   const effectiveRole =

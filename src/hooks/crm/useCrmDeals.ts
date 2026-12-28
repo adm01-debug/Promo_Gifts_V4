@@ -26,7 +26,7 @@ const crmDealStageSourceSchema = z.enum(['quote', 'manual']);
 
 const crmDealRowSchema = z.object({
   id: z.string(),
-  quote_id: z.string(),
+  quote_id: z.string().nullable(),
   deal_number: z.coerce.number().nullable(),
   organization_id: z.string().nullable(),
   title: z.string(),
@@ -80,7 +80,6 @@ const crmDealStageUpdateResultSchema = z.object({
 });
 
 export const crmDealsQueryKey = ['crm-deals'] as const;
-
 export function crmDealQueryKey(dealId: string | null | undefined) {
   return ['crm-deal', dealId ?? ''] as const;
 }
@@ -196,6 +195,75 @@ export function useUpdateCrmDealStage() {
     onSuccess: (_result, { dealId }) => {
       void queryClient.invalidateQueries({ queryKey: crmDealsQueryKey });
       void queryClient.invalidateQueries({ queryKey: crmDealQueryKey(dealId) });
+    },
+  });
+}
+
+export interface CreateCrmDealInput {
+  title: string;
+  clientId?: string | null;
+  clientName?: string | null;
+  clientCompany?: string | null;
+  clientEmail?: string | null;
+  clientPhone?: string | null;
+  amount?: number;
+  stage?: CrmDealStage;
+  sellerId?: string | null;
+  organizationId?: string | null;
+}
+
+const crmDealCreateResultSchema = z.object({
+  ok: z.boolean(),
+  code: z.string().optional(),
+  error: z.string().optional(),
+  deal_id: z.string().optional(),
+  deal_number: z.coerce.number().nullable().optional(),
+  stage: crmDealStageSchema.optional(),
+  status: crmDealStatusSchema.optional(),
+  stage_source: crmDealStageSourceSchema.optional(),
+});
+
+export type CreateCrmDealResult = z.infer<typeof crmDealCreateResultSchema>;
+
+/**
+ * Abre um negócio direto no CRM, sem orçamento — o "negócio avulso" que antes
+ * só existia no Bitrix. A RPC `fn_create_crm_deal` valida sessão, título,
+ * valor e etapa, e grava `source = 'manual'` / `stage_source = 'manual'`.
+ *
+ * O envio de orçamento continua sendo `useSyncQuoteToCrm`; este caminho não
+ * toca em `quotes`.
+ */
+export function useCreateCrmDeal() {
+  const queryClient = useQueryClient();
+
+  return useMutation<CreateCrmDealResult, Error, CreateCrmDealInput>({
+    mutationFn: async (input) => {
+      const { data, error } = await untypedRpc('fn_create_crm_deal', {
+        p_title: input.title,
+        p_client_id: input.clientId ?? null,
+        p_client_name: input.clientName ?? null,
+        p_client_company: input.clientCompany ?? null,
+        p_client_email: input.clientEmail ?? null,
+        p_client_phone: input.clientPhone ?? null,
+        p_amount: input.amount ?? 0,
+        p_stage: input.stage ?? 'new',
+        p_seller_id: input.sellerId ?? null,
+        p_organization_id: input.organizationId ?? null,
+      });
+      if (error) {
+        throw new Error(error.message || 'Não foi possível criar o negócio.');
+      }
+      const parsed = crmDealCreateResultSchema.safeParse(data ?? {});
+      if (!parsed.success) {
+        throw new Error('Resposta inesperada ao criar o negócio.');
+      }
+      if (!parsed.data.ok) {
+        throw new Error(parsed.data.error || 'Não foi possível criar o negócio.');
+      }
+      return parsed.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: crmDealsQueryKey });
     },
   });
 }

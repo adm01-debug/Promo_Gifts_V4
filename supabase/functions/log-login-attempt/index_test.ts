@@ -225,24 +225,24 @@ t("JSON malformado → 400 Invalid JSON body", async () => {
   assertEquals((body as { error: string }).error, "Invalid JSON body");
 });
 
-t("Zod: email inválido → 400", async () => {
+t("Zod: email inválido → 422", async () => {
   const { status } = await callHandler(makeReq({ email: "not-an-email", success: true }));
-  assertEquals(status, 400);
+  assertEquals(status, 422);
 });
 
-t("Zod: success ausente → 400", async () => {
+t("Zod: success ausente → 422", async () => {
   const { status } = await callHandler(makeReq({ email: "u@e.com" }));
-  assertEquals(status, 400);
+  assertEquals(status, 422);
 });
 
-t("Zod: user_id não-uuid → 400", async () => {
+t("Zod: user_id não-uuid → 422", async () => {
   const { status } = await callHandler(makeReq({ email: "u@e.com", success: true, user_id: "not-uuid" }));
-  assertEquals(status, 400);
+  assertEquals(status, 422);
 });
 
-t("Zod: email >255 chars → 400", async () => {
+t("Zod: email >255 chars → 422", async () => {
   const { status } = await callHandler(makeReq({ email: "a".repeat(300) + "@e.com", success: true }));
-  assertEquals(status, 400);
+  assertEquals(status, 422);
 });
 
 t("missing SUPABASE_URL → 200 fallback (missing_env OU internal_error)", async () => {
@@ -372,13 +372,13 @@ t("payload com Unicode adversarial (RTL, ZWJ, NBSP) em user_agent → 200 ok", a
   assertEquals(status, 200);
 });
 
-t("payload com failure_reason > 500 chars → 400 (Zod max)", async () => {
+t("payload com failure_reason > 500 chars → 422 (Zod max)", async () => {
   const { status } = await callHandler(makeReq({
     email: "u@e.com",
     success: false,
     failure_reason: "x".repeat(501),
   }));
-  assertEquals(status, 400);
+  assertEquals(status, 422);
 });
 
 t("invariante final: em NENHUM cenário testado o status é 5xx", async () => {

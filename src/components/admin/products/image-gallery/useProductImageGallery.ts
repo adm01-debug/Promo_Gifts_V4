@@ -10,6 +10,7 @@ import { dbInvoke } from '@/lib/db/postgrest';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { validarImagem } from '@/lib/security/file-validation';
 import {
   IMAGE_TYPES,
   type ExternalImage,
@@ -217,12 +218,9 @@ export function useProductImageGallery({
 
   const uploadFile = useCallback(
     async (file: File): Promise<string | null> => {
-      if (!file.type.startsWith('image/')) {
-        toast.error(`"${file.name}" não é uma imagem válida`);
-        return null;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(`"${file.name}" excede 5MB`);
+      const { valid, error: erroArquivo } = await validarImagem(file, 5);
+      if (!valid) {
+        toast.error(`"${file.name}": ${erroArquivo || 'arquivo inválido'}`);
         return null;
       }
 
@@ -265,7 +263,9 @@ export function useProductImageGallery({
     const parts = url.split('/personalization-images/');
     if (parts.length < 2) return;
     // BUG-IMAGEGALLERY-STORAGE-REMOVE-SILENT-FAIL FIX: storage.remove returns { data, error } — not throws.
-    const { error: storageErr } = await supabase.storage.from('personalization-images').remove([decodeURIComponent(parts[1])]);
+    const { error: storageErr } = await supabase.storage
+      .from('personalization-images')
+      .remove([decodeURIComponent(parts[1])]);
     if (storageErr) logger.warn('[useProductImageGallery] storage remove failed:', storageErr);
   }, []);
 

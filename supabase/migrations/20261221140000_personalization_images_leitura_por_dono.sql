@@ -45,8 +45,3 @@ CREATE POLICY personalization_images_staff_select
     bucket_id = 'personalization-images'
     AND public.is_supervisor_or_above((SELECT auth.uid()))
   );
-
-COMMENT ON POLICY personalization_images_owner_select ON storage.objects IS
-  'Issue #4584: leitura do arte de personalização restrita ao dono (pasta raiz = user_id).';
-COMMENT ON POLICY personalization_images_staff_select ON storage.objects IS
-  'Issue #4584: staff autorizado lê arte de personalização de qualquer cliente.';
