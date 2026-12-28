@@ -1,6 +1,6 @@
 -- Aviso de orcamento reaberto ao Champions: endereco do projeto atual, ainda desligado.
 --
--- Rollback: supabase/rollbacks/20270103228000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103225300_rollback.sql
 --
 -- O cadastro apontava para um projeto que nao existe mais. O envio completo do orcamento segue pela quote-sync-promo-champions;
 -- este aviso so conta que ele voltou para edicao (quote.draft) ou ficou pronto de novo (quote.pending).

@@ -4,8 +4,8 @@
  * Compras, no Supply, abre a foto do orçamento do fornecedor que o vendedor anexou ao pedido
  * de cotação. O arquivo não sai do Gifts: a resposta é um endereço que vale 2 minutos.
  *
- * POST assinado como os avisos entre sistemas (HMAC, janela de 5 min), com a mesma chave da
- * eventos-inbox: { gifts_item_id, revisao, foto_ref, dp_colaborador_id } → { url, expira_em }.
+ * POST assinado como os avisos entre sistemas (HMAC, janela de 5 min), com a chave própria do
+ * Supply, PROMO_EVENTOS_DE_SUPPLY: { gifts_item_id, revisao, foto_ref, dp_colaborador_id } → { url, expira_em }.
  * Só abre a foto do pedido informado; qualquer outra referência responde 404.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -19,7 +19,8 @@ const VALIDADE_S = 120;
 
 export async function handler(req: Request): Promise<Response> {
   const log = createStructuredLogger({ fn: "cotacao-foto", requestId: getOrCreateRequestId(req), req });
-  const lido = await lerPostAssinado(req, todasAsChaves(lerChaves(Deno.env.get("PROMO_EVENTOS_WEBHOOK_SECRETS"))));
+  // Só a chave do Supply: a foto mostra custo, e as dos outros sistemas não abrem.
+  const lido = await lerPostAssinado(req, todasAsChaves(lerChaves(Deno.env.get("PROMO_EVENTOS_DE_SUPPLY"))));
   if ("resposta" in lido) return lido.resposta;
 
   const { gifts_item_id: item, foto_ref: foto, dp_colaborador_id: pessoa, revisao } = lido.corpo;

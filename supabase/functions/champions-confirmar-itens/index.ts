@@ -23,9 +23,11 @@ export interface Pendente {
   quote_id: string;
   itens: string[];
   event_at: string;
+  /** Itens do orçamento que o Gifts ainda não confirmou. */
+  faltam: number;
 }
 
-export function montarAviso({ quote_id, itens, event_at }: Pendente) {
+export function montarAviso({ quote_id, itens, event_at }: Omit<Pendente, "faltam">) {
   return {
     action: "confirm_quote_items",
     source: "gifts-store",
@@ -51,7 +53,10 @@ async function enviar(url: string, chave: string, pendente: Pendente): Promise<s
       signal: AbortSignal.timeout(15_000),
     });
     const corpo = await res.text();
-    return res.ok ? null : `http_${res.status} ${corpo.slice(0, 300)}`;
+    if (!res.ok) return `http_${res.status} ${corpo.slice(0, 300)}`;
+    // Aceitou, mas ainda espera mais do que falta aqui: não reconheceu algum item, e o pedido não nasceria.
+    const esperando = Number((JSON.parse(corpo || "{}") as { itens_a_confirmar?: unknown }).itens_a_confirmar ?? 0);
+    return esperando > pendente.faltam ? `champions_espera_${esperando}_e_aqui_faltam_${pendente.faltam}` : null;
   } catch (e) {
     return e instanceof Error ? e.message : String(e);
   }

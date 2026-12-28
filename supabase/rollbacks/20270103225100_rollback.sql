@@ -1,4 +1,4 @@
--- Rollback de 20270103227000_cotacao_vai_e_volta.sql
+-- Rollback de 20270103225100_cotacao_vai_e_volta.sql
 -- A fila quote_item_confirmations fica. Rodar antes da volta da 20270103223000.
 select cron.alter_job(jobid, active := false) from cron.job where jobname = 'champions-confirmar-itens';
 drop trigger if exists trg_cotacao_respondida on public.evento_inbox;
