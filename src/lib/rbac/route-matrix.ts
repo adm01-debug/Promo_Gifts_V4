@@ -250,6 +250,15 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
+    path: '/admin/item-fora-do-catalogo',
+    label: 'Item fora do catálogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin em sourced_item_settings e sourced_item_cost_sellers',
+    category: 'admin',
+  },
+  {
     path: '/admin/permissoes',
     label: 'Permissões',
     guard: 'AdminRoute',

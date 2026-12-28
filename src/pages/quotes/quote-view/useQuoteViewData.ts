@@ -19,6 +19,7 @@ import {
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
 import { useQuoteSeller } from '@/hooks/quotes/useQuoteSeller';
+import { isOnRequest } from '@/lib/sourced-item/item';
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
 
@@ -175,6 +176,7 @@ export function useQuoteViewData(id: string | undefined) {
         colorHex: item.color_hex || undefined,
         quantity: item.quantity,
         unitPrice: item.unit_price,
+        priceOnRequest: isOnRequest(item),
         color: item.color_name || undefined,
         imageUrl: item.product_image_url || undefined,
         bitrix_product_id: item.bitrix_product_id ?? null,
