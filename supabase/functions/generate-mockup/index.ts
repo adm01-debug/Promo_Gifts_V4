@@ -1,12 +1,13 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { authenticateRequest, authErrorResponse } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "../_shared/zod-validate.ts";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
+import { type FieldIssue, zodErrorToFieldIssues } from "../_shared/contracts/errors.ts";
 import { assertSwitchEnabled } from "../_shared/kill_switch.ts";
 import {
   allowedFetchHosts, fetchBytes as guardedFetchBytes, ImageFetchError, isAllowedFetchHost, MAX_IMAGE_BYTES,
 } from "./fetch-guard.ts";
-import { checkProductDimensions, logoSizePx } from "./geometry.ts";
+import { checkProductDimensions, logoSizePx, MISSING_DIMENSIONS_ERROR_CODE } from "./geometry.ts";
 // Tetos de ENTRADA (corpo e lote) em módulo testável — ver limits.ts. O teto de
 // TAMANHO DE IMAGEM não vem de lá: já é o MAX_IMAGE_BYTES do fetch-guard acima.
 import {
@@ -54,8 +55,7 @@ interface GenerateMockupBody {
 }
 
 // Tipos do body — coerce nos numéricos porque clientes antigos enviam
-// strings; falha de schema cai em {} e dispara o validationError de
-// productImageUrl, preservando o contrato de erro atual.
+// strings; o que nem assim couber é recusado com 422 dizendo o campo.
 const mockupBodySchema = z.object({
   productImageUrl: z.string().max(4096).optional(),
   // Mesmo teto do base64ToBytes (MAX_IMAGE_BYTES=15MiB decodificados):
@@ -83,6 +83,16 @@ const mockupBodySchema = z.object({
 
 // ─ Validation ──────────────────────────────────────────────────────────────
 
+/** Campo do corpo a que cada recusa se refere, para `fields[]`. */
+const FIELD_BY_ERROR_CODE: Record<string, string> = {
+  BATCH_TOO_LARGE: "areas",
+  PRODUCT_URL_UNFETCHABLE: "productImageUrl",
+  [MISSING_DIMENSIONS_ERROR_CODE]: "productWidthCm",
+  LOGO_REQUIRED: "logoBase64",
+  SVG_NOT_SUPPORTED: "logoBase64",
+  LOGO_TOO_LARGE: "logoBase64",
+};
+
 function validationError(
   message: string,
   corsHeaders: Record<string, string>,
@@ -90,8 +100,13 @@ function validationError(
   /** 400 por padrão; o portão de medidas usa 422 (mesmo status do cliente). */
   status = 400,
 ): Response {
+  const fields: FieldIssue[] = [{
+    path: FIELD_BY_ERROR_CODE[errorCode ?? ""] ?? "$",
+    message,
+    code: errorCode ?? "custom",
+  }];
   return new Response(
-    JSON.stringify({ error: "validation_failed", errorCode, message }),
+    JSON.stringify({ error: "validation_failed", errorCode, message, code: "validation_failed", fields }),
     { status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
   );
 }
@@ -355,15 +370,23 @@ Deno.serve(async (req) => {
     // inválido — e é ela que mantém a edge classificada como body-accepting pelas
     // heurísticas do portão (req.json/req.text), que audita a dívida de validação.
     const raw = req.body ? await readBodyTextCapped(req, MAX_BODY_BYTES) : await req.text();
-    const parsed: unknown = JSON.parse(raw);
-    // Guard: null / array / primitive bodies would throw when we access
-    // body.productImageUrl below — treat them as an empty object so the
-    // validation error path fires cleanly instead of a 500.
-    const guarded = (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed))
-      ? parsed
-      : {};
-    const bodyParsed = mockupBodySchema.safeParse(guarded);
-    body = (bodyParsed.success ? bodyParsed.data : {}) as GenerateMockupBody;
+    const parsed = await parseBodyWithSchema(req, mockupBodySchema, corsHeaders, {
+      prereadBody: raw,
+      legacy: {
+        json: { error: "validation_failed", message: "Request body must be valid JSON" },
+        // `message` vai para a tela do vendedor: precisa dizer qual campo errou.
+        validation: (err) => {
+          const [first] = zodErrorToFieldIssues(err);
+          return {
+            error: "validation_failed",
+            errorCode: "INVALID_FIELD",
+            message: `${first.path}: ${first.message}`,
+          };
+        },
+      },
+    });
+    if ("error" in parsed) return parsed.error;
+    body = parsed.data as GenerateMockupBody;
   } catch (e) {
     if (e instanceof PayloadTooLargeError) return bodyTooLargeResponse(corsHeaders, e.limitBytes);
     return validationError("Request body must be valid JSON", corsHeaders);
@@ -406,6 +429,7 @@ Deno.serve(async (req) => {
     return validationError(
       "Forneça logoBase64 ou um logoUrl http(s) válido e acessível (não interno/bloqueado).",
       corsHeaders,
+      "LOGO_REQUIRED",
     );
 
   // G1: reject SVG data URLs before any fetch/decode work.
