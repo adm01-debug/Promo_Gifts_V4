@@ -59,7 +59,7 @@ As PRs em lote de 26/12 (#5993, #5995, #5997, #6007, #6008, #6010, #6011) e vár
 
 Os lotes foram reunidos em poucas entregas, uma por vez, combinadas com o coordenador.
 
-| PR | O que traz | Estado em 28/12, 17h40 |
+| PR | O que traz | Estado em 28/12, 17h30 |
 |---|---|---|
 | #6090 | link público da revista deixa de abrir; registro do script que deixou a `main` vermelha | liberada, na fila de verificações |
 | #6091 | funções de servidor, com testes e contratos | rascunho |
@@ -108,6 +108,8 @@ A fonte que mais rendeu foram os apontamentos dos revisores automáticos: o defe
 
 - 76 itens seguem como NV, cada um com o motivo na coluna de evidência: pedem navegador, produção ou a suíte inteira.
 - Itens F (sem valor) foram julgados por leitura, não por teste.
+
+Nenhuma tem migration. Coluna "Entrega" dos itens C e D: número da PR, `em curso` (PR aberta de outro agente), `passado ao Claude do banco`, `espera o dono` ou `pendente` (ninguém pegou ainda).
 
 ## Itens
 
