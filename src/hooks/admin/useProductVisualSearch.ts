@@ -15,7 +15,11 @@
  */
 import { useMutation } from '@tanstack/react-query';
 
+<<<<<<< HEAD
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+=======
+import { supabase } from '@/integrations/supabase/client';
+>>>>>>> 9a43e5ec95 (fix(security): upload de imagem valida a assinatura binaria em todos os pontos)
 import { validarImagem } from '@/lib/security/file-validation';
 
 /** Teto do contrato da edge function (`imageBase64.max(10_000_000)`). */
