@@ -25,7 +25,13 @@ describe('ai-textos-produto — travas do código', () => {
   });
 
   it('tem teto diário e teto da carga inicial', () => {
-    expect(ler('run.ts')).toContain("return 'teto_diario'");
-    expect(ler('run.ts')).toContain("return 'teto_carga_inicial'");
+    expect(ler('run.ts')).toContain("motivo: 'teto_diario'");
+    expect(ler('run.ts')).toContain("motivo: 'teto_carga_inicial'");
+  });
+
+  it('os nomes repetidos usam a mesma chamada com teto e nascem desligados', () => {
+    expect(ler('nomes-run.ts')).toContain('chamarComReserva(');
+    expect(ler('nomes-run.ts')).toContain('if (!ligacao.ligado) return null');
+    expect(ler('nomes.ts')).toContain("ligado: campo(value, 'ligado') === true");
   });
 });
