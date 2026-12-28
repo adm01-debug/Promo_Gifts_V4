@@ -35,6 +35,7 @@ import {
   shouldRequireLive,
 } from './check-result-contract.mjs';
 import { hasLiveSupabaseConfig, querySupabaseReadOnly } from './supabase-read-only-query.mjs';
+import { checkInternalFunctionsClosed, formatProblems } from './check-internal-functions-closed.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -129,6 +130,17 @@ function validateAllowlistIntegrity(doc) {
 
 async function main() {
   const { doc, set: allowed } = loadAllowlist();
+
+  // Funções internas fechadas para o navegador: mesma credencial e mesma hora deste gate.
+  if (GATE_MODE && !fromFileArg) {
+    const internal = await checkInternalFunctionsClosed();
+    if (internal.problems.length) {
+      process.stderr.write(formatProblems(internal.problems));
+      process.exit(1);
+    }
+    process.stderr.write(`[internal-functions-closed] ${internal.status}: ${internal.protectedCount} função(ões), banco: ${internal.reason}\n`);
+    if (internal.status === CHECK_RESULT_STATUS.INCONCLUSIVE) process.exit(2);
+  }
 
   // ── Gate mode: integridade da allowlist; só fica nisso se NÃO há credencial live ──
   // Antes, `--gate` nunca consultava o banco, mesmo com SUPABASE_ACCESS_TOKEN no workflow.
