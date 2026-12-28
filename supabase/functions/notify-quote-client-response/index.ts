@@ -6,7 +6,7 @@
 // Publica (anon), mas so aceita token valido ja respondido: nenhum dado sensivel
 // sai daqui alem do que o proprio cliente acabou de ver na tela.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
 
@@ -40,8 +40,11 @@ export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const parsed = Body.safeParse(await req.json().catch(() => ({})));
-  if (!parsed.success) return json({ error: "invalid_body" }, 400);
+  const parsed = await parseBodyWithSchema(req, Body, cors, {
+    emptyBody: {},
+    legacy: { json: { error: "invalid_body" }, validation: () => ({ error: "invalid_body" }) },
+  });
+  if ('error' in parsed) return parsed.error;
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
