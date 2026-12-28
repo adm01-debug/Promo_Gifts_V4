@@ -91,7 +91,7 @@ describe('DiscontinuedItemsAlert', () => {
   });
 
   it('diz que não conferiu quando a consulta falha', async () => {
-    dbInvoke.mockResolvedValue(Promise.reject(new Error('offline')));
+    dbInvoke.mockRejectedValueOnce(new Error('offline'));
     renderAlert();
 
     // `waitFor` drena o ciclo da query ANTES do fim do teste; sem isso o
