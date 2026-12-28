@@ -126,7 +126,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | Rascunho expira sem submissão | 90 dias | Decisão de produto |
 | Partições de `supplier_products_raw_history` para 2027 | Criar antes de 2026-12-15 | E016 — pipeline para em 2027-01-01 |
 | Rotacão de `PGPASSWORD` e segredos service_role | A cada 6 meses | SEGREDOS.md |
-| Magazine expira (link público) | 60 dias | Decisão de produto (NV) |
+| Link público de magazine | não existe (regra 9) | Decisão do dono, 27/12/2026 |
 | Rate limit E2E cleanup | Configurado via `E2E_CLEANUP_RATE_LIMIT_MAX` e `E2E_CLEANUP_RATE_LIMIT_WINDOW_SECONDS` | edge `e2e-cleanup` |
 | SCHEMA_REFERENCE revalidação | Máximo 30 dias entre regerações | Auditoria (atualmente com 49 dias — E015) |
 
@@ -179,7 +179,9 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 
 9. **Material ao cliente não sai do Gifts por link público; sai por Promo Champions e Zapp**
    (decisão do dono, 27/12/2026). Por isso não existem página de aprovação de orçamento, página de kit
-   por token nem atalho de contato comercial no montador. Não recriar.
+   por token nem atalho de contato comercial no montador. A mesma regra vale para revista, coleção,
+   favoritos e comparação: não há link público nem link por cliente. A revista é "Finalizada" e vai
+   ao cliente em PDF. Endereço antigo mostra só o aviso. Não recriar.
 
 ---
 
