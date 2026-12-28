@@ -256,7 +256,11 @@ export function QuoteBuilderSummaryPricing({
         )}
       </div>
 
+<<<<<<< HEAD
       {realSubtotal > 0 && currentMarginPercent !== null && (
+=======
+      {realSubtotal > 0 && (
+>>>>>>> 36c24479ad (fix(quotes): tira da tela o que depende de objeto que ainda não existe no banco)
         <div className="px-4 pt-3">
           {/* Margem da proposta contra a mediana do próprio vendedor:
               verde = acima do histórico, âmbar = abaixo. */}
