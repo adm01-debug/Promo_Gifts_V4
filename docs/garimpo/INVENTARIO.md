@@ -57,16 +57,17 @@ As PRs em lote de 26/12 (#5993, #5995, #5997, #6007, #6008, #6010, #6011) e vár
 
 ## Entregas
 
-| PR | O que traz | Estado em 27/12 |
+Os lotes foram reunidos em poucas entregas, uma por vez, combinadas com o coordenador.
+
+| PR | O que traz | Estado em 28/12, 17h30 |
 |---|---|---|
-| #6052 | supervisor não é administrador na tela nem na função de contas | rascunho, entra primeiro |
-| #6048 | consertos de tela e de 2 funções que ficaram fora das PRs em lote | rascunho |
-| #6051 | kit compartilhado na biblioteca do colega; mockup com "Salvar de novo" | rascunho |
-| #6049 | gate de recibos, auditoria de credenciais e segundo fator no E2E | rascunho |
+| #6090 | link público da revista deixa de abrir; registro do script que deixou a `main` vermelha | liberada, na fila de verificações |
+| #6091 | funções de servidor, com testes e contratos | rascunho |
+| #6092 | telas: orçamento, kit, catálogo, administração, mockup e revista | rascunho |
+| ainda sem PR | documentos e este inventário | depois das telas |
+| ainda sem PR | verificações do GitHub e scripts | rascunho, espera o dono |
 
-Nenhuma tem migration. Todas esperam a #6029, que destrava a instalação da `main`.
-
-Coluna "Entrega" dos itens C e D: número da PR, `em curso` (PR aberta de outro agente), `passado ao Claude do banco`, `espera o dono` ou `pendente` (ninguém pegou ainda).
+As PRs #6048, #6049, #6051, #6052, #6053, #6061, #6062, #6069 e #6073 têm o conteúdo dentro destas. Só fecham com o conteúdo provado na `main` e com a etiqueta `arquivo/` enviada.
 
 ## Segunda varredura, do zero (27/12, tarde)
 
@@ -78,10 +79,37 @@ Método diferente do primeiro. A primeira comparou linhas; esta comparou o que o
 | Tudo que a `main` já teve | 21.081 versões de arquivo | 388 arquivos | 264 | 124: os 21 com cara de função de tela foram abertos e continuam vivos ou estão em curso em outro ramo; os demais foram julgados pela lista de textos e nomes (texto reescrito, demonstração, dado simulado retirado). **Nenhum item novo** |
 | Banco vivo contra o código | 1.643 funções, 714 tabelas e visões | 0 chamada a objeto inexistente fora do que espera migration | | **Nenhum item novo** |
 
+## Fontes acrescentadas em 27/12, à tarde: Acervo-IA, servidor e conversas
+
+O dono apontou mais três lugares: o Acervo-IA, a pasta do servidor Gestão e as conversas guardadas. Cada linha tem veredito em registro privado do dono.
+
+| Fonte | A | B | C | D | DONO | E | F | NV | Total | C e D novos |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cartões da fábrica | 283 | 21 | 45 | 0 | 7 | 2 | 7 | 0 | 365 | 24 |
+| Conversas, parte 1 | 175 | 16 | 6 | 2 | 20 | 9 | 169 | 1 | 398 | 7 |
+| Conversas, parte 2 | 77 | 2 | 8 | 5 | 17 | 2 | 288 | 1 | 400 | 9 |
+| Conversas, parte 3 | 110 | 8 | 7 | 0 | 11 | 0 | 260 | 3 | 399 | 6 |
+| Conversas, parte 4 | 30 | 25 | 10 | 1 | 23 | 2 | 324 | 6 | 421 | 9 |
+| Documentos e memórias de IA | 98 | 49 | 7 | 13 | 14 | 4 | 341 | 0 | 526 | 20 |
+| rev-arquivo-morto | 3 | 4 | 0 | 0 | 0 | 1 | 0 | 0 | 8 | 0 |
+| Apontamentos de revisores: scripts e verificações | 285 | 11 | 163 | 0 | 9 | 1 | 189 | 2 | 660 | 131 |
+| Apontamentos de revisores: migrations | 113 | 0 | 34 | 0 | 0 | 0 | 62 | 0 | 209 | 26 |
+| Apontamentos de revisores: telas, parte 1 | 147 | 1 | 118 | 0 | 1 | 1 | 47 | 0 | 315 | 107 |
+| Apontamentos de revisores: telas, parte 2 | 122 | 3 | 154 | 0 | 1 | 0 | 34 | 0 | 314 | 131 |
+| Apontamentos de revisores: funções e banco | 116 | 3 | 80 | 0 | 0 | 0 | 80 | 0 | 279 | 59 |
+| Pasta do servidor Gestão | 189 | 30 | 35 | 14 | 29 | 18 | 45 | 6 | 366 | 42 |
+| Sessões concluídas | 220 | 154 | 5 | 0 | 9 | 2 | 120 | 0 | 510 | 1 |
+| Versões antigas do sistema | 0 | 53 | 2 | 0 | 4 | 8 | 48 | 0 | 115 | 2 |
+| **Total** | **1968** | **380** | **674** | **35** | **145** | **50** | **2014** | **19** | **5285** | **574** |
+
+A fonte que mais rendeu foram os apontamentos dos revisores automáticos: o defeito era apontado, a entrega entrava assim mesmo e ninguém voltava. "C e D novos" conta o que não estava em nenhuma parte deste inventário.
+
 ## O que este inventário não prova
 
 - 76 itens seguem como NV, cada um com o motivo na coluna de evidência: pedem navegador, produção ou a suíte inteira.
 - Itens F (sem valor) foram julgados por leitura, não por teste.
+
+Nenhuma tem migration. Coluna "Entrega" dos itens C e D: número da PR, `em curso` (PR aberta de outro agente), `passado ao Claude do banco`, `espera o dono` ou `pendente` (ninguém pegou ainda).
 
 ## Itens
 
