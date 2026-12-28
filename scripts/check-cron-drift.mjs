@@ -66,6 +66,16 @@ if (!snapshotPath) {
 const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
 const connection = getDbConnection();
 
+// Migration mais nova que a fotografia e que cita o job: o comando novo é dela.
+function citadoPorMigrationNova(jobname) {
+  const dir = 'supabase/migrations';
+  if (!existsSync(dir)) return false;
+  const versao = snapshotPath.match(/(\d{14})_cron_jobs\.json$/)[1];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.sql') && f.slice(0, 14) > versao)
+    .some((f) => readFileSync(join(dir, f), 'utf8').includes(`'${jobname}'`));
+}
+
 if (!connection) {
   console.error(
     'DATABASE_URL ou SUPABASE_PROJECT_REF+SUPABASE_DB_PASSWORD ausentes — não é permitido pular validação live.',
@@ -91,7 +101,11 @@ const changed = snapshot.filter((expected) => {
   const actual = liveByName.get(expected.jobname);
   if (!actual) return false;
   // Snapshot antigo não tem o hash: o comando passa a ser conferido na próxima rotação.
-  const commandChanged = expected.command_md5 != null && actual.command_md5 !== expected.command_md5;
+  let commandChanged = expected.command_md5 != null && actual.command_md5 !== expected.command_md5;
+  if (commandChanged && citadoPorMigrationNova(expected.jobname)) {
+    console.log(`::warning::cron ${expected.jobname}: comando mudou e há migration nova que o cita; gire o baseline.`);
+    commandChanged = false;
+  }
   return actual.schedule !== expected.schedule || actual.active !== expected.active || commandChanged;
 });
 

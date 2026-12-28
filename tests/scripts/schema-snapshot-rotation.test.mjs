@@ -119,8 +119,9 @@ describe('rotação do baseline', () => {
 });
 
 describe('check-cron-drift confere também o comando', () => {
-  function roda(vivo) {
+  function roda(vivo, migration) {
     const root = pasta();
+    if (migration) grava(root, `supabase/migrations/${migration}`, "select cron.schedule('a', '* * * * *', 'x');");
     symlinkSync(join(ROOT, 'scripts'), join(root, 'scripts'));
     grava(
       root,
@@ -148,5 +149,8 @@ describe('check-cron-drift confere também o comando', () => {
   it('comando igual passa; comando trocado acusa', () => {
     expect(roda(job).status).toBe(0);
     expect(roda({ ...job, command_md5: 'h2' }).status).toBe(1);
+    // migration posterior à fotografia que recria o job explica o comando novo; anterior, não
+    expect(roda({ ...job, command_md5: 'h2' }, '20270102000000_cron.sql').status).toBe(0);
+    expect(roda({ ...job, command_md5: 'h2' }, '20260101000000_cron.sql').status).toBe(1);
   });
 });
