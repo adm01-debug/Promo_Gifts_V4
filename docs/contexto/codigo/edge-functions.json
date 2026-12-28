@@ -3565,7 +3565,7 @@
    "nome": "secure-upload",
    "entrada": "supabase/functions/secure-upload/index.ts",
    "arquivos": 1,
-   "linhas": 413,
+   "linhas": 408,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3585,6 +3585,7 @@
     "cors.ts",
     "credentials.ts",
     "error-response.ts",
+    "errors.ts",
     "request-id.ts",
     "structured-logger.ts",
     "zod-validate.ts"
@@ -3932,7 +3933,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 72
+   "testes": 73
   },
   {
    "nome": "trends-insights",

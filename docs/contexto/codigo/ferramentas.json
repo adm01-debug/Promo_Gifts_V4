@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6211)",
+   "TypeScript (6212)",
    "SQL (4285)",
    "Markdown (1762)",
    "JavaScript (479)",
@@ -5071,6 +5071,10 @@
     "arquivos": 4
    },
    {
+    "host": "fake-project.supabase.co",
+    "arquivos": 4
+   },
+   {
     "host": "metadata.google.internal",
     "arquivos": 4
    },
@@ -5116,10 +5120,6 @@
    },
    {
     "host": "exemplo.test",
-    "arquivos": 3
-   },
-   {
-    "host": "fake-project.supabase.co",
     "arquivos": 3
    },
    {
@@ -5883,7 +5883,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 14
+    "ocorrencias": 15
    },
    {
     "papel": "option",

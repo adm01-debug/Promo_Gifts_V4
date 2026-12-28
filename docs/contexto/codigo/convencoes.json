@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)",
    "feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)",
    "fix(front): recupera correções que ficaram fora da #6016 (#6037)",
    "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)",
-   "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)",
-   "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)"
+   "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

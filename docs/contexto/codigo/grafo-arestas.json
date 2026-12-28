@@ -19273,6 +19273,7 @@
   ],
   "supabase/functions/secure-upload/index.ts": [
    "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/error-response.ts",

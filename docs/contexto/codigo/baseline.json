@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "709fcaf654f1d2a13c809fc5f248e427031a2f59",
+  "commit": "b5742519b6c45f3bbe4b6544e13672764a1148a5",
   "branch": "main",
-  "data_commit": "2026-12-27T23:16:25-03:00",
+  "data_commit": "2026-12-28T02:40:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b5742519",
+    "data": "2026-12-28",
+    "assunto": "feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)"
+   },
    {
     "sha": "709fcaf6",
     "data": "2026-12-27",
@@ -126,14 +131,9 @@
     "sha": "db201e72",
     "data": "2026-12-26",
     "assunto": "feat(edge-fn): contratos Zod compartilhados nas edges de auth (#5991)"
-   },
-   {
-    "sha": "7cf2c369",
-    "data": "2026-12-26",
-    "assunto": "feat(catalog): categoria deixa de depender do bitrix_id (E8) (#5979)"
    }
   ],
-  "arquivos_mudados_7d": 733,
+  "arquivos_mudados_7d": 734,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 149
+    "mudancas": 147
    },
    {
     "pasta": "src/pages/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 39
+    "mudancas": 38
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13395,
-  "arquivos_codigo": 6719,
-  "linhas_codigo": 1221952,
+  "arquivos_total": 13396,
+  "arquivos_codigo": 6720,
+  "linhas_codigo": 1222036,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 660,
   "migrations": 3482,
   "cron_jobs": 195,
-  "testes": 3229,
+  "testes": 3230,
   "workflows": 94,
   "scripts": 307,
   "docs_md": 1762
@@ -2083,8 +2083,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 347,
-   "linhas": 62666
+   "arquivos": 348,
+   "linhas": 62750
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 3229,
+ "total": 3230,
  "por_tipo": {
-  "contrato": 82,
+  "contrato": 83,
   "e2e": 686,
   "pytest": 18,
   "qa": 17,
@@ -32,7 +32,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 56
+   "arquivos": 57
   }
  ],
  "arquivos": [
@@ -17811,6 +17811,15 @@
    "casos": 4
   },
   {
+   "arquivo": "supabase/functions/tests/secure-upload-contract_test.ts",
+   "tipo": "contrato",
+   "linhas": 89,
+   "testa": [
+    "supabase/functions/secure-upload/index.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "supabase/functions/tests/security-integration_test.ts",
    "tipo": "unit",
    "linhas": 38,
@@ -29463,6 +29472,7 @@
   "supabase/functions/process-scheduled-reports/index.ts": 1,
   "supabase/functions/quote-sync-promo-champions/index.ts": 2,
   "supabase/functions/receive-crm-callback/index.ts": 2,
+  "supabase/functions/secure-upload/index.ts": 1,
   "supabase/functions/send-notification/template.ts": 1,
   "supabase/functions/simulation-orchestrator/outcomes.ts": 1,
   "supabase/functions/word-magic/index.ts": 1
