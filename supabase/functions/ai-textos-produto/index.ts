@@ -1,6 +1,7 @@
 /**
  * ai-textos-produto — escreve o texto de venda dos produtos que estão na fila
- * `ai_enrichment_queue`, com o DeepSeek Flash e teto de gasto.
+ * `ai_enrichment_queue`, com o DeepSeek Flash e teto de gasto. No mesmo ciclo e com o
+ * mesmo teto, completa nomes repetidos (chave `system_settings.ai_nomes_produto`).
  *
  * Só o agendador chama (`x-cron-secret` = `CRON_SECRET`), a cada 10 minutos.
  * Pausa, tamanho do lote e tetos: `system_settings.ai_textos_produto`.
@@ -10,6 +11,8 @@ import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts'
 import { resolveCredential } from '../_shared/credentials.ts';
 import { authorizeCron } from '../_shared/dispatcher-auth.ts';
 import { fetchWithBreaker } from '../_shared/external-fetch.ts';
+import { executarNomes } from './nomes-run.ts';
+import { criarStoreNomes } from './nomes-store.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { executarLote } from './run.ts';
@@ -51,24 +54,37 @@ export async function handler(req: Request): Promise<Response> {
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
     const { value: chave } = await resolveCredential('DEEPSEEK_API_KEY', db);
-    const estado = await executarLote({
+    const inicio = Date.now();
+    const deps = {
       store: criarStore(db),
       agora: () => new Date(),
       temChave: !!chave,
-      chamar: (corpo) =>
+      chamar: (corpo: unknown) =>
         fetchWithBreaker('deepseek', DEEPSEEK_API_URL, {
           method: 'POST',
           headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(corpo),
           signal: AbortSignal.timeout(DEEPSEEK_TIMEOUT_MS),
         }),
-    });
+    };
+    const estado = await executarLote(deps);
     if (estado.motivo && estado.motivo !== 'pausado') {
       log.warn('ai_textos_interrompido', { ...estado });
     } else {
       log.info('ai_textos_lote', { ...estado });
     }
-    return json(200, estado);
+    // Uma falha nos nomes não desfaz o que o texto já gravou neste ciclo.
+    let nomes = null;
+    try {
+      nomes = await executarNomes(
+        { ...deps, nomes: criarStoreNomes(db), loadConfig: () => deps.store.loadConfig() },
+        inicio,
+      );
+      if (nomes) log.info('ai_nomes_lote', { ...nomes });
+    } catch (error) {
+      log.error('ai_nomes_falhou', { err: error });
+    }
+    return json(200, { ...estado, nomes });
   } catch (error) {
     log.error('ai_textos_falhou', { err: error });
     return json(500, { error: 'internal_error' });

@@ -11,6 +11,7 @@ import {
   dadosDoProduto,
   type GastoRow,
   lerResposta,
+  type Mensagem,
   MODEL,
   montarMensagens,
   piorCusto,
@@ -109,7 +110,7 @@ export type Motivo =
   | 'teto_diario';
 
 /** Tempo depois do qual não se começa outra chamada. */
-const ORCAMENTO_DE_TEMPO_MS = 90_000;
+export const ORCAMENTO_DE_TEMPO_MS = 90_000;
 
 const PREFIXO_RECUSA = 'Texto recusado';
 
@@ -188,6 +189,108 @@ export async function executarLote(deps: Deps): Promise<Estado> {
   return await encerrar(motivo);
 }
 
+export interface Pedido {
+  messages: Mensagem[];
+  corpo: unknown;
+  carga: Carga;
+  metadata: Record<string, unknown>;
+}
+
+export type Chamada =
+  | { tipo: 'parar'; motivo: Motivo }
+  | { tipo: 'sem_resposta'; razao: string }
+  | {
+      tipo: 'respondida';
+      corpo: unknown;
+      entrada: number;
+      saida: number;
+      duracaoMs(): number;
+      /** Fecha o registro de custo; devolve o motivo quando o lote deve parar. */
+      concluir(erro: string | null): Promise<Motivo | null>;
+    };
+
+export type DepsDeChamada = Pick<Deps, 'agora' | 'chamar'> & {
+  store: Pick<Store, 'atualizar' | 'gastos' | 'registrar'>;
+};
+
+/** Uma chamada ao modelo dentro dos tetos, com o gasto registrado. Vale para todo trabalho. */
+export async function chamarComReserva(
+  deps: DepsDeChamada,
+  config: Config,
+  pedido: Pedido,
+): Promise<Chamada> {
+  const { store } = deps;
+  const precoMaximo = precoDoModelo(MODEL, deps.agora(), config.precoFixo, true);
+  if (!precoMaximo) return { tipo: 'parar', motivo: 'sem_preco' };
+  const reserva = piorCusto(pedido.messages, precoMaximo);
+
+  const { carga } = pedido;
+  const gasto = somarGasto(await store.gastos(), deps.agora());
+  if (gasto.hoje + reserva > config.tetoDiarioUsd) return { tipo: 'parar', motivo: 'teto_diario' };
+  if (carga === 'inicial' && gasto.inicial + reserva > config.tetoCargaInicialUsd) {
+    return { tipo: 'parar', motivo: 'teto_carga_inicial' };
+  }
+
+  // O gasto é reservado antes da chamada: se a função morrer no meio, o teto continua valendo.
+  const lancamento: Lancamento = {
+    status: 'pending',
+    custo: reserva,
+    entrada: 0,
+    saida: 0,
+    duracaoMs: null,
+    erro: null,
+    metadata: { carga, ...pedido.metadata },
+  };
+  const registro = await store.registrar(lancamento);
+  const comecou = deps.agora().getTime();
+  const duracaoMs = () => deps.agora().getTime() - comecou;
+  const fechar = (mudanca: Partial<Lancamento>) =>
+    store.atualizar(registro, { ...lancamento, duracaoMs: duracaoMs(), ...mudanca });
+
+  let resposta: Response;
+  try {
+    resposta = await deps.chamar(pedido.corpo);
+  } catch (e) {
+    if (ehEstouroDeTempo(e)) {
+      // Pode ter sido cobrado: a reserva fica como custo.
+      await fechar({ status: 'error', erro: 'tempo esgotado' });
+      return { tipo: 'sem_resposta', razao: 'Falha: o provedor não respondeu a tempo' };
+    }
+    await fechar({ status: 'error', custo: 0, erro: 'sem resposta do provedor' });
+    return { tipo: 'parar', motivo: 'provedor_indisponivel' };
+  }
+
+  if (!resposta.ok) {
+    const corpo = await resposta.text().catch(() => '');
+    await fechar({ status: 'error', custo: 0, erro: `HTTP ${resposta.status}` });
+    const motivo = motivoDoStatus(resposta.status, corpo);
+    return motivo
+      ? { tipo: 'parar', motivo }
+      : { tipo: 'sem_resposta', razao: 'Falha: conteúdo recusado' };
+  }
+
+  const corpo: unknown = await resposta.json().catch(() => null);
+  const uso = usoDaResposta(corpo);
+  const precoDaHora = precoDoModelo(MODEL, deps.agora(), config.precoFixo);
+  const custo = uso && precoDaHora ? custoUsd(uso, precoDaHora) : reserva;
+  const entrada = uso ? uso.entrada + uso.entradaCache : 0;
+  const saida = uso?.saida ?? 0;
+  const servido: unknown = typeof corpo === 'object' && corpo ? Reflect.get(corpo, 'model') : null;
+  return {
+    tipo: 'respondida',
+    corpo,
+    entrada,
+    saida,
+    duracaoMs,
+    async concluir(erro) {
+      await fechar({ status: erro ? 'error' : 'success', custo, entrada, saida, erro });
+      return typeof servido === 'string' && !servido.toLowerCase().includes('flash')
+        ? 'modelo_inesperado'
+        : null;
+    },
+  };
+}
+
 /** Devolve o motivo para interromper o lote; `null` = item resolvido. */
 async function processar(
   deps: Deps,
@@ -228,74 +331,18 @@ async function processar(
 
   const anterior = item.ultimoErro?.startsWith(PREFIXO_RECUSA) ? item.ultimoErro : null;
   const messages = montarMensagens(dados.ctx, dados.config, anterior);
-  const precoMaximo = precoDoModelo(MODEL, deps.agora(), config.precoFixo, true);
-  if (!precoMaximo) return 'sem_preco';
-  const reserva = piorCusto(messages, precoMaximo);
-
-  const carga: Carga =
-    Date.parse(item.criadoEm) < Date.parse(config.cargaInicialAte) ? 'inicial' : 'diaria';
-  const gasto = somarGasto(await store.gastos(), deps.agora());
-  if (gasto.hoje + reserva > config.tetoDiarioUsd) return 'teto_diario';
-  if (carga === 'inicial' && gasto.inicial + reserva > config.tetoCargaInicialUsd) {
-    return 'teto_carga_inicial';
-  }
-
-  // O gasto é reservado antes da chamada: se a função morrer no meio, o teto continua valendo.
-  const lancamento: Lancamento = {
-    status: 'pending',
-    custo: reserva,
-    entrada: 0,
-    saida: 0,
-    duracaoMs: null,
-    erro: null,
-    metadata: { carga, product_id: item.productId, queue_id: item.id },
-  };
-  const registro = await store.registrar(lancamento);
-  const comecou = deps.agora().getTime();
-  const fechar = (mudanca: Partial<Lancamento>) =>
-    store.atualizar(registro, {
-      ...lancamento,
-      duracaoMs: deps.agora().getTime() - comecou,
-      ...mudanca,
-    });
-
-  let resposta: Response;
-  try {
-    resposta = await deps.chamar(corpoDoPedido(messages));
-  } catch (e) {
-    if (ehEstouroDeTempo(e)) {
-      // Pode ter sido cobrado: a reserva fica como custo.
-      await fechar({ status: 'error', erro: 'tempo esgotado' });
-      return await falhar('Falha: o provedor não respondeu a tempo');
-    }
-    await fechar({ status: 'error', custo: 0, erro: 'sem resposta do provedor' });
-    return 'provedor_indisponivel';
-  }
-
-  if (!resposta.ok) {
-    const corpo = await resposta.text().catch(() => '');
-    await fechar({ status: 'error', custo: 0, erro: `HTTP ${resposta.status}` });
-    return motivoDoStatus(resposta.status, corpo) ?? (await falhar('Falha: conteúdo recusado'));
-  }
-
-  const corpo: unknown = await resposta.json().catch(() => null);
-  const uso = usoDaResposta(corpo);
-  const precoDaHora = precoDoModelo(MODEL, deps.agora(), config.precoFixo);
-  const custo = uso && precoDaHora ? custoUsd(uso, precoDaHora) : reserva;
-  const entrada = uso ? uso.entrada + uso.entradaCache : 0;
-  const saida = uso?.saida ?? 0;
-  const lida = lerResposta(corpo);
-  const servido: unknown = typeof corpo === 'object' && corpo ? Reflect.get(corpo, 'model') : null;
-  await fechar({
-    status: lida.ok ? 'success' : 'error',
-    custo,
-    entrada,
-    saida,
-    erro: lida.ok ? null : lida.motivo,
+  const chamada = await chamarComReserva(deps, config, {
+    messages,
+    corpo: corpoDoPedido(messages),
+    carga: Date.parse(item.criadoEm) < Date.parse(config.cargaInicialAte) ? 'inicial' : 'diaria',
+    metadata: { product_id: item.productId, queue_id: item.id },
   });
-  if (typeof servido === 'string' && !servido.toLowerCase().includes('flash')) {
-    return 'modelo_inesperado';
-  }
+  if (chamada.tipo === 'parar') return chamada.motivo;
+  if (chamada.tipo === 'sem_resposta') return await falhar(chamada.razao);
+  const { entrada, saida } = chamada;
+  const lida = lerResposta(chamada.corpo);
+  const inesperado = await chamada.concluir(lida.ok ? null : lida.motivo);
+  if (inesperado) return inesperado;
   if (!lida.ok) return await falhar(`${PREFIXO_RECUSA}: ${lida.motivo}`);
 
   const problemas = conferirTexto(lida.texto, dadosDoProduto(dados.ctx, dados.config), {
@@ -315,7 +362,7 @@ async function processar(
       resumo: campos.resumo ? gerado.resumo : '',
       entrada,
       saida,
-      duracaoMs: deps.agora().getTime() - comecou,
+      duracaoMs: chamada.duracaoMs(),
     });
   } catch (e) {
     await falhar(`Falha ao gravar: ${e instanceof Error ? e.message : 'erro do banco'}`);

@@ -377,7 +377,7 @@ function medidaPermitida(m: Medida, fontes: Medida[]): boolean {
   });
 }
 
-export const semAcento = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** [o que o texto afirma, o que precisa existir nos dados, como descrever a falta] */
 const AFIRMACOES: Array<[RegExp, RegExp, string]> = [
