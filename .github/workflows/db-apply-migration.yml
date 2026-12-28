@@ -204,16 +204,21 @@ jobs:
       - name: Detecta opt-out de transação no cabeçalho
         if: inputs.mode != 'repair-only'
         id: tx_optout
+        env:
+          MIGRATION_FILE: ${{ steps.locate.outputs.file }}
         run: |
-          # Espelha a lógica de parseOptOut() em scripts/preflight-migration-apply.mjs:
-          # se o cabeçalho declara "-- transaction: none", a migration não pode rodar
-          # dentro de uma transação implícita (-1). O preflight já validou que
-          # "-- approved-by:" também está presente quando transaction:none está.
-          if head -40 "${{ steps.locate.outputs.file }}" | grep -qi '^[[:space:]]*--[[:space:]]*transaction[[:space:]]*:[[:space:]]*none'; then
-            echo "no_tx=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "no_tx=false" >> "$GITHUB_OUTPUT"
-          fi
+          # Mesma regra do preflight (parseOptOut): só roda sem transação com
+          # "-- transaction: none" E "-- approved-by: <nome>". Só a primeira linha é erro.
+          node --input-type=module >> "$GITHUB_OUTPUT" <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { parseOptOut } from './scripts/preflight-migration-apply.mjs';
+          const { transactionNone, approvedBy } = parseOptOut(readFileSync(process.env.MIGRATION_FILE, 'utf8'));
+          if (transactionNone && !approvedBy) {
+            console.error('::error::"-- transaction: none" sem "-- approved-by: <nome>": nada foi aplicado.');
+            process.exit(1);
+          }
+          console.log(`no_tx=${transactionNone}`);
+          JS
 
       - name: Aplica a migration (psql; omite -1 se transaction:none declarado)
         if: inputs.mode != 'repair-only'

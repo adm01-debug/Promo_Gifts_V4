@@ -26,7 +26,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, basename } from "node:path";
-import { findTransactionControl } from "./lib/sql-transaction-guard.mjs";
+import { findTransactionControl, neutralizeBeginCommit } from "./lib/sql-transaction-guard.mjs";
 
 const NON_TX_DDL = [
   /CREATE\s+INDEX\s+CONCURRENTLY/i,
@@ -235,9 +235,7 @@ async function main() {
     // Remove BEGIN/COMMIT do próprio draft para evitar transação aninhada
     // (o Postgres emite WARNING e faz commit implícito). Substituímos por
     // SAVEPOINT interno inócuo para manter a semântica atômica.
-    sql
-      .replace(/^\s*BEGIN\s*;/gim, "SAVEPOINT dry_run_draft;")
-      .replace(/^\s*COMMIT\s*;/gim, "RELEASE SAVEPOINT dry_run_draft;") +
+    neutralizeBeginCommit(sql) +
     "\n-- draft end --\n" +
     "ROLLBACK;\n";
 
@@ -269,9 +267,7 @@ async function main() {
     : "";
   const script =
     "BEGIN;\n" +
-    sql
-      .replace(/^\s*BEGIN\s*;/gim, "SAVEPOINT dry_run_draft;")
-      .replace(/^\s*COMMIT\s*;/gim, "RELEASE SAVEPOINT dry_run_draft;") +
+    neutralizeBeginCommit(sql) +
     "\n" +
     probe +
     "\nROLLBACK;\n";

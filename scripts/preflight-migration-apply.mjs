@@ -56,6 +56,7 @@ import {
   maskUrl,
   shouldRequireLive,
 } from './check-result-contract.mjs';
+import { lexSql, stripSqlComments } from './lib/sql-transaction-guard.mjs';
 import { querySupabaseReadOnly } from './supabase-read-only-query.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -81,7 +82,7 @@ const CONCURRENTLY_PATTERNS = [
  * comando passado a `EXECUTE` (plpgsql / `EXECUTE IMMEDIATE`, inclusive via
  * `format(...)`). Nesses casos o DDL roda de verdade e continua reprovado.
  */
-const DYNAMIC_CONCURRENTLY_PATTERNS = [/\bEXECUTE\b[^\n;]{0,200}?CONCURRENTLY/i];
+const DYNAMIC_CONCURRENTLY_PATTERNS = [/\bEXECUTE\b[^;]{0,300}?CONCURRENTLY/i];
 // `i`: `begin;`/`commit;` minúsculos também conflitam com psql -1. `END;` fica de fora de
 // propósito (fecha bloco PL/pgSQL em qualquer corpo de função).
 const TOP_LEVEL_TX_PATTERNS = [
@@ -98,6 +99,9 @@ const ALTER_TYPE_ADD_VALUE = /ALTER\s+TYPE\s+\S+\s+ADD\s+VALUE\b/i;
 /** Padrões que bloqueiam SEMPRE (sem opt-out). */
 // E97/Codex P2: lookahead inclui \s+ para cobrir múltiplos espaços entre keyword e IF EXISTS
 const DROP_WITHOUT_IF_EXISTS = /DROP\s+(?:TABLE|VIEW|FUNCTION|PROCEDURE|SCHEMA|TYPE|SEQUENCE|POLICY)(?!\s+IF\s+EXISTS\b)/i;
+// Exige o nome do objeto depois: "DROP INDEX CONCURRENTLY)" citado em uma mensagem não é comando.
+const DROP_OTHER_WITHOUT_IF_EXISTS =
+  /DROP\s+(?:MATERIALIZED\s+VIEW|TRIGGER|EXTENSION|INDEX(?:\s+CONCURRENTLY\b)?)(?!\s+IF\s+EXISTS\b)(?!\s+CONCURRENTLY\b)\s+["\w]/i;
 
 /**
  * E061/E062: tabelas de produção conhecidas como grandes (>1M linhas).
@@ -113,7 +117,7 @@ const KNOWN_LARGE_TABLES = [
 /** E061/E062: detecta CREATE INDEX sem CONCURRENTLY no SQL executável. */
 export function detectCreateIndexWithoutConcurrently(sqlContent) {
   // Remove comments before analysis
-  const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const executable = stripSqlComments(sqlContent);
   // Match: CREATE [UNIQUE] INDEX [IF NOT EXISTS] [name] ON [schema.]table
   const re = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(\w+)?\s+ON\s+(?:\w+\.)?(\w+)/gi;
   const results = [];
@@ -168,9 +172,10 @@ export function parseOptOut(sqlContent, headLines = 40) {
  * sendo acusado (coberto por teste).
  */
 export function stripSqlStringLiterals(sql) {
-  return String(sql)
-    .replace(/\$([A-Za-z_][A-Za-z0-9_]*)?\$[\s\S]*?\$\1\$/g, "''")
-    .replace(/'(?:[^']|'')*'/g, "''");
+  const text = String(sql);
+  return lexSql(text)
+    .map((t) => (t.type === 'string' || t.type === 'dollar' ? "''" : text.slice(t.start, t.end)))
+    .join('');
 }
 
 /**
@@ -188,7 +193,7 @@ export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false
   // detecções (detectCreateIndexWithoutConcurrently, detectSecurityDefiner...,
   // detectExtensionWithoutSchema), senão um `/* ... DROP TABLE x; ... */`
   // documentando histórico (sem IF EXISTS) bloqueia a migration por engano.
-  const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const executable = stripSqlComments(sqlContent);
   // Literais de string nao executam nada: um CONCURRENTLY dentro de COMMENT
   // documental nao e DDL nao-transacional (ver stripSqlStringLiterals).
   const executableNoStrings = stripSqlStringLiterals(executable);
@@ -217,7 +222,7 @@ export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false
     }
   }
 
-  if (DROP_WITHOUT_IF_EXISTS.test(executable)) {
+  if (DROP_WITHOUT_IF_EXISTS.test(executable) || DROP_OTHER_WITHOUT_IF_EXISTS.test(executable)) {
     blocking.push(
       'DROP sem IF EXISTS detectado: use DROP … IF EXISTS para evitar erro se o objeto não existir.',
     );
@@ -269,27 +274,45 @@ export function detectNonTransactionalDdl(sqlContent) {
  * Retorna array de nomes de funções problemáticas.
  */
 /**
- * Cabeçalho + cauda (atributos) de cada CREATE FUNCTION: o corpo `$tag$…$tag$` é descartado
- * e o que vem DEPOIS dele até o `;` conta (`$$ LANGUAGE plpgsql SECURITY DEFINER SET …`).
+ * Cabeçalho + cauda (atributos) de cada CREATE FUNCTION/PROCEDURE: o comando vai até o primeiro
+ * `;` fora de texto e de corpo, e o corpo (`$tag$…$tag$` ou `AS '…'`) sai. O que vem DEPOIS
+ * dele até o `;` conta (`$$ LANGUAGE plpgsql SECURITY DEFINER SET …`). Corpos e textos são
+ * examinados de novo, para pegar função criada por `DO`/`EXECUTE`.
  */
 function functionAttributeBlocks(executable) {
+  const tokens = lexSql(executable);
+  // Mesma largura do original: o que está dentro de texto, nome entre aspas ou corpo vira espaço.
+  const mask = tokens
+    .map((t) => (t.type === 'code' ? executable.slice(t.start, t.end) : ' '.repeat(t.end - t.start)))
+    .join('');
   const blocks = [];
-  const re = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([\w."]+)\s*\(/gi;
+  const re = /CREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\b/gi;
   let m;
-  while ((m = re.exec(executable)) !== null) {
-    const rest = executable.slice(m.index);
-    const tag = /\$[A-Za-z_]*\$/.exec(rest);
-    const semi = rest.indexOf(';');
-    let attrs;
-    if (tag && (semi === -1 || tag.index < semi)) {
-      const close = rest.indexOf(tag[0], tag.index + tag[0].length);
-      const after = close === -1 ? '' : rest.slice(close + tag[0].length);
-      const end = after.indexOf(';');
-      attrs = rest.slice(0, tag.index) + ' ' + (end === -1 ? after : after.slice(0, end));
-    } else {
-      attrs = semi === -1 ? rest : rest.slice(0, semi);
+  while ((m = re.exec(mask)) !== null) {
+    const name = /^\s*((?:"[^"]*"|\w+)(?:\s*\.\s*(?:"[^"]*"|\w+))?)\s*\(/.exec(
+      executable.slice(m.index + m[0].length),
+    );
+    if (!name) continue;
+    const semi = mask.indexOf(';', m.index);
+    const end = semi === -1 ? executable.length : semi;
+    let attrs = '';
+    for (const t of tokens) {
+      if (t.end <= m.index || t.start >= end || t.type === 'dollar') continue;
+      // `AS 'corpo'` é corpo; os demais textos são valores de atributo (`SET search_path = 'x'`).
+      if (t.type === 'string' && /\bAS\s*$/i.test(attrs)) continue;
+      attrs += executable.slice(Math.max(t.start, m.index), Math.min(t.end, end));
     }
-    blocks.push({ name: m[1], attrs });
+    blocks.push({ name: name[1], attrs });
+  }
+  for (const t of tokens) {
+    if (t.type !== 'dollar' && t.type !== 'string') continue;
+    const inner =
+      t.type === 'dollar'
+        ? executable.slice(t.start + t.tag.length, t.end - t.tag.length)
+        : executable.slice(t.start + 1, t.end - 1).replaceAll("''", "'");
+    if (/CREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\b/i.test(inner)) {
+      blocks.push(...functionAttributeBlocks(stripSqlComments(inner)));
+    }
   }
   return blocks;
 }
@@ -299,12 +322,12 @@ function functionAttributeBlocks(executable) {
  * Retorna array de nomes de funções problemáticas.
  */
 export function detectSecurityDefinerWithoutPgTemp(sqlContent) {
-  const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const executable = stripSqlComments(sqlContent);
   const results = [];
   for (const { name, attrs } of functionAttributeBlocks(executable)) {
     if (!/SECURITY\s+DEFINER/i.test(attrs)) continue;
     // pg_temp só vale dentro do valor do SET search_path (não no corpo da função)
-    const setPathMatch = /SET\s+search_path\s*(?:=|TO\b)([\s\S]*?)(?=\b(?:AS|LANGUAGE|SECURITY|STABLE|VOLATILE|IMMUTABLE|SET|COST|ROWS|PARALLEL|STRICT|RETURNS|CALLED|LEAKPROOF)\b|\$(?:[A-Za-z_]\w*)?\$|;|$)/i.exec(attrs);
+    const setPathMatch = /SET\s+"?search_path"?\s*(?:=|TO\b)([\s\S]*?)(?=\b(?:AS|LANGUAGE|SECURITY|STABLE|VOLATILE|IMMUTABLE|SET|COST|ROWS|PARALLEL|STRICT|RETURNS|CALLED|LEAKPROOF)\b|\$(?:[A-Za-z_]\w*)?\$|;|$)/i.exec(attrs);
     if (!setPathMatch || !/pg_temp/i.test(setPathMatch[1])) results.push(name);
   }
   return results;
@@ -315,7 +338,7 @@ export function detectSecurityDefinerWithoutPgTemp(sqlContent) {
  * Retorna array de nomes de extensões.
  */
 export function detectExtensionWithoutSchema(sqlContent) {
-  const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const executable = stripSqlComments(sqlContent);
   const results = [];
   // O nome é consumido inteiro (aspas incluídas) e a cauda do statement é checada à parte:
   // com lookahead negativo direto o regex fazia backtrack no nome ("pg_trg") e bloqueava
@@ -323,7 +346,7 @@ export function detectExtensionWithoutSchema(sqlContent) {
   const re = /CREATE\s+EXTENSION\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"([^"]+)"|(\w+))([^;]*)/gi;
   let m;
   while ((m = re.exec(executable)) !== null) {
-    if (!/\bWITH\s+SCHEMA\s+"?extensions"?\b|\bSCHEMA\s+"?extensions"?\b/i.test(m[3])) {
+    if (!/\bSCHEMA\s+(?:"extensions"|extensions(?![\w"$-]))/i.test(m[3])) {
       results.push(m[1] ?? m[2]);
     }
   }
@@ -374,7 +397,7 @@ function parseDestructiveOptOut(sqlContent, headLines = 40) {
  * real de arquivo com múltiplas destrutivas e backup parcial.
  */
 export function detectDestructiveWithoutBackup(sqlContent) {
-  const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const executable = stripSqlComments(sqlContent);
   const executableNoStrings = stripSqlStringLiterals(executable);
 
   const findings = [];
@@ -465,6 +488,12 @@ export function evaluatePreflight({ version, files, sqlContent, isInLedger, expe
   if (files.length === 1 && sqlContent != null) {
     const optOut = parseOptOut(sqlContent);
     const hasTransactionNoneOptOut = optOut.transactionNone && optOut.approvedBy !== null;
+    if (optOut.transactionNone && !hasTransactionNoneOptOut) {
+      problems.push(
+        '"-- transaction: none" sem "-- approved-by: <nome>" no cabeçalho: sem transação um erro no ' +
+        'meio deixa a migration pela metade. Informe quem aprovou ou remova o opt-out.',
+      );
+    }
     const blockingDdl = detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut });
     problems.push(...blockingDdl);
 
@@ -529,7 +558,7 @@ const OBJETOS_REGRAVAVEIS = [
 
 /** Função, view, policy e trigger que o SQL (re)define, como `tipo nome[@tabela]`. */
 export function extractReplaceableObjects(sqlContent) {
-  const semComentario = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const semComentario = stripSqlComments(sqlContent);
   const nome = (s) => {
     const limpo = s.replace(/"/g, '').toLowerCase();
     return limpo.includes('.') ? limpo : `public.${limpo}`;

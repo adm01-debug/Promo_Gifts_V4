@@ -173,3 +173,29 @@ describe('workflow db-apply-migration L185 — ledger na mesma transação da DD
     expect(noTx).toContain('psql -X -w -v ON_ERROR_STOP=1 -f "$LEDGER_INSERT_SQL"');
   });
 });
+
+describe('workflow db-apply-migration — opt-out de transação exige aprovação', () => {
+  const step = workflowStep('apply', 'Detecta opt-out de transação no cabeçalho');
+
+  function rodar(cabecalho) {
+    const root = temporaryRoot('tx-optout-');
+    const file = join(root, 'm.sql');
+    const output = join(root, 'out.txt');
+    writeFileSync(file, `${cabecalho}\nselect 1;\n`);
+    writeFileSync(output, '');
+    const result = runBash(step.run, { env: { MIGRATION_FILE: file, GITHUB_OUTPUT: output } });
+    return { status: result.status, output: readFileSync(output, 'utf8') };
+  }
+
+  it('sem transação só com approved-by', () => {
+    expect(rodar('-- transaction: none\n-- approved-by: @ana')).toEqual({ status: 0, output: 'no_tx=true\n' });
+  });
+
+  it('transaction: none sem approved-by para o job antes do psql', () => {
+    expect(rodar('-- transaction: none').status).toBe(1);
+  });
+
+  it('sem a marca roda em transação', () => {
+    expect(rodar('-- nada')).toEqual({ status: 0, output: 'no_tx=false\n' });
+  });
+});

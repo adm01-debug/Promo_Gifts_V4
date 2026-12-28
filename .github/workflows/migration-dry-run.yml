@@ -50,11 +50,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${PGHOST:-}" ] || [ -z "${PGUSER:-}" ] || [ -z "${PGPASSWORD:-}" ] || [ -z "${PGDATABASE:-}" ]; then
-            echo "::warning::PG* secrets ausentes - migration dry-run PULADO (safe-by-default). Configure PGHOST/PGUSER/PGPASSWORD/PGDATABASE para ativar."
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "::error::PG* secrets ausentes - nada foi ensaiado. Configure PGHOST/PGUSER/PGPASSWORD/PGDATABASE."
+            exit 1
           fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
 
       - name: Install psql client
         if: steps.guard.outputs.enabled == 'true'
@@ -70,9 +69,14 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$DRAFT_PATH" ]; then
-            # Validar formato do caminho para evitar path traversal
-            if ! echo "$DRAFT_PATH" | grep -qE '^qa/migrations-draft/[A-Za-z0-9._-]+\.sql$'; then
-              echo "::error::draft_path inválido: '$DRAFT_PATH'. Formato esperado: qa/migrations-draft/<nome>.sql (sem ../ ou chars especiais)"
+            # Validar a string inteira (não linha a linha) para evitar path traversal
+            re='^qa/migrations-draft/[A-Za-z0-9._-]+\.sql$'
+            if ! [[ "$DRAFT_PATH" =~ $re ]]; then
+              echo "::error::draft_path inválido. Formato esperado: qa/migrations-draft/<nome>.sql (sem ../ ou chars especiais)"
+              exit 1
+            fi
+            if [ ! -f "$DRAFT_PATH" ]; then
+              echo "::error::draft_path não existe: $DRAFT_PATH"
               exit 1
             fi
             echo "$DRAFT_PATH" > /tmp/drafts.txt
@@ -101,7 +105,7 @@ jobs:
         run: |
           echo "## Baseline check-security-definer-acl" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          node scripts/check-security-definer-acl.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/check-security-definer-acl.mjs --baseline .security-definer-acl-baseline.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Dry-run drafts

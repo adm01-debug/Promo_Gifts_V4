@@ -3,7 +3,11 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { findTransactionControl, maskSqlNoise } from '../../scripts/lib/sql-transaction-guard.mjs';
+import {
+  findTransactionControl,
+  maskSqlNoise,
+  stripSqlComments,
+} from '../../scripts/lib/sql-transaction-guard.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -34,6 +38,12 @@ describe('findTransactionControl', () => {
     ['\\c postgres\nGRANT ALL ON TABLE public.t TO anon;'],
     ['\\! rm -rf /tmp/x'],
     ["SELECT E'\\'; COMMIT TRANSACTION; --';\nEND;"],
+    ['SELECT 1; COMMIT;\nGRANT ALL ON TABLE public.t TO anon;'],
+    ['COMMIT /* fim */;\nGRANT ALL ON TABLE public.t TO anon;'],
+    ['/* x */ COMMIT;'],
+    ['BEGIN; SELECT 1;\nSELECT 2; BEGIN;'],
+    ['SELECT 1 \\gexec'],
+    ['SELECT 1 AS a$x$; COMMIT; SELECT 2 AS b$x$;'],
   ])('recusa %#', (sql) => {
     expect(findTransactionControl(sql).length).toBeGreaterThan(0);
   });
@@ -43,6 +53,19 @@ describe('maskSqlNoise', () => {
   it('mascara strings, comentários aninhados e corpos dollar-quoted', () => {
     const out = maskSqlNoise("a /* x /* y */ z */ 'b''c' $t$ END; $t$ \"Id\"");
     expect(out).not.toMatch(/END|[xyzbc]'/);
+  });
+});
+
+describe('stripSqlComments', () => {
+  it('não trata `/*` de dentro de um literal como comentário', () => {
+    const sql = "COMMENT ON TABLE t IS 'a /* b';\nDROP TABLE x;\n/* c */";
+    expect(stripSqlComments(sql)).toContain('DROP TABLE x;');
+    expect(stripSqlComments(sql)).not.toContain('/* c */');
+  });
+
+  it('tira comentário de dentro do corpo e preserva o resto', () => {
+    const out = stripSqlComments("DO $f1$ BEGIN -- it's\n PERFORM '--x'; END $f1$; -- y");
+    expect(out).toBe("DO $f1$ BEGIN \n PERFORM '--x'; END $f1$; ");
   });
 });
 
