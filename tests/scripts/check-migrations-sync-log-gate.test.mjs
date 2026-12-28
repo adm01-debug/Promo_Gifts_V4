@@ -17,6 +17,7 @@ import {
   extractMigrationVersion,
   extractRegisteredVersions,
   isCommentOnlyAddition,
+  isOnlyPending,
   resolveBaseRef,
   runCheck,
 } from '../../scripts/check-migrations-sync-log-gate.mjs';
@@ -369,5 +370,25 @@ describe('runCheck', () => {
     expect(result.details?.duplicates ?? []).toHaveLength(0);
     const missingVersions = (result.details?.missing ?? []).map((m) => m.version);
     expect(missingVersions).not.toContain('20260916155725');
+  });
+});
+
+describe('isOnlyPending', () => {
+  const linha = (versao, status) => `| \`${versao}\` | \`a.sql\` | ${status} |`;
+
+  it.each([['pendente'], ['bloqueada'], ['**aguardando_merge**'], ['não aplicada']])(
+    'status %s não vale como aplicada',
+    (status) => {
+      expect(isOnlyPending(linha('20990101000000', status), '20990101000000')).toBe(true);
+    },
+  );
+
+  it('recibo de outra migration que só cita a versão não a dá por aplicada', () => {
+    const log = [
+      linha('20990101000000', 'pendente'),
+      linha('20990102000000', 'aplicada junto da `20990101000000`'),
+    ].join('\n');
+    expect(isOnlyPending(log, '20990101000000')).toBe(true);
+    expect(isOnlyPending(log, '20990102000000')).toBe(false);
   });
 });

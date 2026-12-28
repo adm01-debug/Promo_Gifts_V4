@@ -1204,10 +1204,15 @@ function functionSignature(header) {
     }
   }
   if (end < 0) return null;
-  // O DEFAULT não identifica a função (o Postgres resolve por tipos): fica fora da chave e
-  // continua no texto comparado, para a volta ao padrão antigo aparecer como diferença.
-  const args = splitTopLevel(rest.slice(open + 1, end)).map(withoutDefault);
-  return normalizeHeader(`${rest.slice(0, open)}(${args.join(', ')})`);
+  return normalizeHeader(rest.slice(0, end + 1));
+}
+
+// Chave da função no replay: sem os DEFAULT (o Postgres a identifica pelos tipos), para a
+// definição nova substituir a antiga mesmo quando só o padrão mudou.
+function withoutDefaults(signature) {
+  const open = signature.indexOf('(');
+  const args = splitTopLevel(signature.slice(open + 1, -1)).map(withoutDefault);
+  return `${signature.slice(0, open)}(${args.join(', ')})`;
 }
 
 // Itens separados por vírgula fora de parênteses, colchetes e literais.
@@ -1427,7 +1432,7 @@ function normalizeFunction(statement) {
   const body = collapseSqlWhitespace(stripColumnZeroComments(statement.text.slice(statement.bodyStart, statement.close)));
   const head = normalizeHeader(header).replace(/^create (?:or replace )?(function|procedure)/, 'create $1');
   const trailing = statement.trailing ? ` ${normalizeHeader(statement.trailing)}` : '';
-  return { signature, text: `${head} as $$ ${body} $$${trailing}` };
+  return { signature, key: withoutDefaults(signature), text: `${head} as $$ ${body} $$${trailing}` };
 }
 
 // shadowSql = baseline sanitizado + migrations replayadas, na ordem em que o
@@ -1653,7 +1658,7 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
   const events = [];
   for (const statement of extractFunctionStatements(shadowSql)) {
     const norm = normalizeFunction(statement);
-    if (norm) events.push({ pos: statement.start, run: () => current.set(norm.signature, norm.text) });
+    if (norm) events.push({ pos: statement.start, run: () => current.set(norm.key, norm) });
   }
   for (const block of dynamicDoBlocks(shadowSql, 'function')) {
     events.push({
@@ -1699,7 +1704,10 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
             // função com esses atributos e o replay só os aplicou por ALTER, comparar o
             // texto do CREATE reprova o objeto para sempre. Reescreve o cabeçalho
             // vigente juntando o CREATE ao ALTER, que é o estado que o banco tem.
-            for (const signature of targets) current.set(signature, applyAlter(current.get(signature), target.tail));
+            for (const signature of targets) {
+              const entry = current.get(signature);
+              current.set(signature, { ...entry, text: applyAlter(entry.text, target.tail) });
+            }
             continue;
           }
           for (const signature of targets) current.delete(signature);
@@ -1713,7 +1721,10 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
   let cursor = 0;
   for (const statement of extractFunctionStatements(diffSql)) {
     const norm = normalizeFunction(statement);
-    if (!norm || comparableFunctionText(current.get(norm.signature)) !== comparableFunctionText(norm.text)) continue;
+    const latest = norm && current.get(norm.key);
+    // A assinatura inteira (com DEFAULT, literais preservados) e o resto do texto precisam bater.
+    if (!latest || latest.signature !== norm.signature) continue;
+    if (comparableFunctionText(latest.text) !== comparableFunctionText(norm.text)) continue;
     out += diffSql.slice(cursor, statement.start);
     cursor = statement.end;
     dropped.push(norm.signature);
@@ -1946,7 +1957,8 @@ export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
     noiseRanges.push({ start: statement.start, end: statement.end });
     const drop = dropsBySig.get(sig);
     if (drop) noiseRanges.push({ start: drop.start, end: drop.end });
-    dropped.push(sig);
+    // No relatório, a policy em `public` aparece só com o nome da tabela.
+    dropped.push(sig.replace(/^(policy\|.*\|)public\./, '$1'));
   }
   if (!noiseRanges.length) return { sql: diffSql, dropped };
   noiseRanges.sort((a, b) => a.start - b.start);

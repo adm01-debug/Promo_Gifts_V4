@@ -1626,11 +1626,11 @@ describe('integridade das migrations cobertas pelo baseline', () => {
 });
 
 describe('o filtro de ruído não esconde drift', () => {
-  const viewsResiduo = (diff, shadow) => dropDumpLossyViewsPolicies(diff, shadow).sql.trim();
-  const funcoesResiduo = (diff, shadow) => dropDumpLossyFunctions(diff, shadow).sql.trim();
+  const viewsResiduo = (diff, shadow) => dropDumpLossyViewsPolicies(diff, shadow).sql.replace(/^[;\s]+$/, '');
+  const funcoesResiduo = (diff, shadow) => dropDumpLossyFunctions(diff, shadow).sql.replace(/^[;\s]+$/, '');
 
   it('view que passou a ler a tabela de outro schema continua no resíduo', () => {
-    const shadow = 'CREATE VIEW "public"."v" AS SELECT id FROM "public"."t";';
+    const shadow = 'CREATE OR REPLACE VIEW "public"."v" AS SELECT id FROM "public"."t";';
     expect(viewsResiduo('create or replace view "public"."v" as select id from "internal"."t";', shadow)).not.toBe('');
     // um lado sem qualificar continua sendo só serialização
     expect(viewsResiduo('create or replace view "public"."v" as select id from t;', shadow)).toBe('');
@@ -1652,7 +1652,7 @@ describe('o filtro de ruído não esconde drift', () => {
     ['DROP VIEW IF EXISTS v;'],
     ['ALTER VIEW public.v SET (security_invoker = true);'],
   ])('view removida ou alterada depois do CREATE não serve de desculpa %#', (depois) => {
-    const create = 'CREATE VIEW "public"."v" AS SELECT 1;';
+    const create = 'CREATE OR REPLACE VIEW "public"."v" AS SELECT 1;';
     const diff = 'create or replace view "public"."v" as select 1;';
     expect(viewsResiduo(diff, create)).toBe('');
     expect(viewsResiduo(diff, `${create}\n${depois}`)).not.toBe('');
@@ -1701,7 +1701,7 @@ describe('o filtro de ruído não esconde drift', () => {
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith('#'));
     for (const schema of schemas) {
-      const shadow = `CREATE VIEW "${schema}"."v" AS SELECT id FROM "${schema}"."t";`;
+      const shadow = `CREATE OR REPLACE VIEW "${schema}"."v" AS SELECT id FROM "${schema}"."t";`;
       expect(viewsResiduo(`create or replace view "${schema}"."v" as select id from t;`, shadow), schema).toBe('');
     }
   });

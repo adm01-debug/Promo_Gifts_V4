@@ -98,8 +98,11 @@ export function upsertReceiptRow({ logContent, version, heading = SECTION_HEADIN
   }
 
   for (let i = headingIdx + 1; i < sectionEnd; i += 1) {
+    // Só a linha DA versão (1ª coluna): a linha de outra migration que apenas a cita
+    // não pode ser sobrescrita.
     const l = lines[i];
-    if (l.includes(versionTag)) {
+    const firstCell = l.trimStart().startsWith('|') ? (l.split('|')[1] ?? '').trim() : '';
+    if (firstCell === versionTag || firstCell === String(version)) {
       const newLines = [...lines];
       newLines[i] = row;
       return { content: newLines.join('\n'), replaced: true };

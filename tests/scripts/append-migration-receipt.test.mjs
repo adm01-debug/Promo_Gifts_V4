@@ -156,6 +156,17 @@ describe('upsertReceiptRow', () => {
     });
   }
 
+  it('não sobrescreve o recibo de outra migration que só cita a versão', () => {
+    const other = `| \`20261201000000\` | — | — | CI | E15 | x | reaplica sobre ${tag} | aplicada |`;
+    const log = appendReceiptRow({ logContent: SAMPLE_LOG, row: other });
+
+    const { content, replaced } = upsertReceiptRow({ logContent: log, version: VERSION, row: finalRow });
+
+    expect(replaced).toBe(false);
+    expect(content).toContain(other);
+    expect(content).toContain(finalRow);
+  });
+
   it('append quando ainda não existe linha da versão (replaced: false)', () => {
     const { content, replaced } = upsertReceiptRow({
       logContent: SAMPLE_LOG,

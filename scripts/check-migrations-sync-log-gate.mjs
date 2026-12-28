@@ -154,13 +154,14 @@ export function countVersionOccurrences(logContent) {
  */
 export function isOnlyPending(logContent, version) {
   const versionTag = `\`${version}\``;
-  const hasApplied = logContent.split('\n').some(
-    (l) => l.includes(versionTag) && /aplicada/i.test(l) && !/pendente/i.test(l),
-  );
-  const hasPending = logContent.split('\n').some(
-    (l) => l.includes(versionTag) && /pendente/i.test(l),
-  );
-  return hasPending && !hasApplied;
+  const lines = logContent.split('\n').filter((l) => l.includes(versionTag));
+  // "bloqueada", "aguardando…" e "não aplicada" como status (início de célula) também são pendência.
+  const isPending = (l) =>
+    /pendente/i.test(l) ||
+    l.split('|').some((c) => /^[\s*_]*(bloquead[ao]|aguardando|n[aã]o[\s-]*aplicad[ao])/i.test(c));
+  // Linha de tabela só dá por aplicada a versão da 1ª coluna, não a que o recibo apenas cita.
+  const isOwn = (l) => !l.trimStart().startsWith('|') || (l.split('|')[1] ?? '').includes(versionTag);
+  return lines.some(isPending) && !lines.some((l) => isOwn(l) && /aplicada/i.test(l) && !isPending(l));
 }
 
 /**

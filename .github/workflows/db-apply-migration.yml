@@ -404,6 +404,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
           git add supabase/MIGRATIONS_SYNC_LOG.md
+          if git diff --cached --quiet; then
+            echo "Recibo de ${MIGRATION_VERSION} já está na main — nada a enviar."
+            exit 0
+          fi
           git commit -m "docs(migrations-log): recibo E15 — aplicação de ${MIGRATION_VERSION}" \
                      -m "Auto-gerado por .github/workflows/db-apply-migration.yml (run ${{ github.run_id }}), disparado por ${{ github.actor }}. Aprovado por: $APPROVED_BY. PLANO_DBA E15."
           git push -u origin "$BRANCH"

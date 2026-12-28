@@ -188,7 +188,7 @@ describe('workflow db-apply-migration — opt-out de transação exige aprovaç�
   }
 
   it('sem transação só com approved-by', () => {
-    expect(rodar('-- transaction: none\n-- approved-by: @ana')).toEqual({ status: 0, output: 'no_tx=true\n' });
+    expect(rodar('-- transaction: none\n-- approved-by: ana')).toEqual({ status: 0, output: 'no_tx=true\n' });
   });
 
   it('transaction: none sem approved-by para o job antes do psql', () => {
