@@ -59,6 +59,14 @@ export interface FilterState {
   // COMERCIAL — Filtros por vendas (somente Super Filtro) — janela padronizada 90d
   minSupplierSales90d: number; // mín. unidades vendidas pelo fornecedor nos últimos 90 dias
   minPromoSales90d: number; // mín. unidades vendidas em pedidos fechados nos últimos 90 dias
+  // ESPECIFICAÇÕES — opcionais (presets antigos não têm); 0/vazio = sem filtro
+  capacityMinMl?: number;
+  capacityMaxMl?: number;
+  isThermal?: boolean;
+  notebookMinSheets?: number;
+  notebookRulings?: string[];
+  notebookPaperWeights?: string[];
+  notebookPaperColors?: string[];
 }
 
 export interface FilterPanelProps {
@@ -108,6 +116,13 @@ export const defaultFilters: FilterState = {
   sortBy: 'newest',
   minSupplierSales90d: 0,
   minPromoSales90d: 0,
+  capacityMinMl: 0,
+  capacityMaxMl: 0,
+  isThermal: false,
+  notebookMinSheets: 0,
+  notebookRulings: [],
+  notebookPaperWeights: [],
+  notebookPaperColors: [],
 };
 
 export const SECTION_CONFIG: Record<string, { title: string; icon: React.ReactNode }> = {
@@ -137,6 +152,10 @@ export const SECTION_CONFIG: Record<string, { title: string; icon: React.ReactNo
   endomarketing: {
     title: 'Endomarketing',
     icon: React.createElement(Briefcase, { className: 'h-4 w-4' }),
+  },
+  especificacoes: {
+    title: 'Capacidade e Cadernos',
+    icon: React.createElement(Ruler, { className: 'h-4 w-4' }),
   },
   materiais: { title: 'Materiais', icon: React.createElement(Gem, { className: 'h-4 w-4' }) },
   'ramos-atividade': {
@@ -172,7 +191,16 @@ export const SECTION_GROUPS = [
     label: 'PRODUTO',
     // SF-E FIX: 'tamanhos' reabilitada — useProductsBySize consulta product_variants
     // server-side e retorna Set<product_id>; catalogo leve nao precisa de variations.
-    sections: ['cores', 'categorias', 'preco', 'estoque', 'materiais', 'genero', 'tamanhos'],
+    sections: [
+      'cores',
+      'categorias',
+      'preco',
+      'estoque',
+      'materiais',
+      'especificacoes',
+      'genero',
+      'tamanhos',
+    ],
     icon: Package,
   },
   {
