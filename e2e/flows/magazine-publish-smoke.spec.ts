@@ -6,14 +6,9 @@
  *   2. Cria uma revista (magazine-create-btn).
  *   3. Preenche título com o marcador `autocleanMagazineTitle()`.
  *   4. Adiciona 1 produto (step "Produtos").
- *   5. Vai à etapa "Layout & Gerar" e clica em "Publicar".
- *   6. Concede permissão de clipboard APÓS navegação confirmada.
- *   7. Valida:
- *      - Toast de sucesso "Revista publicada com sucesso."
- *      - Clipboard contém uma URL no formato /revista-publica/<32 hex>
- *      (O link público foi encerrado em 27/12/2026: a leitura por visitante
- *      responde 410 e é coberta pelos testes de magazine-public-view.)
- *   8. Limpeza (`e2e/helpers/magazine-cleanup.ts`): o `afterEach` exclui a
+ *   5. Vai à etapa "Layout & Gerar" e clica em "Finalizar".
+ *   6. Valida o toast "Revista finalizada." e o RPC `magazine_publish_v2`.
+ *   7. Limpeza (`e2e/helpers/magazine-cleanup.ts`): o `afterEach` exclui a
  *      revista criada (mesmo em falha/timeout) pela RPC de exclusão do app,
  *      e o início do teste varre execuções mortas com o mesmo marcador.
  *
@@ -50,7 +45,6 @@ import {
   type MagazineSession,
 } from '../helpers/magazine-cleanup';
 
-const PUBLIC_TOKEN_RE = /\/revista-publica\/([a-f0-9]{16,64})/i;
 const MAGAZINE_LIST_ATTEMPTS = 3;
 
 function isMagazineListResponse(res: Response) {
@@ -119,7 +113,7 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
     await softDeleteMagazine(fresh.session ?? session, id);
   });
 
-  test('publica revista e copia URL pública gerada', async ({ page, context }) => {
+  test('finaliza a revista', async ({ page }) => {
     await loginAs(page);
 
     // 1) Vai para /magazine e só inicia a mutação depois que a leitura real da
@@ -136,10 +130,6 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
     }
     const session = sessionResult.session;
     await sweepStaleAutocleanMagazines(session);
-
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
-      origin: new URL(page.url()).origin,
-    });
 
     const createBtn = page.locator('[data-testid="magazine-create-btn"]').first();
     await createBtn.waitFor({ state: 'visible', timeout: 10_000 });
@@ -222,7 +212,7 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
     // Aguarda o produto ser persistido na revista antes de navegar ao próximo step.
     // onAdd é async (escrita no Supabase); sem esse wait, goToStep('layout') vê
     // magazine.items ainda vazio, validateStep bloqueia a navegação e o botão
-    // "Publicar" — exclusivo dos steps identity/layout — nunca aparece.
+    // "Finalizar" — exclusivo dos steps identity/layout — nunca aparece.
     // O ProductsStep exibe role="status">Produtos na revista apenas quando
     // magazine.items.length > 0, logo é prova de que o estado React foi atualizado.
     await expect(
@@ -230,17 +220,17 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
       'produto persistido deve aparecer na revista antes da troca de etapa',
     ).toBeVisible({ timeout: 60_000 });
 
-    // 4) Vai para a etapa "Layout & Gerar" e clica em "Publicar".
+    // 4) Vai para a etapa "Layout & Gerar" e clica em "Finalizar".
     const layoutStep = page.locator('[data-testid="magazine-step-layout"]').first();
     await layoutStep.waitFor({ state: 'visible', timeout: 10_000 });
     await layoutStep.click();
 
     // waitFor com timeout maior: garante que o React re-renderizou o header
-    // com o botão "Publicar" após a mudança de step (a transição é síncrona
+    // com o botão "Finalizar" após a mudança de step (a transição é síncrona
     // mas a re-renderização pode demorar um ciclo).
-    const publishBtn = page.getByRole('button', { name: /^Publicar$/ }).first();
+    const publishBtn = page.getByRole('button', { name: /^Finalizar$/ }).first();
     await publishBtn.waitFor({ state: 'visible', timeout: 30_000 });
-    await expect(publishBtn, "'Publicar' deve estar habilitado com título+produto").toBeEnabled({
+    await expect(publishBtn, "'Finalizar' deve estar habilitado com título+produto").toBeEnabled({
       timeout: 10_000,
     });
 
@@ -254,16 +244,12 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
     await publishBtn.click();
 
     // 5) Valida toast de sucesso.
-    const successToast = page.getByText(/Revista publicada com sucesso/i);
-    await expect(successToast, "toast 'Revista publicada com sucesso.' não apareceu").toBeVisible({
+    const successToast = page.getByText(/Revista finalizada/i);
+    await expect(successToast, "toast 'Revista finalizada.' não apareceu").toBeVisible({
       timeout: 15_000,
     });
 
-    // 6) Valida clipboard.
-    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clipboard, `clipboard vazio: ${clipboard}`).toMatch(PUBLIC_TOKEN_RE);
-
-    // 7) Prova que o RPC foi chamado com sucesso.
+    // 6) Prova que o RPC foi chamado com sucesso.
     const anyPublishedRow = magazineUpdates.find((r) => r.status >= 200 && r.status < 300);
     expect(
       anyPublishedRow,

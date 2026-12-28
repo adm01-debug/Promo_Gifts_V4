@@ -74,8 +74,7 @@ export function useFavoritesPageState() {
   const clearFavorites = useFavoritesStore((s) => s.clearFavorites);
   const favoriteCount = useFavoritesStore((s) => s.favoriteCount);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
-  const { lists, createList, updateList, deleteList, generateShareToken, revokeShareToken } =
-    useFavoriteLists();
+  const { lists, createList, updateList, deleteList } = useFavoriteLists();
   const { items: trashItems } = useFavoriteTrash();
   const { getProductsByIds, products: _cacheSignal } = useProductsContext();
 
@@ -203,7 +202,11 @@ export function useFavoritesPageState() {
   const filteredProducts = useMemo(() => {
     let list = [...productsWithVariant];
     if (searchQuery.trim()) {
-      const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const norm = (s: string) =>
+        s
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
       const q = norm(searchQuery.trim());
       list = list.filter(
         (p) =>
@@ -312,8 +315,6 @@ export function useFavoritesPageState() {
       createList,
       updateList,
       deleteList,
-      generateShareToken,
-      revokeShareToken,
       trashItems,
       filteredProducts,
       selection,
