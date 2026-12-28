@@ -118,6 +118,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false  # E32
+          ref: main  # o snapshot é o par (banco canônico, migrations da main)
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -193,7 +194,7 @@ jobs:
           # E037: cron.job (pg_cron) — falha silenciosa se extensão ausente
           psql -X -w \
             -t -A -c \
-            "SELECT COALESCE(json_agg(t ORDER BY t.jobname),'[]'::json) FROM (SELECT jobname,schedule,active FROM cron.job) t;" \
+            "SELECT COALESCE(json_agg(t ORDER BY t.jobname),'[]'::json) FROM (SELECT jobname,schedule,active,md5(command) AS command_md5 FROM cron.job) t;" \
             2>/tmp/cron_err.txt | tr -d '\n' > /tmp/cron_jobs.json || {
             if grep -q 'does not exist\|schema "cron"' /tmp/cron_err.txt 2>/dev/null; then
               echo '[]' > /tmp/cron_jobs.json
@@ -229,8 +230,8 @@ jobs:
           cp "${bases[0]}" "$RECOVERY_STAGING/BACKUP_SCHEMA_ONLY_${TODAY}.sql"
           # Ledger de migrations. Grava em staging para nunca publicar arquivo
           # parcial/vazio quando o runner não alcança o host IPv6 do Postgres.
-          psql -X -w \
-            -c "COPY (SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version) TO STDOUT WITH CSV HEADER;" \
+          psql -X -w -v ON_ERROR_STOP=1 -t -A \
+            -c "SELECT format('INSERT INTO supabase_migrations.schema_migrations (version, name) VALUES (%L, %L) ON CONFLICT (version) DO NOTHING;', version, name) FROM supabase_migrations.schema_migrations ORDER BY version;" \
             > "$RECOVERY_STAGING/LEDGER_DATA_${TODAY}.sql"
           test -s "$RECOVERY_STAGING/LEDGER_DATA_${TODAY}.sql"
           test "$(wc -l < "$RECOVERY_STAGING/LEDGER_DATA_${TODAY}.sql")" -gt 1
@@ -291,6 +292,7 @@ jobs:
         with:
           persist-credentials: false  # E32
           fetch-depth: 0
+          ref: main  # disparo manual de outro ramo não leva commits dele para bot/schema-snapshot
 
       # Reaproveita o dump do job export: um único pg_dump por execução em
       # produção (antes este job refazia o dump inteiro).
@@ -326,10 +328,17 @@ jobs:
           rm -f supabase/migrations-snapshot/SCHEMA_DRIFT.sql
           if compgen -G "$SNAP/baseline/*_baseline_schema.sql" > /dev/null; then
             mkdir -p supabase/baseline
+            # O que muda no baseline vai para o resumo e para a PR: mudança sem migration
+            # correspondente só aparece aqui.
+            cat supabase/baseline/*_baseline_schema.sql 2>/dev/null \
+              | node scripts/drift-baseline.mjs baseline-changes --new "$(ls "$SNAP"/baseline/*_baseline_schema.sql)" \
+              > "$RUNNER_TEMP/baseline-changes.md"
+            cat "$RUNNER_TEMP/baseline-changes.md" >> "$GITHUB_STEP_SUMMARY"
             find supabase/baseline -maxdepth 1 -type f \
-              \( -name '*_baseline_schema.sql' -o -name '*_ledger_versions.json' \
+              \( -name '*_baseline_schema.sql' -o -name '*_ledger_versions.json' -o -name '*_migration_hashes.json' \
                  -o -name '*_event_triggers.json' -o -name '*_cron_jobs.json' \) -delete
-            cp "$SNAP"/baseline/*_baseline_schema.sql "$SNAP"/baseline/*_ledger_versions.json supabase/baseline/
+            cp "$SNAP"/baseline/*_baseline_schema.sql "$SNAP"/baseline/*_ledger_versions.json \
+              "$SNAP"/baseline/*_migration_hashes.json supabase/baseline/
             # E036/E037: copia snapshots de event triggers e cron jobs quando presentes
             if compgen -G "$SNAP/baseline/*_event_triggers.json" > /dev/null; then
               cp "$SNAP"/baseline/*_event_triggers.json supabase/baseline/
@@ -365,17 +374,25 @@ jobs:
              && [ -s "${recovery_checksums[0]}" ] \
              && (cd "$RECOV" && sha256sum -c "$(basename "${recovery_checksums[0]}")"); then
             mkdir -p docs/db
-            find docs/db -maxdepth 1 \
-              \( -name 'BACKUP_SCHEMA_ONLY_*.sql' \
-                 -o -name 'LEDGER_DATA_*.sql' \
-                 -o -name 'BACKUP_CHECKSUMS_*.txt' \) \
-              -delete 2>/dev/null || true
-            cp "${recovery_schema[0]}" \
-               "${recovery_ledger[0]}" \
-               "${recovery_checksums[0]}" \
-               docs/db/
-            ls docs/db/BACKUP_SCHEMA_ONLY_*.sql docs/db/LEDGER_DATA_*.sql docs/db/BACKUP_CHECKSUMS_*.txt
-            echo "::notice::E072: Recovery dump copiado para docs/db/."
+            anteriores=(docs/db/BACKUP_SCHEMA_ONLY_*.sql)
+            if [ "${#anteriores[@]}" -gt 0 ] \
+               && [ "$(wc -c < "${recovery_schema[0]}")" -lt "$(( $(wc -c < "${anteriores[-1]}") * 9 / 10 ))" ]; then
+              echo "::warning::E072: backup novo é mais de 10% menor que o anterior — docs/db/ anterior preservado."
+            else
+              cp "${recovery_schema[0]}" \
+                 "${recovery_ledger[0]}" \
+                 "${recovery_checksums[0]}" \
+                 docs/db/
+              # Fica o novo e o anterior (nomes datados ordenam por data).
+              for prefixo in BACKUP_SCHEMA_ONLY LEDGER_DATA BACKUP_CHECKSUMS; do
+                geracoes=(docs/db/"$prefixo"_*)
+                while [ "${#geracoes[@]}" -gt 2 ]; do
+                  rm -f "${geracoes[0]}"
+                  geracoes=("${geracoes[@]:1}")
+                done
+              done
+              echo "::notice::E072: Recovery dump copiado para docs/db/."
+            fi
           else
             echo "::notice::E072: Recovery dump ausente, incompleto ou inválido — docs/db/ anterior preservado."
           fi
@@ -427,18 +444,24 @@ jobs:
           fi
 
           WEEK=$(date -u +"%Y-W%V")
-          # E68: --head usa repository_owner dinâmico em vez de org hardcoded
+          # `gh pr list --head` não aceita `dono:ramo` (volta vazio e o create falha).
           EXISTING=$(gh pr list \
             --base main \
-            --head "${{ github.repository_owner }}:bot/schema-snapshot" \
+            --head bot/schema-snapshot \
             --state open \
             --json number \
             --jq '.[0].number' 2>/dev/null || echo "")
 
           if [[ -n "$EXISTING" ]]; then
+            if [ -s "$RUNNER_TEMP/baseline-changes.md" ]; then
+              gh pr comment "$EXISTING" --body-file "$RUNNER_TEMP/baseline-changes.md"
+            fi
             echo "PR #$EXISTING já existe para bot/schema-snapshot — branch atualizada por force-push, PR reutilizada."
           else
             PR_BODY="Snapshot semanal do schema canônico doufsxqlfjyuvxuezpln (run $RUN_ID, semana $WEEK). Arquivos: supabase/migrations-snapshot/ (ALL_IN_ONE.sql, SCHEMA_LIVE.sql, SNAPSHOT_META.json) e supabase/baseline/ (baseline do db-schema-drift-check + versões do ledger no momento do dump). Auto-gerado por schema-snapshot-export.yml (E84) — sempre <=1 PR aberta."
+            if [ -s "$RUNNER_TEMP/baseline-changes.md" ]; then
+              PR_BODY="$PR_BODY"$'\n\n'"$(cat "$RUNNER_TEMP/baseline-changes.md")"
+            fi
             gh pr create \
               --base main \
               --head bot/schema-snapshot \

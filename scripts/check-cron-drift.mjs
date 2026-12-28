@@ -14,7 +14,7 @@
  *   SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD — alternativa ao DATABASE_URL
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { canonicalPgConnection } from './lib/canonical-pg-connection.mjs';
 
@@ -42,7 +42,8 @@ function queryLiveCronJobs(connection) {
         '-t',
         '-A',
         '-c',
-        'SELECT COALESCE(json_agg(t ORDER BY t.jobname COLLATE "C"),\'[]\'::json) FROM (SELECT jobname,schedule,active FROM cron.job) t;',
+        // O comando pode ter segredo: só saem o hash e o nome da edge chamada.
+        'SELECT COALESCE(json_agg(t ORDER BY t.jobname COLLATE "C"),\'[]\'::json) FROM (SELECT jobname,schedule,active,md5(command) AS command_md5,substring(command from \'functions/v1/([A-Za-z0-9_-]+)\') AS edge FROM cron.job) t;',
       ],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: connection.env },
     );
@@ -88,8 +89,17 @@ const removed = [...snapshotNames].filter((n) => !liveNames.has(n));
 const liveByName = new Map(live.map((row) => [row.jobname, row]));
 const changed = snapshot.filter((expected) => {
   const actual = liveByName.get(expected.jobname);
-  return actual && (actual.schedule !== expected.schedule || actual.active !== expected.active);
+  if (!actual) return false;
+  // Snapshot antigo não tem o hash: o comando passa a ser conferido na próxima rotação.
+  const commandChanged = expected.command_md5 != null && actual.command_md5 !== expected.command_md5;
+  return actual.schedule !== expected.schedule || actual.active !== expected.active || commandChanged;
 });
+
+for (const job of live) {
+  if (job.edge && !existsSync(join('supabase/functions', job.edge, 'index.ts'))) {
+    console.log(`::warning::cron ${job.jobname} chama a edge ${job.edge}, que não existe no repositório.`);
+  }
+}
 
 if (added.length === 0 && removed.length === 0 && changed.length === 0) {
   console.log(
@@ -105,7 +115,8 @@ for (const expected of changed) {
   const actual = liveByName.get(expected.jobname);
   console.error(
     `  ~ ALTERADO sem snapshot: ${expected.jobname} ` +
-      `(esperado schedule=${JSON.stringify(expected.schedule)}, active=${expected.active}; ` +
+      `(comando ${actual.command_md5 === expected.command_md5 || expected.command_md5 == null ? 'igual' : 'diferente'}; ` +
+      `esperado schedule=${JSON.stringify(expected.schedule)}, active=${expected.active}; ` +
       `live schedule=${JSON.stringify(actual.schedule)}, active=${actual.active})`,
   );
 }

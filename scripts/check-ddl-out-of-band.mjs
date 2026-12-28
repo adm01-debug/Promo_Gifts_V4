@@ -34,7 +34,7 @@
  */
 
 import { createHash } from 'crypto';
-import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -48,7 +48,7 @@ import { querySupabaseReadOnly } from './supabase-read-only-query.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const POLICIES_BASELINE_PATH = path.join(ROOT, '.security/policies-baseline.json');
-const CRON_BASELINE_PATH = path.join(ROOT, 'supabase/baseline/cron-jobs-baseline.json');
+const BASELINE_DIR = path.join(ROOT, 'supabase/baseline');
 
 const argv = process.argv.slice(2);
 const REQUIRE_LIVE = shouldRequireLive(argv);
@@ -253,23 +253,34 @@ async function fetchPoliciesDrift() {
   return { drift };
 }
 
+/** Inventário de jobs mais novo: o do snapshot semanal; sem ele, a lista manual antiga. */
+function findCronBaseline() {
+  const snapshots = existsSync(BASELINE_DIR)
+    ? readdirSync(BASELINE_DIR).filter((f) => /^\d{14}_cron_jobs\.json$/.test(f)).sort()
+    : [];
+  return path.join(BASELINE_DIR, snapshots.at(-1) ?? 'cron-jobs-baseline.json');
+}
+
 /**
- * E076: compara cron.job ao vivo com supabase/baseline/cron-jobs-baseline.json.
+ * E076: compara cron.job ao vivo com o inventário de supabase/baseline/.
  * Detecta jobs criados/removidos sem migration correspondente.
  */
 async function fetchCronJobsDrift() {
-  if (!existsSync(CRON_BASELINE_PATH)) return { skipped: true, reason: 'cron-jobs-baseline.json ausente' };
+  const baselinePath = findCronBaseline();
+  const name = path.basename(baselinePath);
+  if (!existsSync(baselinePath)) return { skipped: true, reason: `${name} ausente` };
   let baseline;
   try {
-    baseline = JSON.parse(readFileSync(CRON_BASELINE_PATH, 'utf8'));
+    baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
   } catch (e) {
-    return { skipped: true, reason: `erro ao ler cron-jobs-baseline.json: ${e.message}` };
+    return { skipped: true, reason: `erro ao ler ${name}: ${e.message}` };
   }
   const result = await querySupabaseReadOnly(CRON_SQL);
   if (result.kind !== 'live') return { skipped: true, reason: result.kind };
 
   const liveNames = new Set(result.rows.map((r) => String(r.jobname)));
-  const baselineNames = new Set((baseline.jobs ?? []).map((j) => String(j.jobname)));
+  const jobs = Array.isArray(baseline) ? baseline : (baseline.jobs ?? []);
+  const baselineNames = new Set(jobs.map((j) => String(j.jobname)));
   const drift = [];
   for (const name of liveNames) {
     if (!baselineNames.has(name)) drift.push({ object: name, kind: 'cron_added' });
