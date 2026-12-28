@@ -41,6 +41,9 @@
 | `mcp-server` | `MCP_KEY` (API key) | Servidor MCP com chave própria |
 | `external-db-inspect` | `runBotProtection` + `Authorization` | Inspeção de DB externo |
 | `ai-recommendations` | `API_KEY` + `resolveCredential` | Recomendações IA com chave |
+| `ci-vitality-monitor` | `authorizeCron` + `x-cron-secret` (CI_VITALITY_SECRET) | Vitalidade da CI (incluída em 28/12/2026) |
+| `eventos-despachante` | `x-cron-secret` conferido no banco (`eventos_cron_valido`) | Barramento de eventos (incluída em 28/12/2026) |
+| `eventos-inbox` | assinatura HMAC (`PROMO_EVENTOS_WEBHOOK_SECRETS`) | Barramento de eventos (incluída em 28/12/2026) |
 
 ---
 

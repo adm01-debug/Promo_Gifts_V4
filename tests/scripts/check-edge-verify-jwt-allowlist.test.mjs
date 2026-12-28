@@ -10,6 +10,7 @@
 // função nova com verify_jwt=false sem allowlist, entrada sem `reason`,
 // entrada obsoleta (não é mais false ao vivo). Nenhum destes testes chama a
 // Management API real.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { diff, loadAllowlist, normalizeFunctions } from '../../scripts/check-edge-verify-jwt-allowlist.mjs';
 
@@ -148,5 +149,17 @@ describe('diff (lógica pura de comparação)', () => {
     const { newFindings, staleAllowlist } = diff(live, baseDoc);
     expect(newFindings).toEqual([]);
     expect(staleAllowlist).toEqual(['known-cron']);
+  });
+});
+
+describe('supabase/config.toml e a allowlist andam juntos', () => {
+  it('toda edge com verify_jwt = false está classificada', () => {
+    const config = readFileSync(new URL('../../supabase/config.toml', import.meta.url), 'utf8');
+    const semJwt = [
+      ...config.matchAll(/^\[functions\.([\w-]+)\]\s*\n(?:(?!\[).*\n)*?\s*verify_jwt\s*=\s*false/gm),
+    ].map((m) => m[1]);
+    const { byslug } = loadAllowlist();
+    expect(semJwt.length).toBeGreaterThan(0);
+    expect(semJwt.filter((slug) => !byslug.has(slug))).toEqual([]);
   });
 });
