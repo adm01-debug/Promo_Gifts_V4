@@ -119,11 +119,25 @@ jobs:
               # sem tirar a PR de docs-only (e o required-checks-guard.yml também o valida).
               - '.*-baseline*'  # inclui .tsc-ratchet-baseline (Gate 1.7), que não tem extensão
               - 'bundle-size-baseline.json'
+      # docs-only é a exceção, não o resto: qualquer arquivo que não seja documentação
+      # (index.html, vercel.json, public/, api/, configs…) conta como código, mesmo fora da lista acima.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: fora-da-doc
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          predicate-quantifier: every
+          filters: |
+            algum:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+              - '!LICENSE'
       - name: Determinar docs_only
         id: result
         run: |
           CODE_CHANGED="${{ steps.filter.outputs.code }}"
-          if [[ "${{ github.event_name }}" == "pull_request" && "$CODE_CHANGED" == "false" ]]; then
+          NAO_DOC="${{ steps.fora-da-doc.outputs.algum }}"
+          if [[ "${{ github.event_name }}" == "pull_request" && "$CODE_CHANGED" == "false" && "$NAO_DOC" == "false" ]]; then
             echo "docs_only=true" >> "$GITHUB_OUTPUT"
             echo "::notice::E14 — docs-only PR detectado; gates de código bypassados (success)"
           else
@@ -358,6 +372,8 @@ jobs:
           # Cobertura do manifest de autorização — o script existia órfão
           # de workflow (achado da validação exaustiva 2026-10).
           node scripts/check-edge-authorization.mjs
+          # RPC só de service_role chamada direto pelo front falha em produção com "permission denied".
+          node scripts/check-service-role-rpc-consumers.mjs
 
       # Gate 1.12.1 ? Matriz RBAC_ROUTES x roteador real (bloqueante).
       # A matriz de /admin/rbac-routes era documentacao sem verificacao: em
