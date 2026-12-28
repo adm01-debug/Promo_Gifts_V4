@@ -4,32 +4,40 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LaserToneSelect } from '../LaserToneSelect';
 import { notesWithTone, toneFromNotes } from '@/lib/customization/laserTone';
 import { formatPersonalizationSummary } from '@/lib/quotes/personalizationSummary';
+
+const consulta = vi.hoisted(() => vi.fn());
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
       select: () => ({
-        not: () =>
-          Promise.resolve({
-            data: [
-              {
-                codigo_tabela: 'FIBER-PL-01',
-                tom_options: [
-                  { name: 'Laser Claro', default: false },
-                  { name: 'Laser Escuro', default: true },
-                ],
-              },
-            ],
-            error: null,
-          }),
+        not: () => consulta(),
       }),
     }),
   },
 }));
+
+const TONS = {
+  data: [
+    {
+      codigo_tabela: 'FIBER-PL-01',
+      tom_options: [
+        { name: 'Laser Claro', default: false },
+        { name: 'Laser Escuro', default: true },
+      ],
+    },
+  ],
+  error: null,
+};
+
+beforeEach(() => {
+  consulta.mockReset();
+  consulta.mockResolvedValue(TONS);
+});
 
 const laser = {
   technique_id: 't1',
@@ -56,6 +64,19 @@ describe('tom do laser', () => {
       { ...laser, notes: 'Frente — FIBER-PL-01 | 5×3cm | Tom: Laser Claro' },
       silk,
     ]);
+  });
+
+  it('item sem técnica a laser não consulta nem mostra erro', () => {
+    consulta.mockResolvedValue({ data: null, error: { message: 'sem rede' } });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <LaserToneSelect personalizations={[silk]} onChange={vi.fn()} />
+      </QueryClientProvider>,
+    );
+
+    expect(consulta).not.toHaveBeenCalled();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('troca e remove o tom sem perder o código nem a medida, e mostra na proposta', () => {
