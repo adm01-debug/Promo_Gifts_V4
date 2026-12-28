@@ -8,6 +8,17 @@ import { createStructuredLogger, type StructuredLogger } from "../_shared/struct
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { getRealClientIp } from "../_shared/client-ip.ts";
 
+const LoginAttemptSchema = z.object({
+  email: z.string().email().max(255).transform((e) => e.trim().toLowerCase()),
+  user_id: z.string().uuid().nullish(),
+  // Aceito por compatibilidade com clientes antigos, mas IGNORADO —
+  // qualquer valor vindo do body é forjável. O IP gravado é o da conexão.
+  ip_address: z.string().max(45).optional(),
+  success: z.boolean(),
+  failure_reason: z.string().max(500).nullish(),
+  user_agent: z.string().max(512).nullish(),
+});
+
 // O lockout é por (e-mail, IP): precisa ser o MESMO IP que check-login consulta.
 function extractIP(req: Request): string {
   return getRealClientIp(req) ?? "unknown";
@@ -99,6 +110,20 @@ function recordBreakerFailure(now: number = Date.now()): void {
     breaker.openedAt = now;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* SQLSTATEs causados pelo PAYLOAD do chamador (função é pública):      */
+/* 23503 FK inexistente, 23514 check, 22P02 cast inválido. São erro do  */
+/* cliente, não indisponibilidade — contá-los no breaker deixaria um    */
+/* anônimo abrir o breaker de propósito repetindo payload inválido e    */
+/* desligar o registro de tentativas de login (anti-bruteforce) de      */
+/* todo mundo. 23502/23505 ficam de fora: nada no payload já validado   */
+/* pelo Zod os provoca — se ocorrerem é drift de schema (infra).        */
+/* ------------------------------------------------------------------ */
+const CLIENT_PAYLOAD_SQLSTATES = new Set(["23503", "23514", "22P02"]);
+
+// \u0000 e surrogate solto fazem o banco recusar o insert; limpos, a tentativa é gravada.
+const textoLivre = (s: string) => s.toWellFormed().replaceAll("\u0000", "");
 
 /** Test-only reset (nunca chamado em produção). */
 export function __resetBreakerForTests(): void {
@@ -219,11 +244,28 @@ export async function handleLogLoginAttempt(req: Request): Promise<Response> {
       ip_address,
       success,
       verified,
-      failure_reason: failure_reason || null,
-      user_agent: user_agent || null,
+      failure_reason: failure_reason ? textoLivre(failure_reason) : null,
+      user_agent: user_agent ? textoLivre(user_agent) : null,
     });
 
     if (error) {
+      // Erro do payload (ver CLIENT_PAYLOAD_SQLSTATES): responde 400 e NÃO
+      // alimenta o breaker. Só indisponibilidade real (timeout, 5xx, falha
+      // de conexão, RLS, schema) conta falha.
+      if (error.code && CLIENT_PAYLOAD_SQLSTATES.has(error.code)) {
+        log.warn("db_rejected_payload", { code: error.code, error: error.message });
+        return new Response(
+          JSON.stringify({ error: "Payload rejeitado pelo banco" }),
+          {
+            status: 400,
+            headers: {
+              ...corsHeaders,
+              "Content-Type": "application/json",
+              "X-LLA-Breaker": getBreakerState(),
+            },
+          },
+        );
+      }
       log.error("db_insert_failed", {
         error: error.message,
         code: error.code,

@@ -37,7 +37,7 @@ export function LogoCard({ m }: { m: MagicUpStateReturn }) {
         >
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={m.handleLogoUpload}
             disabled={m.logoUploading}
             className="hidden"

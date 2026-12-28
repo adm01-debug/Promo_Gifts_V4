@@ -17,7 +17,7 @@ Este harness mede o tamanho real do problema em vez de adivinhar.
 ## Como rodar
 
 Precisa de root (usa `su postgres`) e de um PostgreSQL instalado localmente
-(`/usr/lib/postgresql/16/bin`; ajuste com `PGBIN`).
+(`/usr/lib/postgresql/17/bin`; ajuste com `PGBIN`).
 
 ```bash
 sudo bash scripts/replay-migration-chain/start-cluster.sh
@@ -81,7 +81,7 @@ As classes de falha mais frequentes misturam defeito real e limitação do harne
 ### O baseline reconstrói — e esse é o caminho
 
 `rebuild.py`: banco limpo → `supabase/baseline/20261224231000_baseline_schema.sql` → as
-21 migrations posteriores a ele.
+86 migrations posteriores ao snapshot (corte `20261215`).
 
 ```
 baseline: 1090 erros
@@ -102,6 +102,51 @@ A única migration que falha é `20261226030000_cores_mesmo_nome_mesmo_tom.sql`,
 `ERROR: tom de destino ausente ou repetido em color_variations` — uma asserção de
 **dados** da própria migration, que só passa com as linhas de produção. Em banco vazio
 falhar é o comportamento correto dela, não um defeito de schema.
+
+## Correções do harness (25/12/2026)
+
+Ao rodar o harness pela primeira vez em PostgreSQL 17, três defeitos apareceram — e o
+pior deles fazia o harness **reportar sucesso falso**:
+
+1. **`truth.py` e `rebuild.py` relatavam "0 erros" e criavam 0 objetos.** O usuário
+   `postgres` não consegue ler `/home/joaquim_ataides` (`750`), e o `psql` **sai com
+   código 0** quando não abre o arquivo — não com erro. O `-f` apontava direto para o
+   home. Agora o baseline é **copiado para o `WORKDIR`** (que já é do `postgres`) antes
+   de rodar, e `Permission denied` derruba o script com mensagem explícita.
+2. **O `truth.py` aceitava um baseline que não aplicou nada.** Passa a abortar se o
+   banco terminar com menos de 100 tabelas (o esperado é ~450).
+3. **O corte do replay estava errado.** O baseline se chama `20261224231000`, mas o
+   cabeçalho dele diz `Gerado em 2026-12-15`. Usar o carimbo como corte deixava
+   **40 migrations** (15/12 a 24/12) fora do replay — entre elas a
+   `20261221120000_crm_deals_quote_sync`, que cria `public.crm_deals`. Resultado:
+   `20261227000000_crm_deal_stage_lifecycle` falhava com `relation public.crm_deals
+   does not exist` **mesmo a tabela existindo em produção**. O corte padrão passou a
+   ser `20261215` (a data de geração do snapshot, que é a verdade do baseline).
+
+Também passou a rodar em **PostgreSQL 17** (o Supabase roda 17). Em PG16 o baseline
+gerava 1064 erros de `unrecognized privilege type "maintain"`, que não existem em PG17.
+
+### Medida depois das correções (PostgreSQL 17)
+
+`rebuild.py` com o corte `20261215` sobre as **86 migrations** posteriores ao snapshot:
+
+```
+=== 70/86 aplicaram; 16 falharam
+```
+
+As 16 falhas têm causa conhecida e **nenhuma é defeito novo do harness**:
+
+- **6 `already exists`** — o snapshot de 15/12 já contém o objeto (o baseline é mais
+  novo que o carimbo do arquivo);
+- **3 `deriva: ... md5 ... difere`** e **2 asserções de contrato** — guardas que só fazem
+  sentido contra o banco vivo;
+- **2 `pg_cron`/`pg_net` ausentes** e **1 Base URL de Edge Functions** — extensões e
+  configuração que só o Supabase gerenciado tem;
+- **1 `mv_product_cards has not been populated`**, **1 carga com 383 regras de dados de
+  produção**, **1 `tom de destino ausente`** — asserções de **dados**.
+
+O `baseline` isolado continua criando o schema inteiro: **8.415 colunas** em `public`,
+com 26 erros esperados (15 da publication `supabase_realtime`, 11 das extensões).
 
 ## Conclusão
 

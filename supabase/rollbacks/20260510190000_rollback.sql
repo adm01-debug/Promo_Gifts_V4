@@ -1,0 +1,27 @@
+-- Rollback: 20260510190000_align_products_columns_replay.sql
+--
+-- NAO HA REVERSAO AUTOMATICA, DE PROPOSITO.
+--
+-- A migration e composta exclusivamente de `ALTER TABLE public.products ADD COLUMN
+-- IF NOT EXISTS ...`. Em producao as 22 colunas ja existiam antes dela (aplicadas
+-- out-of-band, ver docs/db/POLITICA_DDL.md e supabase/baseline/), logo a migration
+-- e no-op la: nao cria coluna, nao move dado, nao altera permissao.
+--
+-- O reverso literal (`DROP COLUMN`) seria DESTRUTIVO e esta proibido aqui: apagaria
+-- dados reais de producao em colunas que a aplicacao usa — slug e search_vector
+-- alimentam o SEO e a busca, sale_price e is_stockout alimentam a vitrine,
+-- main_category_id e organization_id sao chaves de navegacao e de tenant. Reverter
+-- a migration nao devolveria o banco ao estado anterior; destruiria o estado atual.
+--
+-- Se esta migration precisar ser desfeita:
+--   1. Em banco limpo (replay, preview, CI): basta nao aplica-la. O efeito dela e
+--      justamente permitir que a cadeia construa o schema; sem ela o replay aborta
+--      em `column p.slug does not exist` (SQLSTATE 42703).
+--   2. Em producao: nada a desfazer — confirme com
+--        select column_name from information_schema.columns
+--         where table_schema = 'public' and table_name = 'products';
+--      e marque a versao como revertida apenas no ledger, sem tocar no schema.
+--
+-- Qualquer necessidade real de remover alguma dessas colunas e mudanca de modelo de
+-- dados, nao rollback: exige migration propria, com backup e aprovacao do dono
+-- (AGENTS.md, REGRA 7).

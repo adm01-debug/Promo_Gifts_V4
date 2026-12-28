@@ -7,6 +7,7 @@ import { renderQuoteCell } from './QuoteListCellRenderer';
 import { useQuoteClientLogos } from '@/hooks/quotes/useQuoteClientLogos';
 import { useQuoteItemCounts } from '@/hooks/quotes/useQuoteItemCounts';
 import { useNavigate } from 'react-router-dom';
+import { useQuoteSomenteLeitura } from '@/hooks/quotes/useQuoteSomenteLeitura';
 import { usePrefetchOnHover } from '@/hooks/common/usePrefetchOnHover';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -103,6 +104,8 @@ interface QuotesConfigurableListProps {
 
 const PAGE_SIZE = 25;
 
+// Coordenador abre o orcamento de outro vendedor; nesse caso o menu nao edita nem exclui.
+// O banco ja recusa a gravação; desabilitar o item evita o erro previsivel na cara do usuario.
 export function QuotesConfigurableList({
   quotes,
   onDelete,
@@ -115,6 +118,7 @@ export function QuotesConfigurableList({
   onRetry,
 }: QuotesConfigurableListProps) {
   const navigate = useNavigate();
+  const soLeitura = useQuoteSomenteLeitura();
 
   // ── Infinite scroll via IntersectionObserver ──
   // Sentinel logo após a última linha; quando entra no viewport do container,
@@ -526,6 +530,10 @@ export function QuotesConfigurableList({
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               data-testid={`quote-row-menu-edit-${quote.id}`}
+                              disabled={soLeitura(quote)}
+                              title={
+                                soLeitura(quote) ? 'Or?amento de outro vendedor: somente leitura' : undefined
+                              }
                               onClick={() => navigate(`/orcamentos/${quote.id}/editar`)}
                             >
                               <Edit className="mr-2 h-4 w-4" /> Editar
@@ -542,7 +550,10 @@ export function QuotesConfigurableList({
                             <DropdownMenuItem
                               data-testid={`quote-row-menu-delete-${quote.id}`}
                               className="text-destructive"
-                              disabled={!quoteId}
+                              disabled={!quoteId || soLeitura(quote)}
+                              title={
+                                soLeitura(quote) ? 'Or?amento de outro vendedor: somente leitura' : undefined
+                              }
                               onClick={() => quoteId && onDelete(quoteId)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" /> Excluir

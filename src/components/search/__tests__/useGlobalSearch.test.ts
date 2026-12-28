@@ -226,10 +226,9 @@ describe('useGlobalSearch', () => {
     h.searchCrm.mockResolvedValue([
       { id: 'c1', razao_social: 'ACME LTDA', nome_fantasia: '', ramo: '' },
     ]);
-    h.selectCrm.mockResolvedValue([
-      { id: 'q1', quote_number: 'ORC-1', client_name: 'Acme', status: 'draft', total: 100 },
-    ]);
     h.state.tableData = {
+      // Orcamentos vem do banco do app (nao do CRM externo); a RLS limita o escopo.
+      quotes: [{ id: 'q1', quote_number: 'ORC-1', client_name: 'Acme', status: 'draft', total: 100 }],
       collections: [{ id: 'col1', name: 'Natal', description: 'Coleção', icon: '🎄' }],
       expert_conversations: [{ id: 'conv1', title: 'Conversa caneca' }],
       category_icons: [
@@ -382,11 +381,13 @@ describe('useGlobalSearch', () => {
         filters: { clientName: 'acme', status: 'sent' },
       }),
     );
-    h.selectCrm.mockResolvedValue([
-      { id: 'q1', quote_number: 'ORC-1', client_name: 'Acme SA', status: 'sent', total: 10 },
-      { id: 'q2', quote_number: 'ORC-2', client_name: 'Acme Brasil', status: 'sent', total: 20 },
-      { id: 'q3', quote_number: 'ORC-3', client_name: 'Outra', status: 'sent', total: 30 },
-    ]);
+    h.state.tableData = {
+      ...h.state.tableData,
+      quotes: [
+        { id: 'q1', quote_number: 'ORC-1', client_name: 'Acme SA', status: 'sent', total: 10 },
+        { id: 'q2', quote_number: 'ORC-2', client_name: 'Acme Brasil', status: 'sent', total: 20 },
+      ],
+    };
     h.state.rerank = [
       { id: 'q1', score: 0.1 },
       { id: 'q2', score: 0.9 },
@@ -394,11 +395,15 @@ describe('useGlobalSearch', () => {
     const { result } = renderHook(() => useGlobalSearch());
     await runSearch(result, 'orcamento acme');
 
-    expect(h.selectCrm).toHaveBeenCalledWith(
-      'quotes',
-      expect.objectContaining({ filters: { status: 'sent' } }),
-    );
-    expect(result.current.results.map((r) => r.id)).toEqual(['q2', 'q1']);
+    // o filtro de status e do cliente vao na consulta direta a `quotes`
+    const quoteQuery = h.state.calls.filter((c) => c.table === 'quotes');
+    expect(quoteQuery.some((c) => c.method === 'eq' && c.args[0] === 'status')).toBe(true);
+    expect(
+      quoteQuery.some(
+        (c) => c.method === 'ilike' && c.args[0] === 'client_name' && c.args[1] === '%acme%',
+      ),
+    ).toBe(true);
+    expect(result.current.results.slice(0, 2).map((r) => r.id)).toEqual(['q2', 'q1']);
     expect(supabase.rpc).toHaveBeenCalledWith('search_records_rerank', expect.anything());
   });
 

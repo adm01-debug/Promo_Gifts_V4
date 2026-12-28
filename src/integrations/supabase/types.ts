@@ -6603,7 +6603,8 @@ export type Database = {
           last_synced_at: string
           organization_id: string | null
           pdf_url: string | null
-          quote_id: string
+          quote_deleted_at: string | null
+          quote_id: string | null
           quote_number: string | null
           seller_id: string | null
           source: string
@@ -6657,7 +6658,8 @@ export type Database = {
           last_synced_at?: string
           organization_id?: string | null
           pdf_url?: string | null
-          quote_id?: string
+          quote_deleted_at?: string | null
+          quote_id?: string | null
           quote_number?: string | null
           seller_id?: string | null
           source?: string
@@ -6671,7 +6673,7 @@ export type Database = {
           {
             foreignKeyName: "crm_deals_quote_id_fkey"
             columns: ["quote_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
@@ -35886,6 +35888,7 @@ export type Database = {
           singleton: boolean
           updated_at: string
           updated_by: string | null
+          validity_days: number
         }
         Insert: {
           default_discount_percent?: number
@@ -35895,6 +35898,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Update: {
           default_discount_percent?: number
@@ -35904,6 +35908,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Relationships: [
           {
@@ -65224,6 +65229,18 @@ export type Database = {
       purge_old_login_attempts: { Args: never; Returns: number }
       purge_old_rate_limits: { Args: never; Returns: number }
       quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
+      quote_trocar_vendedor: {
+        Args: { p_quote_id: string; p_vendedor: string }
+        Returns: undefined
+      }
+      quote_vendedores: {
+        Args: never
+        Returns: {
+          ativo: boolean
+          nome: string
+          user_id: string
+        }[]
+      }
       rate_limit_check: {
         Args: {
           _endpoint: string

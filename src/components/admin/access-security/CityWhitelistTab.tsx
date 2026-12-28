@@ -27,33 +27,34 @@ import { Globe, Loader2, Plus, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-interface CountryEntry {
+interface CityEntry {
   id: string;
+  city_name: string;
+  state: string | null;
   country_code: string;
-  country_name: string;
-  is_active: boolean | null;
-  created_at: string | null;
+  is_active: boolean;
+  created_at: string;
 }
 
 interface CityWhitelistTabProps {
-  cities: CountryEntry[];
-  onAdd: (country_code: string, state?: string) => Promise<boolean>;
+  cities: CityEntry[];
+  onAdd: (city: string, state?: string) => Promise<boolean>;
   onRemove: (id: string) => void;
   onToggle: (id: string, active: boolean) => void;
 }
 
 export function CityWhitelistTab({ cities, onAdd, onRemove, onToggle }: CityWhitelistTabProps) {
-  const [newCode, setNewCode] = useState('');
-  const [newName, setNewName] = useState('');
+  const [newCity, setNewCity] = useState('');
+  const [newState, setNewState] = useState('');
   const [adding, setAdding] = useState(false);
 
   const handleAdd = async () => {
-    if (!newCode.trim() || !newName.trim()) return;
+    if (!newCity.trim()) return;
     setAdding(true);
-    const ok = await onAdd(newCode.trim().toUpperCase(), newName.trim());
+    const ok = await onAdd(newCity.trim(), newState.trim().toUpperCase() || undefined);
     if (ok) {
-      setNewCode('');
-      setNewName('');
+      setNewCity('');
+      setNewState('');
     }
     setAdding(false);
   };
@@ -61,36 +62,42 @@ export function CityWhitelistTab({ cities, onAdd, onRemove, onToggle }: CityWhit
   return (
     <Card className="border-border/50">
       <CardHeader>
-        <CardTitle className="text-base">Países na Whitelist</CardTitle>
+        <CardTitle className="text-base">Cidades na Whitelist</CardTitle>
         <CardDescription>
-          Adicione países de onde é permitido acessar o sistema. A localização é detectada pelo IP
+          Adicione cidades de onde é permitido acessar o sistema. A localização é detectada pelo IP
           do usuário.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-end gap-2">
-          <div className="w-28 space-y-1">
-            <Label className="text-xs">Código (ISO)</Label>
+          <div className="flex-1 space-y-1">
+            <Label className="text-xs" htmlFor="city-whitelist-name">
+              Cidade
+            </Label>
             <Input
-              placeholder="BR"
-              value={newCode}
-              onChange={(e) => setNewCode(e.target.value)}
-              maxLength={2}
+              id="city-whitelist-name"
+              placeholder="Ex: São Paulo"
+              value={newCity}
+              onChange={(e) => setNewCity(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
             />
           </div>
-          <div className="flex-1 space-y-1">
-            <Label className="text-xs">Nome do País</Label>
+          <div className="w-24 space-y-1">
+            <Label className="text-xs" htmlFor="city-whitelist-state">
+              Estado
+            </Label>
             <Input
-              placeholder="Ex: Brasil"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
+              id="city-whitelist-state"
+              placeholder="SP"
+              value={newState}
+              onChange={(e) => setNewState(e.target.value)}
+              maxLength={2}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
             />
           </div>
           <Button
             onClick={handleAdd}
-            disabled={adding || !newCode.trim() || !newName.trim()}
+            disabled={adding || !newCity.trim()}
             className="gap-1"
           >
             {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
@@ -100,13 +107,14 @@ export function CityWhitelistTab({ cities, onAdd, onRemove, onToggle }: CityWhit
         {cities.length === 0 ? (
           <div className="py-8 text-center text-muted-foreground">
             <Globe className="mx-auto mb-2 h-8 w-8 opacity-40" />
-            Nenhum país cadastrado
+            Nenhuma cidade cadastrada
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Código</TableHead>
+                <TableHead>Cidade</TableHead>
+                <TableHead>Estado</TableHead>
                 <TableHead>País</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Adicionado em</TableHead>
@@ -114,20 +122,19 @@ export function CityWhitelistTab({ cities, onAdd, onRemove, onToggle }: CityWhit
               </TableRow>
             </TableHeader>
             <TableBody>
-              {cities.map((country) => (
-                <TableRow key={country.id}>
-                  <TableCell className="font-mono font-medium">{country.country_code}</TableCell>
-                  <TableCell>{country.country_name}</TableCell>
+              {cities.map((city) => (
+                <TableRow key={city.id}>
+                  <TableCell className="font-medium">{city.city_name}</TableCell>
+                  <TableCell>{city.state || '—'}</TableCell>
+                  <TableCell className="font-mono">{city.country_code}</TableCell>
                   <TableCell>
                     <Switch
-                      checked={country.is_active ?? true}
-                      onCheckedChange={(checked) => onToggle(country.id, checked)}
+                      checked={city.is_active}
+                      onCheckedChange={(checked) => onToggle(city.id, checked)}
                     />
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {country.created_at
-                      ? format(new Date(country.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })
-                      : '—'}
+                    {format(new Date(city.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                   </TableCell>
                   <TableCell className="text-right">
                     <AlertDialog>
@@ -154,10 +161,10 @@ export function CityWhitelistTab({ cities, onAdd, onRemove, onToggle }: CityWhit
                               </div>
                               <div className="min-w-0 flex-1 space-y-1 pt-0.5">
                                 <AlertDialogTitle className="text-sm font-semibold leading-tight tracking-tight text-foreground">
-                                  Remover país?
+                                  Remover cidade?
                                 </AlertDialogTitle>
                                 <AlertDialogDescription className="text-xs leading-relaxed text-muted-foreground">
-                                  <span className="font-bold text-foreground">{country.country_name}</span> será removido da whitelist.
+                                  <span className="font-bold text-foreground">{city.city_name}</span> será removida da whitelist.
                                 </AlertDialogDescription>
                               </div>
                             </div>
@@ -167,7 +174,7 @@ export function CityWhitelistTab({ cities, onAdd, onRemove, onToggle }: CityWhit
                           <AlertDialogFooter className="gap-1.5 sm:gap-1.5">
                             <AlertDialogCancel className="mt-0 h-[26px] min-h-[26px] rounded-md border-border/70 bg-transparent px-3 py-0 text-xs">Cancelar</AlertDialogCancel>
                             <AlertDialogAction
-                              onClick={() => onRemove(country.id)}
+                              onClick={() => onRemove(city.id)}
                               className="inline-flex h-[26px] min-h-[26px] items-center rounded-md bg-destructive px-3.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
                             >
                               Remover

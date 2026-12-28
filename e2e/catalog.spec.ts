@@ -9,6 +9,17 @@ import { loginAs } from "./helpers/auth";
 test.describe("Catalog & Filters", () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page);
+    // `catalog-view-mode` vive no localStorage e é compartilhado por todo spec
+    // que roda no mesmo storageState/worker. Outro teste (P0) que deixa o
+    // catálogo em lista contamina este, e o `virtualized-product-grid` nunca
+    // monta. Fixa grid antes de navegar.
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("catalog-view-mode", "grid");
+      } catch {
+        /* storage indisponível: segue o fluxo normal */
+      }
+    });
   });
 
   test("should display product list and filters", async ({ page }) => {
@@ -21,8 +32,10 @@ test.describe("Catalog & Filters", () => {
     await gotoAndSettle(page, "/produtos");
 
     // Open categories section (click only if not already expanded)
+    // Usa o helper com retry: o `toBeVisible()` cru logo apos o `gotoAndSettle`
+    // corria contra o carregamento das categorias.
+    await expectVisibleByTestId(page, "filter-section-trigger-categorias");
     const categoryTrigger = page.locator('[data-testid="filter-section-trigger-categorias"]');
-    await expect(categoryTrigger).toBeVisible();
     const isOpen = await categoryTrigger.getAttribute('data-state-open');
     if (isOpen !== 'true') {
       await categoryTrigger.click();
@@ -30,7 +43,7 @@ test.describe("Catalog & Filters", () => {
 
     // Click first available category checkbox
     const firstCategoryCheckbox = page.locator('[role="checkbox"]').first();
-    await expect(firstCategoryCheckbox).toBeVisible({ timeout: 5000 });
+    await expect(firstCategoryCheckbox).toBeVisible({ timeout: 15_000 });
     await firstCategoryCheckbox.click();
 
     // Apply price filter

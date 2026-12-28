@@ -9,9 +9,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { useAuth } from '@/contexts/AuthContext';
 import { DiscountApprovalQueue } from '@/components/admin/DiscountApprovalQueue';
 
 export default function DiscountApprovalsPage() {
+  const { isAdmin } = useAuth();
   return (
     <>
       <PageSEO title="Aprovações de desconto" description="Fila de solicitações de desconto." />
@@ -23,13 +25,15 @@ export default function DiscountApprovalsPage() {
               Solicitações que excedem o limite do vendedor aguardando decisão.
             </p>
           </div>
-          <Link
-            to="/admin/limites-desconto"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Limites por vendedor
-          </Link>
+          {isAdmin && (
+            <Link
+              to="/admin/limites-desconto"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Limites por vendedor
+            </Link>
+          )}
         </div>
         <DiscountApprovalQueue />
       </div>

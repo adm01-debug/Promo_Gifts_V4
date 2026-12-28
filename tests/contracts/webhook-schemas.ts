@@ -693,6 +693,16 @@ export const QuoteSyncPromoChampionsSchemaV1 = z.object({
 });
 
 // ===========================================================================
+// quotes-lifecycle — a pessoa vem da sessão, nunca do corpo
+// ===========================================================================
+export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("convert_quote_to_order"), params: z.object({ p_quote_id: uuidSchema }) }),
+  z.object({ op: z.literal("create_quote_approval_link"), params: z.object({ _quote_id: uuidSchema }) }),
+  z.object({ op: z.literal("sign_quote_response") }),
+  z.object({ op: z.literal("submit_quote_response") }),
+]);
+
+// ===========================================================================
 // Contract registry — single source of truth for the test runner
 // ===========================================================================
 export interface ContractDefinition {
@@ -858,6 +868,15 @@ export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
 ]);
 
 export const CONTRACTS: Record<string, ContractDefinition> = {
+  "quotes-lifecycle": {
+    endpoint: "quotes-lifecycle",
+    description:
+      "As 4 RPCs de orçamento que só o service_role pode executar " +
+      "(convert_quote_to_order | create_quote_approval_link | sign_quote_response | submit_quote_response)",
+    versions: { v1: QuotesLifecycleSchemaV1 },
+    defaultVersion: "v1",
+  },
+
   "run-workflow": {
     endpoint: "run-workflow",
     description: "Executa um workflow de agentes (steps agent/condition/output/tool)",
@@ -1302,6 +1321,12 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "quote-sync-promo-champions",
     description: "Recebe sync de quote do Promo Champions (HMAC-verified)",
     versions: { v1: QuoteSyncPromoChampionsSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "quotes-lifecycle": {
+    endpoint: "quotes-lifecycle",
+    description: "Ações do vendedor no ciclo do orçamento, em nome da pessoa logada",
+    versions: { v1: QuotesLifecycleSchemaV1 },
     defaultVersion: "v1",
   },
 };

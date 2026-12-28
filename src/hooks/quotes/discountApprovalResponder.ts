@@ -35,6 +35,9 @@ function approvalDecisionErrorMessage(error: unknown): string {
   if (code === '40001') {
     return 'A solicitação mudou durante a decisão. Atualize a fila e tente novamente.';
   }
+  if (code === '42501') {
+    return 'Você não pode decidir este pedido: o orçamento é seu ou está fora do seu acesso.';
+  }
   if (code === 'P0002') {
     return 'Solicitação não encontrada. Atualize a fila de aprovações.';
   }
@@ -69,10 +72,7 @@ export function createRespondToApproval({
           _admin_notes: adminNotes?.trim() || undefined,
           _expected_version: expectedVersion,
         };
-        const { error } = await supabase.rpc(
-          'respond_discount_approval_transactional',
-          rpcArgs,
-        );
+        const { error } = await supabase.rpc('respond_discount_approval_transactional', rpcArgs);
         if (error) {
           await logRlsDenial(error, {
             table: 'discount_approval_requests',
