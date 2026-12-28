@@ -46,17 +46,20 @@ interface LaserToneSelectProps {
   onChange: (personalizations: QuoteItemPersonalization[]) => void;
 }
 
-export function LaserToneSelect({ personalizations, onChange }: LaserToneSelectProps) {
-  const temLaser = personalizations.some((p) => TABELA_LASER.test(tableCodeFromNotes(p.notes)));
+export function LaserToneSelect(props: LaserToneSelectProps) {
+  // Sem laser no item não há consulta nem erro (o cache é compartilhado entre os itens).
+  const temLaser = props.personalizations.some((p) =>
+    TABELA_LASER.test(tableCodeFromNotes(p.notes)),
+  );
+  return temLaser ? <LaserToneFields {...props} /> : null;
+}
+
+function LaserToneFields({ personalizations, onChange }: LaserToneSelectProps) {
   const tons = useQuery({
     queryKey: ['laser-tone-options'],
     queryFn: lerTons,
-    enabled: temLaser,
     staleTime: 60 * 60_000,
   });
-
-  // O cache é compartilhado: sem este corte, o erro de outro item apareceria aqui.
-  if (!temLaser) return null;
 
   if (tons.isError) {
     return (
