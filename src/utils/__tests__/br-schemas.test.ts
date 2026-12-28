@@ -5,7 +5,9 @@ import {
   phoneBrOptionalSchema,
   assertPersistableCpf,
   assertPersistableCep,
+  assertPersistableCepFor,
   assertPersistablePhoneBr,
+  assertPersistablePhoneFor,
 } from '../br-schemas';
 import {
   validateCpf,
@@ -194,5 +196,22 @@ describe('assert* helpers', () => {
   it('assertPersistablePhoneBr lança com mensagem pt-BR', () => {
     expect(() => assertPersistablePhoneBr('999')).toThrow(/Telefone/);
     expect(assertPersistablePhoneBr('(11) 98765-4321')).toBe('11987654321');
+  });
+});
+
+describe('fornecedor de fora do Brasil e telefone antigo', () => {
+  it('remove o DDI 55 e não confunde com o DDD 55', () => {
+    expect(assertPersistablePhoneBr('+55 11 98765-4321')).toBe('11987654321');
+    expect(assertPersistablePhoneBr('(55) 3221-4455')).toBe('5532214455');
+  });
+
+  it('só valida o formato BR no Brasil e quando o telefone mudou', () => {
+    expect(assertPersistablePhoneFor('+351 21 000 0000', { country: 'Portugal' })).toBe(
+      '+351 21 000 0000',
+    );
+    expect(assertPersistablePhoneFor('123', { country: 'Brasil', previous: '123' })).toBe('123');
+    expect(() => assertPersistablePhoneFor('123', { country: 'Brasil', previous: '9' })).toThrow();
+    expect(assertPersistableCepFor('1000-205', 'Portugal')).toBe('1000-205');
+    expect(() => assertPersistableCepFor('1000-205', '')).toThrow();
   });
 });

@@ -228,6 +228,8 @@ export function useCurationMutations() {
     mutationFn: async (input: {
       dateId: string;
       productId: string;
+      /** Só esta cor sai da data; sem ela, o produto inteiro. */
+      variantId?: string | null;
       reason: string;
       userId: string | null;
     }) => {
@@ -238,6 +240,7 @@ export function useCurationMutations() {
         .insert({
           commemorative_date_id: input.dateId,
           product_id: input.productId,
+          ...(input.variantId ? { variant_id: input.variantId } : {}),
           reason,
           excluded_by: input.userId,
         })

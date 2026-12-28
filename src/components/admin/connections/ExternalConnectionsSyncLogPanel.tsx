@@ -93,7 +93,8 @@ export function ExternalConnectionsSyncLogPanel() {
   }, [load]);
 
   const lastOk = rows?.find((r) => r.status === 'ok') ?? null;
-  const lastError = rows?.find((r) => r.status !== 'ok') ?? null;
+  // Em andamento não é falha.
+  const lastError = rows?.find((r) => r.status !== 'ok' && r.status !== 'running') ?? null;
 
   return (
     <Card>

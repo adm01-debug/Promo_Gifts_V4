@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   unselectMarketingOption: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  toastWarning: vi.fn(),
 }));
 
 vi.mock('../productMarketingData', async (importOriginal) => {
@@ -27,7 +28,9 @@ vi.mock('../productMarketingData', async (importOriginal) => {
 // As sugestões da categoria têm teste próprio (CategoryMarketingSuggestions.test.tsx) e usam react-query.
 vi.mock('../CategoryMarketingSuggestions', () => ({ CategoryMarketingSuggestions: () => null }));
 
-vi.mock('sonner', () => ({ toast: { success: m.toastSuccess, error: m.toastError } }));
+vi.mock('sonner', () => ({
+  toast: { success: m.toastSuccess, error: m.toastError, warning: m.toastWarning },
+}));
 
 import { ProductMarketingSection } from '../ProductMarketingSection';
 
@@ -95,6 +98,15 @@ describe('ProductMarketingSection', () => {
         isActive: true,
       }),
     );
+  });
+
+  it('releitura que falha avisa que a tela pode estar desatualizada', async () => {
+    m.fetchProductMarketingLinks.mockRejectedValue(new Error('timeout'));
+    render(<ProductMarketingSection productId="p1" />);
+    const user = await openGroup('Endomarketing');
+    await user.click(screen.getByLabelText('CIPA | SIPAT'));
+
+    await waitFor(() => expect(m.toastWarning).toHaveBeenCalled());
   });
 
   it('erro de permissão aparece com a mensagem clara', async () => {

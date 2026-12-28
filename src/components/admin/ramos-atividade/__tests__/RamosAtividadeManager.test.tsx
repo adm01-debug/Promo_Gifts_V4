@@ -246,4 +246,27 @@ describe('RamosAtividadeManager', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Tentar novamente' }));
     expect(estado.refetch).toHaveBeenCalled();
   });
+
+  it('com a busca recortando a árvore, o aviso de excluir conta o ramo inteiro', async () => {
+    const user = userEvent.setup();
+    renderManager();
+
+    await user.type(screen.getByTestId('ramos-busca'), 'padaria');
+    await user.click(screen.getByTestId('ramo-item-alimentacao'));
+    await user.click(screen.getByRole('button', { name: 'Excluir' }));
+
+    expect(
+      screen.getByText('2 segmentos são apagados junto com o ramo (vínculo em cascata).'),
+    ).toBeTruthy();
+  });
+
+  it('o identificador de um ramo já criado não pode ser trocado', async () => {
+    const user = userEvent.setup();
+    renderManager();
+
+    await user.click(screen.getByTestId('ramo-item-alimentacao'));
+    await user.click(screen.getByRole('button', { name: 'Editar' }));
+
+    expect(screen.getByTestId('ramo-form-slug')).toHaveProperty('readOnly', true);
+  });
 });
