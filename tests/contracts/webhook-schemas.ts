@@ -835,6 +835,24 @@ const quoteResponseParams = {
   _response: z.string().min(1).max(64),
   _response_notes: z.string().max(4000).nullish(),
 };
+export const SiteWatchSchemaV1 = z.object({ action: z.enum(["run", "status"]) });
+
+const webPushTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const WebPushSchemaV1 = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("config") }),
+  z.object({ action: z.literal("dispatch") }),
+  z.object({
+    action: z.literal("register"),
+    endpoint: z.string().max(2000),
+    p256dh: z.string().regex(/^[A-Za-z0-9_-]{87}=?$/),
+    auth: z.string().regex(/^[A-Za-z0-9_-]{22}(==)?$/),
+    label: z.string().trim().min(1).max(80),
+  }),
+  z.object({ action: z.literal("remove"), deviceId: uuidSchema }),
+  z.object({ action: z.literal("test"), deviceId: uuidSchema }),
+  z.object({ action: z.literal("quiet"), enabled: z.boolean(), start: webPushTime, end: webPushTime }),
+]);
+
 export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
   z.object({
     op: z.literal("convert_quote_to_order"),
@@ -1302,6 +1320,18 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "quote-sync-promo-champions",
     description: "Recebe sync de quote do Promo Champions (HMAC-verified)",
     versions: { v1: QuoteSyncPromoChampionsSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "site-watch": {
+    endpoint: "site-watch",
+    description: "Monitora site, API e deploy e dispara alertas",
+    versions: { v1: SiteWatchSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "web-push": {
+    endpoint: "web-push",
+    description: "Gerencia inscrições e dispara notificações push do navegador",
+    versions: { v1: WebPushSchemaV1 },
     defaultVersion: "v1",
   },
 };
