@@ -1,6 +1,6 @@
 -- Gravacao do item: valor nunca negativo e, por qualquer caminho, o da tabela oficial.
 --
--- Rollback: supabase/rollbacks/20270103206000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103205500_rollback.sql
 --
 -- A conferencia (fn_quote_assert_personalization_price) ja existe nas rotinas de criar e editar que a tela usa.
 -- Passa a valer tambem para quem grava direto nas tabelas, inclusive ao mudar so a quantidade do item. Roda no fim
@@ -9,12 +9,9 @@
 -- da tabela (simulador, modelos e kit gravam sem o codigo). Supervisor ou acima, servidor e rotina agendada passam.
 -- Nao muda orcamento existente. Reaplicavel.
 
-alter table public.quote_item_personalizations drop constraint if exists qip_valores_nao_negativos;
-alter table public.quote_item_personalizations add constraint qip_valores_nao_negativos check (
-  coalesce(total_cost, 0) >= 0 and coalesce(unit_cost, 0) >= 0 and coalesce(setup_cost, 0) >= 0) not valid;
 alter table public.quote_items drop constraint if exists quote_items_valores_nao_negativos;
 alter table public.quote_items add constraint quote_items_valores_nao_negativos check (
-  coalesce(unit_price, 0) >= 0 and coalesce(personalization_cost, 0) >= 0 and coalesce(discount_amount, 0) >= 0
+  coalesce(personalization_cost, 0) >= 0 and coalesce(discount_amount, 0) >= 0
   and coalesce(discount_percentage, 0) >= 0 and coalesce(selected_packaging_unit_cost, 0) >= 0) not valid;
 
 create or replace function public.fn_quote_gravacao_no_fim()
