@@ -56,6 +56,7 @@ export const ADMIN_ONLY_ROUTE_PREFIXES = ['/admin/usuarios', '/admin/cadastros']
  * Evidência por item (policy/guard que recusa o supervisor):
  *  - /admin/usuarios/promover     edge manage-users `promote_role` exige admin (authz.ts)
  *  - /admin/frete                 freight_settings UPDATE `is_admin()`
+ *  - /admin/item-fora-do-catalogo sourced_item_settings e sourced_item_cost_sellers: escrita `is_admin()`
  *  - /admin/plano-compra-ruptura  fn_rupture_gap_purchase / fn_rupture_confidence_audit: guard `is_admin()`
  *  - /admin/auditoria-propriedade ownership_audit_reports SELECT `is_admin()` OR `is_dev()`
  *  - /admin/video-variantes       video_variant_links INSERT/UPDATE/DELETE `is_admin()`
@@ -64,6 +65,7 @@ export const ADMIN_ONLY_ROUTE_PREFIXES = ['/admin/usuarios', '/admin/cadastros']
 export const IS_ADMIN_ROUTE_PREFIXES = [
   '/admin/usuarios/promover',
   '/admin/frete',
+  '/admin/item-fora-do-catalogo',
   '/admin/plano-compra-ruptura',
   '/admin/auditoria-propriedade',
   '/admin/video-variantes',

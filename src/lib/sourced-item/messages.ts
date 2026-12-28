@@ -35,6 +35,8 @@ const HINT_MESSAGES: Record<string, string> = {
   item_fora_sem_custo:
     'Há item fora do catálogo sem cotação. Peça a cotação ou informe o fornecedor antes de finalizar.',
   item_fora_sem_permissao_de_custo: 'Quem informa o custo é Compras. Use "Pedir cotação".',
+  item_fora_vendedor_sem_dp:
+    'O acesso do vendedor ainda não está ligado ao Departamento Pessoal. Peça ao administrador.',
   segundo_fator: 'Confirme o segundo fator para continuar.',
 };
 
@@ -67,13 +69,6 @@ export function toSourcedItemError(error: unknown, fallback: string): SourcedIte
     if (!/violates|constraint|relation|policy/i.test(own)) return new SourcedItemError(own, hint);
   }
   return new SourcedItemError(fallback, hint);
-}
-
-/** Recusa do servidor ao gravar o orçamento por causa de item cotado; `null` = não é daqui. */
-export function sourcedSaveError(error: unknown): SourcedItemError | null {
-  const hint = field(error, 'hint');
-  if (!hint?.startsWith('item_fora')) return null;
-  return new SourcedItemError(HINT_MESSAGES[hint] ?? HINT_MESSAGES.item_fora, hint);
 }
 
 export const isSecondFactorRefusal = (error: unknown): boolean =>

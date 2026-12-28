@@ -89,8 +89,7 @@ export function useFiltersPageState() {
     if (sizes.length) f.sizes = sizes;
     const pMin = get('priceMin');
     const pMax = get('priceMax');
-    // FIX-04/28: parseFloat preserva centavos; NaN e min>max na URL são corrigidos
-    // (antes zeravam a lista sem aviso).
+    // FIX-04/28: parseFloat preserva centavos; NaN e min>max na URL são corrigidos.
     if (pMin || pMax) {
       const PRICE_MAX = 9999; // Consistente com sentinel do pipeline (applyProductFilters) e defaultFilters
       const parsedMin = pMin ? parseFloat(pMin) : 0;

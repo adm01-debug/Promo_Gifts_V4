@@ -10,8 +10,11 @@ import {
   requestQuotation,
   saveSourcedItem,
 } from './api';
-import { isOnRequest } from './item';
+import { isOnRequest, pricingPatch, sourcedCopyFields } from './item';
+import { toSourcedItemError } from './messages';
 import type { SaveResult } from './types';
+
+const REQUEST_FAILED = 'Compras ainda não recebeu o pedido.';
 
 export interface RepriceContext {
   organizationId: string;
@@ -49,6 +52,28 @@ export async function repriceSourcedItem(
   });
 }
 
+/**
+ * Linha de um orçamento copiado: mesma cotação, com o valor conferido de novo pelo banco.
+ * O `id` é o da linha original, para o banco reaproveitar a cotação dela.
+ */
+export async function sourcedCopy(
+  item: QuoteItem,
+  context: { organizationId: string | null; userId: string | null },
+): Promise<Partial<QuoteItem>> {
+  const { organizationId, userId } = context;
+  if (!item.sourced_item_id || !organizationId || !userId) return sourcedCopyFields(item);
+  const result = await repriceSourcedItem(item, { organizationId, userId });
+  return { ...sourcedCopyFields(item), ...pricingPatch(result) };
+}
+
+/** Devolve o orçamento salvo depois de pedir as cotações que faltam. */
+export const withPendingQuotes =
+  (items: QuoteItem[]) =>
+  async <T extends { id?: string }>(saved: T): Promise<T> => {
+    if (saved.id) await afterQuoteSaved(saved.id, items);
+    return saved;
+  };
+
 /** Completa os itens lidos do banco; sem isto a linha em confirmação sairia como zero. */
 export async function hydrateSourcedItems(items: QuoteItem[]): Promise<void> {
   const rows = await fetchStoredSourcedFields(items.flatMap((i) => (i.id ? [i.id] : [])));
@@ -58,10 +83,10 @@ export async function hydrateSourcedItems(items: QuoteItem[]): Promise<void> {
   }
 }
 
-/** Devolve quantos pedidos falharam. Pedido respondido ou recusado não é repetido sozinho. */
-export async function requestPendingQuotes(quoteId: string, items: QuoteItem[]): Promise<number> {
+/** Devolve o motivo de cada pedido que falhou. Pedido respondido ou recusado não é repetido. */
+export async function requestPendingQuotes(quoteId: string, items: QuoteItem[]): Promise<string[]> {
   const pending = items.filter(isOnRequest);
-  if (pending.length === 0) return 0;
+  if (pending.length === 0) return [];
   const saved = await fetchSavedLines(quoteId);
   const lines = pending.flatMap((item) => {
     const row = saved.find((s) =>
@@ -70,30 +95,31 @@ export async function requestPendingQuotes(quoteId: string, items: QuoteItem[]):
     return row ? [{ item, lineId: row.id }] : [];
   });
   const requests = await fetchQuotationRequests(lines.map((l) => l.lineId));
-  let failed = pending.length - lines.length;
+  const failures = pending.slice(lines.length).map(() => REQUEST_FAILED);
   for (const { item, lineId } of lines) {
     const last = requests.get(lineId);
     if (last && !(last.status === 'aberta' && last.quantity !== item.quantity)) continue;
     try {
       await requestQuotation(lineId, item.quote_request ?? {});
-    } catch {
-      failed += 1;
+    } catch (error) {
+      failures.push(toSourcedItemError(error, REQUEST_FAILED).message);
     }
   }
-  return failed;
+  return failures;
 }
 
 /** Depois de gravar o orçamento. Falha aqui não desfaz o que foi salvo. */
 export async function afterQuoteSaved(quoteId: string, items: QuoteItem[]): Promise<void> {
-  let failed: number;
+  let failures: string[];
   try {
-    failed = await requestPendingQuotes(quoteId, items);
-  } catch {
-    failed = 1;
+    failures = await requestPendingQuotes(quoteId, items);
+  } catch (error) {
+    failures = [toSourcedItemError(error, REQUEST_FAILED).message];
   }
-  if (failed > 0) {
+  const [first] = failures;
+  if (first) {
     toast.warning('Orçamento salvo, mas o pedido de cotação não foi enviado.', {
-      description: 'Abra o orçamento para edição e use "Pedir cotação" na linha do item.',
+      description: `${first} Abra o orçamento para edição e use "Pedir cotação" na linha do item.`,
     });
   }
 }

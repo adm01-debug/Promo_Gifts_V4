@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isSecondFactorRefusal,
-  reasonMessage,
-  sourcedSaveError,
-  toSourcedItemError,
-} from '../messages';
+import { isSecondFactorRefusal, reasonMessage, toSourcedItemError } from '../messages';
 
 const HINTS = [
   'item_fora',
@@ -15,6 +10,7 @@ const HINTS = [
   'item_fora_preco',
   'item_fora_sem_custo',
   'item_fora_sem_permissao_de_custo',
+  'item_fora_vendedor_sem_dp',
   'segundo_fator',
 ];
 
@@ -59,10 +55,7 @@ describe('frases do item fora do catálogo', () => {
     expect(toSourcedItemError(other, 'padrão').message).toBe('padrão');
   });
 
-  it('reconhece a recusa ao gravar o orçamento e o pedido de segundo fator', () => {
-    expect(sourcedSaveError({ hint: 'item_fora_preco' })?.message).toContain('Atualizar valor');
-    expect(sourcedSaveError({ hint: 'gravacao_fornecedor' })).toBeNull();
-    expect(sourcedSaveError(new Error('x'))).toBeNull();
+  it('reconhece o pedido de segundo fator', () => {
     expect(isSecondFactorRefusal({ hint: 'segundo_fator' })).toBe(true);
     expect(isSecondFactorRefusal({ hint: 'item_fora' })).toBe(false);
   });

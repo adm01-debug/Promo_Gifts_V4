@@ -1,3 +1,4 @@
+import { sourcedPayload } from '@/lib/sourced-item/item';
 /**
  * quoteHelpers — Cálculos e payloads reutilizáveis de orçamentos
  */
@@ -294,6 +295,7 @@ export function buildItemsInsertPayload(
       item.bitrix_product_id !== null && item.bitrix_product_id !== undefined
         ? String(item.bitrix_product_id)
         : null,
+    ...sourcedPayload(item),
   }));
 }
 

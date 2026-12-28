@@ -57,6 +57,7 @@ import { UnsavedChangesDialog } from '@/components/common/UnsavedChangesDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { getQuoteStatusLabel } from '@/lib/quote-status-config';
 import { QuoteNumberSubtitle } from './QuoteNumberSubtitle';
+import { useSourcedItemBuilder } from '@/components/quotes/sourced-item/useSourcedItemBuilder';
 
 export default function QuoteBuilderPage() {
   const s = useQuoteBuilderState();
@@ -95,6 +96,8 @@ export default function QuoteBuilderPage() {
   const { showDialog, confirmLeave, cancelLeave, message } = useUnsavedChangesGuard({
     hasUnsavedChanges,
   });
+
+  const sourced = useSourcedItemBuilder(s);
 
   if (s.loadingQuote) {
     return <QuoteBuilderSkeleton />;
@@ -682,7 +685,9 @@ export default function QuoteBuilderPage() {
         onProductClick={s.handleProductClick}
         onAddWithColor={s.addProductWithColor}
         formatCurrency={s.formatCurrency}
+        extra={sourced.button}
       />
+      {sourced.dialog}
 
       <QuoteItemEditorSheet
         open={s.activeItemIndex !== null && !!s.items[s.activeItemIndex ?? -1]}
@@ -709,6 +714,7 @@ export default function QuoteBuilderPage() {
         formatCurrency={s.formatCurrency}
         onAddProduct={() => s.setProductSearchOpen(true)}
         hasUnsavedChanges={hasUnsavedChanges}
+        onSourcedItemChange={sourced.apply}
       />
 
       <UnsavedChangesDialog
