@@ -113,6 +113,17 @@ Deno.test('outro nome para o mesmo material conta como repetição', () => {
   assertEquals(motivo('em PVC', comMaterial), 'o nome já diz o material');
 });
 
+Deno.test('material diferente do que o nome diz é recusado', () => {
+  const leque = { nome: 'Leque de plástico', descricao: 'Leque em inox 304 com tampa rosqueável.' };
+  assertEquals(motivo('em inox 304 com tampa rosqueável', leque), 'o nome já diz outro material');
+  const mochila = { nome: 'Mochila PU 26L', descricao: 'Mochila em PVC flexível.' };
+  assertEquals(motivo('em PVC flexível', mochila), 'o nome já diz outro material');
+  const garrafa = { nome: 'Garrafa plástica 700ml', descricao: 'Garrafa em PVC flocado.' };
+  assertEquals(aceito('em PVC flocado', garrafa), 'Garrafa plástica 700ml em PVC flocado');
+  const chaveiro = { nome: 'Chaveiro poliéster', descricao: 'Chaveiro em formato quadrado.' };
+  assertEquals(aceito('em formato quadrado', chaveiro), 'Chaveiro poliéster em formato quadrado');
+});
+
 Deno.test('bolsa no nome não impede falar do bolso', () => {
   const bolsa = {
     nome: 'Bolsa térmica',

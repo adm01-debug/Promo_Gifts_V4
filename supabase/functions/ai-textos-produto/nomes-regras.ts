@@ -339,6 +339,24 @@ function conferirGramatica(palavras: Palavra[]): string | null {
   return null;
 }
 
+const MATERIAIS =
+  /(?<!\p{L})(?:pl[aá]stic[oa]s?|papel|bambu|madeira|inox|alum[ií]nio|vidro|cer[aâ]mica|poli[eé]ster|nylon|algod[aã]o|tnt|pvc|pu|eva|abs|pp|couro|metal|silicone|borracha|juta)(?!\p{L})/giu;
+const PLASTICOS = new Set(['pvc', 'pp', 'abs', 'eva', 'pu']);
+
+/** "Leque de plástico em inox": sinal de descrição trocada no fornecedor. */
+function materialDiferente(nome: string, palavras: Palavra[]): boolean {
+  if (palavras[0]?.texto !== 'em') return false;
+  const fim = palavras.findIndex((p, i) => i > 0 && p.conector);
+  const inicio = palavras.slice(1, fim === -1 ? undefined : fim).map((p) => p.texto);
+  const achar = (t: string) => (t.toLocaleLowerCase('pt-BR').match(MATERIAIS) ?? []).map(raiz);
+  const doNome = achar(nome);
+  const novos = achar(inicio.join(' '));
+  if (doNome.length === 0 || novos.length === 0) return false;
+  // Garrafa plástica em PVC só detalha o plástico.
+  if (doNome.includes(raiz('plástico')) && novos.every((m) => PLASTICOS.has(m))) return false;
+  return !novos.some((m) => doNome.includes(m));
+}
+
 /** Aplica todas as regras do nome a um complemento proposto. */
 export function avaliarComplemento(produto: ProdutoNome, proposto: string): Veredito {
   const nome = produto.nome.trim();
@@ -400,6 +418,7 @@ export function avaliarComplemento(produto: ProdutoNome, proposto: string): Vere
     if (vistas.has(marca)) return recusa(`repete o que o nome já diz ("${p.texto}")`);
     vistas.add(marca);
   }
+  if (materialDiferente(nome, palavras)) return recusa('o nome já diz outro material');
 
   const dados = ampliar(originais);
   const conhecidas = raizesDosDados(dados);
