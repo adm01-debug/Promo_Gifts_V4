@@ -3,7 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SourcedItemError } from '@/lib/sourced-item/messages';
-import { SourcedItemRulesCard, mergeSettings } from '../SourcedItemRulesCard';
+import { mergeSettings } from '@/lib/sourced-item/settings';
+import { SourcedItemRulesCard } from '../SourcedItemRulesCard';
 import { SourcedItemSellersCard } from '../SourcedItemSellersCard';
 import { SourcedItemSwitchCard } from '../SourcedItemSwitchCard';
 

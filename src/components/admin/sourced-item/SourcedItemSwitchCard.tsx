@@ -18,7 +18,7 @@ import { fetchManualItemMode } from '@/lib/sourced-item/api';
 import { SourcedItemCardState } from './SourcedItemCardState';
 import { useSecondFactorRetry } from './useSecondFactorRetry';
 
-export const MODES: { value: ManualItemMode; label: string; explanation: string }[] = [
+const MODES: { value: ManualItemMode; label: string; explanation: string }[] = [
   {
     value: 'livre',
     label: 'Desligado',
