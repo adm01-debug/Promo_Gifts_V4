@@ -5008,6 +5008,51 @@
         "manual"
       ],
       "reason": "Reprova edicao local da copia vendor do promo-tarefas. Roda na raiz de um sistema que recebeu a copia, com --kit apontando o checkout; uso manual, sem gatilho automatico."
+    },
+    {
+      "id": "legacy-8f55023155d13e7d",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-no-skip-p0.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-no-skip-p0.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "script recuperado do garimpo; entra na suíte de automação sem gatilho automático até ganhar workflow próprio"
+    },
+    {
+      "id": "legacy-0388344d158f3759",
+      "kind": "legacy",
+      "files": [
+        "scripts/gerar-chaves-vapid.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/gerar-chaves-vapid.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "script recuperado do garimpo; entra na suíte de automação sem gatilho automático até ganhar workflow próprio"
+    },
+    {
+      "id": "legacy-check-contratos",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-contratos.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-contratos.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "script recuperado do garimpo; entra na suíte de automação sem gatilho automático até ganhar workflow próprio"
     }
   ],
   "ci": [

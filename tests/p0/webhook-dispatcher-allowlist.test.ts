@@ -86,10 +86,13 @@ describe('allowlist de destino do webhook-dispatcher', () => {
 });
 
 describe('contrato do handler: checagem antes do fetch e sem retry', () => {
-  it('valida a URL do webhook antes de chamar fetch', () => {
+  it('consulta a allowlist de saída antes de chamar fetch', () => {
     const body = code();
-    const checkAt = body.indexOf('validateExternalUrl(hook.url)');
-    const fetchAt = body.indexOf('fetch(hook.url');
+    // A allowlist de webhook de saída é a tabela outbound_webhook_allowed_hosts,
+    // NÃO a lista de CDN de imagem (validateExternalUrl) — ela barrava cliente real.
+    const checkAt = body.indexOf('resolveAllowlistMode(supabase, _host)');
+    // o fetch do laço principal é o que traz o marcador de duração; há um fetch anterior (teste de conexão)
+    const fetchAt = body.indexOf('fetchStartedAt = performance.now()');
 
     expect(checkAt).toBeGreaterThan(-1);
     expect(fetchAt).toBeGreaterThan(-1);
@@ -98,7 +101,7 @@ describe('contrato do handler: checagem antes do fetch e sem retry', () => {
 
   it('bloqueio registra allowlist_blocked e sai do loop sem retry', () => {
     const body = code();
-    const blockAt = body.indexOf('if (!_allowlistCheck.ok)');
+    const blockAt = body.indexOf('if (_allow.mode === "block")');
     expect(blockAt).toBeGreaterThan(-1);
 
     const block = body.slice(blockAt, body.indexOf('const fetchStartedAt', blockAt));
