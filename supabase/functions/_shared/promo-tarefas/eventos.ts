@@ -6,7 +6,7 @@
  * `supply_pedido_compra_id`, ...). Toda entrega sai assinada (assinatura.ts) e
  * todo recebedor recusa evento sem assinatura válida.
  */
-import { z, type ZodError } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { cabecalhosAssinados } from './assinatura.ts';
 import { validarContrato } from './contrato.ts';
 import {
@@ -21,6 +21,7 @@ import {
 } from './envelope.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, type LogErro, lerPostAssinado, motivoDoErro, registradorDe, UUID } from './http.ts';
+import { campo, erroDeValidacao, MENSAGENS, STATUS_VALIDACAO, type ErroDeValidacao, type MotivoDoCampo } from './validacao.ts';
 
 export interface Envelope {
   evento_id: string;
@@ -66,7 +67,7 @@ export const EnvelopeSchema = z.object({
   correlacao_id: z.unknown().transform((v) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)),
 });
 
-/** Motivo da recusa por campo, na ordem em que o contrato os declara. */
+/** Código de recusa próprio de cada campo do envelope. */
 const CODIGO_POR_CAMPO: Record<string, string> = {
   evento_id: 'evento_id_invalido',
   tipo: 'tipo_invalido',
@@ -75,18 +76,83 @@ const CODIGO_POR_CAMPO: Record<string, string> = {
   ocorrido_em: 'ocorrido_em_invalido',
 };
 
-function codigoDoErro(erro: ZodError): string {
-  for (const campo of Object.keys(CODIGO_POR_CAMPO)) {
-    if (erro.issues.some((i) => i.path[0] === campo)) return CODIGO_POR_CAMPO[campo];
-  }
-  return 'envelope_invalido';
+/** Motivo da recusa de um uuid: `vazio` é texto vazio, não formato errado. */
+function motivoDoUuid(valor: unknown): MotivoDoCampo | null {
+  if (valor === undefined || valor === null) return 'obrigatorio';
+  if (typeof valor !== 'string') return 'tipo_invalido';
+  if (valor === '') return 'vazio';
+  if (!UUID.test(valor)) return 'formato_invalido';
+  return null;
 }
 
-/** Valida o corpo recebido e devolve o envelope, ou o motivo da recusa. */
-export function lerEnvelope(corpo: Record<string, unknown>): { envelope: Envelope } | { erro: string } {
-  const validado = EnvelopeSchema.safeParse(corpo);
-  if (!validado.success) return { erro: codigoDoErro(validado.error) };
-  return { envelope: validado.data };
+function motivoDoTipo(valor: unknown): MotivoDoCampo | null {
+  if (valor === undefined || valor === null) return 'obrigatorio';
+  if (typeof valor !== 'string') return 'tipo_invalido';
+  if (valor === '') return 'vazio';
+  if (!TIPO.test(valor)) return 'formato_invalido';
+  return null;
+}
+
+/**
+ * Lê o corpo recebido e devolve o envelope normalizado, ou a recusa no formato
+ * único (422) com TODOS os campos errados. Normaliza como sempre: `dados`/`ids`
+ * ausentes viram `{}`, `versao` não numérica vira 1, `origem` não textual vira
+ * null, `ocorrido_em` ausente vira null, e chave fora do contrato é descartada.
+ *
+ * Feito à mão, não em zod: o zod corta no primeiro erro de tipo e quem chamou
+ * receberia um campo só — o remetente teria de descobrir os outros um a um.
+ */
+export function lerEnvelope(
+  corpo: Record<string, unknown>,
+): { envelope: Envelope } | { recusa: ErroDeValidacao } {
+  const erros: Array<{ campo: string; motivo: MotivoDoCampo; codigo: string }> = [];
+  const recusa = (nome: string, valor: unknown, motivo: MotivoDoCampo | null) => {
+    if (motivo) erros.push({ campo: nome, motivo, codigo: CODIGO_POR_CAMPO[nome] ?? 'envelope_invalido' });
+  };
+
+  recusa('evento_id', corpo.evento_id, motivoDoUuid(corpo.evento_id));
+  recusa('tipo', corpo.tipo, motivoDoTipo(corpo.tipo));
+
+  const dados = corpo.dados ?? {};
+  if (typeof dados !== 'object' || Array.isArray(dados)) {
+    recusa('dados', dados, 'tipo_invalido');
+  }
+
+  const ids = corpo.ids ?? {};
+  if (typeof ids !== 'object' || Array.isArray(ids)) {
+    recusa('ids', ids, 'tipo_invalido');
+  } else {
+    for (const [chave, valor] of Object.entries(ids as Record<string, unknown>)) {
+      if (!NOME_ID.test(chave)) recusa(`ids.${chave}`, valor, 'formato_invalido');
+      else if (typeof valor !== 'string') recusa(`ids.${chave}`, valor, 'tipo_invalido');
+    }
+  }
+
+  const quando = corpo.ocorrido_em;
+  if (quando !== undefined && quando !== null) {
+    if (typeof quando !== 'string') recusa('ocorrido_em', quando, 'tipo_invalido');
+    else if (Number.isNaN(Date.parse(quando))) recusa('ocorrido_em', quando, 'formato_invalido');
+  }
+
+  if (erros.length > 0) {
+    const primeiro = erros[0].codigo;
+    return { recusa: erroDeValidacao(primeiro, erros.map((e) => campo(e.campo, e.motivo, MENSAGENS[e.codigo]))) };
+  }
+
+  return {
+    envelope: {
+      evento_id: corpo.evento_id as string,
+      tipo: corpo.tipo as string,
+      versao: typeof corpo.versao === 'number' ? corpo.versao : 1,
+      origem: typeof corpo.origem === 'string' ? corpo.origem : null,
+      ocorrido_em: typeof quando === 'string' ? quando : null,
+      ids: ids as Record<string, string>,
+      dados: dados as Record<string, unknown>,
+      ...(typeof corpo.correlacao_id === 'string' && corpo.correlacao_id.trim()
+        ? { correlacao_id: corpo.correlacao_id.trim() }
+        : {}),
+    },
+  };
 }
 
 // -----------------------------------------------------------------------------
@@ -236,7 +302,7 @@ export function criarHandlerRecebedor(opts: {
     const lido = await lerPostAssinado(req, opts.segredos, opts.agoraMs?.(), opts.modoAssinatura);
     if ('resposta' in lido) return lido.resposta;
     const r = lerEnvelope(lido.corpo);
-    if ('erro' in r) return json({ erro: r.erro }, 400);
+    if ('recusa' in r) return json(r.recusa as unknown as Record<string, unknown>, STATUS_VALIDACAO);
     // Apelidos: aceita o nome curto do contrato antigo e grava o universal.
     r.envelope.ids = normalizarIds(r.envelope.ids);
     const correlacao = correlacaoDe(r.envelope);

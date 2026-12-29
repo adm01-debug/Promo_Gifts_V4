@@ -20,6 +20,38 @@ import {
   STATUS_VALIDACAO,
 } from './validacao.ts';
 
+/**
+ * Motivo que o banco recusa com campo: `nao_previsto` quando o campo nem pode
+ * ser mudado, `obrigatorio`/`valor_invalido` quando é conteúdo, e
+ * `regra_de_negocio` quando o valor passaria mas a regra da coluna não deixa.
+ */
+const MOTIVO_DO_BANCO: Record<string, CampoInvalido['motivo'] | null> = {
+  campo_nao_permitido: 'nao_previsto',
+  campo_travado: 'regra_de_negocio',
+  conclusao_por_evento: 'regra_de_negocio',
+  checklist_obrigatorio: 'regra_de_negocio',
+  motivo_cancelamento_obrigatorio: 'obrigatorio',
+  motivo_cancelamento_invalido: 'valor_invalido',
+  resultado_obrigatorio: 'obrigatorio',
+  // Recusa da coluna/limite não aponta campo nenhum: o pedido está bem formado.
+  coluna_cheia: null,
+  limite_por_pessoa: null,
+  coluna_incoerente: null,
+};
+
+/**
+ * Quando o banco recusa por regra, o campo que importa é o da REGRA, não o que
+ * veio no `campo` cru: concluir à mão é sempre `patch.status`; motivo e
+ * resultado são `patch.motivo_cancelamento` e `patch.resultado`.
+ */
+const CAMPO_DO_BANCO: Record<string, string> = {
+  conclusao_por_evento: 'patch.status',
+  checklist_obrigatorio: 'patch.status',
+  motivo_cancelamento_obrigatorio: 'patch.motivo_cancelamento',
+  motivo_cancelamento_invalido: 'patch.motivo_cancelamento',
+  resultado_obrigatorio: 'patch.resultado',
+};
+
 const STATUS_HTTP: Record<string, number> = {
   nao_encontrada: 404,
   versao_desatualizada: 409,
@@ -27,6 +59,12 @@ const STATUS_HTTP: Record<string, number> = {
   campo_travado: 422,
   conclusao_por_evento: 422,
   checklist_obrigatorio: 422,
+  motivo_cancelamento_obrigatorio: 422,
+  motivo_cancelamento_invalido: 422,
+  resultado_obrigatorio: 422,
+  coluna_cheia: 422,
+  limite_por_pessoa: 422,
+  coluna_incoerente: 422,
 };
 
 /**
@@ -48,15 +86,17 @@ export const CAMPOS_DO_PEDIDO = [
 ] as const;
 
 export const PedidoApiSchema = z.object({
-  acao: z.string(),
-  responsavel_id: Texto.optional(),
-  // Tolerante por contrato: ausente, negativo ou texto vira 0 (cursor de leitura).
+  // Os valores são conferidos no handler (que acumula TODOS os erros e sabe
+  // o motivo de cada um); aqui só se garante que o corpo é um objeto e que
+  // chave fora do contrato é descartada — o pedido pode carregar `extra`.
+  acao: z.unknown(),
+  responsavel_id: z.unknown().optional(),
   desde_seq: z.unknown().optional(),
-  tarefa_id: Texto.optional(),
-  versao: z.number().int().optional(),
-  autor_id: Texto.optional(),
-  patch: z.record(z.unknown()).optional(),
-}); // chave fora do contrato é descartada (o pedido pode carregar `extra`)
+  tarefa_id: z.unknown().optional(),
+  versao: z.unknown().optional(),
+  autor_id: z.unknown().optional(),
+  patch: z.unknown().optional(),
+});
 
 interface Recusa {
   codigo: string;
@@ -102,8 +142,8 @@ function motivoDoTexto(valor: unknown, formato: RegExp): CampoInvalido['motivo']
 
 function motivoDaVersao(valor: unknown): CampoInvalido['motivo'] | null {
   if (valor === undefined || valor === null) return 'obrigatorio';
-  if (typeof valor !== 'number') return 'tipo_invalido';
-  if (!Number.isInteger(valor)) return 'formato_invalido';
+  // Fracionária também é `tipo_invalido`: não existe versão 1.5.
+  if (typeof valor !== 'number' || !Number.isInteger(valor)) return 'tipo_invalido';
   return null;
 }
 
@@ -170,6 +210,10 @@ export function criarHandlerApi(opts: {
         if (motivo) erros.push({ campo, motivo, codigo });
       };
 
+      if (typeof p.acao !== 'string') {
+        confira('acao', 'acao_desconhecida', p.acao === undefined || p.acao === null ? 'obrigatorio' : 'tipo_invalido');
+        return recusaDeCampos(erros);
+      }
       if (p.acao !== 'listar' && p.acao !== 'atualizar') {
         confira('acao', 'acao_desconhecida', p.acao === '' ? 'vazio' : 'valor_invalido');
         return recusaDeCampos(erros);
@@ -187,13 +231,52 @@ export function criarHandlerApi(opts: {
         });
       }
 
-      // atualizar — checa patch e versao antes dos ids, para a ordem de campos
-      // sair sempre a mesma, sem depender da ordem do objeto recebido.
+      // atualizar — a ordem das conferências é a que a API sempre usou
       confira('tarefa_id', 'tarefa_id_invalido', motivoDoTexto(p.tarefa_id, UUID));
       confira('autor_id', 'autor_id_invalido', motivoDoTexto(p.autor_id, UUID));
       confira('versao', 'versao_invalida', motivoDaVersao(p.versao));
-      confira('patch', 'patch_invalido', p.patch ? null : 'obrigatorio');
+      confira(
+        'patch',
+        'patch_invalido',
+        p.patch === undefined || p.patch === null
+          ? 'obrigatorio'
+          : typeof p.patch !== 'object' || Array.isArray(p.patch)
+          ? 'tipo_invalido'
+          : null,
+      );
       if (erros.length) return recusaDeCampos(erros);
+
+      const r = await opts.banco.atualizar({
+        tarefa_id: p.tarefa_id as string,
+        versao: p.versao as number,
+        patch: p.patch as Record<string, unknown>,
+        autor_id: p.autor_id as string,
+      });
+      if (r.ok) return json(r, 200);
+      const codigo = r.erro ?? 'falha_interna';
+      // 404 e 409 não são erro de validação: o corpo deles é o de sempre.
+      // 404 e 409 não são validação: o corpo é o de sempre, sem `codigo`.
+      if (codigo === 'nao_encontrada' || codigo === 'versao_desatualizada') return json(r, STATUS_HTTP[codigo]);
+      return json(
+        {
+          ok: false,
+          erro: codigo,
+          codigo,
+          mensagem: MENSAGENS[codigo] ?? mensagemDo(codigo),
+          campos: r.campo && MOTIVO_DO_BANCO[codigo] !== null
+            ? [{
+              // Campo dentro do patch aparece com o caminho do corpo; o `campo`
+              // cru ao lado é preservado como o banco mandou.
+              campo: CAMPO_DO_BANCO[codigo]
+                ?? (r.campo.startsWith('patch.') ? r.campo : `patch.${r.campo}`),
+              motivo: MOTIVO_DO_BANCO[codigo] ?? 'regra_de_negocio',
+              mensagem: MENSAGENS[codigo] ?? mensagemDo(codigo),
+            }]
+            : [],
+          ...(r.campo ? { campo: r.campo } : {}),
+        },
+        STATUS_HTTP[codigo],
+      );
     } catch (erro) {
       registradorDe(opts.logErro)('tarefas-api: falha', String(c.acao), motivoDoErro(erro));
       return json({ erro: 'falha_interna' }, 500);

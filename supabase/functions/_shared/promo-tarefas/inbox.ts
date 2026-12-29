@@ -15,6 +15,7 @@ import type { BancoTarefas } from './banco.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, type LogErro, lerPostAssinado, motivoDoErro, registradorDe } from './http.ts';
 import { lerEnvelope } from './eventos.ts';
+import { STATUS_VALIDACAO } from './validacao.ts';
 
 export function criarHandlerInbox(opts: {
   segredos: string[];
@@ -28,7 +29,7 @@ export function criarHandlerInbox(opts: {
     const lido = await lerPostAssinado(req, opts.segredos, opts.agoraMs?.(), opts.modoAssinatura);
     if ('resposta' in lido) return lido.resposta;
     const lidoEnvelope = lerEnvelope(lido.corpo);
-    if ('erro' in lidoEnvelope) return json({ erro: lidoEnvelope.erro }, 400);
+    if ('recusa' in lidoEnvelope) return json(lidoEnvelope.recusa as unknown as Record<string, unknown>, STATUS_VALIDACAO);
     const { evento_id, tipo, origem, ids, dados } = lidoEnvelope.envelope;
     try {
       const resultado = await opts.banco.processarEvento({
