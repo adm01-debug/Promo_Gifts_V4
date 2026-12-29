@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ba5b3e045dcfebd32fc97ad5cb6c423c779e3fe9",
+  "sha": "8d132905080ab2c386ee9f054963843ede3378b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-28 22:09 UTC",
+  "generated_at": "2026-12-29 01:59 UTC",
   "files_total": 13335,
   "code_files": 11008,
   "code_lines": 1577103
  },
  "version": "1.3.2",
- "facts_hash": "4485ea2a48fbddc6",
+ "facts_hash": "fb988aef88510ec9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -142733,7 +142733,7 @@
    },
    {
     "kind": "GitHub Actions cron",
-    "detail": "*/30 * * * *",
+    "detail": "11 0,22 * * *",
     "file": ".github/workflows/uptime-monitor.yml"
    },
    {
@@ -606277,10 +606277,21 @@
   }
  },
  "git": {
-  "sha": "ba5b3e045dcfebd32fc97ad5cb6c423c779e3fe9",
+  "sha": "8d132905080ab2c386ee9f054963843ede3378b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8d13290",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)",
+    "files": [
+     ".github/workflows/uptime-monitor.yml",
+     "scripts/automation.config.json",
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "ba5b3e0",
     "date": "2026-12-28",
@@ -606914,35 +606925,12 @@
      "scripts/check-rbac-route-matrix.mjs",
      "tests/contracts/webhook-schemas.ts"
     ]
-   },
-   {
-    "sha": "fced3da",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(quotes): barramento de eventos e envio de orcamento (#5959)",
-    "files": [
-     ".promo-tarefas.lock",
-     "docs/ci/SEGREDOS.md",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/check-promo-tarefas.mjs",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/functions/_shared/edge-authz-manifest.ts",
-     "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
-     "supabase/promo-tarefas/modelo_chaves_mestras.sql",
-     "supabase/promo-tarefas/promo_eventos_modelo.sql",
-     "supabase/promo-tarefas/promo_tarefas_modelo.sql",
-     "supabase/rollbacks/20261226143000_rollback.sql",
-     "tests/sql/envio-orcamento/fixture.sql",
-     "tests/sql/envio-orcamento/run-tests.py",
-     "tests/sql/envio-orcamento/test.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    6
+    5
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",

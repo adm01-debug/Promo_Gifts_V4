@@ -3512,7 +3512,7 @@
     "workflow_dispatch"
    ],
    "crons": [
-    "*/30 * * * *"
+    "11 0,22 * * *"
    ],
    "branches": [],
    "jobs": [

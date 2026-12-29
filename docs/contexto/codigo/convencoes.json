@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)",
    "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)",
    "feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)",
    "feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)",
-   "fix(front): recupera correções que ficaram fora da #6016 (#6037)",
-   "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)"
+   "fix(front): recupera correções que ficaram fora da #6016 (#6037)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

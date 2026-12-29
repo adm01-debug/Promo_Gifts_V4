@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ba5b3e045dcfebd32fc97ad5cb6c423c779e3fe9",
+  "commit": "8d132905080ab2c386ee9f054963843ede3378b0",
   "branch": "main",
-  "data_commit": "2026-12-28T19:48:33Z",
+  "data_commit": "2026-12-28T22:53:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8d132905",
+    "data": "2026-12-28",
+    "assunto": "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)"
+   },
    {
     "sha": "ba5b3e04",
     "data": "2026-12-28",
@@ -126,14 +131,9 @@
     "sha": "59749996",
     "data": "2026-12-26",
     "assunto": "feat(db): fecha RPC de segredo, custo e leitura por coluna no estoque (#5996)"
-   },
-   {
-    "sha": "102ba1ae",
-    "data": "2026-12-26",
-    "assunto": "feat(migrations): quatro migrations de pendencias e o gate de linter (#5994)"
    }
   ],
-  "arquivos_mudados_7d": 735,
+  "arquivos_mudados_7d": 736,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 147
+    "mudancas": 144
    },
    {
     "pasta": "src/pages/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "pasta": "src/components/mockup",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 37
+    "mudancas": 36
    },
    {
     "arquivo": "package.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -247,7 +247,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
