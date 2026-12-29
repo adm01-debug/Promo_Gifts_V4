@@ -170,6 +170,8 @@ interface Contrato {
   versao?: { padrao: "1" | "2"; outra: "1" | "2"; valido: Json };
   headers?: (corpo: string) => Record<string, string> | Promise<Record<string, string>>;
   query?: string;
+  /** Corpo que não é JSON (multipart): `enviar` manda só este `Content-Type`. */
+  contentType?: string;
 }
 
 const HEX = "a".repeat(64);
@@ -652,6 +654,27 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["is_admin_bypass", "sim"],
     vazio: ["action", ""],
   },
+  // Cron: a autenticação vem do x-cron-secret, não do JWT do usuário.
+  "site-watch": {
+    valido: { action: "run" },
+    obrigatorios: ["action"],
+    tipoErrado: ["action", 1],
+    vazio: ["action", ""],
+    headers: cron,
+  },
+  "web-push": {
+    valido: { action: "quiet", enabled: false, start: "22:00", end: "07:00" },
+    obrigatorios: ["action"],
+    tipoErrado: ["enabled", "sim"],
+    vazio: ["action", ""],
+    headers: cron,
+  },
+  "voice-transcribe": {
+    valido: { file: new Blob([new Uint8Array(4)]) },
+    tipoErrado: ["file", 1],
+    semCorpo: true,
+    contentType: "multipart/form-data; boundary=----promo",
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -665,7 +688,7 @@ async function enviar(nome: string, corpo: string, versao?: string) {
     new Request(`https://fake-project.supabase.co/functions/v1/${nome}${contrato.query ?? ""}`, {
       method: "POST",
       headers: {
-        "content-type": "application/json",
+        "content-type": contrato.contentType ?? "application/json",
         authorization: `Bearer ${JWT}`,
         "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0",
         "x-forwarded-for": "203.0.113.10",
@@ -725,6 +748,7 @@ const teste = (nome: string, fn: () => Promise<void>) =>
   Deno.test({ name: nome, fn, sanitizeOps: false, sanitizeResources: false });
 
 for (const [nome, c] of Object.entries(CONTRATOS)) {
+  if (c.contentType) continue; // corpo não-JSON tem teste próprio abaixo
   teste(`${nome}: corpo inválido sai no formato único`, async () => {
     conferirErro(await enviar(nome, "{ quebrado"), 400, "invalid_json");
     if (!c.semCorpo) conferirErro(await enviar(nome, ""), 400, "missing_body");
@@ -808,6 +832,25 @@ Deno.test("função fora do formato único ainda valida o corpo com Zod", () => 
   for (const nome of Object.keys(FORA_DO_FORMATO)) {
     const codigo = Deno.readTextFileSync(new URL(`../${nome}/index.ts`, import.meta.url));
     assert(/\.safeParse\(|\bparse(Contract|BodyWithSchema)\(/.test(codigo), `${nome} lê corpo sem validar`);
+  }
+});
+
+teste("voice-transcribe: recusa não-multipart no envelope único, mantendo a chave da tela", async () => {
+  // Sem `contentType` o teste manda JSON, que é o caso de "não é o formulário do áudio".
+  const { contentType: _ignorado, ...semMultipart } = CONTRATOS["voice-transcribe"];
+  CONTRATOS["voice-transcribe"] = semMultipart;
+  try {
+    const r = await enviar("voice-transcribe", "{}");
+    conferirErro(r, 422, "validation_failed");
+    assertEquals(r.json.error, "unsupported_media_type");
+    // Corpo multipart que não é o formulário: mesma recusa, no mesmo envelope.
+    CONTRATOS["voice-transcribe"] = {
+      ...semMultipart,
+      contentType: "multipart/form-data; boundary=----promo",
+    };
+    conferirErro(await enviar("voice-transcribe", "{ quebrado"), 400, "invalid_json");
+  } finally {
+    CONTRATOS["voice-transcribe"] = { ...semMultipart, contentType: "multipart/form-data; boundary=----promo" };
   }
 });
 

@@ -16,13 +16,19 @@ import { authorizeCron } from '../_shared/dispatcher-auth.ts';
 import { fetchWithBreaker } from '../_shared/external-fetch.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
-import { parseBodyWithSchema } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, type LegacyErrorKeys } from '../_shared/zod-validate.ts';
 import { alertChannels } from './channels.ts';
 import { probeApi, probeDeployment, probeSite, runWatch, type WatchDeps } from './logic.ts';
 
 const DEFAULT_SITE_URL = 'https://www.promogifts.com.br';
 const DEFAULT_REPO = 'adm01-debug/Promo_Gifts_V4';
 const MISSING_OBJECT = new Set(['42P01', 'PGRST205']);
+
+/** Corpo de erro no formato antigo (`{ error }`), mantido para os clientes atuais. */
+const LEGACY: LegacyErrorKeys = {
+  json: { error: 'Invalid request body' },
+  validation: () => ({ error: 'Validation failed' }),
+};
 
 const RequestSchema = z.object({ action: z.enum(['run', 'status']) });
 
@@ -115,7 +121,9 @@ export async function handler(req: Request): Promise<Response> {
     : await authorize(req, { requireRole: 'dev' });
   if (!auth.ok) return log.respond(auth.response);
 
-  const parsed = await parseBodyWithSchema(req, RequestSchema, corsHeaders);
+  const parsed = await parseBodyWithSchema(req, RequestSchema, corsHeaders, {
+    legacy: LEGACY,
+  });
   if ('error' in parsed) return log.respond(parsed.error);
   if ((parsed.data.action === 'run') !== isCron) return json(403, { error: 'forbidden' });
 

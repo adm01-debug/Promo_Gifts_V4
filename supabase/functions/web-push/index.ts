@@ -17,7 +17,7 @@ import { RateLimiter } from '../_shared/rate-limiter.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { isAllowedPushEndpoint, sendWebPush, type VapidKeys } from '../_shared/web-push.ts';
-import { parseBodyWithSchema } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, type LegacyErrorKeys } from '../_shared/zod-validate.ts';
 import { type DispatchDeps, dispatchPending, readQuietHours } from './logic.ts';
 
 const MAX_DEVICES = 10;
@@ -29,6 +29,12 @@ const testLimiter = new RateLimiter({
 });
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+/** Corpo de erro no formato antigo (`{ error }`), mantido para os clientes atuais. */
+const LEGACY: LegacyErrorKeys = {
+  json: { error: 'Invalid request body' },
+  validation: () => ({ error: 'Validation failed' }),
+};
+
 const RequestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('config') }),
   z.object({ action: z.literal('dispatch') }),
@@ -157,7 +163,9 @@ export async function handler(req: Request): Promise<Response> {
     userId = auth.user.id;
   }
 
-  const parsed = await parseBodyWithSchema(req, RequestSchema, corsHeaders);
+  const parsed = await parseBodyWithSchema(req, RequestSchema, corsHeaders, {
+    legacy: LEGACY,
+  });
   if ('error' in parsed) return log.respond(parsed.error);
   const body = parsed.data;
   if ((body.action === 'dispatch') !== isCron) return json(403, { error: 'forbidden' });

@@ -12,6 +12,10 @@ import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { checkWav, MAX_AUDIO_BYTES } from './wav.ts';
 import { z } from '../_shared/zod-validate.ts';
+import {
+  invalidJsonResponse,
+  validationErrorResponse,
+} from '../_shared/contracts/errors.ts';
 
 const ASR_URL = 'https://api.deepseek.com/v1/tools/asr';
 const AudioFile = z.instanceof(Blob);
@@ -59,7 +63,12 @@ Deno.serve(async (req) => {
 
     const contentType = req.headers.get('content-type') ?? '';
     if (!contentType.startsWith('multipart/form-data')) {
-      return reply(415, { error: 'unsupported_media_type' });
+      // Corpo que não é o formulário do áudio nunca vai virar transcrição: a
+      // recusa sai no formato único, com `error` mantido para a tela atual.
+      return validationErrorResponse(
+        [{ path: 'content-type', code: 'invalid_type', message: 'Use multipart/form-data with the audio in "file".' }],
+        { corsHeaders, requestId: log.requestId, legacy: { error: 'unsupported_media_type' } },
+      );
     }
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
       return reply(413, { error: 'audio_too_large' });
@@ -74,10 +83,15 @@ Deno.serve(async (req) => {
       }).formData();
       file = form.get('file');
     } catch {
-      return reply(400, { error: 'invalid_body' });
+      return invalidJsonResponse({ corsHeaders, requestId: log.requestId });
     }
     const parsed = AudioFile.safeParse(file);
-    if (!parsed.success) return reply(400, { error: 'file_required' });
+    if (!parsed.success) {
+      return validationErrorResponse([{ path: 'file', code: 'invalid_type', message: 'File is required.' }], {
+        corsHeaders,
+        requestId: log.requestId,
+      });
+    }
     const audioFile = parsed.data;
     if (audioFile.size > MAX_AUDIO_BYTES) return reply(413, { error: 'audio_too_large' });
 
