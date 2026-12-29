@@ -1,7 +1,7 @@
 # Graph Report - Promo_Gifts_V4  (2026-12-29)
 
 ## Corpus Check
-- 8713 files · ~8,658,953 words
+- 8713 files · ~8,660,582 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 74 file(s) not represented in the graph (top: (none) 27, .css 10, .tsv 9)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8d132905`
+- Built from commit: `55b20ba7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2467,7 +2467,7 @@
 - Auditoria das branches remotas — 2026-12-15
 - Kit Maker — Cobertura de áreas de gravação (etapa 11)
 - Dependabot / npm audit — Dismissal Baseline
-- Métricas de CI — 2026-12-15
+- Métricas de CI — 2026-12-28
 - Retrospectiva — Plano CI/CD v2 (100 etapas)
 - Origem das 4 migrations `20261223*` aplicadas fora do `db-apply-migration.yml`
 - 11. SPACING SYSTEM
@@ -13068,9 +13068,9 @@ Nodes (5): Cobertura real (via `print_area_techniques`), Correção de premissa 
 Cohesion: 0.33
 Nodes (5): Contexto de risco, Dependabot / npm audit — Dismissal Baseline, Próximos passos, Vulnerabilidades com override aplicado, Vulnerabilidades sem fix disponível (dismissal datado)
 
-### Community 2454 - "Métricas de CI — 2026-12-15"
+### Community 2454 - "Métricas de CI — 2026-12-28"
 Cohesion: 0.33
-Nodes (5): Alertas, Métricas de CI — 2026-12-15, Por workflow, Resumo, Top 10 por minutos estimados (7d)
+Nodes (5): Alertas, Métricas de CI — 2026-12-28, Por workflow, Resumo, Top 10 por minutos estimados (7d)
 
 ### Community 2455 - "Retrospectiva — Plano CI/CD v2 (100 etapas)"
 Cohesion: 0.33

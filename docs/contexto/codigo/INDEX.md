@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8d132905080ab2c386ee9f054963843ede3378b0` (2026-12-28T22:53:35-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `55b20ba7476dc154ad535c68dd663c1ee5890ddf` (2026-12-29T03:06:53Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -730,17 +730,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59677 nós · 102010 arestas · 3297 comunidades · grafo do commit `8d132905`
+- 59677 nós · 102010 arestas · 3297 comunidades · grafo do commit `55b20ba7`
 - comunidades maiores: ref_components (1090), vitest (987), ref_integrations (692), ref_lib (656), @tanstack/react-query (534), ref_node_child_process (521), react (516), ref_hooks (487), react-router-dom (467), ref_node_fs (459), ref_types (426), sonner (389)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (94)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (36)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (33)
 - package.json (20)
 - package-lock.json (17)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (15)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (13)
 - src/integrations/supabase/types.ts (12)
 - docs/coordenacao/conflitos-semanticos.md (10)
 - audit/supabase-reference-catalog.temporary.json (9)
@@ -1357,6 +1357,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-29 `55b20ba7` chore(ci): métricas semanais 2026-W53 (#6082)
+- 2026-12-28 `0dc44998` chore: ratchet semanal — baselines melhoradas (#6083)
+- 2026-12-28 `67d62a36` chore: inventário do estado real 2026-W53 (#6088)
 - 2026-12-28 `8d132905` fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)
 - 2026-12-28 `ba5b3e04` chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)
 - 2026-12-28 `b5742519` feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)
@@ -1369,9 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `140d7868` chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)
 - 2026-12-26 `b451f40c` chore(deps)(deps): bump the production-minor-patch group with 35 updates (#5617)
 - 2026-12-26 `61910dbc` chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates (#5890)
-- 2026-12-26 `39fc461f` fix(seo): produto sem preco nao declara oferta de R$ 0,00 no Google (#6024)
-- 2026-12-26 `bca2f683` feat(ci): guarda que impede funcionalidade muda em producao por edge function nao deployada (#6022)
-- 2026-12-26 `2408e2e0` fix(db): telemetria grava para usuario comum e RLS avalia auth.uid uma vez por consulta (#6021)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

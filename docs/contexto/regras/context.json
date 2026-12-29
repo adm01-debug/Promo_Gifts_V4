@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8d132905080ab2c386ee9f054963843ede3378b0",
+  "sha": "55b20ba7476dc154ad535c68dd663c1ee5890ddf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 01:59 UTC",
+  "generated_at": "2026-12-29 03:26 UTC",
   "files_total": 13335,
   "code_files": 11008,
   "code_lines": 1577103
@@ -606277,10 +606277,39 @@
   }
  },
  "git": {
-  "sha": "8d132905080ab2c386ee9f054963843ede3378b0",
+  "sha": "55b20ba7476dc154ad535c68dd663c1ee5890ddf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "55b20ba",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(ci): métricas semanais 2026-W53 (#6082)",
+    "files": [
+     "docs/ci/METRICAS_SEMANAIS.md"
+    ]
+   },
+   {
+    "sha": "0dc4499",
+    "date": "2026-12-28",
+    "author": "github-actions[bot]",
+    "subject": "chore: ratchet semanal — baselines melhoradas (#6083)",
+    "files": [
+     "bundle-size-baseline.json"
+    ]
+   },
+   {
+    "sha": "67d62a3",
+    "date": "2026-12-28",
+    "author": "github-actions[bot]",
+    "subject": "chore: inventário do estado real 2026-W53 (#6088)",
+    "files": [
+     "inventario/estado/banco.json",
+     "inventario/estado/edges.json",
+     "inventario/estado/rotas.json"
+    ]
+   },
    {
     "sha": "8d13290",
     "date": "2026-12-28",
@@ -606891,39 +606920,6 @@
      "supabase/functions/webhook-dispatcher/index.ts",
      "tests/contracts/auth-endpoints.contract.test.ts",
      "tests/contracts/version-matrix.contract.test.ts"
-    ]
-   },
-   {
-    "sha": "7cf2c36",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(catalog): categoria deixa de depender do bitrix_id (E8) (#5979)",
-    "files": [
-     "supabase/functions/_shared/resolve-category.test.ts",
-     "supabase/functions/_shared/resolve-category.ts",
-     "supabase/functions/product-webhook/index.ts",
-     "supabase/migrations/20261227140000_category_external_aliases.sql"
-    ]
-   },
-   {
-    "sha": "cc45105",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): remove BEGIN/COMMIT de topo da 20261227161000 (#5970)",
-    "files": [
-     "supabase/migrations/20261227161000_crm_deals_negocio_sem_orcamento.sql"
-    ]
-   },
-   {
-    "sha": "5985e86",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "chore(config): remove o Bitrix24 das telas de configuracao (E3/E4) (#5966)",
-    "files": [
-     ".github/ISSUE_TEMPLATE/bug_report.yml",
-     ".github/ISSUE_TEMPLATE/feature_request.yml",
-     "scripts/check-rbac-route-matrix.mjs",
-     "tests/contracts/webhook-schemas.ts"
     ]
    }
   ],

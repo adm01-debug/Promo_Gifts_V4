@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(ci): métricas semanais 2026-W53 (#6082)",
+   "chore: ratchet semanal — baselines melhoradas (#6083)",
+   "chore: inventário do estado real 2026-W53 (#6088)",
    "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)",
-   "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)",
-   "feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)",
-   "feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)",
-   "fix(front): recupera correções que ficaram fora da #6016 (#6037)"
+   "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

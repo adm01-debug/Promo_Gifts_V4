@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8d132905080ab2c386ee9f054963843ede3378b0",
+  "commit": "55b20ba7476dc154ad535c68dd663c1ee5890ddf",
   "branch": "main",
-  "data_commit": "2026-12-28T22:53:35-03:00",
+  "data_commit": "2026-12-29T03:06:53Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "55b20ba7",
+    "data": "2026-12-29",
+    "assunto": "chore(ci): métricas semanais 2026-W53 (#6082)"
+   },
+   {
+    "sha": "0dc44998",
+    "data": "2026-12-28",
+    "assunto": "chore: ratchet semanal — baselines melhoradas (#6083)"
+   },
+   {
+    "sha": "67d62a36",
+    "data": "2026-12-28",
+    "assunto": "chore: inventário do estado real 2026-W53 (#6088)"
+   },
    {
     "sha": "8d132905",
     "data": "2026-12-28",
@@ -116,24 +131,9 @@
     "sha": "1f84d8b3",
     "data": "2026-12-26",
     "assunto": "fix(edge-fn): vendedor do CRM por vinculo canonico (#6009)"
-   },
-   {
-    "sha": "18dde8ef",
-    "data": "2026-12-26",
-    "assunto": "feat(observability): Sentry online no lugar do GlitchTip (#6005)"
-   },
-   {
-    "sha": "ac5b3a38",
-    "data": "2026-12-26",
-    "assunto": "feat(contracts): contrato do receive-crm-callback (#6001)"
-   },
-   {
-    "sha": "59749996",
-    "data": "2026-12-26",
-    "assunto": "feat(db): fecha RPC de segredo, custo e leitura por coluna no estoque (#5996)"
    }
   ],
-  "arquivos_mudados_7d": 736,
+  "arquivos_mudados_7d": 737,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 36
+    "mudancas": 33
    },
    {
     "arquivo": "package.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 15
+    "mudancas": 13
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -278,30 +278,30 @@
     "mudancas": 4
    },
    {
+    "arquivo": "bundle-size-baseline.json",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/ci/SEGREDOS.md",
     "mudancas": 4
    },
    {
-    "arquivo": "scripts/check-policies-baseline.mjs",
+    "arquivo": "inventario/estado/banco.json",
     "mudancas": 4
    },
    {
-    "arquivo": "scripts/drift-baseline.mjs",
+    "arquivo": "inventario/estado/edges.json",
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/hooks/products/useProductsLightweight.ts",
+    "arquivo": "inventario/estado/rotas.json",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 275
+    "commits": 272
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 14
    }
   ]
  },
