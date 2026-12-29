@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6fa00bbfb243b36fd2ae029c9645d8b0adf34985",
+  "commit": "4217ecb6fa21e2790805de508a99301244aa79b3",
   "branch": "main",
-  "data_commit": "2026-12-29T04:09:04-03:00",
+  "data_commit": "2026-12-29T07:36:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "4217ecb6",
+    "data": "2026-12-29",
+    "assunto": "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)"
+   },
    {
     "sha": "6fa00bbf",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "b451f40c",
     "data": "2026-12-26",
     "assunto": "chore(deps)(deps): bump the production-minor-patch group with 35 updates (#5617)"
-   },
-   {
-    "sha": "61910dbc",
-    "data": "2026-12-26",
-    "assunto": "chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates (#5890)"
    }
   ],
-  "arquivos_mudados_7d": 765,
+  "arquivos_mudados_7d": 768,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 94
+    "mudancas": 93
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 94
+    "mudancas": 93
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
@@ -214,15 +214,15 @@
     "mudancas": 20
    },
    {
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 12
+   },
+   {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 12
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 11
    },
    {
@@ -238,6 +238,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/routes/lazy-pages.ts",
     "mudancas": 7
    },
@@ -247,10 +251,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
     "mudancas": 6
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13405,
-  "arquivos_codigo": 6725,
-  "linhas_codigo": 1222053,
+  "arquivos_total": 13408,
+  "arquivos_codigo": 6727,
+  "linhas_codigo": 1222335,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,9 +328,9 @@
   "tabelas": 660,
   "migrations": 3484,
   "cron_jobs": 195,
-  "testes": 3230,
-  "workflows": 94,
-  "scripts": 308,
+  "testes": 3231,
+  "workflows": 95,
+  "scripts": 309,
   "docs_md": 1762
  },
  "por_pasta": {
@@ -1546,6 +1546,10 @@
    "arquivos": 1,
    "linhas": 867
   },
+  "scripts/ci": {
+   "arquivos": 2,
+   "linhas": 282
+  },
   "scripts/ci-cron-table.mjs": {
    "arquivos": 1,
    "linhas": 239
@@ -2495,7 +2499,7 @@
  ],
  "qualidade": {
   "any": 699,
-  "console_log": 1327,
+  "console_log": 1328,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 102,

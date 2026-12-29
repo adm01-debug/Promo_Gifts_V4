@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6fa00bbfb243b36fd2ae029c9645d8b0adf34985",
+  "sha": "4217ecb6fa21e2790805de508a99301244aa79b3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 07:17 UTC",
-  "files_total": 13338,
-  "code_files": 11011,
-  "code_lines": 1576822
+  "generated_at": "2026-12-29 07:38 UTC",
+  "files_total": 13341,
+  "code_files": 11013,
+  "code_lines": 1577104
  },
  "version": "1.3.2",
- "facts_hash": "6b939b3dda65de3a",
+ "facts_hash": "1bf74854ef77c805",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -843,6 +843,15 @@
     ]
    },
    {
+    "file": ".github/workflows/freio-atualizacoes.yml",
+    "name": "Freio de atualização em massa",
+    "triggers": [
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
     "file": ".github/workflows/gitleaks-history-audit.yml",
     "name": "Gitleaks — Full History Audit",
     "triggers": [
@@ -1193,7 +1202,7 @@
    ".sql": 4289,
    ".ts": 3754,
    ".tsx": 2461,
-   ".mjs": 474,
+   ".mjs": 476,
    ".py": 34,
    ".js": 7
   },
@@ -142585,6 +142594,11 @@
    },
    {
     "kind": "GitHub Actions cron",
+    "detail": "9,24,39,54 * * * *",
+    "file": ".github/workflows/freio-atualizacoes.yml"
+   },
+   {
+    "kind": "GitHub Actions cron",
     "detail": "44 6 * * *",
     "file": ".github/workflows/gitleaks-history-audit.yml"
    },
@@ -148331,8 +148345,8 @@
   },
   {
    "module": "scripts",
-   "files": 324,
-   "lines": 71503,
+   "files": 326,
+   "lines": 71785,
    "tables": [
     "a",
     "b",
@@ -156536,7 +156550,8 @@
     "tests/sql/spot-catalog-sync/run-tests.py"
    ],
    "GITHUB_API_URL": [
-    "scripts/check-vercel-promotion-gate.mjs"
+    "scripts/check-vercel-promotion-gate.mjs",
+    "scripts/ci/freio-atualizacoes.mjs"
    ],
    "GITHUB_BASE_REF": [
     "scripts/check-conflict-ledger.mjs",
@@ -156922,6 +156937,9 @@
    ],
    "SENTRY_AUTH_TOKEN": [
     "tests/config/vite8-toolchain-contract.test.ts"
+   ],
+   "SIMULAR": [
+    "scripts/ci/freio-atualizacoes.mjs"
    ],
    "SIMULATION_BYPASS_KEY": [
     "supabase/functions/cnpj-lookup/index.ts",
@@ -157444,6 +157462,9 @@
    "V4_CALLBACK_URL": [
     "scripts/qa/inject-crm-dead-letters.mjs"
    ],
+   "VAGAS": [
+    "scripts/ci/freio-atualizacoes.mjs"
+   ],
    "VERCEL_GATE": [
     "scripts/vercel-gate.mjs",
     "scripts/vercel-gate.unit.mjs"
@@ -157660,6 +157681,9 @@
    "WEBHOOK_DISPATCHER_SECRET": [
     "scripts/contract-testing.mjs",
     "supabase/functions/_shared/dispatcher-auth.ts"
+   ],
+   "WORKFLOWS": [
+    "scripts/ci/freio-atualizacoes.mjs"
    ],
    "XDG_CACHE_HOME": [
     "scripts/ci-local/index.mjs",
@@ -456932,6 +456956,38 @@
     "ESLint real continua bloqueando warning genuino com ignored na mesma lista"
    ]
   },
+  "scripts/ci/freio-atualizacoes.mjs": {
+   "path": "scripts/ci/freio-atualizacoes.mjs",
+   "lines": 177,
+   "exports": [
+    "const TENTATIVAS_MAX",
+    "function ehAtualizacao",
+    "function ehProtegido",
+    "function ordenar",
+    "function planejar",
+    "function executar"
+   ],
+   "env": [
+    "GITHUB_API_URL",
+    "SIMULAR",
+    "VAGAS",
+    "WORKFLOWS"
+   ],
+   "params": [
+    {
+     "name": "TENTATIVAS_MAX",
+     "value": "4"
+    }
+   ],
+   "rule_comments": [
+    "3. Entre as atualizações, no máximo VAGAS PRs por vez. As demais são adiadas."
+   ],
+   "doc": "!/usr/bin/env node Freio de atualização em massa: adia a bateria pesada de PRs que só receberam a `main`. Medido em 23-24/12/2026 (Zapp, Fast, Gifts e Finance): 716 de 1.276 baterias de PR em 24 h eram commits \"Merge branch 'main'\", em rajadas de até 165 por hora, para 41 merges. Com `strict=true` s …"
+  },
+  "scripts/ci/freio-atualizacoes.unit.mjs": {
+   "path": "scripts/ci/freio-atualizacoes.unit.mjs",
+   "lines": 105
+  },
   "scripts/ci-local/compare.mjs": {
    "path": "scripts/ci-local/compare.mjs",
    "lines": 54,
@@ -605826,10 +605882,23 @@
   }
  },
  "git": {
-  "sha": "6fa00bbfb243b36fd2ae029c9645d8b0adf34985",
+  "sha": "4217ecb6fa21e2790805de508a99301244aa79b3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4217ecb",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)",
+    "files": [
+     ".github/workflows/freio-atualizacoes.yml",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "scripts/automation.config.json",
+     "scripts/ci/freio-atualizacoes.mjs",
+     "scripts/ci/freio-atualizacoes.unit.mjs"
+    ]
+   },
    {
     "sha": "6fa00bb",
     "date": "2026-12-29",
@@ -606392,18 +606461,6 @@
     "files": [
      "supabase/migrations/20261227160000_dp_colaboradores_schema_real.sql"
     ]
-   },
-   {
-    "sha": "9f5e29f",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(db): preflight barra migration superada e reaplicacao antiga (E194) (#6019)",
-    "files": [
-     "scripts/migrations-superadas.json",
-     "scripts/preflight-migration-apply.mjs",
-     "supabase/migrations/20261227230000_pausa_rotinas_de_expurgo.sql",
-     "supabase/rollbacks/20261227230000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -606421,7 +606478,7 @@
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    3
+    4
    ],
    [
     "src/pages/quotes/QuoteBuilderPage.tsx",
@@ -606430,6 +606487,10 @@
    [
     "src/lib/quotes/quotesLifecycleCall.ts",
     3
+   ],
+   [
+    "scripts/automation.config.json",
+    2
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -606481,10 +606542,6 @@
    ],
    [
     "supabase/functions/magazine-reader-state-write/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/tests/contract-envelope_test.ts",
     2
    ]
   ]

@@ -6,9 +6,9 @@
    "TypeScript (6215)",
    "SQL (4289)",
    "Markdown (1762)",
-   "JavaScript (481)",
+   "JavaScript (483)",
    "JSON (170)",
-   "YAML (122)",
+   "YAML (123)",
    "Shell (36)",
    "Python (34)"
   ],
@@ -2234,6 +2234,35 @@
     "actions/checkout",
     "actions/setup-node",
     "denoland/setup-deno"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/freio-atualizacoes.yml",
+   "nome": "Freio de atualização em massa",
+   "gatilhos": [
+    "push",
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "9,24,39,54 * * * *"
+   ],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "freio"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/ci/freio-atualizacoes.mjs"
+   ],
+   "npm_scripts": [],
+   "secrets": [],
+   "actions": [
+    "actions/checkout"
    ]
   },
   {

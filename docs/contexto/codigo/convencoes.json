@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)",
    "fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)",
    "chore(main): release gifts-store 1.30.1 (#6098)",
    "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)",
-   "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)",
-   "ci: rodada de commit já substituído para de ocupar a fila (#6014)"
+   "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

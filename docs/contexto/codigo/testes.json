@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3230,
+ "total": 3231,
  "por_tipo": {
   "contrato": 83,
   "e2e": 686,
   "pytest": 18,
   "qa": 17,
-  "unit": 2426
+  "unit": 2427
  },
  "onde_ficam": [
   {
@@ -32,7 +32,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 57
+   "arquivos": 58
   }
  ],
  "arquivos": [
@@ -4848,6 +4848,15 @@
     "scripts/check-vercel-promotion-gate.mjs"
    ],
    "casos": 9
+  },
+  {
+   "arquivo": "scripts/ci/freio-atualizacoes.unit.mjs",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "scripts/ci/freio-atualizacoes.mjs"
+   ],
+   "casos": 10
   },
   {
    "arquivo": "scripts/graphify-local.unit.mjs",
@@ -28053,6 +28062,7 @@
   "scripts/ci-local/native.mjs": 1,
   "scripts/ci-local/run-act.mjs": 1,
   "scripts/ci-local/select.mjs": 1,
+  "scripts/ci/freio-atualizacoes.mjs": 1,
   "scripts/cron-failure-check.mjs": 1,
   "scripts/drift-baseline.mjs": 2,
   "scripts/extract-types-inventory.mjs": 1,
