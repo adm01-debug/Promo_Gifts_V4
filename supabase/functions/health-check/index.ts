@@ -26,6 +26,10 @@ const CREDENTIAL_TIMEOUT_MS = 5000;
 
 // --- Singletons (hoisted out of handler so warm invocations skip client construction) ---
 
+// Mesmo papel de `externalCredentialTimedOut` para o cliente interno: o
+// cliente monta na primeira chamada lendo as credenciais, entao uma coleta
+// anterior que ainda nao terminou nao pode fazer a chamada seguinte parecer
+// pronta antes de o cofre responder.
 let internalClient: SupabaseClient | null = null;
 function getInternalClient(): SupabaseClient {
   if (!internalClient) {
@@ -39,9 +43,16 @@ function getInternalClient(): SupabaseClient {
 }
 
 let externalClientPromise: Promise<SupabaseClient | null> | null = null;
+
+/**
+ * Cria o cliente externo uma unica vez e guarda o resultado resolvido.
+ * Nao ha corrida contra timer aqui: quem espera aplica o proprio prazo
+ * (ver ExternalDatabaseChecker). Assim um cofre lento nunca e confundido
+ * com cofre vazio, e um resultado que chega atrasado ainda popula o cache.
+ */
 function getExternalClient(): Promise<SupabaseClient | null> {
   if (!externalClientPromise) {
-    const p = (async () => {
+    externalClientPromise = (async () => {
       const [url, key] = await Promise.all([
         getCredential("EXTERNAL_PROMOBRIND_URL"),
         getCredential("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY"),
@@ -50,18 +61,12 @@ function getExternalClient(): Promise<SupabaseClient | null> {
       return createClient(url, key, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
-    })();
-    // Race the credential fetch against a timeout so a hung vault doesn't stall the handler.
-    // On timeout, reset the singleton so the next invocation retries.
-    externalClientPromise = Promise.race([
-      p,
-      new Promise<null>((resolve) =>
-        setTimeout(() => {
-          externalClientPromise = null;
-          resolve(null);
-        }, CREDENTIAL_TIMEOUT_MS),
-      ),
-    ]);
+    })().catch((err) => {
+      // Falha na busca nao pode ficar cacheada para sempre: a proxima
+      // invocacao tenta de novo.
+      externalClientPromise = null;
+      throw err;
+    });
   }
   return externalClientPromise;
 }
@@ -110,8 +115,30 @@ class ExternalDatabaseChecker implements HealthChecker {
   async check(): Promise<CheckResult> {
     const start = Date.now();
     try {
-      const client = await getExternalClient();
-      if (!client) return { status: "skipped", error: "No credentials" };
+      // A espera pelo cofre tambem precisa de teto. O tempo do Promise.race
+      // acima nao basta: a chamada seguinte reaproveita o singleton pendente e
+      // ficaria travada sem prazo nenhum.
+      let credentialLookupTimedOut = false;
+      const client = await withTimeout(
+        getExternalClient(),
+        CREDENTIAL_TIMEOUT_MS,
+        "external_credentials",
+      ).then(
+        (value) => value,
+        () => {
+          // Rejeicao = transporte falhou ao ler o cofre: nao e "sem credencial".
+          credentialLookupTimedOut = true;
+          return null;
+        },
+      );
+      if (!client) {
+        // Cofre mudo nao e "sem credencial": reportar `skipped` esconderia uma
+        // falha real do monitoramento atras de um falso "nao configurado".
+        if (credentialLookupTimedOut) {
+          return { status: "unhealthy", error: "credential_lookup_failed", latency_ms: Date.now() - start };
+        }
+        return { status: "skipped", error: "No credentials" };
+      }
 
       const { error } = await withTimeout(
         client.from("products").select("id").limit(1),
