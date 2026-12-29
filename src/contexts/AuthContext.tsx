@@ -397,7 +397,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!allowed) {
         // Sem escrita em login_attempts: recusas por rate-limit/bloqueio não
         // podem virar "última falha" e renovar o próprio bloqueio.
-        // Tempo exato (não "0 min"): o countdown na tela mostra os segundos.
         return {
           error: {
             message: `Bloqueado. Tente em ${remainingSeconds} segundo${remainingSeconds === 1 ? '' : 's'}.`,
@@ -418,11 +417,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // moveria "última falha" pra frente e adiaria o desbloqueio a cada tentativa.
       if (gateBlock) {
         return {
-          error: {
-            message: gateBlock.message,
-            status: gateBlock.status,
-            waitSeconds: gateBlock.waitSeconds,
-          },
+          error: { message: gateBlock.message, status: gateBlock.status, waitSeconds: gateBlock.waitSeconds },
           data: null,
         };
       }
