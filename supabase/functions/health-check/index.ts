@@ -92,12 +92,12 @@ class DatabaseChecker implements HealthChecker {
       return {
         status: error ? "degraded" : "healthy",
         latency_ms: Date.now() - start,
-        ...(error && { error: error.message }),
+        ...(error && { error: (console.error(`[health-check] probe falhou: ${error.message}`), 'check_failed') }),
       };
     } catch (e) {
       return {
         status: "unhealthy",
-        error: (e as Error).message,
+        error: (console.error(`[health-check] probe estourou: ${(e as Error).message}`), 'check_failed'),
         latency_ms: Date.now() - start,
       };
     }
@@ -121,12 +121,12 @@ class ExternalDatabaseChecker implements HealthChecker {
       return {
         status: error ? "degraded" : "healthy",
         latency_ms: Date.now() - start,
-        ...(error && { error: error.message }),
+        ...(error && { error: (console.error(`[health-check] probe falhou: ${error.message}`), 'check_failed') }),
       };
     } catch (e) {
       return {
         status: "unhealthy",
-        error: (e as Error).message,
+        error: (console.error(`[health-check] probe estourou: ${(e as Error).message}`), 'check_failed'),
         latency_ms: Date.now() - start,
       };
     }

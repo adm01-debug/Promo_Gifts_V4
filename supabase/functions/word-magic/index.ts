@@ -105,6 +105,10 @@ Deno.serve(async (req) => {
     // 1c. Registro de consumo (SSOT `logAiUsage` → tabela ai_usage_logs, a mesma
     //     que alimenta o painel de uso de IA). Só é chamado quando a chamada ao
     //     provedor de fato saiu — cache hit e falha de validação não consomem IA.
+    //     A linha da reserva (`quota.log_id`) é fechada no fim, em vez de criar
+    //     outra: sem isso a vaga ficava orfa como 'router-pending' e o custo
+    //     entrava duas vezes no relatorio.
+    let reservaDaCota: string | undefined;
     const logUsage = (params: {
       status: 'success' | 'error';
       inputTokens?: number;
@@ -116,6 +120,7 @@ Deno.serve(async (req) => {
         functionName: AI_FUNCTION_NAME,
         model: DEEPSEEK_MODEL,
         durationMs: Date.now() - startMs,
+        usageLogId: reservaDaCota,
         ...params,
       });
 
@@ -174,6 +179,7 @@ Deno.serve(async (req) => {
     //     reserva a vaga ANTES de tocar o provedor — mesmo caminho da rota de IA
     //     do `_shared/ai-router`. Esgotada → 429, sem gastar a chave DeepSeek.
     const quota = await acquireAiQuota(auth.userId, AI_FUNCTION_NAME, DEEPSEEK_MODEL);
+    reservaDaCota = quota.log_id;
     if (!quota.allowed) {
       return new Response(
         JSON.stringify({
