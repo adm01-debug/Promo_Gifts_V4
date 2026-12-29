@@ -75,7 +75,11 @@ const MAX_REDIRECTS = 5;
  * Semantica do fetch preservada: 303 (e 301/302 de POST) vira GET sem corpo;
  * Authorization sai quando o redirect troca de origem.
  */
-async function fetchFollowingSafeRedirects(url: string, init: RequestInit): Promise<Response> {
+async function fetchFollowingSafeRedirects(
+  url: string,
+  init: RequestInit,
+  allowedHosts?: readonly string[],
+): Promise<Response> {
   let current = url;
   let reqInit: RequestInit = { ...init, redirect: "manual" };
   for (let hop = 0; ; hop++) {
@@ -86,7 +90,12 @@ async function fetchFollowingSafeRedirects(url: string, init: RequestInit): Prom
       await res.body?.cancel();
       throw new SsrfBlockedError(current, "Redirects demais");
     }
-    const next = new URL(location, current).toString();
+    const nextUrl = new URL(location, current);
+    if (allowedHosts && !allowedHosts.includes(nextUrl.hostname)) {
+      await res.body?.cancel();
+      throw new SsrfBlockedError(nextUrl.toString(), "Host fora da lista de destinos permitidos");
+    }
+    const next = nextUrl.toString();
     await res.body?.cancel();
     await assertSafeTarget(next);
     const method = (reqInit.method ?? "GET").toUpperCase();
@@ -172,6 +181,10 @@ export async function fetchWithBreaker(
   service: string,
   url: string | URL,
   init?: RequestInit,
+  // Destinos permitidos: cada salto do redirect precisa continuar na lista.
+  // Sem isto, um CDN confiável podia mandar a requisição para qualquer host
+  // público e o proxy buscava de lá.
+  allowedHosts?: readonly string[],
 ): Promise<Response> {
   assertSecureUrl(url);
   // P0 #42 (auditoria 2026-11-28): destino validado contra SSRF antes do fetch.
@@ -201,7 +214,7 @@ export async function fetchWithBreaker(
     let res: Response;
     try {
       res = follow
-        ? await fetchFollowingSafeRedirects(url.toString(), initWithTimeout)
+        ? await fetchFollowingSafeRedirects(url.toString(), initWithTimeout, allowedHosts)
         : await fetch(url, initWithTimeout);
     } catch (err) {
       lastError = err;
