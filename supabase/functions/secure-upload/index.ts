@@ -280,7 +280,10 @@ Deno.serve(async (req) => {
     // ".html" escondido em "arte.html .png".
     // Tipo primeiro: se o conteúdo nem é um dos formatos aceitos, o motivo
     // é o tipo, não a extensão do nome (mensagem errada esconde a causa).
-    const tipoAceito = ALLOWED_MIME.has(declaredMime) && sniffedMime === declaredMime;
+    // Sniff inconclusivo não é divergência: o usuário não pode pagar por um
+    // leitor de magic bytes incompleto quando o tipo declarado é aceito.
+    const tipoAceito = ALLOWED_MIME.has(declaredMime) &&
+      (sniffedMime === null || sniffedMime === declaredMime);
     const conferencia = tipoAceito
       ? await checkContent(new Uint8Array(fileBuffer), sniffedMime ?? declaredMime, file.name)
       : { ok: true as const };
@@ -289,7 +292,7 @@ Deno.serve(async (req) => {
       return await recusaConteudo(conferencia.reason);
     }
 
-    if (!ALLOWED_MIME.has(declaredMime) || sniffedMime !== declaredMime) {
+    if (!tipoAceito) {
       log.warn("upload_blocked_bad_type", {
         declared: file.type,
         sniffed: sniffedMime,

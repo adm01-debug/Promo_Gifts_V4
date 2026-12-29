@@ -31,7 +31,12 @@ function checkName(fileName: string, mime: string): ContentCheck {
   // MIME que nenhum lugar aceita (ex.: application/x-msdownload): a recusa
   // é de tipo, não de nome — o nome nem chega a ser conferido.
   if (!EXTENSIONS[mime]) return { ok: true };
+  // Extensão própria de programa/script ("programa.exe", "script.js"): a
+  // recusa é de tipo, e o nome já diz o que é — não é "extensão divergente
+  // do conteúdo". Fora isso, o nome tem de bater com o que o conteúdo é.
   const ext = parts.at(-1) ?? '';
+  const propria = /^(apk|aspx?|bat|cmd|dll|exe|hta|jar|jsp|lnk|mjs|msi|php\d?|phtml|ps1|scr|sh|vbs)$/;
+  if (ext && propria.test(ext)) return { ok: true };
   if (!EXTENSIONS[mime].includes(ext)) {
     // Nome sem extensão (print, captura): o tipo já foi conferido pela
     // assinatura, então falta de extensão não é divergência.
