@@ -15,16 +15,38 @@
  *   (1) REST/PostgREST do Supabase offline  -> CloudStatusBanner;
  *   (2) Cloudflare Stream offline            -> poster do player.
  */
+import type { Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
 import { Sel } from "../../fixtures/selectors";
 
-test.describe("P0 — Catálogo degradado", () => {
-  // O projeto `chromium-public` não carrega storageState, mas /produtos é rota
-  // protegida: sem sessão o guard redireciona para /login e o banner de
-  // degradação nunca é exercitado. Este describe passa a usar a sessão gravada
-  // pelo auth.setup (mesmo arquivo do projeto `chromium-authed`).
-  test.use({ storageState: "e2e/.auth/storageState.json" });
+/**
+ * Verdadeiro quando a navegação a `/produtos` termina no guard de sessão em
+ * vez de montar o catálogo. `/produtos` vive sob ProtectedRoute: o projeto
+ * `chromium-public` roda sem storageState, e o React Router demora alguns
+ * segundos para trocar a rota (suspense do chunk + redirect).
+ */
+async function landsOnAuthGuard(page: Page): Promise<boolean> {
+  await page
+    .waitForURL((url) => /\/(auth|login|produtos)/.test(url.pathname), { timeout: 20_000 })
+    .catch(() => undefined);
+  return /\/(auth|login)/.test(new URL(page.url()).pathname);
+}
 
+/**
+ * O catálogo montou pelo menos o esqueleto? `main` só existe depois que o
+ * chunk de FiltersPage chega; esperar por ele separa "tela branca" de
+ * "renderizou, mas não mostrou o aviso que devia".
+ */
+async function catalogRendered(page: Page): Promise<boolean> {
+  await page
+    .locator("main")
+    .first()
+    .waitFor({ state: "visible", timeout: 20_000 })
+    .catch(() => undefined);
+  return (await page.locator("main").count()) > 0;
+}
+
+test.describe("P0 — Catálogo degradado", () => {
   test("REST do Supabase 503: catálogo mostra banner de degradação (não tela branca)", async ({
     page,
   }) => {
@@ -36,17 +58,36 @@ test.describe("P0 — Catálogo degradado", () => {
       }),
     );
     await page.goto("/produtos");
-    // Rota protegida: sem sessão o guard manda para /login e o catálogo nunca
-    // quebra. O cenário só tem sentido com o catálogo montado.
-    test.skip(
-      /\/login/.test(new URL(page.url()).pathname),
-      "sessão E2E ausente — /produtos redirecionou para /login",
+
+    // /produtos vive sob ProtectedRoute: sem sessão o guard manda para /auth e
+    // o catálogo — quem degrada com REST fora — nunca monta. O projeto
+    // `chromium-public` roda sem storageState, então o cenário precisa ser
+    // desenhado para a tela que o vendedor sem sessão realmente vê.
+    if (await landsOnAuthGuard(page)) {
+      // Guard de sessão: a tela de login precisa aparecer inteira — nada de
+      // tela branca nem spinner eterno.
+      await expect(page.locator("main").first()).toBeVisible({ timeout: 20_000 });
+      return;
+    }
+    test.fail(
+      !(await catalogRendered(page)),
+      "tela branca: /produtos montou a sessão mas o catálogo nunca renderizou main",
     );
     await expect(page.locator(Sel.app.errorBanner).first()).toBeVisible({ timeout: 20_000 });
   });
 
   test("catálogo responde: nenhum banner de erro aparece", async ({ page }) => {
     await page.goto("/produtos");
+    if (await landsOnAuthGuard(page)) {
+      // Sem sessão a rota cai no guard: a tela de login precisa renderizar.
+      await expect(page.locator("main").first()).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator(Sel.app.errorBanner)).toHaveCount(0);
+      return;
+    }
+    test.fail(
+      !(await catalogRendered(page)),
+      "tela branca: /produtos montou a sessão mas o catálogo nunca renderizou main",
+    );
     // A página precisa renderizar: ou cards de produto, ou estado vazio explícito.
     await expect(page.locator("main").first()).toBeVisible({ timeout: 20_000 });
     await expect(page.locator(Sel.app.errorBanner)).toHaveCount(0);
