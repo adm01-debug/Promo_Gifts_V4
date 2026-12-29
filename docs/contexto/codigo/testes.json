@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 3230,
+ "total": 3231,
  "por_tipo": {
   "contrato": 83,
   "e2e": 686,
   "pytest": 18,
   "qa": 17,
-  "unit": 2426
+  "unit": 2427
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1173
+   "arquivos": 1174
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -25669,6 +25669,15 @@
    "casos": 10
   },
   {
+   "arquivo": "tests/scripts/check-internal-functions-closed.test.mjs",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "scripts/check-internal-functions-closed.mjs"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "tests/scripts/check-ledger-manifest-drift.test.mjs",
    "tipo": "unit",
    "linhas": 209,
@@ -25870,7 +25879,7 @@
   {
    "arquivo": "tests/scripts/check-rls-no-policy-drift.test.mjs",
    "tipo": "unit",
-   "linhas": 208,
+   "linhas": 220,
    "testa": [],
    "casos": 15
   },
@@ -26360,9 +26369,9 @@
   {
    "arquivo": "tests/scripts/live-gates-credentials.test.mjs",
    "tipo": "unit",
-   "linhas": 99,
+   "linhas": 110,
    "testa": [],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "tests/scripts/load-tests-status-codes.test.mjs",
@@ -28020,6 +28029,7 @@
   "scripts/check-chunk-cycles.mjs": 1,
   "scripts/check-dependency-audit.mjs": 1,
   "scripts/check-edge-verify-jwt-allowlist.mjs": 1,
+  "scripts/check-internal-functions-closed.mjs": 1,
   "scripts/check-ledger-manifest-drift.mjs": 1,
   "scripts/check-ledger-statements-gate.mjs": 1,
   "scripts/check-migration-filename-contract.mjs": 1,

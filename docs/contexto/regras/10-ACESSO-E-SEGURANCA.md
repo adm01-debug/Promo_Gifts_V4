@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5742519b6` · branch `main` · 2026-12-28 02:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ba5b3e045d` · branch `main` · 2026-12-28 22:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1178 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1181 arquivo(s)
 
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/audit-suite/index.ts`
 - `supabase/functions/backfill-image-dimensions/index.ts`
 - `supabase/functions/bulk-random-passwords/index.ts`
-- … +1028 (lista completa em `context.json`)
+- … +1031 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -745,6 +745,7 @@
 - `fn_link_asia_colors_from_bronze`
 - `fn_link_cf_image`
 - `fn_link_sm_colors_from_title`
+- `fn_lockdown_esteira_rpcs_internas`
 - `fn_log_search_analytics`
 - `fn_magazine_public_token`
 - `fn_match_canonical_color`
@@ -1263,11 +1264,11 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, service_role | select | `vw_ai_enrichment_status` |
 | grant | authenticated | all | `user_preferences`, `fn_backfill_product_attributes_safe`, `reprocess_all_automations`, `reprocess_all_products`, `reprocess_product_materials` |
 | grant | authenticated | delete | `products` |
-| grant | authenticated | execute | `seed_discount_test_users`, `cleanup_discount_test_data`, `get_bundle_suggestions`, `get_client_top_products`, `get_industry_top_products`, `get_industry_benchmark_stats`, `get_web_vitals_summary`, `check_hardening_status`, `get_top_favorited_products`, `get_favorites_weekly_count`, `set_connections_auto_test_interval`, `get_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_connection_failure_window_minutes`, `get_auto_test_job_status` … +205 |
+| grant | authenticated | execute | `seed_discount_test_users`, `cleanup_discount_test_data`, `get_bundle_suggestions`, `get_client_top_products`, `get_industry_top_products`, `get_industry_benchmark_stats`, `get_web_vitals_summary`, `check_hardening_status`, `get_top_favorited_products`, `get_favorites_weekly_count`, `set_connections_auto_test_interval`, `get_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_connection_failure_window_minutes`, `get_auto_test_job_status` … +206 |
 | grant | authenticated | insert | `kill_switch_hits`, `system_error_logs`, `navigation_analytics`, `navigation_analytics`, `navigation_analytics`, `frontend_telemetry` |
 | grant | authenticated | insert, update | `step_up_challenges`, `step_up_tokens`, `step_up_audit_log` |
 | grant | authenticated | insert, update, delete | `collection_products`, `shipping_boxes` |
-| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `quote_client_sends`, `mfa_exemptions`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run` … +102 |
+| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `quote_client_sends`, `mfa_exemptions`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run` … +103 |
 | grant | authenticated | select, delete | `kill_switch_hits` |
 | grant | authenticated | select, insert | `access_blocked_log`, `smoke_test_runs`, `admin_audit_log`, `admin_audit_log`, `catalog_analytics`, `audit_log`, `kit_quote_requests`, `consent_logs`, `tarefa_checklist`, `tarefa_comentarios`, `tarefa_anexos`, `tarefa_checklist`, `tarefa_comentarios`, `tarefa_anexos` |
 | grant | authenticated | select, insert, update | `visual_search_feedback`, `shipping_boxes`, `kit_component_print_library`, `product_print_attributes` |
@@ -1332,7 +1333,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon, authenticated | execute | `cleanup_expired_webhook_request_nonces`, `get_public_schema_signatures`, `upsert_supplier_stock_raw`, `upsert_supplier_customization_raw`, `fn_autolink_canonical_on_content_hash`, `reconcile_cf_image_status`, `fn_handle_canonical_root_soft_delete`, `fn_prevent_canonical_chain`, `fn_autolink_canonical_on_content_hash`, `fn_relink_former_deps_on_root_becomes_dep`, `fn_product_images_health_check`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_repair_canonical_chains` … +21 |
 | revoke | anon, authenticated | insert, update, delete, references, trigger | `v_catalog_stats`, `v_print_area_techniques_public` |
 | revoke | anon, authenticated | insert, update, delete, truncate | `category_ancestors`, `mv_stock_rupture_alert` |
-| revoke | anon, authenticated | select | `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard`, `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard` |
+| revoke | anon, authenticated | select | `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard`, `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard`, `integration_credentials` |
 | revoke | anon, authenticated | select, insert, update, delete | `_backup_stock_daily_summary_20260618`, `_bkp_kit_dims_20260619`, `_bkp_orphan_active_variants_20260619`, `cron_job_timeout_map`, `cron_watchdog_log` |
 | revoke | anon, authenticated, PUBLIC | execute | `cleanup_expired_webhook_request_nonces`, `expire_stale_password_reset_requests`, `fn_favorite_items_no_archived_list`, `fn_favorite_items_assign_position`, `fn_favorite_items_assign_position` |
 | revoke | anon, authenticated, public | insert, update, delete | `v_products_public`, `v_products_public`, `v_site_product_techniques`, `v_site_product_techniques`, `v_site_price_bands` |
@@ -1364,7 +1365,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | public | execute | `public` |
 | revoke | public, anon | all | `registrar_envio_orcamento`, `vw_products_min_quantity`, `execute_role_migration_batch`, `mcp_kv_try_lock`, `zapp_catalog_stats`, `charge_mockup_credits_for_job`, `fn_generated_mockups_ensure_job`, `vw_products_min_quantity`, `acesso_auditar`, `tarefas_meu_colaborador_id`, `tarefas_pode`, `tarefas_pode_mudar_prazo`, `tarefas_eh_dia_util`, `tarefas_prazo_horas_uteis`, `tarefas_horas_uteis_entre` … +37 |
 | revoke | public, anon | execute | `is_admin`, `is_admin`, `is_admin_strict`, `can_view_all_sales`, `can_manage_quotes`, `revoke_all_user_tokens`, `is_seller_only`, `can_view_audit_logs`, `is_manager_or_admin` |
-| revoke | public, anon, authenticated | all | `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino`, `evento_fila_saude`, `quote_client_sends`, `record_public_token_failure`, `fn_get_spot_access_key`, `fn_resolve_supplier` … +130 |
+| revoke | public, anon, authenticated | all | `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino`, `evento_fila_saude`, `quote_client_sends`, `record_public_token_failure`, `fn_get_spot_access_key`, `fn_resolve_supplier` … +131 |
 | revoke | public, anon, authenticated | execute | `audit_rls_matrix`, `cleanup_expired_collection_trash`, `sync_external_connections_from_credentials`, `cron_invoke_edge`, `get_platform_failure_metrics`, `repair_ownership_orphans`, `revoke_all_user_tokens`, `sync_external_connections_from_credentials`, `set_quote_sent_at`, `prevent_non_admin_quote_item_price_change` |
 | revoke | service_role | all | `fn_stock_cost_history` |
 | revoke | service_role | execute | `classification_audit.apply_high_confidence_suggestions` |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b5742519b6c45f3bbe4b6544e13672764a1148a5",
+  "commit": "ba5b3e045dcfebd32fc97ad5cb6c423c779e3fe9",
   "branch": "main",
-  "data_commit": "2026-12-28T02:40:17Z",
+  "data_commit": "2026-12-28T19:48:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ba5b3e04",
+    "data": "2026-12-28",
+    "assunto": "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)"
+   },
    {
     "sha": "b5742519",
     "data": "2026-12-28",
@@ -126,14 +131,9 @@
     "sha": "102ba1ae",
     "data": "2026-12-26",
     "assunto": "feat(migrations): quatro migrations de pendencias e o gate de linter (#5994)"
-   },
-   {
-    "sha": "db201e72",
-    "data": "2026-12-26",
-    "assunto": "feat(edge-fn): contratos Zod compartilhados nas edges de auth (#5991)"
    }
   ],
-  "arquivos_mudados_7d": 734,
+  "arquivos_mudados_7d": 735,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 92
+    "mudancas": 93
    },
    {
     "pasta": "src/components/mockup",
@@ -199,23 +199,23 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 92
+    "mudancas": 93
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 38
+    "mudancas": 37
    },
    {
     "arquivo": "package.json",
-    "mudancas": 19
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 17
+    "mudancas": 20
    },
    {
     "arquivo": "package-lock.json",
     "mudancas": 17
+   },
+   {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13396,
-  "arquivos_codigo": 6720,
-  "linhas_codigo": 1222036,
+  "arquivos_total": 13402,
+  "arquivos_codigo": 6722,
+  "linhas_codigo": 1222334,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,11 +326,11 @@
   "hooks": 810,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3482,
+  "migrations": 3484,
   "cron_jobs": 195,
-  "testes": 3230,
+  "testes": 3231,
   "workflows": 94,
-  "scripts": 307,
+  "scripts": 308,
   "docs_md": 1762
  },
  "por_pasta": {
@@ -1242,6 +1242,10 @@
    "arquivos": 1,
    "linhas": 94
   },
+  "scripts/check-internal-functions-closed.mjs": {
+   "arquivos": 1,
+   "linhas": 179
+  },
   "scripts/check-invoke-direct-calls.mjs": {
    "arquivos": 1,
    "linhas": 228
@@ -1400,7 +1404,7 @@
   },
   "scripts/check-rls-no-policy-drift.mjs": {
    "arquivos": 1,
-   "linhas": 261
+   "linhas": 273
   },
   "scripts/check-route-error-element.mjs": {
    "arquivos": 1,
@@ -2263,8 +2267,8 @@
    "linhas": 89
   },
   "tests/scripts": {
-   "arquivos": 188,
-   "linhas": 31538
+   "arquivos": 189,
+   "linhas": 31645
   },
   "tests/search": {
    "arquivos": 1,
@@ -2698,25 +2702,25 @@
   },
   {
    "arquivo": "scripts/check-rls-no-policy-drift.mjs",
-   "linha": 123,
+   "linha": 124,
    "tipo": "TODO",
    "texto": "|PENDENTE|FALTA|PLACEHOLDER/i.test(entry.reason)) {"
   },
   {
    "arquivo": "scripts/check-rls-no-policy-drift.mjs",
-   "linha": 124,
+   "linha": 125,
    "tipo": "TODO",
    "texto": "'/'PENDENTE')`);"
   },
   {
    "arquivo": "scripts/check-rls-no-policy-drift.mjs",
-   "linha": 196,
+   "linha": 208,
    "tipo": "TODO",
    "texto": "documentar se é deny-all intencional ou RLS esquecida (verificar secdef_fn/cron_job)',"
   },
   {
    "arquivo": "scripts/check-rls-no-policy-drift.mjs",
-   "linha": 244,
+   "linha": 256,
    "tipo": "TODO",
    "texto": "\"), secdef_fn e/ou cron_job que escrevem na tabela.\\n' +"
   },
@@ -3010,13 +3014,13 @@
   },
   {
    "arquivo": "tests/scripts/check-rls-no-policy-drift.test.mjs",
-   "linha": 113,
+   "linha": 125,
    "tipo": "TODO",
    "texto": "', () => {"
   },
   {
    "arquivo": "tests/scripts/check-rls-no-policy-drift.test.mjs",
-   "linha": 116,
+   "linha": 128,
    "tipo": "TODO",
    "texto": "revisar', secdef_fn: null, cron_job: null }],"
   },

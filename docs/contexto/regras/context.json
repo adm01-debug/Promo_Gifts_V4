@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b5742519b6c45f3bbe4b6544e13672764a1148a5",
+  "sha": "ba5b3e045dcfebd32fc97ad5cb6c423c779e3fe9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-28 02:41 UTC",
-  "files_total": 13329,
-  "code_files": 11002,
-  "code_lines": 1576014
+  "generated_at": "2026-12-28 22:09 UTC",
+  "files_total": 13335,
+  "code_files": 11008,
+  "code_lines": 1577103
  },
  "version": "1.3.2",
- "facts_hash": "b0b00f5499ac4a39",
+ "facts_hash": "4485ea2a48fbddc6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -205,7 +205,7 @@
    "test:spot-customization-ingest:postgres": "python3 tests/sql/spot-customization-ingest/run-tests.py",
    "check:quote-rpc:canonical": "node scripts/check-quote-rpc-canonical-readiness.mjs",
    "test:quality": "TZ=America/Sao_Paulo vitest run --exclude 'tests/hooks/**'",
-   "test:ci-core": "TZ=America/Sao_Paulo STRICT_TEST_SIDE_EFFECTS=1 vitest run tests/contracts/migrated-endpoints.contract.test.ts src/lib/theme-presets.test.ts tests/components/products/ProductSparkline.labels.test.tsx src/pages/filters/__tests__/FiltersPage.sorting.test.tsx src/components/products/__tests__/ProductSortAccessibility.test.tsx tests/unit/supabase-schema-contract.test.ts tests/unit/favorites-migration.test.ts tests/unit/trending-score.test.ts tests/unit/variant-matching.test.ts tests/unit/text-utils.test.ts tests/unit/print-area-grouping.test.ts tests/unit/format.test.ts tests/unit/to-error-message.test.ts tests/unit/catalog-stock-status.test.ts tests/unit/masked-suffix.test.ts tests/unit/forecast.test.ts tests/unit/stock-chart-utils.test.ts tests/unit/novelty-dates.test.ts tests/unit/sensitive-masking.test.ts tests/unit/error-kind-inference.test.ts tests/unit/connection-error-copy.test.ts tests/unit/roles.test.ts tests/unit/supplier-colors.test.ts tests/unit/date-utils.test.ts tests/unit/format-utils.test.ts tests/unit/quote-status-config.test.ts tests/config/vitest-config-smoke.test.ts tests/config/e2e-http-status.test.ts tests/scripts/check-supabase-reference-catalog.test.mjs tests/scripts/check-migration-filename-contract.test.mjs tests/scripts/check-schema-reference-drift.test.mjs tests/scripts/check-result-contract.test.mjs tests/scripts/check-production-harnesses.test.mjs tests/scripts/check-dependency-audit.test.mjs tests/scripts/e2e-relevance.test.mjs tests/scripts/check-types-inventory-drift.test.mjs tests/scripts/check-pptx-image-parser-exposure.test.mjs tests/scripts/contexto-produtores.test.mjs tests/scripts/rpc-live-evidence-contract.test.mjs tests/scripts/check-service-role-rpc-consumers.test.mjs tests/scripts/strict-test-side-effects-contract.test.mjs tests/security/lint-0011-drift.test.ts tests/security/lint-0029-drift.test.ts tests/security/secdef-anon-drift.test.ts tests/security/security-definer-acl-gate.test.ts src/components/mockup/logo-editor/__tests__/LogoControls.test.tsx src/hooks/mockup/__tests__/mockupAreas.preserve.test.ts src/hooks/mockup/__tests__/mockupBatch.partial.test.ts src/hooks/mockup/__tests__/mockupDimensions.guard.test.ts src/hooks/mockup/__tests__/mockupEntry.params.test.ts src/hooks/mockup/__tests__/mockupGeneration.abort.test.ts src/hooks/mockup/__tests__/mockupRestore.selection.test.ts src/hooks/mockup/__tests__/useMockupGenerator.techniques.test.ts tests/components/mockup/acceptance/grupo1.acceptance.test.tsx tests/components/mockup/acceptance/grupo3.acceptance.test.tsx tests/components/mockup/acceptance/grupo4.acceptance.test.tsx tests/components/mockup/acceptance/grupo5.acceptance.test.tsx tests/components/mockup/acceptance/grupo6.acceptance.test.tsx tests/components/mockup/acceptance/grupo7.acceptance.test.tsx src/hooks/simulation/__tests__/useLogoColorAnalysis.test.ts src/components/mockup/__tests__/mockupA11y.slice2.test.tsx src/hooks/mockup/__tests__/mockupSelectionSnapshot.test.ts src/components/mockup/__tests__/MockupResultCard.states.test.tsx src/components/mockup/__tests__/MockupResultCard.preserved.test.tsx src/hooks/mockup/__tests__/mockupProjectSaved.test.ts src/pages/mockups/mockup-generator/__tests__/fichaDaAreaDaImagem.test.ts src/hooks/mockup/__tests__/trocaDeProjeto.test.ts tests/edge-functions/mockup-assistant.test.ts tests/security/crm-db-bridge-ownership.test.ts",
+   "test:ci-core": "TZ=America/Sao_Paulo STRICT_TEST_SIDE_EFFECTS=1 vitest run tests/contracts/migrated-endpoints.contract.test.ts src/lib/theme-presets.test.ts tests/components/products/ProductSparkline.labels.test.tsx src/pages/filters/__tests__/FiltersPage.sorting.test.tsx src/components/products/__tests__/ProductSortAccessibility.test.tsx tests/unit/supabase-schema-contract.test.ts tests/unit/favorites-migration.test.ts tests/unit/trending-score.test.ts tests/unit/variant-matching.test.ts tests/unit/text-utils.test.ts tests/unit/print-area-grouping.test.ts tests/unit/format.test.ts tests/unit/to-error-message.test.ts tests/unit/catalog-stock-status.test.ts tests/unit/masked-suffix.test.ts tests/unit/forecast.test.ts tests/unit/stock-chart-utils.test.ts tests/unit/novelty-dates.test.ts tests/unit/sensitive-masking.test.ts tests/unit/error-kind-inference.test.ts tests/unit/connection-error-copy.test.ts tests/unit/roles.test.ts tests/unit/supplier-colors.test.ts tests/unit/date-utils.test.ts tests/unit/format-utils.test.ts tests/unit/quote-status-config.test.ts tests/config/vitest-config-smoke.test.ts tests/config/e2e-http-status.test.ts tests/scripts/check-supabase-reference-catalog.test.mjs tests/scripts/check-migration-filename-contract.test.mjs tests/scripts/check-schema-reference-drift.test.mjs tests/scripts/check-result-contract.test.mjs tests/scripts/check-internal-functions-closed.test.mjs tests/scripts/check-production-harnesses.test.mjs tests/scripts/check-dependency-audit.test.mjs tests/scripts/e2e-relevance.test.mjs tests/scripts/check-types-inventory-drift.test.mjs tests/scripts/check-pptx-image-parser-exposure.test.mjs tests/scripts/contexto-produtores.test.mjs tests/scripts/rpc-live-evidence-contract.test.mjs tests/scripts/check-service-role-rpc-consumers.test.mjs tests/scripts/strict-test-side-effects-contract.test.mjs tests/security/lint-0011-drift.test.ts tests/security/lint-0029-drift.test.ts tests/security/secdef-anon-drift.test.ts tests/security/security-definer-acl-gate.test.ts src/components/mockup/logo-editor/__tests__/LogoControls.test.tsx src/hooks/mockup/__tests__/mockupAreas.preserve.test.ts src/hooks/mockup/__tests__/mockupBatch.partial.test.ts src/hooks/mockup/__tests__/mockupDimensions.guard.test.ts src/hooks/mockup/__tests__/mockupEntry.params.test.ts src/hooks/mockup/__tests__/mockupGeneration.abort.test.ts src/hooks/mockup/__tests__/mockupRestore.selection.test.ts src/hooks/mockup/__tests__/useMockupGenerator.techniques.test.ts tests/components/mockup/acceptance/grupo1.acceptance.test.tsx tests/components/mockup/acceptance/grupo3.acceptance.test.tsx tests/components/mockup/acceptance/grupo4.acceptance.test.tsx tests/components/mockup/acceptance/grupo5.acceptance.test.tsx tests/components/mockup/acceptance/grupo6.acceptance.test.tsx tests/components/mockup/acceptance/grupo7.acceptance.test.tsx src/hooks/simulation/__tests__/useLogoColorAnalysis.test.ts src/components/mockup/__tests__/mockupA11y.slice2.test.tsx src/hooks/mockup/__tests__/mockupSelectionSnapshot.test.ts src/components/mockup/__tests__/MockupResultCard.states.test.tsx src/components/mockup/__tests__/MockupResultCard.preserved.test.tsx src/hooks/mockup/__tests__/mockupProjectSaved.test.ts src/pages/mockups/mockup-generator/__tests__/fichaDaAreaDaImagem.test.ts src/hooks/mockup/__tests__/trocaDeProjeto.test.ts tests/edge-functions/mockup-assistant.test.ts tests/security/crm-db-bridge-ownership.test.ts",
    "test:ci-core:coverage": "TZ=America/Sao_Paulo vitest run tests/contracts/migrated-endpoints.contract.test.ts src/lib/theme-presets.test.ts tests/components/products/ProductSparkline.labels.test.tsx --coverage --coverage.include=src/lib/theme-presets.ts --coverage.include=src/components/products/ProductSparkline.tsx --coverage.reporter=text --coverage.reporter=json --coverage.reporter=json-summary --coverage.thresholds.lines=50 --coverage.thresholds.functions=50 --coverage.thresholds.branches=30 --coverage.thresholds.statements=50",
    "ci:local": "node scripts/ci-local/index.mjs run",
    "ci:local:list": "node scripts/ci-local/index.mjs list",
@@ -1190,10 +1190,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4285,
+   ".sql": 4289,
    ".ts": 3751,
    ".tsx": 2461,
-   ".mjs": 472,
+   ".mjs": 474,
    ".py": 34,
    ".js": 7
   },
@@ -60338,7 +60338,7 @@
     "args": "",
     "returns": "event_trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261225120000_rollback.sql",
+    "src": "supabase/rollbacks/20270102145000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE obj record; func_name text; func_args text; is_secdef boolean; is_whitelisted boolean; BEGIN FOR obj IN SELECT object_type, schema_name, object_identity, objid FROM pg_event_trigger_ddl_commands() WHERE object_type IN ('function', 'procedure') AND schema_name = 'public' LOOP SELECT p.prosecdef INTO is_secdef FROM pg_proc p WHERE p.oid = obj.objid; IF NOT is_secdef THEN CONTINUE; END IF; SELECT p.proname, pg_get_function_identity_arguments(p.oid) INTO func_name, func_args FROM pg_proc p WHERE p.oid = obj.objid; is_whitelisted := func_name IN ( 'fn_super_filtro', 'fn_super_filtro_facets', 'fn_super_filtro_opcoes', 'fn_super_filtro_price_range', 'fn_super_filtro_product_ids', 'fn_get_al …",
@@ -78232,6 +78232,20 @@
      "v_deal",
      "v_items",
      "v_quote"
+    ]
+   },
+   "fn_lockdown_esteira_rpcs_internas": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270102145000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE r record; v_oid regprocedure; v_fechadas integer := 0; v_ausentes text[] := '{}'; v_abertas text[] := '{}'; BEGIN FOR r IN SELECT assinatura FROM public.esteira_rpcs_protegidas ORDER BY assinatura LOOP v_oid := to_regprocedure(r.assinatura); IF v_oid IS NULL THEN v_ausentes := v_ausentes || r.assinatura; CONTINUE; END IF; EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', v_oid); EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', v_oid); v_fechadas := v_fechadas + 1; END LOOP; FOR r IN SELECT assinatura FROM public.esteira_rpcs_protegidas ORDER BY assinatura LOOP v_oid := to_regprocedure(r.assinatura); CONTINUE WHEN v_oid IS NULL; IF has_func …",
+    "raises": [],
+    "tables": [
+     "PUBLIC",
+     "esteira_rpcs_protegidas"
     ]
    },
    "update_notification_updated_at": {
@@ -99731,6 +99745,8 @@
    "supabase/migrations/20270102120000_fecha_custo_products.sql",
    "supabase/migrations/20270102130000_estoque_asia_prata_vinculo_por_variante.sql",
    "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+   "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+   "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
    "supabase/migrations/20270102150000_suppliers_leitura_por_coluna.sql",
    "supabase/migrations/20270102160000_record_platform_failure_sem_returning.sql",
    "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
@@ -100217,6 +100233,8 @@
    "supabase/rollbacks/20270102120000_rollback.sql",
    "supabase/rollbacks/20270102130000_rollback.sql",
    "supabase/rollbacks/20270102140000_rollback.sql",
+   "supabase/rollbacks/20270102145000_rollback.sql",
+   "supabase/rollbacks/20270102145100_rollback.sql",
    "supabase/rollbacks/20270102150000_rollback.sql",
    "supabase/rollbacks/20270102160000_rollback.sql",
    "supabase/rollbacks/20270103100000_rollback.sql",
@@ -124701,6 +124719,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "record_platform_failure",
     "objkind": "function",
@@ -128554,6 +128588,22 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20270102120000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102145000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102145100_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -148324,8 +148374,8 @@
   },
   {
    "module": "scripts",
-   "files": 323,
-   "lines": 71312,
+   "files": 324,
+   "lines": 71503,
    "tables": [
     "a",
     "b",
@@ -148362,6 +148412,7 @@
     "check-critical-coverage.mjs: SUMMARY_PATH, TOLERANCE_PP, CRITICAL_MODULES, TRACKED_FILES, findCoverageEntry, getMetricSnapshot",
     "check-dependency-audit.mjs: RISK_REVIEW_DEADLINE, REVIEWED_MINIMATCH_VIA, REVIEWED_MINIMATCH_EFFECTS, REVIEWED_MINIMATCH_RANGES, REVIEWED_GLOB_BRACES_VIA, REVIEWED_GLOB_BRACES_EFFECTS",
     "check-edge-verify-jwt-allowlist.mjs: normalizeFunctions, loadAllowlist, diff",
+    "check-internal-functions-closed.mjs: SINCE, protectedSignatures, protectedNames, findStaticReopenings, liveSql, checkInternalFunctionsClosed",
     "check-ledger-manifest-drift.mjs: declaredVersionOf, localVersions, parseBaseline, loadBaseline, computeDriftCandidates",
     "check-ledger-statements-gate.mjs: isCanonicalVersion, asStatementsArray, hasStatements, loadAllowlist, isHistoricallyExempt, findMissingStatements",
     "check-migration-filename-contract.mjs: ROOT, MIGRATIONS_RELATIVE_DIR, BASELINE_RELATIVE_PATH, RECONCILED_BASELINE_RELATIVE_PATH, MIGRATION_PATH_PREFIX, CANONICAL_FILENAME_RE",
@@ -148387,8 +148438,7 @@
     "check-types-inventory-drift.mjs: DEFAULT_BASE_REF, DEFAULT_ALLOWLIST_PATH, readFileAtGitRef, diffInventories, loadRemovalAllowlist, diffContracts",
     "check-vercel-promotion-gate.mjs: avaliar",
     "check-workflow-contracts.mjs: checkC1Permissions, hasPullRequestTrigger, checkC2Concurrency, checkC3Timeout, checkC4NoDeadBranches, checkC5NoInjection",
-    "ci-performance-gate.ts: TestResult, METRICS_FILE, THRESHOLDS, isStrictRun, evaluate, loadResults",
-    "cron-failure-check.mjs: schedulePeriodMinutes"
+    "ci-performance-gate.ts: TestResult, METRICS_FILE, THRESHOLDS, isStrictRun, evaluate, loadResults"
    ],
    "docs": [
     "append-edge-deploy-receipt.mjs: !/usr/bin/env node",
@@ -148507,6 +148557,7 @@
     "scripts/check-headers-mirror.mjs",
     "scripts/check-iframe-sandbox.mjs",
     "scripts/check-indexed-access-ratchet.mjs",
+    "scripts/check-internal-functions-closed.mjs",
     "scripts/check-invoke-direct-calls.mjs",
     "scripts/check-ledger-manifest-drift.mjs",
     "scripts/check-ledger-statements-gate.mjs",
@@ -148516,8 +148567,7 @@
     "scripts/check-log-login-attempt-contract.mjs",
     "scripts/check-migration-filename-contract.mjs",
     "scripts/check-migration-path-references.mjs",
-    "scripts/check-migration-receipts.mjs",
-    "scripts/check-migrations-sync-log-gate.mjs"
+    "scripts/check-migration-receipts.mjs"
    ]
   },
   {
@@ -150561,8 +150611,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3479,
-   "lines": 301713,
+   "files": 3481,
+   "lines": 302103,
    "tables": [
     "...",
     "admin_audit_log",
@@ -150676,8 +150726,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 484,
-   "lines": 39030,
+   "files": 486,
+   "lines": 39431,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -150852,8 +150902,8 @@
   },
   {
    "module": "tests",
-   "files": 1250,
-   "lines": 198545,
+   "files": 1251,
+   "lines": 198652,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -156741,6 +156791,9 @@
     "scripts/maintenance/maintenance.unit.mjs"
    ],
    "MOCK_CALLS": [
+    "tests/scripts/live-gates-credentials.test.mjs"
+   ],
+   "MOCK_INTERNAS": [
     "tests/scripts/live-gates-credentials.test.mjs"
    ],
    "MOCK_ROWS": [
@@ -328455,6 +328508,38 @@
     "name": "valida DATABASE_URL canônica, decodifica a senha e rejeita banco arbitrário"
    },
    {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "migrations"
+   },
+   {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "lê os nomes da lista protegida"
+   },
+   {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "não julga migration anterior ao fechamento"
+   },
+   {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "o repositório está limpo e a lista não encolheu"
+   },
+   {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "banco"
+   },
+   {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "cobra no banco cada assinatura que a migration declarou, com a versão dela"
+   },
+   {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "reprova o que o banco apontar"
+   },
+   {
+    "file": "tests/scripts/check-internal-functions-closed.test.mjs",
+    "name": "banco sem problema passa; erro de rede não vira verde"
+   },
+   {
     "file": "tests/scripts/check-ledger-manifest-drift.test.mjs",
     "name": "declaredVersionOf"
    },
@@ -333013,6 +333098,10 @@
    {
     "file": "tests/scripts/live-gates-credentials.test.mjs",
     "name": "com credencial e API fora do ar (500): inconclusivo, não verde"
+   },
+   {
+    "file": "tests/scripts/live-gates-credentials.test.mjs",
+    "name": "com credencial e função interna aberta no banco: reprova"
    },
    {
     "file": "tests/scripts/live-gates-credentials.test.mjs",
@@ -357521,7 +357610,7 @@
     "args": "",
     "returns": "event_trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261225120000_rollback.sql",
+    "src": "supabase/rollbacks/20270102145000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE obj record; func_name text; func_args text; is_secdef boolean; is_whitelisted boolean; BEGIN FOR obj IN SELECT object_type, schema_name, object_identity, objid FROM pg_event_trigger_ddl_commands() WHERE object_type IN ('function', 'procedure') AND schema_name = 'public' LOOP SELECT p.prosecdef INTO is_secdef FROM pg_proc p WHERE p.oid = obj.objid; IF NOT is_secdef THEN CONTINUE; END IF; SELECT p.proname, pg_get_function_identity_arguments(p.oid) INTO func_name, func_args FROM pg_proc p WHERE p.oid = obj.objid; is_whitelisted := func_name IN ( 'fn_super_filtro', 'fn_super_filtro_facets', 'fn_super_filtro_opcoes', 'fn_super_filtro_price_range', 'fn_super_filtro_product_ids', 'fn_get_al …",
@@ -375417,6 +375506,20 @@
      "v_quote"
     ]
    },
+   "fn_lockdown_esteira_rpcs_internas": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270102145000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE r record; v_oid regprocedure; v_fechadas integer := 0; v_ausentes text[] := '{}'; v_abertas text[] := '{}'; BEGIN FOR r IN SELECT assinatura FROM public.esteira_rpcs_protegidas ORDER BY assinatura LOOP v_oid := to_regprocedure(r.assinatura); IF v_oid IS NULL THEN v_ausentes := v_ausentes || r.assinatura; CONTINUE; END IF; EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', v_oid); EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', v_oid); v_fechadas := v_fechadas + 1; END LOOP; FOR r IN SELECT assinatura FROM public.esteira_rpcs_protegidas ORDER BY assinatura LOOP v_oid := to_regprocedure(r.assinatura); CONTINUE WHEN v_oid IS NULL; IF has_func …",
+    "raises": [],
+    "tables": [
+     "PUBLIC",
+     "esteira_rpcs_protegidas"
+    ]
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -392157,6 +392260,8 @@
    "supabase/rollbacks/20261224232000_rollback.sql",
    "supabase/rollbacks/20261226120000_rollback.sql",
    "supabase/rollbacks/20270102120000_rollback.sql",
+   "supabase/rollbacks/20270102145000_rollback.sql",
+   "supabase/rollbacks/20270102145100_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
@@ -392199,6 +392304,7 @@
    "tests/rls/no-empty-rls-policies.test.ts",
    "tests/rls/owner-only-tables-rls.test.ts",
    "tests/scripts/check-edge-authorization.test.mjs",
+   "tests/scripts/check-internal-functions-closed.test.mjs",
    "tests/scripts/check-ledger-statements-gate.test.mjs",
    "tests/scripts/check-quote-rpc-canonical-readiness.test.mjs",
    "tests/scripts/check-restore-seller-cart-rpc.test.mjs",
@@ -392526,6 +392632,7 @@
    "fn_link_asia_colors_from_bronze",
    "fn_link_cf_image",
    "fn_link_sm_colors_from_title",
+   "fn_lockdown_esteira_rpcs_internas",
    "fn_log_search_analytics",
    "fn_magazine_public_token",
    "fn_match_canonical_color",
@@ -416943,6 +417050,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "record_platform_failure",
     "objkind": "function",
@@ -420796,6 +420919,22 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20270102120000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102145000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102145100_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -452751,6 +452890,30 @@
    ],
    "doc": "!/usr/bin/env node"
   },
+  "scripts/check-internal-functions-closed.mjs": {
+   "path": "scripts/check-internal-functions-closed.mjs",
+   "lines": 179,
+   "exports": [
+    "const SINCE",
+    "function protectedSignatures",
+    "function protectedNames",
+    "function findStaticReopenings",
+    "function liveSql",
+    "function checkInternalFunctionsClosed",
+    "function formatProblems"
+   ],
+   "params": [
+    {
+     "name": "SINCE",
+     "value": "'20270102145000'"
+    },
+    {
+     "name": "LIST_TABLE",
+     "value": "'esteira_rpcs_protegidas'"
+    }
+   ],
+   "doc": "!/usr/bin/env node"
+  },
   "scripts/check-invoke-direct-calls.mjs": {
    "path": "scripts/check-invoke-direct-calls.mjs",
    "lines": 228,
@@ -453469,7 +453632,7 @@
   },
   "scripts/check-rls-no-policy-drift.mjs": {
    "path": "scripts/check-rls-no-policy-drift.mjs",
-   "lines": 261,
+   "lines": 273,
    "doc": "!/usr/bin/env node",
    "calc_fns": [
     {
@@ -576260,6 +576423,14 @@
    "lines": 58,
    "uses_service_role": true
   },
+  "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql": {
+   "path": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+   "lines": 258
+  },
+  "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql": {
+   "path": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+   "lines": 132
+  },
   "supabase/migrations/20270102150000_suppliers_leitura_por_coluna.sql": {
    "path": "supabase/migrations/20270102150000_suppliers_leitura_por_coluna.sql",
    "lines": 25
@@ -578385,6 +578556,16 @@
   "supabase/rollbacks/20270102140000_rollback.sql": {
    "path": "supabase/rollbacks/20270102140000_rollback.sql",
    "lines": 10
+  },
+  "supabase/rollbacks/20270102145000_rollback.sql": {
+   "path": "supabase/rollbacks/20270102145000_rollback.sql",
+   "lines": 286,
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20270102145100_rollback.sql": {
+   "path": "supabase/rollbacks/20270102145100_rollback.sql",
+   "lines": 115,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20270102150000_rollback.sql": {
    "path": "supabase/rollbacks/20270102150000_rollback.sql",
@@ -598673,6 +598854,26 @@
     "valida DATABASE_URL canônica, decodifica a senha e rejeita banco arbitrário"
    ]
   },
+  "tests/scripts/check-internal-functions-closed.test.mjs": {
+   "path": "tests/scripts/check-internal-functions-closed.test.mjs",
+   "lines": 84,
+   "is_test": true,
+   "rule_comments": [
+    "scripts/check-internal-functions-closed.mjs: função interna fechada não pode reabrir."
+   ],
+   "doc": "scripts/check-internal-functions-closed.mjs: função interna fechada não pode reabrir.",
+   "tests": [
+    "migrations",
+    "lê os nomes da lista protegida",
+    "não julga migration anterior ao fechamento",
+    "o repositório está limpo e a lista não encolheu",
+    "banco",
+    "cobra no banco cada assinatura que a migration declarou, com a versão dela",
+    "reprova o que o banco apontar",
+    "banco sem problema passa; erro de rede não vira verde"
+   ],
+   "uses_service_role": true
+  },
   "tests/scripts/check-ledger-manifest-drift.test.mjs": {
    "path": "tests/scripts/check-ledger-manifest-drift.test.mjs",
    "lines": 209,
@@ -599314,7 +599515,7 @@
   },
   "tests/scripts/check-rls-no-policy-drift.test.mjs": {
    "path": "tests/scripts/check-rls-no-policy-drift.test.mjs",
-   "lines": 208,
+   "lines": 220,
    "is_test": true,
    "doc": "Testa scripts/check-rls-no-policy-drift.mjs (P200-E045): gate que detecta tabelas com RLS habilitada e ZERO policies fora de .security/rls-no-policy-allowlist.json. O script não exporta funções (main() roda direto no import), então os testes de integração rodam via CLI real (spawnSync), isolados em …",
    "temporal": [
@@ -601055,10 +601256,11 @@
   },
   "tests/scripts/live-gates-credentials.test.mjs": {
    "path": "tests/scripts/live-gates-credentials.test.mjs",
-   "lines": 99,
+   "lines": 110,
    "is_test": true,
    "env": [
     "MOCK_CALLS",
+    "MOCK_INTERNAS",
     "MOCK_ROWS",
     "MOCK_STATUS"
    ],
@@ -601068,6 +601270,7 @@
     "com credencial: consulta a Management API e reprova tabela nova sem policy",
     "com credencial e banco igual à allowlist: passa",
     "com credencial e API fora do ar (500): inconclusivo, não verde",
+    "com credencial e função interna aberta no banco: reprova",
     "check-migration-receipts --gate",
     "sem credencial: continua estático",
     "com credencial: migration aplicada há >24h sem recibo reprova",
@@ -606074,10 +606277,29 @@
   }
  },
  "git": {
-  "sha": "b5742519b6c45f3bbe4b6544e13672764a1148a5",
+  "sha": "ba5b3e045dcfebd32fc97ad5cb6c423c779e3fe9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "ba5b3e0",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)",
+    "files": [
+     "package.json",
+     "scripts/check-internal-functions-closed.mjs",
+     "scripts/check-rls-no-policy-drift.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+     "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+     "supabase/rollbacks/20270102145000_rollback.sql",
+     "supabase/rollbacks/20270102145100_rollback.sql",
+     "tests/scripts/check-internal-functions-closed.test.mjs",
+     "tests/scripts/check-rls-no-policy-drift.test.mjs",
+     "tests/scripts/live-gates-credentials.test.mjs"
+    ]
+   },
    {
     "sha": "b574251",
     "date": "2026-12-27",
@@ -606715,23 +606937,16 @@
      "tests/sql/envio-orcamento/run-tests.py",
      "tests/sql/envio-orcamento/test.sql"
     ]
-   },
-   {
-    "sha": "35bb90e",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(secure-upload): arte do cliente fica na pasta do próprio dono (#5954)",
-    "files": [
-     "supabase/functions/secure-upload/index.path-por-dono.test.ts",
-     "supabase/functions/secure-upload/index.ts",
-     "tests/edge-functions/secure-upload.path-por-dono.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    5
+    6
+   ],
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    4
    ],
    [
     "package-lock.json",
@@ -606752,14 +606967,6 @@
    [
     "src/lib/quotes/quotesLifecycleCall.ts",
     3
-   ],
-   [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    3
-   ],
-   [
-    "supabase/functions/secure-upload/index.ts",
-    2
    ],
    [
     "supabase/functions/tests/contract-envelope_test.ts",
@@ -606807,6 +607014,10 @@
    ],
    [
     "src/hooks/intelligence/__tests__/productBatchLoader.test.ts",
+    2
+   ],
+   [
+    "src/hooks/intelligence/productBatchLoader.ts",
     2
    ]
   ]

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 307,
+ "total": 308,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -895,6 +895,15 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/check-internal-functions-closed.mjs",
+   "descricao": "* check-internal-functions-closed.mjs",
+   "linhas": 179,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/check-invoke-direct-calls.mjs",
    "descricao": "* check-invoke-direct-calls — Onda 18 gate.",
    "linhas": 228,
@@ -1372,7 +1381,7 @@
   {
    "arquivo": "scripts/check-rls-no-policy-drift.mjs",
    "descricao": "* check-rls-no-policy-drift.mjs  (P200-E045)",
-   "linhas": 261,
+   "linhas": 273,
    "env": [],
    "npm_scripts": [
     "check:rls-no-policy",
