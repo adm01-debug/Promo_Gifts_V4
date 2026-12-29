@@ -28,6 +28,14 @@ export const DEFAULT_COMMERCIAL_RULES: CommercialRules = {
 
 export const COMMERCIAL_RULES_KEY = ['quote-commercial-rules'] as const;
 
+/** A regra é da tabela `quote_commercial_rules`; o teto de validade veio depois dela. */
+type RulesRow = {
+  default_discount_percent: number;
+  min_order_value: number;
+  min_order_mode: string;
+  validity_days?: number | null;
+};
+
 export function useCommercialRules() {
   const qc = useQueryClient();
 
@@ -35,31 +43,36 @@ export function useCommercialRules() {
     queryKey: COMMERCIAL_RULES_KEY,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<CommercialRules> => {
+      // `*` e não a lista de colunas: assim a leitura não quebra se o teto ainda não subiu
       const { data, error } = await supabase
         .from('quote_commercial_rules')
-        .select('default_discount_percent, min_order_value, min_order_mode, validity_days')
+        .select('*')
         .single();
       if (error) throw error;
-      setQuoteValidityDays(data.validity_days);
+      const row = data as unknown as RulesRow;
+      const validityDays = Number(row.validity_days ?? DEFAULT_QUOTE_VALIDITY_DAYS);
+      setQuoteValidityDays(validityDays);
       return {
-        defaultDiscountPercent: Number(data.default_discount_percent),
-        minOrderValue: Number(data.min_order_value),
-        minOrderMode: data.min_order_mode === 'bloquear' ? 'bloquear' : 'avisar',
-        validityDays: data.validity_days,
+        defaultDiscountPercent: Number(row.default_discount_percent),
+        minOrderValue: Number(row.min_order_value),
+        minOrderMode: row.min_order_mode === 'bloquear' ? 'bloquear' : 'avisar',
+        validityDays,
       };
     },
   });
 
   const save = useMutation({
     mutationFn: async (next: CommercialRules) => {
+      const patch: Record<string, unknown> = {
+        default_discount_percent: next.defaultDiscountPercent,
+        min_order_value: next.minOrderValue,
+        min_order_mode: next.minOrderMode,
+      };
+      // o teto só vai quando a coluna existe no banco; antes disso ele vale pelo padrão
+      if (query.data?.validityDays !== undefined) patch.validity_days = next.validityDays;
       const { data, error } = await supabase
         .from('quote_commercial_rules')
-        .update({
-          default_discount_percent: next.defaultDiscountPercent,
-          min_order_value: next.minOrderValue,
-          min_order_mode: next.minOrderMode,
-          validity_days: next.validityDays,
-        })
+        .update(patch as never)
         .eq('singleton', true)
         .select('singleton');
       if (error) throw error;
