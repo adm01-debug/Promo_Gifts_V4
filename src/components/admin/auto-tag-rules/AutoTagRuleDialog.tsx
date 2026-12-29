@@ -112,14 +112,14 @@ export function AutoTagRuleDialog({ open, rule, tags, saving, onClose, onSave }:
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Tipo</Label>
+              <Label htmlFor="atr-type">Tipo</Label>
               <Select
                 value={form.rule_type}
                 onValueChange={(v) => {
                   if (isEngineRuleType(v)) changeType(v);
                 }}
               >
-                <SelectTrigger data-testid="atr-type">
+                <SelectTrigger id="atr-type" data-testid="atr-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -133,12 +133,12 @@ export function AutoTagRuleDialog({ open, rule, tags, saving, onClose, onSave }:
             </div>
 
             <div className="space-y-1.5">
-              <Label>Condição</Label>
+              <Label htmlFor="atr-operator">Condição</Label>
               <Select
                 value={form.condition_operator}
                 onValueChange={(v) => set('condition_operator', v)}
               >
-                <SelectTrigger data-testid="atr-operator">
+                <SelectTrigger id="atr-operator" data-testid="atr-operator">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -180,9 +180,9 @@ export function AutoTagRuleDialog({ open, rule, tags, saving, onClose, onSave }:
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Tag aplicada</Label>
+              <Label htmlFor="atr-tag">Tag aplicada</Label>
               <Select value={form.tag_slug} onValueChange={(v) => set('tag_slug', v)}>
-                <SelectTrigger data-testid="atr-tag">
+                <SelectTrigger id="atr-tag" data-testid="atr-tag">
                   <SelectValue placeholder="Escolha a tag" />
                 </SelectTrigger>
                 <SelectContent>

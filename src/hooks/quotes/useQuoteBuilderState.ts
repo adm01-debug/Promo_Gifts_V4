@@ -45,8 +45,8 @@ import * as QuoteCalc from '@/logic/quotes/calculations';
 import { calculateMarkedSubtotal } from './quoteHelpers';
 import { isValidQuoteTransition, getQuoteStatusLabel } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
-
 import { logger } from '@/lib/logger';
+import { useQuoteValidUntil } from './useQuoteBuilderState.validity';
 import { trackQuoteHandoff } from '@/lib/telemetry/quoteHandoffTelemetry';
 import { useQuoteDeliveryHandlers } from './useQuoteDeliveryHandlers';
 
@@ -94,7 +94,7 @@ export function useQuoteBuilderState() {
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
   const [validityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
-  const [validUntil, setValidUntil] = useState(defaultQuoteValidUntil);
+  const [validUntil, setValidUntil] = useQuoteValidUntil();
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);
   const [negotiationMarkup, setNegotiationMarkup] = useState(0);
@@ -605,7 +605,6 @@ export function useQuoteBuilderState() {
     currentMarginPercent,
   } = useQuoteBuilderCalcs({ items, realSubtotal, subtotal, discountAmount });
 
-
   // BUG-032 FIX: Clamp amount-mode discount when markup decreases below discountValue.
   // FIX-E09: notify the user when the clamp actually fires so they're not surprised.
   useEffect(() => {
@@ -950,7 +949,7 @@ export function useQuoteBuilderState() {
     isEditMode,
     navigate,
     clearAutoSave,
-    setClientId,
+    setValidUntil,
     setContactId,
     setCompanyInfo,
     setContactInfo,

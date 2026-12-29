@@ -15,11 +15,12 @@ beforeAll(() => {
   writeFileSync(
     mock,
     `import { appendFileSync } from 'node:fs';
-globalThis.fetch = async (url) => {
+globalThis.fetch = async (url, init) => {
   if (process.env.MOCK_CALLS) appendFileSync(process.env.MOCK_CALLS, String(url) + '\\n');
   const status = Number(process.env.MOCK_STATUS || 200);
   if (status !== 200) return new Response('x', { status });
-  return new Response(process.env.MOCK_ROWS || '[]', { status: 200 });
+  const internas = String(init?.body ?? '').includes('esteira_rpcs_protegidas');
+  return new Response((internas ? process.env.MOCK_INTERNAS : process.env.MOCK_ROWS) || '[]', { status: 200 });
 };
 `,
   );
@@ -67,6 +68,16 @@ describe('check-rls-no-policy-drift --gate', () => {
   it('com credencial e API fora do ar (500): inconclusivo, não verde', () => {
     const r = run(S, { ...live, MOCK_STATUS: '500' });
     expect(r.status).toBe(2);
+  });
+
+  it('com credencial e função interna aberta no banco: reprova', () => {
+    const r = run(S, {
+      ...live,
+      MOCK_ROWS: JSON.stringify(allowlist()),
+      MOCK_INTERNAS: JSON.stringify([{ problema: 'função aberta: public.rotina_exemplo()' }]),
+    });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('public.rotina_exemplo()');
   });
 });
 

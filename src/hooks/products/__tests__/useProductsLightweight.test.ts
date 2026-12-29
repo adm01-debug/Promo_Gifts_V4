@@ -100,9 +100,9 @@ describe('mapLightweightToProduct', () => {
     expect(result.price).toBe(19.99);
   });
 
-  it('price fallback: usa cost_price quando sale_price e nulo', () => {
+  it('price: sem sale_price fica 0; o custo nunca vira preço', () => {
     const result = mapLightweightToProduct(makeLW({ sale_price: null, cost_price: 8.5 }) as never);
-    expect(result.price).toBe(8.5);
+    expect(result.price).toBe(0);
   });
 
   it('price: retorna 0 quando ambos nulos', () => {

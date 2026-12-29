@@ -94,6 +94,15 @@ export function sanitizeImportRow(row: ImportRow): Record<string, unknown> {
   return out;
 }
 
+const temCusto = (row: { cost_price?: unknown }): boolean => Number(row.cost_price) > 0;
+
+/** Em upsert, linha sem custo sai sem a coluna: enviar nulo apagaria o custo já gravado. */
+function semCustoVazio(row: Record<string, unknown>): Record<string, unknown> {
+  if (temCusto(row)) return row;
+  const { cost_price: _custo, ...resto } = row;
+  return resto;
+}
+
 export interface BatchImportProgress {
   total: number;
   processed: number;
@@ -159,14 +168,16 @@ export async function executeBatchImport(
 ): Promise<BatchImportResult> {
   // Um pedido de upsert/insert em lote exige as mesmas chaves em todas as linhas. Lotes são
   // faixas contíguas da planilha: abre-se um novo quando a presença de `ships_separately`
-  // muda ou o lote chega a CHUNK_SIZE. Assim a ordem da planilha vale entre pedidos.
+  // (ou de custo, em upsert) muda ou o lote chega a CHUNK_SIZE. Assim a ordem da planilha
+  // vale entre pedidos.
   const chunks: ImportRow[][] = [];
   for (const row of rows) {
     const atual = chunks[chunks.length - 1];
     const mesmaForma =
       atual !== undefined &&
       atual.length < CHUNK_SIZE &&
-      (atual[0].ships_separately !== undefined) === (row.ships_separately !== undefined);
+      (atual[0].ships_separately !== undefined) === (row.ships_separately !== undefined) &&
+      (mode !== 'upsert' || temCusto(atual[0]) === temCusto(row));
     if (mesmaForma) atual.push(row);
     else chunks.push([row]);
   }
@@ -198,7 +209,12 @@ export async function executeBatchImport(
         // updated instead of a 23505 unique violation; batch_insert is a plain INSERT.
         operation: mode === 'upsert' ? 'upsert' : 'batch_insert',
         // sanitizeImportRow folds the phantom image_url AND injects organization_id (RLS).
-        data: chunk.map(sanitizeImportRow) as unknown as Record<string, unknown>,
+        data: chunk
+          .map(sanitizeImportRow)
+          .map((row) => (mode === 'upsert' ? semCustoVazio(row) : row)) as unknown as Record<
+          string,
+          unknown
+        >,
         ...(mode === 'upsert' ? { onConflict: 'sku' } : {}),
       });
 
@@ -224,6 +240,7 @@ export async function executeBatchImport(
           message: `${chunk.length - insertedCount} registros não foram processados`,
         });
       }
+
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido';
       logger.error(`[batch-import] Chunk ${chunkIndex} failed:`, err);
