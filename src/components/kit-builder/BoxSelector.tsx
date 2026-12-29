@@ -19,7 +19,6 @@ import {
   HelpCircle,
   Sparkles,
   Pencil,
-  MessagesSquare,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -60,7 +59,6 @@ export function BoxSelector({
   allBoxes,
   selectedBox,
   kitItems = [],
-  kitName,
   isLoading,
   filters,
   onFiltersChange,
@@ -101,23 +99,6 @@ export function BoxSelector({
   useEffect(() => {
     setSearchValue(filters.search || '');
   }, [filters.search]);
-
-  const handleTalkToSales = () => {
-    const lines: string[] = [];
-    lines.push(`*${kitName?.trim() || 'Kit personalizado'}*`);
-    lines.push('');
-    kitItems.forEach((item) => {
-      lines.push(`\u2022 ${item.quantity}x ${item.name}`);
-    });
-    lines.push('');
-    lines.push(`Total: ${kitItemsQuantity} itens`);
-    if (boxes.length === 0) {
-      lines.push(
-        'Observa\u00e7\u00e3o: nenhuma caixa est\u00e1 dispon\u00edvel com os filtros atuais.',
-      );
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
-  };
 
   const handleSearchChange = (value: string) => {
     setSearchValue(value);
@@ -895,15 +876,6 @@ export function BoxSelector({
                   <strong className="text-foreground">{Math.round(kitItemsVolume)} cm³</strong>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full gap-1.5 text-xs"
-                onClick={handleTalkToSales}
-              >
-                <MessagesSquare className="h-3.5 w-3.5" />
-                Falar com o comercial
-              </Button>
             </div>
           )}
 

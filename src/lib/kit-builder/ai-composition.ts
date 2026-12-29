@@ -40,6 +40,24 @@ function boxScore(box: KitBox, keywords: string[]): number {
   );
 }
 
+/** Existe alguma combinação de caixa e itens dentro da faixa de preço? */
+function isBudgetReachable(
+  ranked: ReadonlyArray<{ item: KitItem }>,
+  boxes: readonly KitBox[],
+  minBudget: number,
+  maxBudget: number,
+): boolean {
+  const itemPrices = ranked.map(({ item }) => item.price).sort((a, b) => a - b);
+  const boxPrices = boxes.filter(hasKnownKitPrice).map((box) => box.price);
+  const cheapestItem = itemPrices[0];
+  if (cheapestItem === undefined || boxPrices.length === 0) return false;
+  const richest = itemPrices.slice(-TARGET_ITEMS).reduce((total, price) => total + price, 0);
+  return (
+    Math.min(...boxPrices) + cheapestItem <= maxBudget &&
+    Math.max(...boxPrices) + richest >= minBudget
+  );
+}
+
 /**
  * Resolves AI semantics against catalog facts. The model never supplies IDs,
  * prices, stock or fit decisions: those always come from the current catalog
@@ -57,36 +75,6 @@ export function resolveKitAICompositions(
     ? Math.max(0, brief.target_price_brl.max)
     : Number.POSITIVE_INFINITY;
   if (minBudget > maxBudget) return [];
-  // Sem caixa ou item que caiba no teto, nenhuma composicao e possivel: responde
-  // vazio sem percorrer o catalogo (o ranking e a parte cara da busca).
-  const cheapestBox = catalogBoxes
-    .filter(hasKnownKitPrice)
-    .reduce<number | null>((cheapest, box) => {
-      if (!Number.isFinite(box.price) || box.price < 0) return cheapest;
-      return cheapest === null || box.price < cheapest ? box.price : cheapest;
-    }, null);
-  const cheapestItem = catalogItems
-    .filter(
-      (item) => hasKnownKitPrice(item) && Number.isFinite(item.price) && item.price >= 0,
-    )
-    .filter((item) => item.stock !== 0)
-    .reduce<number | null>((cheapest, item) => {
-      return cheapest === null || item.price < cheapest ? item.price : cheapest;
-    }, null);
-  if (cheapestBox === null || cheapestItem === null) return [];
-  if (cheapestBox + cheapestItem > maxBudget) return [];
-  // Teto realista do kit: caixa mais barata + os itens mais caros que cabem em
-  // TARGET_ITEMS. Um unico item caro nao representa o kit, e o teto antigo
-  // (caixa + item mais caro) descartava catalogos baratos mas validos
-  // (3 x R$ 30 + caixa de R$ 15 = R$ 105 num piso de R$ 100).
-  const richestItemsTotal = catalogItems
-    .filter((item) => hasKnownKitPrice(item) && Number.isFinite(item.price) && item.price >= 0)
-    .filter((item) => item.stock !== 0)
-    .map((item) => item.price)
-    .sort((left, right) => right - left)
-    .slice(0, TARGET_ITEMS)
-    .reduce((total, price) => total + price, 0);
-  if (cheapestBox + richestItemsTotal < minBudget) return [];
   const rankedItems = catalogItems
     .filter(
       (item) =>
@@ -109,6 +97,9 @@ export function resolveKitAICompositions(
 
   const alternatives: KitAIComposition[] = [];
   const signatures = new Set<string>();
+  if (!isBudgetReachable(rankedItems, catalogBoxes, minBudget, maxBudget)) return alternatives;
+  // Pontos de partida diferentes costumam escolher os mesmos itens: não recalcula.
+  const tried = new Set<string>();
 
   // Search every ranked starting point until enough valid alternatives are
   // found. Compatibility can invalidate several high-scoring products, so
@@ -119,11 +110,12 @@ export function resolveKitAICompositions(
     seed < rankedItems.length && alternatives.length < MAX_ALTERNATIVES;
     seed += 1
   ) {
-    const rotated = [...rankedItems.slice(seed), ...rankedItems.slice(0, seed)];
     const selected: KitItem[] = [];
     let itemTotal = 0;
-    for (const { item } of rotated) {
-      if (selected.length >= TARGET_ITEMS) break;
+    for (let offset = 0; offset < rankedItems.length; offset += 1) {
+      const entry = rankedItems[(seed + offset) % rankedItems.length];
+      if (selected.length >= TARGET_ITEMS || !entry) break;
+      const { item } = entry;
       if (selected.some((candidate) => candidate.id === item.id)) continue;
       // Keep room for a package whenever possible. If the budget is too low,
       // an empty result is safer than inventing a price or silently exceeding it.
@@ -132,6 +124,12 @@ export function resolveKitAICompositions(
       itemTotal += item.price;
     }
     if (selected.length === 0) continue;
+    const selection = selected
+      .map((item) => item.id)
+      .sort()
+      .join(',');
+    if (tried.has(selection)) continue;
+    tried.add(selection);
 
     // Explore every subset of the (at most four) relevant items. This small,
     // bounded backtracking step reserves the package budget without an

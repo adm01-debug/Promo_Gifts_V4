@@ -103,12 +103,8 @@ describe('revisão do kit', () => {
     });
     act(() => result.current.nextStep());
     expect(result.current.wizardState.currentStep).toBe('personalization');
-    act(() => {
-      result.current.goToStep('items');
-    });
-    act(() => {
-      result.current.goToStep('personalization');
-    });
+    act(() => result.current.goToStep('items'));
+    act(() => result.current.goToStep('personalization'));
     expect(result.current.wizardState.currentStep).toBe('personalization');
   });
 

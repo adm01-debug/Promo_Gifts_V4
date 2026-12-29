@@ -41,8 +41,6 @@ interface BoxComparisonDialogProps {
   recommendations: BoxRecommendation[];
   /** Best candidate according to the same deterministic rank used in the selector. */
   recommendedBoxId?: string;
-  /** Peso total da composicao montada, para avisar quando estoura a caixa. */
-  compositionWeight?: number;
   onSelect: (box: KitBox) => void;
 }
 
@@ -51,7 +49,6 @@ export function BoxComparisonDialog({
   onOpenChange,
   recommendations,
   recommendedBoxId,
-  compositionWeight,
   onSelect,
 }: BoxComparisonDialogProps) {
   const ties = recommendedBoxId ? tiedNames(recommendations, recommendedBoxId) : [];
@@ -80,7 +77,7 @@ export function BoxComparisonDialog({
         )}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {recommendations.map((recommendation) => {
-            const { box, status, usagePercent, compatibility } = recommendation;
+            const { box, status, usagePercent, compatibility, compositionWeight } = recommendation;
             // Empate total não elege vencedora: o aviso acima diz com quem empata.
             const isRecommended = box.id === recommendedBoxId && ties.length === 0;
             const overweight = Boolean(

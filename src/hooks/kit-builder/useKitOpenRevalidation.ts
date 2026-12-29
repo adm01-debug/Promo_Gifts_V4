@@ -4,6 +4,7 @@ import type { KitBox, KitItem } from '@/lib/kit-builder';
 import { buildKitRevalidationMessages } from '@/lib/kit-builder/revalidation-messages';
 import { validateKitPricesForQuote } from '@/hooks/kit-builder/useKitPriceValidation';
 import { validateKitStockForQuote } from '@/hooks/kit-builder/useKitStockValidation';
+import { useKitMarkUsed } from '@/hooks/kit-builder/useKitMarkUsed';
 import { logger } from '@/lib/logger';
 
 /**
@@ -25,6 +26,7 @@ export function useKitOpenRevalidation({
 }) {
   const checkedRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
+  useKitMarkUsed(scope);
 
   // Só descarta o aviso se a tela fechou; mudar items/box durante a consulta não pode perdê-lo.
   useEffect(() => {

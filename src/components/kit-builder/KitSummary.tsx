@@ -1,4 +1,3 @@
-import { hasKnownKitPrices } from '@/lib/kit-builder/pricing-availability';
 /**
  * Kit Summary — Refactored orchestrator
  * Sub-components extracted to ./kit-summary/
@@ -8,12 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertTriangle } from 'lucide-react';
 import { KitMarginSimulator } from './KitMarginSimulator';
+import { KitPriceHistoryCard } from './KitPriceHistoryCard';
 import { KitVisualPreview } from './KitVisualPreview';
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { DiscontinuedItemsAlert } from './DiscontinuedItemsAlert';
 import { useKitStockValidation, type KitStockStatus } from '@/hooks/kit-builder';
 import {
-  calculateTotalKitPrice,
   getKitItemLineId,
   type KitIdentity,
   type KitState,
@@ -23,10 +22,12 @@ import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 import { useKitFreightPlan, type LeadTimeQuoteItemInput } from '@/hooks/freight';
 import type { FreightKit } from '@/lib/freight/fromKit';
-import type { FreightPlan } from '@/lib/freight';
+import { useKitFinalPricing } from '@/hooks/kit-builder/useKitFinalPricing';
+import type { KitPdfExtras } from '@/utils/kitPdfGenerator';
 import { KitIdentificationCard } from './kit-summary/KitIdentificationCard';
 import { KitStatsCards } from './kit-summary/KitStatsCards';
 import { KitCompositionCard } from './kit-summary/KitCompositionCard';
+import { KitStockCheckedAt } from './kit-summary/KitStockCheckedAt';
 import { KitPricingCard } from './kit-summary/KitPricingCard';
 import { KitActionsBar } from './kit-summary/KitActionsBar';
 import { KitValidationChecklist } from './kit-summary/KitValidationChecklist';
@@ -49,7 +50,7 @@ interface KitSummaryProps {
   onKitNameChange: (name: string) => void;
   onKitQuantityChange: (quantity: number) => void;
   onAddToQuote?: () => void;
-  onExportPDF?: (freightPlan?: FreightPlan | null) => void;
+  onExportPDF?: (extras?: KitPdfExtras) => void;
   isAddingToQuote?: boolean;
   currentKitId?: string;
   quoteClient?: Partial<ClientData>;
@@ -64,7 +65,6 @@ interface KitSummaryProps {
   onFixIssue?: (target: KitValidationTarget) => void;
   /** Troca uma linha que saiu do catálogo. */
   onReplaceLine?: (line: { isBox: boolean; lineId: string }) => void;
-  /** Remove do kit a linha escolhida no menu da composição. */
   onRemoveItem?: (lineId: string) => void;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
@@ -100,8 +100,12 @@ export function KitSummary({
   priceRefresh,
 }: KitSummaryProps) {
   const { box, items, personalization } = kitState;
-  const pricesKnown = hasKnownKitPrices(kitState);
-  const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
+  const { pricesKnown, pricing, discount, discountFor, discountError, finalTotal, finalUnitPrice } =
+    useKitFinalPricing(kitState, kitQuantity);
+  // A apresentação ao cliente mostra o mesmo investimento do orçamento.
+  const presentedState = discount
+    ? { ...kitState, totalPrice: kitState.totalPrice - discount.amount }
+    : kitState;
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const freightKit = useMemo<FreightKit>(
     () => ({
@@ -147,6 +151,9 @@ export function KitSummary({
     stockByProduct,
     hasStockIssues,
     stockStatus,
+    stockCheckedAt,
+    isRefreshingStock,
+    refreshStock,
   } = useKitStockValidation(items, box, kitQuantity);
 
   return (
@@ -176,13 +183,14 @@ export function KitSummary({
           {onNotesChange && (
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Observações</CardTitle>
+                <CardTitle className="text-base">Observação interna</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1">
                 <Textarea
                   value={notes}
                   maxLength={NOTES_MAX_LENGTH}
-                  placeholder="Informações adicionais para o time de orçamento..."
+                  aria-label="Observação interna"
+                  placeholder="Recado para a equipe: não sai na proposta do cliente."
                   onChange={(e) => onNotesChange(e.target.value.slice(0, NOTES_MAX_LENGTH))}
                 />
                 <p className="text-right text-xs text-muted-foreground">
@@ -192,10 +200,15 @@ export function KitSummary({
             </Card>
           )}
           <KitConflictAlerts kitState={kitState} />
-          <DiscontinuedItemsAlert items={items} />
+          <DiscontinuedItemsAlert items={items} box={kitState.box} onReplace={onReplaceLine} />
+          <KitStockCheckedAt
+            checkedAt={stockCheckedAt}
+            isRefreshing={isRefreshingStock}
+            onRefresh={refreshStock}
+          />
 
           {stockStatus === 'checking' && (
-            <Card className="border-warning bg-warning/5">
+            <Card className="border-warning bg-warning/5" aria-live="polite">
               <CardContent className="pt-6">
                 <h4 className="mb-1 flex items-center gap-2 font-medium text-warning">
                   <AlertTriangle className="h-4 w-4" /> Verificando estoque
@@ -208,7 +221,7 @@ export function KitSummary({
           )}
 
           {stockStatus === 'unknown' && (
-            <Card className="border-destructive bg-destructive/5">
+            <Card className="border-destructive bg-destructive/5" role="alert">
               <CardContent className="pt-6">
                 <h4 className="mb-1 flex items-center gap-2 font-medium text-destructive">
                   <AlertTriangle className="h-4 w-4" /> Não foi possível validar o estoque
@@ -284,7 +297,7 @@ export function KitSummary({
           <KitVisualPreview kitState={kitState} />
           <SimilarKitsWidget currentSkus={items.map((i) => i.sku)} />
           <KitPresentablePreview
-            kitState={kitState}
+            kitState={presentedState}
             kitQuantity={kitQuantity}
             kitName={kitName}
             currentKitId={currentKitId}
@@ -296,12 +309,21 @@ export function KitSummary({
             kitQuantity={kitQuantity}
             onKitQuantityChange={onKitQuantityChange}
             priceRefresh={priceRefresh}
+            discountFor={discountFor}
+            discountError={discountError}
           />
+          {pricesKnown && pricing.personalizationPriced && (
+            <KitPriceHistoryCard
+              kitType={kitState.kitType}
+              unitPrice={pricing.unitPrice}
+              currentKitId={currentKitId}
+            />
+          )}
           {/* Sem o preço da gravação, a margem seria simulada sobre um total incompleto. */}
           {pricesKnown && pricing.personalizationPriced && (
             <KitMarginSimulator
-              unitPrice={pricing.unitPrice}
-              totalPrice={pricing.total}
+              unitPrice={finalUnitPrice}
+              totalPrice={finalTotal}
               kitQuantity={kitQuantity}
             />
           )}
@@ -362,7 +384,7 @@ export function KitSummary({
           </div>
         )}
         <KitPresentablePreview
-          kitState={kitState}
+          kitState={presentedState}
           kitQuantity={kitQuantity}
           kitName={kitName}
           currentKitId={currentKitId}
@@ -381,13 +403,16 @@ export function KitSummary({
           kitName={kitName}
           kitTag={kitState.identity?.tag}
           kitQuantity={kitQuantity}
-          unitPrice={pricing.unitPrice}
-          total={pricing.total}
+          unitPrice={finalUnitPrice}
+          total={finalTotal}
           items={items}
           onAddToQuote={onAddToQuote}
-          onExportPDF={onExportPDF ? () => onExportPDF(freightPlan.plan) : undefined}
+          onExportPDF={
+            onExportPDF ? () => onExportPDF({ freightPlan: freightPlan.plan, discount }) : undefined
+          }
           onSaveDraft={onSaveDraft}
           isSavingDraft={isSavingDraft}
+          isFreightLoading={freightPlan.isLoading}
         />
       </div>
     </div>

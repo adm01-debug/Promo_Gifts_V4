@@ -78,7 +78,7 @@ export function KitAISuggestionPreview({
       {loading ? (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          Gerando a próxima sugestão; a anterior continua aqui até ela chegar.
+          Gerando nova sugestão; a anterior continua aqui até ela chegar.
         </p>
       ) : (
         stale && (

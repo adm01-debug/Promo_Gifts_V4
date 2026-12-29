@@ -73,7 +73,7 @@ export function isOverdue(reminder: FollowUpReminder, now: Date = new Date()): b
 export function reminderTypeLabel(type: ReminderType): string {
   switch (type) {
     case 'no_view':
-      return 'Enviado, sem resposta';
+      return 'Cliente não abriu';
     case 'no_response':
       return 'Visto, sem resposta';
     case 'expiring':

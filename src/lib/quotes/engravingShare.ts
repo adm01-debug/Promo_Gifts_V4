@@ -19,12 +19,15 @@ export function engravingShareAboveLimit(item: ItemComGravacao): number | null {
   const gravacao = (item.personalizations ?? [])
     .filter((p) => !p.supplier_engraved)
     .reduce((soma, p) => {
-      if (p.total_cost != null) return soma + p.total_cost;
+      if (typeof p.total_cost === 'number' && Number.isFinite(p.total_cost)) {
+        return soma + p.total_cost;
+      }
+      const setup = p.setup_cost ?? 0;
       const calculado = calcPersonalizationTotalCost(
         { unitCost: p.unit_cost, setupCost: p.setup_cost },
         item.quantity,
       );
-      return soma + Math.max(calculado, p.setup_cost ?? 0);
+      return soma + Math.max(calculado, setup);
     }, 0);
 
   if (toCents(gravacao) <= toCents(valorItem) * ENGRAVING_SHARE_WARNING) return null;

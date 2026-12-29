@@ -53,23 +53,20 @@ export function useKitVariants(kitMasterId: string | undefined) {
       kitQuantity: number;
     }) => {
       if (!kitMasterId) throw new Error('Kit master não definido');
-      // Posição vem do MAIOR sort_order gravado, não do tamanho da lista: com
-      // variante removida no meio, `length` reusa posição e embaralha a ordem.
+      // A contagem em cache repetia a posição depois de remover uma variante ou
+      // com o kit aberto em duas abas: a próxima posição vem do banco.
       const { data: last, error: lastError } = await supabase
         .from('kit_variants')
         .select('sort_order')
         .eq('kit_master_id', kitMasterId)
+        .order('sort_order', { ascending: false })
         .limit(1)
         .maybeSingle();
       if (lastError) throw lastError;
-      const nextOrder = Math.max(
-        Number((last as { sort_order?: number } | null)?.sort_order ?? -1) + 1,
-        variants.length,
-      );
       const payload = {
         kit_master_id: kitMasterId,
         label,
-        sort_order: nextOrder,
+        sort_order: last ? (last.sort_order ?? 0) + 1 : 0,
         box_data: kitState.box ? (structuredClone(kitState.box) as unknown as Json) : null,
         items_data: structuredClone(kitState.items) as unknown as Json,
         personalization_data: structuredClone(kitState.personalization) as unknown as Json,

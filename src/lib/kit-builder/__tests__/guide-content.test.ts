@@ -5,8 +5,8 @@ describe('guia do Kit Maker', () => {
   it('explica os dois percursos com exemplo', () => {
     const chapter = getKitMakerGuideChapter('paths');
 
-    expect(chapter?.content).toMatch(/começar pelos itens/i);
-    expect(chapter?.content).toMatch(/começar pela caixa/i);
+    expect(chapter?.content).toMatch(/Começar pelos itens/);
+    expect(chapter?.content).toMatch(/Começar pela caixa/);
     expect(chapter?.content).toMatch(/Exemplo/);
   });
 
