@@ -1,6 +1,6 @@
 -- =============================================================================
--- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20261224231000
--- Gerado em 2026-12-15T22:45:06.535Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
+-- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20270102145000
+-- Gerado em 2026-12-29T08:19:48.920Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
 -- Uso exclusivo: ponto de partida do replay do db-schema-drift-check.
 -- NÃO é migration: não aplicar em produção, não copiar para supabase/migrations/.
 -- Não contém: dados, jobs do pg_cron, storage, vault, schema auth, publications,
@@ -1006,6 +1006,168 @@ $$;
 ALTER FUNCTION "public"."_get_user_primary_role"("_user_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."acesso_auditar"("p_entidade" "text", "p_entidade_id" "text", "p_acao" "text", "p_colaborador_id" "uuid" DEFAULT NULL::"uuid", "p_antes" "jsonb" DEFAULT NULL::"jsonb", "p_depois" "jsonb" DEFAULT NULL::"jsonb", "p_origem" "text" DEFAULT 'app'::"text", "p_tenant_id" "uuid" DEFAULT NULL::"uuid") RETURNS bigint
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id bigint;
+begin
+  if nullif(btrim(coalesce(p_entidade, '')), '') is null
+     or nullif(btrim(coalesce(p_acao, '')), '') is null then
+    raise exception 'auditoria_sem_entidade_ou_acao' using errcode = '22023';
+  end if;
+  insert into public.acesso_auditoria
+    (tenant_id, entidade, entidade_id, acao, colaborador_id, ator_user_id, antes, depois, origem)
+  values
+    (p_tenant_id, btrim(p_entidade), p_entidade_id, btrim(p_acao),
+     coalesce(p_colaborador_id, public.acesso_meu_colaborador_id()), auth.uid(),
+     p_antes, p_depois, coalesce(p_origem, 'app'))
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."acesso_auditar"("p_entidade" "text", "p_entidade_id" "text", "p_acao" "text", "p_colaborador_id" "uuid", "p_antes" "jsonb", "p_depois" "jsonb", "p_origem" "text", "p_tenant_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."acesso_chefe_id"("p_time_id" "text") RETURNS "uuid"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select u.chefe_id
+    from public.acesso_usuario u
+   where u.time_id = p_time_id
+     and u.chefe_id is not null
+     and u.ativo
+   limit 1
+$$;
+
+
+ALTER FUNCTION "public"."acesso_chefe_id"("p_time_id" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."acesso_meu_colaborador_id"() RETURNS "uuid"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select u.colaborador_id
+    from public.acesso_usuario u
+   where (u.user_id = auth.uid() or u.auth_user_id = auth.uid())
+     and u.ativo
+     and (u.valido_ate is null or u.valido_ate > now())
+$$;
+
+
+ALTER FUNCTION "public"."acesso_meu_colaborador_id"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."acesso_meus_papeis"("p_sistema" "text" DEFAULT NULL::"text") RETURNS TABLE("sistema" "text", "papel" "text", "origem" "text")
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  with eu as (select public.acesso_meu_colaborador_id() as id),
+  direto as (
+    select p.sistema, p.papel, 'proprio'::text as origem
+      from public.acesso_papeis p, eu
+     where p.colaborador_id = eu.id
+       and p.ativo
+       and (p.valido_ate is null or p.valido_ate > now())
+       and (p_sistema is null or p.sistema = p_sistema)
+  ),
+  delegado as (
+    select p.sistema, p.papel, 'delegado'::text as origem
+      from public.acesso_delegacao d
+      join public.acesso_papeis p on p.colaborador_id = d.de_colaborador
+      , eu
+     where d.para_colaborador = eu.id
+       and d.revogada_em is null
+       and now() between d.inicio and d.fim
+       and (cardinality(d.papeis) = 0 or p.papel = any (d.papeis))
+       and p.ativo
+       and (p.valido_ate is null or p.valido_ate > now())
+       and (p_sistema is null or p.sistema = p_sistema)
+  )
+  select * from direto
+  union
+  select * from delegado;
+$$;
+
+
+ALTER FUNCTION "public"."acesso_meus_papeis"("p_sistema" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."acesso_minha_conta_id"() RETURNS "uuid"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select u.user_id
+    from public.acesso_usuario u
+   where (u.user_id = auth.uid() or u.auth_user_id = auth.uid())
+     and u.ativo
+     and (u.valido_ate is null or u.valido_ate > now())
+$$;
+
+
+ALTER FUNCTION "public"."acesso_minha_conta_id"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."acesso_pode"("p_entidade" "text", "p_acao" "text", "p_alvo" "uuid" DEFAULT NULL::"uuid", "p_time" "text" DEFAULT NULL::"text", "p_sistema" "text" DEFAULT NULL::"text", "p_escopo" "text" DEFAULT 'P'::"text") RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_sistema text := coalesce(nullif(btrim(coalesce(p_sistema, '')), ''), nullif(btrim(coalesce(p_entidade, '')), ''));
+  v_eu      uuid := public.acesso_meu_colaborador_id();
+  v_time    text;
+begin
+  if p_entidade is null or btrim(p_entidade) = '' or p_acao is null or btrim(p_acao) = '' then
+    raise exception 'acesso_pode_sem_entidade_ou_acao' using errcode = '22023';
+  end if;
+  if public.acesso_tem_papel('*', v_sistema) or public.acesso_tem_papel('admin', v_sistema) then
+    return true;
+  end if;
+  if v_eu is null then
+    return false;                                   -- sem conta valida: negado
+  end if;
+  if p_escopo = 'P' then
+    return p_alvo is not null and p_alvo = v_eu;
+  end if;
+  if p_escopo = 'T' then
+    select u.time_id into v_time from public.acesso_usuario u where u.colaborador_id = v_eu;
+    return v_time is not null and (p_time is null or p_time = v_time);
+  end if;
+  if p_escopo = 'D' then
+    return exists (
+      select 1 from public.acesso_delegacao d
+       where d.para_colaborador = v_eu
+         and d.de_colaborador = p_alvo
+         and d.revogada_em is null
+         and now() between d.inicio and d.fim);
+  end if;
+  raise exception 'acesso_pode_escopo_invalido: %', p_escopo using errcode = '22023';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."acesso_pode"("p_entidade" "text", "p_acao" "text", "p_alvo" "uuid", "p_time" "text", "p_sistema" "text", "p_escopo" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."acesso_tem_papel"("p_papel" "text", "p_sistema" "text" DEFAULT NULL::"text") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select exists (
+    select 1 from public.acesso_meus_papeis(p_sistema) m
+     where m.papel = p_papel or m.papel = '*'
+  )
+$$;
+
+
+ALTER FUNCTION "public"."acesso_tem_papel"("p_papel" "text", "p_sistema" "text") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."acquire_ai_quota"("_user_id" "uuid", "_function_name" "text", "_model" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
@@ -1502,7 +1664,7 @@ $$;
 ALTER FUNCTION "public"."audit_mcp_api_keys_changes"() OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."audit_mcp_api_keys_changes"() IS 'Trigger de auditoria de MCP API keys. Executável apenas pelo trigger owner. T28 piloto Fase 3.';
+COMMENT ON FUNCTION "public"."audit_mcp_api_keys_changes"() IS 'LEGADO (catalogado 2026-12-18, mantido, nao apagar): nenhum gatilho a usa; mesma via paralela de log_mcp_key_changes e audit_mcp_key_insert (piloto "T28 Fase 3" nunca ativado). A auditoria viva e a da aplicacao em admin_audit_log (supabase/functions/mcp-keys-issue/index.ts), lida por src/components/admin/security/keys/audit/useMcpAuditFeed.ts. Religar as tres duplicaria o feed. || Anterior: Trigger de auditoria de MCP API keys. Executavel apenas pelo trigger owner. T28 piloto Fase 3.';
 
 
 
@@ -1526,7 +1688,7 @@ $$;
 ALTER FUNCTION "public"."audit_mcp_key_insert"() OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."audit_mcp_key_insert"() IS 'Trigger de auditoria de MCP key INSERT. service_role apenas. T28 piloto Fase 3.';
+COMMENT ON FUNCTION "public"."audit_mcp_key_insert"() IS 'LEGADO (catalogado 2026-12-18, mantido, nao apagar): nenhum gatilho a usa; ver log_mcp_key_changes e audit_mcp_api_keys_changes. A auditoria de emissao de chave ja acontece na aplicacao (supabase/functions/mcp-keys-issue/index.ts grava admin_audit_log com resource_type = mcp_api_key). || Anterior: Trigger de auditoria de MCP key INSERT. service_role apenas. T28 piloto Fase 3.';
 
 
 
@@ -2558,6 +2720,98 @@ ALTER FUNCTION "public"."charge_mockup_credits_for_job"() OWNER TO "postgres";
 
 
 COMMENT ON FUNCTION "public"."charge_mockup_credits_for_job"() IS 'Cobra o credito do job quando ele entra em processing: garante a conta, valida saldo e agora tambem daily_limit e monthly_limit, debita e registra a transacao.';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."chaves_mestras_aplicar"() RETURNS TABLE("tabela" "text", "coluna" "text", "acao" "text")
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'public'
+    AS $$
+declare
+  alvo record;
+  indice text;
+  existe boolean;
+begin
+  for alvo in
+    select a.tabela, r.coluna, r.tipo, r.comentario
+      from public.chave_mestra_alvo a
+      join public.chave_mestra_registro r on r.entidade = a.entidade
+     order by a.tabela
+  loop
+    if to_regclass(alvo.tabela) is null then
+      return query select alvo.tabela, alvo.coluna, 'tabela_inexistente'::text;
+      continue;
+    end if;
+
+    select exists (
+      select 1 from pg_attribute
+       where attrelid = to_regclass(alvo.tabela)
+         and attname = alvo.coluna
+         and attnum > 0
+         and not attisdropped
+    ) into existe;
+
+    if existe then
+      return query select alvo.tabela, alvo.coluna, 'ja_existia'::text;
+    else
+      execute format('alter table %s add column %I %s', alvo.tabela, alvo.coluna, alvo.tipo);
+      return query select alvo.tabela, alvo.coluna, 'coluna_criada'::text;
+    end if;
+
+    indice := format('ix_%s_%s', replace(alvo.tabela, '.', '_'), alvo.coluna);
+    execute format('create index if not exists %I on %s (%I)', indice, alvo.tabela, alvo.coluna);
+    execute format('comment on column %s.%I is %L', alvo.tabela, alvo.coluna, alvo.comentario);
+  end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."chaves_mestras_aplicar"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."chaves_mestras_aplicar"() IS 'E039: para cada alvo declarado em chave_mestra_alvo, garante coluna da chave do dono, índice e comentário. Não altera dado.';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."chaves_sem_dono"() RETURNS TABLE("tabela" "text", "entidade" "text", "coluna" "text", "dono" "text", "sem_chave" bigint, "total" bigint)
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'public'
+    AS $$
+declare
+  alvo record;
+  faltam bigint;
+  tudo bigint;
+begin
+  for alvo in
+    select a.tabela, a.entidade, r.coluna, r.dono
+      from public.chave_mestra_alvo a
+      join public.chave_mestra_registro r on r.entidade = a.entidade
+     order by a.tabela
+  loop
+    if to_regclass(alvo.tabela) is null then
+      continue;
+    end if;
+    if not exists (
+      select 1 from pg_attribute
+       where attrelid = to_regclass(alvo.tabela)
+         and attname = alvo.coluna
+         and attnum > 0
+         and not attisdropped
+    ) then
+      continue;
+    end if;
+    execute format('select count(*) filter (where %I is null), count(*) from %s', alvo.coluna, alvo.tabela)
+       into faltam, tudo;
+    return query select alvo.tabela, alvo.entidade, alvo.coluna, alvo.dono, faltam, tudo;
+  end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."chaves_sem_dono"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."chaves_sem_dono"() IS 'E039: uma linha por tabela declarada, com quantos registros estão sem a chave do dono.';
 
 
 
@@ -8215,8 +8469,7 @@ CREATE OR REPLACE FUNCTION "public"."cleanup_old_logs"("p_days_to_keep" integer 
 DECLARE
     v_deleted_count INTEGER;
 BEGIN
-    DELETE FROM public.system_logs
-    WHERE created_at < NOW() - (p_days_to_keep || ' days')::INTERVAL;
+    PERFORM 1 WHERE false;
     
     GET DIAGNOSTICS v_deleted_count = ROW_COUNT;
     
@@ -8299,7 +8552,7 @@ COMMENT ON FUNCTION "public"."cleanup_rate_limits"() IS 'DUPLICATA (2026-12-09):
 
 CREATE OR REPLACE FUNCTION "public"."cleanup_security_logs"() RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   _token_failures_deleted      int := 0;
@@ -8309,39 +8562,26 @@ DECLARE
   _ip_expired_deleted          int := 0;
 BEGIN
   WITH d AS (
-    DELETE FROM public.public_token_failures 
-    WHERE created_at < now() - INTERVAL '90 days' RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _token_failures_deleted FROM d;
 
   WITH d AS (
-    DELETE FROM public.bot_detection_log 
-    WHERE created_at < now() - INTERVAL '90 days' RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _bot_log_deleted FROM d;
 
-  -- admin_audit_log: retenção harmonizada para 90 dias (era 365d — inconsistente)
-  WITH d AS (
-    DELETE FROM public.admin_audit_log 
-    WHERE created_at < now() - INTERVAL '90 days'
-      AND action != 'client_error'
-    RETURNING 1
-  )
-  SELECT count(*) INTO _audit_log_deleted FROM d;
+  -- admin_audit_log: auditoria nunca é apagada por idade (regra do dono). A chave
+  -- admin_audit_log_deleted continua no retorno, sempre 0.
 
   -- client_error: retenção agressiva de 7 dias (ruído de dev)
   WITH d AS (
-    DELETE FROM public.admin_audit_log 
-    WHERE action = 'client_error'
-      AND created_at < now() - INTERVAL '7 days'
-    RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _client_errors_deleted FROM d;
 
   WITH d AS (
-    DELETE FROM public.ip_access_control
-    WHERE expires_at IS NOT NULL AND expires_at < now() - INTERVAL '30 days'
-    RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _ip_expired_deleted FROM d;
 
@@ -9240,6 +9480,8 @@ CREATE TABLE IF NOT EXISTS "public"."quotes" (
     "freight_mix_mode" "text",
     "show_freight_plan_to_client" boolean DEFAULT false NOT NULL,
     "issuer_company_id" "uuid",
+    "crm_deal_id" "uuid",
+    "crm_synced_at" timestamp with time zone,
     CONSTRAINT "chk_quotes_discount_approval_status" CHECK ((("discount_approval_status" IS NULL) OR ("discount_approval_status" = ANY (ARRAY['pending'::"text", 'approved'::"text", 'rejected'::"text", 'expired'::"text"])))),
     CONSTRAINT "quotes_freight_mix_mode_check" CHECK ((("freight_mix_mode" IS NULL) OR ("freight_mix_mode" = ANY (ARRAY['misturar'::"text", 'separar'::"text"])))),
     CONSTRAINT "quotes_freight_plan_shape_check" CHECK ((("freight_plan" IS NULL) OR (("jsonb_typeof"("freight_plan") = 'object'::"text") AND ("pg_column_size"("freight_plan") < 262144)))),
@@ -9359,6 +9601,14 @@ COMMENT ON COLUMN "public"."quotes"."show_freight_plan_to_client" IS 'true = o b
 
 
 COMMENT ON COLUMN "public"."quotes"."issuer_company_id" IS 'DD-133: empresa que vai faturar; sai no rodape da proposta. NULL = proposta sem CNPJ/razao social.';
+
+
+
+COMMENT ON COLUMN "public"."quotes"."crm_deal_id" IS 'Negócio do CRM interno gerado pelo envio ao CRM (public.crm_deals.id).';
+
+
+
+COMMENT ON COLUMN "public"."quotes"."crm_synced_at" IS 'Última vez que o orçamento foi enviado ao CRM interno.';
 
 
 
@@ -10301,6 +10551,21 @@ COMMENT ON FUNCTION "public"."cron_invoke_edge"("p_url_secret_name" "text", "p_b
 
 
 
+CREATE OR REPLACE FUNCTION "public"."current_aal"() RETURNS "text"
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'public'
+    AS $$
+  SELECT coalesce(nullif(auth.jwt() ->> 'aal', ''), 'aal1');
+$$;
+
+
+ALTER FUNCTION "public"."current_aal"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."current_aal"() IS 'AAL efetivo da sessão atual (aal1 quando o claim não vem). P0 auth-rbac linha 2.';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."current_user_role"() RETURNS "text"
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'public'
@@ -11104,6 +11369,537 @@ $$;
 
 
 ALTER FUNCTION "public"."ensure_single_primary_video"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."evento_inbox_ao_receber"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  begin
+    perform public.evento_inbox_processar(new.evento_id, null);
+  exception when others then
+    null;                                     -- erro ja em evento_inbox_erros
+  end;
+  return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."evento_inbox_ao_receber"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."evento_inbox_processar"("p_evento_id" "uuid", "p_processar" "text" DEFAULT NULL::"text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+declare
+  i         public.evento_inbox%rowtype;
+  v_fn      text := coalesce(nullif(btrim(coalesce(p_processar, '')), ''), 'public.tarefas_processar_evento');
+  v_ret     jsonb;
+begin
+  select * into i from public.evento_inbox where evento_id = p_evento_id;
+  if not found or i.processado_em is not null then
+    return null;
+  end if;
+  -- Sem a funcao (sistema sem tratador em SQL, ou copia do kit sem o tarefas):
+  -- o evento fica na inbox para o tratador futuro. Nao e erro do emissor.
+  -- O tratador do kit tem 4 argumentos (id, tipo, origem, dados), todos ja
+  -- lidos da linha em `i`; a assinatura de 1 argumento nunca existiu.
+  if v_fn = 'public.tarefas_processar_evento' then
+    if to_regprocedure(v_fn || '(uuid,text,text,jsonb)') is null then
+      return null;
+    end if;
+  elsif to_regprocedure(v_fn || '(uuid)') is null then
+    return null;
+  end if;
+  begin
+    if v_fn = 'public.tarefas_processar_evento' then
+      -- Os ids universais entram nas regras como campos de `dados` (mesma
+      -- mescla que a edge tarefas-inbox faz em inbox.ts); os de `dados` vencem.
+      v_ret := public.tarefas_processar_evento(p_evento_id, i.tipo, i.origem, coalesce(i.ids, '{}'::jsonb) || coalesce(i.dados, '{}'::jsonb));
+    else
+      execute format('select to_jsonb(%s($1))', v_fn) into v_ret using p_evento_id;
+    end if;
+  exception when others then
+    insert into public.evento_inbox_erros (evento_id, tipo, erro)
+    values (i.evento_id, i.tipo, left(SQLERRM, 2000))
+    on conflict (evento_id) do update
+      set erro = excluded.erro,
+          tentativas = public.evento_inbox_erros.tentativas + 1,
+          ultimo_em = now(),
+          resolvido_em = null;
+    return null;
+  end;
+  update public.evento_inbox set processado_em = now() where evento_id = p_evento_id;
+  update public.evento_inbox_erros set resolvido_em = now()
+   where evento_id = p_evento_id and resolvido_em is null;
+  return v_ret;
+end;
+$_$;
+
+
+ALTER FUNCTION "public"."evento_inbox_processar"("p_evento_id" "uuid", "p_processar" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_cron_valido"("p_token" "text") RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if p_token is null or length(p_token) < 32 or to_regclass('vault.decrypted_secrets') is null then
+    return false;
+  end if;
+  return exists (
+    select 1 from vault.decrypted_secrets s
+     where s.name = 'promo_eventos_cron_secret' and s.decrypted_secret = p_token
+  );
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_cron_valido"("p_token" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."eventos_cron_valido"("p_token" "text") IS 'Confere o x-cron-secret do job promo-eventos-despachante contra promo_eventos_cron_secret no Vault. Agendado pela 20270101000500.';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_destino_ativar"("p_nome" "text", "p_ativo" boolean) RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_nome text := nullif(btrim(coalesce(p_nome, '')), '');
+begin
+  if v_nome is null or p_ativo is null then
+    raise exception 'parametro_invalido' using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.evento_destinos d where d.nome = v_nome) then
+    raise exception 'destino_inexistente: %', v_nome using errcode = '22023';
+  end if;
+  update public.evento_destinos set ativo = p_ativo where nome = v_nome;
+  return p_ativo;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_destino_ativar"("p_nome" "text", "p_ativo" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_destino_salvar"("p_nome" "text", "p_url" "text", "p_tipos" "text"[], "p_segredo_env" "text", "p_ativo" boolean DEFAULT true, "p_max_tentativas" integer DEFAULT 8) RETURNS "text"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+declare
+  v_nome text := nullif(btrim(coalesce(p_nome, '')), '');
+  v_tipo text;
+begin
+  if v_nome is null then
+    raise exception 'nome_obrigatorio' using errcode = '22023';
+  end if;
+  if p_url is null
+     or not (p_url ~ '^https://' or p_url ~ '^http://(localhost|127\.0\.0\.1)(:|/|$)') then
+    raise exception 'url_invalida: % (https ou localhost/127.0.0.1)', p_url using errcode = '22023';
+  end if;
+  if p_tipos is null or cardinality(p_tipos) = 0 then
+    raise exception 'tipos_obrigatorios' using errcode = '22023';
+  end if;
+  foreach v_tipo in array p_tipos loop
+    if v_tipo is null or (v_tipo <> '*' and v_tipo !~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$') then
+      raise exception 'tipo_invalido: %', v_tipo using errcode = '22023';
+    end if;
+  end loop;
+  if p_segredo_env is null or p_segredo_env !~ '^PROMO_EVENTOS_[A-Z0-9_]+$' then
+    raise exception 'segredo_env_invalido: %', p_segredo_env using errcode = '22023';
+  end if;
+  if p_max_tentativas is null or p_max_tentativas not between 1 and 20 then
+    raise exception 'max_tentativas_invalido: %', p_max_tentativas using errcode = '22023';
+  end if;
+
+  insert into public.evento_destinos (nome, url, tipos, segredo_env, ativo, max_tentativas)
+  values (v_nome, p_url, p_tipos, p_segredo_env, coalesce(p_ativo, true), p_max_tentativas)
+  on conflict (nome) do update set
+    url = excluded.url,
+    tipos = excluded.tipos,
+    segredo_env = excluded.segredo_env,
+    ativo = excluded.ativo,
+    max_tentativas = excluded.max_tentativas;
+  return v_nome;
+end;
+$_$;
+
+
+ALTER FUNCTION "public"."eventos_destino_salvar"("p_nome" "text", "p_url" "text", "p_tipos" "text"[], "p_segredo_env" "text", "p_ativo" boolean, "p_max_tentativas" integer) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_finalizar"("p_evento_id" "uuid", "p_destino" "text", "p_ok" boolean, "p_erro" "text" DEFAULT NULL::"text") RETURNS "text"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_status text;
+begin
+  update public.outbox_entregas e
+     set status = case when p_ok then 'entregue'
+                       when e.tentativas >= d.max_tentativas then 'morto'
+                       else 'erro' end,
+         entregue_em = case when p_ok then now() else e.entregue_em end,
+         ultimo_erro = case when p_ok then null else left(coalesce(p_erro, 'desconhecido'), 1000) end,
+         proxima_tentativa_em = case when p_ok or e.tentativas >= d.max_tentativas then e.proxima_tentativa_em
+                                     else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,
+         reservado_em = null
+    from public.evento_destinos d
+   where d.nome = e.destino and e.evento_id = p_evento_id and e.destino = p_destino
+     and e.status = 'enviando'                         -- só quem reservou finaliza
+  returning e.status into v_status;
+  return v_status;                                     -- null = não estava reservada
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_finalizar"("p_evento_id" "uuid", "p_destino" "text", "p_ok" boolean, "p_erro" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_publicar"("p_tipo" "text", "p_origem" "text", "p_dados" "jsonb" DEFAULT '{}'::"jsonb", "p_ids" "jsonb" DEFAULT '{}'::"jsonb", "p_chave_unica" "text" DEFAULT NULL::"text", "p_versao" integer DEFAULT 1) RETURNS "text"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id text;
+  v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), '');
+begin
+  -- Sem chave de negócio não há idempotência: publicar assim é o caminho do
+  -- pagamento em dobro. Recusar é mais barato que descobrir depois.
+  if v_chave is null then
+    raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023';
+  end if;
+  if p_versao is null or p_versao < 1 then
+    raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023';
+  end if;
+
+  -- Sem destino ativo que assine o tipo não há o que entregar: registrar a
+  -- tentativa e sair SEM gravar na outbox (era aqui que o evento se perdia em
+  -- silêncio). Devolve 'sem_destino_ativo'; o motivo fica em
+  -- evento_publicacao_falha e aparece na coluna `sem_destino` de evento_fila_saude
+  -- e como linha `motivo = 'sem_destino'` da mesma view.
+  if not exists (
+    select 1 from public.evento_destinos d
+     where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos))
+  ) then
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo, versao, dados, ids)
+    values (p_tipo, v_chave, p_origem, 'sem_destino', p_versao,
+            coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb));
+    raise warning 'sem_destino_ativo: %', p_tipo;
+    return 'sem_destino_ativo';
+  end if;
+
+  insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica)
+  values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave)
+  on conflict (tipo, chave_unica) where chave_unica is not null do nothing
+  returning evento_id::text into v_id;
+
+  if v_id is null then
+    select o.evento_id::text into v_id from public.outbox o
+      where o.tipo = p_tipo and o.chave_unica = v_chave;
+    return v_id;                                       -- já publicado: nada novo a entregar
+  end if;
+
+  insert into public.outbox_entregas (evento_id, destino)
+  select v_id::uuid, d.nome
+    from public.evento_destinos d
+   where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos));
+  return v_id;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_publicar"("p_tipo" "text", "p_origem" "text", "p_dados" "jsonb", "p_ids" "jsonb", "p_chave_unica" "text", "p_versao" integer) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_receber"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_ocorrido_em" timestamp with time zone, "p_ids" "jsonb", "p_dados" "jsonb", "p_processar" "text" DEFAULT NULL::"text") RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_novo boolean;
+begin
+  -- Teste de rota (4.3): prova assinatura e caminho, nao e fato de negocio. Fica
+  -- na inbox ja processado, para nenhum tratador (nem o de tarefas) o enxergar.
+  if p_tipo = 'kit.rota.teste' then
+    insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados, processado_em)
+    values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb), now())
+    on conflict (evento_id) do nothing;
+    return found;
+  end if;
+  insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados)
+  values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb))
+  on conflict (evento_id) do nothing;
+  v_novo := found;
+  if v_novo then
+    begin
+      perform public.evento_inbox_processar(p_evento_id, p_processar);
+    exception when others then
+      -- O recebimento nao pode morrer com o processamento: o remetente tentaria de
+      -- novo um evento que ja esta gravado. O erro fica em evento_inbox_erros e o
+      -- reprocessamento (eventos_reprocessar_entrada) volta a tentar.
+      null;
+    end;
+  end if;
+  return v_novo;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_receber"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_ocorrido_em" timestamp with time zone, "p_ids" "jsonb", "p_dados" "jsonb", "p_processar" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_reenfileirar"("p_evento_id" "uuid", "p_destino" "text" DEFAULT NULL::"text") RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_n int;
+begin
+  update public.outbox_entregas e
+     set status = 'pendente',
+         tentativas = 0,
+         proxima_tentativa_em = now(),
+         reservado_em = null
+   where e.evento_id = p_evento_id
+     and (p_destino is null or e.destino = p_destino)
+     and e.status in ('erro', 'morto');
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_reenfileirar"("p_evento_id" "uuid", "p_destino" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_reenviar_janela"("p_destino" "text", "p_de" timestamp with time zone, "p_ate" timestamp with time zone) RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_n int;
+begin
+  if p_destino is null or p_de is null or p_ate is null or p_de > p_ate then
+    raise exception 'janela_invalida' using errcode = '22023';
+  end if;
+  update public.outbox_entregas e
+     set status = 'pendente',
+         tentativas = 0,
+         proxima_tentativa_em = now(),
+         reservado_em = null,
+         entregue_em = null,
+         ultimo_erro = 'reenvio_janela'
+   where e.destino = p_destino
+     and e.status = 'entregue'
+     and e.entregue_em >= p_de and e.entregue_em <= p_ate;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_reenviar_janela"("p_destino" "text", "p_de" timestamp with time zone, "p_ate" timestamp with time zone) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_reprocessar_entrada"("p_evento_id" "uuid") RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if not exists (select 1 from public.evento_inbox i
+                  where i.evento_id = p_evento_id and i.processado_em is not null) then
+    return false;
+  end if;
+  update public.evento_inbox i set processado_em = null
+   where i.evento_id = p_evento_id;
+  -- Processa na hora; se o tratador falhar de novo, o erro volta para
+  -- evento_inbox_erros com a tentativa somada e o evento fica sem processado_em.
+  perform public.evento_inbox_processar(p_evento_id, null);
+  return true;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_reprocessar_entrada"("p_evento_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_republicar_sem_destino"("p_tipo" "text" DEFAULT NULL::"text", "p_limite" integer DEFAULT 500) RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  r record;
+  v_id text;
+  v_n int := 0;
+begin
+  if p_limite is null or p_limite < 1 then
+    raise exception 'limite_invalido' using errcode = '22023';
+  end if;
+  for r in
+    select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao
+      from public.evento_publicacao_falha f
+     where f.motivo = 'sem_destino'
+       and f.republicado_em is null
+       and f.dados is not null
+       and (p_tipo is null or f.tipo = p_tipo)
+       and exists (select 1 from public.evento_destinos d
+                    where d.ativo and (f.tipo = any (d.tipos) or '*' = any (d.tipos)))
+     order by f.id
+     limit p_limite
+       for update of f skip locked
+  loop
+    v_id := public.eventos_publicar(r.tipo, r.origem, r.dados, r.ids, r.chave_negocio, coalesce(r.versao, 1));
+    -- 0.19.30: o retorno e texto; 'sem_destino_ativo' nao conta como republicado.
+    if v_id is not null and v_id <> 'sem_destino_ativo' then
+      update public.evento_publicacao_falha
+         set republicado_em = now(), evento_id = v_id::uuid
+       where id = r.id;
+      v_n := v_n + 1;
+    end if;
+  end loop;
+  return v_n;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_republicar_sem_destino"("p_tipo" "text", "p_limite" integer) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_reservar_lote"("p_limite" integer DEFAULT 25) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v jsonb;
+begin
+  with vez as (
+    select e.evento_id, e.destino
+      from public.outbox_entregas e
+      join public.evento_destinos d on d.nome = e.destino and d.ativo
+     where (e.status in ('pendente', 'erro') and e.proxima_tentativa_em <= now())
+        or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')
+     order by e.proxima_tentativa_em
+     limit greatest(coalesce(p_limite, 25), 1)
+       for update of e skip locked
+  ), reservadas as (
+    update public.outbox_entregas e
+       set status = 'enviando', tentativas = e.tentativas + 1, reservado_em = now()
+      from vez
+     where e.evento_id = vez.evento_id and e.destino = vez.destino
+    returning e.evento_id, e.destino, e.tentativas
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'evento_id', r.evento_id,
+           'destino', r.destino,
+           'tentativas', r.tentativas,
+           'url', d.url,
+           'segredo_env', d.segredo_env,
+           'nome_chave', d.nome_chave,
+           'envelope', jsonb_build_object(
+             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao, 'origem', o.origem,
+             'ocorrido_em', o.ocorrido_em, 'ids', o.ids, 'dados', o.dados)
+         ) order by o.ocorrido_em), '[]'::jsonb)
+    into v
+    from reservadas r
+    join public.outbox o on o.evento_id = r.evento_id
+    join public.evento_destinos d on d.nome = r.destino;
+  return v;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_reservar_lote"("p_limite" integer) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_rota_testar"("p_origem" "text", "p_destino" "text" DEFAULT NULL::"text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  d        record;
+  v_origem text := nullif(btrim(coalesce(p_origem, '')), '');
+  v_id     uuid;
+  v_ret    jsonb := '[]'::jsonb;
+begin
+  if v_origem is null then
+    raise exception 'origem_obrigatoria' using errcode = '22023';
+  end if;
+  if p_destino is not null
+     and not exists (select 1 from public.evento_destinos x where x.nome = p_destino) then
+    raise exception 'destino_inexistente: %', p_destino using errcode = '22023';
+  end if;
+  for d in
+    select x.nome, x.ativo from public.evento_destinos x
+     where p_destino is null or x.nome = p_destino
+     order by x.nome
+  loop
+    if not d.ativo then
+      v_ret := v_ret || jsonb_build_object('destino', d.nome, 'resultado', 'desligado');
+      continue;
+    end if;
+    v_id := null;
+    select o.evento_id into v_id
+      from public.outbox o
+      join public.outbox_entregas e on e.evento_id = o.evento_id
+     where o.tipo = 'kit.rota.teste' and e.destino = d.nome
+       and e.status in ('pendente', 'enviando', 'erro')
+     limit 1;
+    if v_id is not null then
+      -- Teste anterior parado em erro (esperando a vez): tenta de novo AGORA e
+      -- limpa o motivo antigo, senao quem acabou de consertar a rota continuaria
+      -- vendo `falhando` ate a proxima tentativa. As tentativas nao zeram.
+      update public.outbox_entregas e
+         set status = 'pendente', proxima_tentativa_em = now(), ultimo_erro = null
+       where e.evento_id = v_id and e.destino = d.nome and e.status = 'erro';
+      v_ret := v_ret || jsonb_build_object('destino', d.nome, 'resultado', 'em_andamento', 'evento_id', v_id);
+      continue;
+    end if;
+    v_id := gen_random_uuid();
+    -- correlacao_id: recebedor em envelope v2 recusa aviso sem ela.
+    insert into public.outbox (evento_id, tipo, versao, origem, ids, dados, chave_unica)
+    values (v_id, 'kit.rota.teste', 1, v_origem,
+            jsonb_build_object('rota_teste_id', v_id::text, 'correlacao_id', v_id::text),
+            jsonb_build_object('destino', d.nome),
+            'rota:' || d.nome || ':' || v_id::text);
+    insert into public.outbox_entregas (evento_id, destino) values (v_id, d.nome);
+    v_ret := v_ret || jsonb_build_object('destino', d.nome, 'resultado', 'enfileirado', 'evento_id', v_id);
+  end loop;
+  return v_ret;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."eventos_rota_testar"("p_origem" "text", "p_destino" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."eventos_segredo_destino"("p_nome" "text") RETURNS "text"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+declare
+  v text;
+begin
+  if p_nome is null or p_nome !~ '^PROMO_EVENTOS_[A-Z0-9_]+$'
+     or to_regclass('vault.decrypted_secrets') is null
+     or not exists (select 1 from public.evento_destinos d where d.segredo_env = p_nome) then
+    return null;
+  end if;
+  select s.decrypted_secret into v
+    from vault.decrypted_secrets s
+   where s.name = lower(p_nome)
+   limit 1;
+  return v;
+end;
+$_$;
+
+
+ALTER FUNCTION "public"."eventos_segredo_destino"("p_nome" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."execute_role_migration_batch"("_label" "text", "_reason" "text", "_items" "jsonb", "_dry_run" boolean DEFAULT false) RETURNS "uuid"
@@ -14731,6 +15527,8 @@ BEGIN
       FROM public.print_area_techniques pat
       JOIN public.products px ON px.id = pat.product_id
       WHERE px.category_id = v_prod.category_id AND pat.is_active
+        -- so aprende de local configurado a mao ou vindo de modelo aprovado; copia da propria inferencia nao conta
+        AND COALESCE(pat.notes, '') NOT LIKE 'profile_inference%'
       GROUP BY pat.product_id
     ),
     modal AS (
@@ -14755,11 +15553,13 @@ BEGIN
              t.max_width, t.max_height, t.is_curved, t.shape, t.technique_order, true,
              'profile_inference v1 (cat='||v_prod.category_id||', conf='||round(v_conf*100)||'%, n='||v_n||')'
       FROM public.print_area_techniques t
-      WHERE t.product_id = v_template AND t.is_active;
+      WHERE t.product_id = v_template AND t.is_active
+        AND COALESCE(t.notes, '') NOT LIKE 'profile_inference%';
       GET DIAGNOSTICS v_areas = ROW_COUNT;
     ELSE
       SELECT count(*) INTO v_areas FROM public.print_area_techniques t
-      WHERE t.product_id = v_template AND t.is_active;
+      WHERE t.product_id = v_template AND t.is_active
+        AND COALESCE(t.notes, '') NOT LIKE 'profile_inference%';
     END IF;
 
     v_applied := v_applied + 1;
@@ -15121,6 +15921,7 @@ BEGIN
                 v_fn := p_transform_config->>'function';
                 v_op := p_transform_config->>'op';
                 CASE
+                    WHEN v_fn = 'fn_parse_peso_g'                THEN v_result := public.fn_parse_peso_g(p_value)::TEXT;
                     WHEN v_fn = 'fn_parse_capacity_ml'           THEN v_result := public.fn_parse_capacity_ml(p_value)::TEXT;
                     WHEN v_fn = 'fn_convert_box_dimension_to_cm' THEN v_result := public.fn_convert_box_dimension_to_cm(p_value)::TEXT;
                     WHEN v_fn = 'fn_clean_spot_name'             THEN v_result := public.fn_clean_spot_name(p_value);
@@ -15224,7 +16025,13 @@ BEGIN
                     -- 1. Strip label prefix (letras sem dígitos antes de ":")
                     v_dim_str := regexp_replace(v_dim_str, '^[^:0-9]*:\s*', '');
                     -- 2. First component
-                    v_dim_str := split_part(v_dim_str, '/', 1);
+                    -- trecho que so traz volume ("270 ml") nao e medida: vale o primeiro com dimensao
+                    v_dim_str := COALESCE(
+                      (SELECT regexp_replace(btrim(t.s), '^[^:0-9]*:\s*', '')
+                         FROM unnest(string_to_array(v_dim_str, '/')) WITH ORDINALITY AS t(s, o)
+                        WHERE NOT (t.s ~* '\d\s*(ml|l|litros?)\M' AND t.s !~* '\d\s*[xX]\s*\d')
+                        ORDER BY t.o LIMIT 1),
+                      '');
                     v_dim_str := TRIM(v_dim_str);
                     -- 3. Strip trailing unit
                     v_dim_str := REGEXP_REPLACE(v_dim_str, '\s*(mm|cm|m)\s*(?:\(.*?\))?$', '', 'i');
@@ -17142,8 +17949,9 @@ BEGIN
   DELETE FROM _asia_fs WHERE raw_id IS NULL OR qty IS NULL;
   UPDATE _asia_fs
      SET main_qty  = LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty),
-         other_qty = qty - LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty);
-  UPDATE _asia_fs SET main_qty = GREATEST(main_qty, 0), other_qty = GREATEST(other_qty, 0);
+         other_qty = qty - LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty)
+   WHERE true;
+  UPDATE _asia_fs SET main_qty = GREATEST(main_qty, 0), other_qty = GREATEST(other_qty, 0) WHERE true;
 
   SELECT count(*) INTO v_aplicados FROM _asia_fs WHERE variant_id IS NOT NULL;
   SELECT count(*) INTO v_por_sku FROM _asia_fs WHERE via_sku;
@@ -19115,53 +19923,23 @@ BEGIN
   LOOP
     SELECT p.prosecdef INTO is_secdef
     FROM pg_proc p WHERE p.oid = obj.objid;
-    IF NOT is_secdef THEN CONTINUE; END IF;
+    IF NOT is_secdef THEN
+      -- Quem nao e DEFINER nao pula a permissao de ninguem, mas tambem nao nasce aberta a todos: concessao direta fica.
+      EXECUTE format('REVOKE EXECUTE ON %s %s FROM PUBLIC', upper(obj.object_type), obj.objid::regprocedure);
+      CONTINUE;
+    END IF;
 
     SELECT p.proname, pg_get_function_identity_arguments(p.oid)
     INTO func_name, func_args
     FROM pg_proc p WHERE p.oid = obj.objid;
 
-    is_whitelisted := func_name IN (
-      -- Super Filtro (catálogo público)
-      'fn_super_filtro', 'fn_super_filtro_facets', 'fn_super_filtro_opcoes',
-      'fn_super_filtro_price_range', 'fn_super_filtro_product_ids',
-      -- Catálogo e navegação
-      'fn_get_all_leaf_categories', 'fn_get_product_intelligence_all',
-      'fn_get_category_breadcrumb', 'fn_log_search_analytics',
-      'get_promo_sales_ranking', 'get_catalog_bestseller_page',
-      'fn_get_catalog_page', 'fn_get_product_detail',
-      -- Reposição/análise
-      'fn_get_reposicao_listing', 'fn_get_reposicao_metrics',
-      'fn_get_recent_restocks', 'fn_get_replenishment_stats',
-      -- Pipeline vídeo VPS/n8n
-      'fn_video_queue_next', 'fn_xbz_enqueue_videos', 'fn_xbz_link_video',
-      'fn_asia_link_video', 'fn_video_link_to_products', 'fn_sm_link_video',
-      'fn_spot_enqueue_new_videos', 'fn_spot_enqueue_vimeo_eu', 'fn_spot_link_video',
-      'fn_spot_vimeo_daily_sync', 'fn_video_link', 'fn_video_queue_old_uid',
-      'fn_video_queue_recover_stuck', 'fn_video_queue_update', 'fn_video_retry_errors',
-      'fn_video_set_dimensions', 'fn_video_sim_export', 'fn_video_sim_upsert',
-      -- Edge functions via anon key
-      'fn_check_login_allowed', 'fn_bulk_update_image_dimensions', 'fn_cf_audit_ingest',
-      'fn_save_ai_enrichment_results', 'fn_dequeue_ai_enrichment', 'fn_enqueue_ai_enrichment',
-      -- MCP KV
-      'mcp_kv_get', 'mcp_kv_set', 'mcp_kv_try_lock',
-      -- Auth pública
-      'submit_quote_response', 'get_quote_token_by_value', 'check_login_rate_limit',
-      -- Revista: link por cliente (2026-12-13) — abertura e progresso públicos
-      'magazine_recipient_open', 'magazine_recipient_progress',
-      -- Color matching
-      'fn_match_canonical_color',
-      -- *** FAVORITOS — adicionados 2026-06-22 ***
-      'get_favorite_list_counts',   -- DEFAULT NULL::uuid; serve calls com e sem _user_id
-      'ensure_default_favorite_list',
-      -- Meta
-      'fn_auto_revoke_secdef_public_execute',
-      'fn_revoke_view_write_grants_on_create',
-      'audit_security_definer_acl',
-      'fn_get_edge_functions_base_url',
-      'get_edge_functions_base_url',
-      'get_edge_anon_key',
-      'get_edge_function_secret'
+    -- A lista de rotinas internas vale mais que as excecoes abaixo, com qualquer assinatura.
+    is_whitelisted := NOT EXISTS (
+      SELECT 1 FROM public.esteira_rpcs_protegidas p WHERE split_part(p.assinatura, '(', 1) = 'public.' || func_name
+    ) AND func_name IN (
+      -- so o que visitante usa de verdade; o resto da lista antiga ja estava fechado e reabriria se fosse recriado
+      'fn_super_filtro', 'fn_super_filtro_facets', 'fn_super_filtro_price_range', 'check_login_rate_limit',
+      'magazine_recipient_open', 'magazine_recipient_progress', 'request_password_reset', 'audit_security_definer_acl'
     );
 
     IF NOT is_whitelisted THEN
@@ -21008,8 +21786,8 @@ Suporta config_type: default|fragile|precision|bottles.';
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_calculate_sale_price"("p_product_id" "uuid", "p_quantity" integer DEFAULT 1, "p_price_list_id" "uuid" DEFAULT NULL::"uuid") RETURNS numeric
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'public'
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
     v_cost_price NUMERIC;
@@ -21951,7 +22729,7 @@ BEGIN
   SELECT count(*) INTO v_count
   FROM public.crm_callback_events
   WHERE result = 'error'
-    AND created_at >= now() - make_interval(hours => _window_hours);
+    AND received_at >= now() - make_interval(hours => _window_hours);
 
   IF v_count > 0 THEN
     v_alert := format(
@@ -23723,6 +24501,59 @@ COMMENT ON FUNCTION "public"."fn_compute_and_record_drift"("p_lovable_signatures
 
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer DEFAULT 1500) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_n integer;
+BEGIN
+  -- Origem automatica: nao trava campo (fn_products_capture_manual_edits) e o modo lote poupa os gatilhos pesados.
+  PERFORM set_config('app.write_source', 'derivado', true);
+  PERFORM set_config('app.bulk_import_mode', 'true', true);
+
+  WITH l AS (
+    SELECT r.product_id AS pid, max(r.updated_at) AS u
+      FROM public.supplier_products_raw r
+     WHERE r.product_id IS NOT NULL AND r.updated_at > now() - interval '3 days'
+     GROUP BY 1
+    UNION ALL
+    SELECT v.product_id, max(r.updated_at)
+      FROM public.supplier_products_raw r
+      JOIN public.product_variants v ON v.supplier_sku = r.supplier_sku
+      JOIN public.products p ON p.id = v.product_id AND p.supplier_id = r.supplier_id
+     WHERE r.updated_at > now() - interval '3 days'
+     GROUP BY 1
+  ), u AS (
+    SELECT pid, least(max(u), now()) AS u FROM l GROUP BY 1
+  ), alvo AS (
+    SELECT p.id, u.u
+      FROM public.products p
+      JOIN u ON u.pid = p.id
+     WHERE p.is_active AND p.is_deleted IS NOT TRUE
+       AND (p.price_updated_at IS NULL OR u.u > p.price_updated_at + interval '20 hours')
+     ORDER BY p.price_updated_at NULLS FIRST
+     LIMIT greatest(p_limite, 0)
+  )
+  UPDATE public.products p
+     SET price_updated_at  = a.u,
+         price_verified_at = greatest(COALESCE(p.price_verified_at, a.u), a.u)
+    FROM alvo a
+   WHERE p.id = a.id;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+
+  RETURN jsonb_build_object('confirmados', v_n, 'ts', now());
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) IS 'Marca como conferido o preco do produto que a API do fornecedor entregou nos ultimos 3 dias. Chamador: cron preco-conferido-api.';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_consent_logs_append_only"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
@@ -23982,6 +24813,84 @@ Inclui percentual do total.';
 
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_create_crm_deal"("p_title" "text", "p_client_id" "uuid" DEFAULT NULL::"uuid", "p_client_name" "text" DEFAULT NULL::"text", "p_client_company" "text" DEFAULT NULL::"text", "p_client_email" "text" DEFAULT NULL::"text", "p_client_phone" "text" DEFAULT NULL::"text", "p_amount" numeric DEFAULT 0, "p_stage" "text" DEFAULT 'new'::"text", "p_seller_id" "uuid" DEFAULT NULL::"uuid", "p_organization_id" "uuid" DEFAULT NULL::"uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_title text := btrim(coalesce(p_title, ''));
+  v_stage text := coalesce(nullif(btrim(p_stage), ''), 'new');
+  v_seller uuid;
+  v_deal public.crm_deals%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'NAO_AUTENTICADO',
+      'error', 'Sessão sem usuário autenticado.');
+  END IF;
+
+  IF v_title = '' THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'TITULO_OBRIGATORIO',
+      'error', 'Informe o título do negócio.');
+  END IF;
+
+  IF p_amount IS NOT NULL AND p_amount < 0 THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'VALOR_INVALIDO',
+      'error', 'O valor do negócio não pode ser negativo.');
+  END IF;
+
+  IF NOT public.is_crm_stage(v_stage) THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'ESTAGIO_INVALIDO',
+      'error', format('Estágio inválido: %s.', v_stage));
+  END IF;
+
+  -- Vendedor: quem cria e dono do negocio; um gestor pode atribuir a outro.
+  v_seller := v_uid;
+  IF p_seller_id IS NOT NULL AND p_seller_id <> v_uid THEN
+    IF NOT (
+      public.is_admin_or_above(v_uid)
+      OR public.is_coord_or_above(v_uid)
+      OR public.is_supervisor_or_above(v_uid)
+    ) THEN
+      RETURN jsonb_build_object('ok', false, 'code', 'SEM_PERMISSAO',
+        'error', 'Você só pode criar negócio para você mesmo.');
+    END IF;
+    v_seller := p_seller_id;
+  END IF;
+
+  -- Quote NULL so passa pelo CHECK com source = 'manual' e stage_source
+  -- 'manual': a etapa do negocio avulso e do vendedor, nao de um orcamento.
+  INSERT INTO public.crm_deals (
+    quote_id, organization_id, title, stage, status, amount, currency,
+    client_id, client_name, client_company, client_email, client_phone,
+    seller_id, source, stage_source, created_by, last_synced_at, closed_at
+  ) VALUES (
+    NULL, p_organization_id, v_title, v_stage,
+    CASE v_stage WHEN 'won' THEN 'won' WHEN 'lost' THEN 'lost' ELSE 'open' END,
+    coalesce(p_amount, 0), 'BRL',
+    p_client_id, nullif(btrim(coalesce(p_client_name, '')), ''),
+    nullif(btrim(coalesce(p_client_company, '')), ''),
+    nullif(btrim(coalesce(p_client_email, '')), ''),
+    nullif(btrim(coalesce(p_client_phone, '')), ''),
+    v_seller, 'manual', 'manual', v_uid, now(),
+    CASE WHEN v_stage IN ('won', 'lost') THEN now() ELSE NULL END
+  )
+  RETURNING * INTO v_deal;
+
+  RETURN jsonb_build_object('ok', true, 'deal_id', v_deal.id,
+    'deal_number', v_deal.deal_number, 'stage', v_deal.stage,
+    'status', v_deal.status, 'stage_source', v_deal.stage_source);
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_create_crm_deal"("p_title" "text", "p_client_id" "uuid", "p_client_name" "text", "p_client_company" "text", "p_client_email" "text", "p_client_phone" "text", "p_amount" numeric, "p_stage" "text", "p_seller_id" "uuid", "p_organization_id" "uuid") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_create_crm_deal"("p_title" "text", "p_client_id" "uuid", "p_client_name" "text", "p_client_company" "text", "p_client_email" "text", "p_client_phone" "text", "p_amount" numeric, "p_stage" "text", "p_seller_id" "uuid", "p_organization_id" "uuid") IS 'Cria negocio avulso no CRM interno (sem orcamento). Substituto do "adicionar deal" do Bitrix24.';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_create_import_batch"("p_supplier_id" "uuid", "p_notes" "text" DEFAULT NULL::"text") RETURNS "uuid"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
@@ -24155,6 +25064,30 @@ ALTER FUNCTION "public"."fn_create_quote_v3"("p_quote_data" "jsonb", "p_items_da
 
 
 COMMENT ON FUNCTION "public"."fn_create_quote_v3"("p_quote_data" "jsonb", "p_items_data" "jsonb") IS 'LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum chamador em src/, edges ou cron (o front usa create_quote_transactional). Foi transformada em redirecionamento em supabase/migrations/20260618103812_fn_create_quote_v3_redirect_to_transactional.sql. Exige auth.uid(), então anon recebe ’Unauthorized’…';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_crm_deal_preserva_orcamento_removido"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+BEGIN
+  NEW.source := 'manual';
+  -- Sem orcamento a etapa nao pode continuar dizendo que veio de um ('quote'),
+  -- senao o negocio fica com dono de etapa fantasma.
+  NEW.stage_source := 'manual';
+  NEW.quote_deleted_at := coalesce(NEW.quote_deleted_at, now());
+  NEW.quote_number := coalesce(NEW.quote_number, OLD.quote_number);
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_crm_deal_preserva_orcamento_removido"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_crm_deal_preserva_orcamento_removido"() IS 'Quando o orcamento de origem e apagado (FK SET NULL), marca o negocio como manual e registra a data, para o negocio nao morrer com o orcamento.';
 
 
 
@@ -26276,6 +27209,139 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer DEFAULT 200) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $_$
+DECLARE
+  c_max_por_produto constant integer := 10;
+  v_produtos integer;
+  v_imagens  integer;
+  v_cor_produtos integer;
+  v_cor_imagens  integer;
+BEGIN
+  -- 1a parte (XBZ): uma foto por cor, com a variacao informada, para cor sem foto propria. Se o produto ainda nao tem
+  -- nenhuma foto, a primeira cor vira a foto principal. Entram produtos inteiros (todas as cores juntas).
+  WITH cor AS (
+    SELECT DISTINCT ON (v.product_id, v.color_id)
+           v.product_id, v.id AS variant_id, p.sku, p.supplier_id, btrim(r.raw_data ->> 'ImageLink') AS url,
+           (EXISTS (SELECT 1 FROM public.product_images i WHERE i.product_id = p.id AND i.is_active)
+            OR EXISTS (SELECT 1 FROM public.xbz_gallery_staging g WHERE g.product_id = p.id AND g.status <> 'error')) AS tem_foto
+      FROM public.product_variants v
+      JOIN public.products p  ON p.id = v.product_id
+      JOIN public.suppliers s ON s.id = p.supplier_id AND s.code = 'XBZ'
+      JOIN public.supplier_products_raw r ON r.supplier_id = p.supplier_id AND r.supplier_sku = v.supplier_sku
+     WHERE v.is_active AND v.color_id IS NOT NULL
+       AND p.is_active AND p.is_deleted IS NOT TRUE
+       AND btrim(r.raw_data ->> 'ImageLink') ~* '^https?://[a-z0-9][^[:space:]]*\.(jpe?g|png|webp)$'
+       AND NOT EXISTS (SELECT 1 FROM public.product_images i
+                        WHERE i.product_id = p.id AND i.is_active
+                          AND (i.variant_id = v.id OR i.color_id = v.color_id
+                               OR i.url_original = btrim(r.raw_data ->> 'ImageLink')))
+       AND NOT EXISTS (SELECT 1 FROM public.xbz_gallery_staging g
+                        WHERE g.product_id = p.id AND g.source_url = btrim(r.raw_data ->> 'ImageLink'))
+     ORDER BY v.product_id, v.color_id, v.id
+  ), ordem AS (
+    SELECT c.*,
+           row_number() OVER (PARTITION BY c.product_id ORDER BY c.url) AS rn,
+           dense_rank() OVER (ORDER BY c.tem_foto, c.product_id) AS lote
+      FROM cor c
+  ), ins2 AS (
+    INSERT INTO public.xbz_gallery_staging
+           (sku, source_url, product_id, supplier_id, variant_id, image_type, is_primary, display_order,
+            status, source, cf_custom_id, cf_filename)
+    SELECT o.sku, o.url, o.product_id, o.supplier_id, o.variant_id,
+           CASE WHEN NOT o.tem_foto AND o.rn = 1 THEN 'main' ELSE 'gallery' END,
+           NOT o.tem_foto AND o.rn = 1,
+           CASE WHEN o.tem_foto THEN 99 + o.rn ELSE o.rn - 1 END,
+           'pending', 'api',
+           'xbz-' || trim(both '-' from regexp_replace(lower(o.sku), '[^a-z0-9]+', '-', 'g'))
+             || '-cor-' || left(md5(o.variant_id::text || o.url), 12),
+           NULL
+      FROM ordem o
+     WHERE o.lote <= greatest(p_limit, 0)
+    ON CONFLICT DO NOTHING
+    RETURNING product_id
+  )
+  SELECT count(DISTINCT product_id), count(*) INTO v_cor_produtos, v_cor_imagens FROM ins2;
+
+  -- 2a parte (como antes): produto sem foto que a 1a parte nao cobriu (a fila de 'api' do produto o exclui).
+  WITH alvo AS (
+    SELECT p.id, p.sku, p.supplier_id, s.code, p.primary_image_url
+      FROM public.products p
+      JOIN public.suppliers s ON s.id = p.supplier_id
+     WHERE p.is_active
+       AND p.is_deleted IS NOT TRUE
+       AND s.code IN ('XBZ', 'SOMARCAS', 'ASIA')
+       -- ASIA tem fila propria (asia_image_import_queue); so entra aqui o que ela nao resolveu em 2 dias.
+       AND (s.code <> 'ASIA' OR p.created_at < now() - interval '2 days')
+       AND NOT EXISTS (SELECT 1 FROM public.product_images i WHERE i.product_id = p.id AND i.is_active)
+       AND NOT EXISTS (SELECT 1 FROM public.xbz_gallery_staging g WHERE g.product_id = p.id AND g.source = 'api')
+  ), bruto AS (
+    SELECT a.id, a.sku, a.supplier_id, a.code, f.url, f.prioridade
+      FROM alvo a
+     CROSS JOIN LATERAL (
+       SELECT btrim(a.primary_image_url) AS url, 0 AS prioridade
+       UNION ALL
+       SELECT btrim(r.raw_data ->> (CASE a.code WHEN 'XBZ' THEN 'ImageLink' WHEN 'SOMARCAS' THEN 'url_foto' ELSE 'imagem' END)), 1
+         FROM public.supplier_products_raw r
+        WHERE r.product_id = a.id
+       UNION ALL
+       SELECT btrim(m), 2
+         FROM public.supplier_products_raw r
+        CROSS JOIN LATERAL regexp_split_to_table(r.raw_data ->> 'matriz_de_fotos_adicionais', '\|') AS m
+        WHERE r.product_id = a.id AND a.code = 'SOMARCAS'
+       UNION ALL
+       SELECT btrim(g), 2
+         FROM public.supplier_products_raw r
+        CROSS JOIN LATERAL jsonb_array_elements_text(
+                CASE WHEN jsonb_typeof(r.raw_data -> 'galeria') = 'array' THEN r.raw_data -> 'galeria' ELSE '[]'::jsonb END) AS g
+        WHERE r.product_id = a.id AND a.code = 'ASIA'
+     ) f
+     -- Exige arquivo de imagem: a XBZ manda links como https://cdn.xbzbrindes.com.br/12214, que sao pagina.
+     WHERE f.url ~* '^https?://[a-z0-9][^[:space:]]*\.(jpe?g|png|webp)$'
+  ), unico AS (
+    SELECT b.id, b.sku, b.supplier_id, b.code, b.url, min(b.prioridade) AS prioridade
+      FROM bruto b
+     GROUP BY b.id, b.sku, b.supplier_id, b.code, b.url
+  ), ordenado AS (
+    SELECT u.*,
+           row_number() OVER (PARTITION BY u.id ORDER BY u.prioridade, u.url) AS ordem,
+           dense_rank() OVER (ORDER BY u.id) AS lote
+      FROM unico u
+  ), ins AS (
+    INSERT INTO public.xbz_gallery_staging
+           (sku, source_url, product_id, supplier_id, image_type, is_primary, display_order,
+            status, source, cf_custom_id, cf_filename)
+    SELECT o.sku, o.url, o.id, o.supplier_id,
+           CASE WHEN o.ordem = 1 THEN 'main' ELSE 'gallery' END,
+           o.ordem = 1,
+           o.ordem - 1,
+           'pending', 'api',
+           lower(o.code) || '-' || trim(both '-' from regexp_replace(lower(o.sku), '[^a-z0-9]+', '-', 'g'))
+             || '-api-' || left(md5(o.id::text || o.url), 12),
+           NULL
+      FROM ordenado o
+     WHERE o.lote <= greatest(p_limit, 0)
+       AND o.ordem <= c_max_por_produto
+    ON CONFLICT DO NOTHING
+    RETURNING product_id
+  )
+  SELECT count(DISTINCT product_id), count(*) INTO v_produtos, v_imagens FROM ins;
+
+  RETURN jsonb_build_object('produtos', v_produtos, 'imagens', v_imagens,
+                            'cores_produtos', v_cor_produtos, 'cores_imagens', v_cor_imagens, 'ts', now());
+END;
+$_$;
+
+
+ALTER FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) IS 'Poe na esteira xbz_gallery_staging (source=api) as fotos que a API do fornecedor manda, para produto ativo sem foto (XBZ, SOMARCAS, ASIA). Chamador: cron fotos-api-enfileirar.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() RETURNS "trigger"
@@ -30444,6 +31510,28 @@ END $$;
 
 
 ALTER FUNCTION "public"."fn_fix_mojibake"("p" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_fontes_custo_produto"("p_product_id" "uuid") RETURNS TABLE("variant_id" "uuid", "supplier_id" "uuid", "supplier_sku" "text", "cost_price" numeric, "your_price" numeric, "list_price" numeric, "lead_time_days" integer, "min_order_qty" integer, "is_preferred" boolean, "is_active" boolean, "stock_main_warehouse" integer, "stock_other_warehouses" integer)
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+  SELECT v.variant_id, v.supplier_id, v.supplier_sku::text, v.cost_price, v.your_price,
+         v.list_price, v.lead_time_days, v.min_order_qty, v.is_preferred,
+         v.is_active, v.stock_main_warehouse, v.stock_other_warehouses
+  FROM public.product_variants pv
+  JOIN public.variant_supplier_sources v ON v.variant_id = pv.id
+  WHERE (SELECT public.is_supervisor_or_above((SELECT auth.uid())))
+    AND pv.product_id = p_product_id
+    AND pv.is_active;
+$$;
+
+
+ALTER FUNCTION "public"."fn_fontes_custo_produto"("p_product_id" "uuid") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_fontes_custo_produto"("p_product_id" "uuid") IS 'Fontes de fornecimento de um produto com custo. Exige supervisor+; outros papeis recebem zero linha.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_force_user_logout"() RETURNS "trigger"
@@ -35585,6 +36673,7 @@ DECLARE
   v_sqf             int;
   v_sp              boolean;
   v_asp             boolean;
+  v_amostra         jsonb := '[]'::jsonb;
 BEGIN
   FOR v_produto IN SELECT * FROM jsonb_array_elements(p_produtos)
   LOOP
@@ -35631,7 +36720,8 @@ BEGIN
             OR raw_data->>'referencia' = v_sku
             OR (raw_data->>'referencia' IS NOT NULL
                 AND raw_data->>'referencia' != ''
-                AND v_sku LIKE (raw_data->>'referencia') || '%')
+                AND v_sku = (raw_data->>'referencia') || 'P')
+            OR supplier_sku || 'P' = v_sku
           )
       )
       UPDATE supplier_products_raw spr SET
@@ -35656,7 +36746,8 @@ BEGIN
             OR raw_data->>'referencia' = v_sku
             OR (raw_data->>'referencia' IS NOT NULL
                 AND raw_data->>'referencia' != ''
-                AND v_sku LIKE (raw_data->>'referencia') || '%')
+                AND v_sku = (raw_data->>'referencia') || 'P')
+            OR supplier_sku || 'P' = v_sku
           )
       ) THEN
         v_nao_encontrados := v_nao_encontrados + 1;
@@ -35664,6 +36755,9 @@ BEGIN
 
     EXCEPTION WHEN OTHERS THEN
       v_erros := v_erros + 1;
+      IF jsonb_array_length(v_amostra) < 5 THEN
+        v_amostra := v_amostra || jsonb_build_object('sku', v_sku, 'erro', left(SQLERRM, 200));
+      END IF;
     END;
   END LOOP;
 
@@ -35671,6 +36765,7 @@ BEGIN
     'atualizados',     v_atualizados,
     'nao_encontrados', v_nao_encontrados,
     'erros',           v_erros,
+    'amostra_erros',   v_amostra,
     'total_input',     jsonb_array_length(p_produtos)
   );
 END;
@@ -36522,10 +37617,10 @@ COMMENT ON FUNCTION "public"."fn_is_admin_user"("p_user_id" "uuid") IS 'LEGADO (
 
 CREATE OR REPLACE FUNCTION "public"."fn_is_bulk_import_mode"() RETURNS boolean
     LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
     SELECT COALESCE(
-        current_setting('app.bulk_import_mode', true)::boolean,
+        NULLIF(current_setting('app.bulk_import_mode', true), '')::boolean,
         false
     );
 $$;
@@ -37756,24 +38851,28 @@ DECLARE
   v_ausentes   text[] := '{}';
   v_abertas    text[] := '{}';
 BEGIN
-  FOR r IN SELECT assinatura FROM public.esteira_rpcs_protegidas ORDER BY assinatura LOOP
-    v_oid := to_regprocedure(r.assinatura);
-    IF v_oid IS NULL THEN
-      v_ausentes := v_ausentes || r.assinatura;
-      CONTINUE;
-    END IF;
+  SELECT coalesce(array_agg(p.assinatura ORDER BY p.assinatura), '{}') INTO v_ausentes
+    FROM public.esteira_rpcs_protegidas p WHERE to_regprocedure(p.assinatura) IS NULL;
+
+  -- Fecha pelo nome: recriar a rotina com outra assinatura nao a deixa aberta. So tira: o servidor ja nasce com a permissao,
+  -- e devolve-la aqui reabriria rotina encerrada para todos.
+  FOR r IN SELECT p.oid::regprocedure AS alvo FROM pg_proc p
+            WHERE p.pronamespace = 'public'::regnamespace
+              AND 'public.' || p.proname IN (SELECT split_part(e.assinatura, '(', 1) FROM public.esteira_rpcs_protegidas e)
+            ORDER BY 1 LOOP
+    v_oid := r.alvo;
     EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', v_oid);
-    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', v_oid);
     v_fechadas := v_fechadas + 1;
   END LOOP;
 
-  FOR r IN SELECT assinatura FROM public.esteira_rpcs_protegidas ORDER BY assinatura LOOP
-    v_oid := to_regprocedure(r.assinatura);
-    CONTINUE WHEN v_oid IS NULL;
+  FOR r IN SELECT p.oid::regprocedure AS alvo FROM pg_proc p
+            WHERE p.pronamespace = 'public'::regnamespace
+              AND 'public.' || p.proname IN (SELECT split_part(e.assinatura, '(', 1) FROM public.esteira_rpcs_protegidas e)
+            ORDER BY 1 LOOP
+    v_oid := r.alvo;
     IF has_function_privilege('authenticated', v_oid, 'EXECUTE')
-       OR has_function_privilege('anon', v_oid, 'EXECUTE')
-       OR NOT has_function_privilege('service_role', v_oid, 'EXECUTE') THEN
-      v_abertas := v_abertas || r.assinatura;
+       OR has_function_privilege('anon', v_oid, 'EXECUTE') THEN
+      v_abertas := v_abertas || v_oid::text;
     END IF;
   END LOOP;
 
@@ -40958,6 +42057,22 @@ $$;
 ALTER FUNCTION "public"."fn_parse_paper_weight"("p_description" "text") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") RETURNS integer
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+  SELECT CASE
+           WHEN v IS NULL THEN NULL
+           WHEN p_texto ~* '\d\s*kg' THEN round(v * 1000)::integer
+           ELSE round(v)::integer
+         END
+    FROM (SELECT NULLIF(replace(regexp_replace(substring(p_texto FROM '\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?'), '\.(?=\d{3})', '', 'g'), ',', '.'), '')::numeric AS v) x;
+$$;
+
+
+ALTER FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" IMMUTABLE
     SET "search_path" TO 'public'
@@ -41374,6 +42489,67 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $_$
+DECLARE
+  v_ld     text;
+  v_sid    text := substring(p_source_url FROM '/([0-9]+)/produto/');
+  v_video  text;
+  v_spec   text;
+  v_fotos  jsonb;
+  v_relac  jsonb;
+BEGIN
+  -- So o bloco de produto: a pagina tambem cita codigos e fotos de outros produtos.
+  SELECT m[1] INTO v_ld
+    FROM regexp_matches(p_html, '<script type="application/ld\+json">(.*?)</script>', 'g') m
+   WHERE m[1] ~ '"@type"\s*:\s*"Product"'
+   LIMIT 1;
+
+  IF v_ld IS NULL THEN
+    RETURN jsonb_build_object('error', 'pagina_sem_produto', 'len', length(COALESCE(p_html, '')));
+  END IF;
+
+  v_video := substring(v_ld FROM 'youtube\.com/embed/([A-Za-z0-9_-]{6,15})');
+  IF v_video IS NULL THEN
+    v_video := substring(p_html FROM 'youtube\.com/(?:embed/|watch\?v=)([A-Za-z0-9_-]{6,15})');
+  END IF;
+
+  -- Link do botao "Especificacoes Tecnicas": o ultimo href antes do rotulo.
+  v_spec := substring(
+    substring(p_html FROM '^(.*)<span>\s*Especificações Técnicas') FROM '.*href=["'']([^"'']+)["'']');
+  IF v_spec !~* '^https://[^\s]+\.(png|jpe?g|webp|pdf)$' THEN v_spec := NULL; END IF;
+
+  SELECT jsonb_agg(f.url ORDER BY f.ordem) INTO v_fotos
+    FROM (SELECT m[1] AS url, min(ord) AS ordem
+            FROM regexp_matches(substring(v_ld FROM '"image"\s*:\s*\[(.*?)\]'), '"(https?://[^"]+)"', 'g')
+                 WITH ORDINALITY AS r(m, ord)
+           GROUP BY 1) f;
+
+  SELECT jsonb_agg(jsonb_build_object('site_id', r.site_id, 'slug', r.slug) ORDER BY r.site_id) INTO v_relac
+    FROM (SELECT DISTINCT ON (m[1]) m[1]::int AS site_id, m[2] AS slug
+            FROM regexp_matches(p_html, 'href=["''](?:https://www\.somarcas\.com\.br)?/([0-9]{1,9})/produto/([a-z0-9][a-z0-9-]+)', 'g') m
+           WHERE m[1] IS DISTINCT FROM v_sid
+           ORDER BY m[1]) r;
+
+  RETURN jsonb_strip_nulls(jsonb_build_object(
+    'codigo',           NULLIF(upper(btrim(substring(v_ld FROM '"sku"\s*:\s*"([^"]*)"'))), ''),
+    'video_url',        'https://www.youtube.com/watch?v=' || v_video,
+    'spec_tecnica_url', v_spec,
+    'fotos_cdn',        v_fotos,
+    'relacionados',     v_relac,
+    'is_authenticated', false,
+    'source_url',       p_source_url,
+    'scraped_at',       now()
+  ));
+END;
+$_$;
+
+
+ALTER FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_parse_sm_site_markdown"("p_md" "text", "p_source_url" "text" DEFAULT NULL::"text") RETURNS "jsonb"
@@ -45386,7 +46562,7 @@ p_batch_size: limite por execução (default 500)';
 CREATE OR REPLACE FUNCTION "public"."fn_promote_padronizacao"("p_id" "uuid") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
-    AS $$
+    AS $_$
 DECLARE
   s        public.produtos_padronizacao%ROWTYPE;
   v_pid    uuid;
@@ -45497,7 +46673,7 @@ BEGIN
     ipi_rate           = CASE WHEN 'ipi_rate'           = ANY(v_locked) THEN p.ipi_rate           ELSE COALESCE(s.ipi_rate,           p.ipi_rate)           END,
     engraving_type     = CASE WHEN 'engraving_type'     = ANY(v_locked) THEN p.engraving_type     ELSE COALESCE(v_tec, s.engraving_type, p.engraving_type) END,
     colors             = CASE WHEN 'colors'             = ANY(v_locked) THEN p.colors             ELSE COALESCE(s.colors,             p.colors)             END,
-    combined_sizes     = CASE WHEN 'combined_sizes'     = ANY(v_locked) THEN p.combined_sizes     ELSE COALESCE(s.combined_sizes,     p.combined_sizes)     END,
+    combined_sizes     = CASE WHEN 'combined_sizes'     = ANY(v_locked) THEN p.combined_sizes     ELSE COALESCE(CASE WHEN length(s.combined_sizes) > 200 THEN regexp_replace(left(s.combined_sizes, 200), '\s*;[^;]*$', '') ELSE s.combined_sizes END, p.combined_sizes) END,
     box_image          = CASE WHEN 'box_image'          = ANY(v_locked) THEN p.box_image          ELSE COALESCE(s.box_image,          p.box_image)          END,
     is_textil          = CASE WHEN 'is_textil'          = ANY(v_locked) THEN p.is_textil          ELSE COALESCE(s.is_textil,          p.is_textil)          END,
     category_id        = CASE WHEN 'category_id'        = ANY(v_locked) THEN p.category_id        ELSE COALESCE(v_cat_id, v_existing_cat, p.category_id)     END,
@@ -45544,7 +46720,7 @@ BEGIN
 
   RETURN jsonb_build_object('success', true, 'created', v_is_new, 'product_id', v_pid);
 END;
-$$;
+$_$;
 
 
 ALTER FUNCTION "public"."fn_promote_padronizacao"("p_id" "uuid") OWNER TO "postgres";
@@ -45772,11 +46948,11 @@ BEGIN
         next_quantity_1 = CASE WHEN v_nd[1] IS NULL THEN public.product_variants.next_quantity_1
                                  WHEN v_nq[1] IS NOT NULL THEN v_nq[1]
                                  WHEN public.product_variants.next_date_1 IS NOT DISTINCT FROM v_nd[1] THEN public.product_variants.next_quantity_1 END,
-        next_date_2 = COALESCE(v_nd[2], public.product_variants.next_date_2),
+        next_date_2 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[2] ELSE COALESCE(v_nd[2], public.product_variants.next_date_2) END,
         next_quantity_2 = CASE WHEN v_nd[2] IS NULL THEN public.product_variants.next_quantity_2
                                  WHEN v_nq[2] IS NOT NULL THEN v_nq[2]
                                  WHEN public.product_variants.next_date_2 IS NOT DISTINCT FROM v_nd[2] THEN public.product_variants.next_quantity_2 END,
-        next_date_3 = COALESCE(v_nd[3], public.product_variants.next_date_3),
+        next_date_3 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[3] ELSE COALESCE(v_nd[3], public.product_variants.next_date_3) END,
         next_quantity_3 = CASE WHEN v_nd[3] IS NULL THEN public.product_variants.next_quantity_3
                                  WHEN v_nq[3] IS NOT NULL THEN v_nq[3]
                                  WHEN public.product_variants.next_date_3 IS NOT DISTINCT FROM v_nd[3] THEN public.product_variants.next_quantity_3 END,
@@ -45808,11 +46984,11 @@ BEGIN
         next_quantity_1 = CASE WHEN v_nd[1] IS NULL THEN product_variants.next_quantity_1
                                  WHEN v_nq[1] IS NOT NULL THEN v_nq[1]
                                  WHEN product_variants.next_date_1 IS NOT DISTINCT FROM v_nd[1] THEN product_variants.next_quantity_1 END,
-        next_date_2 = COALESCE(v_nd[2], product_variants.next_date_2),
+        next_date_2 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[2] ELSE COALESCE(v_nd[2], product_variants.next_date_2) END,
         next_quantity_2 = CASE WHEN v_nd[2] IS NULL THEN product_variants.next_quantity_2
                                  WHEN v_nq[2] IS NOT NULL THEN v_nq[2]
                                  WHEN product_variants.next_date_2 IS NOT DISTINCT FROM v_nd[2] THEN product_variants.next_quantity_2 END,
-        next_date_3 = COALESCE(v_nd[3], product_variants.next_date_3),
+        next_date_3 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[3] ELSE COALESCE(v_nd[3], product_variants.next_date_3) END,
         next_quantity_3 = CASE WHEN v_nd[3] IS NULL THEN product_variants.next_quantity_3
                                  WHEN v_nq[3] IS NOT NULL THEN v_nq[3]
                                  WHEN product_variants.next_date_3 IS NOT DISTINCT FROM v_nd[3] THEN product_variants.next_quantity_3 END,
@@ -45836,7 +47012,7 @@ BEGIN
     -- (chk_vss_cost_price_not_zero aceita NULL, nao 0). organization_id e NOT NULL na VSS: produto sem organizacao nao ganha VSS.
     IF v_org IS NOT NULL THEN
       INSERT INTO public.variant_supplier_sources (organization_id, variant_id, supplier_id, cost_price, supplier_sku, supplier_color_code, supplier_color_name, is_active, source, last_synced_at,
-                                                   quantity, supplier_thumbnail, supplier_images, supplier_videos, sale_multiplier, cost_price_2,
+                                                   quantity, supplier_thumbnail, supplier_images, supplier_videos, sale_multiplier, cost_price_2, supplier_ipi_rate,
                                                    min_qty_1, min_qty_2, min_qty_3, min_qty_4, min_qty_5,
                                                    next_quantity_1, next_quantity_2, next_quantity_3, next_quantity_4, next_quantity_5, next_quantity_6, next_date_1, next_date_2, next_date_3, next_date_4, next_date_5, next_date_6)
       VALUES (v_org, v_vid, p_supplier_id, v_cost, pv.supplier_sku, pv.color_code, pv.color_name, true, 'silver', now(),
@@ -45844,7 +47020,7 @@ BEGIN
               -- cache de estoque do produto no gatilho da VSS. Nunca le o estoque da Prata. Em conflito (fonte existente) nao e usada.
               CASE WHEN EXISTS (SELECT 1 FROM public.variant_supplier_sources o WHERE o.variant_id = v_vid AND o.is_active)
                    THEN 0 ELSE COALESCE((SELECT x.stock_quantity FROM public.product_variants x WHERE x.id = v_vid), 0) END,
-              v_thumb, COALESCE(v_imgs, '[]'::jsonb), COALESCE(v_vids, '[]'::jsonb), COALESCE(v_mult, 1), v_cp2,
+              v_thumb, COALESCE(v_imgs, '[]'::jsonb), COALESCE(v_vids, '[]'::jsonb), COALESCE(v_mult, 1), v_cp2, pv.supplier_ipi_rate,
               v_mq1, v_mq2, v_mq3, v_mq4, v_mq5,
               v_nq[1], v_nq[2], v_nq[3], v_nq[4], v_nq[5], v_nq[6], v_nd[1], v_nd[2], v_nd[3], v_nd[4], v_nd[5], v_nd[6])
       ON CONFLICT (variant_id, supplier_id) DO UPDATE SET
@@ -45860,6 +47036,7 @@ BEGIN
         supplier_videos     = COALESCE(v_vids, variant_supplier_sources.supplier_videos),
         sale_multiplier     = COALESCE(v_mult, variant_supplier_sources.sale_multiplier),
         cost_price_2        = COALESCE(v_cp2, variant_supplier_sources.cost_price_2),
+        supplier_ipi_rate   = COALESCE(pv.supplier_ipi_rate, variant_supplier_sources.supplier_ipi_rate),
         min_qty_1           = COALESCE(v_mq1, variant_supplier_sources.min_qty_1),
         min_qty_2           = COALESCE(v_mq2, variant_supplier_sources.min_qty_2),
         min_qty_3           = COALESCE(v_mq3, variant_supplier_sources.min_qty_3),
@@ -45869,11 +47046,11 @@ BEGIN
         next_quantity_1 = CASE WHEN v_nd[1] IS NULL THEN variant_supplier_sources.next_quantity_1
                                  WHEN v_nq[1] IS NOT NULL THEN v_nq[1]
                                  WHEN variant_supplier_sources.next_date_1 IS NOT DISTINCT FROM v_nd[1] THEN variant_supplier_sources.next_quantity_1 END,
-        next_date_2 = COALESCE(v_nd[2], variant_supplier_sources.next_date_2),
+        next_date_2 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[2] ELSE COALESCE(v_nd[2], variant_supplier_sources.next_date_2) END,
         next_quantity_2 = CASE WHEN v_nd[2] IS NULL THEN variant_supplier_sources.next_quantity_2
                                  WHEN v_nq[2] IS NOT NULL THEN v_nq[2]
                                  WHEN variant_supplier_sources.next_date_2 IS NOT DISTINCT FROM v_nd[2] THEN variant_supplier_sources.next_quantity_2 END,
-        next_date_3 = COALESCE(v_nd[3], variant_supplier_sources.next_date_3),
+        next_date_3 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[3] ELSE COALESCE(v_nd[3], variant_supplier_sources.next_date_3) END,
         next_quantity_3 = CASE WHEN v_nd[3] IS NULL THEN variant_supplier_sources.next_quantity_3
                                  WHEN v_nq[3] IS NOT NULL THEN v_nq[3]
                                  WHEN variant_supplier_sources.next_date_3 IS NOT DISTINCT FROM v_nd[3] THEN variant_supplier_sources.next_quantity_3 END,
@@ -49789,8 +50966,7 @@ BEGIN
   VALUES (v_critical, v_warning, v_ok, COALESCE(v_results, '[]'::jsonb));
 
   -- Limpar logs antigos (manter apenas 7 dias)
-  DELETE FROM public.pipeline_health_log
-  WHERE checked_at < NOW() - INTERVAL '7 days';
+  PERFORM 1 WHERE false;
 END $$;
 
 
@@ -51753,6 +52929,8 @@ BEGIN
         CROSS JOIN LATERAL public.classify_xbz_category(upper(COALESCE(s.name,''))) xcat
         WHERE xcat.confidence IN ('high','medium') AND xcat.category_id IS NOT NULL
           AND xcat.category_name<>'NÃO CLASSIFICADO' AND s.name IS NOT NULL
+          -- quem decide categoria e a Prata; esta regra antiga so socorre produto sem nenhuma
+          AND NOT EXISTS (SELECT 1 FROM public.product_category_assignments a WHERE a.product_id = s.product_id)
         ON CONFLICT (product_id, category_id) DO NOTHING;
     GET DIAGNOSTICS v_xcat=ROW_COUNT;
 
@@ -52191,6 +53369,13 @@ BEGIN
   WHERE status = 'processing'
     AND COALESCE(updated_at, created_at) < now() - interval '60 minutes';
 
+  -- O mapa do site e relido uma vez por dia: e dele que saem os enderecos dos produtos novos
+  UPDATE sm_category_pages
+     SET status = 'pending', attempts = 0, fetch_req_id = NULL
+   WHERE slug = 'sitemap-xml'
+     AND status IN ('done', 'failed')
+     AND updated_at < now() - interval '20 hours';
+
   -- Enfileira apenas categorias COM site_url (não usa Jina Search)
   FOR rec IN
     SELECT id, name, slug, category_id, site_url
@@ -52202,8 +53387,10 @@ BEGIN
     LIMIT p_limit
   LOOP
     SELECT net.http_get(
-      url                  := 'https://r.jina.ai/' || rec.site_url,
-      headers              := v_headers,
+      url                  := CASE rec.slug
+                                WHEN 'sitemap-xml' THEN 'https://www.somarcas.com.br/STMP_NEW/nsitemap.xml'
+                                ELSE rec.site_url END,
+      headers              := jsonb_build_object('User-Agent', 'PromoGifts-catalogo/1.0'),
       timeout_milliseconds := 55000
     ) INTO v_req;
 
@@ -52947,15 +54134,37 @@ BEGIN
        OR position('Enable JavaScript' IN v_body) > 0 THEN
       v_err := 'cloudflare_challenge';
     ELSE
-      v_payload := public.fn_parse_sm_site_markdown(v_body, rec.source_url);
+      v_payload := public.fn_parse_sm_site_html(v_body, rec.source_url);
 
       IF v_payload ? 'error' THEN
         v_err := 'parse_error:' || (v_payload->>'error');
-      -- Aceitar se há pelo menos fotos CDN OU relacionados (sem exigir codigo)
-      ELSIF (v_payload->'fotos_cdn') IS NULL
-         AND (v_payload->'relacionados') IS NULL
-         AND (v_payload->>'video_url') IS NULL THEN
+      ELSIF (v_payload->>'codigo') IS NULL THEN
         v_err := 'pagina_nao_produto';
+      -- GUARD: dado do site so entra no item cujo codigo a propria pagina declara
+      ELSIF v_payload->>'codigo' <> upper(btrim(rec.codigo)) THEN
+        v_err := 'codigo_diferente:' || (v_payload->>'codigo');
+
+        INSERT INTO public.sm_site_url_map AS t
+          (supplier_id, codigo, site_id, slug, source, confidence, last_verified_at)
+        SELECT v_sup,
+               COALESCE((SELECT b.raw_data->>'codigo' FROM public.supplier_products_raw b
+                          WHERE b.supplier_id = v_sup
+                            AND upper(btrim(b.raw_data->>'codigo')) = v_payload->>'codigo' LIMIT 1),
+                        v_payload->>'codigo'),
+               u.m[1]::int, u.m[2], 'category_scrape', 'high', now()
+          FROM regexp_match(rec.source_url, '/([0-9]+)/produto/([^/?#]+)') AS u(m)
+         WHERE u.m IS NOT NULL
+        ON CONFLICT (supplier_id, codigo) DO UPDATE
+          SET site_id = EXCLUDED.site_id, slug = EXCLUDED.slug, source = EXCLUDED.source,
+              confidence = EXCLUDED.confidence, last_verified_at = EXCLUDED.last_verified_at
+          WHERE t.site_id IS NULL;
+
+        -- Endereco deduzido pelo titulo e errado: solta para o mapa do site oferecer o proximo
+        UPDATE public.sm_site_url_map
+           SET site_id = NULL
+         WHERE supplier_id = v_sup AND codigo = rec.codigo
+           AND source IN ('category_scrape', 'jina_search')
+           AND site_url = rec.source_url;
       END IF;
     END IF;
 
@@ -53105,9 +54314,9 @@ BEGIN
 
   -- Label do endpoint para rastreabilidade
   IF p_with_auth AND v_sm_cookie IS NOT NULL THEN
-    v_endpoint := 'r.jina.ai/somarcas.com.br[auth]';
+    v_endpoint := 'somarcas.com.br/produto';
   ELSE
-    v_endpoint := 'r.jina.ai/somarcas.com.br[public]';
+    v_endpoint := 'somarcas.com.br/produto';
   END IF;
 
   -- 5. Iterar produtos elegíveis (têm site_id no URL map)
@@ -53127,6 +54336,9 @@ BEGIN
       AND (
             spr.site_status = 'pending'
          OR (spr.site_status = 'failed'    AND COALESCE(spr.site_attempts, 0) < 5)
+         -- esgotou as tentativas ou foi pulado: nova chance a cada 30 dias
+         OR (spr.site_status IN ('failed', 'skipped')
+             AND COALESCE(spr.site_enqueued_at, '2000-01-01'::timestamptz) < now() - interval '30 days')
          OR (spr.site_status = 'processed'
              AND COALESCE(spr.site_scraped_at, '2000-01-01'::timestamptz)
                  < now() - make_interval(days => p_stale_days))
@@ -53138,8 +54350,8 @@ BEGIN
   LOOP
     -- Disparo assíncrono via pg_net
     SELECT net.http_get(
-      url                  := 'https://r.jina.ai/' || rec.site_url,
-      headers              := v_headers,
+      url                  := rec.site_url,
+      headers              := jsonb_build_object('Accept', 'text/html', 'User-Agent', 'PromoGifts-catalogo/1.0'),
       timeout_milliseconds := 55000
     ) INTO v_req;
 
@@ -53972,6 +55184,9 @@ BEGIN
       u->>'slug'           AS slug
     FROM jsonb_array_elements(p_urls) u
     WHERE (u->>'site_id')::int > 0 AND u->>'slug' IS NOT NULL
+      -- endereco que ja e de um codigo nao e oferecido a outro de mesmo titulo
+      AND NOT EXISTS (SELECT 1 FROM public.sm_site_url_map t
+                       WHERE t.supplier_id = v_sup AND t.site_id = (u->>'site_id')::int)
     ORDER BY u->>'slug', (u->>'site_id')::int DESC
   )
   INSERT INTO public.sm_site_url_map
@@ -56565,7 +57780,7 @@ BEGIN
     SELECT l.id AS log_id, l.net_request_id
       FROM public.spot_stock_collect_log l
      WHERE l.phase = 'auth' AND l.status = 'pending'
-       AND l.started_at > now() - interval '60 minutes'
+       AND l.started_at > now() - interval '90 minutes'
      ORDER BY l.id
      LIMIT 5
   LOOP
@@ -56619,7 +57834,7 @@ BEGIN
     SELECT l.id AS log_id, l.net_request_id
       FROM public.spot_stock_collect_log l
      WHERE l.phase = 'stocks' AND l.status = 'pending'
-       AND l.started_at > now() - interval '60 minutes'
+       AND l.started_at > now() - interval '90 minutes'
      ORDER BY l.id
      LIMIT 3
   LOOP
@@ -56704,7 +57919,7 @@ BEGIN
      SET status = 'error', finished_at = now(),
          error_message = COALESCE(error_message, 'sem resposta do pg_net (timeout)')
    WHERE status = 'pending'
-     AND started_at < now() - interval '60 minutes';
+     AND started_at < now() - interval '90 minutes';
 
   RETURN jsonb_build_object(
     'auth_ok',    v_auth_ok,
@@ -57973,6 +59188,7 @@ DECLARE
   v_nq1 int;    v_nq2 int;    v_nq3 int;
   v_nd1 date;   v_nd2 date;   v_nd3 date;
   v_mult        int;
+  v_ipi         numeric;
   v_thumb       text;
   v_images      jsonb;
   v_videos      jsonb;
@@ -58104,8 +59320,18 @@ BEGIN
     BEGIN v_videos:=CASE WHEN (r.site_data->'video'->>'indicador')::boolean=true AND r.site_data->'video'->>'embed_id' IS NOT NULL
         THEN jsonb_build_array(jsonb_build_object('embed_id',r.site_data->'video'->>'embed_id','embed_url',r.site_data->'video'->>'embed_url','watch_url',r.site_data->'video'->>'watch_url','plataforma','youtube','indicador',true))
         ELSE NULL END; EXCEPTION WHEN OTHERS THEN v_videos:=NULL; END;
-    v_nd1:=CASE WHEN r.raw_data->>'ReposicaoDataPrevista' IS NOT NULL AND LEFT(r.raw_data->>'ReposicaoDataPrevista',4)!='0001' THEN LEFT(r.raw_data->>'ReposicaoDataPrevista',10)::date ELSE NULL END;
-    v_nq1:=CASE WHEN r.raw_data->>'QuantidadeDisponivelEstoquePrincipal' IS NOT NULL AND GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivel'),0))>GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivelEstoquePrincipal'),0)) THEN GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivel'),0)-GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivelEstoquePrincipal'),0))) ELSE NULL END;
+    -- Proxima chegada informada pelo fornecedor (containers). Sem ela, vale a data do catalogo e quantidade NULL.
+    v_nd1:=CASE WHEN r.raw_data->>'ProximaChegadaData' ~ '^\d{4}-\d{2}-\d{2}' THEN LEFT(r.raw_data->>'ProximaChegadaData',10)::date
+                WHEN r.raw_data->>'ReposicaoDataPrevista' IS NOT NULL AND LEFT(r.raw_data->>'ReposicaoDataPrevista',4)!='0001' THEN LEFT(r.raw_data->>'ReposicaoDataPrevista',10)::date ELSE NULL END;
+    v_nq1:=NULLIF(GREATEST(public.fn_safe_int(r.raw_data->>'ProximaChegadaQtd'),0),0);
+    -- 2a e 3a chegadas: os containers vem ordenados por data; quantidades do mesmo dia sao somadas.
+    SELECT max(c.dia) FILTER (WHERE c.n=2), max(c.qtd) FILTER (WHERE c.n=2), max(c.dia) FILTER (WHERE c.n=3), max(c.qtd) FILTER (WHERE c.n=3)
+      INTO v_nd2, v_nq2, v_nd3, v_nq3
+      FROM (SELECT LEFT(x->>'data',10)::date AS dia, SUM(public.fn_safe_int(x->>'quantidade'))::int AS qtd,
+                   row_number() OVER (ORDER BY LEFT(x->>'data',10)::date) AS n
+              FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r.raw_data->'Containers')='array' THEN r.raw_data->'Containers' ELSE '[]'::jsonb END) x
+             WHERE x->>'data' ~ '^\d{4}-\d{2}-\d{2}' AND public.fn_safe_int(x->>'quantidade')>0
+             GROUP BY 1) c;
 
   ELSIF r.supplier_id = v_ASIA THEN
     v_cname:=r.raw_data->>'var_cor_nome'; v_chex:=r.raw_data->>'var_cor_hex';
@@ -58148,6 +59374,10 @@ BEGIN
   -- estoque negativo não existe no domínio; custo fora de (0, 999999.9999]
   -- (teto do VSS numeric(10,4)) é lixo de feed e não entra na Silver.
   v_stock := GREATEST(0, v_stock);
+  -- IPI (%) da variacao: de-para ativo do fornecedor; senao a chave do feed. Fora de [0, 100] nao entra na Prata.
+  v_ipi := public.fn_safe_num(COALESCE(NULLIF(TRIM(v_vss_assigns->>'supplier_ipi_rate'),''),
+             CASE r.supplier_id WHEN v_XBZ THEN r.raw_data->>'IpiTaxa' WHEN v_SM THEN r.raw_data->>'ipi' END));
+  IF v_ipi IS NOT NULL AND (v_ipi < 0 OR v_ipi > 100) THEN v_ipi := NULL; END IF;
   IF v_cost  IS NOT NULL AND (v_cost  < 0 OR v_cost  > 999999.9999) THEN v_cost  := NULL; END IF;
   IF v_cp1   IS NOT NULL AND (v_cp1   < 0 OR v_cp1   > 999999.9999) THEN v_cp1   := NULL; END IF;
   IF v_cp2   IS NOT NULL AND (v_cp2   < 0 OR v_cp2   > 999999.9999) THEN v_cp2   := NULL; END IF;
@@ -58209,7 +59439,7 @@ BEGIN
     min_qty_1,min_qty_2,min_qty_3,min_qty_4,min_qty_5,
     next_quantity_1,next_quantity_2,next_quantity_3,next_date_1,next_date_2,next_date_3,
     sale_multiplier,supplier_thumbnail,supplier_images,supplier_videos,
-    size_code,size_length_cm,size_width_cm
+    size_code,size_length_cm,size_width_cm,supplier_ipi_rate
   ) VALUES (
     r.id,r.supplier_id,v_parent,r.supplier_reference,v_sku,v_supplier_sku,v_fname,v_fcode,v_fhex,v_canonical_id,
     v_stock,v_cost,true,'standardized'::public.produtos_padronizacao_status,v_cap_ml,
@@ -58217,7 +59447,7 @@ BEGIN
     v_mq1,v_mq2,v_mq3,v_mq4,v_mq5,
     v_nq1,v_nq2,v_nq3,v_nd1,v_nd2,v_nd3,
     v_mult,v_thumb,v_images,v_videos,
-    v_size_code,v_slen,v_swid
+    v_size_code,v_slen,v_swid,v_ipi
   )
   ON CONFLICT (supplier_id,variant_reference) DO UPDATE SET
     raw_id=EXCLUDED.raw_id,parent_reference=EXCLUDED.parent_reference,sku=EXCLUDED.sku,supplier_sku=EXCLUDED.supplier_sku,
@@ -58241,6 +59471,7 @@ BEGIN
     size_code=COALESCE(EXCLUDED.size_code, pv.size_code),
     size_length_cm=COALESCE(EXCLUDED.size_length_cm, pv.size_length_cm),
     size_width_cm=COALESCE(EXCLUDED.size_width_cm, pv.size_width_cm),
+    supplier_ipi_rate=COALESCE(EXCLUDED.supplier_ipi_rate, pv.supplier_ipi_rate),
     updated_at=now()
   RETURNING pv.id INTO v_var_id;
 
@@ -59183,27 +60414,36 @@ COMMENT ON FUNCTION "public"."fn_sync_derived_product_flags"() IS 'Sincroniza fl
 CREATE OR REPLACE FUNCTION "public"."fn_sync_dimensions_display"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
-    AS $$
+    AS $_$
+DECLARE
+    v_curto text := NEW.dimensions_display;
 BEGIN
-    -- Se dimensions_display foi atualizado → espelhar em combined_sizes
-    IF TG_OP = 'UPDATE' AND NEW.dimensions_display IS DISTINCT FROM OLD.dimensions_display THEN
-        NEW.combined_sizes := NEW.dimensions_display;
+    -- products.combined_sizes aceita 200 caracteres: guarda as pecas completas que cabem
+    IF TG_TABLE_NAME = 'products' AND length(v_curto) > 200 THEN
+        v_curto := regexp_replace(left(v_curto, 200), '\s*;[^;]*$', '');
     END IF;
-    -- Se combined_sizes foi atualizado → espelhar em dimensions_display
-    IF TG_OP = 'UPDATE' AND NEW.combined_sizes IS DISTINCT FROM OLD.combined_sizes THEN
-        NEW.dimensions_display := NEW.combined_sizes;
-    END IF;
+
+    IF TG_OP = 'UPDATE' THEN
+        -- Se dimensions_display foi atualizado → espelhar em combined_sizes
+        IF NEW.dimensions_display IS DISTINCT FROM OLD.dimensions_display THEN
+            NEW.combined_sizes := v_curto;
+        -- Se combined_sizes foi atualizado → espelhar em dimensions_display, menos quando ele ja e o
+        -- proprio dimensions_display encurtado
+        ELSIF NEW.combined_sizes IS DISTINCT FROM OLD.combined_sizes
+          AND NEW.combined_sizes IS DISTINCT FROM v_curto THEN
+            NEW.dimensions_display := NEW.combined_sizes;
+        END IF;
     -- INSERT: garantir que ambos estejam alinhados
-    IF TG_OP = 'INSERT' THEN
+    ELSIF TG_OP = 'INSERT' THEN
         IF NEW.dimensions_display IS NOT NULL AND NEW.combined_sizes IS NULL THEN
-            NEW.combined_sizes := NEW.dimensions_display;
+            NEW.combined_sizes := v_curto;
         ELSIF NEW.combined_sizes IS NOT NULL AND NEW.dimensions_display IS NULL THEN
             NEW.dimensions_display := NEW.combined_sizes;
         END IF;
     END IF;
     RETURN NEW;
 END;
-$$;
+$_$;
 
 
 ALTER FUNCTION "public"."fn_sync_dimensions_display"() OWNER TO "postgres";
@@ -60656,6 +61896,198 @@ END; $$;
 
 
 ALTER FUNCTION "public"."fn_sync_profile_role_from_user_roles"("p_user_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_sync_quote_to_crm"("p_quote_id" "uuid", "p_pdf_url" "text" DEFAULT NULL::"text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_quote public.quotes%ROWTYPE;
+  v_deal public.crm_deals%ROWTYPE;
+  v_items integer;
+  v_stage text;
+  v_status text;
+  v_title text;
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'NAO_AUTENTICADO',
+      'error', 'Sessão sem usuário autenticado.');
+  END IF;
+
+  SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id;
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'NAO_ENCONTRADO',
+      'error', 'Orçamento não encontrado.');
+  END IF;
+
+  -- coalesce: assigned_to/created_by podem ser NULL; sem isso a comparacao
+  -- vira NULL, o NOT vira NULL e o IF nao dispara (qualquer um enviaria).
+  IF NOT (
+    public.is_admin_or_above(v_uid)
+    OR public.is_coord_or_above(v_uid)
+    OR public.is_supervisor_or_above(v_uid)
+    OR coalesce(v_quote.seller_id = v_uid, false)
+    OR coalesce(v_quote.created_by = v_uid, false)
+    OR coalesce(v_quote.assigned_to = v_uid, false)
+  ) THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'SEM_PERMISSAO',
+      'error', 'Você não tem permissão para enviar este orçamento ao CRM.');
+  END IF;
+
+  SELECT count(*) INTO v_items FROM public.quote_items WHERE quote_id = p_quote_id;
+  IF v_items = 0 THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'SEM_ITENS',
+      'error', 'Orçamento sem itens: adicione produtos antes de enviar ao CRM.');
+  END IF;
+
+  v_stage := CASE v_quote.status
+    WHEN 'draft' THEN 'new'
+    WHEN 'pending' THEN 'proposal_sent'
+    WHEN 'pending_approval' THEN 'qualified'
+    WHEN 'sent' THEN 'proposal_sent'
+    WHEN 'viewed' THEN 'negotiation'
+    WHEN 'approved' THEN 'won'
+    WHEN 'converted' THEN 'won'
+    WHEN 'rejected' THEN 'lost'
+    WHEN 'cancelled' THEN 'lost'
+    WHEN 'expired' THEN 'lost'
+    ELSE 'new'
+  END;
+  v_status := CASE v_stage WHEN 'won' THEN 'won' WHEN 'lost' THEN 'lost' ELSE 'open' END;
+
+  v_title := 'Orçamento ' || coalesce(
+    nullif(btrim(v_quote.quote_number), ''),
+    left(v_quote.id::text, 8)
+  ) || ' — ' || coalesce(
+    nullif(btrim(v_quote.client_company), ''),
+    nullif(btrim(v_quote.client_name), ''),
+    'Cliente'
+  );
+
+  -- Upsert sem ON CONFLICT: o 1:1 do orcamento e um indice PARCIAL
+  -- (`crm_deals_quote_id_unique ... WHERE quote_id IS NOT NULL`) e o Postgres
+  -- nao infere indice parcial por `ON CONFLICT (quote_id)`. SELECT ... FOR
+  -- UPDATE serializa dois envios simultaneos do mesmo orcamento.
+  SELECT * INTO v_deal
+  FROM public.crm_deals
+  WHERE quote_id = p_quote_id
+  FOR UPDATE;
+
+  IF FOUND THEN
+    -- Mesma regra do upsert anterior: etapa manual sobrevive enquanto o
+    -- orcamento segue aberto; o fechamento do orcamento prevalece.
+    DECLARE
+      v_preserva boolean := (v_deal.stage_source = 'manual' AND v_status = 'open');
+      v_novo_stage text := CASE WHEN v_preserva THEN v_deal.stage ELSE v_stage END;
+      v_novo_status text := CASE WHEN v_preserva THEN v_deal.status ELSE v_status END;
+    BEGIN
+      UPDATE public.crm_deals SET
+        organization_id = v_quote.organization_id,
+        title = v_title,
+        stage = v_novo_stage,
+        status = v_novo_status,
+        stage_source = CASE WHEN v_preserva THEN 'manual' ELSE 'quote' END,
+        amount = coalesce(v_quote.total, 0),
+        currency = 'BRL',
+        quote_number = v_quote.quote_number,
+        client_id = v_quote.client_id,
+        contact_id = v_quote.contact_id,
+        client_name = v_quote.client_name,
+        client_company = v_quote.client_company,
+        client_email = v_quote.client_email,
+        client_phone = v_quote.client_phone,
+        seller_id = coalesce(v_quote.seller_id, v_quote.created_by),
+        pdf_url = coalesce(nullif(btrim(coalesce(p_pdf_url, '')), ''), public.crm_deals.pdf_url),
+        -- Reenvio explicito do orcamento reviva um negocio soft-deletado.
+        deleted_at = NULL,
+        updated_at = now(),
+        last_synced_at = now(),
+        closed_at = CASE
+          WHEN v_novo_status = 'open' THEN NULL
+          ELSE coalesce(public.crm_deals.closed_at, now())
+        END
+      WHERE id = v_deal.id
+      RETURNING * INTO v_deal;
+    END;
+  ELSE
+    INSERT INTO public.crm_deals (
+      quote_id, organization_id, title, stage, status, amount, currency,
+      quote_number, client_id, contact_id, client_name, client_company,
+      client_email, client_phone, seller_id, pdf_url, created_by, last_synced_at,
+      stage_source, source
+    ) VALUES (
+      v_quote.id, v_quote.organization_id, v_title, v_stage, v_status,
+      coalesce(v_quote.total, 0), 'BRL',
+      v_quote.quote_number, v_quote.client_id, v_quote.contact_id,
+      v_quote.client_name, v_quote.client_company, v_quote.client_email,
+      v_quote.client_phone, coalesce(v_quote.seller_id, v_quote.created_by),
+      nullif(btrim(coalesce(p_pdf_url, '')), ''), v_uid, now(), 'quote',
+      'promo_gifts'
+    )
+    RETURNING * INTO v_deal;
+  END IF;
+
+  -- Itens removidos do orçamento saem do negócio.
+  DELETE FROM public.crm_deal_items d
+  WHERE d.deal_id = v_deal.id
+    AND (
+      d.quote_item_id IS NULL
+      OR NOT EXISTS (
+        SELECT 1 FROM public.quote_items qi
+        WHERE qi.id = d.quote_item_id AND qi.quote_id = p_quote_id
+      )
+    );
+
+  INSERT INTO public.crm_deal_items (
+    deal_id, quote_item_id, product_id, product_sku, product_name,
+    color_name, quantity, unit_price, subtotal
+  )
+  SELECT
+    v_deal.id, qi.id, qi.product_id, qi.product_sku, qi.product_name,
+    qi.color_name, greatest(coalesce(qi.quantity, 1), 1),
+    coalesce(qi.unit_price, 0),
+    coalesce(qi.subtotal, coalesce(qi.unit_price, 0) * greatest(coalesce(qi.quantity, 1), 1))
+  FROM public.quote_items qi
+  WHERE qi.quote_id = p_quote_id
+  ON CONFLICT (deal_id, quote_item_id) DO UPDATE SET
+    product_id = EXCLUDED.product_id,
+    product_sku = EXCLUDED.product_sku,
+    product_name = EXCLUDED.product_name,
+    color_name = EXCLUDED.color_name,
+    quantity = EXCLUDED.quantity,
+    unit_price = EXCLUDED.unit_price,
+    subtotal = EXCLUDED.subtotal;
+
+  -- synced_to_bitrix e mantido como espelho de "sincronizado com o CRM":
+  -- chips/relatorios da tela de orcamentos dependem da coluna e continuam
+  -- funcionando com o CRM interno, sem leitura de coluna legada do Bitrix.
+  UPDATE public.quotes
+    SET crm_deal_id = v_deal.id,
+        crm_synced_at = now(),
+        synced_to_bitrix = true
+  WHERE id = p_quote_id;
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'deal_id', v_deal.id,
+    'deal_number', v_deal.deal_number,
+    'stage', v_deal.stage,
+    'status', v_deal.status,
+    'quote_id', p_quote_id,
+    'quote_number', v_deal.quote_number,
+    'message', format('Orçamento enviado ao CRM Promo (negócio #%s)', v_deal.deal_number)
+  );
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_sync_quote_to_crm"("p_quote_id" "uuid", "p_pdf_url" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_sync_quote_to_crm"("p_quote_id" "uuid", "p_pdf_url" "text") IS 'Envia (ou reenvia) o orcamento ao CRM interno: cria/atualiza crm_deals + crm_deal_items e grava quotes.crm_deal_id. Substituto de sync-quote-bitrix.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_sync_search_analytics_seller_id"() RETURNS "trigger"
@@ -62393,8 +63825,8 @@ Override explícito: min_order_quantity no próprio produto tem precedência tot
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_trigger_supplier_source_price"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'public'
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
     AS $_$
 DECLARE
     v_product_id UUID;
@@ -63053,6 +64485,96 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_update_cat_comm_timestamp"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_update_crm_deal_stage"("p_deal_id" "uuid", "p_stage" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_deal public.crm_deals%ROWTYPE;
+  v_status text;
+  v_allowed boolean;
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'NAO_AUTENTICADO',
+      'error', 'Sessão sem usuário autenticado.');
+  END IF;
+
+  IF p_stage IS NULL OR p_stage NOT IN ('new', 'qualified', 'proposal_sent', 'negotiation', 'won', 'lost') THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'ETAPA_INVALIDA',
+      'error', 'Etapa inválida para o negócio.');
+  END IF;
+
+  SELECT * INTO v_deal
+    FROM public.crm_deals
+   WHERE id = p_deal_id AND deleted_at IS NULL
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'NAO_ENCONTRADO',
+      'error', 'Negócio não encontrado.');
+  END IF;
+
+  v_allowed := public.is_admin_or_above(v_uid)
+    OR public.is_coord_or_above(v_uid)
+    OR public.is_supervisor_or_above(v_uid)
+    OR coalesce(v_deal.seller_id = v_uid, false)
+    OR coalesce(v_deal.created_by = v_uid, false);
+
+  IF NOT v_allowed THEN
+    SELECT EXISTS (
+      SELECT 1 FROM public.quotes q
+      WHERE q.id = v_deal.quote_id
+        AND (
+          coalesce(q.seller_id = v_uid, false)
+          OR coalesce(q.created_by = v_uid, false)
+          OR coalesce(q.assigned_to = v_uid, false)
+        )
+    ) INTO v_allowed;
+  END IF;
+
+  IF NOT v_allowed THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'SEM_PERMISSAO',
+      'error', 'Você não tem permissão para alterar este negócio.');
+  END IF;
+
+  v_status := CASE p_stage WHEN 'won' THEN 'won' WHEN 'lost' THEN 'lost' ELSE 'open' END;
+
+  IF v_deal.stage = p_stage AND v_deal.status = v_status THEN
+    RETURN jsonb_build_object('ok', true, 'deal_id', v_deal.id,
+      'deal_number', v_deal.deal_number, 'stage', v_deal.stage,
+      'status', v_deal.status, 'stage_source', v_deal.stage_source,
+      'unchanged', true);
+  END IF;
+
+  UPDATE public.crm_deals SET
+    stage = p_stage,
+    status = v_status,
+    stage_source = 'manual',
+    closed_at = CASE WHEN v_status = 'open' THEN NULL ELSE coalesce(closed_at, now()) END,
+    updated_at = now()
+  WHERE id = v_deal.id
+  RETURNING * INTO v_deal;
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'deal_id', v_deal.id,
+    'deal_number', v_deal.deal_number,
+    'stage', v_deal.stage,
+    'status', v_deal.status,
+    'stage_source', v_deal.stage_source,
+    'message', format('Negócio #%s atualizado.', v_deal.deal_number)
+  );
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_update_crm_deal_stage"("p_deal_id" "uuid", "p_stage" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_update_crm_deal_stage"("p_deal_id" "uuid", "p_stage" "text") IS 'Move o negócio do CRM interno para outra etapa do funil (new, qualified, proposal_sent, negotiation, won, lost), derivando status/closed_at e marcando stage_source = manual.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_update_image_dimensions"("p_image_id" "uuid", "p_width" integer, "p_height" integer, "p_file_size_bytes" bigint DEFAULT NULL::bigint) RETURNS "jsonb"
@@ -64801,7 +66323,8 @@ BEGIN
     FOR v_img IN
         SELECT xgs.id, xgs.sku, xgs.display_order, xgs.source_url,
                xgs.product_id, xgs.cf_custom_id,
-               xgs.image_type
+               xgs.image_type,
+               COALESCE((SELECT s.code FROM public.suppliers s WHERE s.id = xgs.supplier_id), 'XBZ') AS supplier_code
         FROM public.xbz_gallery_staging xgs
         JOIN public.products p ON p.id=xgs.product_id AND p.is_active=true
         WHERE xgs.status='pending'
@@ -64821,7 +66344,7 @@ BEGIN
                         'source_url', v_img.source_url,
                         'custom_id',  v_img.cf_custom_id,
                         'metadata',   jsonb_build_object(
-                            'supplier','xbz','image_type',v_img.image_type,
+                            'supplier',lower(v_img.supplier_code),'image_type',v_img.image_type,
                             'sku',v_img.sku,'display_order',v_img.display_order
                         )
                     )
@@ -65449,8 +66972,9 @@ DECLARE
 BEGIN
     FOR v_rec IN
         SELECT m.request_id, m.staging_id, m.cf_custom_id,
-               xgs.product_id, xgs.display_order, xgs.source_url, xgs.image_type,
+               xgs.product_id, xgs.display_order, xgs.source_url, xgs.image_type, xgs.variant_id,
                r.status_code,
+               COALESCE((SELECT s.code FROM public.suppliers s WHERE s.id = xgs.supplier_id), 'XBZ') AS supplier_code,
                (r.content::jsonb)->'result'->'content'->0->>'text' AS inner_text
         FROM public.xbz_upload_mapping m
         JOIN net._http_response r  ON r.id=m.request_id
@@ -65490,12 +67014,12 @@ BEGIN
                 v_dup := v_dup + 1;
             ELSE
                 INSERT INTO public.product_images (
-                    product_id, cloudflare_image_id, url_cdn, url_original,
+                    product_id, variant_id, cloudflare_image_id, url_cdn, url_original,
                     filename, image_type, image_type_id,
                     is_primary, display_order, source_supplier, supplier_code,
                     applies_to_color, is_active, organization_id
                 ) VALUES (
-                    v_rec.product_id, v_rec.cf_custom_id, v_cf_url, v_rec.source_url,
+                    v_rec.product_id, v_rec.variant_id, v_rec.cf_custom_id, v_cf_url, v_rec.source_url,
                     v_rec.cf_custom_id||'.jpg',
                     v_rec.image_type,
                     CASE v_rec.image_type
@@ -65507,7 +67031,7 @@ BEGIN
                         ELSE c_tid_gallery
                     END,
                     v_rec.display_order=0, v_rec.display_order,
-                    'XBZ','XBZ', false, true, c_org
+                    v_rec.supplier_code, v_rec.supplier_code, false, true, c_org
                 )
                 ON CONFLICT (product_id, filename) WHERE (is_active=true AND filename IS NOT NULL)
                 DO UPDATE SET cloudflare_image_id=EXCLUDED.cloudflare_image_id,
@@ -65557,6 +67081,123 @@ END $$;
 
 
 ALTER FUNCTION "public"."fn_xbz_harvest_image_batch"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
+    AS $$
+DECLARE
+  c_sup constant uuid := 'd6718a29-e954-4c1b-bd84-03ea24884900';
+  c_num constant text := '[0-9]+(?:[.,][0-9]+)?';
+  v_recebidos integer;
+  v_linhas    integer;
+  v_prata     integer;
+  v_codigos   text[];
+BEGIN
+  IF jsonb_typeof(p_itens) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'p_itens deve ser uma lista';
+  END IF;
+
+  CREATE TEMP TABLE _ficha ON COMMIT DROP AS
+  WITH i AS (
+    SELECT DISTINCT ON (btrim(x ->> 'codigo')) btrim(x ->> 'codigo') AS codigo, x
+      FROM jsonb_array_elements(p_itens) x
+     WHERE btrim(COALESCE(x ->> 'codigo', '')) <> '' AND btrim(COALESCE(x ->> 'nome', '')) <> ''
+     ORDER BY btrim(x ->> 'codigo')
+  ), n AS (
+    SELECT i.codigo, i.x,
+           NULLIF(replace(substring(x ->> 'peso'            FROM c_num), ',', '.')::numeric, 0) AS peso,
+           NULLIF(replace(substring(x ->> 'altura'          FROM c_num), ',', '.')::numeric, 0) AS altura,
+           NULLIF(replace(substring(x ->> 'largura'         FROM c_num), ',', '.')::numeric, 0) AS largura,
+           NULLIF(replace(substring(x ->> 'profundidade'    FROM c_num), ',', '.')::numeric, 0) AS profundidade,
+           NULLIF(replace(substring(x ->> 'diametro'        FROM c_num), ',', '.')::numeric, 0) AS diametro,
+           NULLIF(replace(substring(x ->> 'circunferencia'  FROM c_num), ',', '.')::numeric, 0) AS circunferencia,
+           NULLIF(btrim(x ->> 'gravacaoMedida'), '') AS gravacao,
+           substring(x ->> 'videoUrl' FROM '(?:v=|youtu\.be/|embed/|shorts/)([A-Za-z0-9_-]{11})') AS video
+      FROM i
+  )
+  SELECT codigo,
+         jsonb_strip_nulls(jsonb_build_object(
+           'codigo', codigo,
+           'nome', btrim(x ->> 'nome'),
+           'descricao', NULLIF(btrim(x ->> 'descricao'), ''),
+           'modo_de_uso', NULLIF(btrim(x ->> 'modoDeUso'), ''),
+           'peso_g', round(peso)::integer)) AS simples,
+         jsonb_strip_nulls(jsonb_build_object(
+           'altura_cm', altura, 'largura_cm', largura, 'profundidade_cm', profundidade,
+           'diametro_cm', diametro, 'circunferencia_cm', circunferencia)) AS dimensoes,
+         -- caneta com mais de 30 cm e virgula perdida pelo fornecedor (141 no lugar de 14,1): a medida nao entra
+         COALESCE(x ->> 'nome' ~* 'caneta|l[aá]pis' AND x ->> 'nome' !~* 'kit|conjunto|porta' AND altura > 30, false) AS altura_errada,
+         CASE WHEN gravacao IS NOT NULL THEN jsonb_strip_nulls(jsonb_build_object(
+           'medida_texto', gravacao,
+           'comprimento_cm', replace(substring(gravacao FROM '^(' || c_num || ')'), ',', '.')::numeric,
+           'largura_cm', replace(substring(gravacao FROM '[xX]\s*(' || c_num || ')'), ',', '.')::numeric,
+           'local', NULLIF(btrim(substring(gravacao FROM '\(([^)]+)\)')), ''))) END AS gravacao,
+         CASE WHEN video IS NOT NULL THEN jsonb_build_object(
+           'indicador', true, 'plataforma', 'youtube', 'embed_id', video,
+           'embed_url', 'https://www.youtube.com/embed/' || video,
+           'watch_url', 'https://www.youtube.com/watch?v=' || video) END AS video,
+         NULLIF(btrim(x ->> 'url'), '') AS url
+    FROM n;
+
+  SELECT count(*), array_agg(codigo) INTO v_recebidos, v_codigos FROM _ficha;
+
+  WITH alvo AS (
+    SELECT r.id, r.site_data AS antigo,
+           COALESCE(r.site_data, '{}'::jsonb) || f.simples
+           || jsonb_build_object(
+                'url',       COALESCE(r.site_data ->> 'url', f.url, ''),
+                'dimensoes', (COALESCE(r.site_data -> 'dimensoes', '{}'::jsonb) || f.dimensoes)
+                             - CASE WHEN f.altura_errada THEN ARRAY['altura_cm', 'largura_cm'] ELSE ARRAY[]::text[] END,
+                'gravacao',  COALESCE(f.gravacao, r.site_data -> 'gravacao', '{}'::jsonb),
+                'video',     COALESCE(f.video, r.site_data -> 'video', '{"indicador": false}'::jsonb),
+                '_meta',     jsonb_build_object('scraper_version', 'api-1.0', 'fonte', 'mxbzConsultaEstoque.siteIntegracao')) AS novo
+      FROM public.supplier_products_raw r
+      JOIN _ficha f ON f.codigo = btrim(r.raw_data ->> 'CodigoAmigavel')
+     WHERE r.supplier_id = c_sup
+  )
+  UPDATE public.supplier_products_raw r
+     SET site_data = a.novo,
+         site_hash = encode(extensions.digest((a.novo - '_meta')::text, 'sha256'), 'hex'),
+         site_status = 'processed',
+         site_scraped_at = now(),
+         site_processed_at = now(),
+         site_attempts = 0,
+         site_last_error = NULL,
+         site_fetch_req_id = NULL
+    FROM alvo a
+   WHERE r.id = a.id
+     AND (r.site_status <> 'processed' OR a.antigo IS DISTINCT FROM a.novo);
+  GET DIAGNOSTICS v_linhas = ROW_COUNT;
+
+  -- A Prata so e tocada onde falta dado. O SET repete o proprio valor: quem preenche e o gatilho
+  -- trg_xbz_enrich_from_site, e a reabertura para a Ouro fica com trg_zz_pad_f23_valida_e_reabre.
+  UPDATE public.produtos_padronizacao p
+     SET weight_g = p.weight_g
+    FROM _ficha f
+   WHERE p.supplier_id = c_sup
+     AND p.supplier_reference = f.codigo
+     AND ((COALESCE(p.weight_g, 0) = 0         AND f.simples ? 'peso_g')
+       OR (COALESCE(p.height_cm, 0) = 0        AND f.dimensoes ? 'altura_cm' AND NOT f.altura_errada)
+       OR (COALESCE(p.width_cm, 0) = 0         AND f.dimensoes ? 'largura_cm')
+       OR (p.length_cm IS NULL                 AND f.dimensoes ? 'profundidade_cm')
+       OR (p.circumference_cm IS NULL          AND f.dimensoes ? 'circunferencia_cm')
+       OR (p.description IS NULL               AND f.simples ? 'descricao')
+       OR (p.engraving_type IS NULL            AND f.gravacao IS NOT NULL));
+  GET DIAGNOSTICS v_prata = ROW_COUNT;
+
+  DROP TABLE IF EXISTS _ficha;
+  RETURN jsonb_build_object('recebidos', v_recebidos, 'linhas_bronze', v_linhas, 'prata_completada', v_prata, 'ts', now());
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") IS 'Grava na Bronze (site_data) a ficha que a segunda API da XBZ entrega, juntando com o que o site ja trouxe. Chamador: n8n XBZ - GESTAO DE PRODUTOS, em lotes.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_xbz_link_images_to_colors"("p_dry_run" boolean DEFAULT true) RETURNS "jsonb"
@@ -66364,11 +68005,12 @@ CREATE OR REPLACE FUNCTION "public"."fn_xbz_site_tick"("p_enqueue" integer DEFAU
     AS $$
 DECLARE v_coll jsonb; v_enq int; v_silver jsonb; v_guard jsonb; v_gold jsonb;
 BEGIN
-  v_coll   := public.fn_xbz_site_collect(p_collect);                    -- 1. coleta HTML
-  v_enq    := public.fn_xbz_site_enqueue(p_enqueue, p_stale_days, p_api_key); -- 2. enfileira mais
+  -- 1 e 2. A ficha chega pela segunda API (fn_xbz_ingest_ficha_api); o site nao e mais lido.
+  v_coll   := jsonb_build_object('fonte', 'segunda API');
+  v_enq    := 0;
   v_silver := public.fn_site_to_silver_all();                            -- 3. padroniza novos
   v_guard  := public.fn_site_flag_divergent();                           -- 4. guarda integridade
-  v_gold   := public.fn_site_promote_to_gold(p_only_new => true);       -- 5. promove apenas novos
+  v_gold   := public.fn_site_promote_to_gold(p_limit => 300, p_only_new => true);       -- 5. promove apenas novos
   RETURN jsonb_build_object(
     'coleta',v_coll,'enfileirados',v_enq,
     'silver',v_silver,'guard',v_guard,'gold',v_gold,'ts',now()
@@ -66549,6 +68191,28 @@ BEGIN
   -- e liga o modo em lote (os gatilhos por linha de swatches pulam; o rebuild é feito no passo 4).
   PERFORM set_config('app.write_source', 'pipeline', true);
   PERFORM set_config('app.bulk_import_mode', 'true', true);
+
+  -- PASSO 0: o numero vivo do fornecedor e raw_data.QuantidadeDisponivel (catalogo diario). Traz para
+  -- stock_data.Quantity, que os passos seguintes leem. So numero JSON e so linha vista nos ultimos 7 dias.
+  -- Ate 4.000 linhas por rodada (cron de hora em hora), para a primeira carga nao estourar o tempo limite.
+  UPDATE public.supplier_products_raw spr
+     SET stock_data      = COALESCE(spr.stock_data, '{}'::jsonb) || jsonb_build_object('Quantity', n.qty),
+         stock_synced_at = now()
+    FROM (
+      SELECT x.id, x.qty
+        FROM (
+          SELECT r.id, r.stock_data->'Quantity' AS gravado,
+                 LEAST(GREATEST(round((r.raw_data->>'QuantidadeDisponivel')::numeric), 0), 2000000000)::bigint AS qty
+            FROM public.supplier_products_raw r
+           WHERE r.supplier_id = p_supplier_id
+             AND jsonb_typeof(r.raw_data->'QuantidadeDisponivel') = 'number'
+             AND r.updated_at > now() - interval '7 days'
+        ) x
+       WHERE x.gravado IS DISTINCT FROM to_jsonb(x.qty)
+       ORDER BY x.id
+       LIMIT 4000
+    ) n
+   WHERE spr.id = n.id;
 
   -- PASSO 1: Bronze (stock_data.Quantity) -> Prata (produtos_padronizacao_variantes).
   -- Quantity ausente, JSON null, vazio ou não numérico: a linha fica de fora (nunca zera estoque).
@@ -66933,20 +68597,41 @@ COMMENT ON FUNCTION "public"."generate_order_number_v3"() IS 'LEGADO (catalogado
 CREATE OR REPLACE FUNCTION "public"."generate_order_number_v5"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
-    AS $$
-DECLARE year_suffix TEXT := to_char(now(), 'YY'); next_val INTEGER;
+    AS $_$
+DECLARE
+  year_suffix TEXT;
+  prefixo     TEXT;
+  next_val    INTEGER;
 BEGIN
-    IF NEW.order_number IS NULL OR NEW.order_number = '' THEN
-        SELECT count(*) + 1 INTO next_val FROM public.orders 
-        WHERE order_number LIKE 'PED-' || year_suffix || '-%';
-        NEW.order_number := 'PED-' || year_suffix || '-' || lpad(next_val::text, 4, '0');
-    END IF;
-    RETURN NEW;
+  IF NEW.order_number IS NULL OR NEW.order_number = '' THEN
+    year_suffix := to_char(now(), 'YY');
+    prefixo     := 'PED-' || year_suffix || '-';
+
+    -- GUARD: serializa a numeracao deste ano dentro da transacao. Sem isso, dois INSERT simultaneos
+    -- leem o mesmo maximo, geram o mesmo numero e o segundo morre em orders_order_number_key.
+    PERFORM pg_advisory_xact_lock(hashtext('public.orders:order_number:' || year_suffix));
+
+    -- GUARD: MAX(sufixo) + 1, nunca count(*) + 1. count(*) nao e monotonico; com ele, excluir um
+    -- pedido fazia o proximo numero colidir com um numero existente e travava a criacao de pedidos.
+    SELECT COALESCE(MAX(substring(o.order_number FROM char_length(prefixo) + 1)::INTEGER), 0) + 1
+      INTO next_val
+      FROM public.orders o
+     WHERE o.order_number LIKE prefixo || '%'
+       AND substring(o.order_number FROM char_length(prefixo) + 1) ~ '^[0-9]+$';
+
+    NEW.order_number := prefixo || lpad(next_val::TEXT, 4, '0');
+  END IF;
+
+  RETURN NEW;
 END;
-$$;
+$_$;
 
 
 ALTER FUNCTION "public"."generate_order_number_v5"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."generate_order_number_v5"() IS 'Gera orders.order_number no formato PED-AA-NNNN. Gatilho vivo: trg_orders_gen_number (BEFORE INSERT em orders). Usa MAX(sufixo)+1 sob pg_advisory_xact_lock por ano. NAO voltar para count(*)+1 (migration 20261227110000): count(*) nao e monotonico, e com orders_order_number_key UNIQUE uma unica exclusao de pedido travava a criacao de pedidos do ano.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."generate_product_jsonld"("p_product_id" "uuid", "p_base_url" "text") RETURNS "jsonb"
@@ -67526,8 +69211,8 @@ COMMENT ON FUNCTION "public"."gerar_resumo_alertas_bitrix"("p_data_inicio" times
 
 
 CREATE OR REPLACE FUNCTION "public"."get_abc_curve"("p_metric" character varying DEFAULT 'revenue'::character varying, "p_limit" integer DEFAULT 100) RETURNS TABLE("rank_position" integer, "product_id" "uuid", "sku" character varying, "name" character varying, "metric_value" numeric, "percentage" numeric, "cumulative_percentage" numeric, "abc_class" character, "stock_quantity" integer, "stock_value" numeric)
-    LANGUAGE "sql" STABLE
-    SET "search_path" TO 'public'
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 WITH product_metrics AS (
     SELECT
@@ -67586,6 +69271,7 @@ WITH product_metrics AS (
         ) AS stock_value
     FROM products p
     WHERE p.is_active = true AND p.deleted_at IS NULL
+      AND ((SELECT public.is_admin_or_above((SELECT auth.uid()))) OR (SELECT auth.role()) = 'service_role')
 ),
 ranked_products AS (
     SELECT
@@ -69089,7 +70775,7 @@ COMMENT ON COLUMN "public"."products"."capacity_ml" IS 'Capacidade em ml (para c
 
 
 
-COMMENT ON COLUMN "public"."products"."slug" IS 'URL slug. CHECK garante formato a-z0-9-. Trigger trg_products_slug_redirect cria seo_redirects em UPDATE.';
+COMMENT ON COLUMN "public"."products"."slug" IS 'Slug SEO do produto (nullable). Aplicada out-of-band em producao; recriada aqui para que a cadeia de migrations construa o schema real.';
 
 
 
@@ -70368,6 +72054,72 @@ HISTÓRICO:
 
 
 
+CREATE OR REPLACE FUNCTION "public"."get_colecao_publica"("p_token" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+DECLARE
+  v_col public.collections;
+BEGIN
+  -- Token curto nunca é válido: corta sondagem antes de tocar a tabela.
+  IF p_token IS NULL OR pg_catalog.length(p_token) < 8 THEN
+    RETURN NULL;
+  END IF;
+
+  -- Inexistente, expirado, despublicado ou excluído respondem igual (NULL), de propósito.
+  SELECT * INTO v_col
+  FROM public.collections c
+  WHERE c.share_token = p_token
+    AND c.is_public
+    AND NOT c.is_deleted
+    AND (c.share_expires_at IS NULL OR c.share_expires_at > pg_catalog.now())
+  LIMIT 1;
+
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  RETURN pg_catalog.jsonb_build_object(
+    'id',             v_col.id,
+    'name',           v_col.name,
+    'description',    v_col.description,
+    'color',          v_col.icon_color,
+    'icon',           v_col.icon,
+    'shareExpiresAt', v_col.share_expires_at,
+    'items', COALESCE((
+      SELECT pg_catalog.jsonb_agg(
+        pg_catalog.jsonb_build_object(
+          'id',           ci.id,
+          'productId',    ci.product_id,
+          'productName',  p.name,
+          'colorName',    ci.color_name,
+          'colorHex',     ci.color_hex,
+          'thumbnailUrl', COALESCE(ci.thumbnail_url, p.primary_image_url),
+          'priceAtSave',  ci.price_at_save,
+          'notes',        ci.notes
+        )
+        ORDER BY ci.sort_order NULLS LAST, ci.created_at
+      )
+      FROM public.collection_items ci
+      -- product_id é texto em collection_items; comparar como texto não falha em valor antigo.
+      LEFT JOIN public.products p
+        ON p.id::text = ci.product_id
+       AND p.is_active
+       AND p.is_deleted IS NOT TRUE
+      WHERE ci.collection_id = v_col.id
+    ), '[]'::jsonb)
+  );
+END;
+$$;
+
+
+ALTER FUNCTION "public"."get_colecao_publica"("p_token" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."get_colecao_publica"("p_token" "text") IS 'Leitura anônima de uma coleção compartilhada (/colecao-publica/:token). SECURITY DEFINER porque collections e collection_items não têm, nem devem ter, GRANT para anon. Devolve só as chaves escritas no jsonb: cliente e dono da coleção ficam de fora.';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."get_collections_weekly_count"("_weeks" integer DEFAULT 8) RETURNS TABLE("week_start" "date", "item_count" bigint)
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -70651,7 +72403,8 @@ BEGIN
     'HASH_PRODUCT_IMAGES_CRON_SECRET',
     'GENERATE_BLURHASHES_CRON_SECRET',
     'BACKFILL_DIM_CRON_SECRET',
-    'ASIA_INGESTION_CRON_SECRET'
+    'ASIA_INGESTION_CRON_SECRET',
+    'CI_VITALITY_SECRET'
   ) THEN
     RAISE EXCEPTION 'Nome de secret nao autorizado: %', _name USING ERRCODE = 'insufficient_privilege';
   END IF;
@@ -72587,20 +74340,12 @@ CREATE OR REPLACE FUNCTION "public"."get_trending_products"("p_limit" integer DE
     SET "search_path" TO 'public'
     AS $$
 WITH product_prices AS (
-  -- Cadeia de preço segura: VSS tier1 → sale_price → suggested_price → 0
+  -- Só preço de venda: o custo de fornecedor não entra aqui (decisão do dono, 16/12/2026).
   SELECT
     p.id AS product_id,
-    COALESCE(
-      NULLIF(MIN(vss.cost_price_1), 0),
-      NULLIF(p.sale_price, 0),
-      NULLIF(p.suggested_price, 0),
-      0
-    ) AS min_price
+    COALESCE(NULLIF(p.sale_price, 0), NULLIF(p.suggested_price, 0), 0) AS min_price
   FROM products p
-  LEFT JOIN product_variants pv  ON pv.product_id = p.id  AND pv.is_active = true
-  LEFT JOIN variant_supplier_sources vss ON vss.variant_id = pv.id AND vss.is_active = true
   WHERE p.is_active = true AND p.deleted_at IS NULL
-  GROUP BY p.id, p.sale_price, p.suggested_price
 ),
 product_stock AS (
   SELECT
@@ -73929,6 +75674,23 @@ COMMENT ON FUNCTION "public"."is_coord_or_above"("_user_id" "uuid") IS 'RLS-002 
 
 
 
+CREATE OR REPLACE FUNCTION "public"."is_crm_stage"("p_stage" "text") RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+  SELECT p_stage = ANY (ARRAY[
+    'new', 'qualified', 'proposal_sent', 'negotiation', 'won', 'lost'
+  ]);
+$$;
+
+
+ALTER FUNCTION "public"."is_crm_stage"("p_stage" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."is_crm_stage"("p_stage" "text") IS 'Lista valida de estagio de crm_deals (mesma do CHECK da tabela).';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."is_dev"("_user_id" "uuid" DEFAULT "auth"."uid"()) RETURNS boolean
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'public'
@@ -74521,6 +76283,10 @@ $$;
 
 
 ALTER FUNCTION "public"."log_mcp_key_changes"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."log_mcp_key_changes"() IS 'LEGADO (catalogado 2026-12-18, mantido, nao apagar): nenhum gatilho a usa. mcp_api_keys tem um unico gatilho, trg_owner__mcp_api_keys__created_by (enforce_created_by_owner). Nao e buraco de auditoria: a auditoria real de chave MCP e feita pela aplicacao, que grava em admin_audit_log com resource_type = mcp_api_key (supabase/functions/mcp-keys-issue/index.ts, passo 7) e e lida por src/components/admin/security/keys/audit/useMcpAuditFeed.ts e useStepUpAttempts.ts. Esta funcao e uma via paralela, por gatilho, do piloto "T28 Fase 3", nunca ativada. Religar duplicaria cada evento no feed de auditoria.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."log_mcp_key_revocation"() RETURNS "trigger"
@@ -77675,6 +79441,10 @@ $$;
 ALTER FUNCTION "public"."notify_new_order"() OWNER TO "postgres";
 
 
+COMMENT ON FUNCTION "public"."notify_new_order"() IS 'LEGADO (catalogado 2026-12-18, mantido, nao apagar): nenhum gatilho a usa. Os 6 gatilhos vivos em orders sao set_updated_at_trigger, trg_audit_orders (fn_audit_row_change), trg_dispatch_order_webhook_event (dispatch_quote_webhook_event, webhook externo, nao aviso no app), trg_orders_gen_number (generate_order_number_v5), trg_orders_sync_seller e trg_orders_version — nenhum grava em workspace_notifications. No codigo, so 3 lugares inserem nessa tabela (src/hooks/bi/useSeasonalPeakNotifications.ts:71, src/lib/access/request-dev-access.ts:93, supabase/functions/send-transactional-email/index.ts:123) e nenhum e "novo pedido". Em producao: 11267 notificacoes, 0 na categoria orders (categorias vivas: access_denied, integrations, quotes, security, system) — ou seja, nunca disparou. Modulo dormente: 5 pedidos, o ultimo de 2026-06-12. NAO religar como esta: workspace_notifications.user_id e NOT NULL e orders.seller_id e anulavel, entao o gatilho quebraria o INSERT de pedido com vendedor nulo. Religar exige guarda de seller_id + decisao do dono sobre quem avisar nesse caso.';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."notify_quote_client_response"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -78654,14 +80424,6 @@ BEGIN
     WHERE wn.id = claimed.id
     RETURNING wn.id, wn.user_id, wn.title, wn.message, wn.type, wn.category, wn.created_at;
 
-  -- Purge confirmed-delivered notifications older than 90 days.
-  -- Rows with dispatched_at IS NULL are never deleted here.
-  -- Guard is_read = true so unread notifications (inactive users, etc.)
-  -- are never silently discarded before the user has seen them.
-  DELETE FROM public.workspace_notifications
-  WHERE dispatched_at IS NOT NULL
-    AND is_read = true
-    AND created_at < NOW() - INTERVAL '90 days';
 END;
 $$;
 
@@ -79085,6 +80847,40 @@ $$;
 ALTER FUNCTION "public"."products_search_vector_update"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."promo_tarefas_agenda_saude"() RETURNS TABLE("nome" "text", "agendado" boolean, "ativo" boolean, "ultima_execucao" timestamp with time zone, "ultimo_status" "text")
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+declare
+  v_jobs constant text[] := array['promo-tarefas-varrer-atrasos', 'promo-tarefas-robos'];
+  v_historico text := 'null::timestamptz, null::text';
+  v_juncao text := '';
+begin
+  if not exists (select 1 from pg_catalog.pg_extension e where e.extname = 'pg_cron')
+     or pg_catalog.to_regclass('cron.job') is null then
+    return query select u, false, false, null::timestamptz, null::text
+                   from pg_catalog.unnest(v_jobs) as u;
+    return;
+  end if;
+  if pg_catalog.to_regclass('cron.job_run_details') is not null then
+    v_historico := 'r.start_time, r.status::text';
+    v_juncao := 'left join lateral (select d.start_time, d.status from cron.job_run_details d
+                                     where d.jobid = j.jobid order by d.runid desc limit 1) r on true';
+  end if;
+  return query execute
+    'select u, j.jobid is not null, coalesce(j.active, false), ' || v_historico || '
+       from pg_catalog.unnest($1) as u
+       left join lateral (select c.jobid, c.active from cron.job c
+                           where c.jobname = u and c.database = pg_catalog.current_database()
+                           order by c.active desc, c.jobid desc limit 1) j on true ' || v_juncao
+    using v_jobs;
+end;
+$_$;
+
+
+ALTER FUNCTION "public"."promo_tarefas_agenda_saude"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."purge_edge_invocations_old"() RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -79111,8 +80907,7 @@ DECLARE
 BEGIN
   v_purged_step_up := public.purge_expired_step_up_artifacts();
 
-  DELETE FROM public.login_attempts
-   WHERE created_at < now() - interval '90 days';
+  PERFORM 1 WHERE false;
   GET DIAGNOSTICS v_purged_logins = ROW_COUNT;
 
   -- Telemetria leve em audit_log para diagnóstico futuro
@@ -79903,6 +81698,88 @@ ALTER FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character va
 
 
 COMMENT ON FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_unit_cost" numeric, "p_supplier_name" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid") IS 'LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém: sem chamador em src/, edges, cron ou scripts. EXECUTE só service_role (SECURITY DEFINER sem exposição a anon/authenticated; revogações reafirmadas em 20261119094500_reafirma_revogacoes_anteriores_ao_baseline.sql). Grava em archive.stock_movements… || Anterior: Registra entrada de estoque com movimentação auditável';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."registrar_envio_orcamento"("p_quote_id" "uuid", "p_canal" "text") RETURNS "uuid"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_uid     uuid := auth.uid();
+  v_quote   public.quotes%rowtype;
+  v_envio   uuid;
+  v_evento  text;
+  v_agora   timestamptz := now();
+  v_ids     jsonb;
+  v_dados   jsonb;
+begin
+  if v_uid is null then
+    raise exception 'nao_autenticado' using errcode = '42501';
+  end if;
+  if p_canal is null or p_canal not in ('whatsapp', 'email') then
+    raise exception 'canal_invalido' using errcode = '22023';
+  end if;
+
+  select * into v_quote from public.quotes where id = p_quote_id;
+  -- mesma regra da policy quotes_update_scope; orcamento inexistente e sem acesso respondem igual
+  if not found
+     or not public.user_is_org_member(v_quote.organization_id)
+     or not (
+       public.is_coord_or_above(v_uid)
+       -- created_by e assigned_to podem ser nulos: sem o coalesce o teste viraria NULL e deixaria passar
+       or coalesce(v_uid in (v_quote.seller_id, v_quote.created_by, v_quote.assigned_to), false)
+     ) then
+    raise exception 'orcamento_nao_encontrado' using errcode = '42501';
+  end if;
+
+  insert into public.quote_client_sends (quote_id, quote_number, organization_id, canal, sent_by, sent_at)
+  values (v_quote.id, v_quote.quote_number, v_quote.organization_id, p_canal, v_uid, v_agora)
+  returning id into v_envio;
+
+  if v_quote.client_id is null then
+    -- o contrato exige a empresa do Singu: sem ela o evento seria recusado no destino
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values ('orcamento.enviado', 'orcamento:' || v_quote.id || ':enviado:' || v_envio, 'gifts', 'sem_empresa_do_singu');
+    return v_envio;
+  end if;
+
+  v_ids := jsonb_strip_nulls(jsonb_build_object(
+    'gifts_orcamento_id', v_quote.id::text,
+    'singu_empresa_id',   v_quote.client_id::text,
+    'singu_contato_id',   v_quote.contact_id::text
+  ));
+  v_dados := jsonb_strip_nulls(jsonb_build_object(
+    'numero',      v_quote.quote_number,
+    'canais',      jsonb_build_array(p_canal),
+    'enviado_em',  to_char(v_agora at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+    -- valid_until e uma data: vale ate o fim daquele dia em Brasilia
+    'validade',    to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')
+                           at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+    'valor_total', v_quote.total
+  ));
+
+  -- cada envio e um fato novo (reenviar pelo outro canal ou de novo no mesmo publica outro evento)
+  v_evento := public.eventos_publicar(
+    'orcamento.enviado', 'gifts', v_dados, v_ids,
+    'orcamento:' || v_quote.id || ':enviado:' || v_envio, 1
+  );
+  -- eventos_publicar (kit 0.20.1) devolve text: o evento_id da outbox ou o
+  -- marcador 'sem_destino_ativo' quando nenhum destino assina o tipo. So o
+  -- UUID e referencia de evento; o marcador significa "fato guardado, sem
+  -- entrega" e deixa evento_id nulo (a view evento_fila_saude ja mostra a linha).
+  if v_evento is not null and v_evento <> 'sem_destino_ativo' then
+    update public.quote_client_sends set evento_id = v_evento::uuid where id = v_envio;
+  end if;
+  return v_envio;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."registrar_envio_orcamento"("p_quote_id" "uuid", "p_canal" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."registrar_envio_orcamento"("p_quote_id" "uuid", "p_canal" "text") IS 'Registra o envio do orcamento ao cliente por um canal (whatsapp|email) e publica orcamento.enviado@1.';
 
 
 
@@ -80742,6 +82619,36 @@ $$;
 
 
 ALTER FUNCTION "public"."request_step_up_challenge"("_action" "public"."step_up_action", "_target_ref" "text", "_ip" "inet", "_user_agent" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."require_mfa_for_role"() RETURNS boolean
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'public'
+    AS $$
+  SELECT
+    -- sessão já elevada: passa
+    public.current_aal() = 'aal2'
+    OR
+    -- quem não é supervisor+ não tem obrigação de MFA
+    NOT EXISTS (
+      SELECT 1 FROM public.user_roles
+      WHERE user_id = auth.uid()
+        AND role IN ('supervisor','admin','manager')
+    )
+    OR
+    -- exceção registrada: continua operando até cadastrar o fator
+    EXISTS (
+      SELECT 1 FROM public.mfa_exemptions
+      WHERE user_id = auth.uid()
+    );
+$$;
+
+
+ALTER FUNCTION "public"."require_mfa_for_role"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."require_mfa_for_role"() IS 'TRUE quando a sessão pode chamar dado sensível de supervisor+. AAL2, ou papel não-supervisor, ou exceção em public.mfa_exemptions. P0 auth-rbac linha 2.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."reset_mockup_credit_limits"() RETURNS "void"
@@ -83572,6 +85479,3114 @@ $$;
 ALTER FUNCTION "public"."sync_user_org_to_org_members"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."tarefas_abrir_papel_vago"("p_papel" "text", "p_escopo" "text", "p_sistema_papel" "text", "p_sistema" "text", "p_time_id" "text", "p_evento_id" "uuid") RETURNS "uuid"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id     uuid;
+  v_coord  text := public.tarefas_config('papel_coordenador', '"coordenador"'::jsonb) #>> '{}';
+  v_sla    numeric := (public.tarefas_config('papel_vago_sla_horas_uteis', '4'::jsonb) #>> '{}')::numeric;
+  v_resp   jsonb := '{}'::jsonb;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('promo_tarefas:papel_vago:' || p_escopo || ':' || p_papel, 0));
+  -- Vaga cuja tarefa alguém já fechou (cancelou) não segura a próxima.
+  update public.tarefa_papeis_vagos pv set fechada_em = now()
+   where pv.papel = p_papel and pv.escopo = p_escopo and pv.fechada_em is null
+     and exists (select 1 from public.tarefas t where t.id = pv.tarefa_id and t.status in ('done', 'cancelled'));
+  select pv.tarefa_id into v_id from public.tarefa_papeis_vagos pv
+   where pv.papel = p_papel and pv.escopo = p_escopo and pv.fechada_em is null;
+  if v_id is not null then
+    return v_id;
+  end if;
+
+  if v_coord is not null and v_coord <> p_papel then
+    v_resp := public.tarefas_resolver_responsavel(
+      jsonb_build_object('tipo', 'papel', 'papel', v_coord, 'departamento_id', p_time_id), '{}'::jsonb, p_time_id);
+  end if;
+  insert into public.tarefas (
+    sistema, tipo, titulo, descricao, responsavel_id, responsavel_origem, time_id, status, prioridade,
+    prazo, sla_horas_uteis, origem_evento_id, conclusao, evento_conclusao, chave_idempotencia
+  ) values (
+    p_sistema, 'papel_vago',
+    'Papel ' || p_papel || ' sem ocupante: definir responsável',
+    'Uma regra ou robô pediu o papel ' || p_papel
+      || case when p_escopo <> '*' then ' do time ' || p_escopo else '' end
+      || ' e ninguém disponível o ocupa. A tarefa ficou na fila do time. Esta fecha sozinha quando o papel'
+      || ' ganhar ocupante (acesso.provisionar ou colaborador.atualizado).',
+    nullif(v_resp->>'colaborador_id', '')::uuid,
+    case when v_resp ? 'colaborador_id' and v_resp->>'colaborador_id' is not null then 'papel' else 'fila' end,
+    p_time_id, 'todo', 'high',
+    public.tarefas_prazo_horas_uteis(now(), v_sla), v_sla, p_evento_id,
+    'por_evento', 'acesso.provisionar',
+    'papel_vago:' || p_escopo || ':' || p_papel || ':' || coalesce(p_evento_id::text, gen_random_uuid()::text)
+  )
+  on conflict (chave_idempotencia) where chave_idempotencia is not null do nothing
+  returning id into v_id;
+  if v_id is not null then
+    insert into public.tarefa_papeis_vagos (tarefa_id, papel, escopo, sistema) values (v_id, p_papel, p_escopo, p_sistema_papel);
+  end if;
+  return v_id;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_abrir_papel_vago"("p_papel" "text", "p_escopo" "text", "p_sistema_papel" "text", "p_sistema" "text", "p_time_id" "text", "p_evento_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_ajustar_para_janela"("p_instante" timestamp with time zone, "p_feriados" "date"[] DEFAULT '{}'::"date"[], "p_abre" time without time zone DEFAULT '08:00:00'::time without time zone, "p_fecha" time without time zone DEFAULT '18:00:00'::time without time zone, "p_fuso" "text" DEFAULT 'America/Sao_Paulo'::"text") RETURNS timestamp with time zone
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_local timestamp;
+  v_dia   date;
+  v_hora  time;
+begin
+  if p_instante is null then
+    return null;
+  end if;
+  if p_abre is null or p_fecha is null or p_abre >= p_fecha or p_fuso is null then
+    raise exception 'janela_invalida: % a % (%)', p_abre, p_fecha, p_fuso using errcode = '22023';
+  end if;
+  v_local := p_instante at time zone p_fuso;
+  v_dia := v_local::date;
+  v_hora := v_local::time;
+  if public.tarefas_dia_util(v_dia, p_feriados) then
+    if v_hora >= p_abre and v_hora < p_fecha then
+      return p_instante;
+    end if;
+    if v_hora < p_abre then
+      return (v_dia + p_abre) at time zone p_fuso;
+    end if;
+  end if;
+  return (public.tarefas_proximo_dia_util(v_dia + 1, p_feriados) + p_abre) at time zone p_fuso;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_ajustar_para_janela"("p_instante" timestamp with time zone, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_andar_dias_uteis"("p_dia" "date", "p_n" integer, "p_sentido" integer, "p_feriados" "date"[]) RETURNS "date"
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_dia    date := p_dia;
+  v_falta  integer := p_n;
+  v_voltas integer := 0;
+begin
+  if p_dia is null or p_n is null then
+    return null;
+  end if;
+  if p_n < 0 or p_n > 3700 or p_sentido not in (1, -1) then
+    raise exception 'dias_uteis_fora_da_faixa: % (sentido %)', p_n, p_sentido using errcode = '22023';
+  end if;
+  while v_falta > 0 loop
+    v_voltas := v_voltas + 1;
+    if v_voltas > 11100 then
+      raise exception 'sem_dia_util_em_30_anos: %', p_dia using errcode = '22023';
+    end if;
+    v_dia := v_dia + p_sentido;
+    if public.tarefas_dia_util(v_dia, p_feriados) then
+      v_falta := v_falta - 1;
+    end if;
+  end loop;
+  return v_dia;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_andar_dias_uteis"("p_dia" "date", "p_n" integer, "p_sentido" integer, "p_feriados" "date"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_antes_de_gravar"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+  -- A coerência coluna × quadro × status (A-02) e os limites (A-05) moram em
+  -- tarefas_conferir_coluna (abaixo), que lê a configuração como dono: a coluna
+  -- de um quadro que a pessoa não vê (A-03) não pode virar "incoerente" só por isso.
+  -- A-08..A-10: responsável escolhido pela pessoa (tela, criar ou trocar) é 'manual';
+  -- o que a regra e o robô resolvem eles mesmos gravam (o app não tem GRANT na coluna).
+  if current_user in ('authenticated', 'anon')
+     and (tg_op = 'INSERT' or new.responsavel_id is distinct from old.responsavel_id) then
+    new.responsavel_origem := 'manual';
+  end if;
+  if tg_op = 'UPDATE' then
+    -- "Fechar por evento" só fecha quando o evento chega (ex.: pagamento.efetuado):
+    -- ninguém marca feito à mão, nem admin, nem API. Só a função do inbox liga a chave.
+    if new.status = 'done' and old.status <> 'done' and old.conclusao = 'por_evento'
+       and coalesce(current_setting('promo_tarefas.via_evento', true), '') <> 'sim' then
+      raise exception 'tarefa % só conclui pelo evento %', old.id, old.evento_conclusao
+        using errcode = 'P0001', hint = 'conclusao_por_evento';
+    end if;
+    -- Trava do prazo (0.15.1): pelo app (authenticated/anon) so muda quem criou ou o
+    -- chefe do responsavel. Servidor (service_role, funcao do dono, regra) passa.
+    if new.prazo is distinct from old.prazo
+       and current_user in ('authenticated', 'anon')
+       and not public.tarefas_pode_mudar_prazo(old.responsavel_id, old.criado_por_id) then
+      raise exception 'prazo da tarefa % so muda por quem criou ou pelo chefe do responsavel', old.id
+        using errcode = '42501', hint = 'prazo_travado';
+    end if;
+    if new.status is distinct from old.status then
+      new.status_mudou_em := now();
+      if new.status = 'doing' and old.iniciada_em is null then new.iniciada_em := now(); end if;
+      if new.status in ('done', 'cancelled') then
+        -- Troca direta entre done e cancelled: a data e a da NOVA transicao, nao a
+        -- da anterior (a ponte mede o atraso por ela). Data informada no update vale.
+        if old.status in ('done', 'cancelled') and new.concluida_em is not distinct from old.concluida_em then
+          new.concluida_em := now();
+        end if;
+        new.concluida_em := coalesce(new.concluida_em, now());
+        new.lembrar_em := null;
+        new.avisado_em := null;
+      elsif old.status in ('done', 'cancelled') then
+        new.concluida_em := null;
+      end if;
+      if new.status <> 'waiting' then new.motivo_espera := null; end if;
+    end if;
+    new.versao := old.versao + 1;
+    new.updated_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_antes_de_gravar"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_api_atualizar"("p_tarefa_id" "uuid", "p_versao" bigint, "p_patch" "jsonb", "p_autor_id" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  t public.tarefas%rowtype;
+  -- coluna_id (A-05): mover de coluna pela API passa pelas MESMAS travas da tela
+  -- (coluna_cheia, limite_por_pessoa, coluna_incoerente); sem `status` no patch,
+  -- o status é o da coluna de destino.
+  -- motivo_cancelamento (A-04) e resultado (A-06) passam pelas travas do gatilho de fechamento.
+  v_permitidos constant text[] := array['status','motivo_espera','prioridade','prazo','lembrar_em','descricao','titulo','posicao','coluna_id',
+                                        'motivo_cancelamento','resultado'];
+  k text;
+  v_coluna uuid;
+  v_status text;
+begin
+  select * into t from public.tarefas where id = p_tarefa_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'erro', 'nao_encontrada');
+  end if;
+  if t.versao <> p_versao then
+    return jsonb_build_object('ok', false, 'erro', 'versao_desatualizada', 'versao', t.versao);
+  end if;
+  for k in select jsonb_object_keys(p_patch) loop
+    if not (k = any (v_permitidos)) then
+      return jsonb_build_object('ok', false, 'erro', 'campo_nao_permitido', 'campo', k);
+    end if;
+    if k = any (t.campos_travados) then
+      return jsonb_build_object('ok', false, 'erro', 'campo_travado', 'campo', k);
+    end if;
+  end loop;
+
+  v_coluna := case when p_patch ? 'coluna_id' then nullif(p_patch->>'coluna_id', '')::uuid else t.coluna_id end;
+  v_status := coalesce(p_patch->>'status',
+                       case when p_patch ? 'coluna_id' and v_coluna is not null
+                            then (select c.status from public.tarefa_colunas c where c.id = v_coluna) end,
+                       t.status);
+  update public.tarefas set
+    status        = v_status,
+    coluna_id     = v_coluna,
+    motivo_espera = case when p_patch ? 'motivo_espera' then p_patch->>'motivo_espera' else motivo_espera end,
+    prioridade    = coalesce(p_patch->>'prioridade', prioridade),
+    prazo         = case when p_patch ? 'prazo' then (p_patch->>'prazo')::timestamptz else prazo end,
+    lembrar_em    = case when p_patch ? 'lembrar_em' then (p_patch->>'lembrar_em')::timestamptz else lembrar_em end,
+    descricao     = case when p_patch ? 'descricao' then p_patch->>'descricao' else descricao end,
+    titulo        = coalesce(p_patch->>'titulo', titulo),
+    posicao       = coalesce((p_patch->>'posicao')::int, posicao),
+    motivo_cancelamento = case when p_patch ? 'motivo_cancelamento' then p_patch->>'motivo_cancelamento' else motivo_cancelamento end,
+    resultado     = case when p_patch ? 'resultado' then p_patch->>'resultado' else resultado end
+  where id = p_tarefa_id
+  returning * into t;
+
+  update public.tarefa_eventos set autor_id = p_autor_id
+   where tarefa_id = p_tarefa_id and versao = t.versao and autor_id is null;
+  return jsonb_build_object('ok', true, 'versao', t.versao);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_api_atualizar"("p_tarefa_id" "uuid", "p_versao" bigint, "p_patch" "jsonb", "p_autor_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_api_listar"("p_responsavel_id" "uuid", "p_desde_seq" bigint DEFAULT 0) RETURNS "jsonb"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select jsonb_build_object(
+    'tarefas', coalesce((
+      select jsonb_agg(to_jsonb(t) order by t.prazo nulls last, t.created_at)
+        from public.tarefas t
+       where t.responsavel_id = p_responsavel_id
+         and (t.status not in ('done', 'cancelled') or t.updated_at > now() - interval '30 days')
+    ), '[]'::jsonb),
+    'eventos', coalesce((
+      select jsonb_agg(to_jsonb(e) order by e.seq)
+        from (select ev.* from public.tarefa_eventos ev
+                join public.tarefas t on t.id = ev.tarefa_id
+               where t.responsavel_id = p_responsavel_id and ev.seq > coalesce(p_desde_seq, 0)
+               order by ev.seq limit 500) e
+    ), '[]'::jsonb),
+    'ultimo_seq', (select coalesce(max(ev.seq), 0) from public.tarefa_eventos ev)
+  )
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_api_listar"("p_responsavel_id" "uuid", "p_desde_seq" bigint) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_aplicar_acesso"("p_tipo" "text", "p_evento_id" "uuid", "p_dados" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id      uuid := coalesce(nullif(p_dados->>'dp_colaborador_id', ''), nullif(p_dados->>'colaborador_id', ''))::uuid;
+  v_sistema text := nullif(btrim(p_dados->>'sistema'), '');
+  v_papel   text := nullif(btrim(p_dados->>'perfil'), '');
+  v_n       int;
+begin
+  if v_id is null or v_sistema is null or (p_tipo = 'acesso.provisionar' and v_papel is null) then
+    raise exception 'acesso_sem_colaborador_sistema_ou_perfil' using errcode = '22023';
+  end if;
+  if p_tipo = 'acesso.provisionar' then
+    -- `colaborador_id` e a pessoa (DP) e `auth_user_id`/`user_id` sao a conta desta
+    -- aplicacao (E027). O papel e da pessoa, entao `acesso_papeis.colaborador_id`
+    -- segue com o id do DP. A linha nasce pelo evento do DP (que traz e-mail e
+    -- situacao); aqui so garantir que ela exista sem apagar o que ja veio.
+    insert into public.acesso_usuario (colaborador_id, dp_colaborador_id, email)
+    values (v_id, v_id, '') on conflict (colaborador_id) do
+      update set dp_colaborador_id = coalesce(public.acesso_usuario.dp_colaborador_id, excluded.dp_colaborador_id);
+    insert into public.acesso_papeis (colaborador_id, sistema, papel, ativo, desde, valido_ate, origem_evento_id)
+    values (v_id, v_sistema, v_papel, true,
+            nullif(p_dados #>> '{vigencia,inicio}', '')::timestamptz,
+            nullif(p_dados #>> '{vigencia,fim}', '')::timestamptz, p_evento_id)
+    on conflict (colaborador_id, sistema, papel) do update set
+      ativo = true, desde = excluded.desde, valido_ate = excluded.valido_ate,
+      origem_evento_id = excluded.origem_evento_id, atualizado_em = now();
+    return jsonb_build_object('colaborador_id', v_id, 'papel', v_papel, 'aplicado', true);
+  end if;
+  update public.acesso_papeis set ativo = false, atualizado_em = now(), origem_evento_id = p_evento_id
+   where colaborador_id = v_id and sistema = v_sistema and (v_papel is null or papel = v_papel) and ativo;
+  get diagnostics v_n = row_count;
+  return jsonb_strip_nulls(jsonb_build_object('colaborador_id', v_id, 'papel', v_papel, 'revogados', v_n));
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_aplicar_acesso"("p_tipo" "text", "p_evento_id" "uuid", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_aplicar_carteira"("p_evento_id" "uuid", "p_dados" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_empresa text := coalesce(nullif(p_dados->>'singu_empresa_id', ''), nullif(p_dados->>'empresa_id', ''));
+  v_vend    uuid := nullif(p_dados->>'vendedor_colaborador_id', '')::uuid;
+  v_em      timestamptz := coalesce(nullif(p_dados->>'transferida_em', '')::timestamptz, now());
+  v_n       int;
+begin
+  if v_empresa is null then
+    raise exception 'carteira_sem_empresa' using errcode = '22023';
+  end if;
+  insert into public.tarefa_carteira (singu_empresa_id, vendedor_colaborador_id, transferida_em, origem_evento_id)
+  values (v_empresa, v_vend, v_em, p_evento_id)
+  on conflict (singu_empresa_id) do update set
+    vendedor_colaborador_id = excluded.vendedor_colaborador_id, transferida_em = excluded.transferida_em,
+    origem_evento_id = excluded.origem_evento_id, atualizado_em = now()
+  where public.tarefa_carteira.transferida_em <= excluded.transferida_em;
+  get diagnostics v_n = row_count;
+  return jsonb_build_object('singu_empresa_id', v_empresa, 'aplicado', v_n > 0);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_aplicar_carteira"("p_evento_id" "uuid", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_aplicar_colaborador"("p_tipo" "text", "p_dados" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  u        public.acesso_usuario%rowtype;
+  v_achou  boolean;
+  v_id     uuid := coalesce(nullif(p_dados->>'colaborador_id', ''), nullif(p_dados->>'dp_colaborador_id', ''))::uuid;
+  v_em     timestamptz := nullif(p_dados->>'atualizado_em', '')::timestamptz;
+  v_time   text;
+  v_dep    text;
+  v_cargo  text;
+  v_chefe  uuid;
+begin
+  if v_id is null then
+    raise exception 'colaborador_sem_id' using errcode = '22023';
+  end if;
+  select * into u from public.acesso_usuario where dp_colaborador_id = v_id for update;
+  v_achou := found;
+  if v_achou and u.dp_atualizado_em is not null and v_em is not null and v_em < u.dp_atualizado_em then
+    return jsonb_build_object('colaborador_id', v_id, 'aplicado', false, 'motivo', 'evento_mais_velho');
+  end if;
+
+  select d.time_id into v_time from public.tarefa_times_dp d
+   where d.dp_departamento in (nullif(p_dados->>'departamento_id', ''), nullif(p_dados->>'dp_departamento_id', ''),
+                               lower(btrim(nullif(p_dados->>'departamento', ''))))
+   order by (d.dp_departamento = lower(btrim(coalesce(p_dados->>'departamento', '')))), d.dp_departamento
+   limit 1;
+  v_dep := coalesce(v_time,
+                    case when v_achou then u.departamento_id end,
+                    nullif(p_dados->>'departamento_id', ''), nullif(p_dados->>'dp_departamento_id', ''));
+  v_cargo := case when p_dados ? 'cargo_id' or p_dados ? 'dp_cargo_id'
+                  then coalesce(nullif(p_dados->>'cargo_id', ''), nullif(p_dados->>'dp_cargo_id', ''))
+                  else u.cargo_id end;
+  if p_dados ? 'chefe_id' then
+    v_chefe := nullif(p_dados->>'chefe_id', '')::uuid;   -- chefe_id e pessoa, como no DP
+  else
+    v_chefe := u.chefe_id;
+  end if;
+
+  insert into public.acesso_usuario (colaborador_id, dp_colaborador_id, email, ativo, departamento_id, chefe_id,
+                                     cargo_id, situacao, dp_atualizado_em, atualizado_em)
+  values (v_id, v_id,
+          coalesce(nullif(p_dados->>'email_corporativo', ''), u.email, ''),
+          case when p_tipo = 'colaborador.desligado' then false
+               else coalesce((p_dados->>'ativo')::boolean, u.ativo, true) end,
+          v_dep, v_chefe, v_cargo,
+          case when p_tipo = 'colaborador.desligado' then 'desligado'
+               else coalesce(nullif(p_dados->>'status', ''), u.situacao) end,
+          coalesce(v_em, u.dp_atualizado_em), now())
+  on conflict (colaborador_id) do update set
+    -- Espelho, nao sobrescrita: linha da TI pode ter so `auth_user_id` (login) ou so
+    -- `colaborador_id`; o evento do DP nao pode apagar o que o outro lado gravou.
+    dp_colaborador_id = coalesce(excluded.dp_colaborador_id, acesso_usuario.dp_colaborador_id),
+    email = excluded.email, ativo = excluded.ativo, departamento_id = excluded.departamento_id,
+    chefe_id = excluded.chefe_id, cargo_id = excluded.cargo_id, situacao = excluded.situacao,
+    dp_atualizado_em = excluded.dp_atualizado_em, atualizado_em = now();
+  return jsonb_strip_nulls(jsonb_build_object('colaborador_id', v_id, 'aplicado', true,
+    'aviso', case when v_time is null and coalesce(p_dados->>'departamento_id', p_dados->>'departamento') is not null
+                  then 'departamento_sem_de_para' end));
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_aplicar_colaborador"("p_tipo" "text", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_avaliar_condicao"("p_condicao" "jsonb", "p_dados" "jsonb") RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_todos boolean := true;
+  v_itens jsonb := coalesce(p_condicao, '[]'::jsonb);
+  i jsonb;
+  v_ok boolean;
+begin
+  if jsonb_typeof(v_itens) = 'object' then
+    if v_itens ? 'algum' then
+      v_todos := false;
+      v_itens := v_itens->'algum';
+    elsif v_itens ? 'todos' then
+      v_itens := v_itens->'todos';
+    else
+      v_itens := jsonb_build_array(v_itens);          -- folha sozinha
+    end if;
+  end if;
+  for i in select * from jsonb_array_elements(v_itens) loop
+    v_ok := case when jsonb_typeof(i) = 'array' or i ? 'todos' or i ? 'algum'
+                 then public.tarefas_avaliar_condicao(i, p_dados)
+                 else public.tarefas_avaliar_folha(i, p_dados) end;
+    if v_todos and not v_ok then
+      return false;
+    elsif not v_todos and v_ok then
+      return true;
+    end if;
+  end loop;
+  return v_todos;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_avaliar_condicao"("p_condicao" "jsonb", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_avaliar_folha"("c" "jsonb", "p_dados" "jsonb") RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  op text := c->>'op';
+  v jsonb := public.tarefas_valor(p_dados, c->>'campo');
+  esperado jsonb := c->'valor';
+  v_texto text;
+  v_data timestamptz;
+begin
+  if op = 'existe' then
+    return v is not null and v <> 'null'::jsonb;
+  end if;
+  if op = 'vazio' then
+    return v is null or v = 'null'::jsonb
+        or (jsonb_typeof(v) = 'string' and btrim(v #>> '{}') = '')
+        or (jsonb_typeof(v) = 'array' and jsonb_array_length(v) = 0);
+  end if;
+  if v is null or v = 'null'::jsonb then
+    return false;
+  end if;
+  v_texto := case jsonb_typeof(v) when 'string' then v #>> '{}' else v::text end;
+  if op = 'eq' then
+    return v = esperado;
+  elsif op = 'neq' then
+    return v <> esperado;
+  elsif op = 'in' then
+    return jsonb_typeof(esperado) = 'array' and esperado @> jsonb_build_array(v);
+  elsif op in ('gt', 'gte', 'lt', 'lte') then
+    if jsonb_typeof(v) <> 'number' or jsonb_typeof(esperado) <> 'number' then
+      return false;
+    end if;
+    return case op when 'gt' then v::numeric > esperado::numeric when 'gte' then v::numeric >= esperado::numeric
+                   when 'lt' then v::numeric < esperado::numeric else v::numeric <= esperado::numeric end;
+  elsif op = 'contem' then
+    if jsonb_typeof(v) = 'array' then
+      return v @> jsonb_build_array(esperado);
+    end if;
+    return jsonb_typeof(esperado) = 'string' and position(lower(esperado #>> '{}') in lower(v_texto)) > 0;
+  elsif op = 'comeca_com' then
+    return jsonb_typeof(esperado) = 'string' and starts_with(lower(v_texto), lower(esperado #>> '{}'));
+  elsif op in ('antes_de', 'depois_de') then
+    v_data := public.tarefas_condicao_data(v);
+    if v_data is null or public.tarefas_condicao_data(esperado) is null then
+      return false;
+    end if;
+    return case op when 'antes_de' then v_data < public.tarefas_condicao_data(esperado)
+                   else v_data > public.tarefas_condicao_data(esperado) end;
+  elsif op = 'entre' then
+    if jsonb_typeof(esperado) <> 'array' or jsonb_array_length(esperado) <> 2 then
+      return false;
+    end if;
+    if jsonb_typeof(v) = 'number' and jsonb_typeof(esperado->0) = 'number' and jsonb_typeof(esperado->1) = 'number' then
+      return v::numeric between (esperado->0)::numeric and (esperado->1)::numeric;
+    end if;
+    v_data := public.tarefas_condicao_data(v);
+    return v_data is not null
+       and v_data between public.tarefas_condicao_data(esperado->0) and public.tarefas_condicao_data(esperado->1);
+  end if;
+  raise exception 'operador de condição desconhecido: %', op using errcode = '22023';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_avaliar_folha"("c" "jsonb", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_condicao_data"("p_valor" "jsonb") RETURNS timestamp with time zone
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if jsonb_typeof(p_valor) = 'object' and p_valor ? 'hoje_mais_horas_uteis' then
+    return public.tarefas_prazo_horas_uteis(now(), (p_valor->>'hoje_mais_horas_uteis')::numeric);
+  elsif jsonb_typeof(p_valor) = 'string' then
+    return (p_valor #>> '{}')::timestamptz;
+  end if;
+  return null;
+exception when others then
+  return null;                                         -- texto que não é data: a folha não vale
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_condicao_data"("p_valor" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_condicao_valida"("p_cond" "jsonb", "p_nivel" integer DEFAULT 1) RETURNS boolean
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_itens jsonb;
+  i jsonb;
+begin
+  if p_cond is null or p_nivel > 3 then
+    return false;
+  end if;
+  if jsonb_typeof(p_cond) = 'array' then
+    v_itens := p_cond;
+  elsif jsonb_typeof(p_cond) = 'object' and (p_cond ? 'todos') <> (p_cond ? 'algum')
+        and (select count(*) from jsonb_object_keys(p_cond)) = 1 then
+    v_itens := coalesce(p_cond->'todos', p_cond->'algum');
+    if jsonb_typeof(v_itens) <> 'array' then
+      return false;
+    end if;
+  else
+    return false;
+  end if;
+  for i in select * from jsonb_array_elements(v_itens) loop
+    if jsonb_typeof(i) = 'array' or (jsonb_typeof(i) = 'object' and (i ? 'todos' or i ? 'algum')) then
+      if not public.tarefas_condicao_valida(i, p_nivel + 1) then
+        return false;
+      end if;
+    elsif jsonb_typeof(i) <> 'object'
+          or length(btrim(coalesce(i->>'campo', ''))) = 0
+          or coalesce(i->>'op', '') not in ('eq', 'neq', 'in', 'existe', 'gt', 'gte', 'lt', 'lte', 'contem',
+                                            'comeca_com', 'vazio', 'antes_de', 'depois_de', 'entre')
+          or (i->>'op' = 'entre' and not (jsonb_typeof(i->'valor') = 'array' and jsonb_array_length(i->'valor') = 2)) then
+      return false;
+    end if;
+  end loop;
+  return true;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_condicao_valida"("p_cond" "jsonb", "p_nivel" integer) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_conferir_checklist"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  -- Conclusão por evento (o fato já aconteceu lá fora) não é barrada: travar aqui
+  -- faria o remetente reenviar para sempre. O checklist vale para quem fecha à mão.
+  if coalesce(current_setting('promo_tarefas.via_evento', true), '') = 'sim' then
+    return new;
+  end if;
+  if new.status = 'done' and old.status <> 'done' and exists (
+       select 1 from public.tarefa_checklist c
+        where c.tarefa_id = new.id and c.obrigatorio and not c.feito) then
+    raise exception 'tarefa % tem item obrigatório pendente no checklist', new.id
+      using errcode = 'P0001', hint = 'checklist_obrigatorio';
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_conferir_checklist"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_conferir_coluna"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  c public.tarefa_colunas%rowtype;
+  v_quadro uuid;
+  v_limite int;
+  v_n int;
+begin
+  if tg_op = 'UPDATE' and new.coluna_id is not null and new.coluna_id is not distinct from old.coluna_id
+     and new.status is distinct from old.status then
+    select * into c from public.tarefa_colunas where id = new.coluna_id;
+    if found and c.status <> new.status then
+      new.coluna_id := (select c2.id from public.tarefa_colunas c2
+                         where c2.quadro_id = c.quadro_id and c2.ativo and c2.status = new.status
+                         order by c2.posicao, c2.nome, c2.id limit 1);
+    end if;
+  end if;
+
+  if new.coluna_id is not null then
+    select * into c from public.tarefa_colunas where id = new.coluna_id;
+    if not found or c.status <> new.status or (new.quadro_id is not null and c.quadro_id <> new.quadro_id) then
+      raise exception 'coluna % nao pertence ao quadro % ou tem status diferente de %',
+        new.coluna_id, new.quadro_id, new.status
+        using errcode = 'P0001', hint = 'coluna_incoerente';
+    end if;
+    if (tg_op = 'INSERT' or new.coluna_id is distinct from old.coluna_id)
+       and c.limite_cartoes is not null and c.status not in ('done', 'cancelled') then
+      perform pg_advisory_xact_lock(hashtextextended('promo_tarefas:coluna:' || new.coluna_id::text, 0));
+      select count(*) into v_n from public.tarefas t where t.coluna_id = new.coluna_id and t.id <> new.id;
+      if v_n >= c.limite_cartoes then
+        raise exception 'coluna % (%) cheia: % de % cartoes', c.nome, new.coluna_id, v_n, c.limite_cartoes
+          using errcode = 'P0001', hint = 'coluna_cheia';
+      end if;
+    end if;
+    new.coluna_retida_id := null;                  -- o cartão retido entrou numa coluna
+  end if;
+
+  v_quadro := coalesce(new.quadro_id, c.quadro_id);
+  if tg_op = 'UPDATE' and new.status = 'doing' and new.responsavel_id is not null and v_quadro is not null
+     and (old.status <> 'doing' or new.responsavel_id is distinct from old.responsavel_id
+          or new.quadro_id is distinct from old.quadro_id) then
+    select q.limite_por_pessoa into v_limite from public.tarefa_quadros q where q.id = v_quadro;
+    if v_limite is not null then
+      perform pg_advisory_xact_lock(
+        hashtextextended('promo_tarefas:pessoa:' || v_quadro::text || ':' || new.responsavel_id::text, 0));
+      select count(*) into v_n
+        from public.tarefas t
+       where t.id <> new.id and t.status = 'doing' and t.responsavel_id = new.responsavel_id
+         and (t.quadro_id = v_quadro
+              or t.coluna_id in (select c3.id from public.tarefa_colunas c3 where c3.quadro_id = v_quadro));
+      if v_n >= v_limite then
+        raise exception 'responsavel % ja tem % de % cartoes em andamento no quadro %',
+          new.responsavel_id, v_n, v_limite, v_quadro
+          using errcode = 'P0001', hint = 'limite_por_pessoa';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_conferir_coluna"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_conferir_fechamento"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_motivo text;
+  v_exigir text;
+begin
+  if new.status = 'cancelled' and (tg_op = 'INSERT' or old.status is distinct from 'cancelled') then
+    if length(btrim(coalesce(new.motivo_cancelamento, ''))) = 0 then
+      raise exception 'tarefa % só cancela com motivo', new.id
+        using errcode = 'P0001', hint = 'motivo_cancelamento_obrigatorio';
+    end if;
+    select m.motivo into v_motivo
+      from public.tarefa_motivos_cancelamento m
+     where m.ativo
+       and lower(btrim(m.motivo)) = lower(btrim(new.motivo_cancelamento))
+       and m.quadro_id is not distinct from (
+             case when new.quadro_id is not null and exists (
+                    select 1 from public.tarefa_motivos_cancelamento p
+                     where p.quadro_id = new.quadro_id and p.ativo)
+                  then new.quadro_id end);
+    if v_motivo is null then
+      raise exception 'motivo "%" não está na lista do quadro', new.motivo_cancelamento
+        using errcode = 'P0001', hint = 'motivo_cancelamento_invalido';
+    end if;
+    new.motivo_cancelamento := v_motivo;
+  elsif new.status <> 'cancelled' and tg_op = 'UPDATE' and old.status = 'cancelled' then
+    new.motivo_cancelamento := null;
+  end if;
+
+  if new.status = 'done' and (tg_op = 'INSERT' or old.status is distinct from 'done')
+     and length(btrim(coalesce(new.resultado, ''))) = 0 then
+    select q.exigir_resultado into v_exigir from public.tarefa_quadros q where q.id = new.quadro_id;
+    v_exigir := coalesce(v_exigir, 'regra');
+    if v_exigir = 'sempre' or (v_exigir = 'regra' and new.regra_id is not null) then
+      raise exception 'tarefa % só conclui com o resultado escrito', new.id
+        using errcode = 'P0001', hint = 'resultado_obrigatorio';
+    end if;
+  end if;
+
+  if new.status in ('done', 'cancelled') and new.cronometro_iniciado_em is not null then
+    new.tempo_gasto_minutos := new.tempo_gasto_minutos
+      + greatest(0, round(extract(epoch from (now() - new.cronometro_iniciado_em)) / 60))::int;
+    new.cronometro_iniciado_em := null;
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_conferir_fechamento"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_config"("p_chave" "text", "p_padrao" "jsonb") RETURNS "jsonb"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select coalesce((select c.valor from public.tarefa_config c where c.chave = p_chave), p_padrao)
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_config"("p_chave" "text", "p_padrao" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_cronometro"("p_tarefa_id" "uuid", "p_acao" "text", "p_minutos" integer DEFAULT NULL::integer) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  t public.tarefas%rowtype;
+begin
+  if public.tarefas_meu_colaborador_id() is null or not public.tarefas_pode_na_tarefa('editar', p_tarefa_id) then
+    raise exception 'sem permissão na tarefa %', p_tarefa_id using errcode = '42501', hint = 'sem_permissao';
+  end if;
+  select * into t from public.tarefas where id = p_tarefa_id for update;
+  if p_acao = 'iniciar' then
+    if t.status in ('done', 'cancelled') then
+      raise exception 'tarefa % está fechada', p_tarefa_id using errcode = 'P0001', hint = 'tarefa_fechada';
+    end if;
+    update public.tarefas set cronometro_iniciado_em = coalesce(cronometro_iniciado_em, now())
+     where id = p_tarefa_id and cronometro_iniciado_em is null;
+  elsif p_acao = 'pausar' then
+    update public.tarefas
+       set tempo_gasto_minutos = tempo_gasto_minutos
+             + greatest(0, round(extract(epoch from (now() - cronometro_iniciado_em)) / 60))::int,
+           cronometro_iniciado_em = null
+     where id = p_tarefa_id and cronometro_iniciado_em is not null;
+  elsif p_acao = 'lancar' then
+    if p_minutos is null or p_minutos not between 1 and 1440 then
+      raise exception 'minutos fora de 1..1440' using errcode = 'P0001', hint = 'minutos_invalidos';
+    end if;
+    update public.tarefas set tempo_gasto_minutos = tempo_gasto_minutos + p_minutos where id = p_tarefa_id;
+  else
+    raise exception 'ação % desconhecida', p_acao using errcode = 'P0001', hint = 'acao_invalida';
+  end if;
+  select * into t from public.tarefas where id = p_tarefa_id;
+  return jsonb_build_object('tempo_gasto_minutos', t.tempo_gasto_minutos,
+                            'cronometro_iniciado_em', t.cronometro_iniciado_em, 'versao', t.versao);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_cronometro"("p_tarefa_id" "uuid", "p_acao" "text", "p_minutos" integer) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_dia_util"("p_data" "date", "p_feriados" "date"[]) RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+  select extract(isodow from p_data) between 1 and 5
+     and not (p_data = any (coalesce(p_feriados, '{}'::date[])));
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_dia_util"("p_data" "date", "p_feriados" "date"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_dias_uteis_entre"("p_a" "date", "p_b" "date", "p_feriados" "date"[]) RETURNS integer
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+begin
+  if p_a is null or p_b is null then
+    return null;
+  end if;
+  if p_b < p_a then
+    return -public.tarefas_dias_uteis_entre(p_b, p_a, p_feriados);
+  end if;
+  if p_b - p_a > 3700 then
+    raise exception 'dias_uteis_entre_longe_demais: % a %', p_a, p_b using errcode = '22023';
+  end if;
+  return (select count(*)::integer
+            from generate_series(1, p_b - p_a) as i
+           where public.tarefas_dia_util(p_a + i, p_feriados));
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_dias_uteis_entre"("p_a" "date", "p_b" "date", "p_feriados" "date"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_disponivel"("p_colaborador_id" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select coalesce((
+    select u.ativo and (u.valido_ate is null or u.valido_ate > now())
+           and coalesce(u.situacao, 'ativo') not in ('ferias', 'afastado', 'desligado')
+      from public.acesso_usuario u
+       where coalesce(u.dp_colaborador_id, u.colaborador_id) = p_colaborador_id), false)
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_disponivel"("p_colaborador_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_eh_dia_util"("p_data" "date") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select extract(isodow from p_data) between 1 and 5
+     and not exists (select 1 from public.tarefa_feriados f where f.data = p_data and f.removido_em is null);
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_eh_dia_util"("p_data" "date") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_fechar_papeis_preenchidos"("p_tipo" "text") RETURNS "uuid"[]
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v record;
+  v_fechadas uuid[] := '{}';
+begin
+  for v in select pv.* from public.tarefa_papeis_vagos pv where pv.fechada_em is null order by pv.aberta_em loop
+    continue when cardinality(public.tarefas_ocupantes(v.papel, nullif(v.escopo, '*'), v.sistema)) = 0;
+    perform set_config('promo_tarefas.via_evento', 'sim', true);
+    update public.tarefas t
+       set status = 'done',
+           resultado = coalesce(nullif(btrim(t.resultado), ''), 'Papel ' || v.papel || ' ganhou ocupante (evento ' || p_tipo || ')')
+     where t.id = v.tarefa_id and t.status not in ('done', 'cancelled');
+    perform set_config('promo_tarefas.via_evento', '', true);
+    update public.tarefa_papeis_vagos set fechada_em = now() where tarefa_id = v.tarefa_id;
+    v_fechadas := v_fechadas || v.tarefa_id;
+  end loop;
+  return v_fechadas;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_fechar_papeis_preenchidos"("p_tipo" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_feriados_do_espelho"("p_uf" "text" DEFAULT NULL::"text", "p_cidade" "text" DEFAULT NULL::"text") RETURNS "date"[]
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO ''
+    AS $$
+  select coalesce(array_agg(f.data order by f.data), '{}'::date[])
+    from (select distinct a.data
+            from public.tarefa_feriados a
+           where a.removido_em is null
+             and (nullif(btrim(p_uf), '') is null
+               or a.origem = 'nacional'
+               or (nullif(btrim(a.uf), '') is null and nullif(btrim(a.cidade), '') is null)
+               or ((nullif(btrim(a.uf), '') is null or lower(btrim(a.uf)) = lower(btrim(p_uf)))
+                   and (nullif(btrim(a.cidade), '') is null
+                        or lower(btrim(a.cidade)) = lower(btrim(coalesce(p_cidade, ''))))))) f;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_feriados_do_espelho"("p_uf" "text", "p_cidade" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_horas_uteis_entre"("p_inicio" timestamp with time zone, "p_fim" timestamp with time zone) RETURNS numeric
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  c_fuso  constant text := 'America/Sao_Paulo';
+  c_abre  constant interval := interval '8 hours';   -- 08:00
+  c_fecha constant interval := interval '18 hours';  -- 18:00
+  v_ini   timestamp;
+  v_fim   timestamp;
+begin
+  if p_inicio is null or p_fim is null or not isfinite(p_inicio) or not isfinite(p_fim) then
+    return null;
+  end if;
+  if p_fim <= p_inicio then
+    return 0;
+  end if;
+  v_ini := p_inicio at time zone c_fuso;
+  v_fim := p_fim at time zone c_fuso;
+  if v_fim::date - v_ini::date > 4000 then
+    raise exception 'horas_uteis_entre_longe_demais: % a %', p_inicio, p_fim using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.tarefa_feriados f where f.removido_em is null) then
+    return extract(epoch from (p_fim - p_inicio)) / 3600;
+  end if;
+
+  return coalesce((
+    select sum(greatest(0, extract(epoch from (least(v_fim, g.dia + c_fecha) - greatest(v_ini, g.dia + c_abre))) / 3600))
+      from (select d::date as dia from generate_series(v_ini::date, v_fim::date, interval '1 day') as d) g
+     where public.tarefas_eh_dia_util(g.dia)
+  ), 0);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_horas_uteis_entre"("p_inicio" timestamp with time zone, "p_fim" timestamp with time zone) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_meu_colaborador_id"() RETURNS "uuid"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  -- A identidade e do promo-acessos: conta -> pessoa (colaborador_id).
+  select public.acesso_meu_colaborador_id()
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_meu_colaborador_id"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_modelo_aviso_aprovar"("p_id" "uuid", "p_aprovar" boolean DEFAULT true) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_eu uuid := public.tarefas_meu_colaborador_id();
+begin
+  if not public.tarefas_pode_aprovar_aviso() then
+    return jsonb_build_object('ok', false, 'error', 'sem_permissao_aprovar');
+  end if;
+  if not exists (select 1 from public.tarefa_modelos_aviso where id = p_id) then
+    return jsonb_build_object('ok', false, 'error', 'modelo_nao_encontrado');
+  end if;
+  update public.tarefa_modelos_aviso
+     set aprovado_em     = case when p_aprovar then now() end,
+         aprovado_por_id = case when p_aprovar then v_eu end
+   where id = p_id;
+  return jsonb_build_object('ok', true, 'aprovado', p_aprovar);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_modelo_aviso_aprovar"("p_id" "uuid", "p_aprovar" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_modelo_aviso_ligar"("p_id" "uuid", "p_ativo" boolean) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if not public.tarefas_pode_configurar_algum() then
+    return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+  end if;
+  if not exists (select 1 from public.tarefa_modelos_aviso where id = p_id) then
+    return jsonb_build_object('ok', false, 'error', 'modelo_nao_encontrado');
+  end if;
+  update public.tarefa_modelos_aviso set ativo = p_ativo where id = p_id;
+  return jsonb_build_object('ok', true, 'ativo', p_ativo);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_modelo_aviso_ligar"("p_id" "uuid", "p_ativo" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_modelo_aviso_salvar"("p_modelo" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id      uuid := nullif(p_modelo->>'id', '')::uuid;
+  v_sistema text := btrim(coalesce(p_modelo->>'sistema', ''));
+  v_nome    text := btrim(coalesce(p_modelo->>'nome', ''));
+  v_canal   text := coalesce(nullif(btrim(coalesce(p_modelo->>'canal', '')), ''), 'interno');
+  v_texto   text := btrim(coalesce(p_modelo->>'texto', ''));
+  v_ativo   boolean := coalesce((p_modelo->>'ativo')::boolean, true);
+  v_antes   public.tarefa_modelos_aviso%rowtype;
+  v_caiu    boolean := false;
+begin
+  if not public.tarefas_pode_configurar_algum() then
+    return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+  end if;
+  if v_sistema = '' or v_nome = '' or v_texto = '' then
+    return jsonb_build_object('ok', false, 'error', 'campo_obrigatorio_vazio');
+  end if;
+  if v_canal not in ('interno', 'whatsapp', 'email') then
+    return jsonb_build_object('ok', false, 'error', 'canal_invalido');
+  end if;
+  if length(v_texto) > 2000 then
+    return jsonb_build_object('ok', false, 'error', 'texto_longo_demais');
+  end if;
+
+  if v_id is null then
+    insert into public.tarefa_modelos_aviso (sistema, nome, canal, texto, ativo)
+    values (v_sistema, v_nome, v_canal, v_texto, v_ativo)
+    returning id into v_id;
+    -- Nasce sem aprovação: o robô não pode usá-lo ainda, e a tela diz isso.
+    return jsonb_build_object('ok', true, 'id', v_id, 'aprovado', false);
+  end if;
+
+  select * into v_antes from public.tarefa_modelos_aviso where id = v_id;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'modelo_nao_encontrado');
+  end if;
+  v_caiu := v_antes.aprovado_em is not null
+            and (v_antes.texto is distinct from v_texto or v_antes.canal is distinct from v_canal);
+
+  update public.tarefa_modelos_aviso
+     set sistema = v_sistema,
+         nome    = v_nome,
+         canal   = v_canal,
+         texto   = v_texto,
+         ativo   = v_ativo,
+         aprovado_em     = case when v_caiu then null else aprovado_em end,
+         aprovado_por_id = case when v_caiu then null else aprovado_por_id end
+   where id = v_id;
+
+  return jsonb_build_object('ok', true, 'id', v_id, 'aprovacao_caiu', v_caiu,
+                            'aprovado', not v_caiu and v_antes.aprovado_em is not null);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_modelo_aviso_salvar"("p_modelo" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_ocupantes"("p_papel" "text", "p_departamento" "text" DEFAULT NULL::"text", "p_sistema" "text" DEFAULT NULL::"text") RETURNS "uuid"[]
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  -- `coalesce`: a linha do DP sempre tem os dois; a da TI pode ter so um.
+  select coalesce(array_agg(coalesce(u.dp_colaborador_id, u.colaborador_id)
+                            order by coalesce(u.dp_colaborador_id, u.colaborador_id)), '{}'::uuid[])
+    from public.acesso_usuario u
+   where public.tarefas_disponivel(coalesce(u.dp_colaborador_id, u.colaborador_id))
+     and (p_departamento is null or u.departamento_id = p_departamento)
+     and (p_papel is null
+          or u.cargo_id = p_papel
+          or exists (select 1 from public.acesso_papeis ap
+                      where ap.colaborador_id = coalesce(u.dp_colaborador_id, u.colaborador_id)
+                        and ap.papel = p_papel and ap.ativo
+                        and (ap.desde is null or ap.desde <= now())
+                        and (ap.valido_ate is null or ap.valido_ate > now())
+                        and (p_sistema is null or ap.sistema = p_sistema)))
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_ocupantes"("p_papel" "text", "p_departamento" "text", "p_sistema" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_origem"("p_regra_id" "uuid", "p_criado_por_id" "uuid", "p_responsavel_id" "uuid") RETURNS "text"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+  select case
+    when p_regra_id is not null or p_criado_por_id is null then 'regra'
+    when p_criado_por_id = p_responsavel_id then 'propria'
+    else 'atribuida'
+  end
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_origem"("p_regra_id" "uuid", "p_criado_por_id" "uuid", "p_responsavel_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode"("p_acao" "text", "p_responsavel_id" "uuid", "p_criado_por_id" "uuid", "p_time_id" "text") RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_eu uuid := public.tarefas_meu_colaborador_id();   -- pessoa (dp_colaborador_id)
+  v_meu_time text;
+begin
+  if v_eu is null then
+    return false;                                   -- sem login, inativo ou vencido
+  end if;
+  if p_acao not in ('ler', 'editar', 'comentar') then
+    return false;                                   -- outras ações nascem com o promo-acessos
+  end if;
+  if p_responsavel_id = v_eu or p_criado_por_id = v_eu then
+    return true;                                    -- nível P
+  end if;
+  if p_responsavel_id is not null and exists (
+       select 1 from public.acesso_usuario r
+        where r.colaborador_id = p_responsavel_id and r.chefe_id = v_eu) then
+    return true;                                    -- chefe imediato do responsável
+  end if;
+  if p_responsavel_id is null and p_time_id is not null then
+    select u.time_id into v_meu_time from public.acesso_usuario u where u.colaborador_id = v_eu;
+    return v_meu_time is not null and v_meu_time = p_time_id;  -- fila sem dono do meu time
+  end if;
+  return false;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_pode"("p_acao" "text", "p_responsavel_id" "uuid", "p_criado_por_id" "uuid", "p_time_id" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode_aprovar_aviso"() RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_eu uuid := public.tarefas_meu_colaborador_id();
+  v_papeis text[];
+begin
+  if v_eu is null then
+    return false;
+  end if;
+  select array(select jsonb_array_elements_text(
+           public.tarefas_config('papeis_aprovam_aviso', '[]'::jsonb)))
+    into v_papeis;
+  if array_length(v_papeis, 1) is null then
+    return false;                                   -- o dono ainda não ligou ninguém
+  end if;
+  return exists (
+    select 1 from public.acesso_papeis p
+     where p.colaborador_id = v_eu
+       and p.ativo
+       and (p.valido_ate is null or p.valido_ate > now())
+       and p.papel = any (v_papeis));
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_pode_aprovar_aviso"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode_configurar"("p_time_id" "text") RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_eu uuid := public.tarefas_meu_colaborador_id();
+  v_papeis text[];
+begin
+  if v_eu is null or p_time_id is null then
+    return false;                                   -- sem login, inativo, vencido ou sem time
+  end if;
+  -- Coordenador do time: chefia ao menos uma pessoa lotada nesse departamento.
+  if exists (
+       select 1
+         from public.acesso_usuario u
+        where u.chefe_id = v_eu
+          and u.departamento_id = p_time_id) then
+    return true;
+  end if;
+  -- Papel administrativo, se o dono tiver ligado algum.
+  select array(select jsonb_array_elements_text(
+           public.tarefas_config('papeis_configuram_regra', '[]'::jsonb)))
+    into v_papeis;
+  if array_length(v_papeis, 1) is null then
+    return false;
+  end if;
+  return exists (
+    select 1
+      from public.acesso_papeis p
+     where p.colaborador_id = v_eu
+       and p.ativo
+       and (p.valido_ate is null or p.valido_ate > now())
+       and p.papel = any (v_papeis));
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_pode_configurar"("p_time_id" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode_configurar_algum"() RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_eu uuid := public.tarefas_meu_colaborador_id();
+  v_papeis text[];
+begin
+  if v_eu is null then
+    return false;
+  end if;
+  -- Coordenador de qualquer time: chefia ao menos uma pessoa lotada em algum.
+  if exists (select 1 from public.acesso_usuario u
+              where u.chefe_id = v_eu and u.departamento_id is not null) then
+    return true;
+  end if;
+  select array(select jsonb_array_elements_text(
+           public.tarefas_config('papeis_configuram_regra', '[]'::jsonb)))
+    into v_papeis;
+  if array_length(v_papeis, 1) is null then
+    return false;
+  end if;
+  return exists (
+    select 1 from public.acesso_papeis p
+     where p.colaborador_id = v_eu
+       and p.ativo
+       and (p.valido_ate is null or p.valido_ate > now())
+       and p.papel = any (v_papeis));
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_pode_configurar_algum"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode_mudar_prazo"("p_responsavel_id" "uuid", "p_criado_por_id" "uuid") RETURNS boolean
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_eu uuid := public.tarefas_meu_colaborador_id();   -- pessoa: e o que chefe_id guarda
+begin
+  if v_eu is null then
+    return false;
+  end if;
+  if p_criado_por_id = v_eu then
+    return true;                                    -- quem criou
+  end if;
+  return p_responsavel_id is not null and exists (
+    select 1 from public.acesso_usuario r
+     where r.colaborador_id = p_responsavel_id and r.chefe_id = v_eu);  -- chefe do responsavel
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_pode_mudar_prazo"("p_responsavel_id" "uuid", "p_criado_por_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode_na_tarefa"("p_acao" "text", "p_tarefa_id" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select coalesce((
+    select public.tarefas_pode(p_acao, t.responsavel_id, t.criado_por_id, t.time_id)
+      from public.tarefas t where t.id = p_tarefa_id), false)
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_pode_na_tarefa"("p_acao" "text", "p_tarefa_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode_no_anexo"("p_acao" "text", "p_caminho" "text") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+  select case when p_caminho ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[^/]+$'
+              then public.tarefas_pode_na_tarefa(p_acao, split_part(p_caminho, '/', 1)::uuid)
+              else false end
+$_$;
+
+
+ALTER FUNCTION "public"."tarefas_pode_no_anexo"("p_acao" "text", "p_caminho" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_pode_ver_quadro"("p_quadro_id" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select coalesce((
+    select case q.tipo
+             when 'cargo'        then u.cargo_id is not null and u.cargo_id = q.cargo_id
+             when 'departamento' then u.departamento_id is not null and u.departamento_id = q.departamento_id
+             else u.departamento_id is not null and u.departamento_id = q.time_id
+           end
+      from public.tarefa_quadros q
+      join public.acesso_usuario u on u.colaborador_id = public.tarefas_meu_colaborador_id()
+     where q.id = p_quadro_id), false)
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_pode_ver_quadro"("p_quadro_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_prazo_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric) RETURNS timestamp with time zone
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  c_fuso     constant text := 'America/Sao_Paulo';
+  c_abre     constant interval := interval '8 hours';   -- 08:00
+  c_fecha    constant interval := interval '18 hours';  -- 18:00
+  v_local    timestamp;
+  v_dia      date;
+  v_resta    numeric;
+  v_disponiv numeric;
+  v_desde    timestamp;
+  v_voltas   int := 0;
+begin
+  if p_inicio is null or p_horas is null then
+    return null;
+  end if;
+  if p_horas <= 0 then
+    return p_inicio;
+  end if;
+  if not exists (select 1 from public.tarefa_feriados f where f.removido_em is null) then
+    return p_inicio + (p_horas * interval '1 hour');
+  end if;
+
+  v_local := p_inicio at time zone c_fuso;
+  v_resta := p_horas;
+
+  loop
+    v_voltas := v_voltas + 1;
+    if v_voltas > 4000 then                             -- ~11 anos de expediente
+      raise exception 'prazo_horas_uteis_longe_demais: % horas', p_horas using errcode = '22023';
+    end if;
+
+    v_dia := v_local::date;
+    if not public.tarefas_eh_dia_util(v_dia) or v_local >= v_dia + c_fecha then
+      v_local := (v_dia + 1) + c_abre;                  -- próxima abertura
+      continue;
+    end if;
+
+    v_desde := greatest(v_local, v_dia + c_abre);
+    v_disponiv := extract(epoch from ((v_dia + c_fecha) - v_desde)) / 3600;
+    if v_resta <= v_disponiv then
+      return (v_desde + (v_resta * interval '1 hour')) at time zone c_fuso;
+    end if;
+    v_resta := v_resta - v_disponiv;
+    v_local := (v_dia + 1) + c_abre;
+  end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_prazo_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_preencher_modelo"("p_modelo" "text", "p_dados" "jsonb") RETURNS "text"
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_saida text := p_modelo;
+  v_marcador text;
+  v_valor jsonb;
+begin
+  if p_modelo is null then return null; end if;
+  for v_marcador in select distinct m[1] from regexp_matches(p_modelo, '\{([A-Za-z0-9_.]+)\}', 'g') as m loop
+    v_valor := public.tarefas_valor(p_dados, v_marcador);
+    v_saida := replace(v_saida, '{' || v_marcador || '}',
+                       coalesce(case jsonb_typeof(v_valor) when 'string' then v_valor #>> '{}' else v_valor::text end, ''));
+  end loop;
+  return v_saida;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_preencher_modelo"("p_modelo" "text", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_processar_evento"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_dados" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  r public.regras_tarefa%rowtype;
+  v_chave text;
+  v_id uuid;
+  v_resp uuid;
+  v_prazo timestamptz;
+  v_criadas uuid[] := '{}';
+  v_concluidas uuid[] := '{}';
+  v_retidas jsonb := '[]'::jsonb;
+  v_coluna uuid;
+  v_retida uuid;
+  v_hint text;
+  v_resultado jsonb;
+  v_quem jsonb;
+  v_aplicado jsonb;
+  v_vagas jsonb := '[]'::jsonb;
+  v_vagas_fechadas uuid[] := '{}';
+  rb record;                                           -- tarefa_robos (criada na seção 8)
+  v_robos jsonb := '[]'::jsonb;
+  v_exec uuid;
+  v_achou boolean;
+  v_fer_id text;                                       -- feriados.id no DP V3
+  v_fer_data date;
+  v_fer_uf text;
+  v_fer_cidade text;
+begin
+  if p_evento_id is null or coalesce(btrim(p_tipo), '') = '' then
+    raise exception 'evento sem evento_id ou tipo' using errcode = '22023';
+  end if;
+
+  -- Trava 1: o mesmo evento_id só entra uma vez (repetido = nada a fazer).
+  insert into public.tarefa_inbox (evento_id, tipo, origem, dados)
+  values (p_evento_id, p_tipo, p_origem, coalesce(p_dados, '{}'::jsonb))
+  on conflict (evento_id) do nothing;
+  if not found then
+    return jsonb_build_object('repetido', true, 'criadas', '[]'::jsonb, 'concluidas', '[]'::jsonb);
+  end if;
+
+  -- Espelho do calendário do DP V3 (DD-89): o mesmo caminho assinado do inbox,
+  -- com a trava 1 acima garantindo que o evento repetido não aplica duas vezes.
+  if p_tipo in ('calendario.feriado.criado', 'calendario.feriado.alterado', 'calendario.feriado.removido') then
+    if nullif(p_dados->>'data', '') is null then
+      raise exception 'calendario_feriado_sem_data' using errcode = '22023';
+    end if;
+    -- Chave = id do feriado no DP: `ids.dp_feriado_id` do contrato (o inbox junta
+    -- `ids` em `dados`); `feriado_id` é como o gatilho do DP manda hoje em `dados`.
+    -- Sem id (evento antigo), a chave é a data + abrangência (uf, cidade).
+    v_fer_id := coalesce(nullif(btrim(p_dados->>'dp_feriado_id'), ''), nullif(btrim(p_dados->>'feriado_id'), ''));
+    v_fer_data := (p_dados->>'data')::date;
+    v_fer_uf := nullif(btrim(p_dados->>'uf'), '');
+    v_fer_cidade := nullif(btrim(p_dados->>'cidade'), '');
+    if p_tipo = 'calendario.feriado.criado' then
+      -- `criado` depois de `removido` do mesmo id reativa (removido_em volta a nulo).
+      if v_fer_id is not null then
+        update public.tarefa_feriados
+           set data = v_fer_data, nome = nullif(p_dados->>'nome', ''), origem = nullif(p_dados->>'origem', ''),
+               uf = v_fer_uf, cidade = v_fer_cidade, removido_em = null, atualizado_em = now()
+         where dp_feriado_id = v_fer_id;
+        if not found then
+          -- Linha antiga (sem id) do mesmo dia e lugar: é este feriado, ganha o id.
+          update public.tarefa_feriados
+             set dp_feriado_id = v_fer_id, nome = nullif(p_dados->>'nome', ''), origem = nullif(p_dados->>'origem', ''),
+                 removido_em = null, atualizado_em = now()
+           where dp_feriado_id is null and data = v_fer_data
+             and coalesce(lower(btrim(uf)), '') = coalesce(lower(v_fer_uf), '')
+             and coalesce(lower(btrim(cidade)), '') = coalesce(lower(v_fer_cidade), '');
+        end if;
+        if not found then
+          insert into public.tarefa_feriados (dp_feriado_id, data, nome, origem, uf, cidade)
+          values (v_fer_id, v_fer_data, nullif(p_dados->>'nome', ''), nullif(p_dados->>'origem', ''), v_fer_uf, v_fer_cidade)
+          on conflict (dp_feriado_id) where dp_feriado_id is not null do update
+            set data = excluded.data, nome = excluded.nome, origem = excluded.origem,
+                uf = excluded.uf, cidade = excluded.cidade, removido_em = null, atualizado_em = now();
+        end if;
+      else
+        insert into public.tarefa_feriados (data, nome, origem, uf, cidade)
+        values (v_fer_data, nullif(p_dados->>'nome', ''), nullif(p_dados->>'origem', ''), v_fer_uf, v_fer_cidade)
+        on conflict (data, coalesce(lower(btrim(uf)), ''), coalesce(lower(btrim(cidade)), '')) where dp_feriado_id is null
+        do update set nome = excluded.nome, origem = excluded.origem, removido_em = null, atualizado_em = now();
+      end if;
+    elsif p_tipo = 'calendario.feriado.alterado' then
+      -- `alterado` regrava a linha daquele id (data, nome, origem, uf, cidade) e
+      -- NÃO mexe em `removido_em`: feriado removido segue removido (só `criado`
+      -- reativa). Sem id não há como saber qual linha mudou.
+      if v_fer_id is null then
+        raise exception 'calendario_feriado_alterado_sem_id' using errcode = '22023';
+      end if;
+      update public.tarefa_feriados
+         set data = v_fer_data, nome = nullif(p_dados->>'nome', ''), origem = nullif(p_dados->>'origem', ''),
+             uf = v_fer_uf, cidade = v_fer_cidade, atualizado_em = now()
+       where dp_feriado_id = v_fer_id;
+      if not found then
+        -- Id que o espelho não conhece (evento fora de ordem): a linha antiga
+        -- (sem id) do dia e lugar de destino é este feriado e ganha o id, no
+        -- estado em que está; sem ela, entra uma linha nova.
+        update public.tarefa_feriados
+           set dp_feriado_id = v_fer_id, nome = nullif(p_dados->>'nome', ''), origem = nullif(p_dados->>'origem', ''),
+               atualizado_em = now()
+         where dp_feriado_id is null and data = v_fer_data
+           and coalesce(lower(btrim(uf)), '') = coalesce(lower(v_fer_uf), '')
+           and coalesce(lower(btrim(cidade)), '') = coalesce(lower(v_fer_cidade), '');
+      end if;
+      if not found then
+        insert into public.tarefa_feriados (dp_feriado_id, data, nome, origem, uf, cidade)
+        values (v_fer_id, v_fer_data, nullif(p_dados->>'nome', ''), nullif(p_dados->>'origem', ''), v_fer_uf, v_fer_cidade)
+        on conflict (dp_feriado_id) where dp_feriado_id is not null do update
+          set data = excluded.data, nome = excluded.nome, origem = excluded.origem,
+              uf = excluded.uf, cidade = excluded.cidade, atualizado_em = now();
+      end if;
+      -- O feriado mudou para um dia e lugar onde já havia linha antiga (sem id):
+      -- vale a linha com id; a antiga sai de cena por `removido_em`, nunca apagada.
+      -- Só quando a linha com id está ativa — removida, ela não substitui ninguém.
+      update public.tarefa_feriados set removido_em = now(), atualizado_em = now()
+       where dp_feriado_id is null and removido_em is null and data = v_fer_data
+         and coalesce(lower(btrim(uf)), '') = coalesce(lower(v_fer_uf), '')
+         and coalesce(lower(btrim(cidade)), '') = coalesce(lower(v_fer_cidade), '')
+         and exists (select 1 from public.tarefa_feriados f
+                      where f.dp_feriado_id = v_fer_id and f.removido_em is null);
+    else
+      -- Remoção nunca apaga: marca `removido_em` só no feriado daquele id.
+      if v_fer_id is not null then
+        update public.tarefa_feriados set removido_em = now(), atualizado_em = now()
+         where dp_feriado_id = v_fer_id and removido_em is null;
+      end if;
+      if v_fer_id is null
+         or not exists (select 1 from public.tarefa_feriados f where f.dp_feriado_id = v_fer_id) then
+        -- Id que o espelho não conhece (linha antiga, gravada sem id) ou evento
+        -- antigo sem id: vale a linha sem id do mesmo dia e lugar. Evento sem id
+        -- e sem lugar tira as linhas sem id do dia, como sempre foi.
+        update public.tarefa_feriados set removido_em = now(), atualizado_em = now()
+         where dp_feriado_id is null and removido_em is null and data = v_fer_data
+           and ((v_fer_id is null and v_fer_uf is null and v_fer_cidade is null)
+             or (coalesce(lower(btrim(uf)), '') = coalesce(lower(v_fer_uf), '')
+                 and coalesce(lower(btrim(cidade)), '') = coalesce(lower(v_fer_cidade), '')));
+      end if;
+    end if;
+  end if;
+
+  -- Quem é quem (A-08..A-10), pelo mesmo caminho assinado e com a mesma trava 1:
+  -- cargo, chefe e situação do DP; papéis do promo-acessos; dono da carteira do Singu.
+  if p_tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado') then
+    v_aplicado := public.tarefas_aplicar_colaborador(p_tipo, p_dados);
+  elsif p_tipo in ('acesso.provisionar', 'acesso.revogar') then
+    v_aplicado := public.tarefas_aplicar_acesso(p_tipo, p_evento_id, p_dados);
+  elsif p_tipo = 'singu.carteira.transferida' then
+    v_aplicado := public.tarefas_aplicar_carteira(p_evento_id, p_dados);
+  end if;
+  if p_tipo like 'colaborador.%' or p_tipo like 'acesso.%' then
+    v_vagas_fechadas := public.tarefas_fechar_papeis_preenchidos(p_tipo);
+  end if;
+
+  -- Pedido de outro sistema (A-20, robô "criar tarefa" de lá): tarefa.solicitada v1.
+  -- O mesmo pedido (sistema_dono + solicitacao_id) vira uma tarefa só, mesmo com outro evento_id.
+  if p_tipo = 'tarefa.solicitada' then
+    if nullif(btrim(p_dados->>'sistema_destino'), '') is null or nullif(btrim(p_dados->>'titulo'), '') is null
+       or nullif(btrim(p_dados->>'solicitacao_id'), '') is null then
+      raise exception 'tarefa_solicitada_incompleta' using errcode = '22023';
+    end if;
+    v_chave := 'solicitada:' || coalesce(p_dados->>'sistema_dono', p_origem) || ':' || (p_dados->>'solicitacao_id');
+    if not exists (select 1 from public.tarefas t where t.chave_idempotencia = v_chave) then
+      v_quem := public.tarefas_resolver_responsavel(
+        case when public.tarefas_responsavel_valido(p_dados->'responsavel') then p_dados->'responsavel'
+             else '{"tipo":"fila"}'::jsonb end,
+        p_dados, p_dados->>'time_id');
+      insert into public.tarefas (
+        sistema, tipo, titulo, descricao, responsavel_id, responsavel_origem, time_id, status, prioridade,
+        prazo, sla_horas_uteis, origem_evento, origem_evento_id, pedido_id, tarefa_mae_sistema, tarefa_mae_id,
+        chave_idempotencia
+      ) values (
+        p_dados->>'sistema_destino', coalesce(nullif(p_dados->>'tipo', ''), 'solicitada'),
+        left(p_dados->>'titulo', 300), p_dados->>'descricao',
+        nullif(v_quem->>'colaborador_id', '')::uuid, v_quem->>'origem', p_dados->>'time_id', 'todo',
+        case when p_dados->>'prioridade' in ('low', 'medium', 'high', 'urgent') then p_dados->>'prioridade' else 'medium' end,
+        case when jsonb_typeof(p_dados->'prazo_horas_uteis') = 'number'
+             then public.tarefas_prazo_horas_uteis(now(), (p_dados->>'prazo_horas_uteis')::numeric) end,
+        case when jsonb_typeof(p_dados->'prazo_horas_uteis') = 'number' then (p_dados->>'prazo_horas_uteis')::numeric end,
+        p_tipo, p_evento_id, nullif(p_dados->>'pedido_id', '')::uuid,
+        p_dados->>'sistema_dono', nullif(p_dados->>'tarefa_mae_id', '')::uuid, v_chave
+      )
+      on conflict (chave_idempotencia) where chave_idempotencia is not null do nothing
+      returning id into v_id;
+      if v_id is not null then
+        v_criadas := v_criadas || v_id;
+      end if;
+    end if;
+  end if;
+
+  -- Criar
+  for r in select * from public.regras_tarefa where ativa and evento = p_tipo order by criado_em, id loop
+    continue when not public.tarefas_avaliar_condicao(r.condicao, p_dados);
+    v_chave := r.id::text || ':' || coalesce(nullif(public.tarefas_preencher_modelo(r.chave_negocio, p_dados), ''), p_evento_id::text);
+    -- Mesmo fato já virou tarefa: nem resolve o responsável (o rodízio não anda à toa).
+    continue when exists (select 1 from public.tarefas t where t.chave_idempotencia = v_chave);
+    -- A-08..A-10: fixo, campo, papel, chefe imediato, rodízio, carteira ou fila
+    -- (e a distribuição do quadro, quando a regra manda para a fila).
+    v_quem := public.tarefas_resolver_responsavel(r.responsavel, p_dados, r.time_id, r.quadro_id);
+    v_resp := nullif(v_quem->>'colaborador_id', '')::uuid;
+    -- Prazo: data pronta no evento vence; senão, SLA da regra em horas úteis
+    -- (RB-005 · DD-89, §0.1). Antes desta linha a tarefa nascia sem prazo e sem SLA.
+    v_prazo := case
+                 when r.prazo_campo is not null
+                   then nullif(public.tarefas_valor(p_dados, r.prazo_campo) #>> '{}', '')::timestamptz
+                 when r.sla_horas_uteis is not null
+                   then public.tarefas_prazo_horas_uteis(now(), r.sla_horas_uteis)
+                 else null
+               end;
+
+    -- Trava 2: mesma chave de negócio por regra = mesma tarefa.
+    -- A-05: coluna cheia não perde o fato nem trava o remetente: a tarefa nasce
+    -- fora da coluna (coluna_id nulo, coluna_retida_id = a pedida) e entra em `retidas`.
+    v_coluna := r.coluna_id;
+    v_retida := null;
+    loop
+      begin
+        insert into public.tarefas (
+          sistema, tipo, titulo, descricao, responsavel_id, responsavel_origem, time_id, quadro_id, coluna_id, coluna_retida_id,
+          status, prioridade, prazo, sla_horas_uteis, origem_evento, origem_evento_id,
+          ref_tipo, ref_id, pedido_id, item_id, os_id, compra_id,
+          regra_id, conclusao, evento_conclusao, campos_travados, chave_idempotencia
+        ) values (
+          r.sistema, r.tipo,
+          public.tarefas_preencher_modelo(r.titulo_modelo, p_dados),
+          public.tarefas_preencher_modelo(r.descricao_modelo, p_dados),
+          v_resp, v_quem->>'origem', r.time_id, r.quadro_id, v_coluna, v_retida,
+          coalesce((select c.status from public.tarefa_colunas c where c.id = r.coluna_id), 'todo'),
+          r.prioridade, v_prazo, r.sla_horas_uteis, p_tipo, p_evento_id,
+          p_dados->>'ref_tipo',
+          nullif(p_dados->>'ref_id', '')::uuid, nullif(p_dados->>'pedido_id', '')::uuid,
+          nullif(p_dados->>'item_id', '')::uuid, nullif(p_dados->>'os_id', '')::uuid,
+          nullif(p_dados->>'compra_id', '')::uuid,
+          r.id, r.conclusao, r.evento_conclusao, r.campos_travados, v_chave
+        )
+        on conflict (chave_idempotencia) where chave_idempotencia is not null do nothing
+        returning id into v_id;
+        exit;
+      exception when sqlstate 'P0001' then
+        get stacked diagnostics v_hint = pg_exception_hint;
+        if v_hint is distinct from 'coluna_cheia' or v_coluna is null then
+          raise;
+        end if;
+        v_retida := v_coluna;
+        v_coluna := null;
+      end;
+    end loop;
+    if v_id is not null and v_retida is not null then
+      v_retidas := v_retidas || jsonb_build_object('tarefa_id', v_id, 'coluna_id', v_retida, 'motivo', 'coluna_cheia');
+    end if;
+
+    if v_id is not null then
+      insert into public.tarefa_checklist (tarefa_id, item, obrigatorio, posicao)
+      select v_id, i->>'item', coalesce((i->>'obrigatorio')::boolean, false), (ord - 1)::int
+        from jsonb_array_elements(r.checklist_modelo) with ordinality as t(i, ord);
+      v_criadas := v_criadas || v_id;
+      -- Papel vago (A-08): a tarefa fica na fila e o coordenador recebe (uma) "definir responsável".
+      if v_quem ? 'papel_vago' then
+        v_vagas := v_vagas || jsonb_build_object('tarefa_id', v_id, 'papel', v_quem->>'papel_vago',
+          'vaga_tarefa_id', public.tarefas_abrir_papel_vago(v_quem->>'papel_vago', v_quem->>'escopo',
+                                                            v_quem->>'sistema_papel', r.sistema, r.time_id, p_evento_id));
+      end if;
+    end if;
+  end loop;
+
+  -- Concluir (trava 3: tarefa já concluída ignora o evento repetido do mesmo fato).
+  perform set_config('promo_tarefas.via_evento', 'sim', true);
+  for r in select * from public.regras_tarefa where ativa and evento_conclusao = p_tipo loop
+    v_chave := nullif(public.tarefas_preencher_modelo(r.chave_negocio, p_dados), '');
+    continue when v_chave is null;
+    v_chave := r.id::text || ':' || v_chave;
+    for v_id in
+      update public.tarefas t
+         set status = 'done',
+             -- A-06: o fato que fechou a tarefa É o resultado (quem escreveu antes, fica).
+             resultado = coalesce(nullif(btrim(t.resultado), ''), 'Concluída pelo evento ' || p_tipo)
+       where t.regra_id = r.id
+         and t.chave_idempotencia = v_chave
+         and t.status not in ('done', 'cancelled')
+      returning t.id
+    loop
+      v_concluidas := v_concluidas || v_id;
+    end loop;
+  end loop;
+  perform set_config('promo_tarefas.via_evento', '', true);
+
+  -- Mover por evento (A-22): robô com gatilho 'evento' acha a tarefa aberta da regra
+  -- pela mesma chave de negócio e roda na hora (ex.: credito.decidido move o pedido
+  -- para "Liberado"). O mesmo fato com outro evento_id não roda de novo (chave da
+  -- execução); sem tarefa aberta, fica registrado "nada_a_mover" no resultado.
+  for rb in select * from public.tarefa_robos x where x.ativo and x.gatilho = 'evento' and x.evento = p_tipo
+             order by x.criado_em, x.id loop
+    v_chave := nullif(public.tarefas_preencher_modelo(rb.chave_negocio, p_dados), '');
+    v_achou := false;
+    if v_chave is not null then
+      for v_id in select t.id from public.tarefas t
+                   where t.regra_id = rb.regra_id and t.chave_idempotencia = rb.regra_id::text || ':' || v_chave
+                     and t.status not in ('done', 'cancelled') loop
+        v_achou := true;
+        v_exec := public.tarefas_robo_enfileirar(rb.id, rb.versao, v_id, 'evento',
+          'robo:' || rb.id || ':' || v_id || ':evento:' || v_chave,
+          jsonb_build_object('evento', p_dados, 'evento_id', p_evento_id, 'evento_tipo', p_tipo));
+        v_robos := v_robos || case when v_exec is null
+          then jsonb_build_object('robo_id', rb.id, 'tarefa_id', v_id, 'repetido', true)
+          else jsonb_build_object('robo_id', rb.id, 'tarefa_id', v_id, 'execucao_id', v_exec,
+                                  'status', public.tarefas_robo_executar(v_exec)) end;
+      end loop;
+    end if;
+    if not v_achou then
+      v_robos := v_robos || jsonb_build_object('robo_id', rb.id, 'nada_a_mover', true,
+                                               'motivo', case when v_chave is null then 'sem_chave' else 'sem_tarefa_aberta' end);
+    end if;
+  end loop;
+
+  v_resultado := jsonb_build_object('repetido', false,
+                                    'criadas', to_jsonb(v_criadas),
+                                    'concluidas', to_jsonb(v_concluidas));
+  if jsonb_array_length(v_retidas) > 0 then
+    v_resultado := v_resultado || jsonb_build_object('retidas', v_retidas);
+  end if;
+  if v_aplicado is not null then
+    v_resultado := v_resultado || jsonb_build_object('aplicado', v_aplicado);
+  end if;
+  if jsonb_array_length(v_vagas) > 0 then
+    v_resultado := v_resultado || jsonb_build_object('papeis_vagos', v_vagas);
+  end if;
+  if cardinality(v_vagas_fechadas) > 0 then
+    v_resultado := v_resultado || jsonb_build_object('vagas_fechadas', to_jsonb(v_vagas_fechadas));
+  end if;
+  if jsonb_array_length(v_robos) > 0 then
+    v_resultado := v_resultado || jsonb_build_object('robos', v_robos);
+  end if;
+  update public.tarefa_inbox set processado_em = now(), resultado = v_resultado where evento_id = p_evento_id;
+  return v_resultado;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_processar_evento"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_proximo_dia_util"("p_data" "date", "p_feriados" "date"[]) RETURNS "date"
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_dia date := p_data;
+begin
+  if p_data is null then
+    return null;
+  end if;
+  for i in 1..3700 loop
+    if public.tarefas_dia_util(v_dia, p_feriados) then
+      return v_dia;
+    end if;
+    v_dia := v_dia + 1;
+  end loop;
+  raise exception 'sem_dia_util_em_10_anos: %', p_data using errcode = '22023';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_proximo_dia_util"("p_data" "date", "p_feriados" "date"[]) OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefas" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "sistema" "text" NOT NULL,
+    "tipo" "text" DEFAULT 'avulsa'::"text" NOT NULL,
+    "titulo" "text" NOT NULL,
+    "descricao" "text",
+    "responsavel_id" "uuid",
+    "time_id" "text",
+    "criado_por_id" "uuid",
+    "quadro_id" "uuid",
+    "coluna_id" "uuid",
+    "posicao" integer DEFAULT 0 NOT NULL,
+    "status" "text" DEFAULT 'todo'::"text" NOT NULL,
+    "motivo_espera" "text",
+    "prioridade" "text" DEFAULT 'medium'::"text" NOT NULL,
+    "etiquetas" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "prazo" timestamp with time zone,
+    "sla_horas_uteis" numeric,
+    "lembrar_em" timestamp with time zone,
+    "avisado_em" timestamp with time zone,
+    "inicio_previsto" timestamp with time zone,
+    "fim_previsto" timestamp with time zone,
+    "recurso_id" "uuid",
+    "origem_evento" "text",
+    "origem_evento_id" "uuid",
+    "ref_tipo" "text",
+    "ref_id" "uuid",
+    "pedido_id" "uuid",
+    "item_id" "uuid",
+    "os_id" "uuid",
+    "compra_id" "uuid",
+    "regra_id" "uuid",
+    "tarefa_mae_sistema" "text",
+    "tarefa_mae_id" "uuid",
+    "conclusao" "text" DEFAULT 'manual'::"text" NOT NULL,
+    "evento_conclusao" "text",
+    "campos_travados" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "versao" bigint DEFAULT 1 NOT NULL,
+    "chave_idempotencia" "text",
+    "motivo_cancelamento" "text",
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "iniciada_em" timestamp with time zone,
+    "concluida_em" timestamp with time zone,
+    "status_mudou_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "coluna_retida_id" "uuid",
+    "resultado" "text",
+    "estimativa_minutos" integer,
+    "tempo_gasto_minutos" integer DEFAULT 0 NOT NULL,
+    "cronometro_iniciado_em" timestamp with time zone,
+    "responsavel_origem" "text",
+    CONSTRAINT "tarefas_check" CHECK ((("status" <> 'waiting'::"text") OR ("length"("btrim"(COALESCE("motivo_espera", ''::"text"))) > 0))),
+    CONSTRAINT "tarefas_check1" CHECK ((("fim_previsto" IS NULL) OR ("inicio_previsto" IS NULL) OR ("fim_previsto" >= "inicio_previsto"))),
+    CONSTRAINT "tarefas_conclusao_check" CHECK (("conclusao" = ANY (ARRAY['manual'::"text", 'por_evento'::"text", 'no_dono'::"text"]))),
+    CONSTRAINT "tarefas_prioridade_check" CHECK (("prioridade" = ANY (ARRAY['low'::"text", 'medium'::"text", 'high'::"text", 'urgent'::"text"]))),
+    CONSTRAINT "tarefas_responsavel_origem_check" CHECK ((("responsavel_origem" IS NULL) OR ("responsavel_origem" = ANY (ARRAY['fixo'::"text", 'campo'::"text", 'papel'::"text", 'chefe_imediato'::"text", 'rodizio'::"text", 'carteira'::"text", 'fila'::"text", 'manual'::"text"])))),
+    CONSTRAINT "tarefas_status_check" CHECK (("status" = ANY (ARRAY['backlog'::"text", 'todo'::"text", 'doing'::"text", 'waiting'::"text", 'done'::"text", 'cancelled'::"text"]))),
+    CONSTRAINT "tarefas_tempo_check" CHECK (((("estimativa_minutos" IS NULL) OR ("estimativa_minutos" > 0)) AND ("tempo_gasto_minutos" >= 0) AND (("resultado" IS NULL) OR ("length"("resultado") <= 4000)))),
+    CONSTRAINT "tarefas_titulo_check" CHECK (("length"("btrim"("titulo")) > 0))
+);
+
+
+ALTER TABLE "public"."tarefas" OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_publicar_ponte"("t" "public"."tarefas", "p_status_anterior" "text", "p_prazo_anterior" timestamp with time zone) RETURNS "text"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_base   jsonb;
+  v_ids    jsonb;
+  v_chave  text;
+  v_prazo  timestamptz;
+  v_atraso numeric;
+  v_id     text;                       -- eventos_publicar devolve TEXT (id ou 'sem_destino_ativo')
+begin
+  if p_status_anterior is null or t.status = p_status_anterior
+     or not (t.status in ('done', 'cancelled') or p_status_anterior in ('done', 'cancelled')) then
+    return null;
+  end if;
+  if to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is null then
+    return null;
+  end if;
+
+  v_base := jsonb_build_object(
+    'sistema_dono', t.sistema,
+    'versao_dono', t.versao,
+    'titulo', t.titulo,
+    'tipo', t.tipo,
+    'origem', public.tarefas_origem(t.regra_id, t.criado_por_id, t.responsavel_id),
+    'responsavel_colaborador_id', t.responsavel_id);
+  v_ids := jsonb_strip_nulls(jsonb_build_object('tarefa_dono_id', t.id, 'dp_colaborador_id', t.responsavel_id));
+  v_chave := 'tarefa:' || t.id || ':v' || t.versao;
+
+  if p_status_anterior in ('done', 'cancelled') then
+    v_id := public.eventos_publicar(
+      'tarefa.reaberta', t.sistema,
+      jsonb_strip_nulls(v_base || jsonb_build_object(
+        'prazo', case when isfinite(t.prazo) then t.prazo end,
+        'reaberta_em', t.status_mudou_em,
+        'status_anterior', p_status_anterior)),
+      v_ids, v_chave, 1);
+  end if;
+
+  if t.status in ('done', 'cancelled') then
+    -- Atraso medido aqui, no dono, na regua de horas uteis; o consumidor nao recalcula.
+    v_prazo := coalesce(p_prazo_anterior, t.prazo);
+    if not isfinite(v_prazo) then
+      v_prazo := null;
+    end if;
+    begin
+      v_atraso := round(public.tarefas_horas_uteis_entre(v_prazo, t.concluida_em), 2);
+    exception when sqlstate '22023' then
+      v_atraso := null;
+    end;
+    v_id := public.eventos_publicar(
+      case t.status when 'done' then 'tarefa.concluida' else 'tarefa.cancelada' end, t.sistema,
+      jsonb_strip_nulls(v_base || jsonb_build_object(
+        'prazo', v_prazo,
+        'concluida_em', t.concluida_em,
+        'atraso_horas_uteis', v_atraso,
+        'regra_id', t.regra_id,
+        'motivo_cancelamento', case when t.status = 'cancelled' then nullif(btrim(t.motivo_cancelamento), '') end)),
+      v_ids, v_chave, 2);
+  end if;
+  return v_id;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_publicar_ponte"("t" "public"."tarefas", "p_status_anterior" "text", "p_prazo_anterior" timestamp with time zone) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_registrar_evento"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_tipo text;
+begin
+  if tg_op = 'INSERT' then
+    v_tipo := 'tarefa.criada';
+  elsif new.status is distinct from old.status and new.status = 'done' then
+    v_tipo := 'tarefa.concluida';
+  elsif new.status is distinct from old.status and new.status = 'cancelled' then
+    v_tipo := 'tarefa.cancelada';
+  else
+    v_tipo := 'tarefa.atualizada';
+  end if;
+  insert into public.tarefa_eventos (tarefa_id, tipo, versao, autor_id, dados)
+  values (new.id, v_tipo, new.versao, public.tarefas_meu_colaborador_id(),
+          jsonb_strip_nulls(jsonb_build_object(
+            'status', new.status, 'responsavel_id', new.responsavel_id, 'prazo', new.prazo,
+            -- A-03/A-04/A-06: o histórico do painel mostra a coluna, o motivo da perda,
+            -- o resultado e o cronômetro sem ler outra tabela.
+            'coluna_id', new.coluna_id,
+            'motivo_cancelamento', case when new.status = 'cancelled' then new.motivo_cancelamento end,
+            'resultado', case when new.status = 'done' then new.resultado end,
+            'cronometro', case when tg_op = 'UPDATE'
+                                and (new.cronometro_iniciado_em is null) <> (old.cronometro_iniciado_em is null)
+                               then case when new.cronometro_iniciado_em is null then 'pausado' else 'iniciado' end end,
+            'tempo_gasto_minutos', case when tg_op = 'UPDATE'
+                                         and new.tempo_gasto_minutos is distinct from old.tempo_gasto_minutos
+                                        then new.tempo_gasto_minutos end)));
+  if tg_op = 'UPDATE' then
+    perform public.tarefas_publicar_ponte(new, old.status, old.prazo);
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_registrar_evento"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_regra_remover"("p_id" "uuid", "p_apagar" boolean DEFAULT false) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_time text;
+  v_usos integer;
+begin
+  select r.time_id into v_time from public.regras_tarefa r where r.id = p_id;
+  if v_time is null then
+    return jsonb_build_object('ok', false, 'error', 'regra_nao_encontrada');
+  end if;
+  if not public.tarefas_pode_configurar(v_time) then
+    return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+  end if;
+  if not p_apagar then
+    update public.regras_tarefa set ativa = false, atualizado_em = now() where id = p_id;
+    return jsonb_build_object('ok', true, 'desligada', true);
+  end if;
+  select count(*) into v_usos from public.tarefas t where t.regra_id = p_id;
+  if v_usos > 0 then
+    return jsonb_build_object('ok', false, 'error', 'regra_com_tarefas', 'tarefas', v_usos);
+  end if;
+  delete from public.regras_tarefa where id = p_id;
+  return jsonb_build_object('ok', true, 'apagada', true);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_regra_remover"("p_id" "uuid", "p_apagar" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_regra_salvar"("p_regra" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id uuid := nullif(p_regra->>'id', '')::uuid;
+  v_time text := nullif(btrim(coalesce(p_regra->>'time_id', '')), '');
+  v_time_atual text;
+  v_cond jsonb := coalesce(p_regra->'condicao', '[]'::jsonb);
+  v_resp jsonb := coalesce(p_regra->'responsavel', '{"tipo":"fila"}'::jsonb);
+  v_check jsonb := coalesce(p_regra->'checklist_modelo', '[]'::jsonb);
+  v_concl text := coalesce(nullif(p_regra->>'conclusao', ''), 'manual');
+  v_evento_concl text := nullif(btrim(coalesce(p_regra->>'evento_conclusao', '')), '');
+  v_chave text := nullif(btrim(coalesce(p_regra->>'chave_negocio', '')), '');
+  v_sla numeric := nullif(p_regra->>'sla_horas_uteis', '')::numeric;
+begin
+  if v_time is null then
+    return jsonb_build_object('ok', false, 'error', 'time_obrigatorio');
+  end if;
+  -- Alterar regra existente exige poder no time ATUAL dela e no time de destino:
+  -- sem isso um coordenador moveria a regra de outro time para o seu.
+  if v_id is not null then
+    select r.time_id into v_time_atual from public.regras_tarefa r where r.id = v_id;
+    if v_time_atual is null then
+      return jsonb_build_object('ok', false, 'error', 'regra_nao_encontrada');
+    end if;
+    if not public.tarefas_pode_configurar(v_time_atual) then
+      return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+    end if;
+  end if;
+  if not public.tarefas_pode_configurar(v_time) then
+    return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+  end if;
+
+  if length(btrim(coalesce(p_regra->>'sistema', ''))) = 0
+     or length(btrim(coalesce(p_regra->>'nome', ''))) = 0
+     or length(btrim(coalesce(p_regra->>'evento', ''))) = 0
+     or length(btrim(coalesce(p_regra->>'tipo', ''))) = 0
+     or length(btrim(coalesce(p_regra->>'titulo_modelo', ''))) = 0 then
+    return jsonb_build_object('ok', false, 'error', 'campo_obrigatorio_vazio');
+  end if;
+  if not public.tarefas_condicao_valida(v_cond) then
+    return jsonb_build_object('ok', false, 'error', 'condicao_invalida');
+  end if;
+  if not public.tarefas_responsavel_valido(v_resp) then
+    return jsonb_build_object('ok', false, 'error', 'responsavel_invalido');
+  end if;
+  if jsonb_typeof(v_check) <> 'array' then
+    return jsonb_build_object('ok', false, 'error', 'checklist_invalido');
+  end if;
+  if v_concl not in ('manual', 'por_evento', 'no_dono') then
+    return jsonb_build_object('ok', false, 'error', 'conclusao_invalida');
+  end if;
+  if coalesce(nullif(p_regra->>'prioridade', ''), 'medium')
+       not in ('low', 'medium', 'high', 'urgent') then
+    return jsonb_build_object('ok', false, 'error', 'prioridade_invalida');
+  end if;
+  if v_sla is not null and v_sla <= 0 then
+    return jsonb_build_object('ok', false, 'error', 'sla_invalido');
+  end if;
+  -- Os dois checks de coerência da tabela, antecipados com nome de erro legível.
+  if v_concl = 'por_evento' and v_evento_concl is null then
+    return jsonb_build_object('ok', false, 'error', 'evento_conclusao_obrigatorio');
+  end if;
+  if v_evento_concl is not null and v_chave is null then
+    return jsonb_build_object('ok', false, 'error', 'chave_negocio_obrigatoria');
+  end if;
+
+  if v_id is null then
+    insert into public.regras_tarefa (
+      sistema, nome, evento, condicao, tipo, titulo_modelo, descricao_modelo, time_id,
+      quadro_id, coluna_id, responsavel, sla_horas_uteis, prazo_campo, checklist_modelo,
+      chave_negocio, conclusao, evento_conclusao, prioridade, campos_travados, ativa, chave_regra)
+    values (
+      btrim(p_regra->>'sistema'), btrim(p_regra->>'nome'), btrim(p_regra->>'evento'),
+      v_cond, btrim(p_regra->>'tipo'), btrim(p_regra->>'titulo_modelo'),
+      nullif(btrim(coalesce(p_regra->>'descricao_modelo', '')), ''), v_time,
+      nullif(p_regra->>'quadro_id', '')::uuid, nullif(p_regra->>'coluna_id', '')::uuid,
+      v_resp, v_sla, nullif(btrim(coalesce(p_regra->>'prazo_campo', '')), ''), v_check,
+      v_chave, v_concl, v_evento_concl,
+      coalesce(nullif(p_regra->>'prioridade', ''), 'medium'),
+      coalesce((select array(select jsonb_array_elements_text(p_regra->'campos_travados'))), '{}'),
+      coalesce((p_regra->>'ativa')::boolean, true),
+      nullif(btrim(coalesce(p_regra->>'chave_regra', '')), ''))
+    returning id into v_id;
+  else
+    update public.regras_tarefa set
+      sistema = btrim(p_regra->>'sistema'),
+      nome = btrim(p_regra->>'nome'),
+      evento = btrim(p_regra->>'evento'),
+      condicao = v_cond,
+      tipo = btrim(p_regra->>'tipo'),
+      titulo_modelo = btrim(p_regra->>'titulo_modelo'),
+      descricao_modelo = nullif(btrim(coalesce(p_regra->>'descricao_modelo', '')), ''),
+      time_id = v_time,
+      quadro_id = nullif(p_regra->>'quadro_id', '')::uuid,
+      coluna_id = nullif(p_regra->>'coluna_id', '')::uuid,
+      responsavel = v_resp,
+      sla_horas_uteis = v_sla,
+      prazo_campo = nullif(btrim(coalesce(p_regra->>'prazo_campo', '')), ''),
+      checklist_modelo = v_check,
+      chave_negocio = v_chave,
+      conclusao = v_concl,
+      evento_conclusao = v_evento_concl,
+      prioridade = coalesce(nullif(p_regra->>'prioridade', ''), 'medium'),
+      campos_travados =
+        coalesce((select array(select jsonb_array_elements_text(p_regra->'campos_travados'))), '{}'),
+      ativa = coalesce((p_regra->>'ativa')::boolean, true),
+      atualizado_em = now()
+    where id = v_id;
+  end if;
+
+  return jsonb_build_object('ok', true, 'id', v_id);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_regra_salvar"("p_regra" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_resolver_responsavel"("p_resp" "jsonb", "p_dados" "jsonb", "p_time_id" "text", "p_quadro_id" "uuid" DEFAULT NULL::"uuid", "p_base" "uuid" DEFAULT NULL::"uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_tipo    text := coalesce(p_resp->>'tipo', 'fila');
+  v_id      uuid;
+  v_membros uuid[];
+  v_dep     text;
+  v_papel   text;
+  v_base    uuid;
+  v_empresa text;
+  v_dist    text;
+begin
+  if v_tipo = 'fixo' then
+    return jsonb_build_object('colaborador_id', nullif(p_resp->>'colaborador_id', '')::uuid, 'origem', 'fixo');
+  elsif v_tipo = 'campo' then
+    return jsonb_build_object('colaborador_id',
+      nullif(public.tarefas_valor(p_dados, p_resp->>'campo') #>> '{}', '')::uuid, 'origem', 'campo');
+
+  elsif v_tipo = 'papel' then
+    v_papel := nullif(btrim(p_resp->>'papel'), '');
+    v_dep := case when coalesce((p_resp->>'do_time')::boolean, false) then p_time_id
+                  else nullif(p_resp->>'departamento_id', '') end;
+    v_membros := public.tarefas_ocupantes(v_papel, v_dep, nullif(p_resp->>'sistema', ''));
+    if v_papel is null or cardinality(v_membros) = 0 then
+      return jsonb_strip_nulls(jsonb_build_object('colaborador_id', null, 'origem', 'fila', 'motivo', 'papel_vago',
+        'papel_vago', v_papel, 'escopo', coalesce(v_dep, '*'), 'sistema_papel', nullif(p_resp->>'sistema', '')));
+    end if;
+    v_id := case when cardinality(v_membros) = 1 then v_membros[1]
+                 else public.tarefas_rodizio_escolher('papel:' || v_papel || ':' || coalesce(v_dep, '*'),
+                                                       v_membros, p_resp->>'criterio', p_quadro_id, p_time_id) end;
+    return jsonb_build_object('colaborador_id', v_id, 'origem', 'papel');
+
+  elsif v_tipo = 'chefe_imediato' then
+    v_base := coalesce(case when p_resp ? 'campo'
+                            then nullif(public.tarefas_valor(p_dados, p_resp->>'campo') #>> '{}', '')::uuid end,
+                       p_base);
+    select u.chefe_id into v_id from public.acesso_usuario u
+     where coalesce(u.dp_colaborador_id, u.colaborador_id) = v_base;
+    if v_id is null or not public.tarefas_disponivel(v_id) then
+      return jsonb_build_object('colaborador_id', null, 'origem', 'fila', 'motivo', 'sem_chefe');
+    end if;
+    return jsonb_build_object('colaborador_id', v_id, 'origem', 'chefe_imediato');
+
+  elsif v_tipo = 'rodizio' then
+    v_dep := coalesce(nullif(p_resp->>'time_id', ''), p_time_id);
+    v_papel := nullif(btrim(p_resp->>'papel'), '');
+    if v_dep is null then
+      return jsonb_build_object('colaborador_id', null, 'origem', 'fila', 'motivo', 'rodizio_sem_time');
+    end if;
+    v_id := public.tarefas_rodizio_escolher('time:' || v_dep || coalesce(':' || v_papel, ''),
+                                            public.tarefas_ocupantes(v_papel, v_dep, null),
+                                            p_resp->>'criterio', p_quadro_id, v_dep);
+    if v_id is null then
+      return jsonb_build_object('colaborador_id', null, 'origem', 'fila', 'motivo', 'time_sem_membro');
+    end if;
+    return jsonb_build_object('colaborador_id', v_id, 'origem', 'rodizio');
+
+  elsif v_tipo = 'carteira' then
+    v_empresa := nullif(public.tarefas_valor(p_dados, coalesce(nullif(p_resp->>'campo_empresa', ''), 'singu_empresa_id')) #>> '{}', '');
+    select k.vendedor_colaborador_id into v_id from public.tarefa_carteira k where k.singu_empresa_id = v_empresa;
+    if v_id is null then
+      return jsonb_build_object('colaborador_id', null, 'origem', 'fila', 'motivo', 'empresa_sem_dono');
+    end if;
+    if not public.tarefas_disponivel(v_id) then
+      return jsonb_build_object('colaborador_id', null, 'origem', 'fila', 'motivo', 'vendedor_indisponivel');
+    end if;
+    return jsonb_build_object('colaborador_id', v_id, 'origem', 'carteira');
+
+  elsif v_tipo = 'fila' then
+    select q.distribuicao into v_dist from public.tarefa_quadros q where q.id = p_quadro_id;
+    if v_dist in ('rodizio', 'menor_carga') then
+      return public.tarefas_resolver_responsavel(
+        jsonb_build_object('tipo', 'rodizio', 'criterio', case when v_dist = 'menor_carga' then 'menor_carga' else 'vez' end),
+        p_dados, p_time_id, p_quadro_id, p_base);
+    end if;
+    return jsonb_build_object('colaborador_id', null, 'origem', 'fila');
+  end if;
+  return jsonb_build_object('colaborador_id', null, 'origem', 'fila', 'motivo', 'tipo_desconhecido');
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_resolver_responsavel"("p_resp" "jsonb", "p_dados" "jsonb", "p_time_id" "text", "p_quadro_id" "uuid", "p_base" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_responsavel_valido"("p_resp" "jsonb") RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $_$
+  select jsonb_typeof(p_resp) = 'object'
+     and case coalesce(p_resp->>'tipo', '')
+           when 'fila' then true
+           when 'fixo' then coalesce(p_resp->>'colaborador_id', '') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+           when 'campo' then length(btrim(coalesce(p_resp->>'campo', ''))) > 0
+           when 'papel' then length(btrim(coalesce(p_resp->>'papel', ''))) > 0
+           when 'chefe_imediato' then true
+           when 'rodizio' then true
+           when 'carteira' then true
+           else false
+         end
+     and coalesce(p_resp->>'criterio', 'vez') in ('vez', 'menor_carga')
+$_$;
+
+
+ALTER FUNCTION "public"."tarefas_responsavel_valido"("p_resp" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_acao_valida"("a" "jsonb") RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $_$
+  select jsonb_typeof(a) = 'object' and case a->>'acao'
+    when 'mover'        then (a->>'coluna_id') ~* '^[0-9a-f-]{36}$'
+    when 'avisar'       then (a->>'modelo_id') ~* '^[0-9a-f-]{36}$'
+                             and coalesce(a->>'para', 'responsavel') in ('responsavel', 'criador')
+    when 'atribuir'     then public.tarefas_responsavel_valido(a->'responsavel')
+    when 'comentar'     then length(btrim(coalesce(a->>'texto', ''))) between 1 and 2000
+    when 'cancelar'     then length(btrim(coalesce(a->>'motivo', ''))) > 0
+    when 'criar_tarefa' then length(btrim(coalesce(a->>'titulo', ''))) > 0
+                             and (a->'responsavel' is null or public.tarefas_responsavel_valido(a->'responsavel'))
+                             and (a->'prazo_horas_uteis' is null or jsonb_typeof(a->'prazo_horas_uteis') = 'number')
+    else false end
+$_$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_acao_valida"("a" "jsonb") OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_robo_execucoes" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "robo_id" "uuid" NOT NULL,
+    "robo_versao" integer NOT NULL,
+    "tarefa_id" "uuid" NOT NULL,
+    "gatilho" "text" NOT NULL,
+    "chave_unica" "text" NOT NULL,
+    "profundidade" integer DEFAULT 1 NOT NULL,
+    "status" "text" DEFAULT 'pendente'::"text" NOT NULL,
+    "tentativas" integer DEFAULT 0 NOT NULL,
+    "proxima_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "ultimo_erro" "text",
+    "dados" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "tarefa_alerta_id" "uuid",
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "terminada_em" timestamp with time zone,
+    CONSTRAINT "tarefa_robo_execucoes_status_check" CHECK (("status" = ANY (ARRAY['pendente'::"text", 'ok'::"text", 'erro'::"text", 'morta'::"text", 'ignorada'::"text"])))
+);
+
+
+ALTER TABLE "public"."tarefa_robo_execucoes" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_robos" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "sistema" "text" NOT NULL,
+    "quadro_id" "uuid",
+    "nome" "text" NOT NULL,
+    "gatilho" "text" NOT NULL,
+    "coluna_id" "uuid",
+    "campo" "text",
+    "evento" "text",
+    "regra_id" "uuid",
+    "chave_negocio" "text",
+    "condicao" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
+    "acoes" "jsonb" NOT NULL,
+    "ativo" boolean DEFAULT true NOT NULL,
+    "versao" integer DEFAULT 1 NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "tarefa_robos_acoes_check" CHECK ((("jsonb_typeof"("acoes") = 'array'::"text") AND (("jsonb_array_length"("acoes") >= 1) AND ("jsonb_array_length"("acoes") <= 10)))),
+    CONSTRAINT "tarefa_robos_acoes_validas" CHECK ((("jsonb_typeof"("acoes") = 'array'::"text") AND "public"."tarefas_robo_acao_valida"(("acoes" -> 0)) AND (("jsonb_array_length"("acoes") < 2) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 1))) AND (("jsonb_array_length"("acoes") < 3) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 2))) AND (("jsonb_array_length"("acoes") < 4) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 3))) AND (("jsonb_array_length"("acoes") < 5) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 4))) AND (("jsonb_array_length"("acoes") < 6) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 5))) AND (("jsonb_array_length"("acoes") < 7) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 6))) AND (("jsonb_array_length"("acoes") < 8) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 7))) AND (("jsonb_array_length"("acoes") < 9) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 8))) AND (("jsonb_array_length"("acoes") < 10) OR "public"."tarefas_robo_acao_valida"(("acoes" -> 9))))),
+    CONSTRAINT "tarefa_robos_check" CHECK ((("gatilho" <> ALL (ARRAY['entrar_coluna'::"text", 'sair_coluna'::"text"])) OR ("coluna_id" IS NOT NULL))),
+    CONSTRAINT "tarefa_robos_check1" CHECK ((("gatilho" = 'evento'::"text") OR ("quadro_id" IS NOT NULL))),
+    CONSTRAINT "tarefa_robos_check2" CHECK ((("gatilho" <> 'campo_mudou'::"text") OR ("campo" = ANY (ARRAY['status'::"text", 'prioridade'::"text", 'responsavel_id'::"text", 'prazo'::"text", 'etiquetas'::"text", 'titulo'::"text", 'descricao'::"text", 'coluna_id'::"text", 'motivo_espera'::"text", 'resultado'::"text"])))),
+    CONSTRAINT "tarefa_robos_check3" CHECK ((("gatilho" <> 'evento'::"text") OR (("length"("btrim"(COALESCE("evento", ''::"text"))) > 0) AND ("regra_id" IS NOT NULL) AND ("length"("btrim"(COALESCE("chave_negocio", ''::"text"))) > 0)))),
+    CONSTRAINT "tarefa_robos_condicao_check" CHECK ("public"."tarefas_condicao_valida"("condicao")),
+    CONSTRAINT "tarefa_robos_gatilho_check" CHECK (("gatilho" = ANY (ARRAY['entrar_coluna'::"text", 'sair_coluna'::"text", 'criada'::"text", 'comentario'::"text", 'campo_mudou'::"text", 'prazo_vencido'::"text", 'evento'::"text"]))),
+    CONSTRAINT "tarefa_robos_nome_check" CHECK (("length"("btrim"("nome")) > 0))
+);
+
+
+ALTER TABLE "public"."tarefa_robos" OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_acao"("p_exec" "public"."tarefa_robo_execucoes", "p_robo" "public"."tarefa_robos", "p_ordem" integer, "a" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  t public.tarefas%rowtype;
+  c public.tarefa_colunas%rowtype;
+  m public.tarefa_modelos_aviso%rowtype;
+  v_hint text;
+  v_quem jsonb;
+  v_dest uuid;
+  v_chave text := 'robo:' || p_exec.id || ':' || p_ordem;
+  v_sis text;
+  v_id text;                          -- eventos_publicar devolve TEXT (id ou 'sem_destino_ativo')
+  v_base jsonb;
+begin
+  select * into t from public.tarefas where id = p_exec.tarefa_id for update;
+  v_base := to_jsonb(t);
+
+  if a->>'acao' = 'mover' then
+    select * into c from public.tarefa_colunas where id = (a->>'coluna_id')::uuid and ativo;
+    if not found then
+      raise exception 'coluna % não existe ou está desligada', a->>'coluna_id' using errcode = 'P0001', hint = 'robo_coluna_inexistente';
+    end if;
+    if t.coluna_id = c.id then
+      return jsonb_build_object('coluna_id', c.id, 'ja_estava', true);
+    end if;
+    begin
+      update public.tarefas
+         set coluna_id = c.id, status = c.status, quadro_id = coalesce(quadro_id, c.quadro_id),
+             motivo_espera = case when c.status = 'waiting'
+                                  then coalesce(nullif(btrim(motivo_espera), ''), 'Movida pelo robô ' || p_robo.nome) end,
+             resultado = case when c.status = 'done' then coalesce(nullif(btrim(resultado), ''), a->>'resultado') else resultado end
+       where id = t.id;
+      return jsonb_build_object('coluna_id', c.id, 'status_tarefa', c.status);
+    exception when sqlstate 'P0001' then
+      get stacked diagnostics v_hint = pg_exception_hint;
+      if v_hint is distinct from 'coluna_cheia' then
+        raise;
+      end if;
+      -- Coluna cheia: o cartão não some nem trava o robô; fica bloqueado esperando vaga.
+      update public.tarefas
+         set coluna_id = null, status = 'waiting', motivo_espera = 'Bloqueado: coluna cheia', coluna_retida_id = c.id
+       where id = t.id;
+      return jsonb_build_object('bloqueado', 'coluna_cheia', 'coluna_retida_id', c.id);
+    end;
+
+  elsif a->>'acao' = 'avisar' then
+    select * into m from public.tarefa_modelos_aviso where id = (a->>'modelo_id')::uuid;
+    if not found or not m.ativo or m.aprovado_em is null then
+      raise exception 'modelo de aviso % não aprovado', a->>'modelo_id' using errcode = 'P0001', hint = 'modelo_nao_aprovado';
+    end if;
+    v_dest := case coalesce(a->>'para', 'responsavel') when 'criador' then t.criado_por_id else t.responsavel_id end;
+    if v_dest is null then
+      return jsonb_build_object('status', 'pulado', 'motivo', 'sem_destinatario');
+    end if;
+    if to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is null then
+      raise exception 'kit de eventos ausente: aviso não sai' using errcode = 'P0001', hint = 'sem_kit_eventos';
+    end if;
+    v_id := public.eventos_publicar('tarefa.aviso', t.sistema,
+      jsonb_strip_nulls(jsonb_build_object(
+        'sistema_dono', t.sistema, 'titulo', t.titulo, 'modelo_id', m.id, 'modelo_nome', m.nome, 'canal', m.canal,
+        'texto', public.tarefas_preencher_modelo(m.texto, v_base), 'robo_id', p_robo.id, 'robo_nome', p_robo.nome)),
+      jsonb_build_object('tarefa_dono_id', t.id, 'dp_colaborador_id', v_dest), v_chave, 1);
+    return jsonb_strip_nulls(jsonb_build_object('status', public.tarefas_status_publicacao(v_id),
+                                                'outbox_id', case when v_id = 'sem_destino_ativo' then null else v_id end,
+                                                'para', v_dest, 'canal', m.canal));
+
+  elsif a->>'acao' = 'atribuir' then
+    -- Trava K2: o vendedor da carteira só muda pelo Singu (singu.carteira.transferida).
+    if t.responsavel_origem = 'carteira' then
+      return jsonb_build_object('status', 'pulado', 'motivo', 'carteira_trava_k2');
+    end if;
+    v_quem := public.tarefas_resolver_responsavel(a->'responsavel', v_base, t.time_id, t.quadro_id);
+    update public.tarefas set responsavel_id = nullif(v_quem->>'colaborador_id', '')::uuid,
+                              responsavel_origem = v_quem->>'origem'
+     where id = t.id;
+    if v_quem ? 'papel_vago' then
+      v_quem := v_quem || jsonb_build_object('vaga_tarefa_id', public.tarefas_abrir_papel_vago(
+        v_quem->>'papel_vago', v_quem->>'escopo', v_quem->>'sistema_papel', t.sistema, t.time_id, p_exec.id));
+    end if;
+    return v_quem;
+
+  elsif a->>'acao' = 'comentar' then
+    insert into public.tarefa_comentarios (tarefa_id, autor_id, autor_tipo, robo_id, texto)
+    values (t.id, null, 'robo', p_robo.id, public.tarefas_preencher_modelo(a->>'texto', v_base))
+    returning id into v_id;
+    return jsonb_build_object('comentario_id', v_id);
+
+  elsif a->>'acao' = 'cancelar' then
+    if t.status = 'cancelled' then
+      return jsonb_build_object('ja_estava', true);
+    end if;
+    update public.tarefas set status = 'cancelled', motivo_cancelamento = a->>'motivo' where id = t.id;
+    return jsonb_build_object('motivo', a->>'motivo');
+
+  elsif a->>'acao' = 'criar_tarefa' then
+    v_sis := coalesce(nullif(btrim(a->>'sistema'), ''), t.sistema);
+    if v_sis = t.sistema then
+      v_quem := public.tarefas_resolver_responsavel(coalesce(a->'responsavel', '{"tipo":"fila"}'::jsonb), v_base,
+                                                    coalesce(a->>'time_id', t.time_id), nullif(a->>'quadro_id', '')::uuid);
+      insert into public.tarefas (
+        sistema, tipo, titulo, descricao, responsavel_id, responsavel_origem, time_id, quadro_id, coluna_id, status,
+        prioridade, prazo, sla_horas_uteis, ref_tipo, ref_id, pedido_id, tarefa_mae_sistema, tarefa_mae_id, chave_idempotencia
+      ) values (
+        t.sistema, coalesce(nullif(a->>'tipo', ''), 'robo'),
+        public.tarefas_preencher_modelo(a->>'titulo', v_base),
+        public.tarefas_preencher_modelo(a->>'descricao', v_base),
+        nullif(v_quem->>'colaborador_id', '')::uuid, v_quem->>'origem',
+        coalesce(a->>'time_id', t.time_id), nullif(a->>'quadro_id', '')::uuid, nullif(a->>'coluna_id', '')::uuid,
+        coalesce((select c2.status from public.tarefa_colunas c2 where c2.id = nullif(a->>'coluna_id', '')::uuid), 'todo'),
+        coalesce(nullif(a->>'prioridade', ''), 'medium'),
+        case when a ? 'prazo_horas_uteis' then public.tarefas_prazo_horas_uteis(now(), (a->>'prazo_horas_uteis')::numeric) end,
+        (a->>'prazo_horas_uteis')::numeric,
+        t.ref_tipo, t.ref_id, t.pedido_id, t.sistema, t.id, v_chave
+      )
+      on conflict (chave_idempotencia) where chave_idempotencia is not null do nothing
+      returning id into v_id;
+      return jsonb_build_object('tarefa_id', v_id, 'origem', v_quem->>'origem');
+    end if;
+    -- Outro sistema: pede pelo evento tarefa.solicitada (o dono de lá cria pelo inbox dele).
+    if to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is null then
+      raise exception 'kit de eventos ausente: pedido a % não sai', v_sis using errcode = 'P0001', hint = 'sem_kit_eventos';
+    end if;
+    v_id := public.eventos_publicar('tarefa.solicitada', t.sistema,
+      jsonb_strip_nulls(jsonb_build_object(
+        'sistema_destino', v_sis, 'sistema_dono', t.sistema, 'solicitacao_id', v_chave,
+        'titulo', public.tarefas_preencher_modelo(a->>'titulo', v_base),
+        'descricao', public.tarefas_preencher_modelo(a->>'descricao', v_base),
+        'tipo', nullif(a->>'tipo', ''), 'time_id', nullif(a->>'time_id', ''), 'responsavel', a->'responsavel',
+        'prioridade', nullif(a->>'prioridade', ''), 'prazo_horas_uteis', a->'prazo_horas_uteis',
+        'robo_id', p_robo.id)),
+      jsonb_strip_nulls(jsonb_build_object('tarefa_mae_id', t.id, 'pedido_id', t.pedido_id)), v_chave, 1);
+    return jsonb_strip_nulls(jsonb_build_object('status', public.tarefas_status_publicacao(v_id),
+                                                'outbox_id', case when v_id = 'sem_destino_ativo' then null else v_id end,
+                                                'sistema_destino', v_sis));
+  end if;
+  raise exception 'ação de robô desconhecida: %', a->>'acao' using errcode = '22023', hint = 'robo_acao_desconhecida';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_acao"("p_exec" "public"."tarefa_robo_execucoes", "p_robo" "public"."tarefa_robos", "p_ordem" integer, "a" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_antes_de_gravar"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if new.coluna_id is not null and not exists (
+       select 1 from public.tarefa_colunas c where c.id = new.coluna_id and c.quadro_id = new.quadro_id) then
+    raise exception 'coluna % não é do quadro % do robô', new.coluna_id, new.quadro_id
+      using errcode = '23514', hint = 'robo_coluna_de_outro_quadro';
+  end if;
+  if tg_op = 'UPDATE' then
+    if (to_jsonb(new) - 'versao' - 'atualizado_em') is distinct from (to_jsonb(old) - 'versao' - 'atualizado_em') then
+      new.versao := old.versao + 1;
+      new.atualizado_em := now();
+    else
+      new.versao := old.versao;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_antes_de_gravar"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_enfileirar"("p_robo_id" "uuid", "p_robo_versao" integer, "p_tarefa_id" "uuid", "p_gatilho" "text", "p_chave" "text", "p_dados" "jsonb" DEFAULT '{}'::"jsonb") RETURNS "uuid"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_prof int := coalesce(nullif(current_setting('promo_tarefas.robo_profundidade', true), '')::int, 0) + 1;
+  v_id uuid;
+begin
+  insert into public.tarefa_robo_execucoes (robo_id, robo_versao, tarefa_id, gatilho, chave_unica, profundidade,
+                                            status, ultimo_erro, dados, terminada_em)
+  values (p_robo_id, p_robo_versao, p_tarefa_id, p_gatilho, p_chave, v_prof,
+          case when v_prof > 3 then 'ignorada' else 'pendente' end,
+          case when v_prof > 3 then 'profundidade_maxima' end,
+          coalesce(p_dados, '{}'::jsonb),
+          case when v_prof > 3 then now() end)
+  on conflict (chave_unica) do nothing
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_enfileirar"("p_robo_id" "uuid", "p_robo_versao" integer, "p_tarefa_id" "uuid", "p_gatilho" "text", "p_chave" "text", "p_dados" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_executar"("p_execucao_id" "uuid", "p_agora" timestamp with time zone DEFAULT "now"()) RETURNS "text"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  e public.tarefa_robo_execucoes%rowtype;
+  rb public.tarefa_robos%rowtype;
+  t public.tarefas%rowtype;
+  a jsonb;
+  v_ordem int := 0;
+  v_acao text;
+  v_det jsonb;
+  v_passos jsonb := '[]'::jsonb;
+  v_erro text;
+  v_hint text;
+  v_codigo text;
+  v_status text;
+  v_prof_antes text := current_setting('promo_tarefas.robo_profundidade', true);
+  v_quem jsonb;
+  v_sla numeric;
+  v_alerta uuid;
+  v_espera interval[] := array[interval '30 seconds', interval '1 minute', interval '2 minutes', interval '4 minutes'];
+begin
+  select * into e from public.tarefa_robo_execucoes
+   where id = p_execucao_id and status in ('pendente', 'erro') for update skip locked;
+  if not found then
+    return null;
+  end if;
+  select * into rb from public.tarefa_robos where id = e.robo_id;
+  select * into t from public.tarefas where id = e.tarefa_id;
+  if not rb.ativo then
+    update public.tarefa_robo_execucoes set status = 'ignorada', ultimo_erro = 'robo_desligado', terminada_em = now()
+     where id = e.id;
+    return 'ignorada';
+  end if;
+  if not public.tarefas_avaliar_condicao(rb.condicao, to_jsonb(t) || e.dados) then
+    update public.tarefa_robo_execucoes set status = 'ignorada', ultimo_erro = 'condicao_falsa', terminada_em = now()
+     where id = e.id;
+    return 'ignorada';
+  end if;
+
+  e.tentativas := e.tentativas + 1;
+  perform set_config('promo_tarefas.robo_profundidade', e.profundidade::text, true);
+  begin
+    for a in select * from jsonb_array_elements(rb.acoes) loop
+      v_ordem := v_ordem + 1;
+      v_acao := a->>'acao';
+      v_det := public.tarefas_robo_acao(e, rb, v_ordem, a);
+      v_passos := v_passos || jsonb_build_object('ordem', v_ordem, 'acao', v_acao,
+                                                 'status', coalesce(v_det->>'status', 'ok'), 'detalhe', v_det);
+    end loop;
+    v_status := 'ok';
+  exception when others then
+    -- Tudo o que esta execução fez é desfeito; a tarefa fica como estava antes do robô.
+    get stacked diagnostics v_erro = message_text, v_hint = pg_exception_hint, v_codigo = returned_sqlstate;
+    select coalesce(jsonb_agg(p || jsonb_build_object('status', 'desfeito')), '[]'::jsonb) into v_passos
+      from jsonb_array_elements(v_passos) p;
+    v_passos := v_passos || jsonb_build_object('ordem', v_ordem, 'acao', v_acao, 'status', 'erro',
+      'erro', v_erro, 'detalhe', jsonb_strip_nulls(jsonb_build_object('hint', nullif(v_hint, ''), 'codigo', v_codigo)));
+    v_status := 'erro';
+  end;
+  perform set_config('promo_tarefas.robo_profundidade', coalesce(v_prof_antes, ''), true);
+
+  insert into public.tarefa_robo_passos (execucao_id, tentativa, ordem, acao, status, detalhe, erro)
+  select e.id, e.tentativas, (p->>'ordem')::int, p->>'acao', p->>'status', coalesce(p->'detalhe', '{}'::jsonb), p->>'erro'
+    from jsonb_array_elements(v_passos) p;
+
+  if v_status = 'ok' then
+    update public.tarefa_robo_execucoes
+       set status = 'ok', tentativas = e.tentativas, ultimo_erro = null, terminada_em = now()
+     where id = e.id;
+    if e.tarefa_alerta_id is not null then
+      update public.tarefas set status = 'done',
+             resultado = coalesce(nullif(btrim(resultado), ''), 'O robô voltou a rodar e terminou em ' || now())
+       where id = e.tarefa_alerta_id and status not in ('done', 'cancelled');
+    end if;
+    return 'ok';
+  end if;
+
+  if e.tentativas < 5 then
+    update public.tarefa_robo_execucoes
+       set status = 'erro', tentativas = e.tentativas, ultimo_erro = v_erro,
+           proxima_em = p_agora + v_espera[e.tentativas]
+     where id = e.id;
+    return 'erro';
+  end if;
+
+  -- 5ª falha: morta. O coordenador do time recebe a tarefa de tratar (uma por execução).
+  v_sla := (public.tarefas_config('robo_parado_sla_horas_uteis', '4'::jsonb) #>> '{}')::numeric;
+  v_quem := public.tarefas_resolver_responsavel(
+    jsonb_build_object('tipo', 'papel',
+                       'papel', public.tarefas_config('papel_coordenador', '"coordenador"'::jsonb) #>> '{}',
+                       'departamento_id', coalesce(t.time_id, (select q.time_id from public.tarefa_quadros q where q.id = rb.quadro_id))),
+    '{}'::jsonb, t.time_id);
+  insert into public.tarefas (
+    sistema, tipo, titulo, descricao, responsavel_id, responsavel_origem, time_id, status, prioridade,
+    prazo, sla_horas_uteis, ref_tipo, ref_id, chave_idempotencia
+  ) values (
+    rb.sistema, 'robo_parado',
+    left('Tratar robô parado: ' || rb.nome, 200),
+    'O robô "' || rb.nome || '" falhou 5 vezes na tarefa "' || t.titulo || '" (' || t.id || '). Último erro: '
+      || coalesce(v_erro, '?') || '. A tarefa ficou onde estava. Corrija a causa e reprocesse a execução ' || e.id || '.',
+    nullif(v_quem->>'colaborador_id', '')::uuid,
+    case when v_quem->>'colaborador_id' is not null then 'papel' else 'fila' end,
+    coalesce(t.time_id, (select q.time_id from public.tarefa_quadros q where q.id = rb.quadro_id)),
+    'todo', 'high', public.tarefas_prazo_horas_uteis(now(), v_sla), v_sla, 'tarefa', t.id, 'robo_parado:' || e.id
+  )
+  on conflict (chave_idempotencia) where chave_idempotencia is not null do nothing
+  returning id into v_alerta;
+  update public.tarefa_robo_execucoes
+     set status = 'morta', tentativas = e.tentativas, ultimo_erro = v_erro, terminada_em = now(),
+         tarefa_alerta_id = coalesce(v_alerta, tarefa_alerta_id)
+   where id = e.id;
+  return 'morta';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_executar"("p_execucao_id" "uuid", "p_agora" timestamp with time zone) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_guardar_versao"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  insert into public.tarefa_robo_versoes (robo_id, versao, dados)
+  values (new.id, new.versao, to_jsonb(new))
+  on conflict (robo_id, versao) do nothing;
+  return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_guardar_versao"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_ligar"("p_id" "uuid", "p_ativo" boolean) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_time text;
+begin
+  select q.time_id into v_time
+    from public.tarefa_robos r join public.tarefa_quadros q on q.id = r.quadro_id
+   where r.id = p_id;
+  if v_time is null then
+    return jsonb_build_object('ok', false, 'error', 'robo_nao_encontrado');
+  end if;
+  if not public.tarefas_pode_configurar(v_time) then
+    return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+  end if;
+  update public.tarefa_robos set ativo = p_ativo where id = p_id;
+  return jsonb_build_object('ok', true, 'ativo', p_ativo);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_ligar"("p_id" "uuid", "p_ativo" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robo_salvar"("p_robo" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id        uuid  := nullif(btrim(coalesce(p_robo->>'id', '')), '')::uuid;
+  v_quadro    uuid  := nullif(btrim(coalesce(p_robo->>'quadro_id', '')), '')::uuid;
+  v_gatilho   text  := btrim(coalesce(p_robo->>'gatilho', ''));
+  v_acoes     jsonb := coalesce(p_robo->'acoes', '[]'::jsonb);
+  v_condicao  jsonb := coalesce(p_robo->'condicao', '[]'::jsonb);
+  v_coluna    uuid  := nullif(btrim(coalesce(p_robo->>'coluna_id', '')), '')::uuid;
+  v_campo     text  := nullif(btrim(coalesce(p_robo->>'campo', '')), '');
+  v_evento    text  := nullif(btrim(coalesce(p_robo->>'evento', '')), '');
+  v_regra     uuid  := nullif(btrim(coalesce(p_robo->>'regra_id', '')), '')::uuid;
+  v_chave     text  := nullif(btrim(coalesce(p_robo->>'chave_negocio', '')), '');
+  v_time      text;
+  v_time_atual text;
+  v_acao      jsonb;
+  v_modelo    uuid;
+begin
+  if v_quadro is null then
+    return jsonb_build_object('ok', false, 'error', 'quadro_obrigatorio');
+  end if;
+  select q.time_id into v_time from public.tarefa_quadros q where q.id = v_quadro;
+  if v_time is null then
+    return jsonb_build_object('ok', false, 'error', 'quadro_nao_encontrado');
+  end if;
+
+  -- Alterar confere o time ATUAL e o de destino: sem isso, quem manda num quadro
+  -- puxaria para ele o robô de outro time só trocando o `quadro_id`.
+  if v_id is not null then
+    select q.time_id into v_time_atual
+      from public.tarefa_robos r join public.tarefa_quadros q on q.id = r.quadro_id
+     where r.id = v_id;
+    if v_time_atual is null then
+      return jsonb_build_object('ok', false, 'error', 'robo_nao_encontrado');
+    end if;
+    if not public.tarefas_pode_configurar(v_time_atual) then
+      return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+    end if;
+  end if;
+  if not public.tarefas_pode_configurar(v_time) then
+    return jsonb_build_object('ok', false, 'error', 'sem_permissao');
+  end if;
+
+  if length(btrim(coalesce(p_robo->>'sistema', ''))) = 0
+     or length(btrim(coalesce(p_robo->>'nome', ''))) = 0 then
+    return jsonb_build_object('ok', false, 'error', 'campo_obrigatorio_vazio');
+  end if;
+  if v_gatilho not in ('entrar_coluna', 'sair_coluna', 'criada', 'comentario',
+                       'campo_mudou', 'prazo_vencido', 'evento') then
+    return jsonb_build_object('ok', false, 'error', 'gatilho_invalido');
+  end if;
+  if v_gatilho in ('entrar_coluna', 'sair_coluna') and v_coluna is null then
+    return jsonb_build_object('ok', false, 'error', 'coluna_obrigatoria');
+  end if;
+  if v_coluna is not null and not exists (
+       select 1 from public.tarefa_colunas c where c.id = v_coluna and c.quadro_id = v_quadro) then
+    return jsonb_build_object('ok', false, 'error', 'coluna_de_outro_quadro');
+  end if;
+  if v_gatilho = 'campo_mudou' and coalesce(v_campo, '') not in
+       ('status', 'prioridade', 'responsavel_id', 'prazo', 'etiquetas',
+        'titulo', 'descricao', 'coluna_id', 'motivo_espera', 'resultado') then
+    return jsonb_build_object('ok', false, 'error', 'campo_invalido');
+  end if;
+  -- O gatilho `evento` exige a regra e a chave que casam o evento com a tarefa.
+  if v_gatilho = 'evento' and (v_evento is null or v_regra is null or v_chave is null) then
+    return jsonb_build_object('ok', false, 'error', 'evento_incompleto');
+  end if;
+  if v_regra is not null and not exists (select 1 from public.regras_tarefa g where g.id = v_regra) then
+    return jsonb_build_object('ok', false, 'error', 'regra_nao_encontrada');
+  end if;
+  if not public.tarefas_condicao_valida(v_condicao) then
+    return jsonb_build_object('ok', false, 'error', 'condicao_invalida');
+  end if;
+  if jsonb_typeof(v_acoes) <> 'array' or jsonb_array_length(v_acoes) < 1 then
+    return jsonb_build_object('ok', false, 'error', 'sem_acao');
+  end if;
+  if jsonb_array_length(v_acoes) > 10 then
+    return jsonb_build_object('ok', false, 'error', 'acoes_demais');
+  end if;
+
+  for v_acao in select * from jsonb_array_elements(v_acoes) loop
+    if not public.tarefas_robo_acao_valida(v_acao) then
+      return jsonb_build_object('ok', false, 'error', 'acao_invalida', 'acao', v_acao->>'acao');
+    end if;
+    -- "mover" para coluna de outro quadro passa no check da ação (que só olha o
+    -- formato do id) e só quebraria ao rodar, com a tarefa já parada.
+    if v_acao->>'acao' = 'mover' and not exists (
+         select 1 from public.tarefa_colunas c
+          where c.id = (v_acao->>'coluna_id')::uuid and c.quadro_id = v_quadro) then
+      return jsonb_build_object('ok', false, 'error', 'coluna_de_outro_quadro');
+    end if;
+    -- "avisar" com modelo não aprovado monta um robô que nunca avisa: o motor
+    -- exige modelo aprovado na hora de executar.
+    if v_acao->>'acao' = 'avisar' then
+      v_modelo := (v_acao->>'modelo_id')::uuid;
+      if not exists (select 1 from public.tarefa_modelos_aviso m
+                      where m.id = v_modelo and m.ativo and m.aprovado_em is not null) then
+        return jsonb_build_object('ok', false, 'error', 'modelo_nao_aprovado');
+      end if;
+    end if;
+  end loop;
+
+  if v_id is null then
+    insert into public.tarefa_robos
+      (sistema, quadro_id, nome, gatilho, coluna_id, campo, evento, regra_id,
+       chave_negocio, condicao, acoes, ativo)
+    values
+      (btrim(p_robo->>'sistema'), v_quadro, btrim(p_robo->>'nome'), v_gatilho, v_coluna,
+       v_campo, v_evento, v_regra, v_chave, v_condicao, v_acoes,
+       coalesce((p_robo->>'ativo')::boolean, true))
+    returning id into v_id;
+  else
+    update public.tarefa_robos set
+      sistema       = btrim(p_robo->>'sistema'),
+      quadro_id     = v_quadro,
+      nome          = btrim(p_robo->>'nome'),
+      gatilho       = v_gatilho,
+      coluna_id     = v_coluna,
+      campo         = v_campo,
+      evento        = v_evento,
+      regra_id      = v_regra,
+      chave_negocio = v_chave,
+      condicao      = v_condicao,
+      acoes         = v_acoes,
+      ativo         = coalesce((p_robo->>'ativo')::boolean, ativo)
+    where id = v_id;
+  end if;
+
+  return jsonb_build_object('ok', true, 'id', v_id);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robo_salvar"("p_robo" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robos_disparar"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_quadro uuid := coalesce(new.quadro_id, (select c.quadro_id from public.tarefa_colunas c where c.id = new.coluna_id));
+  v_quadro_antes uuid;
+  rb public.tarefa_robos%rowtype;
+  v_chave text;
+begin
+  if tg_op = 'UPDATE' then
+    v_quadro_antes := coalesce(old.quadro_id, (select c.quadro_id from public.tarefa_colunas c where c.id = old.coluna_id));
+  end if;
+  if v_quadro is null and v_quadro_antes is null then
+    return null;
+  end if;
+  for rb in
+    select * from public.tarefa_robos r
+     where r.ativo and r.quadro_id in (v_quadro, v_quadro_antes)
+       and r.gatilho in ('entrar_coluna', 'sair_coluna', 'criada', 'campo_mudou')
+     order by r.criado_em, r.id
+  loop
+    v_chave := null;
+    if rb.gatilho = 'entrar_coluna' and new.coluna_id = rb.coluna_id
+       and (tg_op = 'INSERT' or old.coluna_id is distinct from new.coluna_id) then
+      v_chave := 'entrar:v' || new.versao;
+    elsif rb.gatilho = 'sair_coluna' and tg_op = 'UPDATE' and old.coluna_id = rb.coluna_id
+          and new.coluna_id is distinct from old.coluna_id then
+      v_chave := 'sair:v' || new.versao;
+    elsif rb.gatilho = 'criada' and tg_op = 'INSERT' and rb.quadro_id = v_quadro then
+      v_chave := 'criada';
+    elsif rb.gatilho = 'campo_mudou' and tg_op = 'UPDATE' and rb.quadro_id = v_quadro
+          and (to_jsonb(new) -> rb.campo) is distinct from (to_jsonb(old) -> rb.campo) then
+      v_chave := 'campo:' || rb.campo || ':v' || new.versao;
+    end if;
+    continue when v_chave is null;
+    perform public.tarefas_robo_enfileirar(rb.id, rb.versao, new.id, rb.gatilho,
+                                           'robo:' || rb.id || ':' || new.id || ':' || v_chave);
+  end loop;
+  return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robos_disparar"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robos_disparar_comentario"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_quadro uuid;
+  rb public.tarefa_robos%rowtype;
+begin
+  select coalesce(t.quadro_id, c.quadro_id) into v_quadro
+    from public.tarefas t left join public.tarefa_colunas c on c.id = t.coluna_id
+   where t.id = new.tarefa_id;
+  for rb in select * from public.tarefa_robos r
+             where r.ativo and r.gatilho = 'comentario' and r.quadro_id = v_quadro order by r.criado_em, r.id loop
+    perform public.tarefas_robo_enfileirar(rb.id, rb.versao, new.tarefa_id, 'comentario',
+      'robo:' || rb.id || ':' || new.tarefa_id || ':comentario:' || new.id,
+      jsonb_build_object('comentario', jsonb_build_object('id', new.id, 'texto', new.texto, 'autor_tipo', new.autor_tipo)));
+  end loop;
+  return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robos_disparar_comentario"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robos_reprocessar"("p_execucao_id" "uuid") RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  update public.tarefa_robo_execucoes
+     set status = 'pendente', tentativas = 0, proxima_em = now(), terminada_em = null
+   where id = p_execucao_id and status in ('morta', 'erro');
+  return found;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robos_reprocessar"("p_execucao_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_robos_rodar"("p_limite" integer DEFAULT 100, "p_agora" timestamp with time zone DEFAULT "now"()) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_id uuid;
+  v_status text;
+  v_conta jsonb := '{"ok":0,"erro":0,"morta":0,"ignorada":0}'::jsonb;
+  v_prazos int := 0;
+  v_n int := 0;
+begin
+  insert into public.tarefa_robo_execucoes (robo_id, robo_versao, tarefa_id, gatilho, chave_unica)
+  select r.id, r.versao, t.id, 'prazo_vencido',
+         'robo:' || r.id || ':' || t.id || ':prazo:' || floor(extract(epoch from t.prazo))::bigint
+    from public.tarefa_robos r
+    join public.tarefas t on coalesce(t.quadro_id, (select c.quadro_id from public.tarefa_colunas c where c.id = t.coluna_id)) = r.quadro_id
+   where r.ativo and r.gatilho = 'prazo_vencido'
+     and t.prazo < p_agora and t.status not in ('done', 'cancelled')
+  on conflict (chave_unica) do nothing;
+  get diagnostics v_prazos = row_count;
+
+  loop
+    exit when v_n >= p_limite;
+    select e.id into v_id from public.tarefa_robo_execucoes e
+     where e.status in ('pendente', 'erro') and e.proxima_em <= p_agora
+     order by e.proxima_em, e.criado_em, e.id
+     limit 1 for update skip locked;
+    exit when v_id is null;
+    v_status := public.tarefas_robo_executar(v_id, p_agora);
+    v_n := v_n + 1;
+    if v_status is not null then
+      v_conta := jsonb_set(v_conta, array[v_status], to_jsonb((v_conta->>v_status)::int + 1));
+    end if;
+    v_id := null;
+  end loop;
+  return v_conta || jsonb_build_object('executadas', v_n, 'prazos_enfileirados', v_prazos);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_robos_rodar"("p_limite" integer, "p_agora" timestamp with time zone) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_rodizio_escolher"("p_chave" "text", "p_membros" "uuid"[], "p_criterio" "text", "p_quadro_id" "uuid", "p_time_id" "text") RETURNS "uuid"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_ultimo uuid;
+  v_escolhido uuid;
+begin
+  if coalesce(cardinality(p_membros), 0) = 0 then
+    return null;
+  end if;
+  insert into public.tarefa_rodizio_posicao (chave) values (p_chave) on conflict (chave) do nothing;
+  select r.ultimo_colaborador_id into v_ultimo
+    from public.tarefa_rodizio_posicao r where r.chave = p_chave for update;
+  select m.id into v_escolhido
+    from unnest(p_membros) as m(id)
+   order by case when p_criterio = 'menor_carga' then
+              (select count(*) from public.tarefas t
+                where t.responsavel_id = m.id and t.status not in ('done', 'cancelled')
+                  and case when p_quadro_id is not null then t.quadro_id = p_quadro_id
+                           else t.time_id is not distinct from p_time_id end)
+            else 0 end,
+            (v_ultimo is not null and m.id <= v_ultimo),
+            m.id
+   limit 1;
+  update public.tarefa_rodizio_posicao
+     set ultimo_colaborador_id = v_escolhido, atualizado_em = now()
+   where chave = p_chave;
+  return v_escolhido;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_rodizio_escolher"("p_chave" "text", "p_membros" "uuid"[], "p_criterio" "text", "p_quadro_id" "uuid", "p_time_id" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_somar_dias_uteis"("p_inicio" "date", "p_n" integer, "p_feriados" "date"[]) RETURNS "date"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+  select public.tarefas_andar_dias_uteis(p_inicio, p_n, 1, p_feriados);
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_somar_dias_uteis"("p_inicio" "date", "p_n" integer, "p_feriados" "date"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_somar_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric, "p_feriados" "date"[] DEFAULT '{}'::"date"[], "p_abre" time without time zone DEFAULT '08:00:00'::time without time zone, "p_fecha" time without time zone DEFAULT '18:00:00'::time without time zone, "p_fuso" "text" DEFAULT 'America/Sao_Paulo'::"text") RETURNS timestamp with time zone
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_local  timestamp;
+  v_dia    date;
+  v_hora   time;
+  v_resta  interval;
+  v_livre  interval;
+begin
+  if p_inicio is null or p_horas is null then
+    return null;
+  end if;
+  if p_horas < 0 or p_horas > 20000 then
+    raise exception 'horas_uteis_fora_da_faixa: %', p_horas using errcode = '22023';
+  end if;
+  if p_abre is null or p_fecha is null or p_abre >= p_fecha or p_fuso is null then
+    raise exception 'janela_invalida: % a % (%)', p_abre, p_fecha, p_fuso using errcode = '22023';
+  end if;
+  if p_horas = 0 then
+    return p_inicio;
+  end if;
+
+  v_local := p_inicio at time zone p_fuso;
+  v_dia := v_local::date;
+  v_hora := v_local::time;
+  v_resta := p_horas * interval '1 hour';
+
+  for i in 1..3700 loop
+    if v_hora < p_fecha and public.tarefas_dia_util(v_dia, p_feriados) then
+      if v_hora < p_abre then
+        v_hora := p_abre;
+      end if;
+      v_livre := p_fecha - v_hora;
+      if v_resta <= v_livre then
+        return (v_dia + v_hora + v_resta) at time zone p_fuso;
+      end if;
+      v_resta := v_resta - v_livre;
+    end if;
+    v_dia := v_dia + 1;
+    v_hora := p_abre;
+  end loop;
+  raise exception 'horas_uteis_longe_demais: % horas', p_horas using errcode = '22023';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_somar_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_status_publicacao"("p_retorno" "text") RETURNS "text"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+  select case
+    when p_retorno is null then 'sem_destino'
+    when p_retorno = 'sem_destino_ativo' then 'sem_destino'
+    else 'ok'
+  end
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_status_publicacao"("p_retorno" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_subtrair_dias_uteis"("p_fim" "date", "p_n" integer, "p_feriados" "date"[]) RETURNS "date"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+  select public.tarefas_andar_dias_uteis(p_fim, p_n, -1, p_feriados);
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_subtrair_dias_uteis"("p_fim" "date", "p_n" integer, "p_feriados" "date"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_ultimo_dia_util_ate"("p_data" "date", "p_feriados" "date"[]) RETURNS "date"
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_dia date := p_data;
+begin
+  if p_data is null then
+    return null;
+  end if;
+  for i in 1..3700 loop
+    if public.tarefas_dia_util(v_dia, p_feriados) then
+      return v_dia;
+    end if;
+    v_dia := v_dia - 1;
+  end loop;
+  raise exception 'sem_dia_util_em_10_anos: %', p_data using errcode = '22023';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_ultimo_dia_util_ate"("p_data" "date", "p_feriados" "date"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_valor"("p_dados" "jsonb", "p_campo" "text") RETURNS "jsonb"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+  select p_dados #> string_to_array(p_campo, '.')
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_valor"("p_dados" "jsonb", "p_campo" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."tarefas_varrer_atrasos"("p_agora" timestamp with time zone DEFAULT "now"()) RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  c_fuso  constant text := 'America/Sao_Paulo';
+  c_abre  constant interval := interval '8 hours';   -- 08:00
+  v_hoje  date;
+  v_dia   timestamptz;
+  v_chave text;
+  v_dias  int;
+  v_horas numeric;
+  v_id    text;                        -- id do outbox ou 'sem_destino_ativo'
+  v_n     int := 0;
+  t       public.tarefas%rowtype;
+begin
+  if p_agora is null then
+    raise exception 'varrer_atrasos_sem_data' using errcode = '22023';
+  end if;
+  if to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is null then
+    return 0;
+  end if;
+  -- Ninguem assina tarefa.atrasada: nao publica. Sem isto cada tarefa atrasada
+  -- viraria 1 linha por dia em evento_publicacao_falha (sem_destino).
+  if not exists (select 1 from public.evento_destinos d
+                  where d.ativo and ('tarefa.atrasada' = any (d.tipos) or '*' = any (d.tipos))) then
+    return 0;
+  end if;
+  v_hoje := (p_agora at time zone c_fuso)::date;
+  if not public.tarefas_eh_dia_util(v_hoje) then
+    return 0;
+  end if;
+  v_dia := v_hoje::timestamp at time zone c_fuso;
+
+  for t in
+    select * from public.tarefas
+     where status not in ('done', 'cancelled') and prazo is not null and isfinite(prazo) and prazo < p_agora
+     order by prazo, id
+  loop
+    v_chave := 'tarefa:' || t.id || ':atraso:' || to_char(v_hoje, 'YYYY-MM-DD');
+    -- Ja publicado hoje: eventos_publicar devolveria o mesmo id; aqui so conta o novo.
+    continue when exists (select 1 from public.outbox o where o.tipo = 'tarefa.atrasada' and o.chave_unica = v_chave);
+
+    begin
+      -- Primeiro as horas: levanta 22023 se o prazo e longe demais, antes do laco por dia.
+      v_horas := round(public.tarefas_horas_uteis_entre(t.prazo, p_agora), 2);
+      select count(*) into v_dias
+        from generate_series((t.prazo at time zone c_fuso)::date, v_hoje, interval '1 day') as d
+       where d::date + c_abre > (t.prazo at time zone c_fuso)
+         and public.tarefas_eh_dia_util(d::date);
+      continue when v_dias < 1;     -- venceu hoje depois da abertura: conta a partir de amanha
+
+      v_id := public.eventos_publicar(
+        'tarefa.atrasada', t.sistema,
+        jsonb_strip_nulls(jsonb_build_object(
+          'sistema_dono', t.sistema,
+          'versao_dono', t.versao,
+          'titulo', t.titulo,
+          'tipo', t.tipo,
+          'prazo', t.prazo,
+          'dia', v_dia,
+          'dias_uteis_atraso', v_dias,
+          'atraso_horas_uteis', v_horas,
+          'origem', public.tarefas_origem(t.regra_id, t.criado_por_id, t.responsavel_id),
+          'responsavel_colaborador_id', t.responsavel_id)),
+        jsonb_strip_nulls(jsonb_build_object('tarefa_dono_id', t.id, 'dp_colaborador_id', t.responsavel_id)),
+        v_chave,
+        1);
+      if v_id is not null and v_id <> 'sem_destino_ativo' then
+        v_n := v_n + 1;
+      end if;
+    exception when others then
+      raise warning 'promo-tarefas: atraso da tarefa % nao publicado: %', t.id, sqlerrm;
+    end;
+  end loop;
+  return v_n;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."tarefas_varrer_atrasos"("p_agora" timestamp with time zone) OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."test_classify_batch"("product_names" "text"[]) RETURNS TABLE("product_name" "text", "tipo_detectado" "text", "category_slug" "text", "material" "text", "confidence" "text")
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
@@ -84387,7 +89402,7 @@ $$;
 ALTER FUNCTION "public"."trg_update_is_thermal"() OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."trg_update_is_thermal"() IS 'Trigger para atualizar is_thermal quando properties mudam';
+COMMENT ON FUNCTION "public"."trg_update_is_thermal"() IS 'LEGADO (catalogado 2026-12-18, mantido, nao apagar): nenhum gatilho a usa. product_properties tem so set_updated_at_trigger e trg_arquivo_product_properties (fn_archive_deleted_product_row), e nenhum gatilho de products deriva is_thermal. Nao e funcionalidade perdida: products.is_thermal hoje e campo MANUAL do formulario (src/components/admin/products/ProductFormSchema.ts:79 com default false, enviado em ProductFormFullscreen.tsx:201) e lido na UI por useProductsManager.ts:253, useProductProperties.ts:63 e SupplierPropertyMappingsCard.tsx:47. Esta funcao automatizaria a derivacao a partir de fn_is_thermal_product e nunca foi ligada. Religar mudaria regra de negocio (campo manual passaria a ser sobrescrito a cada mudanca de propriedade) — decisao do dono. || Anterior: Trigger para atualizar is_thermal quando properties mudam';
 
 
 
@@ -87509,6 +92524,33 @@ COMMENT ON TABLE "archive"."conversation_delivery_status" IS 'Estado de entrega 
 
 
 
+CREATE TABLE IF NOT EXISTS "archive"."cores_regra_20261216" (
+    "tabela" "text",
+    "id" "uuid",
+    "color_id_antes" "uuid",
+    "color_id_depois" "uuid",
+    "ativo_antes" boolean,
+    "principal_antes" boolean,
+    "confianca_antes" integer,
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."cores_regra_20261216" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "archive"."cores_unificadas_20261216" (
+    "tabela" "text",
+    "id" "uuid",
+    "color_id_antes" "uuid",
+    "color_id_depois" "uuid",
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."cores_unificadas_20261216" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "archive"."favorite_item_reactions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "item_id" "uuid" NOT NULL,
@@ -87527,6 +92569,34 @@ ALTER TABLE "archive"."favorite_item_reactions" OWNER TO "postgres";
 
 COMMENT ON TABLE "archive"."favorite_item_reactions" IS 'Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas.';
 
+
+
+CREATE TABLE IF NOT EXISTS "archive"."foto_area_cor_20261216" (
+    "id" "uuid",
+    "var_antes" "uuid",
+    "cor_antes" "uuid",
+    "var_depois" "uuid",
+    "cor_depois" "uuid",
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."foto_area_cor_20261216" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "archive"."foto_area_tamanho_20261216" (
+    "id" "uuid",
+    "width_px" integer,
+    "height_px" integer,
+    "file_size_bytes" bigint,
+    "content_hash" "text",
+    "canonical_image_id" "uuid",
+    "is_shared" boolean,
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."foto_area_tamanho_20261216" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "archive"."magic_up_comments" (
@@ -87571,26 +92641,6 @@ COMMENT ON TABLE "archive"."magic_up_public_shares" IS 'Compartilhamentos públi
 
 
 
-CREATE TABLE IF NOT EXISTS "archive"."notification_templates" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "code" "text" NOT NULL,
-    "name" "text" NOT NULL,
-    "subject" "text",
-    "body_template" "text" NOT NULL,
-    "variables" "jsonb" DEFAULT '[]'::"jsonb",
-    "is_active" boolean DEFAULT true,
-    "created_at" timestamp with time zone DEFAULT "now"(),
-    "updated_at" timestamp with time zone DEFAULT "now"()
-);
-
-
-ALTER TABLE "archive"."notification_templates" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "archive"."notification_templates" IS 'Modelos reutilizáveis de notificações, identificados por code, com assunto, corpo e lista JSON de variáveis esperadas. is_active controla disponibilidade para envio.';
-
-
-
 CREATE TABLE IF NOT EXISTS "archive"."order_item_personalizations" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "order_item_id" "uuid" NOT NULL,
@@ -87611,6 +92661,23 @@ ALTER TABLE "archive"."order_item_personalizations" OWNER TO "postgres";
 
 COMMENT ON TABLE "archive"."order_item_personalizations" IS 'Detalhes de personalização associados a uma linha de pedido: técnica, local, imagem/texto e ajuste de preço. order_item_id identifica a linha comercial.';
 
+
+
+CREATE TABLE IF NOT EXISTS "archive"."pesos_medidas_20261216" (
+    "camada" "text",
+    "id" "uuid",
+    "supplier_id" "uuid",
+    "supplier_reference" character varying,
+    "weight_g" integer,
+    "height_cm" numeric,
+    "width_cm" numeric,
+    "length_cm" numeric,
+    "locked_fields" "text"[],
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."pesos_medidas_20261216" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "archive"."product_search_logs" (
@@ -87717,6 +92784,19 @@ ALTER TABLE "archive"."seo_audit_log" OWNER TO "postgres";
 
 COMMENT ON TABLE "archive"."seo_audit_log" IS 'Histórico de auditorias SEO para tracking de melhorias ao longo do tempo.';
 
+
+
+CREATE TABLE IF NOT EXISTS "archive"."sm_site_402_20261216" (
+    "id" "uuid",
+    "site_status" "public"."supplier_raw_status",
+    "site_attempts" integer,
+    "site_last_error" "text",
+    "site_enqueued_at" timestamp with time zone,
+    "guardado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "archive"."sm_site_402_20261216" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "archive"."sm_worker_partitions" (
@@ -89674,6 +94754,93 @@ Util para auditar quando alguem mudou as configuracoes de seguranca.
 Para ver quem mudou, cruzar com admin_audit_log (se implementado).
 ';
 
+
+
+CREATE TABLE IF NOT EXISTS "public"."acesso_auditoria" (
+    "id" bigint NOT NULL,
+    "tenant_id" "uuid",
+    "entidade" "text" NOT NULL,
+    "entidade_id" "text",
+    "acao" "text" NOT NULL,
+    "colaborador_id" "uuid",
+    "ator_user_id" "uuid",
+    "antes" "jsonb",
+    "depois" "jsonb",
+    "origem" "text",
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."acesso_auditoria" OWNER TO "postgres";
+
+
+CREATE SEQUENCE IF NOT EXISTS "public"."acesso_auditoria_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE "public"."acesso_auditoria_id_seq" OWNER TO "postgres";
+
+
+ALTER SEQUENCE "public"."acesso_auditoria_id_seq" OWNED BY "public"."acesso_auditoria"."id";
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."acesso_delegacao" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "de_colaborador" "uuid" NOT NULL,
+    "para_colaborador" "uuid" NOT NULL,
+    "papeis" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "inicio" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "fim" timestamp with time zone NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "revogada_em" timestamp with time zone,
+    CONSTRAINT "acesso_delegacao_check" CHECK (("para_colaborador" <> "de_colaborador")),
+    CONSTRAINT "acesso_delegacao_check1" CHECK (("fim" > "inicio"))
+);
+
+
+ALTER TABLE "public"."acesso_delegacao" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."acesso_papeis" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "colaborador_id" "uuid" NOT NULL,
+    "sistema" "text" NOT NULL,
+    "papel" "text" NOT NULL,
+    "ativo" boolean DEFAULT true NOT NULL,
+    "desde" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "valido_ate" timestamp with time zone,
+    "origem_evento_id" "uuid",
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."acesso_papeis" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."acesso_usuario" (
+    "auth_user_id" "uuid",
+    "user_id" "uuid",
+    "colaborador_id" "uuid",
+    "dp_colaborador_id" "uuid",
+    "email" "text" DEFAULT ''::"text" NOT NULL,
+    "ativo" boolean DEFAULT true NOT NULL,
+    "valido_ate" timestamp with time zone,
+    "departamento_id" "text",
+    "time_id" "text",
+    "chefe_id" "uuid",
+    "cargo_id" "text",
+    "situacao" "text",
+    "dp_atualizado_em" timestamp with time zone,
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."acesso_usuario" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."admin_audit_log" (
@@ -91670,6 +96837,38 @@ COMMENT ON TABLE "public"."cf_recon_inflight" IS 'MANTIDO (catalogado 2026-12-09
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."chave_mestra_alvo" (
+    "tabela" "text" NOT NULL,
+    "entidade" "text" NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "chave_mestra_alvo_tabela_qualificada" CHECK (("tabela" ~ '^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$'::"text"))
+);
+
+
+ALTER TABLE "public"."chave_mestra_alvo" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."chave_mestra_alvo" IS 'Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."chave_mestra_registro" (
+    "entidade" "text" NOT NULL,
+    "coluna" "text" NOT NULL,
+    "tipo" "text" NOT NULL,
+    "dono" "text" NOT NULL,
+    "comentario" "text" NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."chave_mestra_registro" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."chave_mestra_registro" IS 'Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.';
+
+
+
 CREATE TABLE IF NOT EXISTS "public"."ci_vitality_alerts" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "repo" "text" NOT NULL,
@@ -92453,6 +97652,20 @@ Lovable bot: NÃO alterar constraints de status nem remover RLS policies.';
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."contratos_produzidos" (
+    "tipo" "text" NOT NULL,
+    "versao" integer DEFAULT 1 NOT NULL,
+    "dono" "text" NOT NULL,
+    "chave_negocio" "text",
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "contratos_produzidos_tipo_check" CHECK (("tipo" ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'::"text")),
+    CONSTRAINT "contratos_produzidos_versao_check" CHECK (("versao" >= 1))
+);
+
+
+ALTER TABLE "public"."contratos_produzidos" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."conversation_audit_logs" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "session_id" "text" NOT NULL,
@@ -92578,6 +97791,111 @@ COMMENT ON TABLE "public"."crm_callback_events" IS 'Auditoria + chave de idempot
 
 
 COMMENT ON COLUMN "public"."crm_callback_events"."updated_at" IS 'Ultima alteracao da linha, mantida por trg_crm_callback_events_updated_at. NULL = nunca alterada desde 2026-11-19, quando a coluna foi criada. Fecha a intencao de 20260706223316, que nao pode ser aplicada (ver cabecalho da 20261119110500).';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."crm_deal_items" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "deal_id" "uuid" NOT NULL,
+    "quote_item_id" "uuid",
+    "product_id" "uuid",
+    "product_sku" "text",
+    "product_name" "text" NOT NULL,
+    "color_name" "text",
+    "quantity" integer DEFAULT 1 NOT NULL,
+    "unit_price" numeric(14,2) DEFAULT 0 NOT NULL,
+    "subtotal" numeric(14,2) DEFAULT 0 NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "crm_deal_items_quantity_check" CHECK (("quantity" > 0))
+);
+
+
+ALTER TABLE "public"."crm_deal_items" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."crm_deal_items" IS 'Itens do negócio do CRM interno, espelhados de public.quote_items a cada envio.';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."crm_deals" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "quote_id" "uuid",
+    "deal_number" bigint NOT NULL,
+    "organization_id" "uuid",
+    "title" "text" NOT NULL,
+    "stage" "text" DEFAULT 'new'::"text" NOT NULL,
+    "status" "text" DEFAULT 'open'::"text" NOT NULL,
+    "amount" numeric(14,2) DEFAULT 0 NOT NULL,
+    "currency" "text" DEFAULT 'BRL'::"text" NOT NULL,
+    "quote_number" "text",
+    "client_id" "uuid",
+    "contact_id" "uuid",
+    "client_name" "text",
+    "client_company" "text",
+    "client_email" "text",
+    "client_phone" "text",
+    "seller_id" "uuid",
+    "pdf_url" "text",
+    "source" "text" DEFAULT 'promo_gifts'::"text" NOT NULL,
+    "created_by" "uuid" DEFAULT "auth"."uid"(),
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "last_synced_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "closed_at" timestamp with time zone,
+    "deleted_at" timestamp with time zone,
+    "stage_source" "text" DEFAULT 'quote'::"text" NOT NULL,
+    "quote_deleted_at" timestamp with time zone,
+    CONSTRAINT "crm_deals_amount_check" CHECK (("amount" >= (0)::numeric)),
+    CONSTRAINT "crm_deals_quote_ou_manual_ck" CHECK ((("quote_id" IS NOT NULL) OR ("source" = 'manual'::"text"))),
+    CONSTRAINT "crm_deals_stage_check" CHECK (("stage" = ANY (ARRAY['new'::"text", 'qualified'::"text", 'proposal_sent'::"text", 'negotiation'::"text", 'won'::"text", 'lost'::"text"]))),
+    CONSTRAINT "crm_deals_stage_source_check" CHECK (("stage_source" = ANY (ARRAY['quote'::"text", 'manual'::"text"]))),
+    CONSTRAINT "crm_deals_status_check" CHECK (("status" = ANY (ARRAY['open'::"text", 'won'::"text", 'lost'::"text"])))
+);
+
+
+ALTER TABLE "public"."crm_deals" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."crm_deals" IS 'Negocio (deal) do CRM interno da Promo Brindes. Substituto do deal do Bitrix24. Nasce de um orcamento (quote_id preenchido) ou avulso (quote_id NULL, source = manual).';
+
+
+
+COMMENT ON COLUMN "public"."crm_deals"."stage" IS 'Etapa do funil: new, qualified, proposal_sent, negotiation, won, lost (derivada de quotes.status no envio).';
+
+
+
+COMMENT ON COLUMN "public"."crm_deals"."status" IS 'open enquanto o negócio está em disputa; won/lost quando fecha.';
+
+
+
+COMMENT ON COLUMN "public"."crm_deals"."pdf_url" IS 'Link assinado (7 dias) do PDF da proposta enviado ao cliente.';
+
+
+
+COMMENT ON COLUMN "public"."crm_deals"."source" IS 'promo_gifts = criado pelo envio do orcamento ao CRM; manual = criado pelo vendedor direto no CRM (inclusive negocio que sobreviveu ao orcamento apagado).';
+
+
+
+COMMENT ON COLUMN "public"."crm_deals"."deleted_at" IS 'Soft-delete: null = negócio ativo. Leitura (RLS/hooks) filtra deleted_at IS NULL.';
+
+
+
+COMMENT ON COLUMN "public"."crm_deals"."stage_source" IS 'Origem da etapa atual: quote (derivada do status do orçamento no envio) ou manual (movida na tela de negócios).';
+
+
+
+COMMENT ON COLUMN "public"."crm_deals"."quote_deleted_at" IS 'Preenchido quando o orcamento de origem foi apagado e o negocio foi preservado (quote_id virou NULL e source virou manual).';
+
+
+
+ALTER TABLE "public"."crm_deals" ALTER COLUMN "deal_number" ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME "public"."crm_deals_deal_number_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
 
 
@@ -92973,6 +98291,222 @@ ALTER TABLE "public"."esteira_rpcs_protegidas" OWNER TO "postgres";
 
 COMMENT ON TABLE "public"."esteira_rpcs_protegidas" IS 'RPCs internas da esteira (medallion/ETL) que nao podem ser executaveis por anon/authenticated. Mantida pelo relock automatico 20261214140000.';
 
+
+
+CREATE TABLE IF NOT EXISTS "public"."evento_destinos" (
+    "nome" "text" NOT NULL,
+    "url" "text" NOT NULL,
+    "tipos" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "segredo_env" "text" NOT NULL,
+    "nome_chave" "text" DEFAULT 'ativa'::"text" NOT NULL,
+    "ativo" boolean DEFAULT true NOT NULL,
+    "max_tentativas" integer DEFAULT 7 NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "evento_destinos_max_tentativas_check" CHECK ((("max_tentativas" >= 1) AND ("max_tentativas" <= 20))),
+    CONSTRAINT "evento_destinos_nome_chave_check" CHECK (("nome_chave" ~ '^[a-z][a-z0-9_]*$'::"text")),
+    CONSTRAINT "evento_destinos_segredo_env_check" CHECK (("segredo_env" ~ '^PROMO_EVENTOS_[A-Z0-9_]+$'::"text")),
+    CONSTRAINT "evento_destinos_url_check" CHECK (("url" ~ '^https?://'::"text"))
+);
+
+
+ALTER TABLE "public"."evento_destinos" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."evento_inbox_erros" (
+    "evento_id" "uuid" NOT NULL,
+    "tipo" "text" NOT NULL,
+    "erro" "text" NOT NULL,
+    "tentativas" integer DEFAULT 1 NOT NULL,
+    "primeiro_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "ultimo_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "resolvido_em" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."evento_inbox_erros" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."evento_publicacao_falha" (
+    "id" bigint NOT NULL,
+    "evento_id" "uuid",
+    "tipo" "text" NOT NULL,
+    "chave_negocio" "text",
+    "origem" "text",
+    "motivo" "text" NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "versao" integer,
+    "dados" "jsonb",
+    "ids" "jsonb",
+    "republicado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."evento_publicacao_falha" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."outbox_entregas" (
+    "evento_id" "uuid" NOT NULL,
+    "destino" "text" NOT NULL,
+    "status" "text" DEFAULT 'pendente'::"text" NOT NULL,
+    "tentativas" integer DEFAULT 0 NOT NULL,
+    "proxima_tentativa_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "reservado_em" timestamp with time zone,
+    "ultimo_erro" "text",
+    "entregue_em" timestamp with time zone,
+    CONSTRAINT "outbox_entregas_status_check" CHECK (("status" = ANY (ARRAY['pendente'::"text", 'enviando'::"text", 'erro'::"text", 'entregue'::"text", 'morto'::"text"])))
+);
+
+
+ALTER TABLE "public"."outbox_entregas" OWNER TO "postgres";
+
+
+CREATE OR REPLACE VIEW "public"."evento_fila_motivos" AS
+ SELECT 'sem_destino'::"text" AS "motivo",
+    NULL::"text" AS "destino",
+    "count"(*) AS "quantidade",
+    "min"("f"."criado_em") AS "mais_antiga"
+   FROM "public"."evento_publicacao_falha" "f"
+  WHERE (("f"."motivo" = 'sem_destino'::"text") AND ("f"."republicado_em" IS NULL))
+  GROUP BY 'sem_destino'::"text"
+UNION ALL
+ SELECT 'entrega_morta'::"text" AS "motivo",
+    "e"."destino",
+    "count"(*) AS "quantidade",
+    "min"("e"."proxima_tentativa_em") AS "mais_antiga"
+   FROM "public"."outbox_entregas" "e"
+  WHERE ("e"."status" = 'morto'::"text")
+  GROUP BY "e"."destino"
+UNION ALL
+ SELECT 'entrega_com_erro'::"text" AS "motivo",
+    "e"."destino",
+    "count"(*) AS "quantidade",
+    "min"("e"."proxima_tentativa_em") AS "mais_antiga"
+   FROM "public"."outbox_entregas" "e"
+  WHERE ("e"."status" = 'erro'::"text")
+  GROUP BY "e"."destino"
+UNION ALL
+ SELECT 'inbox_com_erro'::"text" AS "motivo",
+    NULL::"text" AS "destino",
+    "count"(*) AS "quantidade",
+    "min"("x"."primeiro_em") AS "mais_antiga"
+   FROM "public"."evento_inbox_erros" "x"
+  WHERE ("x"."resolvido_em" IS NULL);
+
+
+ALTER VIEW "public"."evento_fila_motivos" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."outbox" (
+    "evento_id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "tipo" "text" NOT NULL,
+    "versao" integer DEFAULT 1 NOT NULL,
+    "origem" "text" NOT NULL,
+    "ocorrido_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "ids" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "dados" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "chave_unica" "text" NOT NULL,
+    CONSTRAINT "outbox_dados_check" CHECK (("jsonb_typeof"("dados") = 'object'::"text")),
+    CONSTRAINT "outbox_ids_check" CHECK (("jsonb_typeof"("ids") = 'object'::"text")),
+    CONSTRAINT "outbox_tipo_check" CHECK (("tipo" ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'::"text"))
+);
+
+
+ALTER TABLE "public"."outbox" OWNER TO "postgres";
+
+
+CREATE OR REPLACE VIEW "public"."evento_fila_saude" AS
+ SELECT "d"."nome" AS "destino",
+    "d"."ativo",
+    "count"(*) FILTER (WHERE ("e"."status" = 'pendente'::"text")) AS "pendentes",
+    "count"(*) FILTER (WHERE (("e"."status" = ANY (ARRAY['erro'::"text", 'enviando'::"text"])) AND ("e"."ultimo_erro" IS NOT NULL))) AS "com_erro",
+    "count"(*) FILTER (WHERE ("e"."status" = 'morto'::"text")) AS "mortos",
+    ( SELECT "count"(*) AS "count"
+           FROM "public"."evento_publicacao_falha" "f"
+          WHERE (("f"."motivo" = 'sem_destino'::"text") AND ("f"."republicado_em" IS NULL))) AS "sem_destino",
+    COALESCE("round"((EXTRACT(epoch FROM ("now"() - "min"("o"."ocorrido_em") FILTER (WHERE ("e"."status" = ANY (ARRAY['pendente'::"text", 'erro'::"text", 'enviando'::"text"]))))) / 60.0), 2), (0)::numeric) AS "idade_minutos"
+   FROM (("public"."evento_destinos" "d"
+     LEFT JOIN "public"."outbox_entregas" "e" ON (("e"."destino" = "d"."nome")))
+     LEFT JOIN "public"."outbox" "o" ON (("o"."evento_id" = "e"."evento_id")))
+  GROUP BY "d"."nome", "d"."ativo";
+
+
+ALTER VIEW "public"."evento_fila_saude" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."evento_inbox" (
+    "evento_id" "uuid" NOT NULL,
+    "tipo" "text" NOT NULL,
+    "origem" "text",
+    "ocorrido_em" timestamp with time zone,
+    "ids" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "dados" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "recebido_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "processado_em" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."evento_inbox" OWNER TO "postgres";
+
+
+CREATE SEQUENCE IF NOT EXISTS "public"."evento_publicacao_falha_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE "public"."evento_publicacao_falha_id_seq" OWNER TO "postgres";
+
+
+ALTER SEQUENCE "public"."evento_publicacao_falha_id_seq" OWNED BY "public"."evento_publicacao_falha"."id";
+
+
+
+CREATE OR REPLACE VIEW "public"."evento_rota_entrada" AS
+ SELECT "origem",
+    "max"("recebido_em") AS "ultimo_teste_recebido_em",
+    "count"(*) AS "testes_recebidos"
+   FROM "public"."evento_inbox" "i"
+  WHERE ("tipo" = 'kit.rota.teste'::"text")
+  GROUP BY "origem";
+
+
+ALTER VIEW "public"."evento_rota_entrada" OWNER TO "postgres";
+
+
+CREATE OR REPLACE VIEW "public"."evento_rota_saude" AS
+ SELECT "d"."nome" AS "destino",
+    "d"."ativo",
+        CASE
+            WHEN (NOT "d"."ativo") THEN 'desligado'::"text"
+            WHEN ("t"."status" IS NULL) THEN 'sem_teste'::"text"
+            WHEN ("t"."status" = 'entregue'::"text") THEN 'ok'::"text"
+            WHEN (("t"."status" = ANY (ARRAY['pendente'::"text", 'enviando'::"text"])) AND ("t"."ultimo_erro" IS NULL)) THEN 'aguardando'::"text"
+            ELSE 'falhando'::"text"
+        END AS "situacao",
+    "t"."pedido_em" AS "ultimo_teste_em",
+    "t"."status" AS "ultimo_teste_status",
+    "t"."entregue_em" AS "ultimo_teste_entregue_em",
+    "t"."ultimo_erro" AS "ultimo_teste_erro",
+    "r"."ultima_entrega_real_em"
+   FROM (("public"."evento_destinos" "d"
+     LEFT JOIN LATERAL ( SELECT "o"."ocorrido_em" AS "pedido_em",
+            "e"."status",
+            "e"."entregue_em",
+            "e"."ultimo_erro"
+           FROM ("public"."outbox_entregas" "e"
+             JOIN "public"."outbox" "o" ON (("o"."evento_id" = "e"."evento_id")))
+          WHERE (("e"."destino" = "d"."nome") AND ("o"."tipo" = 'kit.rota.teste'::"text"))
+          ORDER BY "o"."ocorrido_em" DESC
+         LIMIT 1) "t" ON (true))
+     LEFT JOIN LATERAL ( SELECT "max"("e"."entregue_em") AS "ultima_entrega_real_em"
+           FROM ("public"."outbox_entregas" "e"
+             JOIN "public"."outbox" "o" ON (("o"."evento_id" = "e"."evento_id")))
+          WHERE (("e"."destino" = "d"."nome") AND ("e"."status" = 'entregue'::"text") AND ("o"."tipo" <> 'kit.rota.teste'::"text"))) "r" ON (true));
+
+
+ALTER VIEW "public"."evento_rota_saude" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."expert_conversations" (
@@ -95383,6 +100917,21 @@ ALTER TABLE "public"."medallion_coverage_snapshots" ALTER COLUMN "id" ADD GENERA
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."mfa_exemptions" (
+    "user_id" "uuid" NOT NULL,
+    "reason" "text" NOT NULL,
+    "granted_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "granted_by" "uuid"
+);
+
+
+ALTER TABLE "public"."mfa_exemptions" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."mfa_exemptions" IS 'Usuários supervisor+ que ainda não cadastraram MFA e por isso continuam operando sem AAL2. Sair daqui = cadastrar o fator em auth.mfa_factors.';
+
+
+
 CREATE TABLE IF NOT EXISTS "public"."mockup_approval_links" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "job_id" "uuid" NOT NULL,
@@ -95976,6 +101525,26 @@ COMMENT ON COLUMN "public"."notification_preferences"."created_at" IS 'Data e ho
 
 
 COMMENT ON COLUMN "public"."notification_preferences"."updated_at" IS 'Data e hora da última atualização das preferências.';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."notification_templates" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "code" "text" NOT NULL,
+    "name" "text" NOT NULL,
+    "subject" "text",
+    "body_template" "text" NOT NULL,
+    "variables" "jsonb" DEFAULT '[]'::"jsonb",
+    "is_active" boolean DEFAULT true,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "updated_at" timestamp with time zone DEFAULT "now"()
+);
+
+
+ALTER TABLE "public"."notification_templates" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."notification_templates" IS 'Modelos das notificações enviadas pela edge function send-notification (parâmetro template_code). Voltou de archive em 20261227145000: a faxina 20260620150000 a arquivou como órfã cinco meses antes de o consumidor existir. Leitura: supervisor ou acima; escrita: só service_role.';
 
 
 
@@ -99029,6 +104598,7 @@ CREATE TABLE IF NOT EXISTS "public"."produtos_padronizacao_variantes" (
     "stock_main_warehouse" integer,
     "stock_other_warehouses" integer,
     "stock_reliability" "text",
+    "supplier_ipi_rate" numeric(5,2),
     CONSTRAINT "chk_padvar_color_id_requer_nome" CHECK ((("color_id" IS NULL) OR ("length"(TRIM(BOTH FROM COALESCE("color_name", ''::"text"))) > 0))),
     CONSTRAINT "chk_padvar_color_origem" CHECK ((("color_origem" IS NULL) OR ("color_origem" = ANY (ARRAY['regra'::"text", 'fornecedor'::"text", 'humano'::"text", 'legado'::"text"])))),
     CONSTRAINT "chk_padvar_custo_nao_negativo" CHECK ((("cost_price" IS NULL) OR ("cost_price" >= (0)::numeric))),
@@ -99111,6 +104681,10 @@ COMMENT ON COLUMN "public"."produtos_padronizacao_variantes"."stock_other_wareho
 
 
 COMMENT ON COLUMN "public"."produtos_padronizacao_variantes"."stock_reliability" IS 'Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor, ex.: "100%"). Nulo = não informada. Medallion 1.3 / seção 0.A.';
+
+
+
+COMMENT ON COLUMN "public"."produtos_padronizacao_variantes"."supplier_ipi_rate" IS 'IPI (%) informado pelo fornecedor para a variacao. Vai para variant_supplier_sources.supplier_ipi_rate.';
 
 
 
@@ -99364,6 +104938,26 @@ ALTER TABLE "public"."query_telemetry" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."query_telemetry" IS 'Telemetria agregada de operações de banco/RPC, incluindo duração, contagem, paginação, cache, cold start e erros para identificar consultas lentas ou falhas.';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."quote_client_sends" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "quote_id" "uuid",
+    "quote_number" "text" NOT NULL,
+    "organization_id" "uuid" NOT NULL,
+    "canal" "text" NOT NULL,
+    "sent_by" "uuid" NOT NULL,
+    "sent_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "evento_id" "uuid",
+    CONSTRAINT "quote_client_sends_canal_check" CHECK (("canal" = ANY (ARRAY['whatsapp'::"text", 'email'::"text"])))
+);
+
+
+ALTER TABLE "public"."quote_client_sends" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."quote_client_sends" IS 'Um registro por envio do orcamento ao cliente (WhatsApp ou e-mail). Gravado so por registrar_envio_orcamento.';
 
 
 
@@ -99698,6 +105292,43 @@ ALTER TABLE "public"."recently_viewed_products" OWNER TO "postgres";
 
 COMMENT ON TABLE "public"."recently_viewed_products" IS 'Histórico de produtos visualizados por usuário, ordenável por viewed_at para compor a seção de visualizações recentes.';
 
+
+
+CREATE TABLE IF NOT EXISTS "public"."regras_tarefa" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "sistema" "text" NOT NULL,
+    "nome" "text" NOT NULL,
+    "evento" "text" NOT NULL,
+    "condicao" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
+    "tipo" "text" NOT NULL,
+    "titulo_modelo" "text" NOT NULL,
+    "descricao_modelo" "text",
+    "time_id" "text" NOT NULL,
+    "quadro_id" "uuid",
+    "coluna_id" "uuid",
+    "responsavel" "jsonb" DEFAULT '{"tipo": "fila"}'::"jsonb" NOT NULL,
+    "sla_horas_uteis" numeric,
+    "prazo_campo" "text",
+    "checklist_modelo" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
+    "chave_negocio" "text",
+    "conclusao" "text" DEFAULT 'manual'::"text" NOT NULL,
+    "evento_conclusao" "text",
+    "prioridade" "text" DEFAULT 'medium'::"text" NOT NULL,
+    "campos_travados" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "ativa" boolean DEFAULT true NOT NULL,
+    "chave_regra" "text",
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "regras_tarefa_check" CHECK ((("conclusao" <> 'por_evento'::"text") OR ("evento_conclusao" IS NOT NULL))),
+    CONSTRAINT "regras_tarefa_check1" CHECK ((("evento_conclusao" IS NULL) OR ("chave_negocio" IS NOT NULL))),
+    CONSTRAINT "regras_tarefa_checklist_modelo_check" CHECK (("jsonb_typeof"("checklist_modelo") = 'array'::"text")),
+    CONSTRAINT "regras_tarefa_conclusao_check" CHECK (("conclusao" = ANY (ARRAY['manual'::"text", 'por_evento'::"text", 'no_dono'::"text"]))),
+    CONSTRAINT "regras_tarefa_prioridade_check" CHECK (("prioridade" = ANY (ARRAY['low'::"text", 'medium'::"text", 'high'::"text", 'urgent'::"text"]))),
+    CONSTRAINT "regras_tarefa_sla_horas_uteis_check" CHECK ((("sla_horas_uteis" IS NULL) OR ("sla_horas_uteis" > (0)::numeric)))
+);
+
+
+ALTER TABLE "public"."regras_tarefa" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."request_rate_limits" (
@@ -102047,6 +107678,10 @@ CREATE TABLE IF NOT EXISTS "public"."system_error_logs" (
 ALTER TABLE "public"."system_error_logs" OWNER TO "postgres";
 
 
+COMMENT ON TABLE "public"."system_error_logs" IS 'ORFA (catalogado 2026-12-18, mantida, nao apagar sem o dono): 0 linhas e nenhum escritor nem leitor em todo o sistema. Nenhuma funcao, view ou cron do banco a cita (varredura por corpo de funcao, definicao de view e cron.job em 18/12/2026) e nenhuma referencia em src/ nem em supabase/functions/ fora de integrations/supabase/types.ts. Colunas: user_id, function_name, error_message, stack_trace, metadata, severity. RLS ligada com 2 policies ("Users can insert their own error logs", INSERT, check auth.uid() = user_id OR user_id IS NULL; "Users can view their own error logs", SELECT, qual auth.uid() = user_id). authenticated tem GRANT de UPDATE e DELETE, mas NAO ha policy de UPDATE nem de DELETE, entao a RLS nega por omissao: nao e exploravel como esta. Redundante com os canais de erro vivos: frontend_telemetry (retencao pelo cron frontend-telemetry-retention), platform_failures (record_platform_failure), admin_audit_log e rls_denial_log. Apagar e DDL destrutivo (REGRA 7) e o ganho e nulo numa tabela vazia; se for religada como canal de erro do usuario, criar antes as policies de UPDATE/DELETE ou revogar esses GRANTs de authenticated (log de erro nao deve ser editavel por quem o gerou).';
+
+
+
 CREATE TABLE IF NOT EXISTS "public"."system_kill_switches" (
     "switch_name" "text" NOT NULL,
     "enabled" boolean DEFAULT true NOT NULL,
@@ -102283,6 +107918,283 @@ COMMENT ON COLUMN "public"."tags"."created_at" IS 'Data e hora de criação da t
 
 COMMENT ON COLUMN "public"."tags"."updated_at" IS 'Data e hora da última atualização da tag.';
 
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_anexos" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "tarefa_id" "uuid" NOT NULL,
+    "caminho" "text" NOT NULL,
+    "tipo" "text",
+    "hash_sha256" "text",
+    "enviado_por_id" "uuid" NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "nome" "text",
+    "tamanho_bytes" bigint
+);
+
+
+ALTER TABLE "public"."tarefa_anexos" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_carteira" (
+    "singu_empresa_id" "text" NOT NULL,
+    "vendedor_colaborador_id" "uuid",
+    "transferida_em" timestamp with time zone NOT NULL,
+    "origem_evento_id" "uuid",
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."tarefa_carteira" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_checklist" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "tarefa_id" "uuid" NOT NULL,
+    "item" "text" NOT NULL,
+    "obrigatorio" boolean DEFAULT false NOT NULL,
+    "posicao" integer DEFAULT 0 NOT NULL,
+    "feito" boolean DEFAULT false NOT NULL,
+    "feito_por_id" "uuid",
+    "feito_em" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."tarefa_checklist" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_colunas" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "quadro_id" "uuid" NOT NULL,
+    "nome" "text" NOT NULL,
+    "status" "text" NOT NULL,
+    "posicao" integer DEFAULT 0 NOT NULL,
+    "limite_cartoes" integer,
+    "ativo" boolean DEFAULT true NOT NULL,
+    CONSTRAINT "tarefa_colunas_limite_cartoes_check" CHECK ((("limite_cartoes" IS NULL) OR ("limite_cartoes" > 0))),
+    CONSTRAINT "tarefa_colunas_status_check" CHECK (("status" = ANY (ARRAY['backlog'::"text", 'todo'::"text", 'doing'::"text", 'waiting'::"text", 'done'::"text", 'cancelled'::"text"])))
+);
+
+
+ALTER TABLE "public"."tarefa_colunas" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_comentarios" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "tarefa_id" "uuid" NOT NULL,
+    "autor_id" "uuid",
+    "texto" "text" NOT NULL,
+    "mencoes" "uuid"[] DEFAULT '{}'::"uuid"[] NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "autor_tipo" "text" DEFAULT 'pessoa'::"text" NOT NULL,
+    "robo_id" "uuid",
+    CONSTRAINT "tarefa_comentarios_autor_check" CHECK (((("autor_tipo" = 'pessoa'::"text") AND ("autor_id" IS NOT NULL)) OR (("autor_tipo" = 'robo'::"text") AND ("robo_id" IS NOT NULL)))),
+    CONSTRAINT "tarefa_comentarios_texto_check" CHECK (("length"("btrim"("texto")) > 0))
+);
+
+
+ALTER TABLE "public"."tarefa_comentarios" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_config" (
+    "chave" "text" NOT NULL,
+    "valor" "jsonb" NOT NULL,
+    "descricao" "text",
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "tarefa_config_chave_check" CHECK (("chave" ~ '^[a-z0-9_]+$'::"text"))
+);
+
+
+ALTER TABLE "public"."tarefa_config" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_eventos" (
+    "seq" bigint NOT NULL,
+    "tarefa_id" "uuid" NOT NULL,
+    "tipo" "text" NOT NULL,
+    "versao" bigint NOT NULL,
+    "autor_id" "uuid",
+    "dados" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."tarefa_eventos" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."tarefa_eventos" ALTER COLUMN "seq" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."tarefa_eventos_seq_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_feriados" (
+    "data" "date" NOT NULL,
+    "nome" "text",
+    "origem" "text",
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "uf" "text",
+    "cidade" "text",
+    "dp_feriado_id" "text",
+    "removido_em" timestamp with time zone,
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL
+);
+
+
+ALTER TABLE "public"."tarefa_feriados" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_inbox" (
+    "evento_id" "uuid" NOT NULL,
+    "tipo" "text" NOT NULL,
+    "origem" "text",
+    "dados" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "recebido_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "processado_em" timestamp with time zone,
+    "resultado" "jsonb"
+);
+
+
+ALTER TABLE "public"."tarefa_inbox" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_modelos_aviso" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "sistema" "text" NOT NULL,
+    "nome" "text" NOT NULL,
+    "canal" "text" DEFAULT 'interno'::"text" NOT NULL,
+    "texto" "text" NOT NULL,
+    "ativo" boolean DEFAULT true NOT NULL,
+    "aprovado_por_id" "uuid",
+    "aprovado_em" timestamp with time zone,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "tarefa_modelos_aviso_canal_check" CHECK (("canal" = ANY (ARRAY['interno'::"text", 'whatsapp'::"text", 'email'::"text"]))),
+    CONSTRAINT "tarefa_modelos_aviso_nome_check" CHECK (("length"("btrim"("nome")) > 0)),
+    CONSTRAINT "tarefa_modelos_aviso_texto_check" CHECK ((("length"("btrim"("texto")) >= 1) AND ("length"("btrim"("texto")) <= 2000)))
+);
+
+
+ALTER TABLE "public"."tarefa_modelos_aviso" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_motivos_cancelamento" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "quadro_id" "uuid",
+    "motivo" "text" NOT NULL,
+    "posicao" integer DEFAULT 0 NOT NULL,
+    "ativo" boolean DEFAULT true NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "tarefa_motivos_cancelamento_motivo_check" CHECK ((("length"("btrim"("motivo")) >= 1) AND ("length"("btrim"("motivo")) <= 80)))
+);
+
+
+ALTER TABLE "public"."tarefa_motivos_cancelamento" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_papeis_vagos" (
+    "tarefa_id" "uuid" NOT NULL,
+    "papel" "text" NOT NULL,
+    "escopo" "text" NOT NULL,
+    "sistema" "text",
+    "aberta_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "fechada_em" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."tarefa_papeis_vagos" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_quadros" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "sistema" "text" NOT NULL,
+    "time_id" "text" NOT NULL,
+    "nome" "text" NOT NULL,
+    "ativo" boolean DEFAULT true NOT NULL,
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "tipo" "text" DEFAULT 'time'::"text" NOT NULL,
+    "cargo_id" "text",
+    "departamento_id" "text",
+    "slug" "text",
+    "posicao" integer DEFAULT 0 NOT NULL,
+    "limite_por_pessoa" integer,
+    "exigir_resultado" "text" DEFAULT 'regra'::"text" NOT NULL,
+    "distribuicao" "text" DEFAULT 'fila'::"text" NOT NULL,
+    CONSTRAINT "tarefa_quadros_alvo_check" CHECK (((("tipo" <> 'cargo'::"text") OR ("cargo_id" IS NOT NULL)) AND (("tipo" <> 'departamento'::"text") OR ("departamento_id" IS NOT NULL)))),
+    CONSTRAINT "tarefa_quadros_distribuicao_check" CHECK (("distribuicao" = ANY (ARRAY['fila'::"text", 'rodizio'::"text", 'menor_carga'::"text"]))),
+    CONSTRAINT "tarefa_quadros_exigir_resultado_check" CHECK (("exigir_resultado" = ANY (ARRAY['nunca'::"text", 'regra'::"text", 'sempre'::"text"]))),
+    CONSTRAINT "tarefa_quadros_limite_por_pessoa_check" CHECK ((("limite_por_pessoa" IS NULL) OR ("limite_por_pessoa" > 0))),
+    CONSTRAINT "tarefa_quadros_slug_check" CHECK ((("slug" IS NULL) OR ("slug" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::"text"))),
+    CONSTRAINT "tarefa_quadros_tipo_check" CHECK (("tipo" = ANY (ARRAY['time'::"text", 'cargo'::"text", 'departamento'::"text", 'rotina'::"text"])))
+);
+
+
+ALTER TABLE "public"."tarefa_quadros" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_robo_passos" (
+    "id" bigint NOT NULL,
+    "execucao_id" "uuid" NOT NULL,
+    "tentativa" integer NOT NULL,
+    "ordem" integer NOT NULL,
+    "acao" "text",
+    "status" "text" NOT NULL,
+    "detalhe" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "erro" "text",
+    "criado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "tarefa_robo_passos_status_check" CHECK (("status" = ANY (ARRAY['ok'::"text", 'pulado'::"text", 'sem_destino'::"text", 'erro'::"text", 'desfeito'::"text"])))
+);
+
+
+ALTER TABLE "public"."tarefa_robo_passos" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."tarefa_robo_passos" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."tarefa_robo_passos_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_robo_versoes" (
+    "robo_id" "uuid" NOT NULL,
+    "versao" integer NOT NULL,
+    "dados" "jsonb" NOT NULL,
+    "gravado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."tarefa_robo_versoes" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_rodizio_posicao" (
+    "chave" "text" NOT NULL,
+    "ultimo_colaborador_id" "uuid",
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."tarefa_rodizio_posicao" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."tarefa_times_dp" (
+    "dp_departamento" "text" NOT NULL,
+    "time_id" "text" NOT NULL,
+    "atualizado_em" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "tarefa_times_dp_dp_departamento_check" CHECK (("length"("btrim"("dp_departamento")) > 0)),
+    CONSTRAINT "tarefa_times_dp_time_id_check" CHECK (("length"("btrim"("time_id")) > 0))
+);
+
+
+ALTER TABLE "public"."tarefa_times_dp" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."target_audiences" (
@@ -103335,7 +109247,7 @@ COMMENT ON VIEW "public"."v_compras_precos_faixa" IS 'Faixas de preço de person
 
 
 
-CREATE OR REPLACE VIEW "public"."vw_variant_sale_prices" WITH ("security_invoker"='true') AS
+CREATE OR REPLACE VIEW "public"."vw_variant_sale_prices" WITH ("security_invoker"='false') AS
  SELECT "pv"."id" AS "variant_id",
     "pv"."product_id",
     "pv"."sku",
@@ -104391,6 +110303,27 @@ ALTER VIEW "public"."v_media_stats" OWNER TO "postgres";
 
 
 COMMENT ON VIEW "public"."v_media_stats" IS 'Estatísticas de mídia (imagens e vídeos) por tipo';
+
+
+
+CREATE OR REPLACE VIEW "public"."v_mfa_pendencias" WITH ("security_invoker"='true') AS
+ SELECT "ur"."user_id",
+    "array_agg"(DISTINCT ("ur"."role")::"text") AS "roles",
+    ("ex"."user_id" IS NOT NULL) AS "tem_excecao",
+    "ex"."granted_at",
+    "ex"."reason"
+   FROM ("public"."user_roles" "ur"
+     LEFT JOIN "public"."mfa_exemptions" "ex" ON (("ex"."user_id" = "ur"."user_id")))
+  WHERE (("ur"."role" = ANY (ARRAY['supervisor'::"public"."app_role", 'admin'::"public"."app_role", 'manager'::"public"."app_role"])) AND (NOT (EXISTS ( SELECT 1
+           FROM "auth"."mfa_factors" "f"
+          WHERE (("f"."user_id" = "ur"."user_id") AND ("f"."status" = 'verified'::"auth"."factor_status"))))))
+  GROUP BY "ur"."user_id", "ex"."user_id", "ex"."granted_at", "ex"."reason";
+
+
+ALTER VIEW "public"."v_mfa_pendencias" OWNER TO "postgres";
+
+
+COMMENT ON VIEW "public"."v_mfa_pendencias" IS 'Supervisor+ sem MFA verificado. Quando vazia, require_mfa_for_role() não tem a quem perdoar e a trava de AAL2 vale para todos.';
 
 
 
@@ -105735,53 +111668,65 @@ COMMENT ON VIEW "public"."v_r1_variantes_sem_codigo" IS 'R1: fila "variante sem 
 
 
 
-CREATE OR REPLACE VIEW "public"."v_site_price_bands" AS
- WITH "technique_prices" AS (
-         SELECT "p"."sku",
-            "min"(
-                CASE
-                    WHEN (("f"."quantidade_minima" <= 100) AND (COALESCE("f"."quantidade_maxima", 2147483647) >= 100)) THEN "f"."preco_unitario"
-                    ELSE NULL::numeric
-                END) AS "preco_min_100",
-            "min"(
-                CASE
-                    WHEN (("f"."quantidade_minima" <= 300) AND (COALESCE("f"."quantidade_maxima", 2147483647) >= 300)) THEN "f"."preco_unitario"
-                    ELSE NULL::numeric
-                END) AS "preco_min_300",
-            "min"(
-                CASE
-                    WHEN (("f"."quantidade_minima" <= 500) AND (COALESCE("f"."quantidade_maxima", 2147483647) >= 500)) THEN "f"."preco_unitario"
-                    ELSE NULL::numeric
-                END) AS "preco_min_500"
-           FROM ((("public"."print_area_techniques" "pat"
-             JOIN "public"."products" "p" ON (("p"."id" = "pat"."product_id")))
-             JOIN "public"."tabela_preco_gravacao_oficial" "tpg" ON (("tpg"."id" = "pat"."tabela_preco_id")))
-             JOIN "public"."tabela_preco_gravacao_oficial_faixa" "f" ON (("f"."tabela_preco_gravacao_id" = "tpg"."id")))
-          WHERE (("pat"."is_active" = true) AND ("tpg"."ativo" = true))
-          GROUP BY "p"."sku"
+CREATE OR REPLACE VIEW "public"."v_site_price_bands" WITH ("security_invoker"='true') AS
+ WITH "preco_no_balcao" AS (
+         SELECT "vp"."sku",
+            "min"("vp"."sale_price_1") FILTER (WHERE ("vp"."min_qty_1" <= 100)) AS "p100",
+            "min"("vp"."sale_price_2") FILTER (WHERE ("vp"."min_qty_2" <= 100)) AS "p100b",
+            "min"("vp"."sale_price_3") FILTER (WHERE ("vp"."min_qty_3" <= 100)) AS "p100c",
+            "min"("vp"."sale_price_4") FILTER (WHERE ("vp"."min_qty_4" <= 100)) AS "p100d",
+            "min"("vp"."sale_price_5") FILTER (WHERE ("vp"."min_qty_5" <= 100)) AS "p100e",
+            "min"("vp"."sale_price_1") FILTER (WHERE ("vp"."min_qty_1" <= 300)) AS "p300",
+            "min"("vp"."sale_price_2") FILTER (WHERE ("vp"."min_qty_2" <= 300)) AS "p300b",
+            "min"("vp"."sale_price_3") FILTER (WHERE ("vp"."min_qty_3" <= 300)) AS "p300c",
+            "min"("vp"."sale_price_4") FILTER (WHERE ("vp"."min_qty_4" <= 300)) AS "p300d",
+            "min"("vp"."sale_price_5") FILTER (WHERE ("vp"."min_qty_5" <= 300)) AS "p300e",
+            "min"("vp"."sale_price_1") FILTER (WHERE ("vp"."min_qty_1" <= 500)) AS "p500",
+            "min"("vp"."sale_price_2") FILTER (WHERE ("vp"."min_qty_2" <= 500)) AS "p500b",
+            "min"("vp"."sale_price_3") FILTER (WHERE ("vp"."min_qty_3" <= 500)) AS "p500c",
+            "min"("vp"."sale_price_4") FILTER (WHERE ("vp"."min_qty_4" <= 500)) AS "p500d",
+            "min"("vp"."sale_price_5") FILTER (WHERE ("vp"."min_qty_5" <= 500)) AS "p500e"
+           FROM "public"."v_variant_sale_prices_public" "vp"
+          WHERE ("vp"."sale_price_1" > (0)::numeric)
+          GROUP BY "vp"."sku"
+        ), "bruto" AS (
+         SELECT "preco_no_balcao"."sku",
+            LEAST("preco_no_balcao"."p100", "preco_no_balcao"."p100b", "preco_no_balcao"."p100c", "preco_no_balcao"."p100d", "preco_no_balcao"."p100e") AS "b100",
+            LEAST("preco_no_balcao"."p300", "preco_no_balcao"."p300b", "preco_no_balcao"."p300c", "preco_no_balcao"."p300d", "preco_no_balcao"."p300e") AS "b300",
+            LEAST("preco_no_balcao"."p500", "preco_no_balcao"."p500b", "preco_no_balcao"."p500c", "preco_no_balcao"."p500d", "preco_no_balcao"."p500e") AS "b500"
+           FROM "preco_no_balcao"
         )
  SELECT "sku",
+    (
         CASE
-            WHEN ("preco_min_100" IS NOT NULL) THEN (("round"(("preco_min_100" / (10)::numeric)) * (10)::numeric))::numeric(12,2)
-            ELSE NULL::numeric
-        END AS "a_partir_de_100",
+            WHEN ("b100" IS NULL) THEN NULL::numeric
+            WHEN ("b100" < (1)::numeric) THEN "round"("b100", 2)
+            WHEN ("b100" < (10)::numeric) THEN ("ceil"(("b100" * (10)::numeric)) / (10)::numeric)
+            ELSE ("ceil"(("b100" / (10)::numeric)) * (10)::numeric)
+        END)::numeric(12,2) AS "a_partir_de_100",
+    (
         CASE
-            WHEN ("preco_min_300" IS NOT NULL) THEN (("round"(("preco_min_300" / (10)::numeric)) * (10)::numeric))::numeric(12,2)
-            ELSE NULL::numeric
-        END AS "a_partir_de_300",
+            WHEN ("b300" IS NULL) THEN NULL::numeric
+            WHEN ("b300" < (1)::numeric) THEN "round"("b300", 2)
+            WHEN ("b300" < (10)::numeric) THEN ("ceil"(("b300" * (10)::numeric)) / (10)::numeric)
+            ELSE ("ceil"(("b300" / (10)::numeric)) * (10)::numeric)
+        END)::numeric(12,2) AS "a_partir_de_300",
+    (
         CASE
-            WHEN ("preco_min_500" IS NOT NULL) THEN (("round"(("preco_min_500" / (10)::numeric)) * (10)::numeric))::numeric(12,2)
-            ELSE NULL::numeric
-        END AS "a_partir_de_500",
+            WHEN ("b500" IS NULL) THEN NULL::numeric
+            WHEN ("b500" < (1)::numeric) THEN "round"("b500", 2)
+            WHEN ("b500" < (10)::numeric) THEN ("ceil"(("b500" * (10)::numeric)) / (10)::numeric)
+            ELSE ("ceil"(("b500" / (10)::numeric)) * (10)::numeric)
+        END)::numeric(12,2) AS "a_partir_de_500",
     'BRL'::"text" AS "moeda",
     NULL::"date" AS "valid_until"
-   FROM "technique_prices";
+   FROM "bruto";
 
 
 ALTER VIEW "public"."v_site_price_bands" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."v_site_price_bands" IS 'Z-153 / ZD-09 (02-12-2026): faixa "a partir de" por SKU para 100/300/500 un. Arredonda para a dezena. Baseada em preco_unitario da menor tecnica ativa. valid_until = NULL -- preencher quando tabela de vigencia for criada. Conferir um SKU com o dono antes de ligar Z-154 (calculadora).';
+COMMENT ON VIEW "public"."v_site_price_bands" IS 'Z-153 / ZD-09, corrigida em 2026-12-24: faixa "a partir de" por SKU para 100/300/500 un., agora a partir do preco de VENDA do brinde (v_variant_sale_prices_public.sale_price_N na menor min_qty_N <= balcao). A versao anterior usava preco de personalizacao e devolvia R$ 0,00 em todos os 4175 SKUs. NULL quando o cadastro nao cobre a quantidade. Sem custo, margem ou fornecedor.';
 
 
 
@@ -107716,6 +113661,27 @@ COMMENT ON VIEW "public"."vw_category_variation_types" IS 'Mostra variações po
 
 
 
+CREATE OR REPLACE VIEW "public"."vw_chaves_sem_dono" AS
+ SELECT "tabela",
+    "entidade",
+    "coluna",
+    "dono",
+    "sem_chave",
+    "total",
+        CASE
+            WHEN ("total" = 0) THEN (0)::numeric
+            ELSE "round"(((100.0 * ("sem_chave")::numeric) / ("total")::numeric), 2)
+        END AS "pct_sem_chave"
+   FROM "public"."chaves_sem_dono"() "chaves_sem_dono"("tabela", "entidade", "coluna", "dono", "sem_chave", "total");
+
+
+ALTER VIEW "public"."vw_chaves_sem_dono" OWNER TO "postgres";
+
+
+COMMENT ON VIEW "public"."vw_chaves_sem_dono" IS 'E039: relatório do rombo de chaves — por tabela declarada, quantos registros não têm a chave do dono.';
+
+
+
 CREATE OR REPLACE VIEW "public"."vw_classify_functions_status" WITH ("security_invoker"='true') AS
  SELECT "function_name",
     "is_field",
@@ -109012,7 +114978,7 @@ CREATE OR REPLACE VIEW "public"."vw_products_commercial_packing" WITH ("security
 ALTER VIEW "public"."vw_products_commercial_packing" OWNER TO "postgres";
 
 
-CREATE OR REPLACE VIEW "public"."vw_products_min_quantity" AS
+CREATE OR REPLACE VIEW "public"."vw_products_min_quantity" WITH ("security_invoker"='on') AS
  SELECT "p"."id",
     "p"."sku",
     "p"."name",
@@ -111648,6 +117614,10 @@ ALTER TABLE ONLY "public"."_qa_pct_results" ALTER COLUMN "id" SET DEFAULT "nextv
 
 
 
+ALTER TABLE ONLY "public"."acesso_auditoria" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."acesso_auditoria_id_seq"'::"regclass");
+
+
+
 ALTER TABLE ONLY "public"."asia_upload_mapping" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."asia_upload_mapping_id_seq"'::"regclass");
 
 
@@ -111665,6 +117635,10 @@ ALTER TABLE ONLY "public"."cron_watchdog_log" ALTER COLUMN "id" SET DEFAULT "nex
 
 
 ALTER TABLE ONLY "public"."db_connection_snapshots" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."db_connection_snapshots_id_seq"'::"regclass");
+
+
+
+ALTER TABLE ONLY "public"."evento_publicacao_falha" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."evento_publicacao_falha_id_seq"'::"regclass");
 
 
 
@@ -111777,16 +117751,6 @@ ALTER TABLE ONLY "archive"."magic_up_comments"
 
 ALTER TABLE ONLY "archive"."magic_up_public_shares"
     ADD CONSTRAINT "magic_up_public_shares_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "archive"."notification_templates"
-    ADD CONSTRAINT "notification_templates_code_key" UNIQUE ("code");
-
-
-
-ALTER TABLE ONLY "archive"."notification_templates"
-    ADD CONSTRAINT "notification_templates_pkey" PRIMARY KEY ("id");
 
 
 
@@ -112042,6 +118006,46 @@ ALTER TABLE ONLY "public"."access_blocked_log"
 
 ALTER TABLE ONLY "public"."access_security_settings"
     ADD CONSTRAINT "access_security_settings_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."acesso_auditoria"
+    ADD CONSTRAINT "acesso_auditoria_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."acesso_delegacao"
+    ADD CONSTRAINT "acesso_delegacao_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."acesso_papeis"
+    ADD CONSTRAINT "acesso_papeis_colaborador_id_sistema_papel_key" UNIQUE ("colaborador_id", "sistema", "papel");
+
+
+
+ALTER TABLE ONLY "public"."acesso_papeis"
+    ADD CONSTRAINT "acesso_papeis_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."acesso_usuario"
+    ADD CONSTRAINT "acesso_usuario_auth_user_id_key" UNIQUE ("auth_user_id");
+
+
+
+ALTER TABLE ONLY "public"."acesso_usuario"
+    ADD CONSTRAINT "acesso_usuario_colaborador_id_key" UNIQUE ("colaborador_id");
+
+
+
+ALTER TABLE ONLY "public"."acesso_usuario"
+    ADD CONSTRAINT "acesso_usuario_dp_colaborador_id_key" UNIQUE ("dp_colaborador_id");
+
+
+
+ALTER TABLE ONLY "public"."acesso_usuario"
+    ADD CONSTRAINT "acesso_usuario_user_id_key" UNIQUE ("user_id");
 
 
 
@@ -112335,6 +118339,16 @@ ALTER TABLE ONLY "public"."cf_recon_inflight"
 
 
 
+ALTER TABLE ONLY "public"."chave_mestra_alvo"
+    ADD CONSTRAINT "chave_mestra_alvo_pkey" PRIMARY KEY ("tabela");
+
+
+
+ALTER TABLE ONLY "public"."chave_mestra_registro"
+    ADD CONSTRAINT "chave_mestra_registro_pkey" PRIMARY KEY ("entidade");
+
+
+
 ALTER TABLE ONLY "public"."ci_vitality_alerts"
     ADD CONSTRAINT "ci_vitality_alerts_pkey" PRIMARY KEY ("id");
 
@@ -112520,6 +118534,11 @@ ALTER TABLE ONLY "public"."content_articles"
 
 
 
+ALTER TABLE ONLY "public"."contratos_produzidos"
+    ADD CONSTRAINT "contratos_produzidos_pkey" PRIMARY KEY ("tipo");
+
+
+
 ALTER TABLE ONLY "public"."conversation_audit_logs"
     ADD CONSTRAINT "conversation_audit_logs_pkey" PRIMARY KEY ("id");
 
@@ -112567,6 +118586,16 @@ ALTER TABLE ONLY "public"."crm_callback_events"
 
 ALTER TABLE ONLY "public"."crm_callback_events"
     ADD CONSTRAINT "crm_callback_events_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."crm_deal_items"
+    ADD CONSTRAINT "crm_deal_items_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."crm_deals"
+    ADD CONSTRAINT "crm_deals_pkey" PRIMARY KEY ("id");
 
 
 
@@ -112677,6 +118706,26 @@ ALTER TABLE ONLY "public"."enrichment_log"
 
 ALTER TABLE ONLY "public"."esteira_rpcs_protegidas"
     ADD CONSTRAINT "esteira_rpcs_protegidas_pkey" PRIMARY KEY ("assinatura");
+
+
+
+ALTER TABLE ONLY "public"."evento_destinos"
+    ADD CONSTRAINT "evento_destinos_pkey" PRIMARY KEY ("nome");
+
+
+
+ALTER TABLE ONLY "public"."evento_inbox_erros"
+    ADD CONSTRAINT "evento_inbox_erros_pkey" PRIMARY KEY ("evento_id");
+
+
+
+ALTER TABLE ONLY "public"."evento_inbox"
+    ADD CONSTRAINT "evento_inbox_pkey" PRIMARY KEY ("evento_id");
+
+
+
+ALTER TABLE ONLY "public"."evento_publicacao_falha"
+    ADD CONSTRAINT "evento_publicacao_falha_pkey" PRIMARY KEY ("id");
 
 
 
@@ -113210,6 +119259,11 @@ ALTER TABLE ONLY "public"."medallion_coverage_snapshots"
 
 
 
+ALTER TABLE ONLY "public"."mfa_exemptions"
+    ADD CONSTRAINT "mfa_exemptions_pkey" PRIMARY KEY ("user_id");
+
+
+
 ALTER TABLE ONLY "public"."mockup_approval_links"
     ADD CONSTRAINT "mockup_approval_links_pkey" PRIMARY KEY ("id");
 
@@ -113300,6 +119354,16 @@ ALTER TABLE ONLY "public"."notification_preferences"
 
 
 
+ALTER TABLE ONLY "public"."notification_templates"
+    ADD CONSTRAINT "notification_templates_code_key" UNIQUE ("code");
+
+
+
+ALTER TABLE ONLY "public"."notification_templates"
+    ADD CONSTRAINT "notification_templates_pkey" PRIMARY KEY ("id");
+
+
+
 ALTER TABLE ONLY "public"."notifications"
     ADD CONSTRAINT "notifications_pkey" PRIMARY KEY ("id");
 
@@ -113357,6 +119421,16 @@ ALTER TABLE ONLY "public"."organizations"
 
 ALTER TABLE ONLY "public"."outbound_webhooks"
     ADD CONSTRAINT "outbound_webhooks_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."outbox_entregas"
+    ADD CONSTRAINT "outbox_entregas_pkey" PRIMARY KEY ("evento_id", "destino");
+
+
+
+ALTER TABLE ONLY "public"."outbox"
+    ADD CONSTRAINT "outbox_pkey" PRIMARY KEY ("evento_id");
 
 
 
@@ -114050,6 +120124,11 @@ ALTER TABLE ONLY "public"."quote_approval_tokens"
 
 
 
+ALTER TABLE ONLY "public"."quote_client_sends"
+    ADD CONSTRAINT "quote_client_sends_pkey" PRIMARY KEY ("id");
+
+
+
 ALTER TABLE ONLY "public"."quote_comments"
     ADD CONSTRAINT "quote_comments_id_quote_id_key" UNIQUE ("id", "quote_id");
 
@@ -114142,6 +120221,21 @@ ALTER TABLE ONLY "public"."magazine_public_reactions"
 
 ALTER TABLE ONLY "public"."recently_viewed_products"
     ADD CONSTRAINT "recently_viewed_products_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE "public"."regras_tarefa"
+    ADD CONSTRAINT "regras_tarefa_condicao_valida" CHECK ("public"."tarefas_condicao_valida"("condicao")) NOT VALID;
+
+
+
+ALTER TABLE ONLY "public"."regras_tarefa"
+    ADD CONSTRAINT "regras_tarefa_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE "public"."regras_tarefa"
+    ADD CONSTRAINT "regras_tarefa_responsavel_valido" CHECK ("public"."tarefas_responsavel_valido"("responsavel")) NOT VALID;
 
 
 
@@ -114707,6 +120801,121 @@ ALTER TABLE ONLY "public"."tags"
 
 ALTER TABLE ONLY "public"."tags"
     ADD CONSTRAINT "tags_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE "public"."tarefa_anexos"
+    ADD CONSTRAINT "tarefa_anexos_arquivo_check" CHECK (((("tamanho_bytes" >= 1) AND ("tamanho_bytes" <= 26214400)) AND ("hash_sha256" ~ '^[0-9a-f]{64}$'::"text") AND (("length"("btrim"(COALESCE("nome", ''::"text"))) >= 1) AND ("length"("btrim"(COALESCE("nome", ''::"text"))) <= 255)) AND ("caminho" ~~ (("tarefa_id")::"text" || '/%'::"text")))) NOT VALID;
+
+
+
+ALTER TABLE ONLY "public"."tarefa_anexos"
+    ADD CONSTRAINT "tarefa_anexos_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_carteira"
+    ADD CONSTRAINT "tarefa_carteira_pkey" PRIMARY KEY ("singu_empresa_id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_checklist"
+    ADD CONSTRAINT "tarefa_checklist_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_colunas"
+    ADD CONSTRAINT "tarefa_colunas_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_comentarios"
+    ADD CONSTRAINT "tarefa_comentarios_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_config"
+    ADD CONSTRAINT "tarefa_config_pkey" PRIMARY KEY ("chave");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_eventos"
+    ADD CONSTRAINT "tarefa_eventos_pkey" PRIMARY KEY ("seq");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_feriados"
+    ADD CONSTRAINT "tarefa_feriados_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_inbox"
+    ADD CONSTRAINT "tarefa_inbox_pkey" PRIMARY KEY ("evento_id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_modelos_aviso"
+    ADD CONSTRAINT "tarefa_modelos_aviso_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_motivos_cancelamento"
+    ADD CONSTRAINT "tarefa_motivos_cancelamento_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_papeis_vagos"
+    ADD CONSTRAINT "tarefa_papeis_vagos_pkey" PRIMARY KEY ("tarefa_id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_quadros"
+    ADD CONSTRAINT "tarefa_quadros_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_execucoes"
+    ADD CONSTRAINT "tarefa_robo_execucoes_chave_unica_key" UNIQUE ("chave_unica");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_execucoes"
+    ADD CONSTRAINT "tarefa_robo_execucoes_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_passos"
+    ADD CONSTRAINT "tarefa_robo_passos_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_versoes"
+    ADD CONSTRAINT "tarefa_robo_versoes_pkey" PRIMARY KEY ("robo_id", "versao");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robos"
+    ADD CONSTRAINT "tarefa_robos_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_rodizio_posicao"
+    ADD CONSTRAINT "tarefa_rodizio_posicao_pkey" PRIMARY KEY ("chave");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_times_dp"
+    ADD CONSTRAINT "tarefa_times_dp_pkey" PRIMARY KEY ("dp_departamento");
+
+
+
+ALTER TABLE ONLY "public"."tarefas"
+    ADD CONSTRAINT "tarefas_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE "public"."tarefas"
+    ADD CONSTRAINT "tarefas_prazo_finito" CHECK ((("prazo" IS NULL) OR "isfinite"("prazo"))) NOT VALID;
 
 
 
@@ -115451,7 +121660,63 @@ CREATE UNIQUE INDEX "_bkp_pvp_vss_20261213_id_uq" ON "public"."_bkp_pvp_vss_2026
 
 
 
+CREATE INDEX "acesso_auditoria_colaborador_idx" ON "public"."acesso_auditoria" USING "btree" ("colaborador_id", "criado_em" DESC);
+
+
+
+CREATE INDEX "acesso_auditoria_entidade_idx" ON "public"."acesso_auditoria" USING "btree" ("entidade", "entidade_id", "criado_em" DESC);
+
+
+
+CREATE INDEX "acesso_delegacao_para_idx" ON "public"."acesso_delegacao" USING "btree" ("para_colaborador", "inicio", "fim") WHERE ("revogada_em" IS NULL);
+
+
+
+CREATE INDEX "acesso_papeis_colaborador_idx" ON "public"."acesso_papeis" USING "btree" ("colaborador_id") WHERE "ativo";
+
+
+
+CREATE INDEX "acesso_papeis_papel_idx" ON "public"."acesso_papeis" USING "btree" ("papel") WHERE "ativo";
+
+
+
+CREATE UNIQUE INDEX "acesso_usuario_auth_user_id_uidx" ON "public"."acesso_usuario" USING "btree" ("auth_user_id") WHERE ("auth_user_id" IS NOT NULL);
+
+
+
+CREATE INDEX "acesso_usuario_chefe_idx" ON "public"."acesso_usuario" USING "btree" ("chefe_id");
+
+
+
+CREATE UNIQUE INDEX "acesso_usuario_colaborador_uidx" ON "public"."acesso_usuario" USING "btree" ("colaborador_id") WHERE ("colaborador_id" IS NOT NULL);
+
+
+
+CREATE UNIQUE INDEX "acesso_usuario_conta_uidx" ON "public"."acesso_usuario" USING "btree" (COALESCE("user_id", "auth_user_id")) WHERE (COALESCE("user_id", "auth_user_id") IS NOT NULL);
+
+
+
+CREATE INDEX "acesso_usuario_dp_idx" ON "public"."acesso_usuario" USING "btree" ("dp_colaborador_id");
+
+
+
+CREATE UNIQUE INDEX "acesso_usuario_dp_uidx" ON "public"."acesso_usuario" USING "btree" ("dp_colaborador_id") WHERE ("dp_colaborador_id" IS NOT NULL);
+
+
+
+CREATE INDEX "acesso_usuario_time_idx" ON "public"."acesso_usuario" USING "btree" ("time_id");
+
+
+
+CREATE UNIQUE INDEX "acesso_usuario_user_id_uidx" ON "public"."acesso_usuario" USING "btree" ("user_id") WHERE ("user_id" IS NOT NULL);
+
+
+
 CREATE INDEX "cat_ancestors_anc_idx" ON "public"."category_ancestors" USING "btree" ("ancestor_id");
+
+
+
+CREATE INDEX "chave_mestra_alvo_entidade_idx" ON "public"."chave_mestra_alvo" USING "btree" ("entidade");
 
 
 
@@ -115487,7 +121752,59 @@ CREATE UNIQUE INDEX "consent_logs_user_kind_version_uidx" ON "public"."consent_l
 
 
 
+CREATE INDEX "crm_deal_items_deal_id_idx" ON "public"."crm_deal_items" USING "btree" ("deal_id");
+
+
+
+CREATE UNIQUE INDEX "crm_deal_items_deal_quote_item_key" ON "public"."crm_deal_items" USING "btree" ("deal_id", "quote_item_id");
+
+
+
+CREATE INDEX "crm_deals_ativos_idx" ON "public"."crm_deals" USING "btree" ("id") WHERE ("deleted_at" IS NULL);
+
+
+
+CREATE INDEX "crm_deals_client_idx" ON "public"."crm_deals" USING "btree" ("client_id");
+
+
+
+CREATE INDEX "crm_deals_created_at_idx" ON "public"."crm_deals" USING "btree" ("created_at" DESC);
+
+
+
+CREATE UNIQUE INDEX "crm_deals_deal_number_key" ON "public"."crm_deals" USING "btree" ("deal_number");
+
+
+
+CREATE UNIQUE INDEX "crm_deals_quote_id_unique" ON "public"."crm_deals" USING "btree" ("quote_id") WHERE ("quote_id" IS NOT NULL);
+
+
+
+CREATE INDEX "crm_deals_seller_idx" ON "public"."crm_deals" USING "btree" ("seller_id");
+
+
+
+CREATE INDEX "crm_deals_stage_idx" ON "public"."crm_deals" USING "btree" ("stage");
+
+
+
 CREATE UNIQUE INDEX "custom_kits_one_pinned_per_user_idx" ON "public"."custom_kits" USING "btree" ("user_id") WHERE "is_pinned";
+
+
+
+CREATE INDEX "evento_inbox_erros_abertos_idx" ON "public"."evento_inbox_erros" USING "btree" ("ultimo_em" DESC) WHERE ("resolvido_em" IS NULL);
+
+
+
+CREATE INDEX "evento_inbox_tipo_idx" ON "public"."evento_inbox" USING "btree" ("tipo", "recebido_em");
+
+
+
+CREATE INDEX "evento_publicacao_falha_aberta_idx" ON "public"."evento_publicacao_falha" USING "btree" ("tipo", "id") WHERE ("republicado_em" IS NULL);
+
+
+
+CREATE INDEX "evento_publicacao_falha_vez_idx" ON "public"."evento_publicacao_falha" USING "btree" ("criado_em" DESC);
 
 
 
@@ -116828,6 +123145,14 @@ CREATE INDEX "idx_pi_canonical" ON "public"."product_images" USING "btree" ("can
 
 
 CREATE INDEX "idx_pi_cf_sync_status" ON "public"."product_images" USING "btree" ("cf_sync_status") WHERE ("cf_sync_status" <> 'verified'::"text");
+
+
+
+CREATE INDEX "idx_pi_content_hash" ON "public"."product_images" USING "btree" ("content_hash") WHERE ("content_hash" IS NOT NULL);
+
+
+
+COMMENT ON INDEX "public"."idx_pi_content_hash" IS 'Usado pelo gatilho fn_autolink_canonical_on_content_hash a cada troca de content_hash. Nao remover como "sem uso": sem ele cada troca le a tabela inteira (20261226090000).';
 
 
 
@@ -118197,6 +124522,26 @@ CREATE UNIQUE INDEX "mv_supplier_reliability_supplier_id_idx" ON "public"."mv_su
 
 
 
+CREATE INDEX "outbox_entregas_destino_idx" ON "public"."outbox_entregas" USING "btree" ("destino");
+
+
+
+CREATE INDEX "outbox_entregas_evento_idx" ON "public"."outbox_entregas" USING "btree" ("evento_id");
+
+
+
+CREATE INDEX "outbox_entregas_vez_idx" ON "public"."outbox_entregas" USING "btree" ("proxima_tentativa_em") WHERE ("status" = ANY (ARRAY['pendente'::"text", 'enviando'::"text", 'erro'::"text"]));
+
+
+
+CREATE UNIQUE INDEX "outbox_tipo_chave_idx" ON "public"."outbox" USING "btree" ("tipo", "chave_unica") WHERE ("chave_unica" IS NOT NULL);
+
+
+
+CREATE INDEX "outbox_tipo_idx" ON "public"."outbox" USING "btree" ("tipo", "ocorrido_em");
+
+
+
 CREATE UNIQUE INDEX "password_reset_requests_one_pending_per_email" ON "public"."password_reset_requests" USING "btree" ("lower"("email")) WHERE ("status" = 'pending'::"text");
 
 
@@ -118281,6 +124626,14 @@ CREATE INDEX "products_main_category_id_idx" ON "public"."products" USING "btree
 
 
 
+CREATE INDEX "quote_client_sends_org_idx" ON "public"."quote_client_sends" USING "btree" ("organization_id", "sent_at" DESC);
+
+
+
+CREATE INDEX "quote_client_sends_quote_idx" ON "public"."quote_client_sends" USING "btree" ("quote_id", "sent_at" DESC);
+
+
+
 CREATE INDEX "quote_comments_parent_quote_idx" ON "public"."quote_comments" USING "btree" ("parent_id", "quote_id") WHERE ("parent_id" IS NOT NULL);
 
 
@@ -118293,7 +124646,31 @@ CREATE INDEX "quote_comments_user_id_idx" ON "public"."quote_comments" USING "bt
 
 
 
+CREATE INDEX "quotes_crm_deal_id_idx" ON "public"."quotes" USING "btree" ("crm_deal_id");
+
+
+
 CREATE UNIQUE INDEX "recently_viewed_products_user_product_uidx" ON "public"."recently_viewed_products" USING "btree" ("user_id", "product_id");
+
+
+
+CREATE UNIQUE INDEX "regras_tarefa_chave_idx" ON "public"."regras_tarefa" USING "btree" ("quadro_id", "chave_regra") WHERE ("chave_regra" IS NOT NULL);
+
+
+
+CREATE INDEX "regras_tarefa_coluna_id_idx" ON "public"."regras_tarefa" USING "btree" ("coluna_id");
+
+
+
+CREATE INDEX "regras_tarefa_conclusao_idx" ON "public"."regras_tarefa" USING "btree" ("evento_conclusao") WHERE "ativa";
+
+
+
+CREATE INDEX "regras_tarefa_evento_idx" ON "public"."regras_tarefa" USING "btree" ("evento") WHERE "ativa";
+
+
+
+CREATE INDEX "regras_tarefa_quadro_id_idx" ON "public"."regras_tarefa" USING "btree" ("quadro_id");
 
 
 
@@ -118326,6 +124703,126 @@ CREATE INDEX "stock_notes_variant_idx" ON "public"."stock_notes" USING "btree" (
 
 
 CREATE UNIQUE INDEX "suppliers_cnpj_org_uniq" ON "public"."suppliers" USING "btree" ("organization_id", "cnpj") NULLS NOT DISTINCT WHERE ("cnpj" IS NOT NULL);
+
+
+
+CREATE INDEX "tarefa_anexos_tarefa_idx" ON "public"."tarefa_anexos" USING "btree" ("tarefa_id");
+
+
+
+CREATE INDEX "tarefa_checklist_tarefa_idx" ON "public"."tarefa_checklist" USING "btree" ("tarefa_id", "posicao");
+
+
+
+CREATE INDEX "tarefa_colunas_quadro_idx" ON "public"."tarefa_colunas" USING "btree" ("quadro_id", "posicao");
+
+
+
+CREATE INDEX "tarefa_comentarios_tarefa_idx" ON "public"."tarefa_comentarios" USING "btree" ("tarefa_id", "criado_em");
+
+
+
+CREATE INDEX "tarefa_eventos_tarefa_idx" ON "public"."tarefa_eventos" USING "btree" ("tarefa_id", "seq");
+
+
+
+CREATE INDEX "tarefa_feriados_data_ativos_idx" ON "public"."tarefa_feriados" USING "btree" ("data") WHERE ("removido_em" IS NULL);
+
+
+
+CREATE UNIQUE INDEX "tarefa_feriados_dp_feriado_id_uk" ON "public"."tarefa_feriados" USING "btree" ("dp_feriado_id") WHERE ("dp_feriado_id" IS NOT NULL);
+
+
+
+CREATE UNIQUE INDEX "tarefa_feriados_sem_id_uk" ON "public"."tarefa_feriados" USING "btree" ("data", COALESCE("lower"("btrim"("uf")), ''::"text"), COALESCE("lower"("btrim"("cidade")), ''::"text")) WHERE ("dp_feriado_id" IS NULL);
+
+
+
+CREATE INDEX "tarefa_motivos_cancelamento_quadro_id_idx" ON "public"."tarefa_motivos_cancelamento" USING "btree" ("quadro_id");
+
+
+
+CREATE UNIQUE INDEX "tarefa_motivos_cancelamento_uidx" ON "public"."tarefa_motivos_cancelamento" USING "btree" (COALESCE("quadro_id", '00000000-0000-0000-0000-000000000000'::"uuid"), "lower"("btrim"("motivo")));
+
+
+
+CREATE UNIQUE INDEX "tarefa_papeis_vagos_aberta_uidx" ON "public"."tarefa_papeis_vagos" USING "btree" ("papel", "escopo") WHERE ("fechada_em" IS NULL);
+
+
+
+CREATE INDEX "tarefa_quadros_sistema_idx" ON "public"."tarefa_quadros" USING "btree" ("sistema", "posicao") WHERE "ativo";
+
+
+
+CREATE UNIQUE INDEX "tarefa_quadros_slug_uidx" ON "public"."tarefa_quadros" USING "btree" ("sistema", "slug") WHERE ("slug" IS NOT NULL);
+
+
+
+CREATE INDEX "tarefa_robo_execucoes_fila_idx" ON "public"."tarefa_robo_execucoes" USING "btree" ("proxima_em") WHERE ("status" = ANY (ARRAY['pendente'::"text", 'erro'::"text"]));
+
+
+
+CREATE INDEX "tarefa_robo_execucoes_robo_id_idx" ON "public"."tarefa_robo_execucoes" USING "btree" ("robo_id");
+
+
+
+CREATE INDEX "tarefa_robo_execucoes_tarefa_alerta_id_idx" ON "public"."tarefa_robo_execucoes" USING "btree" ("tarefa_alerta_id");
+
+
+
+CREATE INDEX "tarefa_robo_execucoes_tarefa_idx" ON "public"."tarefa_robo_execucoes" USING "btree" ("tarefa_id", "criado_em");
+
+
+
+CREATE INDEX "tarefa_robo_passos_execucao_idx" ON "public"."tarefa_robo_passos" USING "btree" ("execucao_id", "tentativa", "ordem");
+
+
+
+CREATE INDEX "tarefa_robos_coluna_id_idx" ON "public"."tarefa_robos" USING "btree" ("coluna_id");
+
+
+
+CREATE INDEX "tarefa_robos_evento_idx" ON "public"."tarefa_robos" USING "btree" ("evento") WHERE ("ativo" AND ("gatilho" = 'evento'::"text"));
+
+
+
+CREATE INDEX "tarefa_robos_quadro_id_idx" ON "public"."tarefa_robos" USING "btree" ("quadro_id");
+
+
+
+CREATE INDEX "tarefa_robos_quadro_idx" ON "public"."tarefa_robos" USING "btree" ("quadro_id", "gatilho") WHERE "ativo";
+
+
+
+CREATE INDEX "tarefa_robos_regra_id_idx" ON "public"."tarefa_robos" USING "btree" ("regra_id");
+
+
+
+CREATE UNIQUE INDEX "tarefas_chave_idempotencia_uidx" ON "public"."tarefas" USING "btree" ("chave_idempotencia") WHERE ("chave_idempotencia" IS NOT NULL);
+
+
+
+CREATE INDEX "tarefas_coluna_id_idx" ON "public"."tarefas" USING "btree" ("coluna_id");
+
+
+
+CREATE INDEX "tarefas_coluna_retida_id_idx" ON "public"."tarefas" USING "btree" ("coluna_retida_id");
+
+
+
+CREATE INDEX "tarefas_quadro_idx" ON "public"."tarefas" USING "btree" ("quadro_id", "coluna_id", "posicao");
+
+
+
+CREATE INDEX "tarefas_regra_idx" ON "public"."tarefas" USING "btree" ("regra_id");
+
+
+
+CREATE INDEX "tarefas_responsavel_idx" ON "public"."tarefas" USING "btree" ("responsavel_id", "status");
+
+
+
+CREATE INDEX "tarefas_time_fila_idx" ON "public"."tarefas" USING "btree" ("time_id", "status") WHERE ("responsavel_id" IS NULL);
 
 
 
@@ -118863,10 +125360,6 @@ CREATE OR REPLACE TRIGGER "set_magic_up_public_shares_updated_at" BEFORE UPDATE 
 
 
 
-CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "archive"."notification_templates" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
-
-
-
 CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "archive"."push_subscriptions" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
 
 
@@ -119063,6 +125556,10 @@ CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."no
 
 
 
+CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."notification_templates" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
+
+
+
 CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."order_items" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
 
 
@@ -119220,6 +125717,42 @@ CREATE OR REPLACE TRIGGER "suppliers_api_credentials_guard_trg" BEFORE INSERT OR
 
 
 CREATE OR REPLACE TRIGGER "sync_external_connections_on_credential_change" AFTER INSERT OR DELETE OR UPDATE ON "public"."integration_credentials" FOR EACH ROW EXECUTE FUNCTION "public"."trg_sync_external_connections"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_antes_de_gravar" BEFORE INSERT OR UPDATE ON "public"."tarefas" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_antes_de_gravar"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_conferir_checklist" BEFORE UPDATE ON "public"."tarefas" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_conferir_checklist"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_conferir_coluna" BEFORE INSERT OR UPDATE ON "public"."tarefas" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_conferir_coluna"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_conferir_fechamento" BEFORE INSERT OR UPDATE ON "public"."tarefas" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_conferir_fechamento"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_registrar_evento" AFTER INSERT OR UPDATE ON "public"."tarefas" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_registrar_evento"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_robo_antes_de_gravar" BEFORE INSERT OR UPDATE ON "public"."tarefa_robos" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_robo_antes_de_gravar"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_robo_guardar_versao" AFTER INSERT OR UPDATE ON "public"."tarefa_robos" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_robo_guardar_versao"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_robos_disparar" AFTER INSERT OR UPDATE ON "public"."tarefas" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_robos_disparar"();
+
+
+
+CREATE OR REPLACE TRIGGER "tarefas_robos_disparar_comentario" AFTER INSERT ON "public"."tarefa_comentarios" FOR EACH ROW EXECUTE FUNCTION "public"."tarefas_robos_disparar_comentario"();
 
 
 
@@ -119460,7 +125993,7 @@ CREATE OR REPLACE TRIGGER "trg_auto_classify_kit" BEFORE INSERT OR UPDATE OF "na
 
 
 
-CREATE OR REPLACE TRIGGER "trg_auto_classify_product" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id")))) EXECUTE FUNCTION "public"."fn_trigger_auto_classify_product"();
+CREATE OR REPLACE TRIGGER "trg_auto_classify_product" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id")))) EXECUTE FUNCTION "public"."fn_trigger_auto_classify_product"();
 
 
 
@@ -119666,6 +126199,10 @@ CREATE OR REPLACE TRIGGER "trg_crm_callback_events_updated_at" BEFORE UPDATE ON 
 
 
 
+CREATE OR REPLACE TRIGGER "trg_crm_deal_preserva_orcamento" BEFORE UPDATE OF "quote_id" ON "public"."crm_deals" FOR EACH ROW WHEN ((("old"."quote_id" IS NOT NULL) AND ("new"."quote_id" IS NULL))) EXECUTE FUNCTION "public"."fn_crm_deal_preserva_orcamento_removido"();
+
+
+
 CREATE OR REPLACE TRIGGER "trg_csp_insert" AFTER INSERT ON "public"."variant_supplier_sources" FOR EACH ROW EXECUTE FUNCTION "public"."fn_capture_supplier_promise"();
 
 
@@ -119754,7 +126291,11 @@ CREATE OR REPLACE TRIGGER "trg_ensure_seller_discount_limit" AFTER INSERT OR UPD
 
 
 
-CREATE OR REPLACE TRIGGER "trg_extract_materials_from_name" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND (("new"."materials" IS NULL) OR ("new"."materials" = '[]'::"jsonb")) AND ("new"."name" IS NOT NULL))) EXECUTE FUNCTION "public"."fn_trigger_extract_materials_from_name"();
+CREATE OR REPLACE TRIGGER "trg_evento_inbox_processar" AFTER INSERT ON "public"."evento_inbox" FOR EACH ROW EXECUTE FUNCTION "public"."evento_inbox_ao_receber"();
+
+
+
+CREATE OR REPLACE TRIGGER "trg_extract_materials_from_name" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND (("new"."materials" IS NULL) OR ("new"."materials" = '[]'::"jsonb")) AND ("new"."name" IS NOT NULL))) EXECUTE FUNCTION "public"."fn_trigger_extract_materials_from_name"();
 
 
 
@@ -120210,7 +126751,7 @@ CREATE OR REPLACE TRIGGER "trg_prod_tgt_updated" BEFORE UPDATE ON "public"."prod
 
 
 
-CREATE OR REPLACE TRIGGER "trg_product_automation" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN ((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false))) EXECUTE FUNCTION "public"."fn_trigger_product_automation"();
+CREATE OR REPLACE TRIGGER "trg_product_automation" AFTER INSERT OR UPDATE ON "public"."products" FOR EACH ROW WHEN ((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false))) EXECUTE FUNCTION "public"."fn_trigger_product_automation"();
 
 
 
@@ -120306,7 +126847,7 @@ CREATE OR REPLACE TRIGGER "trg_product_views_insert" AFTER INSERT ON "public"."p
 
 
 
-CREATE OR REPLACE TRIGGER "trg_products_auto_materials" AFTER UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND ("old"."materials" IS DISTINCT FROM "new"."materials") AND ("new"."materials" IS NOT NULL) AND ("new"."materials" <> '[]'::"jsonb"))) EXECUTE FUNCTION "public"."trg_auto_process_product_materials"();
+CREATE OR REPLACE TRIGGER "trg_products_auto_materials" AFTER UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND ("old"."materials" IS DISTINCT FROM "new"."materials") AND ("new"."materials" IS NOT NULL) AND ("new"."materials" <> '[]'::"jsonb"))) EXECUTE FUNCTION "public"."trg_auto_process_product_materials"();
 
 
 
@@ -120326,7 +126867,7 @@ CREATE OR REPLACE TRIGGER "trg_products_search_vector" BEFORE INSERT OR UPDATE O
 
 
 
-CREATE OR REPLACE TRIGGER "trg_products_seo_autofill" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE(("current_setting"('app.bulk_import_mode'::"text", true))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id") OR ("old"."meta_title" IS DISTINCT FROM "new"."meta_title")))) EXECUTE FUNCTION "public"."trg_products_seo_autofill"();
+CREATE OR REPLACE TRIGGER "trg_products_seo_autofill" BEFORE UPDATE ON "public"."products" FOR EACH ROW WHEN (((NOT COALESCE((NULLIF("current_setting"('app.bulk_import_mode'::"text", true), ''::"text"))::boolean, false)) AND (("old"."name" IS DISTINCT FROM "new"."name") OR ("old"."main_category_id" IS DISTINCT FROM "new"."main_category_id") OR ("old"."meta_title" IS DISTINCT FROM "new"."meta_title")))) EXECUTE FUNCTION "public"."trg_products_seo_autofill"();
 
 
 
@@ -121124,6 +127665,11 @@ ALTER TABLE ONLY "public"."product_deactivation_tokens"
 
 
 
+ALTER TABLE ONLY "public"."acesso_usuario"
+    ADD CONSTRAINT "acesso_usuario_chefe_fk" FOREIGN KEY ("chefe_id") REFERENCES "public"."acesso_usuario"("colaborador_id") NOT VALID;
+
+
+
 ALTER TABLE ONLY "public"."ai_enrichment_queue"
     ADD CONSTRAINT "ai_enrichment_queue_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE CASCADE;
 
@@ -121339,6 +127885,11 @@ ALTER TABLE ONLY "public"."category_variation_types"
 
 
 
+ALTER TABLE ONLY "public"."chave_mestra_alvo"
+    ADD CONSTRAINT "chave_mestra_alvo_entidade_fkey" FOREIGN KEY ("entidade") REFERENCES "public"."chave_mestra_registro"("entidade");
+
+
+
 ALTER TABLE ONLY "public"."ci_vitality_alerts"
     ADD CONSTRAINT "ci_vitality_alerts_snapshot_id_fkey" FOREIGN KEY ("snapshot_id") REFERENCES "public"."ci_vitality_snapshots"("id") ON DELETE SET NULL;
 
@@ -121459,6 +128010,16 @@ ALTER TABLE ONLY "public"."content_articles"
 
 
 
+ALTER TABLE ONLY "public"."crm_deal_items"
+    ADD CONSTRAINT "crm_deal_items_deal_id_fkey" FOREIGN KEY ("deal_id") REFERENCES "public"."crm_deals"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."crm_deals"
+    ADD CONSTRAINT "crm_deals_quote_id_fkey" FOREIGN KEY ("quote_id") REFERENCES "public"."quotes"("id") ON DELETE SET NULL;
+
+
+
 ALTER TABLE ONLY "public"."crm_seller_identity_links"
     ADD CONSTRAINT "crm_seller_identity_links_auth_user_id_fkey" FOREIGN KEY ("auth_user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
@@ -121511,6 +128072,11 @@ ALTER TABLE ONLY "public"."edge_function_invocations"
 
 ALTER TABLE ONLY "public"."enrichment_log"
     ADD CONSTRAINT "enrichment_log_contact_id_fkey" FOREIGN KEY ("contact_id") REFERENCES "public"."enriched_contacts"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "public"."evento_inbox_erros"
+    ADD CONSTRAINT "evento_inbox_erros_evento_id_fkey" FOREIGN KEY ("evento_id") REFERENCES "public"."evento_inbox"("evento_id") ON DELETE CASCADE;
 
 
 
@@ -122034,6 +128600,11 @@ ALTER TABLE ONLY "public"."mcp_key_auto_revocations"
 
 
 
+ALTER TABLE ONLY "public"."mfa_exemptions"
+    ADD CONSTRAINT "mfa_exemptions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
 ALTER TABLE ONLY "public"."mockup_approval_links"
     ADD CONSTRAINT "mockup_approval_links_job_id_fkey" FOREIGN KEY ("job_id") REFERENCES "public"."mockup_generation_jobs"("id") ON DELETE CASCADE;
 
@@ -122126,6 +128697,16 @@ ALTER TABLE ONLY "public"."orders"
 
 ALTER TABLE ONLY "public"."organization_members"
     ADD CONSTRAINT "organization_members_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."outbox_entregas"
+    ADD CONSTRAINT "outbox_entregas_destino_fkey" FOREIGN KEY ("destino") REFERENCES "public"."evento_destinos"("nome");
+
+
+
+ALTER TABLE ONLY "public"."outbox_entregas"
+    ADD CONSTRAINT "outbox_entregas_evento_id_fkey" FOREIGN KEY ("evento_id") REFERENCES "public"."outbox"("evento_id");
 
 
 
@@ -122814,6 +129395,16 @@ ALTER TABLE ONLY "public"."quote_approval_tokens"
 
 
 
+ALTER TABLE ONLY "public"."quote_client_sends"
+    ADD CONSTRAINT "quote_client_sends_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id");
+
+
+
+ALTER TABLE ONLY "public"."quote_client_sends"
+    ADD CONSTRAINT "quote_client_sends_quote_id_fkey" FOREIGN KEY ("quote_id") REFERENCES "public"."quotes"("id") ON DELETE SET NULL;
+
+
+
 ALTER TABLE ONLY "public"."quote_comments"
     ADD CONSTRAINT "quote_comments_parent_quote_fkey" FOREIGN KEY ("parent_id", "quote_id") REFERENCES "public"."quote_comments"("id", "quote_id") ON DELETE RESTRICT;
 
@@ -122890,6 +129481,11 @@ ALTER TABLE ONLY "public"."quotes"
 
 
 ALTER TABLE ONLY "public"."quotes"
+    ADD CONSTRAINT "quotes_crm_deal_id_fkey" FOREIGN KEY ("crm_deal_id") REFERENCES "public"."crm_deals"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "public"."quotes"
     ADD CONSTRAINT "quotes_issuer_company_id_fkey" FOREIGN KEY ("issuer_company_id") REFERENCES "public"."issuer_companies"("id") ON DELETE RESTRICT;
 
 
@@ -122911,6 +129507,16 @@ ALTER TABLE ONLY "public"."quotes"
 
 ALTER TABLE ONLY "public"."ramo_atividade_filho"
     ADD CONSTRAINT "ramo_atividade_filho_ramo_atividade_id_fkey" FOREIGN KEY ("ramo_atividade_id") REFERENCES "public"."ramo_atividade"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."regras_tarefa"
+    ADD CONSTRAINT "regras_tarefa_coluna_id_fkey" FOREIGN KEY ("coluna_id") REFERENCES "public"."tarefa_colunas"("id");
+
+
+
+ALTER TABLE ONLY "public"."regras_tarefa"
+    ADD CONSTRAINT "regras_tarefa_quadro_id_fkey" FOREIGN KEY ("quadro_id") REFERENCES "public"."tarefa_quadros"("id");
 
 
 
@@ -123176,6 +129782,101 @@ ALTER TABLE ONLY "public"."tabela_preco_gravacao_oficial_faixa"
 
 ALTER TABLE ONLY "public"."tags"
     ADD CONSTRAINT "tags_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_anexos"
+    ADD CONSTRAINT "tarefa_anexos_tarefa_id_fkey" FOREIGN KEY ("tarefa_id") REFERENCES "public"."tarefas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_checklist"
+    ADD CONSTRAINT "tarefa_checklist_tarefa_id_fkey" FOREIGN KEY ("tarefa_id") REFERENCES "public"."tarefas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_colunas"
+    ADD CONSTRAINT "tarefa_colunas_quadro_id_fkey" FOREIGN KEY ("quadro_id") REFERENCES "public"."tarefa_quadros"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_comentarios"
+    ADD CONSTRAINT "tarefa_comentarios_tarefa_id_fkey" FOREIGN KEY ("tarefa_id") REFERENCES "public"."tarefas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_eventos"
+    ADD CONSTRAINT "tarefa_eventos_tarefa_id_fkey" FOREIGN KEY ("tarefa_id") REFERENCES "public"."tarefas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_motivos_cancelamento"
+    ADD CONSTRAINT "tarefa_motivos_cancelamento_quadro_id_fkey" FOREIGN KEY ("quadro_id") REFERENCES "public"."tarefa_quadros"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_papeis_vagos"
+    ADD CONSTRAINT "tarefa_papeis_vagos_tarefa_id_fkey" FOREIGN KEY ("tarefa_id") REFERENCES "public"."tarefas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_execucoes"
+    ADD CONSTRAINT "tarefa_robo_execucoes_robo_id_fkey" FOREIGN KEY ("robo_id") REFERENCES "public"."tarefa_robos"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_execucoes"
+    ADD CONSTRAINT "tarefa_robo_execucoes_tarefa_alerta_id_fkey" FOREIGN KEY ("tarefa_alerta_id") REFERENCES "public"."tarefas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_execucoes"
+    ADD CONSTRAINT "tarefa_robo_execucoes_tarefa_id_fkey" FOREIGN KEY ("tarefa_id") REFERENCES "public"."tarefas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_passos"
+    ADD CONSTRAINT "tarefa_robo_passos_execucao_id_fkey" FOREIGN KEY ("execucao_id") REFERENCES "public"."tarefa_robo_execucoes"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robo_versoes"
+    ADD CONSTRAINT "tarefa_robo_versoes_robo_id_fkey" FOREIGN KEY ("robo_id") REFERENCES "public"."tarefa_robos"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robos"
+    ADD CONSTRAINT "tarefa_robos_coluna_id_fkey" FOREIGN KEY ("coluna_id") REFERENCES "public"."tarefa_colunas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robos"
+    ADD CONSTRAINT "tarefa_robos_quadro_id_fkey" FOREIGN KEY ("quadro_id") REFERENCES "public"."tarefa_quadros"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefa_robos"
+    ADD CONSTRAINT "tarefa_robos_regra_id_fkey" FOREIGN KEY ("regra_id") REFERENCES "public"."regras_tarefa"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefas"
+    ADD CONSTRAINT "tarefas_coluna_id_fkey" FOREIGN KEY ("coluna_id") REFERENCES "public"."tarefa_colunas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefas"
+    ADD CONSTRAINT "tarefas_coluna_retida_id_fkey" FOREIGN KEY ("coluna_retida_id") REFERENCES "public"."tarefa_colunas"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefas"
+    ADD CONSTRAINT "tarefas_quadro_id_fkey" FOREIGN KEY ("quadro_id") REFERENCES "public"."tarefa_quadros"("id");
+
+
+
+ALTER TABLE ONLY "public"."tarefas"
+    ADD CONSTRAINT "tarefas_regra_id_fkey" FOREIGN KEY ("regra_id") REFERENCES "public"."regras_tarefa"("id");
 
 
 
@@ -123468,29 +130169,6 @@ ALTER TABLE "archive"."magic_up_public_shares" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "no_direct_insert_reactions" ON "archive"."comparison_reactions" FOR INSERT WITH CHECK (false);
-
-
-
-ALTER TABLE "archive"."notification_templates" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "notification_templates_delete" ON "archive"."notification_templates" FOR DELETE USING (false);
-
-
-
-CREATE POLICY "notification_templates_insert" ON "archive"."notification_templates" FOR INSERT WITH CHECK (false);
-
-
-
-CREATE POLICY "notification_templates_select" ON "archive"."notification_templates" FOR SELECT TO "authenticated" USING ("public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-COMMENT ON POLICY "notification_templates_select" ON "archive"."notification_templates" IS 'Onda 8 (B-3): apenas supervisor_or_above (dev/admin/supervisor/manager) consegue ler templates via API client. Service_role bypassa RLS automaticamente.';
-
-
-
-CREATE POLICY "notification_templates_update" ON "archive"."notification_templates" FOR UPDATE USING (false);
 
 
 
@@ -123871,9 +130549,9 @@ CREATE POLICY "Admins manage security settings" ON "public"."security_settings" 
 
 CREATE POLICY "Admins manage user IP allowlist" ON "public"."user_ip_allowlist" USING ((EXISTS ( SELECT 1
    FROM "public"."user_roles"
-  WHERE (("user_roles"."user_id" = "auth"."uid"()) AND ("user_roles"."role" = ANY (ARRAY['admin'::"public"."app_role", 'dev'::"public"."app_role"])))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE (("user_roles"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("user_roles"."role" = ANY (ARRAY['admin'::"public"."app_role", 'dev'::"public"."app_role"])))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."user_roles"
-  WHERE (("user_roles"."user_id" = "auth"."uid"()) AND ("user_roles"."role" = ANY (ARRAY['admin'::"public"."app_role", 'dev'::"public"."app_role"]))))));
+  WHERE (("user_roles"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("user_roles"."role" = ANY (ARRAY['admin'::"public"."app_role", 'dev'::"public"."app_role"]))))));
 
 
 
@@ -123946,10 +130624,6 @@ CREATE POLICY "Admins/Devs can select audit reports" ON "public"."ownership_audi
 
 
 CREATE POLICY "Admins/devs read repair logs" ON "public"."ownership_repair_logs" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'dev'::"public"."app_role")));
-
-
-
-CREATE POLICY "Anyone can request a password reset" ON "public"."password_reset_requests" FOR INSERT WITH CHECK (true);
 
 
 
@@ -124291,13 +130965,13 @@ CREATE POLICY "Sellers can manage own kit share tokens" ON "public"."kit_share_t
 
 CREATE POLICY "Sellers can view history of their quotes" ON "public"."quote_history" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."quotes"
-  WHERE (("quotes"."id" = "quote_history"."quote_id") AND ("quotes"."seller_id" = "auth"."uid"())))));
+  WHERE (("quotes"."id" = "quote_history"."quote_id") AND ("quotes"."seller_id" = ( SELECT "auth"."uid"() AS "uid"))))));
 
 
 
 CREATE POLICY "Sellers podem ver callbacks dos seus proprios orcamentos" ON "public"."crm_callback_events" FOR SELECT TO "authenticated" USING (("external_quote_id" IN ( SELECT "quotes"."id"
    FROM "public"."quotes"
-  WHERE ("quotes"."seller_id" = "auth"."uid"()))));
+  WHERE ("quotes"."seller_id" = ( SELECT "auth"."uid"() AS "uid")))));
 
 
 
@@ -124499,7 +131173,7 @@ CREATE POLICY "Users can only see their own requests" ON "public"."password_rese
 
 
 
-CREATE POLICY "Users can read own IP allowlist" ON "public"."user_ip_allowlist" FOR SELECT USING (("user_id" = "auth"."uid"()));
+CREATE POLICY "Users can read own IP allowlist" ON "public"."user_ip_allowlist" FOR SELECT USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
@@ -124770,6 +131444,12 @@ CREATE POLICY "_bkp_ppv_cor_requeue_20261220_service_select" ON "public"."_bkp_p
 ALTER TABLE "public"."_bkp_products_padronizacao_id_20261209150000" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "public"."_bkp_products_padronizacao_id_20261221" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."_bkp_profiles_org_20261206" ENABLE ROW LEVEL SECURITY;
+
+
 ALTER TABLE "public"."_bkp_pvp_products_20261213" ENABLE ROW LEVEL SECURITY;
 
 
@@ -124836,6 +131516,61 @@ CREATE POLICY "access_blocked_log_admin_read" ON "public"."access_blocked_log" F
 ALTER TABLE "public"."access_security_settings" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "public"."acesso_auditoria" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "acesso_auditoria_sem_app" ON "public"."acesso_auditoria" FOR SELECT TO "authenticated" USING (false);
+
+
+
+CREATE POLICY "acesso_auditoria_service_role" ON "public"."acesso_auditoria" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."acesso_delegacao" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "acesso_delegacao_ler_minhas" ON "public"."acesso_delegacao" FOR SELECT TO "authenticated" USING ((("para_colaborador" = "public"."acesso_meu_colaborador_id"()) OR ("de_colaborador" = "public"."acesso_meu_colaborador_id"())));
+
+
+
+CREATE POLICY "acesso_delegacao_service_role" ON "public"."acesso_delegacao" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."acesso_papeis" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "acesso_papeis_ler_proprio" ON "public"."acesso_papeis" FOR SELECT TO "authenticated" USING (("colaborador_id" = "public"."acesso_meu_colaborador_id"()));
+
+
+
+CREATE POLICY "acesso_papeis_service_role" ON "public"."acesso_papeis" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."acesso_usuario" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "acesso_usuario_atualizar_proprio" ON "public"."acesso_usuario" FOR UPDATE TO "authenticated" USING ((("user_id" = "auth"."uid"()) OR ("auth_user_id" = "auth"."uid"()))) WITH CHECK ((("user_id" = "auth"."uid"()) OR ("auth_user_id" = "auth"."uid"())));
+
+
+
+CREATE POLICY "acesso_usuario_ler_proprio" ON "public"."acesso_usuario" FOR SELECT TO "authenticated" USING ((("user_id" = "auth"."uid"()) OR ("auth_user_id" = "auth"."uid"())));
+
+
+
+CREATE POLICY "acesso_usuario_ler_time" ON "public"."acesso_usuario" FOR SELECT TO "authenticated" USING ((("time_id" IS NOT NULL) AND ("time_id" = ( SELECT "x"."time_id"
+   FROM "public"."acesso_usuario" "x"
+  WHERE (("x"."user_id" = "auth"."uid"()) OR ("x"."auth_user_id" = "auth"."uid"()))
+ LIMIT 1))));
+
+
+
+CREATE POLICY "acesso_usuario_service_role" ON "public"."acesso_usuario" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
 ALTER TABLE "public"."admin_audit_log" ENABLE ROW LEVEL SECURITY;
 
 
@@ -124855,10 +131590,10 @@ CREATE POLICY "admin_audit_log_read_admin_v5" ON "public"."admin_audit_log" FOR 
 
 
 
-CREATE POLICY "admin_audit_log_read_scoped" ON "public"."admin_audit_log" FOR SELECT TO "authenticated" USING (("public"."is_admin_strict"("auth"."uid"()) AND ("public"."is_dev"("auth"."uid"()) OR (EXISTS ( SELECT 1
+CREATE POLICY "admin_audit_log_read_scoped" ON "public"."admin_audit_log" FOR SELECT TO "authenticated" USING (("public"."is_admin_strict"(( SELECT "auth"."uid"() AS "uid")) AND ("public"."is_dev"(( SELECT "auth"."uid"() AS "uid")) OR (EXISTS ( SELECT 1
    FROM ("public"."organization_members" "om_me"
      JOIN "public"."organization_members" "om_target" ON (("om_me"."organization_id" = "om_target"."organization_id")))
-  WHERE (("om_me"."user_id" = "auth"."uid"()) AND ("om_target"."user_id" = "admin_audit_log"."user_id")))))));
+  WHERE (("om_me"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("om_target"."user_id" = "admin_audit_log"."user_id")))))));
 
 
 
@@ -125057,7 +131792,7 @@ CREATE POLICY "ai_workflows_delete_admin" ON "public"."ai_workflows" FOR DELETE 
 
 
 
-CREATE POLICY "ai_workflows_insert_admin" ON "public"."ai_workflows" FOR INSERT TO "authenticated" WITH CHECK (("public"."is_admin"() AND ("created_by" = "auth"."uid"())));
+CREATE POLICY "ai_workflows_insert_admin" ON "public"."ai_workflows" FOR INSERT TO "authenticated" WITH CHECK (("public"."is_admin"() AND ("created_by" = ( SELECT "auth"."uid"() AS "uid"))));
 
 
 
@@ -125723,6 +132458,20 @@ COMMENT ON POLICY "cde_select" ON "public"."commemorative_date_exclusions" IS 'C
 ALTER TABLE "public"."cf_recon_inflight" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "public"."chave_mestra_alvo" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "chave_mestra_alvo_service_role" ON "public"."chave_mestra_alvo" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."chave_mestra_registro" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "chave_mestra_registro_service_role" ON "public"."chave_mestra_registro" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
 ALTER TABLE "public"."ci_vitality_alerts" ENABLE ROW LEVEL SECURITY;
 
 
@@ -126062,7 +132811,7 @@ CREATE POLICY "consent_logs_select_admin" ON "public"."consent_logs" FOR SELECT 
 
 
 
-CREATE POLICY "consent_logs_select_own" ON "public"."consent_logs" FOR SELECT TO "authenticated" USING (("user_id" = "auth"."uid"()));
+CREATE POLICY "consent_logs_select_own" ON "public"."consent_logs" FOR SELECT TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
@@ -126082,6 +132831,13 @@ CREATE POLICY "content_articles_author_insert" ON "public"."content_articles" FO
 
 
 CREATE POLICY "content_articles_author_update" ON "public"."content_articles" FOR UPDATE TO "authenticated" USING (("author_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK (("author_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
+
+
+
+ALTER TABLE "public"."contratos_produzidos" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "contratos_produzidos_service_role" ON "public"."contratos_produzidos" TO "service_role" USING (true) WITH CHECK (true);
 
 
 
@@ -126117,6 +132873,24 @@ CREATE POLICY "cpa_select_auth" ON "public"."category_print_areas" FOR SELECT TO
 
 
 ALTER TABLE "public"."crm_callback_events" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."crm_deal_items" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "crm_deal_items_select_from_deal" ON "public"."crm_deal_items" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM "public"."crm_deals" "d"
+  WHERE ("d"."id" = "crm_deal_items"."deal_id"))));
+
+
+
+ALTER TABLE "public"."crm_deals" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "crm_deals_select_linked" ON "public"."crm_deals" FOR SELECT TO "authenticated" USING ((("deleted_at" IS NULL) AND ("public"."is_coord_or_above"(( SELECT "auth"."uid"() AS "uid")) OR "public"."is_supervisor_or_above"(( SELECT "auth"."uid"() AS "uid")) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR (EXISTS ( SELECT 1
+   FROM "public"."quotes" "q"
+  WHERE (("q"."id" = "crm_deals"."quote_id") AND (("q"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("q"."created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("q"."assigned_to" = ( SELECT "auth"."uid"() AS "uid")))))))));
+
 
 
 ALTER TABLE "public"."crm_seller_identity_links" ENABLE ROW LEVEL SECURITY;
@@ -126253,6 +133027,34 @@ ALTER TABLE "public"."enrichment_log" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."esteira_rpcs_protegidas" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."evento_destinos" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "evento_destinos_service_role" ON "public"."evento_destinos" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."evento_inbox" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."evento_inbox_erros" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "evento_inbox_erros_service_role" ON "public"."evento_inbox_erros" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+CREATE POLICY "evento_inbox_service_role" ON "public"."evento_inbox" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."evento_publicacao_falha" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "evento_publicacao_falha_service_role" ON "public"."evento_publicacao_falha" TO "service_role" USING (true) WITH CHECK (true);
+
 
 
 ALTER TABLE "public"."expert_conversations" ENABLE ROW LEVEL SECURITY;
@@ -127146,6 +133948,17 @@ COMMENT ON POLICY "me_select" ON "public"."material_equivalences" IS 'Catálogo 
 ALTER TABLE "public"."medallion_coverage_snapshots" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "public"."mfa_exemptions" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "mfa_exemptions_select_admin" ON "public"."mfa_exemptions" FOR SELECT TO "authenticated" USING ("public"."has_role"("auth"."uid"(), 'admin'::"public"."app_role"));
+
+
+
+CREATE POLICY "mfa_exemptions_select_self" ON "public"."mfa_exemptions" FOR SELECT TO "authenticated" USING (("user_id" = "auth"."uid"()));
+
+
+
 CREATE POLICY "mgj_delete_dev" ON "public"."mockup_generation_jobs" FOR DELETE TO "authenticated" USING ("public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
@@ -127260,6 +134073,29 @@ CREATE POLICY "notification_preferences_update" ON "public"."notification_prefer
 
 
 
+ALTER TABLE "public"."notification_templates" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "notification_templates_delete" ON "public"."notification_templates" FOR DELETE USING (false);
+
+
+
+CREATE POLICY "notification_templates_insert" ON "public"."notification_templates" FOR INSERT WITH CHECK (false);
+
+
+
+CREATE POLICY "notification_templates_select" ON "public"."notification_templates" FOR SELECT TO "authenticated" USING ("public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
+
+
+
+COMMENT ON POLICY "notification_templates_select" ON "public"."notification_templates" IS 'Onda 8 (B-3): apenas supervisor_or_above (dev/admin/supervisor/manager) consegue ler templates via API client. Service_role bypassa RLS automaticamente.';
+
+
+
+CREATE POLICY "notification_templates_update" ON "public"."notification_templates" FOR UPDATE USING (false);
+
+
+
 ALTER TABLE "public"."notifications" ENABLE ROW LEVEL SECURITY;
 
 
@@ -127283,8 +134119,8 @@ CREATE POLICY "order_items_delete" ON "public"."order_items" FOR DELETE USING ((
 
 CREATE POLICY "order_items_delete_v7" ON "public"."order_items" FOR DELETE TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = "auth"."uid"()) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
-           FROM "public"."get_user_org_ids"("auth"."uid"()) "get_user_org_ids"("organization_id"))) OR "public"."is_admin_strict"("auth"."uid"()))))));
+  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
+           FROM "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) "get_user_org_ids"("organization_id"))) OR "public"."is_admin_strict"(( SELECT "auth"."uid"() AS "uid")))))));
 
 
 
@@ -127296,8 +134132,8 @@ CREATE POLICY "order_items_insert" ON "public"."order_items" FOR INSERT TO "auth
 
 CREATE POLICY "order_items_insert_v7" ON "public"."order_items" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = "auth"."uid"()) OR ("o"."created_by" = "auth"."uid"()) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
-           FROM "public"."get_user_org_ids"("auth"."uid"()) "get_user_org_ids"("organization_id"))))))));
+  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("o"."created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
+           FROM "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) "get_user_org_ids"("organization_id"))))))));
 
 
 
@@ -127309,8 +134145,8 @@ CREATE POLICY "order_items_select" ON "public"."order_items" FOR SELECT USING ((
 
 CREATE POLICY "order_items_select_v7" ON "public"."order_items" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = "auth"."uid"()) OR ("o"."client_id" = "auth"."uid"()) OR ("o"."created_by" = "auth"."uid"()) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
-           FROM "public"."get_user_org_ids"("auth"."uid"()) "get_user_org_ids"("organization_id"))) OR "public"."can_view_all_sales"())))));
+  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("o"."client_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("o"."created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
+           FROM "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) "get_user_org_ids"("organization_id"))) OR "public"."can_view_all_sales"())))));
 
 
 
@@ -127324,8 +134160,8 @@ CREATE POLICY "order_items_update" ON "public"."order_items" FOR UPDATE USING ((
 
 CREATE POLICY "order_items_update_v7" ON "public"."order_items" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = "auth"."uid"()) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
-           FROM "public"."get_user_org_ids"("auth"."uid"()) "get_user_org_ids"("organization_id"))) OR "public"."is_admin_strict"("auth"."uid"()))))));
+  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("o"."organization_id" IN ( SELECT "get_user_org_ids"."organization_id"
+           FROM "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) "get_user_org_ids"("organization_id"))) OR "public"."is_admin_strict"(( SELECT "auth"."uid"() AS "uid")))))));
 
 
 
@@ -127389,6 +134225,20 @@ ALTER TABLE "public"."organizations" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."outbound_webhooks" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."outbox" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."outbox_entregas" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "outbox_entregas_service_role" ON "public"."outbox_entregas" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+CREATE POLICY "outbox_service_role" ON "public"."outbox" TO "service_role" USING (true) WITH CHECK (true);
+
 
 
 ALTER TABLE "public"."ownership_audit_reports" ENABLE ROW LEVEL SECURITY;
@@ -128615,6 +135465,15 @@ CREATE POLICY "query_telemetry_select_admin" ON "public"."query_telemetry" FOR S
 ALTER TABLE "public"."quote_approval_tokens" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "public"."quote_client_sends" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "quote_client_sends_select_scope" ON "public"."quote_client_sends" FOR SELECT TO "authenticated" USING (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT "auth"."uid"() AS "uid")) OR ("sent_by" = ( SELECT "auth"."uid"() AS "uid")) OR (EXISTS ( SELECT 1
+   FROM "public"."quotes" "q"
+  WHERE (("q"."id" = "quote_client_sends"."quote_id") AND (((( SELECT "auth"."uid"() AS "uid") = "q"."seller_id") OR (( SELECT "auth"."uid"() AS "uid") = "q"."created_by")) OR (( SELECT "auth"."uid"() AS "uid") = "q"."assigned_to"))))))));
+
+
+
 ALTER TABLE "public"."quote_comments" ENABLE ROW LEVEL SECURITY;
 
 
@@ -128821,6 +135680,17 @@ CREATE POLICY "ref_select_public" ON "public"."product_notebook_features" FOR SE
 
 
 CREATE POLICY "ref_select_public" ON "public"."product_notebook_specs" FOR SELECT USING (true);
+
+
+
+ALTER TABLE "public"."regras_tarefa" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "regras_tarefa_ler" ON "public"."regras_tarefa" FOR SELECT TO "authenticated" USING (("public"."tarefas_meu_colaborador_id"() IS NOT NULL));
+
+
+
+CREATE POLICY "regras_tarefa_service_role" ON "public"."regras_tarefa" TO "service_role" USING (true) WITH CHECK (true);
 
 
 
@@ -129508,6 +136378,244 @@ CREATE POLICY "tags_select_public" ON "public"."tags" FOR SELECT TO "authenticat
 
 
 
+ALTER TABLE "public"."tarefa_anexos" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_anexos_criar" ON "public"."tarefa_anexos" FOR INSERT TO "authenticated" WITH CHECK ((("enviado_por_id" = "public"."tarefas_meu_colaborador_id"()) AND "public"."tarefas_pode_na_tarefa"('editar'::"text", "tarefa_id")));
+
+
+
+CREATE POLICY "tarefa_anexos_ler" ON "public"."tarefa_anexos" FOR SELECT TO "authenticated" USING ("public"."tarefas_pode_na_tarefa"('ler'::"text", "tarefa_id"));
+
+
+
+CREATE POLICY "tarefa_anexos_service_role" ON "public"."tarefa_anexos" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_carteira" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_carteira_service_role" ON "public"."tarefa_carteira" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_checklist" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_checklist_criar" ON "public"."tarefa_checklist" FOR INSERT TO "authenticated" WITH CHECK ("public"."tarefas_pode_na_tarefa"('editar'::"text", "tarefa_id"));
+
+
+
+CREATE POLICY "tarefa_checklist_editar" ON "public"."tarefa_checklist" FOR UPDATE TO "authenticated" USING ("public"."tarefas_pode_na_tarefa"('editar'::"text", "tarefa_id")) WITH CHECK (("public"."tarefas_pode_na_tarefa"('editar'::"text", "tarefa_id") AND (("feito_por_id" IS NULL) OR ("feito_por_id" = "public"."tarefas_meu_colaborador_id"()))));
+
+
+
+CREATE POLICY "tarefa_checklist_ler" ON "public"."tarefa_checklist" FOR SELECT TO "authenticated" USING ("public"."tarefas_pode_na_tarefa"('ler'::"text", "tarefa_id"));
+
+
+
+CREATE POLICY "tarefa_checklist_service_role" ON "public"."tarefa_checklist" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_colunas" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_colunas_ler" ON "public"."tarefa_colunas" FOR SELECT TO "authenticated" USING ("public"."tarefas_pode_ver_quadro"("quadro_id"));
+
+
+
+CREATE POLICY "tarefa_colunas_service_role" ON "public"."tarefa_colunas" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_comentarios" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_comentarios_criar" ON "public"."tarefa_comentarios" FOR INSERT TO "authenticated" WITH CHECK ((("autor_tipo" = 'pessoa'::"text") AND ("robo_id" IS NULL) AND ("autor_id" = "public"."tarefas_meu_colaborador_id"()) AND "public"."tarefas_pode_na_tarefa"('comentar'::"text", "tarefa_id")));
+
+
+
+CREATE POLICY "tarefa_comentarios_ler" ON "public"."tarefa_comentarios" FOR SELECT TO "authenticated" USING ("public"."tarefas_pode_na_tarefa"('ler'::"text", "tarefa_id"));
+
+
+
+CREATE POLICY "tarefa_comentarios_service_role" ON "public"."tarefa_comentarios" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_config" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_config_ler" ON "public"."tarefa_config" FOR SELECT TO "authenticated" USING (("public"."tarefas_meu_colaborador_id"() IS NOT NULL));
+
+
+
+CREATE POLICY "tarefa_config_service_role" ON "public"."tarefa_config" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_eventos" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_eventos_ler" ON "public"."tarefa_eventos" FOR SELECT TO "authenticated" USING ("public"."tarefas_pode_na_tarefa"('ler'::"text", "tarefa_id"));
+
+
+
+CREATE POLICY "tarefa_eventos_service_role" ON "public"."tarefa_eventos" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_feriados" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_feriados_ler" ON "public"."tarefa_feriados" FOR SELECT TO "authenticated" USING (("removido_em" IS NULL));
+
+
+
+CREATE POLICY "tarefa_feriados_service_role" ON "public"."tarefa_feriados" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_inbox" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_inbox_service_role" ON "public"."tarefa_inbox" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_modelos_aviso" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_modelos_aviso_ler" ON "public"."tarefa_modelos_aviso" FOR SELECT TO "authenticated" USING (("public"."tarefas_meu_colaborador_id"() IS NOT NULL));
+
+
+
+CREATE POLICY "tarefa_modelos_aviso_service_role" ON "public"."tarefa_modelos_aviso" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_motivos_cancelamento" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_motivos_cancelamento_ler" ON "public"."tarefa_motivos_cancelamento" FOR SELECT TO "authenticated" USING (
+CASE
+    WHEN ("quadro_id" IS NULL) THEN ("public"."tarefas_meu_colaborador_id"() IS NOT NULL)
+    ELSE "public"."tarefas_pode_ver_quadro"("quadro_id")
+END);
+
+
+
+CREATE POLICY "tarefa_motivos_cancelamento_service_role" ON "public"."tarefa_motivos_cancelamento" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_papeis_vagos" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_papeis_vagos_service_role" ON "public"."tarefa_papeis_vagos" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_quadros" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_quadros_ler" ON "public"."tarefa_quadros" FOR SELECT TO "authenticated" USING ("public"."tarefas_pode_ver_quadro"("id"));
+
+
+
+CREATE POLICY "tarefa_quadros_service_role" ON "public"."tarefa_quadros" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_robo_execucoes" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_robo_execucoes_ler" ON "public"."tarefa_robo_execucoes" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM "public"."tarefa_robos" "r"
+  WHERE ("r"."id" = "tarefa_robo_execucoes"."robo_id"))));
+
+
+
+CREATE POLICY "tarefa_robo_execucoes_service_role" ON "public"."tarefa_robo_execucoes" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_robo_passos" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_robo_passos_ler" ON "public"."tarefa_robo_passos" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM "public"."tarefa_robo_execucoes" "e"
+  WHERE ("e"."id" = "tarefa_robo_passos"."execucao_id"))));
+
+
+
+CREATE POLICY "tarefa_robo_passos_service_role" ON "public"."tarefa_robo_passos" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_robo_versoes" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_robo_versoes_ler" ON "public"."tarefa_robo_versoes" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM "public"."tarefa_robos" "r"
+  WHERE ("r"."id" = "tarefa_robo_versoes"."robo_id"))));
+
+
+
+CREATE POLICY "tarefa_robo_versoes_service_role" ON "public"."tarefa_robo_versoes" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_robos" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_robos_ler" ON "public"."tarefa_robos" FOR SELECT TO "authenticated" USING ((("quadro_id" IS NOT NULL) AND "public"."tarefas_pode_ver_quadro"("quadro_id")));
+
+
+
+CREATE POLICY "tarefa_robos_service_role" ON "public"."tarefa_robos" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_rodizio_posicao" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_rodizio_posicao_service_role" ON "public"."tarefa_rodizio_posicao" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefa_times_dp" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefa_times_dp_ler" ON "public"."tarefa_times_dp" FOR SELECT TO "authenticated" USING (("public"."tarefas_meu_colaborador_id"() IS NOT NULL));
+
+
+
+CREATE POLICY "tarefa_times_dp_service_role" ON "public"."tarefa_times_dp" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+ALTER TABLE "public"."tarefas" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "tarefas_criar" ON "public"."tarefas" FOR INSERT TO "authenticated" WITH CHECK ((("criado_por_id" = "public"."tarefas_meu_colaborador_id"()) AND ("regra_id" IS NULL) AND ("conclusao" = 'manual'::"text") AND (("chave_idempotencia" IS NULL) OR "starts_with"("chave_idempotencia", (('tela:'::"text" || ("criado_por_id")::"text") || ':'::"text")))));
+
+
+
+CREATE POLICY "tarefas_editar" ON "public"."tarefas" FOR UPDATE TO "authenticated" USING ("public"."tarefas_pode"('editar'::"text", "responsavel_id", "criado_por_id", "time_id")) WITH CHECK ("public"."tarefas_pode"('editar'::"text", "responsavel_id", "criado_por_id", "time_id"));
+
+
+
+CREATE POLICY "tarefas_ler" ON "public"."tarefas" FOR SELECT TO "authenticated" USING ("public"."tarefas_pode"('ler'::"text", "responsavel_id", "criado_por_id", "time_id"));
+
+
+
+CREATE POLICY "tarefas_service_role" ON "public"."tarefas" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
 ALTER TABLE "public"."target_audiences" ENABLE ROW LEVEL SECURITY;
 
 
@@ -129680,13 +136788,13 @@ ALTER TABLE "public"."user_preferences" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."user_roles" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "user_roles_admin_manage_v4" ON "public"."user_roles" TO "authenticated" USING (("public"."is_dev"("auth"."uid"()) OR ("public"."is_admin_strict"("auth"."uid"()) AND (EXISTS ( SELECT 1
+CREATE POLICY "user_roles_admin_manage_v4" ON "public"."user_roles" TO "authenticated" USING (("public"."is_dev"(( SELECT "auth"."uid"() AS "uid")) OR ("public"."is_admin_strict"(( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
    FROM ("public"."organization_members" "om_me"
      JOIN "public"."organization_members" "om_target" ON (("om_me"."organization_id" = "om_target"."organization_id")))
-  WHERE (("om_me"."user_id" = "auth"."uid"()) AND ("om_target"."user_id" = "user_roles"."user_id"))))))) WITH CHECK (("public"."is_dev"("auth"."uid"()) OR ("public"."is_admin_strict"("auth"."uid"()) AND (EXISTS ( SELECT 1
+  WHERE (("om_me"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("om_target"."user_id" = "user_roles"."user_id"))))))) WITH CHECK (("public"."is_dev"(( SELECT "auth"."uid"() AS "uid")) OR ("public"."is_admin_strict"(( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
    FROM ("public"."organization_members" "om_me"
      JOIN "public"."organization_members" "om_target" ON (("om_me"."organization_id" = "om_target"."organization_id")))
-  WHERE (("om_me"."user_id" = "auth"."uid"()) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
+  WHERE (("om_me"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
 
 
 
@@ -129714,10 +136822,10 @@ END);
 
 
 
-CREATE POLICY "user_roles_org_admin_manage_v2" ON "public"."user_roles" TO "authenticated" USING (("public"."is_dev"("auth"."uid"()) OR ("public"."is_admin_strict"("auth"."uid"()) AND (EXISTS ( SELECT 1
+CREATE POLICY "user_roles_org_admin_manage_v2" ON "public"."user_roles" TO "authenticated" USING (("public"."is_dev"(( SELECT "auth"."uid"() AS "uid")) OR ("public"."is_admin_strict"(( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
    FROM ("public"."organization_members" "om_me"
      JOIN "public"."organization_members" "om_target" ON (("om_me"."organization_id" = "om_target"."organization_id")))
-  WHERE (("om_me"."user_id" = "auth"."uid"()) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
+  WHERE (("om_me"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
 
 
 
@@ -129733,17 +136841,17 @@ CREATE POLICY "user_roles_self_read_v4" ON "public"."user_roles" FOR SELECT TO "
 
 
 
-CREATE POLICY "user_roles_supervisor_read_v2" ON "public"."user_roles" FOR SELECT TO "authenticated" USING (("public"."is_supervisor_or_above"("auth"."uid"()) AND ("public"."is_dev"("auth"."uid"()) OR (EXISTS ( SELECT 1
+CREATE POLICY "user_roles_supervisor_read_v2" ON "public"."user_roles" FOR SELECT TO "authenticated" USING (("public"."is_supervisor_or_above"(( SELECT "auth"."uid"() AS "uid")) AND ("public"."is_dev"(( SELECT "auth"."uid"() AS "uid")) OR (EXISTS ( SELECT 1
    FROM ("public"."organization_members" "om_me"
      JOIN "public"."organization_members" "om_target" ON (("om_me"."organization_id" = "om_target"."organization_id")))
-  WHERE (("om_me"."user_id" = "auth"."uid"()) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
+  WHERE (("om_me"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
 
 
 
-CREATE POLICY "user_roles_supervisor_read_v4" ON "public"."user_roles" FOR SELECT TO "authenticated" USING (("public"."is_supervisor_or_above"("auth"."uid"()) AND ("public"."is_dev"("auth"."uid"()) OR (EXISTS ( SELECT 1
+CREATE POLICY "user_roles_supervisor_read_v4" ON "public"."user_roles" FOR SELECT TO "authenticated" USING (("public"."is_supervisor_or_above"(( SELECT "auth"."uid"() AS "uid")) AND ("public"."is_dev"(( SELECT "auth"."uid"() AS "uid")) OR (EXISTS ( SELECT 1
    FROM ("public"."organization_members" "om_me"
      JOIN "public"."organization_members" "om_target" ON (("om_me"."organization_id" = "om_target"."organization_id")))
-  WHERE (("om_me"."user_id" = "auth"."uid"()) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
+  WHERE (("om_me"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("om_target"."user_id" = "user_roles"."user_id")))))));
 
 
 
@@ -129765,7 +136873,7 @@ ALTER TABLE "public"."user_search_history" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."user_token_revocations" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "users_create_own_favorites" ON "public"."user_favorites" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = "auth"."uid"()));
+CREATE POLICY "users_create_own_favorites" ON "public"."user_favorites" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
@@ -130860,6 +137968,48 @@ GRANT ALL ON FUNCTION "public"."_get_user_primary_role"("_user_id" "uuid") TO "a
 
 
 
+REVOKE ALL ON FUNCTION "public"."acesso_auditar"("p_entidade" "text", "p_entidade_id" "text", "p_acao" "text", "p_colaborador_id" "uuid", "p_antes" "jsonb", "p_depois" "jsonb", "p_origem" "text", "p_tenant_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."acesso_auditar"("p_entidade" "text", "p_entidade_id" "text", "p_acao" "text", "p_colaborador_id" "uuid", "p_antes" "jsonb", "p_depois" "jsonb", "p_origem" "text", "p_tenant_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."acesso_auditar"("p_entidade" "text", "p_entidade_id" "text", "p_acao" "text", "p_colaborador_id" "uuid", "p_antes" "jsonb", "p_depois" "jsonb", "p_origem" "text", "p_tenant_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."acesso_chefe_id"("p_time_id" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."acesso_chefe_id"("p_time_id" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."acesso_chefe_id"("p_time_id" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."acesso_meu_colaborador_id"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."acesso_meu_colaborador_id"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."acesso_meu_colaborador_id"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."acesso_meus_papeis"("p_sistema" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."acesso_meus_papeis"("p_sistema" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."acesso_meus_papeis"("p_sistema" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."acesso_minha_conta_id"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."acesso_minha_conta_id"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."acesso_minha_conta_id"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."acesso_pode"("p_entidade" "text", "p_acao" "text", "p_alvo" "uuid", "p_time" "text", "p_sistema" "text", "p_escopo" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."acesso_pode"("p_entidade" "text", "p_acao" "text", "p_alvo" "uuid", "p_time" "text", "p_sistema" "text", "p_escopo" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."acesso_pode"("p_entidade" "text", "p_acao" "text", "p_alvo" "uuid", "p_time" "text", "p_sistema" "text", "p_escopo" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."acesso_tem_papel"("p_papel" "text", "p_sistema" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."acesso_tem_papel"("p_papel" "text", "p_sistema" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."acesso_tem_papel"("p_papel" "text", "p_sistema" "text") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."acquire_ai_quota"("_user_id" "uuid", "_function_name" "text", "_model" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."acquire_ai_quota"("_user_id" "uuid", "_function_name" "text", "_model" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."acquire_ai_quota"("_user_id" "uuid", "_function_name" "text", "_model" "text") TO "service_role";
@@ -130904,7 +138054,6 @@ GRANT ALL ON FUNCTION "public"."apply_transform"("p_value" "text", "p_transform_
 
 REVOKE ALL ON FUNCTION "public"."assert_quote_discount_integrity"("_quote_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."assert_quote_discount_integrity"("_quote_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."assert_quote_discount_integrity"("_quote_id" "uuid") TO "authenticated";
 
 
 
@@ -130981,7 +138130,6 @@ GRANT ALL ON FUNCTION "public"."auto_increment_display_order"() TO "authenticate
 
 REVOKE ALL ON FUNCTION "public"."auto_revoke_orphan_full_keys"("_source" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."auto_revoke_orphan_full_keys"("_source" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."auto_revoke_orphan_full_keys"("_source" "text") TO "authenticated";
 
 
 
@@ -131092,6 +138240,16 @@ GRANT ALL ON FUNCTION "public"."charge_mockup_credits_for_job"() TO "service_rol
 
 
 
+REVOKE ALL ON FUNCTION "public"."chaves_mestras_aplicar"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."chaves_mestras_aplicar"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."chaves_sem_dono"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."chaves_sem_dono"() TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."check_ai_quota"("_user_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."check_ai_quota"("_user_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."check_ai_quota"("_user_id" "uuid") TO "service_role";
@@ -131099,7 +138257,6 @@ GRANT ALL ON FUNCTION "public"."check_ai_quota"("_user_id" "uuid") TO "service_r
 
 
 REVOKE ALL ON FUNCTION "public"."check_auth_config_status"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."check_auth_config_status"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."check_auth_config_status"() TO "service_role";
 
 
@@ -131178,7 +138335,6 @@ GRANT ALL ON FUNCTION "public"."check_video_health"() TO "service_role";
 
 
 REVOKE ALL ON FUNCTION "public"."check_webhook_dedup"("p_webhook_id" "uuid", "p_payload_hash" "text", "p_dedup_window_seconds" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."check_webhook_dedup"("p_webhook_id" "uuid", "p_payload_hash" "text", "p_dedup_window_seconds" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."check_webhook_dedup"("p_webhook_id" "uuid", "p_payload_hash" "text", "p_dedup_window_seconds" integer) TO "service_role";
 
 
@@ -131513,13 +138669,11 @@ GRANT ALL ON FUNCTION "public"."clean_old_audit_logs"("_days" integer) TO "authe
 
 REVOKE ALL ON FUNCTION "public"."clean_old_rate_limits"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."clean_old_rate_limits"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."clean_old_rate_limits"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."cleanup_discount_test_data"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."cleanup_discount_test_data"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."cleanup_discount_test_data"() TO "authenticated";
 
 
 
@@ -131545,7 +138699,6 @@ GRANT ALL ON FUNCTION "public"."cleanup_expired_favorite_trash"() TO "service_ro
 
 REVOKE ALL ON FUNCTION "public"."cleanup_expired_novelties"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."cleanup_expired_novelties"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."cleanup_expired_novelties"() TO "authenticated";
 
 
 
@@ -131764,7 +138917,12 @@ GRANT ALL ON FUNCTION "public"."create_quote_with_discount_approval_transactiona
 
 REVOKE ALL ON FUNCTION "public"."cron_invoke_edge"("p_url_secret_name" "text", "p_body" "jsonb", "p_timeout_ms" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."cron_invoke_edge"("p_url_secret_name" "text", "p_body" "jsonb", "p_timeout_ms" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."cron_invoke_edge"("p_url_secret_name" "text", "p_body" "jsonb", "p_timeout_ms" integer) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."current_aal"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."current_aal"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."current_aal"() TO "service_role";
 
 
 
@@ -131890,6 +139048,82 @@ GRANT ALL ON FUNCTION "public"."ensure_single_primary_image"() TO "authenticated
 REVOKE ALL ON FUNCTION "public"."ensure_single_primary_video"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."ensure_single_primary_video"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."ensure_single_primary_video"() TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."evento_inbox_ao_receber"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."evento_inbox_ao_receber"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."evento_inbox_processar"("p_evento_id" "uuid", "p_processar" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."evento_inbox_processar"("p_evento_id" "uuid", "p_processar" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_cron_valido"("p_token" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_cron_valido"("p_token" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_destino_ativar"("p_nome" "text", "p_ativo" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_destino_ativar"("p_nome" "text", "p_ativo" boolean) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_destino_salvar"("p_nome" "text", "p_url" "text", "p_tipos" "text"[], "p_segredo_env" "text", "p_ativo" boolean, "p_max_tentativas" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_destino_salvar"("p_nome" "text", "p_url" "text", "p_tipos" "text"[], "p_segredo_env" "text", "p_ativo" boolean, "p_max_tentativas" integer) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_finalizar"("p_evento_id" "uuid", "p_destino" "text", "p_ok" boolean, "p_erro" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_finalizar"("p_evento_id" "uuid", "p_destino" "text", "p_ok" boolean, "p_erro" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_publicar"("p_tipo" "text", "p_origem" "text", "p_dados" "jsonb", "p_ids" "jsonb", "p_chave_unica" "text", "p_versao" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_publicar"("p_tipo" "text", "p_origem" "text", "p_dados" "jsonb", "p_ids" "jsonb", "p_chave_unica" "text", "p_versao" integer) TO "service_role";
+GRANT ALL ON FUNCTION "public"."eventos_publicar"("p_tipo" "text", "p_origem" "text", "p_dados" "jsonb", "p_ids" "jsonb", "p_chave_unica" "text", "p_versao" integer) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_receber"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_ocorrido_em" timestamp with time zone, "p_ids" "jsonb", "p_dados" "jsonb", "p_processar" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_receber"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_ocorrido_em" timestamp with time zone, "p_ids" "jsonb", "p_dados" "jsonb", "p_processar" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_reenfileirar"("p_evento_id" "uuid", "p_destino" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_reenfileirar"("p_evento_id" "uuid", "p_destino" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_reenviar_janela"("p_destino" "text", "p_de" timestamp with time zone, "p_ate" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_reenviar_janela"("p_destino" "text", "p_de" timestamp with time zone, "p_ate" timestamp with time zone) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_reprocessar_entrada"("p_evento_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_reprocessar_entrada"("p_evento_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_republicar_sem_destino"("p_tipo" "text", "p_limite" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_republicar_sem_destino"("p_tipo" "text", "p_limite" integer) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_reservar_lote"("p_limite" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_reservar_lote"("p_limite" integer) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_rota_testar"("p_origem" "text", "p_destino" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_rota_testar"("p_origem" "text", "p_destino" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."eventos_segredo_destino"("p_nome" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."eventos_segredo_destino"("p_nome" "text") TO "service_role";
 
 
 
@@ -132222,13 +139456,11 @@ GRANT ALL ON FUNCTION "public"."fn_alerta_estoque_spot_parado"("p_horas" numeric
 
 REVOKE ALL ON FUNCTION "public"."fn_analyze_dictionaries"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_analyze_dictionaries"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_analyze_dictionaries"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_anon_access_audit"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_anon_access_audit"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_anon_access_audit"() TO "authenticated";
 
 
 
@@ -132262,7 +139494,6 @@ GRANT ALL ON FUNCTION "public"."fn_apply_kit_print_library"("p_kit_component_id"
 
 REVOKE ALL ON FUNCTION "public"."fn_apply_print_profiles"("p_limit" integer, "p_dry_run" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_apply_print_profiles"("p_limit" integer, "p_dry_run" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_apply_print_profiles"("p_limit" integer, "p_dry_run" boolean) TO "authenticated";
 
 
 
@@ -132299,13 +139530,11 @@ GRANT ALL ON FUNCTION "public"."fn_archive_deleted_product_row"() TO "service_ro
 
 REVOKE ALL ON FUNCTION "public"."fn_asia_complete_image_upload"("p_queue_id" "uuid", "p_cf_image_id" "text", "p_cf_filename" "text", "p_cf_url_cdn" "text", "p_cf_width" integer, "p_cf_height" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_asia_complete_image_upload"("p_queue_id" "uuid", "p_cf_image_id" "text", "p_cf_filename" "text", "p_cf_url_cdn" "text", "p_cf_width" integer, "p_cf_height" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_asia_complete_image_upload"("p_queue_id" "uuid", "p_cf_image_id" "text", "p_cf_filename" "text", "p_cf_url_cdn" "text", "p_cf_width" integer, "p_cf_height" integer) TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_asia_complete_image_upload_batch"("p_uploads" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_asia_complete_image_upload_batch"("p_uploads" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_asia_complete_image_upload_batch"("p_uploads" "jsonb") TO "authenticated";
 
 
 
@@ -132337,13 +139566,11 @@ GRANT ALL ON FUNCTION "public"."fn_asia_find_not_found"("p_skus" "jsonb") TO "au
 
 REVOKE ALL ON FUNCTION "public"."fn_asia_fix_multi_main_images"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_asia_fix_multi_main_images"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_asia_fix_multi_main_images"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_asia_harvest_queue_batch"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_asia_harvest_queue_batch"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_asia_harvest_queue_batch"() TO "authenticated";
 
 
 
@@ -132366,7 +139593,6 @@ GRANT ALL ON FUNCTION "public"."fn_asia_import_youtube_videos"() TO "service_rol
 
 REVOKE ALL ON FUNCTION "public"."fn_asia_ingest_all_pages"("p_por_pagina" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_asia_ingest_all_pages"("p_por_pagina" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_asia_ingest_all_pages"("p_por_pagina" integer) TO "authenticated";
 
 
 
@@ -132388,7 +139614,6 @@ GRANT ALL ON FUNCTION "public"."fn_asia_legacy_run_cycle"("p_limit" integer) TO 
 
 REVOKE ALL ON FUNCTION "public"."fn_asia_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_asia_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_asia_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "authenticated";
 
 
 
@@ -132421,7 +139646,6 @@ GRANT ALL ON FUNCTION "public"."fn_asia_run_image_cycle"("p_limit" integer, "p_w
 
 REVOKE ALL ON FUNCTION "public"."fn_asia_site_promote_to_gold"("p_limit" integer, "p_only_new" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_asia_site_promote_to_gold"("p_limit" integer, "p_only_new" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_asia_site_promote_to_gold"("p_limit" integer, "p_only_new" boolean) TO "authenticated";
 
 
 
@@ -132574,7 +139798,6 @@ GRANT ALL ON FUNCTION "public"."fn_auto_link_tags"("p_product_id" "uuid", "p_sup
 
 REVOKE ALL ON FUNCTION "public"."fn_auto_revoke_secdef_public_execute"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_revoke_secdef_public_execute"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_auto_revoke_secdef_public_execute"() TO "authenticated";
 
 
 
@@ -132716,7 +139939,6 @@ GRANT ALL ON FUNCTION "public"."fn_brand_from_supplier"("p_supplier_id" "uuid") 
 
 REVOKE ALL ON FUNCTION "public"."fn_bronze_mark_absent"("p_supplier_code" "text", "p_run_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_bronze_mark_absent"("p_supplier_code" "text", "p_run_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_bronze_mark_absent"("p_supplier_code" "text", "p_run_id" "uuid") TO "authenticated";
 
 
 
@@ -132755,7 +139977,6 @@ GRANT ALL ON FUNCTION "public"."fn_calculate_packaging_fit"("p_product_id" "uuid
 REVOKE ALL ON FUNCTION "public"."fn_calculate_sale_price"("p_product_id" "uuid", "p_quantity" integer, "p_price_list_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_calculate_sale_price"("p_product_id" "uuid", "p_quantity" integer, "p_price_list_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_calculate_sale_price"("p_product_id" "uuid", "p_quantity" integer, "p_price_list_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_calculate_sale_price"("p_product_id" "uuid", "p_quantity" integer, "p_price_list_id" "uuid") TO "anon";
 
 
 
@@ -132828,7 +140049,6 @@ GRANT ALL ON FUNCTION "public"."fn_category_template_for_product"("p_product_id"
 
 REVOKE ALL ON FUNCTION "public"."fn_cf_collect_sm_legacy_dispatch"("p_start_page" integer, "p_end_page" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_cf_collect_sm_legacy_dispatch"("p_start_page" integer, "p_end_page" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_cf_collect_sm_legacy_dispatch"("p_start_page" integer, "p_end_page" integer) TO "authenticated";
 
 
 
@@ -132991,6 +140211,11 @@ GRANT ALL ON FUNCTION "public"."fn_compute_and_record_drift"("p_lovable_signatur
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_confirmar_preco_pela_api"("p_limite" integer) TO "service_role";
+
+
+
 GRANT ALL ON FUNCTION "public"."fn_consent_logs_append_only"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_consent_logs_append_only"() TO "service_role";
 
@@ -133034,6 +140259,12 @@ GRANT ALL ON FUNCTION "public"."fn_count_products_by_packing"() TO "service_role
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_create_crm_deal"("p_title" "text", "p_client_id" "uuid", "p_client_name" "text", "p_client_company" "text", "p_client_email" "text", "p_client_phone" "text", "p_amount" numeric, "p_stage" "text", "p_seller_id" "uuid", "p_organization_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_create_crm_deal"("p_title" "text", "p_client_id" "uuid", "p_client_name" "text", "p_client_company" "text", "p_client_email" "text", "p_client_phone" "text", "p_amount" numeric, "p_stage" "text", "p_seller_id" "uuid", "p_organization_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_create_crm_deal"("p_title" "text", "p_client_id" "uuid", "p_client_name" "text", "p_client_company" "text", "p_client_email" "text", "p_client_phone" "text", "p_amount" numeric, "p_stage" "text", "p_seller_id" "uuid", "p_organization_id" "uuid") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_create_import_batch"("p_supplier_id" "uuid", "p_notes" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_create_import_batch"("p_supplier_id" "uuid", "p_notes" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_create_import_batch"("p_supplier_id" "uuid", "p_notes" "text") TO "service_role";
@@ -133052,6 +140283,12 @@ REVOKE ALL ON FUNCTION "public"."fn_create_quote_v3"("p_quote_data" "jsonb", "p_
 GRANT ALL ON FUNCTION "public"."fn_create_quote_v3"("p_quote_data" "jsonb", "p_items_data" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_create_quote_v3"("p_quote_data" "jsonb", "p_items_data" "jsonb") TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_create_quote_v3"("p_quote_data" "jsonb", "p_items_data" "jsonb") TO "anon";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_crm_deal_preserva_orcamento_removido"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_crm_deal_preserva_orcamento_removido"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_crm_deal_preserva_orcamento_removido"() TO "service_role";
 
 
 
@@ -133177,7 +140414,6 @@ GRANT ALL ON FUNCTION "public"."fn_deploy_readiness_check"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."fn_dequeue_ai_enrichment"("p_batch_size" integer, "p_locked_by" "text", "p_enrichment_type" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_dequeue_ai_enrichment"("p_batch_size" integer, "p_locked_by" "text", "p_enrichment_type" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_dequeue_ai_enrichment"("p_batch_size" integer, "p_locked_by" "text", "p_enrichment_type" "text") TO "authenticated";
 
 
 
@@ -133293,7 +140529,6 @@ GRANT ALL ON FUNCTION "public"."fn_dryrun_raw_v2"("p_supplier_id" "uuid", "p_par
 
 REVOKE ALL ON FUNCTION "public"."fn_dryrun_standardize_supplier"("p_supplier_id" "uuid", "p_limit" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_dryrun_standardize_supplier"("p_supplier_id" "uuid", "p_limit" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_dryrun_standardize_supplier"("p_supplier_id" "uuid", "p_limit" integer) TO "authenticated";
 
 
 
@@ -133309,6 +140544,11 @@ GRANT ALL ON FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean)
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_enfileirar_fotos_da_api"("p_limit" integer) TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() TO "service_role";
@@ -133317,7 +140557,6 @@ GRANT ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() TO "se
 
 REVOKE ALL ON FUNCTION "public"."fn_enqueue_ai_enrichment"("p_enrichment_type" "text", "p_supplier_id" "uuid", "p_limit" integer, "p_priority" integer, "p_force_version_zero" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_enqueue_ai_enrichment"("p_enrichment_type" "text", "p_supplier_id" "uuid", "p_limit" integer, "p_priority" integer, "p_force_version_zero" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_enqueue_ai_enrichment"("p_enrichment_type" "text", "p_supplier_id" "uuid", "p_limit" integer, "p_priority" integer, "p_force_version_zero" boolean) TO "authenticated";
 
 
 
@@ -133363,7 +140602,6 @@ GRANT ALL ON FUNCTION "public"."fn_enrich_properties_batch"("p_supplier_code" "t
 
 REVOKE ALL ON FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer) TO "authenticated";
 
 
 
@@ -133390,7 +140628,6 @@ GRANT ALL ON FUNCTION "public"."fn_expire_novelties"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."fn_expire_novelties_with_stats"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_expire_novelties_with_stats"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_expire_novelties_with_stats"() TO "authenticated";
 
 
 
@@ -133434,7 +140671,6 @@ GRANT ALL ON FUNCTION "public"."fn_extract_dimensions_from_name"("p_name" "text"
 
 REVOKE ALL ON FUNCTION "public"."fn_extract_dimensions_from_text"("p_kit_component_id" "uuid", "p_source_text" "text", "p_extracted_data" "jsonb", "p_confidence" numeric) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_extract_dimensions_from_text"("p_kit_component_id" "uuid", "p_source_text" "text", "p_extracted_data" "jsonb", "p_confidence" numeric) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_extract_dimensions_from_text"("p_kit_component_id" "uuid", "p_source_text" "text", "p_extracted_data" "jsonb", "p_confidence" numeric) TO "authenticated";
 
 
 
@@ -133669,6 +140905,12 @@ GRANT ALL ON FUNCTION "public"."fn_fix_mojibake"("p" "text") TO "anon";
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_fontes_custo_produto"("p_product_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_fontes_custo_produto"("p_product_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_fontes_custo_produto"("p_product_id" "uuid") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_force_user_logout"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_force_user_logout"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_force_user_logout"() TO "authenticated";
@@ -133737,7 +140979,6 @@ GRANT ALL ON FUNCTION "public"."fn_get_all_leaf_categories"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."fn_get_asia_api_key"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_asia_api_key"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_get_asia_api_key"() TO "authenticated";
 
 
 
@@ -133749,7 +140990,6 @@ GRANT ALL ON FUNCTION "public"."fn_get_asia_product_dims_for_kit"("p_kit_product
 
 REVOKE ALL ON FUNCTION "public"."fn_get_asia_secret_key"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_asia_secret_key"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_get_asia_secret_key"() TO "authenticated";
 
 
 
@@ -133761,19 +141001,16 @@ GRANT ALL ON FUNCTION "public"."fn_get_category_breadcrumb"("p_category_id" "uui
 
 REVOKE ALL ON FUNCTION "public"."fn_get_cf_account_id"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_cf_account_id"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_get_cf_account_id"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_get_cf_api_token"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_cf_api_token"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_get_cf_api_token"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_get_cf_credentials"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_cf_credentials"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_get_cf_credentials"() TO "authenticated";
 
 
 
@@ -134035,8 +141272,244 @@ GRANT SELECT("restock_zero_to_positive") ON TABLE "public"."stock_daily_summary"
 
 
 GRANT MAINTAIN ON TABLE "public"."variant_supplier_sources" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."variant_supplier_sources" TO "authenticated";
 GRANT ALL ON TABLE "public"."variant_supplier_sources" TO "service_role";
+
+
+
+GRANT SELECT("id") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("organization_id") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("variant_id") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_id") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("quantity") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("source") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("last_synced_at") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("sync_status") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("sync_error") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("updated_at") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_quantity_1") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_date_1") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_quantity_2") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_date_2") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_quantity_3") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_date_3") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_sku") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_color_code") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_color_name") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("min_qty_1") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("min_qty_2") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("min_qty_3") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("min_qty_4") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("min_qty_5") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("lead_time_days") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("min_order_qty") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("pack_quantity") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("sale_multiplier") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("is_preferred") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("priority") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("is_active") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_images") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_videos") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_thumbnail") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("removed_from_api") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("removed_at") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("stock_main_warehouse") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("stock_other_warehouses") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_availability_status") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_ipi_rate") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_branch_id") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("icms_rate") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("pis_rate") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("cofins_rate") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("cfop") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("csosn") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("cest") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("cst") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("operation_nature") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("price_updated_at") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_quantity_4") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_quantity_5") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_quantity_6") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_date_4") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_date_5") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("next_date_6") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("stock_synced_at") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("stock_reliability") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+
+
+
+GRANT SELECT("supplier_product_id") ON TABLE "public"."variant_supplier_sources" TO "authenticated";
 
 
 
@@ -134045,7 +141518,7 @@ GRANT SELECT ON TABLE "analytics"."mv_stock_velocity" TO "service_role";
 
 
 GRANT MAINTAIN ON TABLE "public"."suppliers" TO "anon";
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."suppliers" TO "authenticated";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."suppliers" TO "authenticated";
 GRANT ALL ON TABLE "public"."suppliers" TO "service_role";
 
 
@@ -134233,13 +141706,11 @@ GRANT ALL ON FUNCTION "public"."fn_get_similar_products"("p_product_id" "uuid", 
 
 REVOKE ALL ON FUNCTION "public"."fn_get_sm_session_cookie"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_sm_session_cookie"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_get_sm_session_cookie"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_get_spot_access_key"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_spot_access_key"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_get_spot_access_key"() TO "authenticated";
 
 
 
@@ -134325,7 +141796,6 @@ GRANT ALL ON FUNCTION "public"."fn_hex_to_rgb"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."fn_image_freshness_watchdog"("p_days" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_image_freshness_watchdog"("p_days" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_image_freshness_watchdog"("p_days" integer) TO "authenticated";
 
 
 
@@ -134412,7 +141882,6 @@ GRANT ALL ON FUNCTION "public"."fn_ingest_asia_product"("p_prod" "jsonb") TO "se
 
 REVOKE ALL ON FUNCTION "public"."fn_ingest_bronze_batch"("p_supplier_code" "text", "p_feed" "text", "p_run_id" "uuid", "p_items" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_ingest_bronze_batch"("p_supplier_code" "text", "p_feed" "text", "p_run_id" "uuid", "p_items" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_ingest_bronze_batch"("p_supplier_code" "text", "p_feed" "text", "p_run_id" "uuid", "p_items" "jsonb") TO "authenticated";
 
 
 
@@ -134499,7 +141968,6 @@ GRANT ALL ON FUNCTION "public"."fn_kit_auto_approve_high_confidence"() TO "servi
 
 REVOKE ALL ON FUNCTION "public"."fn_kit_auto_promote_approved"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_kit_auto_promote_approved"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_kit_auto_promote_approved"() TO "authenticated";
 
 
 
@@ -134562,13 +142030,11 @@ GRANT ALL ON FUNCTION "public"."fn_kit_sync_personalization_notes"() TO "service
 
 REVOKE ALL ON FUNCTION "public"."fn_link_asia_colors_from_bronze"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_link_asia_colors_from_bronze"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_link_asia_colors_from_bronze"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_link_cf_image"("p_img_id" "uuid", "p_cf_id" "text", "p_url_cdn" "text", "p_product_id" "uuid", "p_is_primary" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_link_cf_image"("p_img_id" "uuid", "p_cf_id" "text", "p_url_cdn" "text", "p_product_id" "uuid", "p_is_primary" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_link_cf_image"("p_img_id" "uuid", "p_cf_id" "text", "p_url_cdn" "text", "p_product_id" "uuid", "p_is_primary" boolean) TO "authenticated";
 
 
 
@@ -134588,7 +142054,6 @@ GRANT ALL ON FUNCTION "public"."fn_link_product_materials"("p_product_id" "uuid"
 
 REVOKE ALL ON FUNCTION "public"."fn_link_sm_colors_from_title"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_link_sm_colors_from_title"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_link_sm_colors_from_title"() TO "authenticated";
 
 
 
@@ -134757,7 +142222,6 @@ GRANT ALL ON FUNCTION "public"."fn_notify_champions_on_quote_status"() TO "authe
 
 REVOKE ALL ON FUNCTION "public"."fn_notify_user"("_target_user_id" "uuid", "_title" "text", "_message" "text", "_type" "text", "_category" "text", "_action_url" "text", "_metadata" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_notify_user"("_target_user_id" "uuid", "_title" "text", "_message" "text", "_type" "text", "_category" "text", "_action_url" "text", "_metadata" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_notify_user"("_target_user_id" "uuid", "_title" "text", "_message" "text", "_type" "text", "_category" "text", "_action_url" "text", "_metadata" "jsonb") TO "authenticated";
 
 
 
@@ -134829,19 +142293,16 @@ GRANT ALL ON FUNCTION "public"."fn_pad_tecnica_escolha_humana"() TO "authenticat
 
 REVOKE ALL ON FUNCTION "public"."fn_padronizacao_decidir_categoria"("p_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_padronizacao_decidir_categoria"("p_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_padronizacao_decidir_categoria"("p_id" "uuid") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_padronizacao_decidir_material"("p_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_padronizacao_decidir_material"("p_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_padronizacao_decidir_material"("p_id" "uuid") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_padronizacao_decidir_tecnica"("p_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_padronizacao_decidir_tecnica"("p_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_padronizacao_decidir_tecnica"("p_id" "uuid") TO "authenticated";
 
 
 
@@ -134936,6 +142397,12 @@ GRANT ALL ON FUNCTION "public"."fn_parse_paper_weight"("p_description" "text") T
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_parse_peso_g"("p_texto" "text") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_parse_product_dimensions"("p_dimensions_text" "text") TO "service_role";
@@ -134953,6 +142420,11 @@ GRANT ALL ON FUNCTION "public"."fn_parse_product_weight"("p_weight" numeric, "p_
 REVOKE ALL ON FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_parse_sheet_count"("p_description" "text") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_parse_sm_site_html"("p_html" "text", "p_source_url" "text") TO "service_role";
 
 
 
@@ -135094,13 +142566,11 @@ GRANT ALL ON FUNCTION "public"."fn_pn_sync_products_is_new"() TO "authenticated"
 
 REVOKE ALL ON FUNCTION "public"."fn_populate_all_products_seo"("p_supplier_id" "uuid", "p_force" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_populate_all_products_seo"("p_supplier_id" "uuid", "p_force" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_populate_all_products_seo"("p_supplier_id" "uuid", "p_force" boolean) TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_populate_novelties_from_supplier"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_populate_novelties_from_supplier"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_populate_novelties_from_supplier"() TO "authenticated";
 
 
 
@@ -135158,7 +142628,6 @@ GRANT ALL ON FUNCTION "public"."fn_process_product_materials_auto"("p_product_id
 
 REVOKE ALL ON FUNCTION "public"."fn_process_raw_v2"("p_supplier_id" "uuid", "p_batch_size" integer, "p_bulk_mode" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_process_raw_v2"("p_supplier_id" "uuid", "p_batch_size" integer, "p_bulk_mode" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_process_raw_v2"("p_supplier_id" "uuid", "p_batch_size" integer, "p_bulk_mode" boolean) TO "authenticated";
 
 
 
@@ -135229,7 +142698,6 @@ GRANT ALL ON FUNCTION "public"."fn_product_has_packaging"("p_product_id" "uuid")
 
 REVOKE ALL ON FUNCTION "public"."fn_product_images_health_check"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_product_images_health_check"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_product_images_health_check"() TO "authenticated";
 
 
 
@@ -135321,7 +142789,6 @@ GRANT ALL ON FUNCTION "public"."fn_promote_customization_to_gold"("p_supplier_id
 
 REVOKE ALL ON FUNCTION "public"."fn_promote_kit_component_padronizacao"("p_pad_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_promote_kit_component_padronizacao"("p_pad_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_promote_kit_component_padronizacao"("p_pad_id" "uuid") TO "authenticated";
 
 
 
@@ -135342,7 +142809,6 @@ GRANT ALL ON FUNCTION "public"."fn_promote_packaging_to_gold"("p_supplier_id" "u
 
 REVOKE ALL ON FUNCTION "public"."fn_promote_padronizacao"("p_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_promote_padronizacao"("p_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_promote_padronizacao"("p_id" "uuid") TO "authenticated";
 
 
 
@@ -135534,7 +143000,6 @@ GRANT ALL ON FUNCTION "public"."fn_r1_resolve_family_motivo"("p_product_id" "uui
 
 REVOKE ALL ON FUNCTION "public"."fn_reactivate_valid_novelties"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_reactivate_valid_novelties"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_reactivate_valid_novelties"() TO "authenticated";
 
 
 
@@ -135557,7 +143022,6 @@ GRANT ALL ON FUNCTION "public"."fn_recalc_compat_on_dim_change"() TO "service_ro
 
 REVOKE ALL ON FUNCTION "public"."fn_recalc_has_optional_packaging"("p_product_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_recalc_has_optional_packaging"("p_product_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_recalc_has_optional_packaging"("p_product_id" "uuid") TO "authenticated";
 
 
 
@@ -135707,7 +143171,6 @@ GRANT ALL ON FUNCTION "public"."fn_resolve_color_for_variant"("p_supplier_id" "u
 
 REVOKE ALL ON FUNCTION "public"."fn_resolve_supplier"("p_code" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_resolve_supplier"("p_code" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_resolve_supplier"("p_code" "text") TO "authenticated";
 
 
 
@@ -135737,13 +143200,11 @@ GRANT ALL ON FUNCTION "public"."fn_resync_full_path_readable"("p_root_id" "uuid"
 
 REVOKE ALL ON FUNCTION "public"."fn_resync_product_image_urls"("p_product_ids" "uuid"[], "p_force" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_resync_product_image_urls"("p_product_ids" "uuid"[], "p_force" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_resync_product_image_urls"("p_product_ids" "uuid"[], "p_force" boolean) TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_resync_product_media"("p_product_ids" "uuid"[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_resync_product_media"("p_product_ids" "uuid"[]) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_resync_product_media"("p_product_ids" "uuid"[]) TO "authenticated";
 
 
 
@@ -135766,7 +143227,6 @@ GRANT ALL ON FUNCTION "public"."fn_revoke_truncate_public"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."fn_revoke_view_write_grants_on_create"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_revoke_view_write_grants_on_create"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_revoke_view_write_grants_on_create"() TO "authenticated";
 
 
 
@@ -135783,13 +143243,11 @@ GRANT ALL ON FUNCTION "public"."fn_run_and_persist_smoke_tests"() TO "service_ro
 
 REVOKE ALL ON FUNCTION "public"."fn_run_pipeline_health_check"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_run_pipeline_health_check"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_run_pipeline_health_check"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_run_schema_drift_check"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_run_schema_drift_check"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_run_schema_drift_check"() TO "authenticated";
 
 
 
@@ -136028,7 +143486,6 @@ GRANT ALL ON FUNCTION "public"."fn_site_pipeline_health"("p_supplier" "uuid") TO
 
 REVOKE ALL ON FUNCTION "public"."fn_site_promote_to_gold"("p_supplier" "uuid", "p_limit" integer, "p_only_new" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_site_promote_to_gold"("p_supplier" "uuid", "p_limit" integer, "p_only_new" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_site_promote_to_gold"("p_supplier" "uuid", "p_limit" integer, "p_only_new" boolean) TO "authenticated";
 
 
 
@@ -136087,7 +143544,6 @@ GRANT ALL ON FUNCTION "public"."fn_sm_hex_from_similares"("p_similares" "text", 
 
 REVOKE ALL ON FUNCTION "public"."fn_sm_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sm_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sm_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "authenticated";
 
 
 
@@ -136104,7 +143560,6 @@ GRANT ALL ON FUNCTION "public"."fn_sm_populate_colors"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."fn_sm_populate_videos_from_site"("p_supplier_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sm_populate_videos_from_site"("p_supplier_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sm_populate_videos_from_site"("p_supplier_id" "uuid") TO "authenticated";
 
 
 
@@ -136121,7 +143576,6 @@ GRANT ALL ON FUNCTION "public"."fn_sm_session_check"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."fn_sm_site_collect"("p_max" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sm_site_collect"("p_max" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sm_site_collect"("p_max" integer) TO "authenticated";
 
 
 
@@ -136137,7 +143591,6 @@ GRANT ALL ON FUNCTION "public"."fn_sm_site_promote"("p_limit" integer) TO "servi
 
 REVOKE ALL ON FUNCTION "public"."fn_sm_site_tick"("p_enqueue" integer, "p_collect" integer, "p_stale_days" integer, "p_with_auth" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sm_site_tick"("p_enqueue" integer, "p_collect" integer, "p_stale_days" integer, "p_with_auth" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sm_site_tick"("p_enqueue" integer, "p_collect" integer, "p_stale_days" integer, "p_with_auth" boolean) TO "authenticated";
 
 
 
@@ -136180,7 +143633,6 @@ GRANT ALL ON FUNCTION "public"."fn_sm_url_map_set_updated"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."fn_sm_variant_coherence_guard"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sm_variant_coherence_guard"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sm_variant_coherence_guard"() TO "authenticated";
 
 
 
@@ -136238,7 +143690,6 @@ GRANT ALL ON FUNCTION "public"."fn_spot_customization_prices_to_gold"("p_supplie
 
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_customization_promote_tick"("p_supplier_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_spot_customization_promote_tick"("p_supplier_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_spot_customization_promote_tick"("p_supplier_id" "uuid") TO "service_role";
 
 
@@ -136261,19 +143712,16 @@ GRANT ALL ON FUNCTION "public"."fn_spot_direct_prices_gold"("p_items" "jsonb") T
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_direct_stock_gold"("p_items" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_direct_stock_gold"("p_items" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_direct_stock_gold"("p_items" "jsonb") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_enqueue_new_videos"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_enqueue_new_videos"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_enqueue_new_videos"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_enqueue_vimeo_eu"("p_items" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_enqueue_vimeo_eu"("p_items" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_enqueue_vimeo_eu"("p_items" "jsonb") TO "authenticated";
 
 
 
@@ -136291,19 +143739,16 @@ GRANT ALL ON FUNCTION "public"."fn_spot_eu_diff_get_refs"("p_limit" integer, "p_
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_fix_materials"("p_supplier_id" "uuid", "p_parent_ref" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_fix_materials"("p_supplier_id" "uuid", "p_parent_ref" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_fix_materials"("p_supplier_id" "uuid", "p_parent_ref" "text") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_gold_enrich"("p_supplier_id" "uuid", "p_parent_ref" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_gold_enrich"("p_supplier_id" "uuid", "p_parent_ref" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_gold_enrich"("p_supplier_id" "uuid", "p_parent_ref" "text") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_health_check"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_health_check"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_health_check"() TO "authenticated";
 
 
 
@@ -136319,7 +143764,6 @@ GRANT ALL ON FUNCTION "public"."fn_spot_ingest_stocks_to_bronze"("p_stocks" "jso
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "authenticated";
 
 
 
@@ -136330,13 +143774,11 @@ GRANT ALL ON FUNCTION "public"."fn_spot_print_positions"("p_supplier_id" "uuid",
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_process_batch"("p_limit" integer, "p_offset" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_process_batch"("p_limit" integer, "p_offset" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_process_batch"("p_limit" integer, "p_offset" integer) TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_process_ref"("p_parent_ref" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_process_ref"("p_parent_ref" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_process_ref"("p_parent_ref" "text") TO "authenticated";
 
 
 
@@ -136347,7 +143789,6 @@ GRANT ALL ON FUNCTION "public"."fn_spot_reconcile_variant_to_legacy"("p_supplier
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_relink_family_images"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_relink_family_images"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_relink_family_images"() TO "authenticated";
 
 
 
@@ -136364,7 +143805,6 @@ GRANT ALL ON FUNCTION "public"."fn_spot_safe_date"("p_txt" "text") TO "authentic
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_silver_enrich"("p_supplier_id" "uuid", "p_parent_ref" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_silver_enrich"("p_supplier_id" "uuid", "p_parent_ref" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_silver_enrich"("p_supplier_id" "uuid", "p_parent_ref" "text") TO "authenticated";
 
 
 
@@ -136385,7 +143825,6 @@ GRANT ALL ON FUNCTION "public"."fn_spot_stock_collect_harvest"() TO "service_rol
 
 REVOKE ALL ON FUNCTION "public"."fn_spot_stock_fast_sync"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_stock_fast_sync"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_spot_stock_fast_sync"() TO "authenticated";
 
 
 
@@ -136463,7 +143902,6 @@ GRANT ALL ON FUNCTION "public"."fn_standardize_asia_variacoes"("p_raw_id" "uuid"
 
 REVOKE ALL ON FUNCTION "public"."fn_standardize_kit_component"("p_raw_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_standardize_kit_component"("p_raw_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_standardize_kit_component"("p_raw_id" "uuid") TO "authenticated";
 
 
 
@@ -136546,7 +143984,6 @@ GRANT ALL ON FUNCTION "public"."fn_sync_ai_usage_logs_total_tokens"() TO "authen
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_all_is_new"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_all_is_new"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sync_all_is_new"() TO "authenticated";
 
 
 
@@ -136581,7 +144018,6 @@ GRANT ALL ON FUNCTION "public"."fn_sync_color_variation_group"() TO "service_rol
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_derived_product_flags"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_derived_product_flags"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sync_derived_product_flags"() TO "authenticated";
 
 
 
@@ -136610,13 +144046,11 @@ GRANT ALL ON FUNCTION "public"."fn_sync_image_type_code"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_is_new_expires_at"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_is_new_expires_at"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sync_is_new_expires_at"() TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_is_stockout_all"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_is_stockout_all"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sync_is_stockout_all"() TO "authenticated";
 
 
 
@@ -136738,12 +144172,17 @@ GRANT ALL ON FUNCTION "public"."fn_sync_product_view_count"() TO "authenticated"
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_products_videos_cache"("p_supplier_id" "uuid", "p_dry_run" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_products_videos_cache"("p_supplier_id" "uuid", "p_dry_run" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sync_products_videos_cache"("p_supplier_id" "uuid", "p_dry_run" boolean) TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_profile_role_from_user_roles"("p_user_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_profile_role_from_user_roles"("p_user_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_sync_quote_to_crm"("p_quote_id" "uuid", "p_pdf_url" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_sync_quote_to_crm"("p_quote_id" "uuid", "p_pdf_url" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_sync_quote_to_crm"("p_quote_id" "uuid", "p_pdf_url" "text") TO "service_role";
 
 
 
@@ -136778,7 +144217,6 @@ GRANT ALL ON FUNCTION "public"."fn_sync_stock_bronze_to_gold"("p_supplier_id" "u
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_stock_bronze_to_gold_spot"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_stock_bronze_to_gold_spot"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_sync_stock_bronze_to_gold_spot"() TO "authenticated";
 
 
 
@@ -136970,7 +144408,6 @@ GRANT ALL ON FUNCTION "public"."fn_trigger_set_min_quantity"() TO "authenticated
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_supplier_source_price"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_supplier_source_price"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_trigger_supplier_source_price"() TO "authenticated";
 
 
 
@@ -137036,7 +144473,6 @@ GRANT ALL ON FUNCTION "public"."fn_trigger_variant_price"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."fn_update_all_seo_scores"("p_only_stale" boolean, "p_supplier_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_update_all_seo_scores"("p_only_stale" boolean, "p_supplier_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_update_all_seo_scores"("p_only_stale" boolean, "p_supplier_id" "uuid") TO "authenticated";
 
 
 
@@ -137049,6 +144485,12 @@ GRANT ALL ON FUNCTION "public"."fn_update_cat_acc_timestamp"() TO "authenticated
 REVOKE ALL ON FUNCTION "public"."fn_update_cat_comm_timestamp"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_update_cat_comm_timestamp"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_update_cat_comm_timestamp"() TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_update_crm_deal_stage"("p_deal_id" "uuid", "p_stage" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_update_crm_deal_stage"("p_deal_id" "uuid", "p_stage" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_update_crm_deal_stage"("p_deal_id" "uuid", "p_stage" "text") TO "service_role";
 
 
 
@@ -137199,13 +144641,11 @@ GRANT ALL ON FUNCTION "public"."fn_video_link"("p_queue_id" "uuid", "p_youtube_i
 
 REVOKE ALL ON FUNCTION "public"."fn_video_link_to_products"("p_queue_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_video_link_to_products"("p_queue_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_video_link_to_products"("p_queue_id" "uuid") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_video_queue_next"("p_supplier" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_video_queue_next"("p_supplier" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_video_queue_next"("p_supplier" "text") TO "authenticated";
 
 
 
@@ -137217,7 +144657,6 @@ GRANT ALL ON FUNCTION "public"."fn_video_queue_old_uid"("p_queue_id" "uuid") TO 
 
 REVOKE ALL ON FUNCTION "public"."fn_video_queue_recover_stuck"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_video_queue_recover_stuck"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_video_queue_recover_stuck"() TO "authenticated";
 
 
 
@@ -137229,19 +144668,16 @@ GRANT ALL ON FUNCTION "public"."fn_video_queue_stats"("p_supplier" "text") TO "s
 
 REVOKE ALL ON FUNCTION "public"."fn_video_queue_update"("p_queue_id" "uuid", "p_status" "text", "p_cloudflare_video_id" "text", "p_cloudflare_thumbnail" "text", "p_cloudflare_hls" "text", "p_cloudflare_embed" "text", "p_cloudflare_duration" integer, "p_file_size" bigint, "p_error" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_video_queue_update"("p_queue_id" "uuid", "p_status" "text", "p_cloudflare_video_id" "text", "p_cloudflare_thumbnail" "text", "p_cloudflare_hls" "text", "p_cloudflare_embed" "text", "p_cloudflare_duration" integer, "p_file_size" bigint, "p_error" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_video_queue_update"("p_queue_id" "uuid", "p_status" "text", "p_cloudflare_video_id" "text", "p_cloudflare_thumbnail" "text", "p_cloudflare_hls" "text", "p_cloudflare_embed" "text", "p_cloudflare_duration" integer, "p_file_size" bigint, "p_error" "text") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_video_retry_errors"("p_supplier" "text", "p_dry_run" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_video_retry_errors"("p_supplier" "text", "p_dry_run" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_video_retry_errors"("p_supplier" "text", "p_dry_run" boolean) TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_video_set_dimensions"("p_cf_uid" "text", "p_width" integer, "p_height" integer, "p_size_bytes" bigint) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_video_set_dimensions"("p_cf_uid" "text", "p_width" integer, "p_height" integer, "p_size_bytes" bigint) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_video_set_dimensions"("p_cf_uid" "text", "p_width" integer, "p_height" integer, "p_size_bytes" bigint) TO "authenticated";
 
 
 
@@ -137253,7 +144689,6 @@ GRANT ALL ON FUNCTION "public"."fn_video_sim_export"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."fn_video_sim_upsert"("p_items" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_video_sim_upsert"("p_items" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_video_sim_upsert"("p_items" "jsonb") TO "authenticated";
 
 
 
@@ -137304,7 +144739,6 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_dispatch_image_batch"("p_limit" integer) 
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_enqueue_videos"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_enqueue_videos"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_enqueue_videos"() TO "authenticated";
 
 
 
@@ -137347,7 +144781,11 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_ficha_run_batch"("p_limit" integer) TO "a
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_harvest_image_batch"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_harvest_image_batch"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_harvest_image_batch"() TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_xbz_ingest_ficha_api"("p_itens" "jsonb") TO "service_role";
 
 
 
@@ -137359,7 +144797,6 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_link_images_to_colors"("p_dry_run" boolea
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_link_video"("p_queue_id" "uuid", "p_youtube_id" "text", "p_cf_stream_uid" "text", "p_url_hls" "text", "p_url_thumbnail" "text", "p_url_embed" "text", "p_duration_seconds" integer) TO "authenticated";
 
 
 
@@ -137370,13 +144807,11 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_parse_price"("p_preco_venda" "text", "p_p
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_populate_images_from_site"("p_supplier_id" "uuid", "p_force" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_populate_images_from_site"("p_supplier_id" "uuid", "p_force" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_populate_images_from_site"("p_supplier_id" "uuid", "p_force" boolean) TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_populate_videos_from_site"("p_supplier_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_populate_videos_from_site"("p_supplier_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_populate_videos_from_site"("p_supplier_id" "uuid") TO "authenticated";
 
 
 
@@ -137410,7 +144845,6 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_site_collect"("p_max" integer) TO "servic
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_site_enqueue"("p_limit" integer, "p_stale_days" integer, "p_api_key" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_site_enqueue"("p_limit" integer, "p_stale_days" integer, "p_api_key" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_site_enqueue"("p_limit" integer, "p_stale_days" integer, "p_api_key" "text") TO "authenticated";
 
 
 
@@ -137421,13 +144855,11 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_site_tick"("p_enqueue" integer, "p_collec
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_stock_fast_sync"("p_supplier_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_stock_fast_sync"("p_supplier_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_stock_fast_sync"("p_supplier_id" "uuid") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_stock_fast_sync_v2"("p_supplier_id" "uuid", "p_items" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_stock_fast_sync_v2"("p_supplier_id" "uuid", "p_items" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_xbz_stock_fast_sync_v2"("p_supplier_id" "uuid", "p_items" "jsonb") TO "authenticated";
 
 
 
@@ -137956,6 +145388,13 @@ GRANT ALL ON FUNCTION "public"."get_cloudflare_video_thumbnail"("p_video_id" cha
 
 
 
+REVOKE ALL ON FUNCTION "public"."get_colecao_publica"("p_token" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."get_colecao_publica"("p_token" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."get_colecao_publica"("p_token" "text") TO "service_role";
+GRANT ALL ON FUNCTION "public"."get_colecao_publica"("p_token" "text") TO "anon";
+
+
+
 REVOKE ALL ON FUNCTION "public"."get_collections_weekly_count"("_weeks" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_collections_weekly_count"("_weeks" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."get_collections_weekly_count"("_weeks" integer) TO "service_role";
@@ -138005,7 +145444,6 @@ GRANT ALL ON FUNCTION "public"."get_edge_anon_key"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."get_edge_function_secret"("_name" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_edge_function_secret"("_name" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."get_edge_function_secret"("_name" "text") TO "authenticated";
 
 
 
@@ -138228,7 +145666,6 @@ GRANT ALL ON FUNCTION "public"."get_promo_sales_ranking"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."get_public_schema_signatures"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_public_schema_signatures"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."get_public_schema_signatures"() TO "authenticated";
 
 
 
@@ -138241,12 +145678,14 @@ GRANT ALL ON FUNCTION "public"."get_quote_approval_summary"("_token" "text") TO 
 REVOKE ALL ON FUNCTION "public"."get_quote_public_by_token"("_token" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_quote_public_by_token"("_token" "text") TO "service_role";
 GRANT ALL ON FUNCTION "public"."get_quote_public_by_token"("_token" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."get_quote_public_by_token"("_token" "text") TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."get_quote_public_portal"("_token" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_quote_public_portal"("_token" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."get_quote_public_portal"("_token" "text") TO "service_role";
+GRANT ALL ON FUNCTION "public"."get_quote_public_portal"("_token" "text") TO "anon";
 
 
 
@@ -138263,7 +145702,6 @@ GRANT ALL ON FUNCTION "public"."get_quote_token_by_value"("_token" "text") TO "a
 
 REVOKE ALL ON FUNCTION "public"."get_quote_token_public"("_token" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_quote_token_public"("_token" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."get_quote_token_public"("_token" "text") TO "authenticated";
 
 
 
@@ -138288,6 +145726,7 @@ GRANT ALL ON FUNCTION "public"."get_sale_price_for_quantity"("p_variant_id" "uui
 REVOKE ALL ON FUNCTION "public"."get_sitemap_public"("p_limit" integer, "p_offset" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_sitemap_public"("p_limit" integer, "p_offset" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."get_sitemap_public"("p_limit" integer, "p_offset" integer) TO "service_role";
+GRANT ALL ON FUNCTION "public"."get_sitemap_public"("p_limit" integer, "p_offset" integer) TO "anon";
 
 
 
@@ -138593,6 +146032,11 @@ GRANT ALL ON FUNCTION "public"."is_coord_or_above"("_user_id" "uuid") TO "authen
 
 
 
+GRANT ALL ON FUNCTION "public"."is_crm_stage"("p_stage" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."is_crm_stage"("p_stage" "text") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."is_dev"("_user_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."is_dev"("_user_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."is_dev"("_user_id" "uuid") TO "service_role";
@@ -138803,7 +146247,6 @@ GRANT ALL ON FUNCTION "public"."m_to_cm"("p_m" numeric) TO "service_role";
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_items" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_items" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_items" "jsonb") TO "service_role";
 
 
@@ -138822,7 +146265,6 @@ GRANT ALL ON FUNCTION "public"."magazine_archive_v2"("p_magazine_id" "uuid", "p_
 
 REVOKE ALL ON FUNCTION "public"."magazine_auto_archive_stale_drafts"("_ttl_days" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."magazine_auto_archive_stale_drafts"("_ttl_days" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."magazine_auto_archive_stale_drafts"("_ttl_days" integer) TO "authenticated";
 
 
 
@@ -138849,7 +146291,6 @@ GRANT ALL ON FUNCTION "public"."magazine_create_v2"("p_organization_id" "uuid", 
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid", "p_title" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid", "p_title" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid", "p_title" "text") TO "service_role";
 
 
@@ -138862,7 +146303,6 @@ GRANT ALL ON FUNCTION "public"."magazine_duplicate_v2"("p_source_magazine_id" "u
 
 REVOKE ALL ON FUNCTION "public"."magazine_ensure_view_event_partitions"("_months_ahead" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."magazine_ensure_view_event_partitions"("_months_ahead" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."magazine_ensure_view_event_partitions"("_months_ahead" integer) TO "authenticated";
 
 
 
@@ -138890,7 +146330,6 @@ GRANT ALL ON TABLE "public"."magazines" TO "service_role";
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_lock_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_allow_deleted" boolean) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_lock_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_allow_deleted" boolean) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_lock_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_allow_deleted" boolean) TO "service_role";
 
 
@@ -138902,7 +146341,6 @@ GRANT ALL ON FUNCTION "public"."magazine_page_order_remove_items_v2"("p_page_ord
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") TO "service_role";
 
 
@@ -138952,7 +146390,6 @@ GRANT ALL ON FUNCTION "public"."magazine_recipient_slug"("p_name" "text") TO "se
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_item_ids" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_item_ids" "uuid"[]) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_item_ids" "uuid"[]) TO "service_role";
 
 
@@ -138964,7 +146401,6 @@ GRANT ALL ON FUNCTION "public"."magazine_remove_items_v2"("p_magazine_id" "uuid"
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_ordered_item_ids" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_ordered_item_ids" "uuid"[]) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_ordered_item_ids" "uuid"[]) TO "service_role";
 
 
@@ -139005,7 +146441,6 @@ GRANT ALL ON FUNCTION "public"."magazine_update_item_v2"("p_magazine_id" "uuid",
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_patch" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_patch" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_patch" "jsonb") TO "service_role";
 
 
@@ -139017,7 +146452,6 @@ GRANT ALL ON FUNCTION "public"."magazine_update_metadata_v2"("p_magazine_id" "uu
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_validate_page_order_v2"("p_magazine_id" "uuid", "p_page_order" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_validate_page_order_v2"("p_magazine_id" "uuid", "p_page_order" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."magazine_validate_page_order_v2"("p_magazine_id" "uuid", "p_page_order" "jsonb") TO "service_role";
 
 
@@ -139107,19 +146541,20 @@ GRANT ALL ON FUNCTION "public"."mark_notification_read"("p_notification_id" "uui
 
 REVOKE ALL ON FUNCTION "public"."mark_quote_approval_viewed"("_token" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."mark_quote_approval_viewed"("_token" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."mark_quote_approval_viewed"("_token" "text") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."mark_quote_token_viewed"("_token" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."mark_quote_token_viewed"("_token" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."mark_quote_token_viewed"("_token" "text") TO "service_role";
+GRANT ALL ON FUNCTION "public"."mark_quote_token_viewed"("_token" "text") TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."mark_quote_viewed"("_token" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."mark_quote_viewed"("_token" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."mark_quote_viewed"("_token" "text") TO "service_role";
+GRANT ALL ON FUNCTION "public"."mark_quote_viewed"("_token" "text") TO "anon";
 
 
 
@@ -139160,13 +146595,11 @@ GRANT ALL ON FUNCTION "public"."mcp_kv_get"("p_secret" "text", "p_key" "text") T
 
 REVOKE ALL ON FUNCTION "public"."mcp_kv_set"("p_secret" "text", "p_key" "text", "p_value" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."mcp_kv_set"("p_secret" "text", "p_key" "text", "p_value" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."mcp_kv_set"("p_secret" "text", "p_key" "text", "p_value" "jsonb") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."mcp_kv_try_lock"("p_secret" "text", "p_key" "text", "p_ttl_seconds" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."mcp_kv_try_lock"("p_secret" "text", "p_key" "text", "p_ttl_seconds" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."mcp_kv_try_lock"("p_secret" "text", "p_key" "text", "p_ttl_seconds" integer) TO "authenticated";
 
 
 
@@ -139356,7 +146789,6 @@ GRANT ALL ON FUNCTION "public"."process_step_up_queue"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."process_supplier_product"("p_supplier_id" "uuid", "p_raw_data" "jsonb", "p_supplier_reference" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."process_supplier_product"("p_supplier_id" "uuid", "p_raw_data" "jsonb", "p_supplier_reference" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."process_supplier_product"("p_supplier_id" "uuid", "p_raw_data" "jsonb", "p_supplier_reference" "text") TO "authenticated";
 
 
 
@@ -139375,6 +146807,11 @@ GRANT ALL ON FUNCTION "public"."process_supplier_products_batch"("p_supplier_id"
 REVOKE ALL ON FUNCTION "public"."products_search_vector_update"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."products_search_vector_update"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."products_search_vector_update"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."promo_tarefas_agenda_saude"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."promo_tarefas_agenda_saude"() TO "service_role";
 
 
 
@@ -139528,7 +146965,12 @@ GRANT ALL ON FUNCTION "public"."register_classify_function"("p_function_name" ch
 
 REVOKE ALL ON FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_unit_cost" numeric, "p_supplier_name" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_unit_cost" numeric, "p_supplier_name" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_unit_cost" numeric, "p_supplier_name" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."registrar_envio_orcamento"("p_quote_id" "uuid", "p_canal" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."registrar_envio_orcamento"("p_quote_id" "uuid", "p_canal" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."registrar_envio_orcamento"("p_quote_id" "uuid", "p_canal" "text") TO "service_role";
 
 
 
@@ -139540,7 +146982,6 @@ GRANT ALL ON FUNCTION "public"."registrar_mudancas_preco_spot"("p_dados_api" "js
 
 REVOKE ALL ON FUNCTION "public"."registrar_saida_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_movement_type" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid", "p_allow_negative" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."registrar_saida_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_movement_type" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid", "p_allow_negative" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."registrar_saida_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_movement_type" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid", "p_allow_negative" boolean) TO "authenticated";
 
 
 
@@ -139587,6 +147028,7 @@ GRANT ALL ON FUNCTION "public"."request_discount_approval_transactional"("_quote
 REVOKE ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "service_role";
 GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "anon";
 
 
 
@@ -139596,9 +147038,14 @@ GRANT ALL ON FUNCTION "public"."request_step_up_challenge"("_action" "public"."s
 
 
 
+REVOKE ALL ON FUNCTION "public"."require_mfa_for_role"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."require_mfa_for_role"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."require_mfa_for_role"() TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."reset_mockup_credit_limits"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."reset_mockup_credit_limits"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."reset_mockup_credit_limits"() TO "authenticated";
 
 
 
@@ -139749,7 +147196,6 @@ GRANT ALL ON FUNCTION "public"."search_suggestions"("p_partial_term" character v
 
 REVOKE ALL ON FUNCTION "public"."seed_discount_test_users"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."seed_discount_test_users"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."seed_discount_test_users"() TO "authenticated";
 
 
 
@@ -139846,6 +147292,7 @@ GRANT ALL ON FUNCTION "public"."set_updated_at"() TO "authenticated";
 REVOKE ALL ON FUNCTION "public"."sign_quote_public"("_token" "text", "_signer_name" "text", "_signer_document" "text", "_signature_hash" "text", "_user_agent" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."sign_quote_public"("_token" "text", "_signer_name" "text", "_signer_document" "text", "_signature_hash" "text", "_user_agent" "text") TO "service_role";
 GRANT ALL ON FUNCTION "public"."sign_quote_public"("_token" "text", "_signer_name" "text", "_signer_document" "text", "_signature_hash" "text", "_user_agent" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."sign_quote_public"("_token" "text", "_signer_name" "text", "_signer_document" "text", "_signature_hash" "text", "_user_agent" "text") TO "anon";
 
 
 
@@ -139856,7 +147303,6 @@ GRANT ALL ON FUNCTION "public"."sign_quote_response"("_token" "text", "_response
 
 REVOKE ALL ON FUNCTION "public"."sincronizar_estoque_spot"("p_stock_data" "jsonb", "p_user_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."sincronizar_estoque_spot"("p_stock_data" "jsonb", "p_user_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."sincronizar_estoque_spot"("p_stock_data" "jsonb", "p_user_id" "uuid") TO "authenticated";
 
 
 
@@ -139897,7 +147343,6 @@ GRANT ALL ON FUNCTION "public"."standardize_product_name"("name" "text") TO "ser
 
 REVOKE ALL ON FUNCTION "public"."start_step_up_challenge"("_action" "text", "_target_ref" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."start_step_up_challenge"("_action" "text", "_target_ref" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."start_step_up_challenge"("_action" "text", "_target_ref" "text") TO "authenticated";
 
 
 
@@ -139990,6 +147435,516 @@ GRANT ALL ON FUNCTION "public"."sync_quote_discount_approval"() TO "service_role
 
 REVOKE ALL ON FUNCTION "public"."sync_user_org_to_org_members"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."sync_user_org_to_org_members"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_abrir_papel_vago"("p_papel" "text", "p_escopo" "text", "p_sistema_papel" "text", "p_sistema" "text", "p_time_id" "text", "p_evento_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_abrir_papel_vago"("p_papel" "text", "p_escopo" "text", "p_sistema_papel" "text", "p_sistema" "text", "p_time_id" "text", "p_evento_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_ajustar_para_janela"("p_instante" timestamp with time zone, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_ajustar_para_janela"("p_instante" timestamp with time zone, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_ajustar_para_janela"("p_instante" timestamp with time zone, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_andar_dias_uteis"("p_dia" "date", "p_n" integer, "p_sentido" integer, "p_feriados" "date"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_andar_dias_uteis"("p_dia" "date", "p_n" integer, "p_sentido" integer, "p_feriados" "date"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_andar_dias_uteis"("p_dia" "date", "p_n" integer, "p_sentido" integer, "p_feriados" "date"[]) TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_antes_de_gravar"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_antes_de_gravar"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_api_atualizar"("p_tarefa_id" "uuid", "p_versao" bigint, "p_patch" "jsonb", "p_autor_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_api_atualizar"("p_tarefa_id" "uuid", "p_versao" bigint, "p_patch" "jsonb", "p_autor_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_api_listar"("p_responsavel_id" "uuid", "p_desde_seq" bigint) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_api_listar"("p_responsavel_id" "uuid", "p_desde_seq" bigint) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_aplicar_acesso"("p_tipo" "text", "p_evento_id" "uuid", "p_dados" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_aplicar_acesso"("p_tipo" "text", "p_evento_id" "uuid", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_aplicar_carteira"("p_evento_id" "uuid", "p_dados" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_aplicar_carteira"("p_evento_id" "uuid", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_aplicar_colaborador"("p_tipo" "text", "p_dados" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_aplicar_colaborador"("p_tipo" "text", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_avaliar_condicao"("p_condicao" "jsonb", "p_dados" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_avaliar_condicao"("p_condicao" "jsonb", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_avaliar_folha"("c" "jsonb", "p_dados" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_avaliar_folha"("c" "jsonb", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_condicao_data"("p_valor" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_condicao_data"("p_valor" "jsonb") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_condicao_valida"("p_cond" "jsonb", "p_nivel" integer) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_condicao_valida"("p_cond" "jsonb", "p_nivel" integer) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_conferir_checklist"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_conferir_checklist"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_conferir_coluna"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_conferir_coluna"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_conferir_fechamento"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_conferir_fechamento"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_config"("p_chave" "text", "p_padrao" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_config"("p_chave" "text", "p_padrao" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_cronometro"("p_tarefa_id" "uuid", "p_acao" "text", "p_minutos" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_cronometro"("p_tarefa_id" "uuid", "p_acao" "text", "p_minutos" integer) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_cronometro"("p_tarefa_id" "uuid", "p_acao" "text", "p_minutos" integer) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_dia_util"("p_data" "date", "p_feriados" "date"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_dia_util"("p_data" "date", "p_feriados" "date"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_dia_util"("p_data" "date", "p_feriados" "date"[]) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_dias_uteis_entre"("p_a" "date", "p_b" "date", "p_feriados" "date"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_dias_uteis_entre"("p_a" "date", "p_b" "date", "p_feriados" "date"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_dias_uteis_entre"("p_a" "date", "p_b" "date", "p_feriados" "date"[]) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_disponivel"("p_colaborador_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_disponivel"("p_colaborador_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_eh_dia_util"("p_data" "date") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_eh_dia_util"("p_data" "date") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_eh_dia_util"("p_data" "date") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_fechar_papeis_preenchidos"("p_tipo" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_fechar_papeis_preenchidos"("p_tipo" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_feriados_do_espelho"("p_uf" "text", "p_cidade" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_feriados_do_espelho"("p_uf" "text", "p_cidade" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_feriados_do_espelho"("p_uf" "text", "p_cidade" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_horas_uteis_entre"("p_inicio" timestamp with time zone, "p_fim" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_horas_uteis_entre"("p_inicio" timestamp with time zone, "p_fim" timestamp with time zone) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_horas_uteis_entre"("p_inicio" timestamp with time zone, "p_fim" timestamp with time zone) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_meu_colaborador_id"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_meu_colaborador_id"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_meu_colaborador_id"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_modelo_aviso_aprovar"("p_id" "uuid", "p_aprovar" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_modelo_aviso_aprovar"("p_id" "uuid", "p_aprovar" boolean) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_modelo_aviso_aprovar"("p_id" "uuid", "p_aprovar" boolean) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_modelo_aviso_ligar"("p_id" "uuid", "p_ativo" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_modelo_aviso_ligar"("p_id" "uuid", "p_ativo" boolean) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_modelo_aviso_ligar"("p_id" "uuid", "p_ativo" boolean) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_modelo_aviso_salvar"("p_modelo" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_modelo_aviso_salvar"("p_modelo" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_modelo_aviso_salvar"("p_modelo" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_ocupantes"("p_papel" "text", "p_departamento" "text", "p_sistema" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_ocupantes"("p_papel" "text", "p_departamento" "text", "p_sistema" "text") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_origem"("p_regra_id" "uuid", "p_criado_por_id" "uuid", "p_responsavel_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_origem"("p_regra_id" "uuid", "p_criado_por_id" "uuid", "p_responsavel_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode"("p_acao" "text", "p_responsavel_id" "uuid", "p_criado_por_id" "uuid", "p_time_id" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode"("p_acao" "text", "p_responsavel_id" "uuid", "p_criado_por_id" "uuid", "p_time_id" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode"("p_acao" "text", "p_responsavel_id" "uuid", "p_criado_por_id" "uuid", "p_time_id" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode_aprovar_aviso"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode_aprovar_aviso"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode_aprovar_aviso"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode_configurar"("p_time_id" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode_configurar"("p_time_id" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode_configurar"("p_time_id" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode_configurar_algum"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode_configurar_algum"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode_configurar_algum"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode_mudar_prazo"("p_responsavel_id" "uuid", "p_criado_por_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode_mudar_prazo"("p_responsavel_id" "uuid", "p_criado_por_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode_mudar_prazo"("p_responsavel_id" "uuid", "p_criado_por_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode_na_tarefa"("p_acao" "text", "p_tarefa_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode_na_tarefa"("p_acao" "text", "p_tarefa_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode_na_tarefa"("p_acao" "text", "p_tarefa_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode_no_anexo"("p_acao" "text", "p_caminho" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode_no_anexo"("p_acao" "text", "p_caminho" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode_no_anexo"("p_acao" "text", "p_caminho" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_pode_ver_quadro"("p_quadro_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_pode_ver_quadro"("p_quadro_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_pode_ver_quadro"("p_quadro_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_prazo_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_prazo_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_prazo_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric) TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_preencher_modelo"("p_modelo" "text", "p_dados" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_preencher_modelo"("p_modelo" "text", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_processar_evento"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_dados" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_processar_evento"("p_evento_id" "uuid", "p_tipo" "text", "p_origem" "text", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_proximo_dia_util"("p_data" "date", "p_feriados" "date"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_proximo_dia_util"("p_data" "date", "p_feriados" "date"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_proximo_dia_util"("p_data" "date", "p_feriados" "date"[]) TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefas" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("sistema") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("tipo") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("titulo"),UPDATE("titulo") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("descricao"),UPDATE("descricao") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("responsavel_id"),UPDATE("responsavel_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("time_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("criado_por_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("quadro_id"),UPDATE("quadro_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("coluna_id"),UPDATE("coluna_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("posicao"),UPDATE("posicao") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("status"),UPDATE("status") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("motivo_espera"),UPDATE("motivo_espera") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("prioridade"),UPDATE("prioridade") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("etiquetas"),UPDATE("etiquetas") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("prazo"),UPDATE("prazo") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("lembrar_em"),UPDATE("lembrar_em") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT UPDATE("avisado_em") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("inicio_previsto"),UPDATE("inicio_previsto") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("fim_previsto"),UPDATE("fim_previsto") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("recurso_id"),UPDATE("recurso_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("ref_tipo") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("ref_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("pedido_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("item_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("os_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("compra_id") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("chave_idempotencia") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT UPDATE("motivo_cancelamento") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT UPDATE("resultado") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+GRANT INSERT("estimativa_minutos"),UPDATE("estimativa_minutos") ON TABLE "public"."tarefas" TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_publicar_ponte"("t" "public"."tarefas", "p_status_anterior" "text", "p_prazo_anterior" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_publicar_ponte"("t" "public"."tarefas", "p_status_anterior" "text", "p_prazo_anterior" timestamp with time zone) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_registrar_evento"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_registrar_evento"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_regra_remover"("p_id" "uuid", "p_apagar" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_regra_remover"("p_id" "uuid", "p_apagar" boolean) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_regra_remover"("p_id" "uuid", "p_apagar" boolean) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_regra_salvar"("p_regra" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_regra_salvar"("p_regra" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_regra_salvar"("p_regra" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_resolver_responsavel"("p_resp" "jsonb", "p_dados" "jsonb", "p_time_id" "text", "p_quadro_id" "uuid", "p_base" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_resolver_responsavel"("p_resp" "jsonb", "p_dados" "jsonb", "p_time_id" "text", "p_quadro_id" "uuid", "p_base" "uuid") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_responsavel_valido"("p_resp" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_responsavel_valido"("p_resp" "jsonb") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_robo_acao_valida"("a" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_robo_acao_valida"("a" "jsonb") TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_robo_execucoes" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_robo_execucoes" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_robos" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_robos" TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robo_acao"("p_exec" "public"."tarefa_robo_execucoes", "p_robo" "public"."tarefa_robos", "p_ordem" integer, "a" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robo_acao"("p_exec" "public"."tarefa_robo_execucoes", "p_robo" "public"."tarefa_robos", "p_ordem" integer, "a" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robo_antes_de_gravar"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robo_antes_de_gravar"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robo_enfileirar"("p_robo_id" "uuid", "p_robo_versao" integer, "p_tarefa_id" "uuid", "p_gatilho" "text", "p_chave" "text", "p_dados" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robo_enfileirar"("p_robo_id" "uuid", "p_robo_versao" integer, "p_tarefa_id" "uuid", "p_gatilho" "text", "p_chave" "text", "p_dados" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robo_executar"("p_execucao_id" "uuid", "p_agora" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robo_executar"("p_execucao_id" "uuid", "p_agora" timestamp with time zone) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robo_guardar_versao"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robo_guardar_versao"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robo_ligar"("p_id" "uuid", "p_ativo" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robo_ligar"("p_id" "uuid", "p_ativo" boolean) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_robo_ligar"("p_id" "uuid", "p_ativo" boolean) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robo_salvar"("p_robo" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robo_salvar"("p_robo" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_robo_salvar"("p_robo" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robos_disparar"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robos_disparar"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robos_disparar_comentario"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robos_disparar_comentario"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robos_reprocessar"("p_execucao_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robos_reprocessar"("p_execucao_id" "uuid") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_robos_rodar"("p_limite" integer, "p_agora" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_robos_rodar"("p_limite" integer, "p_agora" timestamp with time zone) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_rodizio_escolher"("p_chave" "text", "p_membros" "uuid"[], "p_criterio" "text", "p_quadro_id" "uuid", "p_time_id" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_rodizio_escolher"("p_chave" "text", "p_membros" "uuid"[], "p_criterio" "text", "p_quadro_id" "uuid", "p_time_id" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_somar_dias_uteis"("p_inicio" "date", "p_n" integer, "p_feriados" "date"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_somar_dias_uteis"("p_inicio" "date", "p_n" integer, "p_feriados" "date"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_somar_dias_uteis"("p_inicio" "date", "p_n" integer, "p_feriados" "date"[]) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_somar_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_somar_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_somar_horas_uteis"("p_inicio" timestamp with time zone, "p_horas" numeric, "p_feriados" "date"[], "p_abre" time without time zone, "p_fecha" time without time zone, "p_fuso" "text") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_status_publicacao"("p_retorno" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_status_publicacao"("p_retorno" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_subtrair_dias_uteis"("p_fim" "date", "p_n" integer, "p_feriados" "date"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_subtrair_dias_uteis"("p_fim" "date", "p_n" integer, "p_feriados" "date"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_subtrair_dias_uteis"("p_fim" "date", "p_n" integer, "p_feriados" "date"[]) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_ultimo_dia_util_ate"("p_data" "date", "p_feriados" "date"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_ultimo_dia_util_ate"("p_data" "date", "p_feriados" "date"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_ultimo_dia_util_ate"("p_data" "date", "p_feriados" "date"[]) TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."tarefas_valor"("p_dados" "jsonb", "p_campo" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."tarefas_valor"("p_dados" "jsonb", "p_campo" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."tarefas_varrer_atrasos"("p_agora" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."tarefas_varrer_atrasos"("p_agora" timestamp with time zone) TO "service_role";
 
 
 
@@ -140455,7 +148410,6 @@ GRANT ALL ON FUNCTION "public"."verify_step_up_otp"("_challenge_id" "uuid", "_ot
 
 REVOKE ALL ON FUNCTION "public"."verify_step_up_password"("_challenge_id" "uuid", "_password_attempt" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."verify_step_up_password"("_challenge_id" "uuid", "_password_attempt" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."verify_step_up_password"("_challenge_id" "uuid", "_password_attempt" "text") TO "authenticated";
 
 
 
@@ -140473,7 +148427,6 @@ GRANT ALL ON FUNCTION "public"."voice_command_audit"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."zapp_catalog_stats"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."zapp_catalog_stats"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."zapp_catalog_stats"() TO "authenticated";
 
 
 
@@ -140585,12 +148538,6 @@ GRANT ALL ON TABLE "archive"."magic_up_comments" TO "service_role";
 GRANT MAINTAIN ON TABLE "archive"."magic_up_public_shares" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "archive"."magic_up_public_shares" TO "authenticated";
 GRANT ALL ON TABLE "archive"."magic_up_public_shares" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "archive"."notification_templates" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "archive"."notification_templates" TO "authenticated";
-GRANT ALL ON TABLE "archive"."notification_templates" TO "service_role";
 
 
 
@@ -140855,14 +148802,10 @@ GRANT SELECT ON TABLE "public"."_bkp_products_padronizacao_id_20261209150000" TO
 
 
 
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."_bkp_products_padronizacao_id_20261221" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."_bkp_products_padronizacao_id_20261221" TO "authenticated";
 GRANT ALL ON TABLE "public"."_bkp_products_padronizacao_id_20261221" TO "service_role";
 
 
 
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."_bkp_profiles_org_20261206" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."_bkp_profiles_org_20261206" TO "authenticated";
 GRANT ALL ON TABLE "public"."_bkp_profiles_org_20261206" TO "service_role";
 
 
@@ -140916,6 +148859,33 @@ GRANT ALL ON TABLE "public"."access_blocked_log" TO "service_role";
 
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."access_security_settings" TO "authenticated";
 GRANT ALL ON TABLE "public"."access_security_settings" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."acesso_auditoria" TO "service_role";
+
+
+
+GRANT ALL ON SEQUENCE "public"."acesso_auditoria_id_seq" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."acesso_delegacao" TO "service_role";
+GRANT SELECT ON TABLE "public"."acesso_delegacao" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."acesso_papeis" TO "service_role";
+GRANT SELECT ON TABLE "public"."acesso_papeis" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."acesso_usuario" TO "service_role";
+GRANT SELECT ON TABLE "public"."acesso_usuario" TO "authenticated";
+
+
+
+GRANT UPDATE("email") ON TABLE "public"."acesso_usuario" TO "authenticated";
 
 
 
@@ -141211,6 +149181,14 @@ GRANT SELECT ON TABLE "public"."cf_recon_inflight" TO "authenticated";
 
 
 
+GRANT ALL ON TABLE "public"."chave_mestra_alvo" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."chave_mestra_registro" TO "service_role";
+
+
+
 GRANT ALL ON TABLE "public"."ci_vitality_alerts" TO "service_role";
 
 
@@ -141341,6 +149319,10 @@ GRANT ALL ON TABLE "public"."content_articles" TO "service_role";
 
 
 
+GRANT ALL ON TABLE "public"."contratos_produzidos" TO "service_role";
+
+
+
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."conversation_audit_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."conversation_audit_logs" TO "service_role";
 
@@ -141373,6 +149355,22 @@ GRANT ALL ON TABLE "public"."cover_types" TO "service_role";
 GRANT MAINTAIN ON TABLE "public"."crm_callback_events" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."crm_callback_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."crm_callback_events" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."crm_deal_items" TO "service_role";
+GRANT SELECT ON TABLE "public"."crm_deal_items" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."crm_deals" TO "service_role";
+GRANT SELECT ON TABLE "public"."crm_deals" TO "authenticated";
+
+
+
+GRANT SELECT,UPDATE ON SEQUENCE "public"."crm_deals_deal_number_seq" TO "anon";
+GRANT ALL ON SEQUENCE "public"."crm_deals_deal_number_seq" TO "authenticated";
+GRANT ALL ON SEQUENCE "public"."crm_deals_deal_number_seq" TO "service_role";
 
 
 
@@ -141466,6 +149464,50 @@ GRANT ALL ON TABLE "public"."enrichment_log" TO "service_role";
 
 
 GRANT ALL ON TABLE "public"."esteira_rpcs_protegidas" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_destinos" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_inbox_erros" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_publicacao_falha" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."outbox_entregas" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_fila_motivos" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."outbox" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_fila_saude" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_inbox" TO "service_role";
+
+
+
+GRANT ALL ON SEQUENCE "public"."evento_publicacao_falha_id_seq" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_rota_entrada" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."evento_rota_saude" TO "service_role";
 
 
 
@@ -141616,7 +149658,7 @@ GRANT ALL ON SEQUENCE "public"."ingestion_run_log_id_seq" TO "service_role";
 
 
 
-GRANT SELECT,INSERT,DELETE,MAINTAIN,UPDATE ON TABLE "public"."integration_credentials" TO "authenticated";
+GRANT INSERT,DELETE,MAINTAIN,UPDATE ON TABLE "public"."integration_credentials" TO "authenticated";
 GRANT ALL ON TABLE "public"."integration_credentials" TO "service_role";
 
 
@@ -142055,6 +150097,12 @@ GRANT ALL ON SEQUENCE "public"."medallion_coverage_snapshots_id_seq" TO "service
 
 
 
+GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."mfa_exemptions" TO "anon";
+GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."mfa_exemptions" TO "authenticated";
+GRANT ALL ON TABLE "public"."mfa_exemptions" TO "service_role";
+
+
+
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_approval_links" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_approval_links" TO "service_role";
 
@@ -142163,6 +150211,12 @@ GRANT ALL ON TABLE "public"."notebook_features" TO "service_role";
 GRANT MAINTAIN ON TABLE "public"."notification_preferences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notification_preferences" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_preferences" TO "service_role";
+
+
+
+GRANT MAINTAIN ON TABLE "public"."notification_templates" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notification_templates" TO "authenticated";
+GRANT ALL ON TABLE "public"."notification_templates" TO "service_role";
 
 
 
@@ -142803,6 +150857,11 @@ GRANT ALL ON TABLE "public"."query_telemetry" TO "service_role";
 
 
 
+GRANT ALL ON TABLE "public"."quote_client_sends" TO "service_role";
+GRANT SELECT ON TABLE "public"."quote_client_sends" TO "authenticated";
+
+
+
 GRANT ALL ON TABLE "public"."quote_comments" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."quote_comments" TO "authenticated";
 
@@ -142853,6 +150912,11 @@ GRANT ALL ON TABLE "public"."ramo_atividade_filho" TO "service_role";
 GRANT MAINTAIN ON TABLE "public"."recently_viewed_products" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."recently_viewed_products" TO "authenticated";
 GRANT ALL ON TABLE "public"."recently_viewed_products" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."regras_tarefa" TO "service_role";
+GRANT SELECT ON TABLE "public"."regras_tarefa" TO "authenticated";
 
 
 
@@ -143470,6 +151534,119 @@ GRANT ALL ON TABLE "public"."tags" TO "service_role";
 
 
 
+GRANT ALL ON TABLE "public"."tarefa_anexos" TO "service_role";
+GRANT SELECT,INSERT ON TABLE "public"."tarefa_anexos" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_carteira" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_checklist" TO "service_role";
+GRANT SELECT,INSERT ON TABLE "public"."tarefa_checklist" TO "authenticated";
+
+
+
+GRANT UPDATE("item") ON TABLE "public"."tarefa_checklist" TO "authenticated";
+
+
+
+GRANT UPDATE("posicao") ON TABLE "public"."tarefa_checklist" TO "authenticated";
+
+
+
+GRANT UPDATE("feito") ON TABLE "public"."tarefa_checklist" TO "authenticated";
+
+
+
+GRANT UPDATE("feito_por_id") ON TABLE "public"."tarefa_checklist" TO "authenticated";
+
+
+
+GRANT UPDATE("feito_em") ON TABLE "public"."tarefa_checklist" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_colunas" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_colunas" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_comentarios" TO "service_role";
+GRANT SELECT,INSERT ON TABLE "public"."tarefa_comentarios" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_config" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_config" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_eventos" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_eventos" TO "authenticated";
+
+
+
+GRANT SELECT,UPDATE ON SEQUENCE "public"."tarefa_eventos_seq_seq" TO "anon";
+GRANT ALL ON SEQUENCE "public"."tarefa_eventos_seq_seq" TO "authenticated";
+GRANT ALL ON SEQUENCE "public"."tarefa_eventos_seq_seq" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_feriados" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_feriados" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_inbox" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_modelos_aviso" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_modelos_aviso" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_motivos_cancelamento" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_motivos_cancelamento" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_papeis_vagos" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_quadros" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_quadros" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_robo_passos" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_robo_passos" TO "authenticated";
+
+
+
+GRANT SELECT,UPDATE ON SEQUENCE "public"."tarefa_robo_passos_id_seq" TO "anon";
+GRANT ALL ON SEQUENCE "public"."tarefa_robo_passos_id_seq" TO "authenticated";
+GRANT ALL ON SEQUENCE "public"."tarefa_robo_passos_id_seq" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_robo_versoes" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_robo_versoes" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_rodizio_posicao" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."tarefa_times_dp" TO "service_role";
+GRANT SELECT ON TABLE "public"."tarefa_times_dp" TO "authenticated";
+
+
+
 GRANT MAINTAIN ON TABLE "public"."target_audiences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."target_audiences" TO "authenticated";
 GRANT ALL ON TABLE "public"."target_audiences" TO "service_role";
@@ -143643,8 +151820,6 @@ GRANT ALL ON TABLE "public"."v_compras_precos_faixa" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."vw_variant_sale_prices" TO "anon";
-GRANT SELECT,MAINTAIN ON TABLE "public"."vw_variant_sale_prices" TO "authenticated";
 GRANT ALL ON TABLE "public"."vw_variant_sale_prices" TO "service_role";
 
 
@@ -143800,6 +151975,12 @@ GRANT ALL ON TABLE "public"."v_media_statistics" TO "service_role";
 GRANT MAINTAIN ON TABLE "public"."v_media_stats" TO "anon";
 GRANT SELECT,MAINTAIN ON TABLE "public"."v_media_stats" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_media_stats" TO "service_role";
+
+
+
+GRANT MAINTAIN ON TABLE "public"."v_mfa_pendencias" TO "anon";
+GRANT SELECT,MAINTAIN ON TABLE "public"."v_mfa_pendencias" TO "authenticated";
+GRANT ALL ON TABLE "public"."v_mfa_pendencias" TO "service_role";
 
 
 
@@ -144089,7 +152270,6 @@ GRANT SELECT ON TABLE "public"."v_system_alerts" TO "authenticated";
 
 
 GRANT ALL ON TABLE "public"."v_system_health_dashboard" TO "service_role";
-GRANT SELECT ON TABLE "public"."v_system_health_dashboard" TO "authenticated";
 
 
 
@@ -144325,6 +152505,10 @@ GRANT ALL ON TABLE "public"."vw_category_variation_types" TO "service_role";
 
 
 
+GRANT ALL ON TABLE "public"."vw_chaves_sem_dono" TO "service_role";
+
+
+
 GRANT MAINTAIN ON TABLE "public"."vw_classify_functions_status" TO "anon";
 GRANT SELECT,MAINTAIN ON TABLE "public"."vw_classify_functions_status" TO "authenticated";
 GRANT ALL ON TABLE "public"."vw_classify_functions_status" TO "service_role";
@@ -144504,7 +152688,6 @@ GRANT ALL ON TABLE "public"."vw_products_commercial_packing" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."vw_products_min_quantity" TO "anon";
 GRANT SELECT,MAINTAIN ON TABLE "public"."vw_products_min_quantity" TO "authenticated";
 GRANT ALL ON TABLE "public"."vw_products_min_quantity" TO "service_role";
 
@@ -144913,7 +153096,6 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON SEQ
 
 
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS TO "postgres";
-ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS TO "authenticated";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS TO "service_role";
 
 
