@@ -93,6 +93,11 @@ interface ResponseOptions {
   version?: string;
   requestId?: string;
   extraHeaders?: Record<string, string>;
+  /**
+   * Chaves antigas que clientes já publicados ainda leem (`error`, `details`…).
+   * São somadas ao corpo; `code` e `fields` nunca podem ser sobrescritos.
+   */
+  legacy?: Record<string, unknown>;
 }
 
 function buildResponse(
@@ -104,10 +109,12 @@ function buildResponse(
     ...(opts.corsHeaders ?? {}),
     ...(opts.extraHeaders ?? {}),
     "Content-Type": "application/json",
+    "X-Error-Code": body.code,
   };
   if (opts.version) headers["x-contract-version"] = opts.version;
   if (opts.requestId) headers["x-request-id"] = opts.requestId;
-  return new Response(JSON.stringify(body), { status, headers });
+  const payload = { ...body, ...opts.legacy, code: body.code, fields: body.fields };
+  return new Response(JSON.stringify(payload), { status, headers });
 }
 
 /** HTTP 400 — body ausente. */

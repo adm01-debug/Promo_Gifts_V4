@@ -7,7 +7,7 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 // BULK-SDK-FIX: Changed from esm.sh URL to npm: direct — removes import_map dependency.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 import { renderNotificationTemplate } from "./template.ts";
@@ -60,11 +60,10 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const rawBody = await req.json();
-    const parsed = NotificationSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return jsonRes(corsHeaders, { error: 'Invalid payload', details: parsed.error.flatten().fieldErrors }, 400);
-    }
+    const parsed = await parseBodyWithSchema(req, NotificationSchema, corsHeaders, {
+      legacy: legacyDetails('Invalid payload'),
+    });
+    if ('error' in parsed) return parsed.error;
 
     const payload = parsed.data;
 
