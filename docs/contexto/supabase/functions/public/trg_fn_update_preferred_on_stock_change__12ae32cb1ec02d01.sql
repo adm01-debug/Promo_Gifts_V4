@@ -1,7 +1,8 @@
 CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
  RETURNS trigger
  LANGUAGE plpgsql
- SET search_path TO 'public'
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 BEGIN
     -- Só atualiza se quantidade, is_active ou removed_from_api mudaram
