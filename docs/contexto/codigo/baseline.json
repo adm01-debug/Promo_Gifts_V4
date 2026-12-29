@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7cb61ed1c61db4d91f7ade3234c47a9b58bb11e1",
+  "commit": "c5af3e35b0f83cdf9326481a82ef85a0f896d083",
   "branch": "main",
-  "data_commit": "2026-12-29T06:01:11Z",
+  "data_commit": "2026-12-29T03:39:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "c5af3e35",
+    "data": "2026-12-29",
+    "assunto": "chore(main): release gifts-store 1.30.1 (#6098)"
+   },
    {
     "sha": "7cb61ed1",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "39fc461f",
     "data": "2026-12-26",
     "assunto": "fix(seo): produto sem preco nao declara oferta de R$ 0,00 no Google (#6024)"
-   },
-   {
-    "sha": "bca2f683",
-    "data": "2026-12-26",
-    "assunto": "feat(ci): guarda que impede funcionalidade muda em producao por edge function nao deployada (#6022)"
    }
   ],
-  "arquivos_mudados_7d": 755,
+  "arquivos_mudados_7d": 752,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 159
+    "mudancas": 152
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 105
+    "mudancas": 101
    },
    {
     "pasta": "src/components/inventory",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -246,16 +246,12 @@
     "mudancas": 7
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 6
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    "mudancas": 5
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 6
    },
    {
     "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
@@ -263,10 +259,6 @@
    },
    {
     "arquivo": "src/routes/public-routes.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/services/quoteService.ts",
     "mudancas": 5
    },
    {
@@ -296,12 +288,20 @@
    {
     "arquivo": "inventario/estado/banco.json",
     "mudancas": 4
+   },
+   {
+    "arquivo": "inventario/estado/edges.json",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "inventario/estado/rotas.json",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 267
+    "commits": 266
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 16
+    "commits": 17
    }
   ]
  },

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "7cb61ed1c61db4d91f7ade3234c47a9b58bb11e1",
+  "sha": "c5af3e35b0f83cdf9326481a82ef85a0f896d083",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 06:02 UTC",
+  "generated_at": "2026-12-29 06:50 UTC",
   "files_total": 13339,
   "code_files": 11012,
   "code_lines": 1576801
@@ -605817,10 +605817,22 @@
   }
  },
  "git": {
-  "sha": "7cb61ed1c61db4d91f7ade3234c47a9b58bb11e1",
+  "sha": "c5af3e35b0f83cdf9326481a82ef85a0f896d083",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c5af3e3",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.30.1 (#6098)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "7cb61ed",
     "date": "2026-12-29",
@@ -606368,55 +606380,16 @@
      "supabase/rollbacks/20261227180000_rollback.sql",
      "supabase/rollbacks/20270103120000_rollback.sql"
     ]
-   },
-   {
-    "sha": "66b5b09",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(db): fecha custo de produto por coluna e colecao publica por token (#6016)",
-    "files": [
-     ".security/secdef-anon-allowlist.json",
-     "src/components/admin/products/precosParaSalvar.ts",
-     "src/components/products/InlinePriceCalculator.tsx",
-     "src/components/products/VirtualizedProductGrid.tsx",
-     "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
-     "src/hooks/collections/usePublicCollection.ts",
-     "src/hooks/intelligence/__tests__/productBatchLoader.test.ts",
-     "src/hooks/intelligence/productBatchLoader.ts",
-     "src/hooks/intelligence/useStockHistory.ts",
-     "src/hooks/products/__tests__/useProductSupplierSources.test.tsx",
-     "src/hooks/products/__tests__/useProductsLightweight.mapper.test.ts",
-     "src/hooks/products/__tests__/useProductsLightweight.test.ts",
-     "src/hooks/products/useProductSupplierSources.ts",
-     "src/hooks/products/useProductsLightweight.ts",
-     "src/hooks/quotes/__tests__/freeDraftHistory.test.ts",
-     "src/hooks/quotes/useAutoSaveQuote.ts",
-     "src/lib/db/postgrest.ts",
-     "src/lib/db/postgrest.write.test.ts",
-     "src/lib/db/write-returning.ts",
-     "src/lib/external-db/batch-import.ts",
-     "src/lib/external-db/batch-import.write.test.ts",
-     "src/lib/external-db/rest-native.ts",
-     "src/pages/admin/AdminProductFormPage.tsx",
-     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
-     "src/pages/collections/PublicCollectionPage.tsx",
-     "supabase/migrations/20270102100000_colecao_publica_por_token.sql",
-     "supabase/migrations/20270102110000_fecha_custo_variant_supplier_sources.sql",
-     "supabase/migrations/20270102120000_fecha_custo_products.sql",
-     "supabase/rollbacks/20270102100000_rollback.sql",
-     "supabase/rollbacks/20270102110000_rollback.sql",
-     "supabase/rollbacks/20270102120000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    7
+    8
    ],
    [
     "package-lock.json",
-    6
+    7
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -606429,6 +606402,14 @@
    [
     "src/lib/quotes/quotesLifecycleCall.ts",
     3
+   ],
+   [
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
+    2
    ],
    [
     "supabase/functions/freight-quote/index.ts",
@@ -606480,14 +606461,6 @@
    ],
    [
     "src/components/quotes/QuoteSendToClientButton.tsx",
-    2
-   ],
-   [
-    "src/hooks/intelligence/__tests__/productBatchLoader.test.ts",
-    2
-   ],
-   [
-    "src/hooks/intelligence/productBatchLoader.ts",
     2
    ]
   ]
