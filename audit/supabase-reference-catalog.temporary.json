@@ -256,6 +256,7 @@
     "user_preferences",
     "user_roles",
     "user_token_revocations",
+    "users",
     "v_ai_function_routing_effective",
     "v_audit_cobertura_tecnicas",
     "v_audit_paradoxos_gravacao",
@@ -268,6 +269,10 @@
     "v_kill_switch_hits_summary",
     "v_kit_component_complete",
     "v_kit_component_print_areas_public",
+<<<<<<< HEAD
+=======
+    "v_kit_enrichment_dashboard",
+>>>>>>> origin/main
     "v_mfa_pendencias",
     "v_pipeline_progress",
     "v_product_compositions_public",
@@ -305,9 +310,7 @@
     "webhook_dispatcher_log",
     "webhook_request_nonces",
     "workspace_notifications",
-    "xbz_gallery_staging",
-    "v_mfa_pendencias",
-    "v_variant_sale_prices_public"
+    "xbz_gallery_staging"
   ],
   "rpcs": [
     "acquire_ai_quota",
@@ -402,7 +405,10 @@
     "fn_check_login_allowed",
     "fn_count_products_by_packing",
     "fn_create_crm_deal",
+<<<<<<< HEAD
     "fn_custos_visiveis",
+=======
+>>>>>>> origin/main
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
@@ -452,6 +458,7 @@
     "fn_log_search_analytics",
     "fn_market_intelligence_macro",
     "fn_master_classify_product",
+    "fn_notify_user",
     "fn_novelties_by_source",
     "fn_novelties_pipeline_list",
     "fn_novelties_pipeline_stats",
@@ -465,6 +472,7 @@
     "fn_request_product_deactivation",
     "fn_revoke_sessions_on_deactivate",
     "fn_run_and_persist_smoke_tests",
+    "fn_rupture_anomalia_report",
     "fn_rupture_by_level",
     "fn_rupture_confidence_audit",
     "fn_rupture_gap_purchase",
@@ -581,7 +589,11 @@
     "request_discount_approval_transactional",
     "request_password_reset",
     "request_step_up_challenge",
+<<<<<<< HEAD
     "reset_optimization_queue",
+=======
+    "require_mfa_for_role",
+>>>>>>> origin/main
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
@@ -604,9 +616,7 @@
     "tarefas_api_listar",
     "tarefas_processar_evento",
     "validate_mcp_key",
-    "verify_step_up_otp",
-    "fn_admin_list_publication_holds",
-    "fn_create_crm_deal"
+    "verify_step_up_otp"
   ],
   "relation_aliases": {
     "customization_price_tables": {
@@ -675,14 +685,6 @@
   "dynamic_baseline": [
     {
       "kind": "relation",
-      "file": "src/audit-debug.ts",
-      "receiver": "auditSupabase",
-      "occurrences": 1,
-      "stage": 53,
-      "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
-    },
-    {
-      "kind": "relation",
       "file": "src/components/admin/connections/WebhooksTab.tsx",
       "receiver": "supabase",
       "occurrences": 1,
@@ -739,31 +741,7 @@
     },
     {
       "kind": "relation",
-      "file": "src/hooks/common/useOrgData.ts",
-      "receiver": "supabase",
-      "occurrences": 4,
-      "stage": 53,
-      "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
-    },
-    {
-      "kind": "relation",
       "file": "src/hooks/intelligence/useExternalDatabase.ts",
-      "receiver": "dbInvoke",
-      "occurrences": 1,
-      "stage": 53,
-      "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/products/novelty-core.ts",
-      "receiver": "untypedFrom",
-      "occurrences": 1,
-      "stage": 53,
-      "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/products/useCatalogPrefetch.ts",
       "receiver": "dbInvoke",
       "occurrences": 1,
       "stage": 53,
@@ -1098,6 +1076,7 @@
       "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
     },
     {
+<<<<<<< HEAD
       "kind": "relation",
       "name": "saved_trends_views",
       "file": "src/components/intelligence/SavedViewsManager.tsx",
@@ -1120,6 +1099,15 @@
       "occurrences": 1,
       "stage": 60,
       "reason": "Objeto de guarda/observabilidade existente no banco; catalogo estatico nao resolve o literal."
+=======
+      "file": "supabase/functions/product-webhook/index.ts",
+      "kind": "rpc",
+      "name": null,
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Despacho dinamico legado do product-webhook; nova ocorrencia exige revisao de contrato."
+>>>>>>> origin/main
     }
   ],
   "supplemental_rpc_capture": "2026-12-27: objetos criados ou alterados por migrations da main posteriores a captura catalogados a partir do proprio repo (a captura OpenAPI estava parada em 2026-12-12). Confirmados por CREATE em supabase/migrations: quote_commercial_rules (20270103100000_regras_comerciais_do_orcamento.sql), v_mfa_pendencias (20261226090000 e 20261226103000_mfa_aal2_supervisor_policies.sql), category_external_aliases (20261227140000_category_external_aliases.sql), get_colecao_publica (20270102100000_colecao_publica_por_token.sql), fn_fontes_custo_produto e fn_custos_visiveis e fn_gravar_custo_importado (20270102110000 e 20270102120000), saved_trends_views (20260416232134), v_variant_sale_prices_public (20260611150000), optimization_queue (20260424213841), webhook_request_nonces (20260513000000). Confirmados no dump de producao supabase/baseline/20261226070000_baseline_schema.sql: fn_margens_fornecedor, quote_trocar_vendedor, quote_vendedores, quote_acao_do_vendedor. A excecao de `users` em crm-seller-identity.ts saiu: aliases agora recebem o cliente do CRM por getCrmClient() e a leitura e explicitamente do banco externo. \""
