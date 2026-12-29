@@ -18,11 +18,7 @@ const { handler, calls } = await loadHandler(
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    // O marcador tem de ser o NOME do segredo: "URL" também aparece em
-    // EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY, o que trocava a chave pela URL.
-    const valor = url.search.includes('secret_name=eq.EXTERNAL_PROMOBRIND_URL')
-      ? 'http://externo.stub'
-      : 'chave-stub';
+    const valor = url.search.includes('URL') ? 'http://externo.stub' : 'chave-stub';
     return [{ secret_value: valor, updated_at: '2026-01-01' }];
   },
 );

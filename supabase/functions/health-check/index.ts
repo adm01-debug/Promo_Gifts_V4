@@ -42,35 +42,63 @@ function getInternalClient(): SupabaseClient {
   return internalClient;
 }
 
+let externalClient: SupabaseClient | null = null;
 let externalClientPromise: Promise<SupabaseClient | null> | null = null;
+// Marca que a ultima coleta estourou o prazo. Um `null` obtido por leitura
+// abortada nao pode ser memorizado como "cofre vazio".
+let externalClientTimedOut = false;
 
 /**
- * Cria o cliente externo uma unica vez e guarda o resultado resolvido.
- * Nao ha corrida contra timer aqui: quem espera aplica o proprio prazo
- * (ver ExternalDatabaseChecker). Assim um cofre lento nunca e confundido
- * com cofre vazio, e um resultado que chega atrasado ainda popula o cache.
+ * Cria o cliente externo e guarda o resultado resolvido, para que invocacoes
+ * seguintes no mesmo isolate nao repitam a leitura do cofre.
+ *
+ * Duas regras evitam que um cofre lento vire "sem credencial" para sempre:
+ *  1. resultado `null` obtido apos estouro de prazo e descartado, e nao
+ *     memorizado como ausencia de credencial;
+ *  2. falha de busca tambem nao e memorizada.
  */
 function getExternalClient(): Promise<SupabaseClient | null> {
-  if (!externalClientPromise) {
-    externalClientPromise = (async () => {
-      // Nomes exatos do cofre: um alias de env faria a checagem apontar o
-      // cliente para outro banco e reportar saudavel um servico errado.
-      const [url, key] = await Promise.all([
-        resolveCredential("EXTERNAL_PROMOBRIND_URL"),
-        resolveCredential("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY"),
-      ]);
-      if (!url.value || !key.value) return null;
-      return createClient(url.value, key.value, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-    })().catch((err) => {
+  if (externalClient) return Promise.resolve(externalClient);
+  if (externalClientPromise) return externalClientPromise;
+
+  const lookup: Promise<SupabaseClient | null> = (async () => {
+    // Nomes exatos do cofre: um alias de env faria a checagem apontar o
+    // cliente para outro banco e reportar saudavel um servico errado.
+    const [url, key] = await Promise.all([
+      resolveCredential("EXTERNAL_PROMOBRIND_URL"),
+      resolveCredential("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY"),
+    ]);
+    if (!url.value || !key.value) return null;
+    return createClient(url.value, key.value, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  })();
+  externalClientPromise = lookup;
+  externalClientTimedOut = false;
+
+  lookup.then(
+    (client) => {
+      if (externalClientPromise !== lookup) return;
+      if (client) {
+        externalClient = client;
+        externalClientPromise = null;
+        return;
+      }
+      externalClientPromise = null;
+    },
+    () => {
       // Falha na busca nao pode ficar cacheada para sempre: a proxima
       // invocacao tenta de novo.
-      externalClientPromise = null;
-      throw err;
-    });
-  }
-  return externalClientPromise;
+      if (externalClientPromise === lookup) externalClientPromise = null;
+    },
+  );
+
+  return lookup;
+}
+
+/** Chamado pelo checker quando o prazo de leitura do cofre vence. */
+function markExternalClientTimedOut(): void {
+  externalClientTimedOut = true;
 }
 
 async function withTimeout<T>(p: PromiseLike<T>, ms: number, label: string): Promise<T> {
@@ -130,6 +158,7 @@ class ExternalDatabaseChecker implements HealthChecker {
         () => {
           // Rejeicao = transporte falhou ao ler o cofre: nao e "sem credencial".
           credentialLookupTimedOut = true;
+          markExternalClientTimedOut();
           return null;
         },
       );
@@ -139,6 +168,7 @@ class ExternalDatabaseChecker implements HealthChecker {
         if (credentialLookupTimedOut) {
           return { status: "unhealthy", error: "credential_lookup_failed", latency_ms: Date.now() - start };
         }
+        // Sem timeout e sem credencial: configuracao realmente ausente.
         return { status: "skipped", error: "No credentials" };
       }
 

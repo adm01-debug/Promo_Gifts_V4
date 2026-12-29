@@ -448,7 +448,7 @@ export async function resolveCredential(
         // formas, mas so a lista com limite devolve 200 quando a credencial
         // nao existe. `.maybeSingle()` responde 406, que viraria erro de
         // leitura e esconderia uma credencial ausente por tras de uma falha
-        // de transporte — a checagem marcaria o cofre como fora do ar.
+        // de transporte.
         .limit(1);
       const row = Array.isArray(data) ? data[0] : data;
       if (!error && row?.secret_value) {

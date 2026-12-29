@@ -228,7 +228,7 @@ Deno.serve(async (req: Request) => {
         resource_id: userId,
         ip_address: wipeMeta.ip,
         user_agent: wipeMeta.ua,
-        status: "failed",
+        status: "error",
         details: {
           error: attemptsErr.message,
           wiped_rows: attemptsWiped,
