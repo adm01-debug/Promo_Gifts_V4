@@ -283,7 +283,14 @@ export default function Auth() {
         // com IP real) — escrever aqui de novo dobrava a linha de falha e
         // fazia a RPC de lockout atingir o limite na metade das tentativas.
 
-        const { title, description, hint, waitSeconds } = loginErrorCopy(error);
+        const authWaitSeconds =
+          'waitSeconds' in error ? (error as { waitSeconds?: number }).waitSeconds : undefined;
+        const { title, description, hint, waitSeconds: copyWaitSeconds } = loginErrorCopy(error, {
+          waitSeconds: authWaitSeconds,
+        });
+        // O countdown (e o tempo dentro do texto) vem do servidor quando ele
+        // devolveu o instante do fim do bloqueio; o relógio local é reserva.
+        const waitSeconds = copyWaitSeconds;
         if (waitSeconds !== undefined) {
           // Iniciar countdown visual
           if (rateLimitTimerRef.current) clearInterval(rateLimitTimerRef.current);
