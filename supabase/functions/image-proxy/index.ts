@@ -1,6 +1,12 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
-import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
+import {
+  fetchWithBreaker,
+  CircuitOpenError,
+  circuitOpenResponse,
+  InsecureUrlError,
+  SsrfBlockedError,
+} from '../_shared/external-fetch.ts';
 import { z } from '../_shared/zod-validate.ts';
 import { validationErrorResponse } from '../_shared/contracts/errors.ts';
 
@@ -178,6 +184,15 @@ Deno.serve(async (req) => {
     console.error('Image proxy error:', error);
     if (error instanceof CircuitOpenError) {
       return circuitOpenResponse(error, corsHeaders);
+    }
+    // Destino recusado pelo ssrf-guard (IP privado, metadata cloud, redirect para
+    // fora da lista) é recusa de negócio, não falha do proxy: 403 com o motivo,
+    // para o front distinguir "bloqueado" de "deu ruim".
+    if (error instanceof SsrfBlockedError || error instanceof InsecureUrlError) {
+      return new Response(JSON.stringify({ error: 'Blocked destination', code: error.message }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,

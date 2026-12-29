@@ -69,7 +69,13 @@ Deno.serve(async (req) => {
     while (true) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
       if (error) {
-        return safeErrorResponse(error, { corsHeaders, logLabel: "[force-global-logout] listUsers error", publicMessage: "db_error" });
+        // Erro também carrega os cabeçalhos do contrato: o cliente lê a versão do
+        // envelope para decidir como exibir a falha.
+        return safeErrorResponse(error, {
+          corsHeaders: { ...corsHeaders, ...contractResponseHeaders },
+          logLabel: "[force-global-logout] listUsers error",
+          publicMessage: "db_error",
+        });
       }
 
       const users = data?.users || [];
