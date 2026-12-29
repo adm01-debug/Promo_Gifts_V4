@@ -4,9 +4,9 @@ import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { getCredential } from "../_shared/credentials.ts";
-import { checkContent } from "./content-check.ts";
 import { z } from "../_shared/zod-validate.ts";
 import { validationErrorResponse } from "../_shared/contracts/errors.ts";
+import { checkContent } from "./content-check.ts";
 
 interface ScanLog {
   user_id: string;
@@ -17,6 +17,9 @@ interface ScanLog {
   status_code: number;
 }
 
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
+/** Extensão canônica por MIME: nome sem extensão ganha uma antes de ir ao Storage. */
 const EXTENSAO_POR_MIME: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
@@ -28,17 +31,26 @@ const EXTENSAO_POR_MIME: Record<string, string> = {
 };
 const extensaoMime = (mime: string) => EXTENSAO_POR_MIME[mime] ?? "bin";
 
-const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
-
 const ALLOWED_MIME = new Set([
   "image/png",
   "image/jpeg",
   "image/webp",
   "image/gif",
   "image/avif",
-  // SVG e PDF entram, mas so depois da conferencia de conteudo em
+  // SVG e PDF entram, mas só depois da conferência de conteúdo em
   // `content-check.ts`: XML ativo vira stored XSS quando servido como
   // documento, e PDF aceita /JavaScript, /Launch e /EmbeddedFile.
+  "image/svg+xml",
+  "application/pdf",
+]);
+
+/** MIME aceito pelo Storage — o bucket recusa tipos fora desta lista. */
+const STORAGE_MIME = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/avif",
   "image/svg+xml",
   "application/pdf",
 ]);
@@ -75,11 +87,13 @@ function sniffMimeType(bytes: Uint8Array): string | null {
       bytes[7] === 0x70 && ((bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69 &&
       bytes[11] === 0x66) || (bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69 &&
       bytes[11] === 0x73))) return "image/avif";
+  const head = new TextDecoder().decode(bytes.slice(0, 512)).trimStart().toLowerCase();
+  // Detecta SVG mesmo sem estar em ALLOWED_MIME: quem declarar outro
+  // tipo com conteúdo SVG cai no mismatch e é rejeitado do mesmo jeito.
   if (bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 &&
       bytes[3] === 0x46) return "application/pdf";
-  const head = new TextDecoder().decode(bytes.slice(0, 512)).trimStart().toLowerCase();
-  // `<svg` e `<?xml` declarados: a decisao final e da conferencia de
-  // conteudo, que recusa XML sem raiz SVG e SVG com conteudo ativo.
+  // `<svg`, `<?xml` e `<!--`: a decisão final é da conferência de conteúdo,
+  // que recusa XML sem raiz SVG e SVG com conteúdo ativo.
   if (head.startsWith("<svg") || head.startsWith("<?xml") || head.startsWith("<!--")) {
     return "image/svg+xml";
   }
@@ -124,8 +138,8 @@ Deno.serve(async (req) => {
   const insertScanLog = async (entry: Partial<ScanLog>) => {
     const statusCode = entry.status_code ?? 500;
     const details = entry.scan_result ?? {};
-    // Veredito legivel para quem le a auditoria: aprovado, recusado (o
-    // arquivo nao foi guardado) ou quarentena (guardado fora do alcance).
+    // Veredito legível para quem lê a auditoria: aprovado, recusado (o
+    // arquivo não foi guardado) ou quarentena (guardado fora do alcance).
     const verdict = statusCode === 200
       ? "aprovado"
       : statusCode === 403
@@ -194,13 +208,9 @@ Deno.serve(async (req) => {
     }
     const file = parsedFile.data;
 
-    // Espaco/quebra de linha viram "_" preservando a extensao ("arte.html .png"
-    // nao pode virar "arte_png" e escapar da conferencia de extensao dupla);
-    // travessao, controle e path traversal viram "_".
-    const safeName = file.name
-      .replace(/[\x00-\x1f\x7f/\\]/g, "_")
-      .replace(/\s+/g, "_")
-      .replace(/_+/g, "_");
+    // Espaços e travessões viram "_" sem colar na extensão ("arte.html .png"
+    // continua com extensão dupla visível); controle e path traversal idem.
+    const safeName = file.name.replace(/[/\\\x00-\x1f\x7f]+/g, "_").replace(/\s+/g, "_");
     scanMeta.file_name = safeName;
     scanMeta.file_size = file.size;
     scanMeta.mime_type = file.type || null;
@@ -247,36 +257,50 @@ Deno.serve(async (req) => {
 
     const declaredMime = (file.type || "").toLowerCase().replace("image/jpg", "image/jpeg");
     const sniffedMime = sniffMimeType(new Uint8Array(fileBuffer.slice(0, 512)));
-    // Arquivo que nenhuma assinatura conhecida reconhece e maior que o
-    // limite continua sendo excesso de tamanho do ponto de vista do usuario.
-    if (sniffedMime === null && file.size > MAX_UPLOAD_BYTES) {
-      const message = `Arquivo excede o limite de ${MAX_UPLOAD_BYTES / 1024 / 1024}MB`;
+    let scanDetails: Record<string, unknown> = {
+      source: "conferencia-de-arquivo",
+      checked_at: new Date().toISOString(),
+    };
+    const recusaConteudo = async (motivo: string) => {
       await insertScanLog({
         ...auditData,
-        status_code: 413,
-        scan_result: { source: "conferencia-de-arquivo", error: true, reason: message },
+        status_code: 415,
+        scan_result: { ...scanDetails, error: true, reason: motivo },
       });
       return log.respond(
-        new Response(JSON.stringify({ error: message, request_id: requestId }), {
-          status: 413,
+        new Response(JSON.stringify({ error: motivo, request_id: requestId }), {
+          status: 415,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         }),
       );
+    };
+
+    // Conferência do conteúdo, toda local: nada do arquivo do cliente sai do
+    // sistema. Nome ORIGINAL (não o sanitizado), porque é ele que revela
+    // ".html" escondido em "arte.html .png".
+    // Tipo primeiro: se o conteúdo nem é um dos formatos aceitos, o motivo
+    // é o tipo, não a extensão do nome (mensagem errada esconde a causa).
+    const tipoAceito = ALLOWED_MIME.has(declaredMime) && sniffedMime === declaredMime;
+    const conferencia = tipoAceito
+      ? await checkContent(new Uint8Array(fileBuffer), sniffedMime ?? declaredMime, file.name)
+      : { ok: true as const };
+    if (!conferencia.ok) {
+      log.warn("upload_blocked_content", { reason: conferencia.reason, user_id: auth.userId });
+      return await recusaConteudo(conferencia.reason);
     }
+
     if (!ALLOWED_MIME.has(declaredMime) || sniffedMime !== declaredMime) {
       log.warn("upload_blocked_bad_type", {
         declared: file.type,
         sniffed: sniffedMime,
         user_id: auth.userId,
       });
-      // O cliente precisa saber POR QUE: tipo fora da lista é uma coisa,
-      // conteúdo diferente do que o nome promete é outra.
-      const motivo = ALLOWED_MIME.has(declaredMime)
-        ? `Tipo de arquivo não permitido: o conteúdo é diferente do tipo declarado (${declaredMime})`
-        : "Tipo de arquivo não permitido (apenas imagens PNG, JPEG, WebP, GIF, AVIF, SVG ou PDF)";
-      // Arquivo sem extensão precisa de nome que o Storage aceite — sem
-      // isso a recusa vira erro interno de bucket.
-      if (!/\.[a-z0-9]+$/i.test(safeName)) scanMeta.file_name = `${safeName}.${extensaoMime(declaredMime)}`;
+      // O cliente precisa saber POR QUE e o que fazer: tipo fora da lista é
+      // uma coisa; conteúdo que não bate com o nome é outra.
+      const motivo = !ALLOWED_MIME.has(declaredMime)
+        ? "Tipo de arquivo não permitido (apenas imagens PNG, JPEG, WebP, GIF, AVIF, SVG ou PDF)"
+        : `Tipo de arquivo não permitido: o conteúdo é diferente do tipo declarado (${declaredMime}). ` +
+          `Salve como .${extensaoMime(sniffedMime ?? declaredMime)} e envie de novo`;
       await insertScanLog({
         ...auditData,
         status_code: 415,
@@ -299,70 +323,61 @@ Deno.serve(async (req) => {
     auditData.status_code = 200;
 
     let isSuspicious = false;
-    let scanDetails: Record<string, unknown> = {
-      source: "conferencia-de-arquivo",
-      checked_at: new Date().toISOString(),
-    };
-    // Conferência do conteúdo, toda local: nada do arquivo do cliente sai do
-    // sistema. Extensão x conteúdo, extensão dupla, XML ativo em SVG e ação,
-    // anexo ou senha em PDF.
-    const conferencia = await checkContent(new Uint8Array(fileBuffer), declaredMime, file.name);
-    if (!conferencia.ok) {
-      log.warn("upload_blocked_content", { reason: conferencia.reason, user_id: auth.userId });
-      await insertScanLog({
-        ...auditData,
-        status_code: 415,
-        scan_result: { ...scanDetails, error: true, reason: conferencia.reason },
-      });
-      return log.respond(
-        new Response(JSON.stringify({ error: conferencia.reason, request_id: requestId }), {
-          status: 415,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }),
-      );
-    }
+    let targetBucket = "personalization-images";
+    let targetPrefix = "verified";
 
-    const virustotal = await getCredential("VIRUSTOTAL_API_KEY");
-    if (virustotal) {
+    // VirusTotal continua disponível, mas OPCIONAL: quem decide é a
+    // conferência local. Sem chave, o upload segue conferido; com chave, o
+    // veredito da base soma-se à auditoria e hash desconhecido vai para
+    // quarentena preventiva.
+    const vtApiKey = await getCredential("VIRUSTOTAL_API_KEY");
+    if (vtApiKey) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
         const vtRes = await fetch(`https://www.virustotal.com/api/v3/files/${hashHex}`, {
-          headers: { "x-apikey": virustotal },
+          headers: { "x-apikey": vtApiKey },
           signal: controller.signal,
         });
         clearTimeout(timeoutId);
         if (vtRes.ok) {
           const vtData = await vtRes.json();
-          scanDetails = { ...scanDetails, ...vtData.data.attributes.last_analysis_stats };
-          const malicious = (scanDetails.malicious as number | undefined) ?? 0;
-          const suspicious = (scanDetails.suspicious as number | undefined) ?? 0;
+          const stats = vtData?.data?.attributes?.last_analysis_stats ?? {};
+          const malicious = Number(stats.malicious ?? 0);
+          const suspicious = Number(stats.suspicious ?? 0);
+          scanDetails.virustotal = { ...stats, malicious, suspicious };
           if (malicious > 0 || suspicious > 0) {
             isSuspicious = true;
             scanDetails.reason = `Detectado: ${malicious} maliciosos, ${suspicious} suspeitos`;
-          } else {
-            scanDetails.reason = "Arquivo limpo (base VirusTotal)";
           }
-        } else if (vtRes.status !== 404) {
-          // 404 = hash novo: a conferência local já cobriu o caso.
-          scanDetails.virustotal = `indisponível (${vtRes.status})`;
+        } else if (vtRes.status === 404) {
+          // Hash desconhecido no VT: malware novo nunca está na base na
+          // primeira vez. Quarentena até veredito humano, nunca "permitido".
+          isSuspicious = true;
+          scanDetails.pending_review = true;
+          scanDetails.reason = "Hash desconhecido no VirusTotal — quarentena preventiva até análise.";
+          log.warn("upload_quarantined_unknown_hash", { user_id: auth.userId });
+        } else {
+          scanDetails.virustotal = { error: `HTTP ${vtRes.status}` };
         }
       } catch (err) {
-        // Varredura externa fora do ar não bloqueia quem já passou pela
-        // conferência local; fica registrado no log de auditoria.
-        scanDetails.virustotal = `indisponível (${(err as Error).name})`;
+        // Provedor externo fora do ar não derruba upload já conferido
+        // localmente; o incidente fica registrado.
+        log.warn("virustotal_unavailable", { err, user_id: auth.userId });
+        scanDetails.virustotal = { error: "indisponível" };
       }
     }
 
-    let targetBucket = "personalization-images";
-    let targetPrefix = "verified";
     if (isSuspicious) {
       targetBucket = "quarantine";
       targetPrefix = "suspect";
     }
-    const ext = (file.name.split(".").pop() ?? "")
+
+    // Nome sem extensão útil cai para a extensão canônica do MIME: um PNG
+    // salvo como "print" precisa chegar ao Storage com nome que ele aceite.
+    const ext = (safeName.split(".").pop() ?? "")
       .replace(/[^a-z0-9]/gi, "")
-      .toLowerCase() || declaredMime.split("/")[1].replace("+xml", "") || "bin";
+      .toLowerCase() || extensaoMime(declaredMime);
     // SEC: bucket privado, mas toda a leitura em `verified/` é por dono
     // (policies `personalization_images_*` em storage.objects, migration
     // 20261221140000). Por isso o primeiro segmento do path é o user_id; sem
@@ -379,36 +394,37 @@ Deno.serve(async (req) => {
       .upload(fileName, fileBuffer, { contentType: declaredMime, upsert: false });
 
     if (uploadError) {
-      // O Storage recusa tipo que ele mesmo nao aceita (invalid_mime_type).
-      // Isso e recusa de conteudo, nao falha interna: o usuario precisa ler
-      // o motivo, com 415.
-      const storageErr = uploadError as { statusCode?: string | number; error?: string; message?: string };
-      const recusaDeTipo =
-        String(storageErr.statusCode ?? "") === "415" ||
+      // O Storage recusa tipo que ele mesmo não aceita (invalid_mime_type):
+      // é recusa de conteúdo, não falha interna — o usuário precisa ler o
+      // motivo, com 415.
+      const storageErr = uploadError as {
+        statusCode?: string | number;
+        error?: string;
+        message?: string;
+      };
+      const recusaDeTipo = String(storageErr.statusCode ?? "") === "415" ||
         storageErr.error === "invalid_mime_type" ||
         /mime type .* is not supported/i.test(storageErr.message ?? "");
-      if (recusaDeTipo) {
-        const motivo =
-          `Tipo de arquivo aceito na conferência, mas ainda não pode ser guardado (${declaredMime})`;
-        log.warn("upload_blocked_storage_mime", {
-          bucket: targetBucket,
-          declared: declaredMime,
-          status: storageErr.statusCode ?? null,
-          user_id: auth.userId,
-        });
-        await insertScanLog({
-          ...auditData,
-          status_code: 415,
-          scan_result: { source: "conferencia-de-arquivo", error: true, reason: motivo },
-        });
-        return log.respond(
-          new Response(
-            JSON.stringify({ error: motivo, reason: storageErr.message ?? null, request_id: requestId }),
-            { status: 415, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-          ),
-        );
-      }
-      throw uploadError;
+      if (!recusaDeTipo) throw uploadError;
+
+      const motivo = `Tipo de arquivo aceito na conferência, mas ainda não pode ser guardado (${declaredMime})`;
+      log.warn("upload_blocked_storage_mime", {
+        bucket: targetBucket,
+        declared: declaredMime,
+        status: storageErr.statusCode ?? null,
+        user_id: auth.userId,
+      });
+      await insertScanLog({
+        ...auditData,
+        status_code: 415,
+        scan_result: { source: "conferencia-de-arquivo", error: true, reason: motivo },
+      });
+      return log.respond(
+        new Response(
+          JSON.stringify({ error: motivo, reason: storageErr.message ?? null, request_id: requestId }),
+          { status: 415, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        ),
+      );
     }
 
     auditData.path = uploadData.path;
@@ -456,7 +472,7 @@ Deno.serve(async (req) => {
       await insertScanLog({
         ...auditData,
         status_code: 500,
-        scan_result: { error: true, message: errorObj.message ?? "Erro desconhecido" },
+        scan_result: { source: "conferencia-de-arquivo", error: true, reason: errorObj.message ?? "Erro desconhecido" },
       });
     }
     return log.respond(
