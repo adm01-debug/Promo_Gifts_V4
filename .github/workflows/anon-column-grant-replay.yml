@@ -92,7 +92,7 @@ jobs:
         if: env.CLOSED_COUNT != '0'
         run: |
           set -euo pipefail
-          BASE=$(ls supabase/baseline/*_baseline_schema.sql | sort | tail -1)
+          BASE=$(find supabase/baseline -maxdepth 1 -name '*_baseline_schema.sql' | sort | tail -1)
           echo "baseline: $BASE"
           # auth entra antes do baseline (o dump exporta dependencias de auth)
           psql -v ON_ERROR_STOP=1 -q <<'SQL'
@@ -178,6 +178,7 @@ jobs:
         if: always()
         run: |
           {
+            # shellcheck disable=SC2016 # aqui as crases sao texto do relatorio, nao comando
             echo "## Replay do fechamento de coluna ao visitante"
             echo ""
             if [ "${CLOSED_COUNT:-0}" = "0" ]; then
