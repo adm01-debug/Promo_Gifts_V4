@@ -168410,13 +168410,8 @@
       {
         "args": "_quote_id uuid, _client_name text, _client_email text, _validity_days integer",
         "callers": {
-          "code": [
-            {
-              "file": "supabase/functions/quotes-lifecycle/index.ts",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187582,6 +187577,10 @@
         "callers": {
           "code": [
             {
+              "file": "scripts/drift-baseline.mjs",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
               "hits": 2
             },
@@ -187594,7 +187593,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_relock_esteira_rpcs_internas"
@@ -213156,15 +213155,11 @@
         "callers": {
           "code": [
             {
-              "file": "src/hooks/quotes/useQuotePublicPortal.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -220073,15 +220068,11 @@
         "callers": {
           "code": [
             {
-              "file": "src/hooks/quotes/useQuotePublicPortal.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -225267,13 +225258,8 @@
       {
         "args": "_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text",
         "callers": {
-          "code": [
-            {
-              "file": "supabase/functions/quotes-lifecycle/index.ts",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -225947,10 +225933,6 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/functions/quotes-lifecycle/index.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20260524214000_revoke_unsafe_secdef_grants.sql",
               "hits": 1
             },
@@ -225967,7 +225949,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
