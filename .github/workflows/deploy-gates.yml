@@ -522,12 +522,32 @@ jobs:
       # passava despercebida. Agora exige live no mesmo padrao do Gate 1.13:
       # fork/Dependabot (que nao recebem SUPABASE_ACCESS_TOKEN) seguem no modo
       # estatico; o resto compara contrato + anon-select-allowlist com o banco.
+      # E118i (2): o drift mede a PRODUÇÃO. Uma PR que fecha leitura de coluna ao
+      # visitante só ficaria verde depois de aplicada — e aplicar exige estar na
+      # main, o que fecharia um círculo. Em PR, a migration que fecha a coluna é
+      # aceita para as colunas da PR; na main (push) não há exceção. A prova do
+      # fechamento é o replay em banco descartável (anon-column-grant-replay.yml).
+      - name: Colunas fechadas pelas migrations desta PR
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        id: closed_grants
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/${{ github.repository }}/pulls/${PR_NUMBER}/files" \
+            --jq '.[].filename' > "$RUNNER_TEMP/changed.txt"
+          jq -R . "$RUNNER_TEMP/changed.txt" | jq -s 'map(select(test("^supabase/migrations/.*\\.sql$")))' \
+            > "$RUNNER_TEMP/pr-migrations.json"
+          echo "arquivo=$RUNNER_TEMP/pr-migrations.json" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/pr-migrations.json"
       - name: Gate E118i — public-views-drift live (bloqueante)
         if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         run: node scripts/check-public-views-drift.mjs --require-live
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+          CLOSED_ANON_COLUMN_GRANTS_FILE: ${{ steps.closed_grants.outputs.arquivo }}
       - name: Gate E118i — public-views-drift estatico em PR de fork ou do Dependabot
         if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
         run: node scripts/check-public-views-drift.mjs

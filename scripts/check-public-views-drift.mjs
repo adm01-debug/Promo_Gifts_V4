@@ -84,6 +84,7 @@ import {
   shouldRequireLive,
 } from './check-result-contract.mjs';
 import { querySupabaseReadOnly } from './supabase-read-only-query.mjs';
+import { closedAnonAllowlistFromMigrations } from './lib/migration-grants.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -171,6 +172,11 @@ function buildAnonSql() {
 
 const argv = process.argv.slice(2);
 const REQUIRE_LIVE = shouldRequireLive(argv);
+// Só em PR (evento do GitHub): coluna fechada pela migration DESTA PR é aceita.
+// A lista vem do fluxo .github/workflows/anon-column-grant-replay.yml, que roda a
+// migration num Postgres descartável e prova com has_column_privilege que o
+// visitante deixou de ler a coluna. Na main a lista é sempre vazia.
+const CLOSED_GRANTS_FILE = process.env.CLOSED_ANON_COLUMN_GRANTS_FILE ?? null;
 const liveFlagIdx = argv.indexOf('--live');
 const LIVE_FILE = liveFlagIdx !== -1 ? argv[liveFlagIdx + 1] : null;
 
@@ -417,8 +423,17 @@ export function validateAnonTablesBaseline(doc) {
   return errors;
 }
 
-export function diffAnonTables(baseline, anonRows) {
+/**
+ * @param {object} baseline .security/anon-tables-baseline.json
+ * @param {Array} anonRows medição do banco
+ * @param {Array<{table:string, columns:string[]}>} [closedByMigrations]
+ *   colunas que as migrations da própria PR fecham para o visitante. Só em PR:
+ *   a CI prova o resultado no banco descartável (`anon-column-grant-replay.yml`).
+ *   Sem este argumento (main, execução local) nada é aceito além da baseline.
+ */
+export function diffAnonTables(baseline, anonRows, closedByMigrations = []) {
   const errors = [];
+  const closed = new Map((closedByMigrations ?? []).map((c) => [c.table, new Set(c.columns)]));
   const declared = new Map((baseline?.tables ?? []).map((t) => [t.table, t]));
   const exposed = new Map();
   for (const row of anonRows ?? []) {
@@ -444,7 +459,11 @@ export function diffAnonTables(baseline, anonRows) {
     }
     const expected = Array.isArray(entry.columns) ? entry.columns : null;
     if (!expected) continue; // v1: entrada sem `columns` não congela coluna
-    const extra = info.columns.filter((c) => !expected.includes(c));
+    const closedHere = closed.get(name) ?? new Set();
+    // Coluna que a migration desta PR fecha: o drift mede a produção, então ela
+    // ainda aparece aberta aqui. Só a lista provada pelo replay entra em `closed`
+    // e só em PR; na main a lista não existe e a coluna continua reprovando.
+    const extra = info.columns.filter((c) => !expected.includes(c) && !closedHere.has(c));
     const missing = expected.filter((c) => !info.columns.includes(c));
     if (extra.length) {
       errors.push(`${name}: coluna NOVA legível por anon (revisar antes de expor): ${extra.join(', ')}`);
@@ -508,6 +527,12 @@ export async function main() {
   const contract = loadContract();
   const anonAllowlist = loadAnonAllowlist();
   const anonTables = loadAnonTablesBaseline();
+  const closedByMigrations = CLOSED_GRANTS_FILE
+    ? closedAnonAllowlistFromMigrations({
+        files: JSON.parse(readFileSync(CLOSED_GRANTS_FILE, 'utf8')),
+        read: (p) => readFileSync(path.join(ROOT, p), 'utf8'),
+      })
+    : [];
   const structuralErrors = [
     ...validateContractStructure(contract),
     ...validateAnonAllowlistIntegrity(anonAllowlist),
@@ -556,7 +581,7 @@ export async function main() {
 
   const liveErrors = liveRows ? diffLive(contract, liveRows) : [];
   const anonErrors = anonRows ? diffAnonExposure(contract, anonAllowlist, anonRows) : [];
-  const tableErrors = anonRows ? diffAnonTables(anonTables, anonRows) : [];
+  const tableErrors = anonRows ? diffAnonTables(anonTables, anonRows, closedByMigrations) : [];
   const allErrors = [...structuralErrors, ...liveErrors, ...anonErrors, ...tableErrors];
   const acknowledgedLines = summarizeAcknowledged(contract);
 
