@@ -260,23 +260,23 @@ async function main() {
   } else {
     const live = await fetchLiveVersions();
     if (live.kind !== 'live') {
-      if (live.kind === 'missing-config') {
+      // Credencial presente mas sem resposta (expirada/HTTP) não pode converter TODA PR em
+      // falha: sem --require-live o gate fica no modo estático, que é o que o branch
+      // protection pode exigir de forma confiável. O modo live volta ao rotacionar o token.
+      const reason = live.kind === 'missing-config' ? 'sem credenciais' : `pg-meta indisponível (${live.kind})`;
+      if (REQUIRE_LIVE) {
         return concludeCheck({
           check: 'migration-receipts',
-          status: REQUIRE_LIVE
-            ? CHECK_RESULT_STATUS.INCONCLUSIVE
-            : CHECK_RESULT_STATUS.STATIC_PASS,
-          summary: REQUIRE_LIVE
-            ? 'sem credenciais pg-meta; evidência live obrigatória não disponível'
-            : 'sem credenciais pg-meta; verificação ficou em modo estático',
-          details: { reason: live.kind, requireLive: REQUIRE_LIVE },
+          status: CHECK_RESULT_STATUS.INCONCLUSIVE,
+          summary: `${reason}; evidência live obrigatória não disponível`,
+          details: { reason: live.kind, maskedUrl: live.maskedUrl, requireLive: true },
         });
       }
       return concludeCheck({
         check: 'migration-receipts',
-        status: CHECK_RESULT_STATUS.INCONCLUSIVE,
-        summary: `pg-meta indisponível para consulta live (${live.kind})`,
-        details: { reason: live.kind, maskedUrl: live.maskedUrl },
+        status: CHECK_RESULT_STATUS.STATIC_PASS,
+        summary: `MIGRATIONS_SYNC_LOG.md válido; ${reason}, verificação ficou em modo estático`,
+        details: { reason: live.kind, maskedUrl: live.maskedUrl, requireLive: false },
       });
     }
     versionsToCheck = live.versions;
