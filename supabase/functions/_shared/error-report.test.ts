@@ -136,3 +136,32 @@ Deno.test('falha no envio não propaga nem segura a resposta', async () => {
     },
   );
 });
+
+Deno.test('tags e fingerprint do chamador chegam ao envio (rate-limiter manda o prefixo)', async () => {
+  Deno.env.set('SENTRY_DSN_SERVER', 'https://chave@exemplo.invalid/42');
+  const enviados: string[] = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = ((_i: RequestInfo | URL, init?: RequestInit) => {
+    enviados.push(String(init?.body ?? ''));
+    return Promise.resolve(new Response(null, { status: 200 }));
+  }) as typeof fetch;
+  try {
+    reportServerError({
+      fn: 'rate-limiter',
+      status: 503,
+      error: new Error('rpc fora'),
+      tags: { limiter: 'ai' },
+      fingerprint: ['rate-limiter', 'ai', 'check_edge_rate_limit'],
+    });
+    await new Promise((r) => setTimeout(r, 50));
+  } finally {
+    globalThis.fetch = original;
+    Deno.env.delete('SENTRY_DSN_SERVER');
+  }
+  assertEquals(enviados.length >= 1, true, 'nada foi enviado');
+  assert(enviados.some((b) => b.includes('"limiter":"ai"')), 'tag do chamador ausente');
+  assert(
+    enviados.some((b) => b.includes('check_edge_rate_limit')),
+    'fingerprint do chamador ausente',
+  );
+});
