@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release gifts-store 1.30.2 (#6102)",
    "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)",
    "fix(ci): re-semeia a linha-sentinela da esteira no replay do drift (#6132)",
    "fix(e2e): PR não faz login real nas suítes que faltavam (#6117)",
-   "fix(gate): E055 não pode falhar toda PR por token live inválido (#6116)",
-   "fix(db): recibo da migration 20270102145100 sai do pendente (#6104)"
+   "fix(gate): E055 não pode falhar toda PR por token live inválido (#6116)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

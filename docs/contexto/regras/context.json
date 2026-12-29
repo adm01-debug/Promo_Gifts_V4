@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d946cd6ea6a1ab029b5552e11074720bc6d8873e",
+  "sha": "8160008c8f7c8ec2f4041b3f8ef4f28f1883c3d1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 20:04 UTC",
+  "generated_at": "2026-12-29 20:49 UTC",
   "files_total": 13329,
   "code_files": 10999,
   "code_lines": 1574754
@@ -701250,10 +701250,22 @@
   }
  },
  "git": {
-  "sha": "d946cd6ea6a1ab029b5552e11074720bc6d8873e",
+  "sha": "8160008c8f7c8ec2f4041b3f8ef4f28f1883c3d1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8160008",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.30.2 (#6102)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "d946cd6",
     "date": "2026-12-29",
@@ -701822,25 +701834,15 @@
      "tests/contracts/webhook-schemas.ts",
      "tests/sql/envio-orcamento/run-tests.py"
     ]
-   },
-   {
-    "sha": "2250465",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)",
-    "files": [
-     ".invoke-direct-baseline.json",
-     "src/components/admin/security/CorsAuditPanel.tsx",
-     "src/components/admin/users/useUserManagement.ts",
-     "src/hooks/admin/useProductVisualSearch.ts",
-     "src/hooks/admin/useWorkflows.ts",
-     "src/lib/quotes/quotesLifecycleCall.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
+    7
+   ],
+   [
+    "package-lock.json",
     6
    ],
    [
@@ -701848,15 +701850,15 @@
     5
    ],
    [
-    "package-lock.json",
-    5
-   ],
-   [
     "docs/coordenacao/conflitos-semanticos.md",
     4
    ],
    [
-    "src/lib/quotes/quotesLifecycleCall.ts",
+    ".release-please-manifest.json",
+    3
+   ],
+   [
+    "CHANGELOG.md",
     3
    ],
    [
@@ -701892,6 +701894,10 @@
     2
    ],
    [
+    "src/lib/quotes/quotesLifecycleCall.ts",
+    2
+   ],
+   [
     "src/pages/quotes/QuoteViewPage.tsx",
     2
    ],
@@ -701909,14 +701915,6 @@
    ],
    [
     "tests/edge-functions/live/descriptors.ts",
-    2
-   ],
-   [
-    ".github/workflows/deploy-gates.yml",
-    2
-   ],
-   [
-    "scripts/automation.config.json",
     2
    ]
   ]

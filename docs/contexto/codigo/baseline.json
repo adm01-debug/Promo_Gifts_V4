@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d946cd6ea6a1ab029b5552e11074720bc6d8873e",
+  "commit": "8160008c8f7c8ec2f4041b3f8ef4f28f1883c3d1",
   "branch": "main",
-  "data_commit": "2026-12-29T17:03:12-03:00",
+  "data_commit": "2026-12-29T20:48:31Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8160008c",
+    "data": "2026-12-29",
+    "assunto": "chore(main): release gifts-store 1.30.2 (#6102)"
+   },
    {
     "sha": "d946cd6e",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "8d132905",
     "data": "2026-12-28",
     "assunto": "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)"
-   },
-   {
-    "sha": "ba5b3e04",
-    "data": "2026-12-28",
-    "assunto": "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)"
    }
   ],
-  "arquivos_mudados_7d": 760,
+  "arquivos_mudados_7d": 709,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,11 +145,11 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 211
+    "mudancas": 209
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 200
+    "mudancas": 199
    },
    {
     "pasta": "src/components/quotes",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 89
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 89
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -242,16 +242,16 @@
     "mudancas": 8
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 7
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 7
    },
    {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 7
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 6
    },
    {
     "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
@@ -301,14 +301,14 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 264
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 18
+    "commits": 263
    },
    {
     "autor": "github-actions[bot]",
+    "commits": 19
+   },
+   {
+    "autor": "dependabot[bot]",
     "commits": 18
    }
   ]
