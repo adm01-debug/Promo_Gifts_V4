@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b0340b451fee479b358fc2c37375d96e0a9bfbac",
+  "commit": "3888bb84e02a0fd8febc28870de2e7712a85336d",
   "branch": "main",
-  "data_commit": "2026-12-29T09:39:15-03:00",
+  "data_commit": "2026-12-29T15:10:53Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3888bb84",
+    "data": "2026-12-29",
+    "assunto": "fix(gate): E055 não pode falhar toda PR por token live inválido (#6116)"
+   },
    {
     "sha": "b0340b45",
     "data": "2026-12-29",
@@ -126,11 +131,6 @@
     "sha": "07b93679",
     "data": "2026-12-27",
     "assunto": "fix(front): recupera correções que ficaram fora da #6016 (#6037)"
-   },
-   {
-    "sha": "5235461a",
-    "data": "2026-12-27",
-    "assunto": "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)"
    }
   ],
   "arquivos_mudados_7d": 722,
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 92
+    "mudancas": 91
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 92
+    "mudancas": 91
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
@@ -254,6 +254,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": ".github/workflows/deploy-gates.yml",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
     "mudancas": 5
    },
@@ -275,10 +279,6 @@
    },
    {
     "arquivo": ".github/workflows/codeql.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 4
    },
    {

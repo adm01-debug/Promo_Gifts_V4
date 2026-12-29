@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b0340b451fee479b358fc2c37375d96e0a9bfbac",
+  "sha": "3888bb84e02a0fd8febc28870de2e7712a85336d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 13:23 UTC",
+  "generated_at": "2026-12-29 16:32 UTC",
   "files_total": 13343,
   "code_files": 11013,
   "code_lines": 1577161
@@ -549056,7 +549056,8 @@
     "function hasReceiptForVersion"
    ],
    "rule_comments": [
-    "apenas mencione \"pendente\"/\"aguardando\" no meio do texto."
+    "apenas mencione \"pendente\"/\"aguardando\" no meio do texto.",
+    "Credencial presente mas sem resposta (expirada/HTTP) não pode converter TODA PR em"
    ],
    "doc": "!/usr/bin/env node",
    "calc_fns": [
@@ -702047,10 +702048,20 @@
   }
  },
  "git": {
-  "sha": "b0340b451fee479b358fc2c37375d96e0a9bfbac",
+  "sha": "3888bb84e02a0fd8febc28870de2e7712a85336d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3888bb8",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(gate): E055 não pode falhar toda PR por token live inválido (#6116)",
+    "files": [
+     ".github/workflows/deploy-gates.yml",
+     "scripts/check-migration-receipts.mjs"
+    ]
+   },
    {
     "sha": "b0340b4",
     "date": "2026-12-29",
@@ -702599,29 +702610,19 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "b451f40",
-    "date": "2026-12-26",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump the production-minor-patch group with 35 updates (#5617)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    8
-   ],
-   [
-    "package-lock.json",
     7
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
+    6
+   ],
+   [
+    "package-lock.json",
     6
    ],
    [
@@ -702635,6 +702636,10 @@
    [
     "src/lib/quotes/quotesLifecycleCall.ts",
     3
+   ],
+   [
+    ".github/workflows/deploy-gates.yml",
+    2
    ],
    [
     "scripts/automation.config.json",
@@ -702686,10 +702691,6 @@
    ],
    [
     "supabase/functions/magazine-reader-state-read/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/magazine-reader-state-write/index.ts",
     2
    ]
   ]
