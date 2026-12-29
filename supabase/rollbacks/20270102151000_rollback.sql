@@ -99,6 +99,7 @@ GRANT SELECT ON TABLE public.product_variants TO anon;
 REVOKE SELECT ON TABLE public.product_novelties FROM anon;
 GRANT SELECT ON TABLE public.product_novelties TO anon;
 REVOKE SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa FROM anon;
+GRANT SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) TO anon;
 
 -- 4) preparacao do catalogo
