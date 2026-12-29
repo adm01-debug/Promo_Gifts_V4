@@ -10,7 +10,21 @@ export interface LoginErrorCopy {
   waitSeconds?: number;
 }
 
-export function loginErrorCopy(error: { message: string; status?: number }): LoginErrorCopy {
+/**
+ * Tempo de espera que o CAMINHO já calculou (gate `check-login` pelo
+ * `blocked_until`, ou o bloqueio local do AuthContext). É a fonte da verdade:
+ * o login continua com status 400 ("Invalid login credentials") mesmo com o
+ * lockout aberto, então sem isto a tela mostrava "senha incorreta" e nenhuma
+ * espera enquanto o servidor recusava.
+ */
+export interface LoginErrorCopyOptions {
+  waitSeconds?: number;
+}
+
+export function loginErrorCopy(
+  error: { message: string; status?: number },
+  opts: LoginErrorCopyOptions = {},
+): LoginErrorCopy {
   const copy: LoginErrorCopy = {
     title: 'Não foi possível entrar',
     description: 'Ocorreu um erro ao validar seu acesso. Por favor, tente novamente.',
@@ -66,5 +80,24 @@ export function loginErrorCopy(error: { message: string; status?: number }): Log
     copy.hint = 'Nossa equipe técnica já foi notificada.';
   }
 
+  // Espera vinda do servidor/local: vira o countdown e passa a ser o texto
+  // principal, senão a tela diria "senha incorreta" durante um lockout real.
+  if (opts.waitSeconds !== undefined && opts.waitSeconds > 0) {
+    copy.title = 'Acesso Temporariamente Suspenso';
+    copy.description = `Por segurança, novas tentativas de login ficam bloqueadas por mais ${formatWaitSeconds(opts.waitSeconds)}.`;
+    copy.waitSeconds = opts.waitSeconds;
+    copy.hint = 'O bloqueio termina sozinho; não é preciso redefinir a senha.';
+  }
+
   return copy;
+}
+
+/** 30 → "30 segundos"; 90 e 150 → "2 minutos" (arredonda para cima). */
+
+function formatWaitSeconds(total: number): string {
+
+  const seconds = Math.max(0, Math.ceil(total));
+  if (seconds < 60) return `${seconds} segundo${seconds === 1 ? '' : 's'}`;
+  const minutes = Math.round(seconds / 60);
+  return `${minutes === 1 ? '1 minuto' : `${minutes} minutos`}`;
 }
