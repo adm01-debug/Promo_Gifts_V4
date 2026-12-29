@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "f58ab6aa71bfa05c1933a3bdf53de1ddd19569c6",
+  "sha": "159c34de13337278ac96ff273442e2889ec83e86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 05:13 UTC",
+  "generated_at": "2026-12-29 05:33 UTC",
   "files_total": 13339,
   "code_files": 11012,
   "code_lines": 1576773
@@ -605817,10 +605817,21 @@
   }
  },
  "git": {
-  "sha": "f58ab6aa71bfa05c1933a3bdf53de1ddd19569c6",
+  "sha": "159c34de13337278ac96ff273442e2889ec83e86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "159c34d",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "ci: rodada de commit já substituído para de ocupar a fila (#6014)",
+    "files": [
+     ".github/workflows/codeql.yml",
+     ".github/workflows/deploy-gates.yml",
+     ".github/workflows/p0-suites.yml"
+    ]
+   },
    {
     "sha": "f58ab6a",
     "date": "2026-12-29",
@@ -606424,17 +606435,6 @@
      "tests/sql/quote-send-client/checks.sql",
      "tests/sql/quote-send-client/fixture.sql",
      "tests/sql/quote-send-client/run-tests.sh"
-    ]
-   },
-   {
-    "sha": "1f84d8b",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(edge-fn): vendedor do CRM por vinculo canonico (#6009)",
-    "files": [
-     "supabase/functions/_shared/crm-seller-identity.ts",
-     "supabase/functions/expert-chat/index.ts",
-     "tests/security/crm-owner-id-guard.test.ts"
     ]
    }
   ],
