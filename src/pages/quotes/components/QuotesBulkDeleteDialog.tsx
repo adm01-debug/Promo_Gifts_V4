@@ -17,7 +17,13 @@ interface QuotesBulkDeleteDialogProps {
   bulkDeleteProgress: { done: number; total: number };
   cancelBulkDelete: () => void;
   handleBulkDelete: () => Promise<void>;
-  filteredQuotes: Quote[];
+  /**
+   * Lista de referência para saber quais selecionados são protegidos. Precisa ser a lista
+   * completa: um aprovado escondido pelo filtro continua protegido e tem de contar como ignorado.
+   */
+  quotes?: Quote[];
+  /** @deprecated mantido por compatibilidade; `quotes` tem precedência. */
+  filteredQuotes?: Quote[];
 }
 
 // QA Etapa 040 (ACH-098): statuses que o trigger BEFORE DELETE protege
@@ -37,10 +43,12 @@ export function QuotesBulkDeleteDialog({
   cancelBulkDelete,
   handleBulkDelete,
   filteredQuotes,
+  quotes: fullQuotes,
 }: QuotesBulkDeleteDialogProps) {
+  const referenceQuotes = fullQuotes ?? filteredQuotes ?? [];
   // Partição: deletáveis vs protegidas (aprovadas/convertidas)
   const toDeleteCount = bulkDeleteIds.filter((id) => {
-    const q = filteredQuotes.find((quote) => quote.id === id);
+    const q = referenceQuotes.find((quote) => quote.id === id);
     return !q || !PROTECTED_STATUSES.has(q.status);
   }).length;
   const skippedCount = bulkDeleteIds.length - toDeleteCount;
@@ -140,7 +148,7 @@ export function QuotesBulkDeleteDialog({
                           </p>
                         )}
                         {(() => {
-                          const preview = filteredQuotes
+                          const preview = referenceQuotes
                             .filter((q) => q.id && bulkDeleteIds.includes(q.id))
                             .map((q) => q.quote_number)
                             .filter(Boolean);

@@ -182,6 +182,13 @@ export function useQuoteVersions(quoteId?: string) {
             unit_price: item.unit_price,
             color_name: item.color_name,
             color_hex: item.color_hex,
+            // Variante, tamanho, gênero e kit fazem parte do que o cliente vê: a versão nova
+            // precisa ser idêntica, senão a comparação entre versões mente.
+            product_variant_id: item.product_variant_id,
+            size_code: item.size_code,
+            gender: item.gender,
+            kit_group_id: item.kit_group_id,
+            kit_name: item.kit_name,
             notes: item.notes,
             bitrix_product_id: item.bitrix_product_id,
             personalizations: item.personalizations?.map((p) => ({
@@ -195,6 +202,10 @@ export function useQuoteVersions(quoteId?: string) {
               setup_cost: p.setup_cost,
               unit_cost: p.unit_cost,
               total_cost: p.total_cost,
+              // Onde a gravação vai muda a proposta inteira: local e quantidade precisam ir.
+              location_code: p.location_code,
+              location_name: p.location_name,
+              personalized_quantity: p.personalized_quantity,
               notes: p.notes,
             })),
           })) ?? [];
