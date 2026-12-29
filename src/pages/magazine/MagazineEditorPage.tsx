@@ -20,11 +20,11 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
-  Download,
   Eye,
   LayoutTemplate,
   Loader2,
   MoreHorizontal,
+  Printer,
   RotateCcw,
   Save,
   Send,
@@ -485,7 +485,7 @@ export default function MagazineEditorPage() {
                   disabled={itemCount === 0}
                   className={cn(PG_BTN_OUTLINE, 'h-11 min-h-0 rounded-md px-4 text-[14px]')}
                 >
-                  <Download className="mr-2 h-4 w-4" aria-hidden /> PDF
+                  <Printer className="mr-2 h-4 w-4" aria-hidden /> Imprimir / salvar PDF
                 </Button>
 
                 {/* Ver preview (drawer) */}
@@ -572,7 +572,7 @@ export default function MagazineEditorPage() {
                   disabled={itemCount === 0}
                   className={cn(PG_BTN_OUTLINE, 'h-11 min-h-0 rounded-md px-4 text-[14px]')}
                 >
-                  <Download className="mr-2 h-4 w-4" aria-hidden /> PDF
+                  <Printer className="mr-2 h-4 w-4" aria-hidden /> Imprimir / salvar PDF
                 </Button>
                 <Button
                   size="sm"
