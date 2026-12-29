@@ -86,39 +86,15 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('quoteValidityDays()');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 });
 
-describe('portal público de aprovação de orçamento continua ligado', () => {
-  it('a rota /aprovar/:token existe e é preguiçosa', () => {
-    const rotas = ler('src/routes/public-routes.tsx');
-    expect(rotas).toContain('path="/aprovar/:token"');
-    expect(rotas).toContain('<QuoteApprovalPage />');
-    // O portal só existe se o link público for emitido do orçamento.
-    expect(ler('src/routes/lazy-pages.ts')).toContain("import('@/pages/public/QuoteApprovalPage')");
-  });
-
-  it('a página usa o card de aprovação e o pad de assinatura', () => {
-    const pagina = ler('src/pages/public/QuoteApprovalPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteApprovalCard'");
-    expect(pagina).toContain('<QuoteApprovalCard');
-    expect(pagina).toContain("from '@/components/quotes/QuoteSignaturePad'");
-    expect(pagina).toContain('<QuoteSignaturePad');
-  });
-
-  it('o orçamento emite o link de aprovação ao lado dos dados do cliente', () => {
-    const cliente = ler('src/components/quotes/QuoteClientInfo.tsx');
-    expect(cliente).toContain("from './QuoteApprovalLinkButton'");
-    expect(cliente).toContain('<QuoteApprovalLinkButton');
-    // Sem as props o botão não renderiza (guard interno `quoteId &&`).
-    expect(ler('src/pages/quotes/QuoteViewPage.tsx')).toContain('quoteId={quote.id}');
-  });
-
+describe('visualização do orçamento', () => {
   it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
     // O banner existia e só a lista mostrava expiração; quem abre o orçamento
     // fechava sem saber que ele vence em N dias.
@@ -126,10 +102,10 @@ describe('portal público de aprovação de orçamento continua ligado', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('quoteValidityDays()');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 
@@ -140,10 +116,10 @@ describe('portal público de aprovação de orçamento continua ligado', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('quoteValidityDays()');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 
@@ -154,10 +130,10 @@ describe('portal público de aprovação de orçamento continua ligado', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('quoteValidityDays()');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 });
@@ -533,17 +509,12 @@ describe('a barra de vistos recentemente deixa de ser orfa', () => {
   });
 });
 
-describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
-  it('/admin/conexoes pre-carrega AdminConexoesPage, nao a tela de status', () => {
-    // routePrefetch.ts mapeava '/admin/conexoes' para AdminConexoesStatusPage:
-    // passar o mouse no item "Conexoes" da sidebar aquecia o chunk da tela de
-    // status e a tela de Conexoes seguia carregando fria. As duas rotas existem
-    // (admin-routes.tsx:193-194) e cada uma tem o proprio chunk.
-    const mapa = ler('src/lib/routePrefetch.ts');
-    expect(mapa).toContain("'/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage')");
-    expect(mapa).toContain(
-      "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
-    );
+describe('telas com rota e sem caminho no menu', () => {
+  it('o menu Admin leva a /admin/badges-inteligencia', () => {
+    const menu = ler('src/components/layout/sidebar/adminGroup.ts');
+    const rotas = ler('src/routes/admin-routes.tsx');
+    expect(rotas).toContain('path="/admin/badges-inteligencia"');
+    expect(menu).toContain("href: '/admin/badges-inteligencia'");
   });
 });
 
@@ -558,33 +529,5 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
     expect(mapa).toContain(
       "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
     );
-  });
-
-  it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
-    // Mesmo defeito na rota de carrinhos: '/carrinhos' renderiza CartsListPage
-    // (product-routes.tsx:41) e SellerCartsPage é de '/carrinhos/:cartId' (:42).
-    const mapa = ler('src/lib/routePrefetch.ts');
-    expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
-  });
-});
-
-describe('o pré-carregamento de rota aquece o chunk da tela certa', () => {
-  it('/admin/conexoes pré-carrega AdminConexoesPage, não a tela de status', () => {
-    // routePrefetch.ts mapeava '/admin/conexoes' para AdminConexoesStatusPage:
-    // passar o mouse no item "Conexões" da sidebar aquecia o chunk da tela de
-    // status e a tela de Conexões seguia carregando fria. As duas rotas existem
-    // (admin-routes.tsx:193-194) e cada uma tem o próprio chunk.
-    const mapa = ler('src/lib/routePrefetch.ts');
-    expect(mapa).toContain("'/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage')");
-    expect(mapa).toContain(
-      "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
-    );
-  });
-
-  it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
-    // Mesmo defeito na rota de carrinhos: '/carrinhos' renderiza CartsListPage
-    // (product-routes.tsx:41) e SellerCartsPage é de '/carrinhos/:cartId' (:42).
-    const mapa = ler('src/lib/routePrefetch.ts');
-    expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
   });
 });

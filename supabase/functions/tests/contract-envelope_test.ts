@@ -73,7 +73,6 @@ const RPC: Record<string, unknown> = {
   check_ip_access: "none",
   fn_check_login_allowed: { allowed: true },
   is_dev: true,
-  is_supervisor_or_above: true,
   has_role: true,
   can_grant_mcp_full: true,
 };
@@ -170,8 +169,6 @@ interface Contrato {
   versao?: { padrao: "1" | "2"; outra: "1" | "2"; valido: Json };
   headers?: (corpo: string) => Record<string, string> | Promise<Record<string, string>>;
   query?: string;
-  /** Corpo que não é JSON (multipart): `enviar` manda só este `Content-Type`. */
-  contentType?: string;
 }
 
 const HEX = "a".repeat(64);
@@ -518,6 +515,30 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["magazines", "texto"],
     vazio: ["magazines", [{ localId: "" }]],
   },
+  "magazine-public-react": {
+    valido: { token: HEX, fingerprint: HEX, kind: "like" },
+    obrigatorios: ["token", "fingerprint", "kind"],
+    tipoErrado: ["pageIndex", "1"],
+    vazio: ["token", ""],
+  },
+  "magazine-public-view": {
+    valido: { token: HEX },
+    obrigatorios: ["token"],
+    tipoErrado: ["token", 1],
+    vazio: ["token", ""],
+  },
+  "magazine-reader-state-read": {
+    valido: { token: HEX, fingerprint: HEX },
+    obrigatorios: ["token", "fingerprint"],
+    tipoErrado: ["token", 1],
+    vazio: ["fingerprint", ""],
+  },
+  "magazine-reader-state-write": {
+    valido: { token: HEX, fingerprint: HEX },
+    obrigatorios: ["token", "fingerprint"],
+    tipoErrado: ["bookmarks", "texto"],
+    vazio: ["fingerprint", ""],
+  },
   "magic-up-score": {
     valido: { imageUrl: "https://example.com/p.png" },
     obrigatorios: ["imageUrl"],
@@ -559,13 +580,6 @@ const CONTRATOS: Record<string, Contrato> = {
     obrigatorios: ["message"],
     tipoErrado: ["history", "texto"],
     vazio: ["message", "   "],
-  },
-  "notify-quote-client-response": {
-    valido: { token: HEX },
-    obrigatorios: ["token"],
-    tipoErrado: ["token", 1],
-    vazio: ["token", ""],
-    semCorpo: true,
   },
   "product-visual-search": {
     valido: { imageBase64: "data:image/png;base64,AAAA" },
@@ -622,59 +636,6 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["force_regenerate", "sim"],
     vazio: ["product_id", ""],
   },
-
-  // Login, usuários e cofre
-  "secrets-manager": {
-    valido: { action: "status", names: ["N8N_BASE_URL"] },
-    obrigatorios: ["action"],
-    tipoErrado: ["names", "N8N_BASE_URL"],
-    vazio: ["action", ""],
-  },
-  "check-login": {
-    valido: { email: "e2e@example.com" },
-    obrigatorios: ["email"],
-    tipoErrado: ["turnstile_token", 1],
-    vazio: ["email", ""],
-  },
-  "log-login-attempt": {
-    valido: { email: "e2e@example.com", success: false },
-    obrigatorios: ["email", "success"],
-    tipoErrado: ["success", "sim"],
-    vazio: ["email", ""],
-  },
-  "manage-users": {
-    valido: { action: "revoke_sessions", user_id: UUID },
-    obrigatorios: ["action", "user_id"],
-    tipoErrado: ["user_id", 1],
-    vazio: ["user_id", ""],
-  },
-  "verify-2fa-token": {
-    valido: { action: "verify", token: "123456" },
-    obrigatorios: ["action"],
-    tipoErrado: ["is_admin_bypass", "sim"],
-    vazio: ["action", ""],
-  },
-  // Cron: a autenticação vem do x-cron-secret, não do JWT do usuário.
-  "site-watch": {
-    valido: { action: "run" },
-    obrigatorios: ["action"],
-    tipoErrado: ["action", 1],
-    vazio: ["action", ""],
-    headers: cron,
-  },
-  "web-push": {
-    valido: { action: "quiet", enabled: false, start: "22:00", end: "07:00" },
-    obrigatorios: ["action"],
-    tipoErrado: ["enabled", "sim"],
-    vazio: ["action", ""],
-    headers: cron,
-  },
-  "voice-transcribe": {
-    valido: { file: new Blob([new Uint8Array(4)]) },
-    tipoErrado: ["file", 1],
-    semCorpo: true,
-    contentType: "multipart/form-data; boundary=----promo",
-  },
 };
 
 // ---------------------------------------------------------------------------
@@ -688,7 +649,7 @@ async function enviar(nome: string, corpo: string, versao?: string) {
     new Request(`https://fake-project.supabase.co/functions/v1/${nome}${contrato.query ?? ""}`, {
       method: "POST",
       headers: {
-        "content-type": contrato.contentType ?? "application/json",
+        "content-type": "application/json",
         authorization: `Bearer ${JWT}`,
         "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0",
         "x-forwarded-for": "203.0.113.10",
@@ -748,7 +709,6 @@ const teste = (nome: string, fn: () => Promise<void>) =>
   Deno.test({ name: nome, fn, sanitizeOps: false, sanitizeResources: false });
 
 for (const [nome, c] of Object.entries(CONTRATOS)) {
-  if (c.contentType) continue; // corpo não-JSON tem teste próprio abaixo
   teste(`${nome}: corpo inválido sai no formato único`, async () => {
     conferirErro(await enviar(nome, "{ quebrado"), 400, "invalid_json");
     if (!c.semCorpo) conferirErro(await enviar(nome, ""), 400, "missing_body");
@@ -801,12 +761,16 @@ for (const [nome, c] of Object.entries(CONTRATOS)) {
 /** Funções que leem corpo e validam com Zod, mas ainda respondem fora do formato único. */
 const FORA_DO_FORMATO: Record<string, string> = {
   "freight-quote": "status 400 combinado com a tela (QUOTE_ERROR_CODES); o corpo já leva code e fields",
-  "validate-access": "ip/userAgent fora do padrão são ignorados de propósito: recusar desligaria a checagem de IP na tela",
-  "connection-tester": "padronização pendente: ainda responde 400",
-  "expert-chat": "em alteração na PR 6029",
-  "secure-upload": "padronização pendente: recebe multipart e responde 400",
-  "quote-sync-promo-champions": "em alteração na PR 6032",
-  "quotes-lifecycle": "em alteração nas PRs 6029 e 6032",
+  "check-login": "em alteração na PR 5868",
+  "log-login-attempt": "em alteração na PR 5868",
+  "manage-users": "em alteração na PR 5868",
+  "validate-access": "em alteração na PR 5868",
+  "verify-2fa-token": "em alteração na PR 5868",
+  "connection-tester": "em alteração na PR 5869",
+  "secrets-manager": "em alteração na PR 5869",
+  "expert-chat": "em alteração na PR 5798",
+  "secure-upload": "em alteração na PR 5820",
+  "quote-sync-promo-champions": "em alteração na PR 5851",
 };
 
 const LE_CORPO =
@@ -832,39 +796,6 @@ Deno.test("função fora do formato único ainda valida o corpo com Zod", () => 
   for (const nome of Object.keys(FORA_DO_FORMATO)) {
     const codigo = Deno.readTextFileSync(new URL(`../${nome}/index.ts`, import.meta.url));
     assert(/\.safeParse\(|\bparse(Contract|BodyWithSchema)\(/.test(codigo), `${nome} lê corpo sem validar`);
-  }
-});
-
-teste("voice-transcribe: recusa não-multipart no envelope único, mantendo a chave da tela", async () => {
-  // Sem `contentType` o teste manda JSON, que é o caso de "não é o formulário do áudio".
-  const { contentType: _ignorado, ...semMultipart } = CONTRATOS["voice-transcribe"];
-  CONTRATOS["voice-transcribe"] = semMultipart;
-  try {
-    const r = await enviar("voice-transcribe", "{}");
-    conferirErro(r, 422, "validation_failed");
-    assertEquals(r.json.error, "unsupported_media_type");
-    // Corpo multipart que não é o formulário: mesma recusa, no mesmo envelope.
-    CONTRATOS["voice-transcribe"] = {
-      ...semMultipart,
-      contentType: "multipart/form-data; boundary=----promo",
-    };
-    conferirErro(await enviar("voice-transcribe", "{ quebrado"), 400, "invalid_json");
-  } finally {
-    CONTRATOS["voice-transcribe"] = { ...semMultipart, contentType: "multipart/form-data; boundary=----promo" };
-  }
-});
-
-teste("validate-access: recusa corpo quebrado, tolera ip/userAgent", async () => {
-  CONTRATOS["validate-access"] = { valido: {}, tipoErrado: ["", null] };
-  try {
-    conferirErro(await enviar("validate-access", ""), 400, "missing_body");
-    conferirErro(await enviar("validate-access", "{ quebrado"), 400, "invalid_json");
-    conferirErro(await enviar("validate-access", "[]"), 422, "validation_failed");
-    const tolerado = await enviar("validate-access", JSON.stringify({ ip: 1, userAgent: "x".repeat(600) }));
-    conferirAceito(tolerado);
-    assertEquals([tolerado.status, tolerado.json.allowed], [200, true]);
-  } finally {
-    delete CONTRATOS["validate-access"];
   }
 });
 

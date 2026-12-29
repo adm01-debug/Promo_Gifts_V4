@@ -28,26 +28,29 @@ vi.mock('../lazy-pages', async () => {
     PublicMagazineView: () => React.createElement('div', null, 'Revista'),
     RecipientMagazineView: () => React.createElement('div', null, 'Revista por cliente'),
     MagazinePrintPage: () => React.createElement('div', null, 'Impressao'),
-    QuoteApprovalPage: () => React.createElement('div', null, 'Aprovacao'),
-    PublicQuoteApprovalPage: () => React.createElement('div', null, 'Aprovacao publica'),
-    PublicCollectionPage: () => React.createElement('div', null, 'Colecao'),
     PublicKitPage: () => React.createElement('div', { 'data-testid': 'kit-publico' }, 'Kit'),
+    LinkIndisponivelPage: () =>
+      React.createElement('div', { 'data-testid': 'link-indisponivel' }, 'Link encerrado'),
   };
 });
 
 describe('publicRoutes — kit compartilhado por token', () => {
-  it('/kit/:token renderiza o kit sem autenticação', () => {
+  it('/kit/:token avisa que o link foi encerrado, sem pedir login', () => {
+    // Decisao de 27/12/2026: nada de material ao cliente por link publico no
+    // Gifts; o endereco antigo responde com o aviso em vez de sumir na tela branca.
     render(
       <MemoryRouter initialEntries={['/kit/tok-abcdefgh']}>
         <Routes>{publicRoutes}</Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('kit-publico')).toBeInTheDocument();
+    expect(screen.getByTestId('link-indisponivel')).toBeInTheDocument();
     expect(screen.queryByTestId('auth')).not.toBeInTheDocument();
   });
 
   it('a matriz de rotas públicas e a árvore de rotas concordam sobre /kit/:token', () => {
     // A matriz já declarava a rota antes de ela existir. Agora bate.
-    expect(RBAC_ROUTES.some((r) => r.path === '/kit/:token' && r.role === 'public')).toBe(true);
+    expect(
+      RBAC_ROUTES.some((r) => r.path === '/kit/:token' && r.role === 'public'),
+    ).toBe(true);
   });
 });
