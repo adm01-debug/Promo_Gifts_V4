@@ -126,6 +126,10 @@ interface LogParams {
   status?: "success" | "error";
   errorMessage?: string;
   metadata?: Record<string, unknown>;
+  /** Linha reservada por `acquire_ai_quota`. Quando presente, o uso FECHA essa
+   * linha em vez de criar outra — senão cada chamada deixava a reserva
+   * 'router-pending' órfã e duplicava o custo no relatório. */
+  usageLogId?: string;
 }
 
 /**
@@ -142,6 +146,7 @@ export async function logAiUsage(params: LogParams): Promise<void> {
     status = "success",
     errorMessage,
     metadata = {},
+    usageLogId,
   } = params;
 
   const totalTokens = inputTokens + outputTokens;
@@ -149,9 +154,7 @@ export async function logAiUsage(params: LogParams): Promise<void> {
 
   try {
     const supabase = getServiceClient();
-    const { error } = await supabase.from("ai_usage_logs").insert({
-      user_id: userId,
-      function_name: functionName,
+    const row = {
       model,
       input_tokens: inputTokens,
       output_tokens: outputTokens,
@@ -161,7 +164,14 @@ export async function logAiUsage(params: LogParams): Promise<void> {
       status,
       error_message: errorMessage,
       metadata,
-    });
+    };
+    const { error } = usageLogId
+      ? await supabase.from("ai_usage_logs").update(row).eq("id", usageLogId)
+      : await supabase.from("ai_usage_logs").insert({
+        user_id: userId,
+        function_name: functionName,
+        ...row,
+      });
     if (error) console.error("[ai-usage] Failed to log:", error.message);
   } catch (e) {
     console.error("[ai-usage] Log error:", e);

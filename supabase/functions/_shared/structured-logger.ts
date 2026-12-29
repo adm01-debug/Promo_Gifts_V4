@@ -30,6 +30,7 @@
 
 import { REQUEST_ID_HEADER } from "./request-id.ts";
 import { isSensitiveLogKey, maskLogText, safeErrorFields } from "./log-safety.ts";
+import { reportServerError } from './error-report.ts';
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -142,6 +143,9 @@ export function createStructuredLogger(init: StructuredLoggerInit): StructuredLo
     }
   }
 
+  // Último erro logado no request: entra no relatório do 5xx em `respond`.
+  let lastError: Record<string, unknown> = {};
+
   const make = (extraBase: Record<string, unknown>): StructuredLogger => {
     const merged = { ...base, ...extraBase };
     const self: StructuredLogger = {
@@ -151,7 +155,11 @@ export function createStructuredLogger(init: StructuredLoggerInit): StructuredLo
       debug: (event, fields) => emit("debug", init.fn, init.requestId, event, merged, fields, startedAt),
       info: (event, fields) => emit("info", init.fn, init.requestId, event, merged, fields, startedAt),
       warn: (event, fields) => emit("warn", init.fn, init.requestId, event, merged, fields, startedAt),
-      error: (event, fields) => emit("error", init.fn, init.requestId, event, merged, fields, startedAt),
+      error: (event, fields) => {
+        const err = fields?.err ?? fields?.error;
+        if (err !== undefined) lastError = { event, err };
+        return emit("error", init.fn, init.requestId, event, merged, fields, startedAt);
+      },
       respond: (res: Response) => {
         const headers = new Headers(res.headers);
         if (!headers.has(REQUEST_ID_HEADER)) headers.set(REQUEST_ID_HEADER, init.requestId);
@@ -161,6 +169,23 @@ export function createStructuredLogger(init: StructuredLoggerInit): StructuredLo
           status: res.status,
           duration_ms: Date.now() - startedAt,
         }, startedAt);
+        // Todo 5xx que sai pela função é reportado ao rastreador. A dedupe por
+        // requestId em reportServerError garante um evento só por request,
+        // mesmo que outro ponto da função já tenha reportado.
+        if (res.status >= 500) {
+          const detalhe = lastError.err;
+          reportServerError({
+            fn: init.fn,
+            status: res.status,
+            requestId: init.requestId,
+            error: detalhe instanceof Error || (detalhe && typeof detalhe === 'object')
+              ? detalhe
+              : detalhe === undefined
+                ? undefined
+                : new Error(String(detalhe)),
+            extra: { duration_ms: Date.now() - startedAt, event: lastError.event },
+          });
+        }
         return wrapped;
       },
       child: (extra) => make({ ...extraBase, ...extra }),
