@@ -18,7 +18,14 @@ const MARKUP_MAX_PERCENT = 50;
 /** Half-up rounding to 2 decimals — SSOT for monetary persistence */
 export const round2 = (n: number | null | undefined): number => {
   const v = typeof n === 'number' && Number.isFinite(n) ? n : 0;
-  return Math.round((v + Number.EPSILON) * 100) / 100;
+  if (v === 0) return 0;
+  // Mesmo comportamento do ROUND do Postgres: meio centavo afasta do zero, nos dois sinais.
+  // A string decimal remove o ruído binário (8.325 chega como 8.3249999…) antes de arredondar.
+  const sinal = v < 0 ? -1 : 1;
+  const texto = String(Math.abs(v));
+  // Valores minúsculos viram notação científica ("1e-7"), que não aceita o sufixo "e2".
+  const centavos = texto.includes('e') ? Math.abs(v) * 100 : Number(`${texto}e2`);
+  return (sinal * Math.round(centavos)) / 100;
 };
 
 /**
