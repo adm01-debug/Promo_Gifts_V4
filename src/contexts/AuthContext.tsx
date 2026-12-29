@@ -398,11 +398,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Sem escrita em login_attempts: recusas por rate-limit/bloqueio não
         // podem virar "última falha" e renovar o próprio bloqueio.
         return {
-          error: {
-            message: `Bloqueado. Tente em ${remainingSeconds} segundo${remainingSeconds === 1 ? '' : 's'}.`,
-            status: 429,
-            waitSeconds: remainingSeconds,
-          },
+          error: { message: `Bloqueado. Tente em ${remainingSeconds}s.`, status: 429 },
           data: null,
         };
       }
