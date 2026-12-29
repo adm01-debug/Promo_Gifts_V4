@@ -142,15 +142,15 @@
     {
       "table": "product_novelties",
       "exposure": "catalogo-publico-por-coluna",
-      "reason": "Vitrine sem login, por coluna (20270102151000): so o que o mockup do Design e os sites leem. Coluna nova legivel por anon falha o gate.",
+      "reason": "Vitrine sem login, por coluna (20270102151000): so o que o mockup do Design e os sites leem. Sem fornecedor, origem nem quem cadastrou. Coluna nova legivel por anon falha o gate.",
       "columns": [
-        "created_at",
+        "id",
+        "product_id",
         "detected_at",
         "expires_at",
-        "id",
         "is_active",
         "is_highlighted",
-        "product_id",
+        "created_at",
         "updated_at"
       ]
     },
@@ -175,24 +175,24 @@
     {
       "table": "product_variants",
       "exposure": "catalogo-publico-por-coluna",
-      "reason": "Vitrine sem login, por coluna (20270102151000): so o que o mockup do Design e os sites leem. Coluna nova legivel por anon falha o gate.",
+      "reason": "Vitrine sem login, por coluna (20270102151000): so o que o mockup do Design e os sites leem. Sem fornecedor, sku do fornecedor, CodigoXbz, reposicao nem bitrix. Coluna nova legivel por anon falha o gate.",
       "columns": [
-        "capacity_ml",
-        "color_code",
-        "color_hex",
-        "color_id",
-        "color_name",
         "id",
-        "images",
-        "is_active",
-        "name",
         "product_id",
-        "promo_code",
-        "selected_thumbnail",
-        "size_code",
-        "size_id",
         "sku",
-        "stock_quantity"
+        "name",
+        "color_id",
+        "color_code",
+        "color_name",
+        "color_hex",
+        "size_id",
+        "size_code",
+        "capacity_ml",
+        "stock_quantity",
+        "images",
+        "selected_thumbnail",
+        "is_active",
+        "promo_code"
       ]
     },
     {
