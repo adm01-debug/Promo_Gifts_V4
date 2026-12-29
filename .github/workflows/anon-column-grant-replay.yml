@@ -37,9 +37,9 @@ jobs:
     timeout-minutes: 12
     services:
       pg:
-        image: postgres:17
+        image: supabase/postgres:17.12.0.012
         env:
-          POSTGRES_PASSWORD: descartavel
+          POSTGRES_PASSWORD: postgres
           POSTGRES_DB: replay
         ports:
           - 5432:5432
@@ -49,8 +49,8 @@ jobs:
     env:
       PGHOST: localhost
       PGPORT: '5432'
-      PGUSER: postgres
-      PGPASSWORD: descartavel
+      PGUSER: supabase_admin
+      PGPASSWORD: postgres
       PGDATABASE: replay
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,16 +92,38 @@ jobs:
         if: env.CLOSED_COUNT != '0'
         run: |
           set -euo pipefail
-          # visitante e logado como na produção; o replay só mede privilégio de coluna
-          psql -v ON_ERROR_STOP=1 -q -c 'create role anon nologin; create role authenticated nologin;'
+          BASE=$(ls supabase/baseline/*_baseline_schema.sql | sort | tail -1)
+          echo "baseline: $BASE"
+          # auth entra antes do baseline (o dump exporta dependencias de auth)
+          psql -v ON_ERROR_STOP=1 -q <<'SQL'
+          do $$ begin
+            if not exists (select 1 from pg_type t join pg_namespace n on n.oid=t.typnamespace
+                           where n.nspname='auth' and t.typname='factor_status') then
+              create type auth.factor_status as enum ('unverified','verified');
+              create type auth.factor_type as enum ('totp','webauthn');
+              create type auth.aal_level as enum ('aal1','aal2','aal3');
+            end if;
+            if to_regclass('auth.mfa_factors') is null then
+              create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null,
+                friendly_name text, factor_type auth.factor_type not null, status auth.factor_status not null,
+                created_at timestamptz default now(), updated_at timestamptz default now(), secret text,
+                phone text, last_challenged_at timestamptz, web_authn_credential jsonb, web_authn_aaguid uuid);
+            end if;
+          end $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -q -f "$BASE" > /tmp/baseline.log 2>&1 || {
+            echo "::error::o baseline não aplica limpo — replay não pode provar nada."
+            tail -5 /tmp/baseline.log
+            exit 1
+          }
           # a migration da PR roda de verdade, na versão que a PR traz
           jq -R . /tmp/changed.txt | jq -s -r '.[] | select(test("^supabase/migrations/.*\\.sql$"))' > /tmp/migs.txt
           while read -r f; do
             [ -z "$f" ] && continue
             echo "aplicando $f"
             psql -v ON_ERROR_STOP=1 -q -f "$f" > /tmp/apply.log 2>&1 || {
-              echo "::error::$f não aplica em banco vazio — o replay não pode provar o fechamento."
-              tail -20 /tmp/apply.log
+              echo "::error::$f não aplica sobre o baseline."
+              tail -5 /tmp/apply.log
               exit 1
             }
           done < /tmp/migs.txt
