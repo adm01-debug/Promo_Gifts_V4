@@ -118,6 +118,16 @@ jobs:
             execute $j$create or replace function auth.email() returns text language sql stable as $k$
               select auth.jwt() ->> 'email' $k$ $j$;
           end $$;
+          # gatilho do dump exige funcao do mesmo dono; o baseline sobrescreve a funcao
+          psql -v ON_ERROR_STOP=1 -q -c "create or replace function public.fn_revoke_view_write_grants_on_create() returns event_trigger language plpgsql as \$x\$ begin null; end \$x\$; alter function public.fn_revoke_view_write_grants_on_create() owner to supabase_admin;"
+          psql -v ON_ERROR_STOP=1 -q <<'SQL'
+          do $$ begin
+            if not exists (select 1 from pg_event_trigger where evtname='evt_revoke_view_write_grants') then
+              create event trigger evt_revoke_view_write_grants on ddl_command_end
+                when tag in ('CREATE VIEW')
+                execute function public.fn_revoke_view_write_grants_on_create();
+            end if;
+          end $$;
           SQL
           psql -v ON_ERROR_STOP=1 -q -f "$BASE" > /tmp/baseline.log 2>&1 || {
             echo "::error::o baseline não aplica limpo — replay não pode provar nada."
