@@ -115,7 +115,10 @@ Deno.test({
     const before = asrCalls();
     for (const [audio, status] of [
       [new Uint8Array(200), 415],
-      [null, 400],
+      // Campo obrigatorio vazio sai pelo contrato (missing_field = 422), nao 400.
+      [null, 422],
+      // 'audio_too_long' e recusa de duracao: 413 com codigo proprio, nao 415.
+      [wav(120), 413],
     ] as const) {
       const res = await ask(audio);
       await res.body?.cancel();

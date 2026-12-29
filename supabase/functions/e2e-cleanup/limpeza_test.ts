@@ -3,7 +3,8 @@ import { loadHandler } from '../_shared/handler-harness.ts';
 
 const USER = { id: '11111111-1111-4111-8111-111111111111', email: 'e2e@example.test' };
 const LOGOS = Array.from({ length: 1500 }, (_, i) => ({ name: `${i}.png`, id: `o${i}` }));
-let rateLimit = [{ allowed: true, current_count: 1, reset_in_seconds: 60 }];
+// PostgREST devolve a linha do RETURNS TABLE direto no corpo, nao em array.
+let rateLimit: Record<string, unknown> | null = { allowed: true, current_count: 1, reset_in_seconds: 60 };
 
 const { handler, calls } = await loadHandler(
   new URL('./index.ts', import.meta.url).href,
@@ -51,9 +52,9 @@ it('limite liberado pela RPC (lista de linhas) deixa a limpeza rodar', async () 
 });
 
 it('limite estourado continua respondendo 429 com o prazo', async () => {
-  rateLimit = [{ allowed: false, current_count: 31, reset_in_seconds: 12 }];
+  rateLimit = { allowed: false, current_count: 31, reset_in_seconds: 12 };
   const r = await limpar({ dryRun: true });
-  rateLimit = [{ allowed: true, current_count: 1, reset_in_seconds: 60 }];
+  rateLimit = { allowed: true, current_count: 1, reset_in_seconds: 60 };
   assertEquals(r.status, 429);
   assertEquals(r.json.reset_in_seconds, 12);
 });
