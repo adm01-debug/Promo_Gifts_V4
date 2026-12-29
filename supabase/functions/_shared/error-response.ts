@@ -53,7 +53,7 @@ export function safeErrorResponse(err: unknown, opts: SafeErrorOptions = {}): Re
 
   // 5xx vai também para o rastreador de erro (quando SENTRY_DSN_SERVER existe).
   if (status >= 500) {
-    reportServerError({ fn: logLabel, status, error: err, requestId, extra });
+    reportServerError({ fn: logLabel, status, error: err, requestId: requestId ?? undefined, extra });
   }
 
   const headers: HeadersInit = { ...corsHeaders, "Content-Type": "application/json" };
