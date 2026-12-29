@@ -82,7 +82,7 @@ export function selectBestTable(
     if (byDimensions.length > 0) candidates = byDimensions;
   }
 
-  return candidates[0];
+  return candidates[0] ?? null;
 }
 
 /**

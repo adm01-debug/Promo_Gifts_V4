@@ -34,7 +34,7 @@ export function ThemeCustomization({ value, onChange }: ThemeCustomizationProps)
             min={0}
             max={24}
             step={1}
-            onValueChange={([v]) => onChange({ ...value, borderRadius: v })}
+            onValueChange={([v]) => onChange({ ...value, borderRadius: v ?? value.borderRadius })}
           />
         </div>
         <div className="space-y-2">
@@ -44,7 +44,9 @@ export function ThemeCustomization({ value, onChange }: ThemeCustomizationProps)
             min={0}
             max={100}
             step={5}
-            onValueChange={([v]) => onChange({ ...value, highlightContrast: v })}
+            onValueChange={([v]) =>
+              onChange({ ...value, highlightContrast: v ?? value.highlightContrast })
+            }
           />
         </div>
         <div className="flex items-center justify-between">
