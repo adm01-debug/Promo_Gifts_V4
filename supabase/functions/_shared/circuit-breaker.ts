@@ -1,3 +1,4 @@
+import { reportServerError } from "./error-report.ts";
 /**
  * Circuit Breaker — In-memory, per Deno isolate.
  *
@@ -63,10 +64,21 @@ class CircuitBreaker {
     this.failures = this.failures.filter((t) => now - t < this.cfg.windowMs);
     this.failures.push(now);
 
+    const wasOpen = this.state === "OPEN";
     if (this.state === "HALF_OPEN" || this.failures.length >= this.cfg.failureThreshold) {
       this.state = "OPEN";
       this.openedAt = now;
       console.warn(`[circuit-breaker:${this.name}] OPEN — ${this.failures.length} failures`);
+      // Só na transição para OPEN: falha em cima de breaker já aberto não
+      // gera evento novo (senão vira ruído a cada request durante o incidente).
+      if (!wasOpen) {
+        reportServerError({
+          fn: `circuit-breaker:${this.name}`,
+          status: 503,
+          error: new Error(`${this.failures.length} failures in ${this.cfg.windowMs}ms`),
+          extra: { state: "OPEN", window_ms: this.cfg.windowMs },
+        });
+      }
     }
   }
 
