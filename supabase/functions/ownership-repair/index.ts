@@ -11,6 +11,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 import {
   OwnershipRepairSchemas,
 } from "../_shared/contracts/schemas/ownership-repair.ts";
@@ -86,8 +87,10 @@ Deno.serve(async (req) => {
 
     return json({ ok: true, result, logs: logs ?? [] });
   } catch (e) {
-    console.error("[ownership-repair] uncaught", e);
-    return json({ error: (e as Error).message }, 500);
+    return safeErrorResponse(e, {
+      corsHeaders: { ...corsHeaders, ...contractResponseHeaders },
+      logLabel: "[ownership-repair] uncaught",
+    });
   }
 });
 

@@ -12,6 +12,7 @@ import {
 } from "../_shared/credentials.ts";
 import { writeAuditEntry, extractRequestMeta } from "../_shared/audit-log.ts";
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const SOURCE = "secrets-manager";
 
@@ -427,9 +428,11 @@ Deno.serve(async (req) => {
       status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro desconhecido";
-    return new Response(JSON.stringify({ ok: false, error: { code: "unexpected", message: msg } }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return safeErrorResponse(err, {
+      corsHeaders,
+      publicMessage: "Erro interno inesperado",
+      extra: { ok: false, error: { code: "unexpected", message: "Erro interno inesperado" } },
+      logLabel: "[secrets-manager]",
     });
   }
 });

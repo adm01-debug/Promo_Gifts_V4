@@ -10,6 +10,7 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { acquireAiQuota, logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
+import { aiRateLimit } from '../_shared/ai-rate-limit.ts';
 // ============================================================
 // EDGE FUNCTION: kit-ai-builder
 // Recebe um prompt natural e devolve uma sugestão estruturada de kit
@@ -37,6 +38,9 @@ Deno.serve(async (req: Request) => {
   } catch (authErr) {
     return authErrorResponse(authErr, corsHeaders);
   }
+
+  const limited = await aiRateLimit(authCtx.userId, 'kit-ai-builder', corsHeaders);
+  if (limited) return limited;
 
   // Telemetria (etapa 18): tokens, latência e status por chamada de IA —
   // mesma tabela ai_usage_logs que já alimenta o painel em AiModelsTab.tsx.

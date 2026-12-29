@@ -4,6 +4,7 @@ import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // e gera workspace_notifications (categoria "collections") com dedupe 24h.
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 import { castSupabaseClient } from "../_shared/supabase-client-adapter.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 
 const DEDUPE_WINDOW_HOURS = 24;
@@ -161,11 +162,6 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "unknown";
-    console.error("[collections-watcher]", msg);
-    return new Response(JSON.stringify({ ok: false, error: msg }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(e, { corsHeaders, extra: { ok: false }, logLabel: "[collections-watcher]" });
   }
 });
