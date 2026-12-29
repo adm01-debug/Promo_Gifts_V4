@@ -17550,7 +17550,7 @@
   {
    "arquivo": "supabase/functions/mockup-assistant/index.test.ts",
    "tipo": "unit",
-   "linhas": 418,
+   "linhas": 420,
    "testa": [
     "supabase/functions/_shared/ai-usage.ts",
     "supabase/functions/_shared/edge-authz-manifest.ts",

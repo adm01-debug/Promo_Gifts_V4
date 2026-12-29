@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "159c34de13337278ac96ff273442e2889ec83e86",
+  "commit": "e39351e99c0f7f42729e3dd514e8481ab33f82e3",
   "branch": "main",
-  "data_commit": "2026-12-29T05:30:20Z",
+  "data_commit": "2026-12-29T05:51:41Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "e39351e9",
+    "data": "2026-12-29",
+    "assunto": "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)"
+   },
    {
     "sha": "159c34de",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "2408e2e0",
     "data": "2026-12-26",
     "assunto": "fix(db): telemetria grava para usuario comum e RLS avalia auth.uid uma vez por consulta (#6021)"
-   },
-   {
-    "sha": "85b61db4",
-    "data": "2026-12-26",
-    "assunto": "fix(db): lista de colaboradores do DP volta a responder (#6020)"
    }
   ],
-  "arquivos_mudados_7d": 754,
+  "arquivos_mudados_7d": 755,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 144
+    "mudancas": 145
    },
    {
     "pasta": "src/pages/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "package.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13406,
   "arquivos_codigo": 6726,
-  "linhas_codigo": 1222004,
+  "linhas_codigo": 1222032,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2088,7 +2088,7 @@
   },
   "supabase/functions": {
    "arquivos": 352,
-   "linhas": 62543
+   "linhas": 62571
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2495,7 +2495,7 @@
  ],
  "qualidade": {
   "any": 699,
-  "console_log": 1329,
+  "console_log": 1327,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 102,

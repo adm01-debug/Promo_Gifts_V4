@@ -632,7 +632,7 @@
    "nome": "champions-cadencias",
    "entrada": "supabase/functions/champions-cadencias/index.ts",
    "arquivos": 1,
-   "linhas": 82,
+   "linhas": 88,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -649,7 +649,9 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "credentials.ts"
+    "credentials.ts",
+    "request-id.ts",
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1117,7 +1119,7 @@
    "nome": "contract-check",
    "entrada": "supabase/functions/contract-check/index.ts",
    "arquivos": 1,
-   "linhas": 123,
+   "linhas": 126,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1137,7 +1139,8 @@
    "usa_shared": [
     "authorize.ts",
     "cors.ts",
-    "credentials.ts"
+    "credentials.ts",
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1541,7 +1544,7 @@
    "nome": "eventos-despachante",
    "entrada": "supabase/functions/eventos-despachante/index.ts",
    "arquivos": 1,
-   "linhas": 42,
+   "linhas": 47,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [],
@@ -1558,7 +1561,8 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "eventos.ts"
+    "eventos.ts",
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1570,7 +1574,7 @@
    "nome": "eventos-inbox",
    "entrada": "supabase/functions/eventos-inbox/index.ts",
    "arquivos": 1,
-   "linhas": 34,
+   "linhas": 39,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [],
@@ -1589,7 +1593,8 @@
    "usa_shared": [
     "assinatura.ts",
     "envelope.ts",
-    "eventos.ts"
+    "eventos.ts",
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1795,7 +1800,7 @@
    "nome": "freight-quote",
    "entrada": "supabase/functions/freight-quote/index.ts",
    "arquivos": 1,
-   "linhas": 226,
+   "linhas": 218,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1818,6 +1823,7 @@
     "freightQuoteContract.ts",
     "rate-limiter.ts",
     "request-id.ts",
+    "structured-logger.ts",
     "zod-validate.ts"
    ],
    "chamada_pelo_front": [],
@@ -2903,7 +2909,7 @@
    "nome": "mockup-assistant",
    "entrada": "supabase/functions/mockup-assistant/index.ts",
    "arquivos": 1,
-   "linhas": 216,
+   "linhas": 219,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2924,6 +2930,7 @@
     "log-safety.ts",
     "rate-limiter.ts",
     "request-id.ts",
+    "structured-logger.ts",
     "zod-validate.ts"
    ],
    "chamada_pelo_front": [],
@@ -2936,7 +2943,7 @@
    "nome": "notify-quote-client-response",
    "entrada": "supabase/functions/notify-quote-client-response/index.ts",
    "arquivos": 1,
-   "linhas": 121,
+   "linhas": 130,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2959,6 +2966,8 @@
    "usa_shared": [
     "cors.ts",
     "credentials.ts",
+    "request-id.ts",
+    "structured-logger.ts",
     "zod-validate.ts"
    ],
    "chamada_pelo_front": [],
@@ -3450,7 +3459,7 @@
    "nome": "run-workflow",
    "entrada": "supabase/functions/run-workflow/index.ts",
    "arquivos": 1,
-   "linhas": 323,
+   "linhas": 326,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3474,6 +3483,8 @@
     "kill_switch.ts",
     "log-safety.ts",
     "rate-limiter.ts",
+    "request-id.ts",
+    "structured-logger.ts",
     "zod-validate.ts"
    ],
    "chamada_pelo_front": [],

@@ -18664,7 +18664,9 @@
   "supabase/functions/champions-cadencias/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts"
+   "supabase/functions/_shared/credentials.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/structured-logger.ts"
   ],
   "supabase/functions/check-login/index.ts": [
    "supabase/functions/_shared/client-ip.ts",
@@ -18753,7 +18755,8 @@
   "supabase/functions/contract-check/index.ts": [
    "supabase/functions/_shared/authorize.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts"
+   "supabase/functions/_shared/credentials.ts",
+   "supabase/functions/_shared/structured-logger.ts"
   ],
   "supabase/functions/cors-audit/index.ts": [
    "supabase/functions/_shared/authorize.ts",
@@ -18843,12 +18846,14 @@
    "supabase/functions/ema-pipeline-health/handler.ts"
   ],
   "supabase/functions/eventos-despachante/index.ts": [
-   "supabase/functions/_shared/promo-tarefas/eventos.ts"
+   "supabase/functions/_shared/promo-tarefas/eventos.ts",
+   "supabase/functions/_shared/structured-logger.ts"
   ],
   "supabase/functions/eventos-inbox/index.ts": [
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
    "supabase/functions/_shared/promo-tarefas/envelope.ts",
-   "supabase/functions/_shared/promo-tarefas/eventos.ts"
+   "supabase/functions/_shared/promo-tarefas/eventos.ts",
+   "supabase/functions/_shared/structured-logger.ts"
   ],
   "supabase/functions/expert-chat/index.ts": [
    "supabase/functions/_shared/ai-credentials.ts",
@@ -18895,6 +18900,7 @@
    "supabase/functions/_shared/freightQuoteContract.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/structured-logger.ts",
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/full-op-diagnostics/index.ts": [
@@ -19162,11 +19168,14 @@
    "supabase/functions/_shared/log-safety.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/structured-logger.ts",
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/notify-quote-client-response/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/credentials.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/structured-logger.ts",
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/ownership-audit/index.ts": [
@@ -19268,6 +19277,8 @@
    "supabase/functions/_shared/kill_switch.ts",
    "supabase/functions/_shared/log-safety.ts",
    "supabase/functions/_shared/rate-limiter.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/structured-logger.ts",
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/secrets-manager/index.ts": [

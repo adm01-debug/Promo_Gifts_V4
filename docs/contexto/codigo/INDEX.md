@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `159c34de13337278ac96ff273442e2889ec83e86` (2026-12-29T05:30:20Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e39351e99c0f7f42729e3dd514e8481ab33f82e3` (2026-12-29T05:51:41Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13406 |
 | arquivos_codigo | 6726 |
-| linhas_codigo | 1222004 |
+| linhas_codigo | 1222032 |
 | rotas | 181 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -730,14 +730,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59681 nós · 101986 arestas · 3330 comunidades · grafo do commit `159c34de`
-- comunidades maiores: vitest (529), ref_node_child_process (511), ref_node_fs (501), ref_hooks (487), @testing-library/react (449), react (427), ref_contexts (389), react-router-dom (388), ref_components (372), gotoAndSettle (347), concludeCheck (337), sonner (332)
+- 59681 nós · 102015 arestas · 3212 comunidades · grafo do commit `e39351e9`
+- comunidades maiores: vitest (723), react-router-dom (553), ref_node_child_process (552), @tanstack/react-query (548), ref_hooks (532), @testing-library/react (511), sonner (487), ref_node_fs (480), react (473), ref_contexts (458), concludeCheck (382), ref_utils (373)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (94)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (30)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (29)
 - package.json (21)
 - package-lock.json (18)
 - src/integrations/supabase/types.ts (12)
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-29 `e39351e9` fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)
 - 2026-12-29 `159c34de` ci: rodada de commit já substituído para de ocupar a fila (#6014)
 - 2026-12-29 `f58ab6aa` chore(ci)(deps): bump googleapis/release-please-action (#5615)
 - 2026-12-29 `56c4501c` chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-28 `b5742519` feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)
 - 2026-12-27 `709fcaf6` feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)
 - 2026-12-27 `07b93679` fix(front): recupera correções que ficaram fora da #6016 (#6037)
-- 2026-12-27 `5235461a` fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

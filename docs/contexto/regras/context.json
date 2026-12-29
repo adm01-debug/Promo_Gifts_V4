@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "159c34de13337278ac96ff273442e2889ec83e86",
+  "sha": "e39351e99c0f7f42729e3dd514e8481ab33f82e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 05:33 UTC",
+  "generated_at": "2026-12-29 05:52 UTC",
   "files_total": 13339,
   "code_files": 11012,
-  "code_lines": 1576773
+  "code_lines": 1576801
  },
  "version": "1.3.2",
- "facts_hash": "53ee1a1f6892cf47",
+ "facts_hash": "c064d98243f320ae",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -150319,7 +150319,7 @@
   {
    "module": "supabase/functions",
    "files": 352,
-   "lines": 62543,
+   "lines": 62571,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -550813,7 +550813,7 @@
   },
   "supabase/functions/champions-cadencias/index.ts": {
    "path": "supabase/functions/champions-cadencias/index.ts",
-   "lines": 82,
+   "lines": 88,
    "exports": [
     "interface Cadencia",
     "function normalizeCadencias",
@@ -551760,7 +551760,7 @@
   },
   "supabase/functions/contract-check/index.ts": {
    "path": "supabase/functions/contract-check/index.ts",
-   "lines": 123,
+   "lines": 126,
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -552678,7 +552678,7 @@
   },
   "supabase/functions/eventos-despachante/index.ts": {
    "path": "supabase/functions/eventos-despachante/index.ts",
-   "lines": 42,
+   "lines": 47,
    "rpc": [
     "eventos_cron_valido",
     "eventos_segredo_destino"
@@ -552693,7 +552693,7 @@
   },
   "supabase/functions/eventos-inbox/index.ts": {
    "path": "supabase/functions/eventos-inbox/index.ts",
-   "lines": 34,
+   "lines": 39,
    "env": [
     "PROMO_EVENTOS_ASSINATURA",
     "PROMO_EVENTOS_CONTRATO",
@@ -553395,7 +553395,7 @@
   },
   "supabase/functions/freight-quote/index.ts": {
    "path": "supabase/functions/freight-quote/index.ts",
-   "lines": 226,
+   "lines": 218,
    "env": [
     "LOGGI_FREIGHT_QUOTE_URL",
     "LOGGI_SERVICE_KEY"
@@ -556410,7 +556410,7 @@
   },
   "supabase/functions/mockup-assistant/index.test.ts": {
    "path": "supabase/functions/mockup-assistant/index.test.ts",
-   "lines": 418,
+   "lines": 420,
    "is_test": true,
    "rule_comments": [
     "mockadas; a validação Zod é a REAL.",
@@ -556438,7 +556438,7 @@
   },
   "supabase/functions/mockup-assistant/index.ts": {
    "path": "supabase/functions/mockup-assistant/index.ts",
-   "lines": 216,
+   "lines": 219,
    "exports": [
     "const AI_FUNCTION_NAME",
     "const PROVIDER_ERROR_MESSAGE",
@@ -556520,7 +556520,7 @@
   },
   "supabase/functions/notify-quote-client-response/index.ts": {
    "path": "supabase/functions/notify-quote-client-response/index.ts",
-   "lines": 121,
+   "lines": 130,
    "exports": [
     "function handler"
    ],
@@ -557713,7 +557713,7 @@
   },
   "supabase/functions/run-workflow/index.ts": {
    "path": "supabase/functions/run-workflow/index.ts",
-   "lines": 323,
+   "lines": 326,
    "tables": [
     {
      "table": "ai_workflows",
@@ -605817,10 +605817,28 @@
   }
  },
  "git": {
-  "sha": "159c34de13337278ac96ff273442e2889ec83e86",
+  "sha": "e39351e99c0f7f42729e3dd514e8481ab33f82e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "e39351e",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)",
+    "files": [
+     "supabase/functions/_shared/cors-snapshot.json",
+     "supabase/functions/champions-cadencias/index.ts",
+     "supabase/functions/contract-check/index.ts",
+     "supabase/functions/eventos-despachante/index.ts",
+     "supabase/functions/eventos-inbox/index.ts",
+     "supabase/functions/freight-quote/index.ts",
+     "supabase/functions/mockup-assistant/index.test.ts",
+     "supabase/functions/mockup-assistant/index.ts",
+     "supabase/functions/notify-quote-client-response/index.ts",
+     "supabase/functions/run-workflow/index.ts"
+    ]
+   },
    {
     "sha": "159c34d",
     "date": "2026-12-29",
@@ -606416,26 +606434,6 @@
      "tests/sql/quote-commercial-rules/fixture.sql",
      "tests/sql/quote-commercial-rules/run-tests.sh"
     ]
-   },
-   {
-    "sha": "ddd9c3e",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(quotes): botao de enviar orcamento ao cliente com cadencia (#6012)",
-    "files": [
-     "src/components/quotes/QuoteSendToClientButton.tsx",
-     "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-     "src/hooks/quotes/useSendQuoteToClient.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "supabase/functions/champions-cadencias/index.test.ts",
-     "supabase/functions/champions-cadencias/index.ts",
-     "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
-     "supabase/rollbacks/20270103110000_rollback.sql",
-     "tests/sql/quote-send-client/checks.sql",
-     "tests/sql/quote-send-client/fixture.sql",
-     "tests/sql/quote-send-client/run-tests.sh"
-    ]
    }
   ],
   "hot_files": [
@@ -606456,16 +606454,24 @@
     3
    ],
    [
-    "src/components/quotes/QuoteSendToClientButton.tsx",
-    3
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
     "src/lib/quotes/quotesLifecycleCall.ts",
     3
+   ],
+   [
+    "supabase/functions/freight-quote/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/mockup-assistant/index.test.ts",
+    2
+   ],
+   [
+    "supabase/functions/notify-quote-client-response/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/run-workflow/index.ts",
+    2
    ],
    [
     "supabase/functions/magazine-public-react/index.ts",
@@ -606509,14 +606515,6 @@
    ],
    [
     "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
-    2
-   ],
-   [
-    "src/components/quotes/MinOrderNotice.tsx",
-    2
-   ],
-   [
-    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
     2
    ]
   ]
