@@ -652,6 +652,26 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["is_admin_bypass", "sim"],
     vazio: ["action", ""],
   },
+  // Cron: a autenticação vem do x-cron-secret, não do JWT do usuário.
+  "site-watch": {
+    valido: { action: "run" },
+    obrigatorios: ["action"],
+    tipoErrado: ["action", 1],
+    vazio: ["action", ""],
+    headers: cron,
+  },
+  "web-push": {
+    valido: { action: "quiet", enabled: false, start: "22:00", end: "07:00" },
+    obrigatorios: ["action"],
+    tipoErrado: ["enabled", "sim"],
+    vazio: ["action", ""],
+    headers: cron,
+  },
+  "voice-transcribe": {
+    valido: { file: new Blob([new Uint8Array(4)]) },
+    tipoErrado: ["file", 1],
+    semCorpo: true,
+  },
 };
 
 // ---------------------------------------------------------------------------
