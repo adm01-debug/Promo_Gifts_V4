@@ -222735,10 +222735,6 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/functions/magazine-public-view/index.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             },
@@ -222747,7 +222743,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
