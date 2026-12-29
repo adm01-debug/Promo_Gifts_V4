@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(ci)(deps): bump googleapis/release-please-action (#5615)",
    "chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)",
    "fix(revista): link público da revista deixa de abrir (#6090)",
    "docs(edge-deploy-log): recibo do deploy — run 52158688927 (#6096)",
-   "chore(main): release gifts-store 1.30.0 (#5432)",
-   "chore(ci): métricas semanais 2026-W53 (#6082)"
+   "chore(main): release gifts-store 1.30.0 (#5432)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `56c4501cc422fed139dd1cc027ed330c551ba143` (2026-12-29T04:49:56Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f58ab6aa71bfa05c1933a3bdf53de1ddd19569c6` (2026-12-29T02:10:28-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -730,14 +730,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59681 nós · 101986 arestas · 3330 comunidades · grafo do commit `56c4501c`
+- 59681 nós · 101986 arestas · 3330 comunidades · grafo do commit `f58ab6aa`
 - comunidades maiores: vitest (529), ref_node_child_process (511), ref_node_fs (501), ref_hooks (487), @testing-library/react (449), react (427), ref_contexts (389), react-router-dom (388), ref_components (372), gotoAndSettle (347), concludeCheck (337), sonner (332)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (94)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (31)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (30)
 - package.json (21)
 - package-lock.json (18)
 - src/integrations/supabase/types.ts (12)
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-29 `f58ab6aa` chore(ci)(deps): bump googleapis/release-please-action (#5615)
 - 2026-12-29 `56c4501c` chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)
 - 2026-12-29 `1aa1a499` fix(revista): link público da revista deixa de abrir (#6090)
 - 2026-12-29 `644a66ef` docs(edge-deploy-log): recibo do deploy — run 52158688927 (#6096)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-27 `07b93679` fix(front): recupera correções que ficaram fora da #6016 (#6037)
 - 2026-12-27 `5235461a` fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)
 - 2026-12-27 `22504659` fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)
-- 2026-12-27 `f8d10ee3` fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

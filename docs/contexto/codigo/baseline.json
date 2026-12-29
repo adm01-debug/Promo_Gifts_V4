@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "56c4501cc422fed139dd1cc027ed330c551ba143",
+  "commit": "f58ab6aa71bfa05c1933a3bdf53de1ddd19569c6",
   "branch": "main",
-  "data_commit": "2026-12-29T04:49:56Z",
+  "data_commit": "2026-12-29T02:10:28-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f58ab6aa",
+    "data": "2026-12-29",
+    "assunto": "chore(ci)(deps): bump googleapis/release-please-action (#5615)"
+   },
    {
     "sha": "56c4501c",
     "data": "2026-12-29",
@@ -126,18 +131,13 @@
     "sha": "9f5e29f1",
     "data": "2026-12-26",
     "assunto": "fix(db): preflight barra migration superada e reaplicacao antiga (E194) (#6019)"
-   },
-   {
-    "sha": "b81f134f",
-    "data": "2026-12-26",
-    "assunto": "feat(security): tela de pendencias de MFA passa a abrir pela rota (#6018)"
    }
   ],
-  "arquivos_mudados_7d": 751,
+  "arquivos_mudados_7d": 752,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 556
+    "mudancas": 554
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/hooks/admin",
-    "mudancas": 108
+    "mudancas": 106
    },
    {
     "pasta": "src/hooks/quotes",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
@@ -301,15 +301,15 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 269
+    "commits": 268
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 16
    },
    {
     "autor": "github-actions[bot]",
     "commits": 16
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 15
    }
   ]
  },

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "56c4501cc422fed139dd1cc027ed330c551ba143",
+  "sha": "f58ab6aa71bfa05c1933a3bdf53de1ddd19569c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 04:54 UTC",
+  "generated_at": "2026-12-29 05:13 UTC",
   "files_total": 13339,
   "code_files": 11012,
   "code_lines": 1576773
@@ -605817,10 +605817,19 @@
   }
  },
  "git": {
-  "sha": "56c4501cc422fed139dd1cc027ed330c551ba143",
+  "sha": "f58ab6aa71bfa05c1933a3bdf53de1ddd19569c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f58ab6a",
+    "date": "2026-12-29",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump googleapis/release-please-action (#5615)",
+    "files": [
+     ".github/workflows/release-please.yml"
+    ]
+   },
    {
     "sha": "56c4501",
     "date": "2026-12-29",
@@ -606426,23 +606435,6 @@
      "supabase/functions/_shared/crm-seller-identity.ts",
      "supabase/functions/expert-chat/index.ts",
      "tests/security/crm-owner-id-guard.test.ts"
-    ]
-   },
-   {
-    "sha": "18dde8e",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(observability): Sentry online no lugar do GlitchTip (#6005)",
-    "files": [
-     ".env.example",
-     "api/monitoring.ts",
-     "src/lib/__tests__/sentry.scrub.test.ts",
-     "src/lib/__tests__/sentry.tunnel.test.ts",
-     "src/lib/__tests__/sentryPrivacidade.test.ts",
-     "src/lib/sentry.ts",
-     "src/lib/sentryPrivacidade.ts",
-     "tests/api/vercel-monitoring-tunnel.http.test.ts",
-     "tests/api/vercel-monitoring-tunnel.test.ts"
     ]
    }
   ],
