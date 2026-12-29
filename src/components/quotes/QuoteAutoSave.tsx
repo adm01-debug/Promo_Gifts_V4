@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Cloud, CloudOff, Check, Loader2, AlertCircle } from 'lucide-react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -290,7 +290,7 @@ export function QuoteAutoSave({
   const ariaLive: 'off' | 'polite' = statusText ? 'polite' : 'off';
 
   return (
-    <>
+    <TooltipProvider delayDuration={300}>
       {/* Indicador de status */}
       <Tooltip>
         <TooltipTrigger asChild>
@@ -351,7 +351,7 @@ export function QuoteAutoSave({
           </div>
         </TooltipContent>
       </Tooltip>
-    </>
+    </TooltipProvider>
   );
 }
 
