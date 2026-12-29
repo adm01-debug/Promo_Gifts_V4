@@ -67,7 +67,8 @@ Deno.serve(async (req) => {
     }));
     if (rpcErr) {
       console.error("[ownership-repair] rpc error", rpcErr);
-      return json({ error: rpcErr.message }, 400);
+      // A causa do banco fica no registro; quem chamou recebe só a pública.
+      return json({ error: "Não foi possível executar o reparo." }, 400);
     }
 
     // Carrega os logs gerados (mesmo report_id e mesmo dry_run, últimos N segundos)
