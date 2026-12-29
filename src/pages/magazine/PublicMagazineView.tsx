@@ -489,8 +489,8 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
               </>
             )}
           </Button>
-          <Button variant="secondary" size="sm" onClick={openPrint} aria-label="Baixar PDF">
-            <Printer className="mr-2 h-4 w-4" /> Baixar PDF
+          <Button variant="secondary" size="sm" onClick={openPrint} aria-label="Imprimir / salvar PDF">
+            <Printer className="mr-2 h-4 w-4" aria-hidden /> Imprimir / salvar PDF
           </Button>
           <Button
             variant="secondary"
