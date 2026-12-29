@@ -9,9 +9,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
+
 import { createStructuredLogger, type StructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
-
 const cors = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 const CHAMPIONS_URL = "https://rapjswienfhkobhlamxb.supabase.co/functions/v1/receive-quote-sync";
 
@@ -36,13 +36,16 @@ async function hmacSha256Hex(secret: string, data: string): Promise<string> {
   return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-Deno.serve(async (req) => {
-  const log = createStructuredLogger({ fn: "notify-quote-client-response", requestId: getOrCreateRequestId(req), req });
-  return log.respond(await handler(req, log));
+Deno.serve((req) => {
+  const requestId = getOrCreateRequestId(req);
+  return handler(req, createStructuredLogger({ fn: "notify-quote-client-response", requestId, req }));
 });
 
-export async function handler(req: Request, log?: StructuredLogger): Promise<Response> {
-  const l = log ?? createStructuredLogger({ fn: "notify-quote-client-response", requestId: getOrCreateRequestId(req), req });
+export async function handler(
+  req: Request,
+  logger?: StructuredLogger,
+): Promise<Response> {
+  const log = logger ?? createStructuredLogger({ fn: "notify-quote-client-response", requestId: getOrCreateRequestId(req), req });
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
@@ -77,7 +80,7 @@ export async function handler(req: Request, log?: StructuredLogger): Promise<Res
   const { value: secret } = await resolveCredential("PROMO_CHAMPIONS_WEBHOOK_SECRET");
   if (!secret) {
     // Sem segredo nao ha como assinar: responde 200 para a pagina nao travar o cliente.
-    l.error("champions_secret_missing", { quote_id: quote.id });
+    log.error("champions_secret_missing", { quote_id: quote.id });
     return json({ ok: false, error: "champions_not_configured" }, 200);
   }
 
@@ -115,12 +118,12 @@ export async function handler(req: Request, log?: StructuredLogger): Promise<Res
     });
     const text = await resp.text();
     if (!resp.ok) {
-      l.warn("champions_notify_failed", { quote_id: quote.id, status: resp.status, text });
+      log.error("champions_notify_failed", { quote_id: quote.id, upstream_status: resp.status, upstream_body: text });
       return json({ ok: false, error: "champions_rejected", status: resp.status }, 200);
     }
     return json({ ok: true, event, correlation_key: correlationKey });
   } catch (err) {
-    l.warn("champions_notify_error", { quote_id: quote.id, message: (err as Error).message });
+    log.error("champions_notify_error", { quote_id: quote.id, err });
     return json({ ok: false, error: "network" }, 200);
   }
 }

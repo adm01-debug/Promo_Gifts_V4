@@ -20,8 +20,8 @@ import { QuotaExceededError } from '../_shared/ai-usage.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { safeErrorResponse } from '../_shared/error-response.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
-import { createStructuredLogger } from '../_shared/structured-logger.ts';
 
+import { createStructuredLogger, type StructuredLogger } from '../_shared/structured-logger.ts';
 /** Nome da função no roteador de modelos (`v_ai_function_routing_effective`). */
 export const AI_FUNCTION_NAME = 'mockup-assistant';
 
@@ -107,8 +107,8 @@ export async function handleMockupAssistantRequest(
   req: Request,
   corsHeaders: Record<string, string>,
   requestId: string,
+  log: StructuredLogger = createStructuredLogger({ fn: 'mockup-assistant', requestId, req }),
 ): Promise<Response> {
-  const log = createStructuredLogger({ fn: AI_FUNCTION_NAME, requestId, req });
   if (req.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405, corsHeaders);
 
   // Erros de auth do _shared (401/403) sobem para o limite HTTP, que os traduz.
@@ -147,14 +147,15 @@ export async function handleMockupAssistantRequest(
   } catch (err) {
     // Cota mensal do usuário (acquire_ai_quota no roteador): erro claro, não "indisponível".
     if (err instanceof QuotaExceededError) {
-      log.warn('quota_exceeded');
+      log.warn('mockup_assistant_quota_exceeded', { request_id: requestId });
       throw { status: 429, message: QUOTA_ERROR_MESSAGE };
     }
     // NÃO engole: relança como erro de borda (o limite HTTP traduz para 502 com
     // mensagem genérica). O erro cru do provedor pode ecoar o prompt do usuário,
     // então o log leva só nome/código/status — nunca o texto.
     const fields = safeErrorFields(err);
-    log.warn('provider_error', {
+    log.warn('mockup_assistant_provider_error', {
+      request_id: requestId,
       error_name: fields.name,
       error_code: fields.code,
       error_status: fields.status,
@@ -165,13 +166,14 @@ export async function handleMockupAssistantRequest(
   // Defesa em profundidade da regra "só Flash": o modelo vem da linha de roteamento
   // (banco); se ela apontar para outro modelo, a resposta NÃO chega ao usuário.
   if (!isFlashModel(result.used_model_name)) {
-    log.warn('model_not_allowed', { model: result.used_model_name });
+    log.warn('mockup_assistant_model_not_allowed', { request_id: requestId, model: result.used_model_name });
     throw { status: 502, message: PROVIDER_ERROR_MESSAGE };
   }
 
   // Resposta vazia (ex.: finish_reason "length") NÃO é sucesso: o chamador recebe erro, nunca `answer: ""`.
   if (typeof result.content !== 'string' || result.content.trim() === '') {
-    log.warn('empty_answer', {
+    log.warn('mockup_assistant_empty_answer', {
+      request_id: requestId,
       model: result.used_model_name,
       finish_reason: result.finish_reason,
     });
@@ -179,7 +181,8 @@ export async function handleMockupAssistantRequest(
   }
 
   // Log sem conteúdo do cliente: apenas metadados.
-  log.info('ai_ok', {
+  log.info('mockup_assistant_ai_ok', {
+    request_id: requestId,
     answer_length: result.content.length,
     model: result.used_model_name,
   });
@@ -195,8 +198,9 @@ export async function serveMockupAssistant(req: Request): Promise<Response> {
   // há header (request-id.ts:17-24), então chamá-lo de novo no catch devolvia ao
   // cliente um id que não localiza nenhum log.
   const requestId = getOrCreateRequestId(req);
+  const log = createStructuredLogger({ fn: 'mockup-assistant', requestId, req });
   try {
-    return await handleMockupAssistantRequest(req, corsHeaders, requestId);
+    return await handleMockupAssistantRequest(req, corsHeaders, requestId, log);
   } catch (err) {
     const http = err as { status?: number; message?: string };
     // Erro de borda (auth do _shared ou provedor indisponível): MOSTRA status e
