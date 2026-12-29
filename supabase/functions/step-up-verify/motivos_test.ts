@@ -78,5 +78,7 @@ it('código errado que volta sem linha responde otp_invalid', async () => {
 it('o código é pedido pela função do servidor', async () => {
   chamadas.length = 0;
   await pedir();
-  assertEquals(chamadas, ['request_step_up_challenge_for']);
+  // `request_step_up_challenge` é a RPC publicada em
+  // 20261209000001_step_up_fecha_escrita_direta.sql (a versão `_for` não existe).
+  assertEquals(chamadas, ['request_step_up_challenge']);
 });

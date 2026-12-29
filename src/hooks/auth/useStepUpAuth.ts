@@ -49,6 +49,15 @@ const ERRO_LEGIVEL: Record<string, string> = {
   otp_email_dispatch_failed:
     'Não conseguimos enviar o código de confirmação para o seu e-mail. Tente de novo em instantes; se continuar, avise o administrador.',
   challenge_failed: 'Não foi possível iniciar a verificação. Tente de novo.',
+  rate_limit_exceeded:
+    'Você pediu códigos demais em pouco tempo. Aguarde alguns minutos e tente de novo.',
+  otp_invalid: 'Código incorreto. Confira os 6 dígitos do e-mail e digite de novo.',
+  challenge_expired:
+    'Este código venceu. Peça um novo código e use o mais recente que chegou no seu e-mail.',
+  max_attempts:
+    'Número de tentativas esgotado. Peça um novo código para continuar a verificação.',
+  password_required:
+    'Confirme sua senha antes de digitar o código de verificação.',
 };
 
 function readError(data: unknown, fallback: string): string {
