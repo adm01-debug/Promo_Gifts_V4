@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1aa1a499f2636b18b0cc187b07360b029b0e7cc4",
+  "sha": "56c4501cc422fed139dd1cc027ed330c551ba143",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 04:12 UTC",
+  "generated_at": "2026-12-29 04:54 UTC",
   "files_total": 13339,
   "code_files": 11012,
   "code_lines": 1576773
@@ -605817,10 +605817,19 @@
   }
  },
  "git": {
-  "sha": "1aa1a499f2636b18b0cc187b07360b029b0e7cc4",
+  "sha": "56c4501cc422fed139dd1cc027ed330c551ba143",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "56c4501",
+    "date": "2026-12-29",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)",
+    "files": [
+     ".github/workflows/gitleaks-history-audit.yml"
+    ]
+   },
    {
     "sha": "1aa1a49",
     "date": "2026-12-29",
@@ -606435,17 +606444,6 @@
      "tests/api/vercel-monitoring-tunnel.http.test.ts",
      "tests/api/vercel-monitoring-tunnel.test.ts"
     ]
-   },
-   {
-    "sha": "ac5b3a3",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(contracts): contrato do receive-crm-callback (#6001)",
-    "files": [
-     "supabase/functions/_shared/contracts/schemas/receive-crm-callback.ts",
-     "supabase/functions/tests/contract-envelope_test.ts",
-     "tests/contracts/receive-crm-callback.contract.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -606460,10 +606458,6 @@
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     4
-   ],
-   [
-    "supabase/functions/tests/contract-envelope_test.ts",
-    3
    ],
    [
     "src/pages/quotes/QuoteBuilderPage.tsx",
@@ -606495,6 +606489,10 @@
    ],
    [
     "supabase/functions/magazine-reader-state-write/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/tests/contract-envelope_test.ts",
     2
    ],
    [

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1aa1a499f2636b18b0cc187b07360b029b0e7cc4",
+  "commit": "56c4501cc422fed139dd1cc027ed330c551ba143",
   "branch": "main",
-  "data_commit": "2026-12-29T04:10:49Z",
+  "data_commit": "2026-12-29T04:49:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "56c4501c",
+    "data": "2026-12-29",
+    "assunto": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)"
+   },
    {
     "sha": "1aa1a499",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "b81f134f",
     "data": "2026-12-26",
     "assunto": "feat(security): tela de pendencias de MFA passa a abrir pela rota (#6018)"
-   },
-   {
-    "sha": "66b5b09f",
-    "data": "2026-12-26",
-    "assunto": "feat(db): fecha custo de produto por coluna e colecao publica por token (#6016)"
    }
   ],
-  "arquivos_mudados_7d": 750,
+  "arquivos_mudados_7d": 751,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "package.json",
@@ -214,12 +214,12 @@
     "mudancas": 18
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 12
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 12
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "mudancas": 11
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 270
+    "commits": 269
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 14
+    "commits": 15
    }
   ]
  },
