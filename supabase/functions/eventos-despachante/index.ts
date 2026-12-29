@@ -8,6 +8,7 @@
 // O segredo do destino pode guardar várias chaves com nome ({"ativa":"...","proxima":"..."});
 // a usada é a de evento_destinos.nome_chave.
 // Deploy com verify_jwt = false (a autenticação é o x-cron-secret).
+import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { criarFilaSupabase, criarHandlerDespachante } from '../_shared/promo-tarefas/eventos.ts';
 
@@ -28,6 +29,10 @@ if (import.meta.main) {
       return !error && data === true;
     },
     fila: criarFilaSupabase(supabase),
+    logErro: (...args: unknown[]) => {
+      const [evento, ...resto] = args;
+      createStructuredLogger({ fn: 'eventos-despachante', requestId: crypto.randomUUID() }).error(String(evento), { detalhe: resto });
+    },
     // Env var primeiro; sem ela, o Vault (eventos_segredo_destino: nome do segredo
     // no Vault = segredo_env em minúsculas). Assim o projeto que não consegue
     // gravar env var de edge configura o destino só pelo banco.
