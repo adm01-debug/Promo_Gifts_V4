@@ -3481,3 +3481,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270102100000 | [colecao_publica_por_token](migrations/20270102100000_colecao_publica_por_token.sql) | 4 |
 | 20270102110000 | [fecha_custo_variant_supplier_sources](migrations/20270102110000_fecha_custo_variant_supplier_sources.sql) | 17 |
 | 20270102140000 | [fecha_rpc_de_segredo_e_custo_no_estoque](migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql) | 0 |
+| 20270102145000 | [rotinas_internas_so_no_servidor](migrations/20270102145000_rotinas_internas_so_no_servidor.sql) | 7 |

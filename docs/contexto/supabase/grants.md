@@ -391,7 +391,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.included_packaging_techniques | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ingestion_run_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ingestion_run_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.integration_credentials | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.integration_credentials | authenticated | DELETE, INSERT, UPDATE |
 | public.integration_credentials | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ip_access_control | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ip_access_control | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1583,6 +1583,21 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | coluna | role | privilégios |
 |---|---|---|
 | public.acesso_usuario.email | authenticated | UPDATE |
+| public.integration_credentials.created_at | authenticated | SELECT |
+| public.integration_credentials.created_by | authenticated | SELECT |
+| public.integration_credentials.credential_type | authenticated | SELECT |
+| public.integration_credentials.description | authenticated | SELECT |
+| public.integration_credentials.expires_at | authenticated | SELECT |
+| public.integration_credentials.id | authenticated | SELECT |
+| public.integration_credentials.is_active | authenticated | SELECT |
+| public.integration_credentials.length | authenticated | SELECT |
+| public.integration_credentials.masked_suffix | authenticated | SELECT |
+| public.integration_credentials.metadata | authenticated | SELECT |
+| public.integration_credentials.notes | authenticated | SELECT |
+| public.integration_credentials.provider | authenticated | SELECT |
+| public.integration_credentials.secret_name | authenticated | SELECT |
+| public.integration_credentials.updated_at | authenticated | SELECT |
+| public.integration_credentials.updated_by | authenticated | SELECT |
 | public.kit_component_print_areas.id | anon | SELECT |
 | public.kit_component_print_areas.is_active | anon | SELECT |
 | public.kit_component_print_areas.is_curved | anon | SELECT |
@@ -1912,7 +1927,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | graphql_public | supabase_admin | tables | postgres=arwdDxtm/supabase_admin, anon=arwdDxtm/supabase_admin, authenticated=arwdDxtm/supabase_admin, service_role=arwdDxtm/supabase_admin |
 | pgmq | postgres | sequences | pg_monitor=r/postgres |
 | pgmq | postgres | tables | pg_monitor=r/postgres |
-| public | postgres | functions | postgres=X/postgres, authenticated=X/postgres, service_role=X/postgres |
+| public | postgres | functions | postgres=X/postgres, service_role=X/postgres |
 | public | postgres | sequences | postgres=rwU/postgres, anon=rw/postgres, authenticated=rwU/postgres, service_role=rwU/postgres |
 | public | postgres | tables | postgres=arwdDxtm/postgres, anon=xtm/postgres, authenticated=arwdxtm/postgres, service_role=arwdDxtm/postgres |
 | public | supabase_admin | functions | postgres=X/supabase_admin, anon=X/supabase_admin, authenticated=X/supabase_admin, service_role=X/supabase_admin |

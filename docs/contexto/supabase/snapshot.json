@@ -162502,9 +162502,13 @@
             {
               "file": "supabase/migrations/20261206030000_alcada_maxima_desconto_no_servidor.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_deferred_dar_quote_integrity",
@@ -162519,7 +162523,7 @@
         ],
         "definition": null,
         "definition_sha": "a8eeb5899048fe9b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -163063,9 +163067,13 @@
             {
               "file": "supabase/migrations/20260426122751_c0bc82e4-dc78-47da-8da4-74691b181d3d.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -163077,7 +163085,7 @@
         ],
         "definition": null,
         "definition_sha": "c987605883d0f05a",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -163318,9 +163326,13 @@
             {
               "file": "supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_seo_recalc_product",
@@ -164031,8 +164043,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -164044,7 +164061,7 @@
         ],
         "definition": null,
         "definition_sha": "16519c325a452c40",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -164104,9 +164121,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -164342,9 +164363,13 @@
             {
               "file": "supabase/migrations/20260425214848_66d5769e-6e89-4d0d-b49b-c44d1dd2285b.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.record_mcp_access_violation"
@@ -164547,9 +164572,13 @@
             {
               "file": "supabase/migrations/20260604000002_webhook_idempotency.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -164561,7 +164590,7 @@
         ],
         "definition": null,
         "definition_sha": "370c5e233ec787bd",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -166473,9 +166502,13 @@
             {
               "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 15,
+          "code_total_files": 16,
           "cron": [],
           "db": [
             "public.fn_promote_category_fallback",
@@ -166568,9 +166601,13 @@
             {
               "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 15,
+          "code_total_files": 16,
           "cron": [],
           "db": [
             "public.fn_promote_category_fallback",
@@ -166685,9 +166722,13 @@
             {
               "file": "supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "618:cleanup-request-rate-limits"
           ],
@@ -166703,7 +166744,7 @@
         ],
         "definition": null,
         "definition_sha": "a48e3a13682e00fd",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -166724,9 +166765,13 @@
             {
               "file": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -166738,7 +166783,7 @@
         ],
         "definition": null,
         "definition_sha": "256110443949b58d",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -166919,8 +166964,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -166932,7 +166982,7 @@
         ],
         "definition": null,
         "definition_sha": "e451034770100be8",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -167023,9 +167073,13 @@
             {
               "file": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.purge_expired_step_up_artifacts"
@@ -167105,9 +167159,13 @@
             {
               "file": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.purge_old_login_attempts"
@@ -167146,9 +167204,13 @@
             {
               "file": "supabase/migrations/20261227230000_pausa_rotinas_de_expurgo.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -167181,9 +167243,13 @@
             {
               "file": "supabase/functions/cleanup-notifications/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -167255,9 +167321,13 @@
             {
               "file": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.purge_expired_step_up_artifacts"
@@ -167461,9 +167531,13 @@
             {
               "file": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "332:cleanup-webhook-logs-daily"
           ],
@@ -167974,9 +168048,13 @@
             {
               "file": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.process_notifications_queue"
@@ -168732,9 +168810,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -168862,9 +168944,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -169617,11 +169703,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.eventos_republicar_sem_destino",
@@ -171782,9 +171872,13 @@
             {
               "file": "supabase/migrations/20261126191200_admin_ai_quota_summary_rpc.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -171821,9 +171915,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "648:dispatcher-failure-alert"
           ],
@@ -171858,9 +171956,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "536:alert-products-without-images"
           ],
@@ -171895,9 +171997,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "537:alert-supplier-settings-incomplete"
           ],
@@ -172019,9 +172125,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "538:analyze-dictionaries-daily"
           ],
@@ -172035,7 +172145,7 @@
         ],
         "definition": null,
         "definition_sha": "eaf5266634bf1255",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -172064,9 +172174,13 @@
             {
               "file": "supabase/migrations/20261126192900_admin_anon_access_audit_rpc.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_admin_anon_access_audit"
@@ -172080,7 +172194,7 @@
         ],
         "definition": null,
         "definition_sha": "bcc6cfd8050ce0cc",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -172209,9 +172323,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_tag_product_complete"
@@ -172346,9 +172464,13 @@
             {
               "file": "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [
             "216:pipeline-print-profiles"
           ],
@@ -172362,7 +172484,7 @@
         ],
         "definition": null,
         "definition_sha": "1e4bdd2dbfb94337",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -172832,9 +172954,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -172846,7 +172972,7 @@
         ],
         "definition": null,
         "definition_sha": "1007470240ea1029",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -172871,9 +172997,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -172885,7 +173015,7 @@
         ],
         "definition": null,
         "definition_sha": "f555901b9cdb7b1a",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -173088,9 +173218,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -173127,9 +173261,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -173141,7 +173279,7 @@
         ],
         "definition": null,
         "definition_sha": "002b9d9b38bb560b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -173174,9 +173312,13 @@
             {
               "file": "supabase/migrations/20261220185000_medallion_restaura_6_funcoes_regredidas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_asia_run_image_cycle"
@@ -173190,7 +173332,7 @@
         ],
         "definition": null,
         "definition_sha": "f00159448c626f01",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -173447,9 +173589,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -173482,9 +173628,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_video_link"
@@ -173498,7 +173648,7 @@
         ],
         "definition": null,
         "definition_sha": "2c291d7ae0fe14a7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -173558,9 +173708,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -173685,9 +173839,13 @@
             {
               "file": "supabase/migrations/20261220185000_medallion_restaura_6_funcoes_regredidas.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "278:asia-image-uploader"
           ],
@@ -173730,9 +173888,13 @@
             {
               "file": "supabase/migrations/20261209130000_f2x_asia_promote_desativacao_so_pedido_ingest_sem_anon.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -173744,7 +173906,7 @@
         ],
         "definition": null,
         "definition_sha": "074ad6700ca59ab5",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -173869,9 +174031,13 @@
             {
               "file": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_dev_public_contract"
@@ -174757,9 +174923,13 @@
             {
               "file": "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -174770,8 +174940,8 @@
           "search_path=public, pg_catalog, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "6c8389cd47cb3d4a",
-        "execute_api_roles": "authenticated, service_role",
+        "definition_sha": "74f19844952103c2",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -175028,9 +175198,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "434:tags-auto-incremental"
           ],
@@ -175075,9 +175249,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -175790,8 +175968,13 @@
       {
         "args": "p_updates jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176434,9 +176617,13 @@
             {
               "file": "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_apply_print_profiles",
@@ -176480,9 +176667,13 @@
             {
               "file": "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_apply_print_profiles",
@@ -177010,9 +177201,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -177653,9 +177848,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_link_images_to_variants_by_synonym",
@@ -177715,9 +177914,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "public.fn_run_schema_drift_check"
@@ -179270,9 +179473,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -179284,7 +179491,7 @@
         ],
         "definition": null,
         "definition_sha": "46412e7901aa7356",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -179482,9 +179689,13 @@
             {
               "file": "supabase/migrations/20261209230002_admin_recurring_errors_last_hour.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.admin_recurring_errors_last_hour"
@@ -180146,8 +180357,13 @@
       {
         "args": "p_supplier_id uuid, p_limit integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -180159,7 +180375,7 @@
         ],
         "definition": null,
         "definition_sha": "af7a185a9dee9018",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -180352,9 +180568,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "249:ai-enqueue-daily"
           ],
@@ -180368,7 +180588,7 @@
         ],
         "definition": null,
         "definition_sha": "021061e7a1ad4a09",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -180657,9 +180877,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -180700,9 +180924,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "603:supplier-history-partition-maintenance"
           ],
@@ -180716,7 +180944,7 @@
         ],
         "definition": null,
         "definition_sha": "f30d416d1a883a34",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -180909,9 +181137,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "247:expire-product-novelties"
           ],
@@ -180925,7 +181157,7 @@
         ],
         "definition": null,
         "definition_sha": "fd17b0f9b27fa0e8",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -181275,9 +181507,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_enrich_asia_components_batch",
@@ -181294,7 +181530,7 @@
         ],
         "definition": null,
         "definition_sha": "71de5a3976fee4c7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -181616,9 +181852,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -183377,9 +183617,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -183837,9 +184081,13 @@
             {
               "file": "supabase/migrations/20260627113120_20260627000007_enqueue_xbz_products_without_images.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -184188,9 +184436,13 @@
             {
               "file": "supabase/functions/word-magic/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -184843,9 +185095,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -185287,9 +185543,13 @@
             {
               "file": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.admin_health_check_gravacao"
@@ -185354,9 +185614,13 @@
             {
               "file": "supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "328:image-freshness-watchdog"
           ],
@@ -185370,7 +185634,7 @@
         ],
         "definition": null,
         "definition_sha": "af83354eb90a6828",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -185886,8 +186150,13 @@
       {
         "args": "p_produto jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -186055,9 +186324,13 @@
             {
               "file": "supabase/migrations/20261213150000_spot_catalog_daily_sync.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_spot_catalog_collect_sync"
@@ -186071,7 +186344,7 @@
         ],
         "definition": null,
         "definition_sha": "b5efeea865f2eeea",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -186213,9 +186486,13 @@
             {
               "file": "supabase/migrations/20261209210001_infra_ops_index_usage_ingestion_health.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_dev_ingestion_health"
@@ -186419,9 +186696,13 @@
             {
               "file": "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -186458,9 +186739,13 @@
             {
               "file": "supabase/migrations/20260611215000_create_fn_notebook_health_monitor_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_notebook_specs_health",
@@ -186614,9 +186899,13 @@
             {
               "file": "supabase/migrations/20260623171906_fix06_redistribuir_cron_horarios_saindo_00.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "230:kit-component-auto-promote"
           ],
@@ -186630,7 +186919,7 @@
         ],
         "definition": null,
         "definition_sha": "1e927be45d400d03",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -186715,9 +187004,13 @@
             {
               "file": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_apply_kit_print_library"
@@ -187031,9 +187324,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187045,7 +187342,7 @@
         ],
         "definition": null,
         "definition_sha": "7834cedf1314f7a9",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187070,9 +187367,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187084,7 +187385,7 @@
         ],
         "definition": null,
         "definition_sha": "e5eed270416da6e6",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187199,9 +187500,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187213,7 +187518,7 @@
         ],
         "definition": null,
         "definition_sha": "cc03e4042f0877a4",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187279,9 +187584,17 @@
             {
               "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_relock_esteira_rpcs_internas"
@@ -187294,7 +187607,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "57e284193743988f",
+        "definition_sha": "725bbf0ac4f9d5e0",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188647,9 +188960,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188727,9 +189044,13 @@
             {
               "file": "supabase/migrations/20261119094500_reafirma_revogacoes_anteriores_ao_baseline.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188741,7 +189062,7 @@
         ],
         "definition": null,
         "definition_sha": "48d2a484a2d45702",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -189153,9 +189474,13 @@
             {
               "file": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "public.fn_promote_padronizacao"
@@ -189169,7 +189494,7 @@
         ],
         "definition": null,
         "definition_sha": "49afd702ffeb9254",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -189202,9 +189527,13 @@
             {
               "file": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_promote_padronizacao"
@@ -189218,7 +189547,7 @@
         ],
         "definition": null,
         "definition_sha": "221f33071f5f337c",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -189251,9 +189580,13 @@
             {
               "file": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_promote_padronizacao"
@@ -189267,7 +189600,7 @@
         ],
         "definition": null,
         "definition_sha": "4a3d87b2bd609a21",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -189413,9 +189746,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -189450,9 +189787,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -189628,9 +189969,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -189665,9 +190010,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -189787,9 +190136,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -189824,9 +190177,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -189861,9 +190218,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -189898,9 +190259,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -190058,9 +190423,13 @@
             {
               "file": "supabase/migrations/20260611214640_create_fn_promote_notebook_specs_v1.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_promote_notebook_specs"
@@ -190183,9 +190552,13 @@
             {
               "file": "supabase/migrations/20261220180000_medallion_2_7_crons_kit_e_videos_asia_embutidos.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "568:kit-ficha-parse-site"
           ],
@@ -190558,9 +190931,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [
             "579:pipeline-health-hourly"
           ],
@@ -190595,9 +190972,13 @@
             {
               "file": "supabase/migrations/20260710111227_create_pipeline_health_cron_2026_07.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_run_pipeline_health_check"
@@ -191002,9 +191383,13 @@
             {
               "file": "supabase/migrations/20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "251:seo-populate-new-products"
           ],
@@ -191018,7 +191403,7 @@
         ],
         "definition": null,
         "definition_sha": "65b01397df4b7cca",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -191043,9 +191428,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "581:populate-novelties-from-supplier"
           ],
@@ -191059,7 +191448,7 @@
         ],
         "definition": null,
         "definition_sha": "87ee1a562b12c603",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -191478,9 +191867,13 @@
             {
               "file": "supabase/migrations/20261220160000_medallion_1_2_lock_e_limite_promote_supplier_process_pending.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 20,
+          "code_total_files": 21,
           "cron": [],
           "db": [
             "public.fn_dryrun_raw_v2"
@@ -191494,7 +191887,7 @@
         ],
         "definition": null,
         "definition_sha": "de4f753b5009b7ed",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -191689,9 +192082,13 @@
             {
               "file": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_category_template_for_product",
@@ -191985,9 +192382,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -191999,7 +192400,7 @@
         ],
         "definition": null,
         "definition_sha": "06ff21fcc449d546",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -192690,9 +193091,13 @@
             {
               "file": "supabase/migrations/20261209140002_rpc_enrich_kit_component_guarda_admin.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_enrich_asia_components_batch",
@@ -192712,7 +193117,7 @@
         ],
         "definition": null,
         "definition_sha": "05dbd14972364800",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -192952,9 +193357,13 @@
             {
               "file": "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 20,
+          "code_total_files": 21,
           "cron": [],
           "db": [
             "public.fn_promote_supplier",
@@ -192970,7 +193379,7 @@
         ],
         "definition": null,
         "definition_sha": "47c7cddb4eb08b2e",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -194359,9 +194768,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "575:novelties-safeguard-hourly"
           ],
@@ -194375,7 +194788,7 @@
         ],
         "definition": null,
         "definition_sha": "98a84ff18b9bfa9c",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -194483,9 +194896,13 @@
             {
               "file": "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 13,
+          "code_total_files": 14,
           "cron": [],
           "db": [
             "public.fn_asia_stock_fast_sync",
@@ -194562,9 +194979,13 @@
             {
               "file": "supabase/migrations/20260626124226_melhoria1_sync_has_optional_packaging.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_trg_compat_sync_optional"
@@ -194578,7 +194999,7 @@
         ],
         "definition": null,
         "definition_sha": "26926804a8e309cc",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -195554,9 +195975,13 @@
             {
               "file": "supabase/migrations/20261220170000_fornecedor_manual_protegido_bronze_e_frescor.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 9,
+          "code_total_files": 10,
           "cron": [],
           "db": [
             "public.fn_bronze_mark_absent",
@@ -195578,7 +196003,7 @@
         ],
         "definition": null,
         "definition_sha": "2f359be418eb4796",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -195762,9 +196187,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -195776,7 +196205,7 @@
         ],
         "definition": null,
         "definition_sha": "f696bb2f994b317c",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -195833,9 +196262,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 10,
+          "code_total_files": 11,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -195847,7 +196280,7 @@
         ],
         "definition": null,
         "definition_sha": "df8d50ebf05550d9",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -195872,9 +196305,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "589:resync-product-physical-weekly"
           ],
@@ -195993,9 +196430,13 @@
             {
               "file": "supabase/migrations/20260618173742_fix_secdef_functions_search_path.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -196007,7 +196448,7 @@
         ],
         "definition": null,
         "definition_sha": "e4d046a7280b51ba",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -196146,9 +196587,13 @@
             {
               "file": "supabase/migrations/20261227230000_pausa_rotinas_de_expurgo.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "578:pipeline-health-check-4h"
           ],
@@ -196162,7 +196607,7 @@
         ],
         "definition": null,
         "definition_sha": "79da385e0729b4c8",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -196199,9 +196644,13 @@
             {
               "file": "supabase/migrations/20260626151211_complete_schema_drift_local_guard_baseline_cron_surface_20260626.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -196213,7 +196662,7 @@
         ],
         "definition": null,
         "definition_sha": "1b85acb3c98f89d3",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -196413,9 +196862,13 @@
             {
               "file": "supabase/migrations/20260626184039_revoke_anon_internal_analytics_rupture_kpi_20260626.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -196559,9 +197012,13 @@
             {
               "file": "supabase/migrations/20260626184039_revoke_anon_internal_analytics_rupture_kpi_20260626.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -197311,9 +197768,13 @@
             {
               "file": "supabase/functions/word-magic/index.ts",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -198026,9 +198487,13 @@
             {
               "file": "supabase/migrations/20261209050002_fn_dev_supplier_pipeline_health.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_dev_supplier_pipeline_health"
@@ -198083,9 +198548,13 @@
             {
               "file": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.fn_xbz_site_tick"
@@ -198099,7 +198568,7 @@
         ],
         "definition": null,
         "definition_sha": "cc4ed371c92d7e2b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -198506,9 +198975,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_video_link"
@@ -198522,7 +198995,7 @@
         ],
         "definition": null,
         "definition_sha": "75b8d3acce323ebe",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -198551,9 +199024,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_dev_supplier_pipeline_health"
@@ -198635,9 +199112,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -198650,7 +199131,7 @@
         ],
         "definition": null,
         "definition_sha": "0e5b62bee2389e58",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -198714,9 +199195,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "256:sm-session-check"
           ],
@@ -198759,9 +199244,13 @@
             {
               "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_sm_site_tick"
@@ -198775,7 +199264,7 @@
         ],
         "definition": null,
         "definition_sha": "5789942f2bf7307e",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -198902,9 +199391,13 @@
             {
               "file": "supabase/migrations/20260623184122_fix_final_guard_remaining_high_freq_jobs.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "264:sm-site-scrape-auth",
             "276:sm-site-scrape"
@@ -198919,7 +199412,7 @@
         ],
         "definition": null,
         "definition_sha": "180394ff33cfe71b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -198993,9 +199486,13 @@
             {
               "file": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_sm_batch_to_silver"
@@ -199248,9 +199745,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "596:sm-variant-coherence-guard"
           ],
@@ -199264,7 +199765,7 @@
         ],
         "definition": null,
         "definition_sha": "bfe93cdf384e196e",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -199692,9 +200193,13 @@
             {
               "file": "supabase/migrations/20261223170000_cron_spot_customization_promote.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "642:spot-cust-promote-daily"
           ],
@@ -199708,7 +200213,7 @@
         ],
         "definition": null,
         "definition_sha": "80cb834afc0f8cd5",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -199770,9 +200275,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -199848,9 +200357,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -199862,7 +200375,7 @@
         ],
         "definition": null,
         "definition_sha": "98772b844849809e",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -199883,9 +200396,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -199897,7 +200414,7 @@
         ],
         "definition": null,
         "definition_sha": "d497674721f93d2e",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -199918,9 +200435,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_spot_vimeo_daily_sync"
@@ -199934,7 +200455,7 @@
         ],
         "definition": null,
         "definition_sha": "118d6ab595c31bf3",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -199959,9 +200480,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -200000,9 +200525,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -200039,9 +200568,13 @@
             {
               "file": "supabase/migrations/20260606124802_spot_retire_orphan_normalize_silver_all.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all"
@@ -200055,7 +200588,7 @@
         ],
         "definition": null,
         "definition_sha": "1b257066227c6071",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200084,9 +200617,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_spot_process_ref"
@@ -200100,7 +200637,7 @@
         ],
         "definition": null,
         "definition_sha": "ac54245d67f2fe06",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200121,9 +200658,13 @@
             {
               "file": "supabase/migrations/20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "257:spot-health-check-daily"
           ],
@@ -200137,7 +200678,7 @@
         ],
         "definition": null,
         "definition_sha": "1ec4774ba0366e85",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200252,9 +200793,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_video_link"
@@ -200268,7 +200813,7 @@
         ],
         "definition": null,
         "definition_sha": "f91feb7b240514fe",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200330,9 +200875,13 @@
             {
               "file": "supabase/migrations/20260606124802_spot_retire_orphan_normalize_silver_all.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all"
@@ -200346,7 +200895,7 @@
         ],
         "definition": null,
         "definition_sha": "33b5e0504c58e668",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200383,9 +200932,13 @@
             {
               "file": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all",
@@ -200401,7 +200954,7 @@
         ],
         "definition": null,
         "definition_sha": "be56c7c1a39fbedf",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200471,9 +201024,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "225:spot-relink-family-images"
           ],
@@ -200487,7 +201044,7 @@
         ],
         "definition": null,
         "definition_sha": "bc3de37471b7f4a7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200603,9 +201160,13 @@
             {
               "file": "supabase/migrations/20261220190001_medallion_1_3_fisico_travas_e_colunas_omitidas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.fn_spot_process_ref",
@@ -200620,7 +201181,7 @@
         ],
         "definition": null,
         "definition_sha": "c44ac672687dc996",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200833,9 +201394,13 @@
             {
               "file": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 9,
           "cron": [
             "265:spot-stock-fast-sync"
           ],
@@ -200852,7 +201417,7 @@
         ],
         "definition": null,
         "definition_sha": "2d2f7b59cc145235",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -200959,8 +201524,13 @@
       {
         "args": "p_items jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -201384,9 +201954,13 @@
             {
               "file": "supabase/migrations/20261209140002_rpc_enrich_kit_component_guarda_admin.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_enrich_asia_components_batch",
@@ -201405,7 +201979,7 @@
         ],
         "definition": null,
         "definition_sha": "a26773b2e42324b0",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -202191,9 +202765,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -202205,7 +202783,7 @@
         ],
         "definition": null,
         "definition_sha": "6a9b2e2f27978f9c",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -202411,9 +202989,13 @@
             {
               "file": "supabase/migrations/20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "246:sync-derived-product-flags"
           ],
@@ -202427,7 +203009,7 @@
         ],
         "definition": null,
         "definition_sha": "61e684d26d832d0d",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -202527,9 +203109,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "604:sync-dynamic-collections"
           ],
@@ -202621,9 +203207,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "605:sync-is-new-expires-at"
           ],
@@ -202637,7 +203227,7 @@
         ],
         "definition": null,
         "definition_sha": "cbc725e1020a0915",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -202670,9 +203260,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "650:sync-is-stockout-universal"
           ],
@@ -202686,7 +203280,7 @@
         ],
         "definition": null,
         "definition_sha": "2318c2ba885cdf07",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -203555,9 +204149,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -203569,7 +204167,7 @@
         ],
         "definition": null,
         "definition_sha": "2cd4f4607360e857",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -203872,9 +204470,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -203886,7 +204488,7 @@
         ],
         "definition": null,
         "definition_sha": "e856080bb8e1bf6e",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -204138,9 +204740,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_backfill_all_product_tags"
@@ -205425,9 +206031,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "593:seo-recalculate-stale-scores"
           ],
@@ -205441,7 +206051,7 @@
         ],
         "definition": null,
         "definition_sha": "969cf880fbb01b84",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -206042,8 +206652,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206440,9 +207055,13 @@
             {
               "file": "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 9,
           "cron": [],
           "db": [
             "public.fn_anon_catalog_grant_audit_run"
@@ -206473,8 +207092,13 @@
       {
         "args": "p_queue_id uuid, p_youtube_id text, p_cf_stream_uid text, p_url_hls text, p_url_thumbnail text, p_url_embed text, p_duration_seconds integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206511,9 +207135,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206525,7 +207153,7 @@
         ],
         "definition": null,
         "definition_sha": "45ebd21a52e966c7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -206546,9 +207174,13 @@
             {
               "file": "supabase/migrations/20261013170913_incidente20261013_fase5_permissoes_auditoria.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206560,7 +207192,7 @@
         ],
         "definition": null,
         "definition_sha": "374f5e3c89436952",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -206577,8 +207209,13 @@
       {
         "args": "p_queue_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206615,9 +207252,13 @@
             {
               "file": "supabase/migrations/20260623171803_fix03_redistribuir_cron_15min_jobs.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "215:video-recover-stuck"
           ],
@@ -206631,7 +207272,7 @@
         ],
         "definition": null,
         "definition_sha": "15e2e25b1c1fbda2",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -206695,9 +207336,13 @@
             {
               "file": "supabase/migrations/20261013170913_incidente20261013_fase5_permissoes_auditoria.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206709,7 +207354,7 @@
         ],
         "definition": null,
         "definition_sha": "4d8cca840e81d84f",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -206726,8 +207371,13 @@
       {
         "args": "p_supplier text, p_dry_run boolean",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206739,7 +207389,7 @@
         ],
         "definition": null,
         "definition_sha": "773c425bc57c965b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -206756,8 +207406,13 @@
       {
         "args": "p_cf_uid text, p_width integer, p_height integer, p_size_bytes bigint",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206769,7 +207424,7 @@
         ],
         "definition": null,
         "definition_sha": "c8064aa61dd75660",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -206790,9 +207445,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206825,9 +207484,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -206839,7 +207502,7 @@
         ],
         "definition": null,
         "definition_sha": "67683ced547f313d",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -207193,9 +207856,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -207207,7 +207874,7 @@
         ],
         "definition": null,
         "definition_sha": "b295c58373eef3c2",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -207512,9 +208179,13 @@
             {
               "file": "supabase/migrations/20261220180000_medallion_2_7_crons_kit_e_videos_asia_embutidos.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "567:kit-ficha-fetch"
           ],
@@ -207565,9 +208236,13 @@
             {
               "file": "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.fn_xbz_run_image_cycle"
@@ -207581,7 +208256,7 @@
         ],
         "definition": null,
         "definition_sha": "78779eab0d4db666",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -207637,9 +208312,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -207676,9 +208355,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_video_link"
@@ -207692,7 +208375,7 @@
         ],
         "definition": null,
         "definition_sha": "0b6d5eb16f54536f",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -207764,9 +208447,13 @@
             {
               "file": "supabase/migrations/20261213124000_restaura_search_path_produto_e_xbz.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -207779,7 +208466,7 @@
         ],
         "definition": null,
         "definition_sha": "c1f316a3c3c80de2",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -207804,9 +208491,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -207819,7 +208510,7 @@
         ],
         "definition": null,
         "definition_sha": "9ad50bf755f1cd08",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -207963,9 +208654,13 @@
             {
               "file": "supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "327:xbz-image-cycle"
           ],
@@ -208150,9 +208845,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -208164,7 +208863,7 @@
         ],
         "definition": null,
         "definition_sha": "44e0c983acc3a64a",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -208189,9 +208888,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -208204,7 +208907,7 @@
         ],
         "definition": null,
         "definition_sha": "a42ca9123b1d4d5d",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -210952,9 +211655,13 @@
             {
               "file": "supabase/migrations/20270101000400_quote_client_sends.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 19,
+          "code_total_files": 20,
           "cron": [
             "222:backfill-image-dimensions",
             "562:generate-blurhashes",
@@ -212341,9 +213048,13 @@
             {
               "file": "supabase/migrations/20260717120142_revoke_anon_remaining_secdef_functions.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 10,
+          "code_total_files": 11,
           "cron": [],
           "db": [
             "public.fn_compute_and_record_drift"
@@ -212357,7 +213068,7 @@
         ],
         "definition": null,
         "definition_sha": "dbac8d1ca269c4a7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -212561,9 +213272,13 @@
             {
               "file": "supabase/migrations/20261222140000_public_quote_portal.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 9,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -212575,7 +213290,7 @@
         ],
         "definition": null,
         "definition_sha": "0be5586dd22839f0",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -214464,9 +215179,13 @@
             {
               "file": "supabase/functions/webhook-inbound/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -217389,9 +218108,13 @@
             {
               "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -217403,7 +218126,7 @@
         ],
         "definition": null,
         "definition_sha": "ec5f504cf1c2f798",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -217508,8 +218231,13 @@
       {
         "args": "_ttl_days integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.magazine_cleanup_all"
@@ -217523,7 +218251,7 @@
         ],
         "definition": null,
         "definition_sha": "0d8de98d2ca7026b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -217552,9 +218280,13 @@
             {
               "file": "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "571:magazine-cleanup-nightly"
           ],
@@ -217701,9 +218433,13 @@
             {
               "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -217715,7 +218451,7 @@
         ],
         "definition": null,
         "definition_sha": "9c1f2a5a7aa65e08",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -217783,9 +218519,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "572:magazine-partition-maintenance"
           ],
@@ -217799,7 +218539,7 @@
         ],
         "definition": null,
         "definition_sha": "c7efd0b4a802ddc1",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -217937,9 +218677,13 @@
             {
               "file": "supabase/migrations/20260909200000_magazine_hardening_v2.sql",
               "hits": 11
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.magazine_add_items_v2",
@@ -217963,7 +218707,7 @@
         ],
         "definition": null,
         "definition_sha": "5b1037fc6f033cfa",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218021,9 +218765,13 @@
             {
               "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218035,7 +218783,7 @@
         ],
         "definition": null,
         "definition_sha": "c53e59eb19c7adc4",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218310,9 +219058,13 @@
             {
               "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218324,7 +219076,7 @@
         ],
         "definition": null,
         "definition_sha": "7deb3549992888a4",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218388,9 +219140,13 @@
             {
               "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218402,7 +219158,7 @@
         ],
         "definition": null,
         "definition_sha": "0caa3055e4db6789",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218669,9 +219425,13 @@
             {
               "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218683,7 +219443,7 @@
         ],
         "definition": null,
         "definition_sha": "49ddd4063dcefcb7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218747,9 +219507,13 @@
             {
               "file": "supabase/migrations/20260909200000_magazine_hardening_v2.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.magazine_guard_and_version_v2",
@@ -218765,7 +219529,7 @@
         ],
         "definition": null,
         "definition_sha": "0c49897ab545b376",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -219272,8 +220036,13 @@
       {
         "args": "_token text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -219285,7 +220054,7 @@
         ],
         "definition": null,
         "definition_sha": "5b970fe2137955af",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -219540,9 +220309,13 @@
             {
               "file": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.mcp_kv_get",
@@ -219626,9 +220399,13 @@
             {
               "file": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -219640,7 +220417,7 @@
         ],
         "definition": null,
         "definition_sha": "eaa8e904cfc749ea",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -219669,9 +220446,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -219683,7 +220464,7 @@
         ],
         "definition": null,
         "definition_sha": "ae5d5c79a4fb3f94",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -220356,9 +221137,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -220797,9 +221582,13 @@
             {
               "file": "supabase/migrations/20261227230000_pausa_rotinas_de_expurgo.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -221006,9 +221795,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -221020,7 +221813,7 @@
         ],
         "definition": null,
         "definition_sha": "6467744a8ca9cbfe",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -221080,9 +221873,13 @@
             {
               "file": "supabase/migrations/20261220160000_medallion_1_2_lock_e_limite_promote_supplier_process_pending.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -221515,9 +222312,13 @@
             {
               "file": "supabase/migrations/20261207160000_reforca_alcada_desconto_no_servidor.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -221940,9 +222741,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222073,9 +222878,13 @@
             {
               "file": "supabase/migrations/20261211110000_perf_b32_separa_refresh_mv_leve_e_pesado.sql",
               "hits": 6
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222269,9 +223078,13 @@
             {
               "file": "supabase/migrations/20261119094500_reafirma_revogacoes_anteriores_ao_baseline.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222283,7 +223096,7 @@
         ],
         "definition": null,
         "definition_sha": "6d29a9c2765561cf",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -222394,9 +223207,13 @@
             {
               "file": "supabase/migrations/20261119094500_reafirma_revogacoes_anteriores_ao_baseline.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222408,7 +223225,7 @@
         ],
         "definition": null,
         "definition_sha": "fa4ac5180d4f22a7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -222799,9 +223616,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "435:mockup-credits-reset-diario"
           ],
@@ -222817,7 +223638,7 @@
         ],
         "definition": null,
         "definition_sha": "65b0f4fa56ebc978",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -223740,9 +224561,13 @@
             {
               "file": "supabase/migrations/20260620190002_faxina_tier3b_b1_archive_dead_fns_views.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -223754,7 +224579,7 @@
         ],
         "definition": null,
         "definition_sha": "f349f6ffa4d232dd",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -223779,9 +224604,13 @@
             {
               "file": "supabase/migrations/20260529150200_security_revoke_anon_execute_internal_secdef_fns.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -224485,9 +225314,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -224499,7 +225332,7 @@
         ],
         "definition": null,
         "definition_sha": "ca226cf80295e3da",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -224752,9 +225585,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -224766,7 +225603,7 @@
         ],
         "definition": null,
         "definition_sha": "a191e02bd590c762",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -229552,9 +230389,13 @@
             {
               "file": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.trg_fn_update_preferred_on_stock_change"
@@ -230561,9 +231402,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -231119,9 +231964,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -231133,7 +231982,7 @@
         ],
         "definition": null,
         "definition_sha": "853aacb34de760e7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -231232,9 +232081,13 @@
             {
               "file": "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
               "hits": 12
+            },
+            {
+              "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -231246,7 +232099,7 @@
         ],
         "definition": null,
         "definition_sha": "d72a5096265f5aa7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -231395,6 +232248,111 @@
           "privileges": "UPDATE",
           "schema": "public",
           "table": "acesso_usuario"
+        },
+        {
+          "column": "created_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "created_by",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "credential_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "expires_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "is_active",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "length",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "masked_suffix",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "metadata",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "notes",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "provider",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "secret_name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "updated_by",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
         },
         {
           "column": "id",
@@ -232993,7 +233951,6 @@
         {
           "acl": [
             "postgres=X/postgres",
-            "authenticated=X/postgres",
             "service_role=X/postgres"
           ],
           "object_type": "functions",
@@ -236044,7 +237001,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "DELETE, INSERT, UPDATE",
           "schema": "public",
           "table": "integration_credentials"
         },
@@ -287191,6 +288148,12 @@
         "name": "fecha_rpc_de_segredo_e_custo_no_estoque",
         "statements": null,
         "version": "20270102140000"
+      },
+      {
+        "name": "rotinas_internas_so_no_servidor",
+        "statements": 7,
+        "statements_sha": "98029287d457adbf",
+        "version": "20270102145000"
       }
     ],
     "policies": [
