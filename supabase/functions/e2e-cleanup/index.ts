@@ -96,6 +96,8 @@ const RATE_LIMIT_WINDOW = Math.max(
 const MOCKUP_BUCKET = 'mockup-assets';
 const MOCKUP_USER_SUBDIRS = ['logos', 'mockups'] as const;
 const STORAGE_LIST_LIMIT = 1000;
+// Teto por chamada da API de remove do Storage.
+const STORAGE_REMOVE_BATCH = 1000;
 const CLEANUP_PROTOCOL = 'quotes-prefix-v2';
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -498,15 +500,20 @@ Deno.serve(async (req: Request) => {
       const mockupPaths: string[] = [];
       for (const subdir of MOCKUP_USER_SUBDIRS) {
         const prefix = `${userId}/${subdir}`;
-        const { data: entries, error } = await supabase.storage
-          .from(MOCKUP_BUCKET)
-          .list(prefix, { limit: STORAGE_LIST_LIMIT });
-        if (error) {
-          errors[`storage:${MOCKUP_BUCKET}/${subdir}`] = error.message;
-          continue;
-        }
-        for (const entry of entries ?? []) {
-          if (entry?.name) mockupPaths.push(`${prefix}/${entry.name}`);
+        // O Storage devolve no maximo `limit` objetos por listagem; sem paginar,
+        // o usuario acumula arquivos que a limpeza nunca alcanca.
+        for (let offset = 0; ; offset += STORAGE_LIST_LIMIT) {
+          const { data: entries, error } = await supabase.storage
+            .from(MOCKUP_BUCKET)
+            .list(prefix, { limit: STORAGE_LIST_LIMIT, offset });
+          if (error) {
+            errors[`storage:${MOCKUP_BUCKET}/${subdir}`] = error.message;
+            break;
+          }
+          for (const entry of entries ?? []) {
+            if (entry?.name) mockupPaths.push(`${prefix}/${entry.name}`);
+          }
+          if ((entries?.length ?? 0) < STORAGE_LIST_LIMIT) break;
         }
       }
 
@@ -514,9 +521,20 @@ Deno.serve(async (req: Request) => {
         if (dryRun) {
           deleted[`storage:${MOCKUP_BUCKET}`] = mockupPaths.length;
         } else {
-          const { error } = await supabase.storage.from(MOCKUP_BUCKET).remove(mockupPaths);
-          if (error) errors[`storage:${MOCKUP_BUCKET}`] = error.message;
-          else deleted[`storage:${MOCKUP_BUCKET}`] = mockupPaths.length;
+          // A API de remove aceita no maximo 1000 caminhos por chamada.
+          let removidos = 0;
+          let removeError: string | null = null;
+          for (let i = 0; i < mockupPaths.length; i += STORAGE_REMOVE_BATCH) {
+            const lote = mockupPaths.slice(i, i + STORAGE_REMOVE_BATCH);
+            const { error } = await supabase.storage.from(MOCKUP_BUCKET).remove(lote);
+            if (error) {
+              removeError = error.message;
+              break;
+            }
+            removidos += lote.length;
+          }
+          if (removeError) errors[`storage:${MOCKUP_BUCKET}`] = removeError;
+          else deleted[`storage:${MOCKUP_BUCKET}`] = removidos;
         }
       }
     }
