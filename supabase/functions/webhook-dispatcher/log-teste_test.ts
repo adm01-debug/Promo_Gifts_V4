@@ -11,7 +11,6 @@ const { handler } = await loadHandler(
     SUPABASE_ANON_KEY: 'anon-stub',
     SUPABASE_SERVICE_ROLE_KEY: 'service-stub',
     WEBHOOK_DISPATCHER_SECRET: 'segredo-stub',
-    LOG_CREDENTIAL_RESOLUTION: 'off',
   },
   ({ url }) => {
     if (url.hostname === '93.184.216.34') return new Response('ok', { status: 200 });
@@ -21,6 +20,15 @@ const { handler } = await loadHandler(
     if (url.pathname === '/rest/v1/user_roles') return [{ role: 'supervisor' }];
     if (url.pathname === '/rest/v1/outbound_webhooks') {
       return [{ id: HOOK, name: 'teste', url: destino, secret_ref: null }];
+    }
+    // Guard do segredo: o dispatcher resolve por getCredential (BD-first, env depois).
+    // O mock devolve a linha como o PostgREST devolveria em maybeSingle().
+    if (url.pathname === '/rest/v1/integration_credentials') {
+      return { secret_value: 'segredo-stub' };
+    }
+    // Só o host do fixture está liberado para webhooks de saída; os demais não.
+    if (url.pathname === '/rest/v1/outbound_webhook_allowed_hosts') {
+      return url.search.includes('93.184.216.34') ? { mode: 'enforce' } : null;
     }
     return [];
   },
@@ -34,11 +42,19 @@ async function testar() {
   };
   console.log = guardar;
   console.error = guardar;
+  console.info = guardar;
+  console.warn = guardar;
+  console.debug = guardar;
   try {
     const res = await handler(
       new Request('http://edge.local/webhook-dispatcher', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', Authorization: 'Bearer h.e.s' },
+        headers: {
+          'content-type': 'application/json',
+          Authorization: 'Bearer h.e.s',
+          // Modo B: o disparo de teste passa pelo guard do segredo do dispatcher.
+          'x-dispatcher-secret': 'segredo-stub',
+        },
         body: JSON.stringify({ event: 'quote.created', test_mode: true, test_webhook_id: HOOK }),
       }),
     );
@@ -64,7 +80,7 @@ it('o teste entregue deixa registro com o webhook e o evento', async () => {
 });
 
 it('o destino bloqueado também identifica o webhook e o evento', async () => {
-  destino = 'https://127.0.0.1/entrada';
+  destino = 'https://destino-nao-liberado.example/entrada';
   const r = await testar();
   assertEquals(r.status, 403);
   assertEquals(
