@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/credito.decidido/v1",
+  "title": "O Financeiro aprovou ou reprovou o credito do pedido",
+  "description": "Evento 11 da matriz. Reprovado abre \"Negociar pagamento antecipado\" (regra 10, 4 horas uteis); aprovado abre \"Formalizar pedido\" (regra 11, mesmo dia util). Sinal e modo fiscal sao definidos aqui, caso a caso (dono, 14 e 15/12/2026). O parecer escrito fica no Finance.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "champions_credito_id",
+        "finance_analise_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_credito_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o de credito.solicitado"
+        },
+        "finance_analise_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor do pedido, devolvido como veio"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "decisao",
+        "decidido_em"
+      ],
+      "properties": {
+        "decisao": {
+          "type": "string",
+          "enum": [
+            "aprovado",
+            "reprovado"
+          ]
+        },
+        "decidido_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limite_aprovado": {
+          "type": "number",
+          "minimum": 0
+        },
+        "parcelas_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sinal_percentual": {
+          "type": "number",
+          "minimum": 0,
+          "description": "0 a 100; 100 = antecipado"
+        },
+        "modo_fiscal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valido_ate": {
+          "type": "string",
+          "format": "date"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

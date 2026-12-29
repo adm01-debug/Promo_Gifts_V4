@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/romaneio.pronto/v1",
+  "title": "Romaneio pronto com peso real: abre a coleta de entrega",
+  "description": "Evento 28 da matriz de integracoes. Dono: Estoki_V2.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_nf_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_endereco_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "romaneio_id",
+        "volumes",
+        "itens"
+      ],
+      "properties": {
+        "romaneio_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "volumes": {
+          "type": "integer"
+        },
+        "peso_total_kg": {
+          "type": "number"
+        },
+        "itens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "quantidade",
+              "peso_kg"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number",
+                "description": "quantidade do item nesta remessa/coleta"
+              },
+              "peso_kg": {
+                "type": "number",
+                "description": "peso real em kg, fonte do rateio de frete por peso (RN de rateio)"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

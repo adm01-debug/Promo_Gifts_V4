@@ -1,0 +1,41 @@
+{
+  "tipo": "pedido.decisao_tomada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_decisao_id": "dec-1"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "assunto": "envio_parcial",
+      "decisao": "aprovada",
+      "tomada_em": "2027-01-11T13:00:00Z",
+      "itens": [
+        {
+          "champions_item_id": "00000006-0000-4000-8000-000000000000",
+          "quantidade": 200
+        }
+      ],
+      "decisoes": [
+        {
+          "area": "comercial",
+          "aprovou": true,
+          "decidida_em": "2027-01-11T13:00:00Z"
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "assunto": "alteracao",
+      "decisao": "recusada",
+      "tomada_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "ids.champions_decisao_id: sem ele o setor nao sabe qual espera acabou"
+}

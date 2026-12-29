@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.criado/v1",
+  "title": "Pedido formalizado no Champions por item, com valor e prazo",
+  "description": "Evento 9 da matriz de integracoes. Dono: Promo_Champions_V2.1.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "champions_item_id",
+        "singu_empresa_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_endereco_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "valor_total",
+        "prazo_dias",
+        "item"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valor_total": {
+          "type": "number",
+          "description": "valor do pedido; sem ele o Supply trava na triagem (V2-OP-11)"
+        },
+        "valor_liquido": {
+          "type": "number"
+        },
+        "prazo_dias": {
+          "type": "integer",
+          "description": "prazo acordado em dias"
+        },
+        "cnpj": {
+          "type": "string",
+          "minLength": 1
+        },
+        "empresa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "solicitante_email": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item": {
+          "type": "object",
+          "required": [
+            "gifts_produto_id",
+            "quantidade"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "gifts_produto_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gifts_variante_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gifts_tecnica_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quantidade": {
+              "type": "number"
+            },
+            "valor_unitario": {
+              "type": "number"
+            },
+            "gifts_item_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "id do item vendido no Gifts (linha do orcamento); com gifts_variante_id (cor/variante) diz o que foi vendido sem texto livre"
+            },
+            "personalizacoes": {
+              "type": "array",
+              "description": "pares tecnica x area de gravacao x quantidade do item, um objeto por gravacao (em vez de texto livre 'A + B'); cada objeto traz os tres campos (nao estao em `required` porque a trava de compatibilidade nao aceita obrigatorio novo na v1); ausente = item sem personalizacao ou produtor antigo, que segue mandando gifts_tecnica_id",
+              "items": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "gifts_tecnica_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "gifts_area_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "area de gravacao do produto no Gifts (o local), por id — sem texto livre"
+                  },
+                  "quantidade": {
+                    "type": "number",
+                    "description": "pecas que recebem esta tecnica neste local"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

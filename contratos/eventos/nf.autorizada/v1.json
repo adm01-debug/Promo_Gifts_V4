@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/nf.autorizada/v1",
+  "title": "NF autorizada pela SEFAZ: libera expedicao e despacho",
+  "description": "Evento 26 da matriz de integracoes. Dono: Promo_Finance_V2.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "finance_nf_id",
+        "champions_pedido_id",
+        "finance_empresa_id"
+      ],
+      "properties": {
+        "finance_nf_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_titulo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "chave",
+        "autorizada_em",
+        "valor_total"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "serie": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chave": {
+          "type": "string",
+          "minLength": 1,
+          "description": "chave de 44 digitos"
+        },
+        "autorizada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valor_total": {
+          "type": "number"
+        },
+        "danfe_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modo_fiscal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "despacho_limite": {
+          "type": "string",
+          "format": "date",
+          "description": "data-limite de despacho do pedido, quando o Finance ja a recebeu; vira o prazo das tarefas de despacho e transporte (regra 29)"
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remessa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a de pedido.completo; sem ela a tarefa de faturar daquela remessa nao fecha sozinha"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

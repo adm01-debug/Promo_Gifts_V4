@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/layout.entregue/v1",
+  "title": "O layout ficou pronto",
+  "description": "Regra 6. aguardando_revisao: a coordenacao de criacao revisa em 2 horas uteis. revisado: o vendedor confere e envia ao cliente em 4 horas uteis. Ajuste pedido volta como ciclo novo.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "layout_id"
+      ],
+      "properties": {
+        "layout_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do pedido de layout em quem pediu"
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_produto_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_layout_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "situacao",
+        "entregue_em",
+        "ciclo"
+      ],
+      "properties": {
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "aguardando_revisao",
+            "revisado"
+          ]
+        },
+        "entregue_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ciclo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "produto_nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orcamento_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mockup_url": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

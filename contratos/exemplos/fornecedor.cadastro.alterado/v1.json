@@ -1,0 +1,40 @@
+{
+  "tipo": "fornecedor.cadastro.alterado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "singu_empresa_id": "empresa-1"
+    },
+    "dados": {
+      "nome": "Fornecedor Exemplo",
+      "razao_social": "Fornecedor Exemplo Ltda",
+      "cnpj": "12ABC34501DE35",
+      "papeis": [
+        "fornecedor",
+        "transportadora"
+      ],
+      "situacao": "ativo",
+      "versao_registro": 3,
+      "alterado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "singu_empresa_id": "empresa-1"
+    },
+    "dados": {
+      "nome": "Fornecedor Exemplo",
+      "razao_social": "Fornecedor Exemplo Ltda",
+      "cnpj": "12ABC34501DE35",
+      "papeis": [
+        "fornecedor",
+        "transportadora"
+      ],
+      "situacao": "ativo",
+      "versao_registro": 3,
+      "alterado_em": "2027-01-11T13:00:00Z",
+      "cpf": "00000000000"
+    }
+  },
+  "por_que_invalido": "dados.cpf: o Finance recebe só o que quem paga precisa; CPF e e-mail não vão"
+}

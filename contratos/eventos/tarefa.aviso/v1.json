@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/tarefa.aviso/v1",
+  "title": "Robô de tarefa pediu um aviso a uma pessoa (plano 200, A-20)",
+  "description": "Dono: promo-tarefas (sistema dono da tarefa). Sai quando um robô de coluna roda a acao 'avisar' com um modelo APROVADO (tarefa_modelos_aviso.aprovado_em). O texto ja vem preenchido com os campos da tarefa; quem entrega (Zapp_Web_V2: WhatsApp ou aviso interno; e-mail) so envia, nao monta texto. Chave robo:{execucao_id}:{ordem}: a mesma acao da mesma execucao nunca avisa duas vezes; outra execucao (a tarefa entrou de novo na coluna) e fato novo. Destinatario sem colaborador (tarefa na fila) nao publica: o passo fica 'pulado' no historico do robo.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "tarefa_dono_id",
+        "dp_colaborador_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tarefa_dono_id": {
+          "type": "string",
+          "description": "tarefas.id no sistema dono.",
+          "format": "uuid"
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "description": "Quem recebe o aviso (colaborador do DP V3): o responsavel ou quem criou a tarefa.",
+          "format": "uuid"
+        }
+      }
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "sistema_dono",
+        "titulo",
+        "modelo_id",
+        "canal",
+        "texto",
+        "robo_id"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "sistema_dono": {
+          "type": "string",
+          "description": "Sistema dono da tarefa.",
+          "minLength": 1
+        },
+        "titulo": {
+          "type": "string",
+          "description": "Titulo da tarefa.",
+          "minLength": 1
+        },
+        "modelo_id": {
+          "type": "string",
+          "description": "tarefa_modelos_aviso.id (aprovado).",
+          "format": "uuid"
+        },
+        "modelo_nome": {
+          "type": "string",
+          "description": "Nome do modelo."
+        },
+        "canal": {
+          "type": "string",
+          "enum": [
+            "interno",
+            "whatsapp",
+            "email"
+          ],
+          "description": "Canal pedido pelo modelo."
+        },
+        "texto": {
+          "type": "string",
+          "description": "Texto final, ja preenchido.",
+          "minLength": 1
+        },
+        "robo_id": {
+          "type": "string",
+          "description": "tarefa_robos.id que pediu o aviso.",
+          "format": "uuid"
+        },
+        "robo_nome": {
+          "type": "string",
+          "description": "Nome do robo."
+        }
+      }
+    }
+  }
+}

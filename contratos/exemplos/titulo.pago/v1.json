@@ -1,0 +1,32 @@
+{
+  "tipo": "titulo.pago",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "finance_titulo_id": "00000090-0000-4000-8000-000000000000",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "numero": "597-1",
+      "pagamento_id": "pg-1",
+      "natureza": "sinal",
+      "valor": 6250.25,
+      "pago_em": "2027-01-11T13:00:00Z",
+      "quitado": true
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "numero": "597-1",
+      "pagamento_id": "pg-1",
+      "natureza": "sinal",
+      "valor": 6250.25,
+      "pago_em": "2027-01-11T13:00:00Z",
+      "quitado": true
+    }
+  },
+  "por_que_invalido": "ids.finance_titulo_id: qual titulo foi pago"
+}

@@ -1,0 +1,27 @@
+{
+  "tipo": "comissao.percentual.definido",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000",
+      "dp_comissao_regra_id": "00000111-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "percentual": 4,
+      "vigencia_inicio": "2027-01-01",
+      "origem": "pessoa",
+      "definido_em": "2026-12-26T18:00:00Z"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "percentual": 4,
+      "origem": "padrao_empresa",
+      "definido_em": "2026-12-26T18:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.vigencia_inicio: sem a data o Champions nao sabe a partir de qual venda o percentual vale"
+}

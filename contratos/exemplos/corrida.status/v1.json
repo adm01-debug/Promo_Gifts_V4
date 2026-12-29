@@ -1,0 +1,32 @@
+{
+  "tipo": "corrida.status",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "lalamove_corrida_id": "00000130-0000-4000-8000-000000000000",
+      "loggi_corrida_id": "cor-1"
+    },
+    "dados": {
+      "corrida_id": "00000130-0000-4000-8000-000000000000",
+      "lalamove_id": "L-1",
+      "status": "COMPLETED",
+      "status_anterior": "PICKED_UP",
+      "motorista_id": null,
+      "motivo": null,
+      "pedido_origem_id": null,
+      "atualizado_em": "2027-01-11T13:00:00Z",
+      "custo": 48.9
+    }
+  },
+  "invalido": {
+    "ids": {
+      "lalamove_corrida_id": "00000130-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "corrida_id": "00000130-0000-4000-8000-000000000000",
+      "status": "entregue",
+      "atualizado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.status: o status vai como veio do aplicativo"
+}

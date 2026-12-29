@@ -1,0 +1,24 @@
+{
+  "tipo": "lead.consentimento.retirado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "lead_captado_id": "formulario-1"
+    },
+    "dados": {
+      "retirado_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "site"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "lead_captado_id": "formulario-1"
+    },
+    "dados": {
+      "retirado_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "site",
+      "email": "pessoa@exemplo.invalid"
+    }
+  },
+  "por_que_invalido": "dados.email: a retirada nao leva dado pessoal; o lead_captado_id basta"
+}

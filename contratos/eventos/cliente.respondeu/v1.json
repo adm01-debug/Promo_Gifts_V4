@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/cliente.respondeu/v1",
+  "title": "Cliente respondeu numa conversa do Zapp",
+  "description": "Fora da matriz. Dono: Zapp_Web_V2. O cliente respondeu numa conversa; o consumidor PARA a cadencia automatica daquele cliente. SEM dado pessoal: nao leva texto da mensagem, telefone nem nome; so ids, a hora e o canal.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "zapp_mensagem_id",
+        "zapp_conversa_id"
+      ],
+      "properties": {
+        "zapp_mensagem_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zapp_conversa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zapp_conexao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "recebido_em"
+      ],
+      "properties": {
+        "recebido_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "canal": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

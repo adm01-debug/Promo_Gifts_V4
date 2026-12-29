@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/lead.fila.alterada/v1",
+  "title": "O lead entrou ou saiu da fila de distribuicao",
+  "description": "Regra 3 do manual: abre \"Distribuir lead\" quando a situacao e na_fila e fecha quando e entregue ou descartado. So o Singu, dono do cliente, publica. Cada vez que o lead volta para a fila soma uma volta. Vale a maior (volta, alterado_em): situacao mais antiga nao reabre nem fecha a mais nova.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_lead_id",
+        "singu_contato_id"
+      ],
+      "properties": {
+        "singu_lead_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lead_captado_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o da porta de entrada, para casar com lead.captado"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "situacao",
+        "volta",
+        "alterado_em"
+      ],
+      "properties": {
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "na_fila",
+            "entregue",
+            "descartado"
+          ]
+        },
+        "volta": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0 na primeira vez; soma 1 a cada reabertura"
+        },
+        "alterado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "prazo_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "fim da 1 hora util para distribuir; so em na_fila"
+        },
+        "empresa_nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "atribuicao_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a entrega desfeita, quando o lead voltou de um vendedor; fecha o \"Primeiro contato\" dele"
+        },
+        "motivo": {
+          "type": "string",
+          "enum": [
+            "sem_vendedor",
+            "vendedor_sem_acesso",
+            "cadastro_repetido",
+            "empresa_reprovada",
+            "parado_15_dias",
+            "reaberto",
+            "fornecedor",
+            "sem_qualidade"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

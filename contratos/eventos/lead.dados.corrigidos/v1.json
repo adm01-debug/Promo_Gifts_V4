@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/lead.dados.corrigidos/v1",
+  "title": "A pessoa corrigiu um dado do pedido de contato que ja foi entregue",
+  "description": "Repetir lead.captado nao corrige nada: a chave e a mesma e quem recebe descarta o repetido. Um aviso por campo, so com o campo que mudou. No Singu entra como pendencia para uma pessoa confirmar: quem corrige pode ter provado o e-mail do pedido, mas ninguem provou que o numero novo e dele. Nada e trocado sozinho no cadastro; confirmado, o Singu publica contato.atualizado. Vale a correcao com corrigido_em mais novo.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "lead_captado_id"
+      ],
+      "properties": {
+        "lead_captado_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o mesmo id que foi em lead.captado"
+        },
+        "singu_lead_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "correcao_id",
+        "corrigido_em",
+        "origem_sistema",
+        "campo",
+        "valor_novo"
+      ],
+      "properties": {
+        "correcao_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id desta correcao na porta de entrada; outra correcao, outro id"
+        },
+        "corrigido_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "zapp",
+            "hello",
+            "site",
+            "site_premium",
+            "fuxico",
+            "lux"
+          ],
+          "description": "o mesmo valor que foi em lead.captado; com o lead_captado_id, identifica o lead"
+        },
+        "campo": {
+          "type": "string",
+          "enum": [
+            "nome",
+            "empresa",
+            "cnpj",
+            "telefone",
+            "email"
+          ],
+          "description": "os mesmos nomes de lead.captado"
+        },
+        "valor_novo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "no formato de lead.captado: telefone e cnpj so com digitos. O valor antigo nao vai"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

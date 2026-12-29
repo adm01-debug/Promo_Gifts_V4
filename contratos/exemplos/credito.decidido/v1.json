@@ -1,0 +1,31 @@
+{
+  "tipo": "credito.decidido",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_credito_id": "cred-1",
+      "finance_analise_id": "00000006-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "decisao": "aprovado",
+      "decidido_em": "2027-01-11T13:00:00Z",
+      "pedido_numero": "C1-597",
+      "sinal_percentual": 50,
+      "parcelas_max": 2
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_credito_id": "cred-1",
+      "finance_analise_id": "00000006-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "decisao": "em_analise",
+      "decidido_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.decisao: so aprovado ou reprovado; em analise ainda nao e decisao"
+}

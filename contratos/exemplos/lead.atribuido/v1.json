@@ -1,0 +1,28 @@
+{
+  "tipo": "lead.atribuido",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "singu_lead_id": "lead-1",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000",
+      "lead_captado_id": "formulario-1"
+    },
+    "dados": {
+      "atribuicao_id": "atr-1",
+      "atribuido_em": "2027-01-11T13:00:00Z",
+      "criterio": "carteira",
+      "empresa_nome": "Empresa Exemplo"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "singu_lead_id": "lead-1"
+    },
+    "dados": {
+      "atribuicao_id": "atr-1",
+      "atribuido_em": "2027-01-11T13:00:00Z",
+      "criterio": "carteira"
+    }
+  },
+  "por_que_invalido": "ids.dp_colaborador_id: lead atribuido sem dizer a quem"
+}

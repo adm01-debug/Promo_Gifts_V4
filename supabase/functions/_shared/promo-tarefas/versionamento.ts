@@ -101,3 +101,27 @@ export function comAvisos(res: Response, avisos: AvisoDeDescontinuacao[]): Respo
   for (const [k, v] of Object.entries(cabecalhosDeDescontinuacao(avisos))) res.headers.set(k, v);
   return res;
 }
+
+/**
+ * Aplica na resposta, de uma vez, o que a malha cobra por uma versão que está
+ * saindo: registra no log da edge (é como o dono vê quem ainda não migrou) e
+ * põe `x-promo-descontinuado`/`Deprecation`/`Sunset`. O status e o corpo não
+ * mudam — é a compatibilidade retroativa.
+ *
+ * Vale também fora do modo `exigir`: o aviso não é cobrança de contrato, é
+ * recado para o remetente migrar antes da data.
+ */
+export function avisarDescontinuacao(opts: {
+  res: Response;
+  tipo: string;
+  versao: number;
+  registro?: Registro;
+  logErro?: (...args: unknown[]) => void;
+  /** Prefixo da linha de log; padrão `eventos-inbox`. */
+  edge?: string;
+}): Response {
+  const aviso = avisoDoContrato(opts.tipo, opts.versao, opts.registro ?? REGISTRO);
+  if (!aviso) return opts.res;
+  (opts.logErro ?? console.error)(`${opts.edge ?? 'eventos-inbox'}: descontinuado ${aviso.alvo}`, opts.tipo, opts.versao);
+  return comAvisos(opts.res, [aviso]);
+}

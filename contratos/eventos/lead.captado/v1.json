@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/lead.captado/v1",
+  "title": "Alguem novo procurou a Promo (ou foi captado) e o Singu ainda nao sabe quem e",
+  "description": "Evento 1 da matriz, primeira metade: a porta de entrada avisa o Singu, que confere se a pessoa ja existe e publica lead.criado. Substitui o uso indevido de contato.criado fora do Singu (DD-03: o cadastro e do Singu). Dado pessoal so o necessario para reconhecer a pessoa: mande telefone, e-mail OU cnpj (pelo menos um; sem nenhum o Singu recusa com motivo). Conversa, transcricao e documento de pessoa fisica nunca vao aqui.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "lead_captado_id"
+      ],
+      "properties": {
+        "lead_captado_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do registro na porta de entrada (conversa, ligacao, formulario)"
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quando a porta ja sabe quem e"
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zapp_conversa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hello_call_session_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "captado_em",
+        "origem_sistema",
+        "canal"
+      ],
+      "properties": {
+        "captado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "zapp",
+            "hello",
+            "site",
+            "site_premium",
+            "fuxico",
+            "lux"
+          ]
+        },
+        "canal": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "telefone",
+            "email",
+            "formulario",
+            "rede_social",
+            "indicacao"
+          ]
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "nome de quem procurou"
+        },
+        "empresa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cnpj": {
+          "type": "string",
+          "minLength": 14
+        },
+        "telefone": {
+          "type": "string",
+          "minLength": 10,
+          "description": "so digitos, com DDD"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5
+        },
+        "cidade": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uf": {
+          "type": "string",
+          "minLength": 2
+        },
+        "campanha": {
+          "type": "string",
+          "minLength": 1,
+          "description": "codigo da campanha ou pagina"
+        },
+        "aceita_contato": {
+          "type": "boolean",
+          "description": "a pessoa autorizou receber mensagem; ausente = nao perguntado"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "tipo": "aviso.financeiro.boleto",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "finance_titulo_id": "00000090-0000-4000-8000-000000000000",
+      "singu_empresa_id": "00000002-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "numero": "597-2",
+      "valor": 6250.25,
+      "vencimento": "2027-02-10",
+      "momento": "vespera",
+      "dia": "2027-02-09",
+      "cliente_nome": "Empresa Exemplo Ltda"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "finance_titulo_id": "00000090-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "numero": "597-2",
+      "valor": 6250.25,
+      "vencimento": "2027-02-30",
+      "momento": "vespera",
+      "dia": "2027-02-09"
+    }
+  },
+  "por_que_invalido": "dados.vencimento: 30 de fevereiro nao existe"
+}

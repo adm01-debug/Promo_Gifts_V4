@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido_portal.criado/v1",
+  "title": "Uma cooperativa fechou o pedido no portal",
+  "description": "Evento 38 da matriz. O Champions abre o pedido com os itens do portal, sem digitar. Pessoa que comprou: so pelo singu_contato_id. Depois deste aviso o caminho e o de qualquer pedido (credito, formalizacao).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "portal_pedido_id"
+      ],
+      "properties": {
+        "portal_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "cooperativa no Singu"
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "portal",
+        "numero",
+        "criado_em",
+        "valor_total",
+        "cooperativa",
+        "itens"
+      ],
+      "properties": {
+        "portal": {
+          "type": "string",
+          "enum": [
+            "sicoob"
+          ]
+        },
+        "numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aprovado_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "aprovacao interna da cooperativa"
+        },
+        "valor_total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "valor_frete": {
+          "type": "number",
+          "minimum": 0
+        },
+        "valor_desconto": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooperativa": {
+          "type": "object",
+          "required": [
+            "razao_social",
+            "cnpj"
+          ],
+          "properties": {
+            "razao_social": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cnpj": {
+              "type": "string",
+              "minLength": 14
+            },
+            "unidade": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ponto de atendimento"
+            }
+          },
+          "additionalProperties": false
+        },
+        "prazo_desejado": {
+          "type": "string",
+          "format": "date"
+        },
+        "exige_arte": {
+          "type": "boolean"
+        },
+        "entrega": {
+          "type": "object",
+          "required": [
+            "logradouro",
+            "numero",
+            "bairro",
+            "cidade",
+            "uf",
+            "cep"
+          ],
+          "properties": {
+            "logradouro": {
+              "type": "string",
+              "minLength": 1
+            },
+            "numero": {
+              "type": "string",
+              "minLength": 1,
+              "description": "'S/N' quando nao ha"
+            },
+            "complemento": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bairro": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cidade": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uf": {
+              "type": "string",
+              "minLength": 2,
+              "description": "sigla do estado"
+            },
+            "cep": {
+              "type": "string",
+              "minLength": 8,
+              "description": "so digitos"
+            },
+            "municipio_ibge": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "description": "ausente = o endereco da cooperativa no Singu"
+        },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "portal_item_id",
+              "sku",
+              "nome",
+              "quantidade",
+              "valor_unitario"
+            ],
+            "properties": {
+              "portal_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sku": {
+                "type": "string",
+                "minLength": 1
+              },
+              "nome": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gifts_produto_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gifts_variante_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tamanho": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number",
+                "minimum": 0
+              },
+              "valor_unitario": {
+                "type": "number",
+                "minimum": 0
+              },
+              "valor_personalizacao": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

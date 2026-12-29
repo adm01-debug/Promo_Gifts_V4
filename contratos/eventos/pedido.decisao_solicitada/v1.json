@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.decisao_solicitada/v1",
+  "title": "O pedido esta esperando uma decisao: os setores seguram",
+  "description": "Alteracao, cancelamento ou envio parcial de pedido ja formalizado espera decisao. suspende = true: cada setor segura compra, gravacao e expedicao daquele pedido ate chegar pedido.decisao_tomada com o mesmo champions_decisao_id. Alteracao exige quatro aprovacoes internas e o novo aceite do cliente (dono, 15/12/2026), 4 horas uteis cada. Cancelamento depois da compra espera a direcao.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "champions_decisao_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_decisao_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do pedido de decisao; o mesmo nos dois avisos"
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quando vale para um item so"
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem pediu"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "pedido_numero",
+        "assunto",
+        "solicitada_em",
+        "suspende"
+      ],
+      "properties": {
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assunto": {
+          "type": "string",
+          "enum": [
+            "alteracao",
+            "cancelamento",
+            "envio_parcial"
+          ]
+        },
+        "solicitada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "suspende": {
+          "type": "boolean"
+        },
+        "decidir_ate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aprovadores": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "comercial",
+              "compras",
+              "financeiro",
+              "arte_final",
+              "cliente",
+              "direcao"
+            ]
+          },
+          "minItems": 1
+        },
+        "valor_anterior": {
+          "type": "number",
+          "minimum": 0
+        },
+        "valor_novo": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

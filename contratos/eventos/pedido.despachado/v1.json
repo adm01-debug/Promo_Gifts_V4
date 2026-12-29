@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.despachado/v1",
+  "title": "Remessa despachada ao cliente",
+  "description": "Evento 29 da matriz de integracoes. Dono: Loggi_Flow_V2.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "loggi_entrega_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_entrega_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_coleta_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_endereco_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_nf_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "remessa_id",
+        "despachado_em",
+        "entrega_total",
+        "itens"
+      ],
+      "properties": {
+        "remessa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "um pedido sai em varias remessas"
+        },
+        "despachado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entrega_total": {
+          "type": "boolean",
+          "description": "true quando esta remessa completa o pedido (RN-10)"
+        },
+        "transportadora": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rastreio": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "quantidade"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number",
+                "description": "quantidade do item nesta remessa"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero do pedido como as pessoas falam, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

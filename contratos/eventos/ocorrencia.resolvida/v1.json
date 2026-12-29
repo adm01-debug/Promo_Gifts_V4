@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/ocorrencia.resolvida/v1",
+  "title": "Ocorrencia de fornecedor encerrada pelo Compras",
+  "description": "Par de ocorrencia.aberta (evento 22). Dono: Promo_Supply_V2. O Compras encerrou a ocorrencia; o Finance tira a retencao do saldo do fornecedor so quando nao restar ocorrencia aberta na compra, e o Estoki fecha a dele. Com desfecho 'abatimento' ou 'conserto_cobrado', valor_abatimento vem preenchido e o saldo nao sai cheio: sem o valor, o consumidor mantem a retencao e abre tarefa. So ids, datas, numeros e codigos: nenhum texto livre nem dado pessoal.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "ocorrencia_id",
+        "resolvida_em",
+        "desfecho"
+      ],
+      "properties": {
+        "ocorrencia_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o mesmo dados.ocorrencia_id de ocorrencia.aberta (id da ocorrencia no Estoki)"
+        },
+        "resolvida_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "desfecho": {
+          "type": "string",
+          "enum": [
+            "reposicao",
+            "abatimento",
+            "conserto_cobrado",
+            "devolucao",
+            "aceito_sem_ajuste"
+          ]
+        },
+        "valor_abatimento": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

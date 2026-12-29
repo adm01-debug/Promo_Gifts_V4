@@ -1,0 +1,41 @@
+{
+  "tipo": "devolucao.recebida",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_devolucao_id": "dev-1",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "estoki_recebimento_id": "rec-7"
+    },
+    "dados": {
+      "recebida_em": "2027-01-11T13:00:00Z",
+      "completa": true,
+      "itens": [
+        {
+          "champions_item_id": "00000051-0000-4000-8000-000000000000",
+          "quantidade_recebida": 20,
+          "quantidade_aproveitavel": 0,
+          "condicao": "erro_gravacao"
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_devolucao_id": "dev-1",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "estoki_recebimento_id": "rec-7"
+    },
+    "dados": {
+      "recebida_em": "2027-01-11T13:00:00Z",
+      "completa": true,
+      "itens": [
+        {
+          "champions_item_id": "00000051-0000-4000-8000-000000000000",
+          "quantidade_recebida": 20
+        }
+      ]
+    }
+  },
+  "por_que_invalido": "dados.itens[0].condicao: sem ela ninguem sabe de quem e a conta"
+}

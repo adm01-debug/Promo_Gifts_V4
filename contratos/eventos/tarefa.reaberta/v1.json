@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/tarefa.reaberta/v1",
+  "title": "Tarefa concluida ou cancelada voltou a ficar aberta no sistema dono (DD-88)",
+  "description": "Evento 46 da matriz. Dono: promo-tarefas (sistema dono da tarefa). Destinos: Task_Gifts_V2 (consumidor de pontos, recebe DIRETO do sistema dono, nao via Zapp) e Zapp_Web_V2. Sai quando o status sai de 'done' ou 'cancelled' para qualquer outro, inclusive na troca direta entre os dois: ai vem na MESMA transacao do novo tarefa.concluida/tarefa.cancelada e com o MESMO versao_dono (estorno explicito do final anterior; a entrega nao garante ordem, vale o maior versao_dono). Quem pontuou a conclusao estorna aqui; a proxima conclusao chega como tarefa.concluida nova (outra versao_dono). Produtor: sql/promo_tarefas_modelo.sql (tarefas_publicar_ponte, chamada pelo gatilho tarefas_registrar_evento na MESMA transacao da mudanca de status; so publica quando o kit de eventos esta instalado). NULABILIDADE: `required` neste kit significa NAO-NULO (edge/_shared/promo-tarefas/contrato.ts); os opcionais vem AUSENTES quando nao ha valor (o produtor usa jsonb_strip_nulls).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "tarefa_dono_id"
+      ],
+      "properties": {
+        "tarefa_dono_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "tarefas.id no sistema dono."
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Responsavel da tarefa (colaborador do DP V3). Ausente quando a tarefa esta sem responsavel."
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "reaberta_em",
+        "sistema_dono",
+        "status_anterior",
+        "tipo",
+        "titulo",
+        "versao_dono"
+      ],
+      "properties": {
+        "sistema_dono": {
+          "type": "string",
+          "minLength": 1,
+          "description": "tarefas.sistema: qual sistema e o dono da tarefa (tambem e a origem do envelope)."
+        },
+        "versao_dono": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "tarefas.versao depois da mudanca; entra na chave de negocio."
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "tarefas.tipo (tipo da tarefa, ex.: pagar_fornecedor). Quem pontua decide a regra por este campo."
+        },
+        "origem": {
+          "type": "string",
+          "enum": [
+            "regra",
+            "propria",
+            "atribuida"
+          ],
+          "description": "Origem da tarefa (0.15.1), calculada pelo dono no momento do evento: 'regra' = nasceu de regra ou sem criador; 'propria' = a pessoa criou para si mesma (criado_por = responsavel); 'atribuida' = criada por uma pessoa para outra ou para a fila. Regra de negocio: tarefa 'propria' NAO da ponto nem penalidade. Ausente so em produtor anterior a 0.15.1: quem pontua trata ausente como 'propria' (nao pontua)."
+        },
+        "reaberta_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "tarefas.status_mudou_em da reabertura."
+        },
+        "status_anterior": {
+          "type": "string",
+          "enum": [
+            "done",
+            "cancelled"
+          ],
+          "description": "De onde a tarefa saiu."
+        },
+        "responsavel_colaborador_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "tarefas.responsavel_id. Ausente = tarefa sem responsavel: ninguem pontua."
+        },
+        "prazo": {
+          "type": "string",
+          "format": "date-time",
+          "description": "tarefas.prazo. Ausente quando a tarefa nao tem prazo."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

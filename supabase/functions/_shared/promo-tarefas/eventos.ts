@@ -22,6 +22,7 @@ import {
 } from './envelope.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, type LogErro, lerPostAssinado, motivoDoErro, registradorDe, UUID } from './http.ts';
+import { avisarDescontinuacao } from './versionamento.ts';
 import { campo, erroDeValidacao, MENSAGENS, STATUS_VALIDACAO, type ErroDeValidacao, type MotivoDoCampo } from './validacao.ts';
 
 export interface Envelope {
@@ -131,6 +132,8 @@ export function lerEnvelope(
   } else {
     for (const [chave, valor] of Object.entries(ids as Record<string, unknown>)) {
       if (!NOME_ID.test(chave)) recusa(`ids.${chave}`, valor, 'formato_invalido');
+      // `null` num id é o campo que o contrato exigia e não veio, não tipo trocado.
+      else if (valor === null) recusa(`ids.${chave}`, valor, 'obrigatorio');
       else if (typeof valor !== 'string') recusa(`ids.${chave}`, valor, 'tipo_invalido');
     }
   }
@@ -195,7 +198,13 @@ export interface ResumoDespacho {
  */
 export async function despacharLote(opts: {
   fila: FilaDeSaida;
-  segredoDe: (nomeEnv: string) => string | undefined;
+  /**
+   * De onde vem o segredo do destino: env var (sincrono) ou Vault (assincrono).
+   * A leitura e feita UMA vez por nome de segredo em cada lote — o Vault nao
+   * pode ser chamado 25 vezes por rodada. Falha na leitura vira `sem_segredo`
+   * (volta para a fila), nunca entrega sem assinatura.
+   */
+  segredoDe: (nomeEnv: string) => string | undefined | Promise<string | undefined>;
   fetch?: typeof fetch;
   limite?: number;
   timeoutMs?: number;
@@ -204,10 +213,25 @@ export async function despacharLote(opts: {
   const enviar = opts.fetch ?? fetch;
   const lote = await opts.fila.reservarLote(opts.limite ?? 25);
   const resumo: ResumoDespacho = { entregues: 0, falhas: 0, mortos: 0, detalhes: [] };
+  // Um valor por nome (`undefined` = nao achou; a promessa em si ja foi resolvida).
+  const cache = new Map<string, string | undefined>();
+  const segredoDoDestino = async (nomeEnv: string): Promise<string | undefined> => {
+    if (!cache.has(nomeEnv)) {
+      let valor: string | undefined;
+      try {
+        valor = await Promise.resolve(opts.segredoDe(nomeEnv));
+      } catch {
+        // Sem segredo legivel: undefined, e o lote trata como sem_segredo.
+        valor = undefined;
+      }
+      cache.set(nomeEnv, typeof valor === 'string' ? valor : undefined);
+    }
+    return cache.get(nomeEnv);
+  };
   for (const e of lote) {
     let ok = false;
     let erro: string | null = null;
-    const chaves = lerChaves(opts.segredoDe(e.segredo_env));
+    const chaves = lerChaves(await segredoDoDestino(e.segredo_env));
     const segredo = chaveNomeada(chaves, e.nome_chave);
     if (Object.keys(chaves).length === 0) {
       erro = `sem_segredo:${e.segredo_env}`;
@@ -259,15 +283,34 @@ function iguais(a: string, b: string): boolean {
 /** Handler do despachante (chamado pelo cron com `x-cron-secret`). */
 export function criarHandlerDespachante(opts: {
   segredoCron: string | undefined;
+  /**
+   * Confere o token no banco (Vault) quando ele não bate na env var. Ausente =
+   * só env var vale. Rejeição (banco fora do ar) conta como não autorizado.
+   */
+  validarCron?: (token: string) => Promise<boolean>;
   fila: FilaDeSaida;
-  segredoDe: (nomeEnv: string) => string | undefined;
+  segredoDe: (nomeEnv: string) => string | undefined | Promise<string | undefined>;
   fetch?: typeof fetch;
   logErro?: LogErro;
 }): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method !== 'POST') return json({ erro: 'metodo_nao_permitido' }, 405);
-    if (!opts.segredoCron) return json({ erro: 'sem_segredo' }, 500);
-    if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron)) return json({ erro: 'nao_autorizado' }, 401);
+    const token = req.headers.get('x-cron-secret') ?? '';
+    // Nada configurado (nem env, nem banco): 500 sem_segredo. O 500 grita no
+    // monitoramento; 401 ficaria parecendo "senha errada" para sempre.
+    if (!opts.segredoCron && !opts.validarCron) return json({ erro: 'sem_segredo' }, 500);
+    // Env var primeiro (barato, sem rede). Só pergunta ao banco quando o token
+    // não bate na env e há banco configurado — header vazio nunca vai ao banco.
+    let autorizado = !!opts.segredoCron && iguais(token, opts.segredoCron);
+    if (!autorizado && token && opts.validarCron) {
+      try {
+        autorizado = await opts.validarCron(token);
+      } catch {
+        // Banco fora do ar: fail-closed. 401, nunca abre o despachante.
+        autorizado = false;
+      }
+    }
+    if (!autorizado) return json({ erro: 'nao_autorizado' }, 401);
     try {
       return json({ ok: true, ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })) });
     } catch (erro) {
@@ -337,14 +380,23 @@ export function conferirContratoDoEnvelope(opts: {
     log(`${edge}: contrato_invalido`, e.tipo, e.evento_id, conferencia.erros.join(' | '));
     return null;
   }
-  return json(
-    erroDeValidacao(
-      'contrato_invalido',
-      conferencia.campos.map((c) => campo(c.campo, c.motivo)),
-      { tipo: e.tipo, versao, detalhes: conferencia.erros },
-    ) as unknown as Record<string, unknown>,
-    STATUS_VALIDACAO,
-  );
+  // A recusa também carrega o aviso: quem ainda manda a versão que sai precisa
+  // saber para onde migrar, mesmo quando o corpo já vinha errado.
+  return avisarDescontinuacao({
+    res: json(
+      erroDeValidacao(
+        'contrato_invalido',
+        conferencia.campos.map((c) => campo(c.campo, c.motivo)),
+        { tipo: e.tipo, versao, detalhes: conferencia.erros },
+      ) as unknown as Record<string, unknown>,
+      STATUS_VALIDACAO,
+    ),
+    tipo: e.tipo,
+    versao,
+    registro,
+    logErro: opts.logErro,
+    edge,
+  });
 }
 
 export function criarHandlerRecebedor(opts: {
@@ -386,7 +438,14 @@ export function criarHandlerRecebedor(opts: {
     if (correlacao) r.envelope.ids = { ...r.envelope.ids, correlacao_id: correlacao };
     try {
       const novo = await opts.caixa.receber(r.envelope);
-      return json({ ok: true, repetido: !novo });
+      return avisarDescontinuacao({
+        res: json({ ok: true, repetido: !novo }),
+        tipo: r.envelope.tipo,
+        versao: r.envelope.versao ?? 1,
+        registro: opts.registro,
+        logErro: opts.logErro,
+        edge: 'eventos-inbox',
+      });
     } catch (erro) {
       registradorDe(opts.logErro)('eventos-inbox: falha', r.envelope.tipo, r.envelope.evento_id, motivoDoErro(erro));
       return json({ erro: 'falha_ao_receber' }, 500);

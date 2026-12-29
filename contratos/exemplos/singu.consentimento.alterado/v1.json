@@ -1,0 +1,28 @@
+{
+  "tipo": "singu.consentimento.alterado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "singu_contato_id": "00000001-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "canal": "sms",
+      "situacao": "recusado",
+      "finalidade": "marketing",
+      "alterado_em": "2027-01-11T13:00:00Z",
+      "origem": "descadastro"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "singu_empresa_id": "00000002-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "canal": "sms",
+      "situacao": "recusado",
+      "finalidade": "marketing",
+      "alterado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "ids.singu_contato_id: autorizacao e de uma pessoa, nao da empresa"
+}

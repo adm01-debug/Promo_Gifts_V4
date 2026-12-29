@@ -1,0 +1,26 @@
+{
+  "tipo": "pagamento.estornado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "supply_pedido_compra_id": "00000100-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pagamento_id": "pg-9",
+      "parcela_numero": 1,
+      "valor": 1500,
+      "estornado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "supply_pedido_compra_id": "00000100-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "parcela_numero": 1,
+      "valor": 1500,
+      "estornado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.pagamento_id: qual pagamento voltou"
+}

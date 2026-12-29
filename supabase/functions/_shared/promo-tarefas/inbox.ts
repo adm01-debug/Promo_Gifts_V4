@@ -14,6 +14,7 @@
 import type { BancoTarefas } from './banco.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, type LogErro, lerPostAssinado, motivoDoErro, registradorDe } from './http.ts';
+import { avisarDescontinuacao } from './versionamento.ts';
 import { conferirContratoDoEnvelope, lerEnvelope, type ModoContrato } from './eventos.ts';
 import type { Registro } from './contrato.ts';
 import { idsParaAsRegras, normalizarIds } from './envelope.ts';
@@ -60,7 +61,14 @@ export function criarHandlerInbox(opts: {
         // ids universais (Parte 2.5) ficam disponíveis às regras como campos de `dados`
         dados: { ...idsParaAsRegras(lidoEnvelope.envelope.ids_originais ?? ids), ...dados },
       });
-      return json({ ok: true, ...resultado });
+      return avisarDescontinuacao({
+        res: json({ ok: true, ...resultado }),
+        tipo,
+        versao: envelope.versao ?? 1,
+        registro: opts.registro,
+        logErro: opts.logErro,
+        edge: 'tarefas-inbox',
+      });
     } catch (erro) {
       // 500 = o remetente tenta de novo; a trava 1 garante que a nova tentativa não duplica.
       registradorDe(opts.logErro)('tarefas-inbox: falha ao processar', tipo, evento_id, motivoDoErro(erro));

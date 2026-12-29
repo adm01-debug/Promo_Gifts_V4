@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/primeira_peca.registrada/v1",
+  "title": "A primeira peca esta pronta para aprovar",
+  "description": "Evento 23 da matriz (DD-39): toda O.S. tem primeira peca. Cobre gravacao.primeira_peca_pronta e compra.primeira_peca_pronta do manual. Regra 19: vendedor e coordenacao de criacao decidem em 4 horas uteis; o cliente tambem quando exige_cliente.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "primeira_peca_id",
+        "champions_pedido_id",
+        "champions_item_id"
+      ],
+      "properties": {
+        "primeira_peca_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "peca reprovada gera outra, com id novo"
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_os_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fast_ordem_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "na registrada, o vendedor do pedido; na decidida, quem decidiu"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "origem",
+        "registrada_em",
+        "fotos"
+      ],
+      "properties": {
+        "origem": {
+          "type": "string",
+          "enum": [
+            "gravacao",
+            "fornecedor"
+          ]
+        },
+        "registrada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "fotos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "endereco interno da foto"
+          },
+          "minItems": 1
+        },
+        "exige_cliente": {
+          "type": "boolean"
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_nome": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

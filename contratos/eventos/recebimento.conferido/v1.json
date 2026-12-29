@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/recebimento.conferido/v1",
+  "title": "Recebimento da compra conferido no estoque",
+  "description": "Evento 21 da matriz de integracoes. Dono: Estoki_V2. O recebimento da compra foi conferido no estoque; para produto liso, sem triagem, e o gatilho do saldo do fornecedor no Finance. So ids, datas, numeros e codigos: nenhum texto livre, dado pessoal ou preco.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id",
+        "estoki_recebimento_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estoki_recebimento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "conferido_em",
+        "com_divergencia"
+      ],
+      "properties": {
+        "conferido_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "com_divergencia": {
+          "type": "boolean"
+        },
+        "volumes_recebidos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quantidade_recebida": {
+          "type": "number",
+          "minimum": 0
+        },
+        "compra_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero da compra (OC) como as pessoas falam, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

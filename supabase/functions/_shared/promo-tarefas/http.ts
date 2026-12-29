@@ -60,9 +60,9 @@ export function registradorDe(injetado?: LogErro): LogErro {
   return injetado ?? console.error;
 }
 
-// SQLSTATE (23505, 42P01) e PostgREST (PGRST116). Só maiúsculas/dígitos:
-// um CPF solto (12345678909) não passa como se fosse código.
-const CODIGO_DE_BANCO = /^[A-Z][A-Z0-9]{4,7}$/;
+// SQLSTATE (23505, 42P01 — sempre 5 caracteres) e PostgREST (PGRST116). Só
+// maiúsculas/dígitos: um CPF solto (12345678909) não passa como se fosse código.
+const CODIGO_DE_BANCO = /^[A-Za-z0-9]{5,8}$/;
 const MOTIVO = /^[a-z][a-z0-9_]{2,39}$/;
 
 /**

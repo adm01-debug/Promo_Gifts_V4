@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/os.aberta/v1",
+  "title": "Item do pedido abre a O.S. de arte no Design",
+  "description": "Evento 12 da matriz de integracoes. Dono: Promo_Champions_V2.1.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "champions_item_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_os_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_produto_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_area_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "prazo"
+      ],
+      "properties": {
+        "prazo": {
+          "type": "string",
+          "format": "date-time",
+          "description": "prazo da arte"
+        },
+        "observacoes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tecnica": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero do pedido como as pessoas falam, para o titulo da tarefa"
+        },
+        "item_nome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "nome do item, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

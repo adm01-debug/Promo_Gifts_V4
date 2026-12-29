@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/tarefa.atrasada/v1",
+  "title": "Tarefa aberta e atrasada, apurada uma vez por dia util pelo sistema dono (DD-88)",
+  "description": "Evento 46 da matriz. Dono: promo-tarefas (sistema dono da tarefa). Destinos: Task_Gifts_V2 (consumidor de pontos, recebe DIRETO do sistema dono, nao via Zapp) e Zapp_Web_V2. Penalidade DIARIA: public.tarefas_varrer_atrasos() roda em dia util (pg_cron 'promo-tarefas-varrer-atrasos', 08:15 de Brasilia) e publica um evento por tarefa com status fora de done/cancelled e prazo vencido; a chave tarefa:{id}:atraso:{dia} (dia = AAAA-MM-DD local) faz a segunda varredura do mesmo dia nao duplicar. Fim de semana e feriado do espelho nao geram evento. Sem destino ativo que assine tarefa.atrasada a varredura nao publica nada. Atraso medido pelo DONO na regua de tarefas_prazo_horas_uteis (fuso America/Sao_Paulo, expediente 08:00-18:00 seg-sex, feriados do espelho tarefa_feriados; espelho vazio = horas corridas). O consumidor NUNCA recalcula. NULABILIDADE: `required` neste kit significa NAO-NULO (edge/_shared/promo-tarefas/contrato.ts); os opcionais vem AUSENTES quando nao ha valor (o produtor usa jsonb_strip_nulls).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "tarefa_dono_id"
+      ],
+      "properties": {
+        "tarefa_dono_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "tarefas.id no sistema dono."
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Responsavel da tarefa (colaborador do DP V3). Ausente quando a tarefa esta sem responsavel."
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "atraso_horas_uteis",
+        "dia",
+        "dias_uteis_atraso",
+        "prazo",
+        "sistema_dono",
+        "tipo",
+        "titulo",
+        "versao_dono"
+      ],
+      "properties": {
+        "sistema_dono": {
+          "type": "string",
+          "minLength": 1,
+          "description": "tarefas.sistema: qual sistema e o dono da tarefa (tambem e a origem do envelope)."
+        },
+        "versao_dono": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "tarefas.versao depois da mudanca; entra na chave de negocio."
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "tarefas.tipo (tipo da tarefa, ex.: pagar_fornecedor). Quem pontua decide a regra por este campo."
+        },
+        "origem": {
+          "type": "string",
+          "enum": [
+            "regra",
+            "propria",
+            "atribuida"
+          ],
+          "description": "Origem da tarefa (0.15.1), calculada pelo dono no momento do evento: 'regra' = nasceu de regra ou sem criador; 'propria' = a pessoa criou para si mesma (criado_por = responsavel); 'atribuida' = criada por uma pessoa para outra ou para a fila. Regra de negocio: tarefa 'propria' NAO da ponto nem penalidade. Ausente so em produtor anterior a 0.15.1: quem pontua trata ausente como 'propria' (nao pontua)."
+        },
+        "prazo": {
+          "type": "string",
+          "format": "date-time",
+          "description": "tarefas.prazo (sempre presente: so tarefa com prazo atrasa)."
+        },
+        "dia": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Inicio (00:00, America/Sao_Paulo) do dia util apurado. Um evento por tarefa por dia util."
+        },
+        "dias_uteis_atraso": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Dias uteis iniciados depois do prazo ate o dia apurado, inclusive: conta o dia util D quando D 08:00 (abertura do expediente) ja e depois do prazo. Sobe 1 por dia util; so ha evento com 1 ou mais. Prazo vencido antes das 08:00 conta o proprio dia; vencido depois das 08:00 so gera evento a partir do dia util seguinte, com 1."
+        },
+        "atraso_horas_uteis": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Horas uteis entre o prazo e o momento da varredura (tarefas_horas_uteis_entre), 2 casas."
+        },
+        "responsavel_colaborador_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "tarefas.responsavel_id. Ausente = tarefa sem responsavel: ninguem pontua."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "tipo": "lead.captado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "lead_captado_id": "conversa-901",
+      "zapp_conversa_id": "conversa-901"
+    },
+    "dados": {
+      "captado_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "zapp",
+      "canal": "whatsapp",
+      "telefone": "11900000000",
+      "empresa": "Empresa Exemplo"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "lead_captado_id": "conversa-901"
+    },
+    "dados": {
+      "captado_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "zapp",
+      "canal": "whatsapp",
+      "cpf": "00000000000"
+    }
+  },
+  "por_que_invalido": "dados.cpf: documento de pessoa fisica nao entra no aviso"
+}

@@ -15,9 +15,11 @@ function erro(r: { erros: string[] }): string {
   return r.erros.join(' | ');
 }
 
-Deno.test('o registro tem os 39 contratos da espinha e dos acrescimos', () => {
+Deno.test('o registro tem os 104 contratos da espinha e dos acrescimos', () => {
   const tipos = tiposRegistrados();
-  assertEquals(tipos.length, 39);   // 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1
+  // Sincronizado de Promo_Tarefas_Integra-o_Sistemas/contratos/registro.json em 2026-12-27.
+  // A main tinha 63 contratos; o kit evoluiu para 104 e nenhum contrato antigo saiu.
+  assertEquals(tipos.length, 104);   // 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1 + os novos do kit
   for (
     const t of [
       'orcamento.criado', 'pedido.criado', 'os.aberta', 'os.fechada', 'compra.emitida',
@@ -632,7 +634,8 @@ const TAREFA_CONCLUIDA = {
 };
 
 Deno.test('tarefa.concluida v2 e tarefa.cancelada v2: o payload da ponte passa', () => {
-  assertEquals(registroDo('tarefa.concluida', 2)?.destinos, ['Task_Gifts_V2', 'Zapp_Web_V2']);
+  // Promo_360 entrou nos destinos na etapa 138 do kit (0.20.7): o indicador lê a ponte.
+  assertEquals(registroDo('tarefa.concluida', 2)?.destinos, ['Task_Gifts_V2', 'Zapp_Web_V2', 'Promo_360']);
   const c = validarContrato('tarefa.concluida', 2, TAREFA_CONCLUIDA);
   assertEquals(c.ok, true, erro(c));
   const x = validarContrato('tarefa.cancelada', 2, {

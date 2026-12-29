@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.alterado/v1",
+  "title": "Pedido alterado depois de comecar: quem ja gastou precisa saber o que fazer com o sinal",
+  "description": "Evento 33 da matriz de integracoes. Dono: Promo_Champions_V2.1.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "champions_item_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_os_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fast_ordem_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_coleta_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "fase_em_que_cancelou",
+        "motivo",
+        "custo_incorrido",
+        "destino_do_sinal"
+      ],
+      "properties": {
+        "fase_em_que_cancelou": {
+          "type": "string",
+          "minLength": 1,
+          "description": "arte, compra, gravacao, expedicao, transporte"
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "custo_incorrido": {
+          "type": "number",
+          "description": "quanto ja foi gasto; 0 quando nada foi gasto, nunca ausente"
+        },
+        "destino_do_sinal": {
+          "type": "string",
+          "enum": [
+            "devolver",
+            "retido",
+            "credito_cliente",
+            "abater_em_outro_pedido"
+          ]
+        },
+        "alterado_para": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "quantidade": {
+              "type": "number"
+            },
+            "prazo": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

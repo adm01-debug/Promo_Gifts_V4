@@ -1,0 +1,36 @@
+{
+  "tipo": "comissao.apurada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_comissao_id": "00000110-0000-4000-8000-000000000000",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "papel": "closer",
+      "situacao": "firme",
+      "percentual": 4,
+      "base_calculo": 12150.5,
+      "valor": 486.02,
+      "apurada_em": "2027-01-11T13:00:00Z",
+      "firme_em": "2027-01-26"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_comissao_id": "00000110-0000-4000-8000-000000000000",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "papel": "closer",
+      "situacao": "estornada",
+      "percentual": 4,
+      "base_calculo": 12150.5,
+      "valor": -486.02,
+      "apurada_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.valor: estorno vai com valor positivo e situacao estornada"
+}

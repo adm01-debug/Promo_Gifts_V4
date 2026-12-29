@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/produto.variante.indisponivel/v1",
+  "title": "Fornecedor deixou de vender a variante: estoque zero no Gifts, nunca apagada (2.6)",
+  "description": "Evento 33 da matriz de integracoes. Dono: Promo_Gifts_V4.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "gifts_produto_id",
+        "gifts_variante_id",
+        "singu_fornecedor_id"
+      ],
+      "properties": {
+        "gifts_produto_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_variante_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "sku",
+        "variante",
+        "fornecedor",
+        "visto_em_carga"
+      ],
+      "properties": {
+        "sku": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variante": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fornecedor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visto_em_carga": {
+          "type": "string",
+          "format": "date-time",
+          "description": "quando a carga do fornecedor deixou de trazer a variante"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

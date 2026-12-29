@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/tarefa.concluida/v1",
+  "title": "Tarefa concluida no sistema dono (DD-88)",
+  "description": "Evento 46 da matriz de integracoes. Dono: promo-tarefas (sistema dono da tarefa).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "tarefa_dono_id"
+      ],
+      "properties": {
+        "tarefa_dono_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_os_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "sistema_dono",
+        "versao_dono",
+        "titulo"
+      ],
+      "properties": {
+        "sistema_dono": {
+          "type": "string",
+          "minLength": 1,
+          "description": "qual sistema e o dono da tarefa"
+        },
+        "versao_dono": {
+          "type": "integer",
+          "description": "versao da tarefa no dono; o Zapp manda versao_esperada nos comandos"
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "situacao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "responsavel_colaborador_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prazo": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

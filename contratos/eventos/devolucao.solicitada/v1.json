@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/devolucao.solicitada/v1",
+  "title": "O cliente vai devolver ou trocar",
+  "description": "Etapa P43 da jornada. O vendedor abre; o Loggi busca (coletar = true), o Estoki confere, o Supply aciona o fornecedor quando a culpa e dele e o Finance espera antes de cobrar.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_devolucao_id",
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_devolucao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_nf_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_entrega_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "pedido_numero",
+        "solicitada_em",
+        "total",
+        "motivo_codigo",
+        "itens"
+      ],
+      "properties": {
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "solicitada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "total": {
+          "type": "boolean",
+          "description": "true = o pedido inteiro; estorna a comissao"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "enum": [
+            "defeito_fabricacao",
+            "erro_gravacao",
+            "item_errado",
+            "quantidade_errada",
+            "avaria_transporte",
+            "atraso",
+            "desistencia",
+            "outro"
+          ]
+        },
+        "desfecho_pedido": {
+          "type": "string",
+          "enum": [
+            "reposicao",
+            "conserto",
+            "credito",
+            "reembolso"
+          ]
+        },
+        "coletar": {
+          "type": "boolean"
+        },
+        "coleta": {
+          "type": "object",
+          "required": [
+            "logradouro",
+            "numero",
+            "bairro",
+            "cidade",
+            "uf",
+            "cep"
+          ],
+          "properties": {
+            "logradouro": {
+              "type": "string",
+              "minLength": 1
+            },
+            "numero": {
+              "type": "string",
+              "minLength": 1,
+              "description": "'S/N' quando nao ha"
+            },
+            "complemento": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bairro": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cidade": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uf": {
+              "type": "string",
+              "minLength": 2,
+              "description": "sigla do estado"
+            },
+            "cep": {
+              "type": "string",
+              "minLength": 8,
+              "description": "so digitos"
+            },
+            "municipio_ibge": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "description": "ausente = o endereco da entrega"
+        },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "quantidade"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

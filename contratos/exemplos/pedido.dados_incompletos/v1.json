@@ -1,0 +1,29 @@
+{
+  "tipo": "pedido.dados_incompletos",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "verificado_em": "2027-01-11T13:00:00Z",
+      "faltas": [
+        "cnpj",
+        "endereco_entrega"
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "verificado_em": "2027-01-11T13:00:00Z",
+      "faltas": []
+    }
+  },
+  "por_que_invalido": "dados.faltas: lista vazia; sem falta o aviso certo e pedido.formalizado"
+}

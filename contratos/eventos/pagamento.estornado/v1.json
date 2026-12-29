@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pagamento.estornado/v1",
+  "title": "Um pagamento a fornecedor voltou",
+  "description": "Par de pagamento.efetuado: o comprovante daquele pagamento_id deixou de valer e o Supply nao pode mais mostra-lo como pago. Pagar de novo e outro pagamento.efetuado, com pagamento_id novo.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_titulo_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "pagamento_id",
+        "parcela_numero",
+        "valor",
+        "estornado_em"
+      ],
+      "properties": {
+        "pagamento_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o mesmo de pagamento.efetuado"
+        },
+        "parcela_numero": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "valor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "estornado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

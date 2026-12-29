@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/champions.pedido.status/v1",
+  "title": "Etapa e prazo do pedido para a tela de quem atende o cliente",
+  "description": "Evento 42 da matriz de integracoes. Dono: Promo_Champions_V2.1.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zapp_conversa_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "etapa",
+        "prazo_situacao"
+      ],
+      "properties": {
+        "etapa": {
+          "type": "string",
+          "minLength": 1,
+          "description": "etapa atual na jornada"
+        },
+        "prazo_situacao": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "risco",
+            "atrasado"
+          ]
+        },
+        "previsao_entrega": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "atualizado_em": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
