@@ -54,7 +54,8 @@ function chamarRpc(servico: SupabaseClient, corpo: z.infer<typeof Body>) {
 export function criarHandler(deps: {
   servico: () => SupabaseClient;
   autorizar: (req: Request, servico: SupabaseClient) => Promise<boolean>;
-  limitador: () => RateLimiter;
+  /** Devolver `null` desliga o limite (usado só no teste da autorização). */
+  limitador: () => Pick<RateLimiter, 'check'> | null;
 }) {
   return async function handler(req: Request): Promise<Response> {
     const preflight = handleCorsPreflight(req, { public: true });
@@ -75,7 +76,11 @@ export function criarHandler(deps: {
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       req.headers.get('cf-connecting-ip') ||
       'unknown';
-    const rl = await deps.limitador().check(`${ip}:${op}`);
+    const rl = (await deps.limitador()?.check(`${ip}:${op}`)) ?? {
+      allowed: true,
+      remaining: 1,
+      resetAt: 0,
+    };
     if (!rl.allowed) {
       const retryAfter = Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000));
       return log.respond(
