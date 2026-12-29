@@ -31,6 +31,7 @@ import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
 import { supabase } from '@/integrations/supabase/client';
 import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons';
+import { fetchExternalProviders } from '@/lib/auth/provider-status';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { isSupabaseLighthousePlaceholder } from '@/lib/env/supabase-placeholder';
 import { loginSchema, isWeakPassword, type LoginFormData } from '@/lib/validations';
@@ -115,6 +116,21 @@ export default function Auth() {
   const handleRetryGoogle = useCallback(() => {
     setSocialError(null);
     googleRetryRef.current?.();
+  }, []);
+
+  // E049 — o botão "Entrar com Google" só aparece com o provedor realmente
+  // ligado no Supabase Auth. Antes, ele era montado sempre e o vendedor só
+  // descobria no clique ("provider is not enabled"). O padrão é `false`:
+  // enquanto a leitura não termina — ou se ela falhar — não há botão.
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    fetchExternalProviders().then((providers) => {
+      if (!cancelled) setGoogleEnabled(providers.google);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Captura `?error=` vindo do SSOCallbackPage (Google falhou) e exibe o
@@ -682,16 +698,20 @@ export default function Auth() {
                       </div>
                     </div>
                   )}
-                  <div className="relative mb-6 mt-2">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t border-white/10" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-[#030508] px-2 text-white/30 backdrop-blur-xl">ou</span>
-                    </div>
-                  </div>
+                  {googleEnabled && (
+                    <>
+                      <div className="relative mb-6 mt-2">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t border-white/10" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-[#030508] px-2 text-white/30 backdrop-blur-xl">ou</span>
+                        </div>
+                      </div>
 
-                  <SocialLoginButtons onError={handleSocialError} retryRef={googleRetryRef} />
+                      <SocialLoginButtons onError={handleSocialError} retryRef={googleRetryRef} />
+                    </>
+                  )}
 
                   <form
                     onSubmit={loginForm.handleSubmit(handleLogin)}
