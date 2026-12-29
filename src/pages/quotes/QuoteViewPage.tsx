@@ -283,9 +283,6 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
-              quoteId={quote.id}
-              quoteNumber={quote.quote_number}
-              quoteStatus={quote.status}
               issuerCompany={{
                 companies: issuerCompany.companies,
                 selectedId: issuerCompany.selectedId,
