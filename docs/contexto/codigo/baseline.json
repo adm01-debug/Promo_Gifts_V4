@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "55b20ba7476dc154ad535c68dd663c1ee5890ddf",
+  "commit": "8d773553b026f3665db7982bd018853fb962a4d0",
   "branch": "main",
-  "data_commit": "2026-12-29T03:06:53Z",
+  "data_commit": "2026-12-29T03:27:16Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8d773553",
+    "data": "2026-12-29",
+    "assunto": "chore(main): release gifts-store 1.30.0 (#5432)"
+   },
    {
     "sha": "55b20ba7",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "ddd9c3e1",
     "data": "2026-12-26",
     "assunto": "feat(quotes): botao de enviar orcamento ao cliente com cadencia (#6012)"
-   },
-   {
-    "sha": "1f84d8b3",
-    "data": "2026-12-26",
-    "assunto": "fix(edge-fn): vendedor do CRM por vinculo canonico (#6009)"
    }
   ],
-  "arquivos_mudados_7d": 737,
+  "arquivos_mudados_7d": 739,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
@@ -250,6 +250,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
     "mudancas": 5
    },
@@ -271,10 +275,6 @@
    },
    {
     "arquivo": ".env.example",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "CHANGELOG.md",
     "mudancas": 4
    },
    {
@@ -301,14 +301,14 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 272
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 14
+    "commits": 271
    },
    {
     "autor": "github-actions[bot]",
+    "commits": 15
+   },
+   {
+    "autor": "dependabot[bot]",
     "commits": 14
    }
   ]

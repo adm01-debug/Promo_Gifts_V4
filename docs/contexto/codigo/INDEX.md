@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `55b20ba7476dc154ad535c68dd663c1ee5890ddf` (2026-12-29T03:06:53Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8d773553b026f3665db7982bd018853fb962a4d0` (2026-12-29T03:27:16Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -730,16 +730,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59677 nós · 102010 arestas · 3297 comunidades · grafo do commit `55b20ba7`
-- comunidades maiores: ref_components (1090), vitest (987), ref_integrations (692), ref_lib (656), @tanstack/react-query (534), ref_node_child_process (521), react (516), ref_hooks (487), react-router-dom (467), ref_node_fs (459), ref_types (426), sonner (389)
+- 59680 nós · 102013 arestas · 3291 comunidades · grafo do commit `8d773553`
+- comunidades maiores: vitest (1337), ref_components (1034), react (743), @tanstack/react-query (565), ref_integrations (515), ref_lib (490), ref_node_child_process (483), ref_types (460), ref_node_fs (431), sonner (430), react-router-dom (425), ref_utils (345)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (94)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (33)
-- package.json (20)
-- package-lock.json (17)
+- package.json (21)
+- package-lock.json (18)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (13)
 - src/integrations/supabase/types.ts (12)
 - docs/coordenacao/conflitos-semanticos.md (10)
@@ -749,8 +749,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/routes/lazy-pages.ts (7)
 - supabase/baseline/20261224231000_cron_jobs.json (7)
 - scripts/automation.config.json (6)
+- CHANGELOG.md (5)
 - src/components/quotes/QuoteApprovalLinkDialog.tsx (5)
-- src/pages/quotes/QuoteViewPage.tsx (5)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1186,7 +1186,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/PULL_REQUEST_TEMPLATE.md` (112 linhas)
 - `.github/SENTINEL_CHANGELOG.md` — Sentinel Changelog (188 linhas)
 - `AGENTS.md` — AGENTS.md — Promo Gifts V4 (129 linhas)
-- `CHANGELOG.md` — Changelog (3260 linhas)
+- `CHANGELOG.md` — Changelog (3385 linhas)
 - `CI_PROVA_P33.md` — CI_PROVA_P33.md — Prova Final de Conclusão CI (Sessão P33, 2026-10-30) (97 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Guia de Contribuição (299 linhas)
@@ -1354,9 +1354,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/notifications-module-audit.md` — Auditoria — Módulo "Notificações de Estoque" (sino do header) (110 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — inventário e prova (1148 linhas)
 - subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (35), docs/estado (27), docs/redeploy (27), docs/plans (25), docs/db (16), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/runbooks (10), docs/architecture (9), docs/pendencias (9), docs/plano-execucao-2026-12-25 (8), docs/auditoria (6), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/reports (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/INCIDENTS (2), docs/auditoria-design (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/graphify (1), docs/incidents (1), docs/integracoes (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
-- CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
+- CHANGELOG topo: [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-29 `8d773553` chore(main): release gifts-store 1.30.0 (#5432)
 - 2026-12-29 `55b20ba7` chore(ci): métricas semanais 2026-W53 (#6082)
 - 2026-12-28 `0dc44998` chore: ratchet semanal — baselines melhoradas (#6083)
 - 2026-12-28 `67d62a36` chore: inventário do estado real 2026-W53 (#6088)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `41658d49` fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)
 - 2026-12-26 `140d7868` chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)
 - 2026-12-26 `b451f40c` chore(deps)(deps): bump the production-minor-patch group with 35 updates (#5617)
-- 2026-12-26 `61910dbc` chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates (#5890)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

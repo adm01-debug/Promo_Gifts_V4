@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "55b20ba7476dc154ad535c68dd663c1ee5890ddf",
+  "sha": "8d773553b026f3665db7982bd018853fb962a4d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 03:26 UTC",
+  "generated_at": "2026-12-29 03:31 UTC",
   "files_total": 13335,
   "code_files": 11008,
   "code_lines": 1577103
@@ -606277,10 +606277,22 @@
   }
  },
  "git": {
-  "sha": "55b20ba7476dc154ad535c68dd663c1ee5890ddf",
+  "sha": "8d773553b026f3665db7982bd018853fb962a4d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8d77355",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.30.0 (#5432)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "55b20ba",
     "date": "2026-12-29",
@@ -606892,48 +606904,19 @@
      "supabase/rollbacks/20261227090000_rollback.sql",
      "supabase/rollbacks/20261227140000_rollback.sql"
     ]
-   },
-   {
-    "sha": "db201e7",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(edge-fn): contratos Zod compartilhados nas edges de auth (#5991)",
-    "files": [
-     "supabase/functions/_shared/contracts/legacy-compat.ts",
-     "supabase/functions/_shared/contracts/schemas/check-login.ts",
-     "supabase/functions/_shared/contracts/schemas/log-login-attempt.ts",
-     "supabase/functions/_shared/contracts/schemas/secrets-manager.ts",
-     "supabase/functions/_shared/contracts/schemas/verify-2fa-token.ts",
-     "supabase/functions/check-login/index.ts",
-     "supabase/functions/e2e-cleanup/index.mockups.test.ts",
-     "supabase/functions/e2e-cleanup/index.ts",
-     "supabase/functions/log-login-attempt/index.ts",
-     "supabase/functions/log-login-attempt/index_test.ts",
-     "supabase/functions/manage-users/index.ts",
-     "supabase/functions/mcp-server/contract_test.ts",
-     "supabase/functions/rls-matrix-export/index.ts",
-     "supabase/functions/secrets-manager/index.ts",
-     "supabase/functions/step-up-verify/index.ts",
-     "supabase/functions/tests/auth-contract_test.ts",
-     "supabase/functions/tests/handler-contract_test.ts",
-     "supabase/functions/verify-2fa-token/index.ts",
-     "supabase/functions/webhook-dispatcher/index.ts",
-     "tests/contracts/auth-endpoints.contract.test.ts",
-     "tests/contracts/version-matrix.contract.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
+    6
+   ],
+   [
+    "package-lock.json",
     5
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
-   ],
-   [
-    "package-lock.json",
     4
    ],
    [

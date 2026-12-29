@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release gifts-store 1.30.0 (#5432)",
    "chore(ci): métricas semanais 2026-W53 (#6082)",
    "chore: ratchet semanal — baselines melhoradas (#6083)",
    "chore: inventário do estado real 2026-W53 (#6088)",
-   "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)",
-   "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)"
+   "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
