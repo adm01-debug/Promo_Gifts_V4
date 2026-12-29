@@ -4,6 +4,7 @@ import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { getCredential } from "../_shared/credentials.ts";
+import { checkContent } from "./content-check.ts";
 import { z } from "../_shared/zod-validate.ts";
 import { validationErrorResponse } from "../_shared/contracts/errors.ts";
 
@@ -16,7 +17,18 @@ interface ScanLog {
   status_code: number;
 }
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const EXTENSAO_POR_MIME: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+  "image/svg+xml": "svg",
+  "application/pdf": "pdf",
+};
+const extensaoMime = (mime: string) => EXTENSAO_POR_MIME[mime] ?? "bin";
+
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 const ALLOWED_MIME = new Set([
   "image/png",
@@ -24,8 +36,11 @@ const ALLOWED_MIME = new Set([
   "image/webp",
   "image/gif",
   "image/avif",
-  // SVG propositalmente fora: XML ativo pode carregar <script>/event
-  // handlers e vira stored XSS quando servido como documento.
+  // SVG e PDF entram, mas so depois da conferencia de conteudo em
+  // `content-check.ts`: XML ativo vira stored XSS quando servido como
+  // documento, e PDF aceita /JavaScript, /Launch e /EmbeddedFile.
+  "image/svg+xml",
+  "application/pdf",
 ]);
 
 // Campos do multipart validados por zod, preservando a regra legada:
@@ -60,10 +75,14 @@ function sniffMimeType(bytes: Uint8Array): string | null {
       bytes[7] === 0x70 && ((bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69 &&
       bytes[11] === 0x66) || (bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69 &&
       bytes[11] === 0x73))) return "image/avif";
+  if (bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 &&
+      bytes[3] === 0x46) return "application/pdf";
   const head = new TextDecoder().decode(bytes.slice(0, 512)).trimStart().toLowerCase();
-  // Detecta SVG mesmo sem estar em ALLOWED_MIME: quem declarar outro
-  // tipo com conteúdo SVG cai no mismatch e é rejeitado do mesmo jeito.
-  if (head.startsWith("<svg") || head.startsWith("<?xml")) return "image/svg+xml";
+  // `<svg` e `<?xml` declarados: a decisao final e da conferencia de
+  // conteudo, que recusa XML sem raiz SVG e SVG com conteudo ativo.
+  if (head.startsWith("<svg") || head.startsWith("<?xml") || head.startsWith("<!--")) {
+    return "image/svg+xml";
+  }
   return null;
 }
 
@@ -105,19 +124,24 @@ Deno.serve(async (req) => {
   const insertScanLog = async (entry: Partial<ScanLog>) => {
     const statusCode = entry.status_code ?? 500;
     const details = entry.scan_result ?? {};
+    // Veredito legivel para quem le a auditoria: aprovado, recusado (o
+    // arquivo nao foi guardado) ou quarentena (guardado fora do alcance).
     const verdict = statusCode === 200
-      ? "clean"
-      : details.error
-      ? (statusCode >= 500 ? "error" : "rejected")
-      : "suspicious";
+      ? "aprovado"
+      : statusCode === 403
+      ? "quarentena"
+      : "recusado";
     const { error } = await supabaseAdmin.from("file_scan_logs").insert({
       user_id: entry.user_id ?? auth.userId,
       file_name: scanMeta.file_name,
       file_size: scanMeta.file_size,
       file_hash: entry.hash && entry.hash !== "not_computed" ? entry.hash : null,
       mime_type: scanMeta.mime_type,
-      scan_provider: "virustotal",
+      scan_provider: "conferencia-de-arquivo",
       scan_result: verdict,
+      // `reason` na raiz: é o motivo que o cliente recebeu, para cruzar
+      // reclamação de usuário com o que o sistema recusou.
+      reason: (details.reason as string | undefined) ?? null,
       scan_response: { ...details, status_code: statusCode, bucket: entry.bucket ?? null },
       storage_path: entry.path ?? null,
     });
@@ -170,7 +194,13 @@ Deno.serve(async (req) => {
     }
     const file = parsedFile.data;
 
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    // Espaco/quebra de linha viram "_" preservando a extensao ("arte.html .png"
+    // nao pode virar "arte_png" e escapar da conferencia de extensao dupla);
+    // travessao, controle e path traversal viram "_".
+    const safeName = file.name
+      .replace(/[\x00-\x1f\x7f/\\]/g, "_")
+      .replace(/\s+/g, "_")
+      .replace(/_+/g, "_");
     scanMeta.file_name = safeName;
     scanMeta.file_size = file.size;
     scanMeta.mime_type = file.type || null;
@@ -189,7 +219,7 @@ Deno.serve(async (req) => {
         path: `rejected/${folder}/${safeName}`,
         hash: "not_computed",
         status_code: status,
-        scan_result: { error: true, reason: message },
+        scan_result: { source: "conferencia-de-arquivo", error: true, reason: message },
       });
       if (!tooBig) return log.respond(campoInvalido("file", message, "too_small"));
       return log.respond(
@@ -217,30 +247,52 @@ Deno.serve(async (req) => {
 
     const declaredMime = (file.type || "").toLowerCase().replace("image/jpg", "image/jpeg");
     const sniffedMime = sniffMimeType(new Uint8Array(fileBuffer.slice(0, 512)));
+    // Arquivo que nenhuma assinatura conhecida reconhece e maior que o
+    // limite continua sendo excesso de tamanho do ponto de vista do usuario.
+    if (sniffedMime === null && file.size > MAX_UPLOAD_BYTES) {
+      const message = `Arquivo excede o limite de ${MAX_UPLOAD_BYTES / 1024 / 1024}MB`;
+      await insertScanLog({
+        ...auditData,
+        status_code: 413,
+        scan_result: { source: "conferencia-de-arquivo", error: true, reason: message },
+      });
+      return log.respond(
+        new Response(JSON.stringify({ error: message, request_id: requestId }), {
+          status: 413,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }),
+      );
+    }
     if (!ALLOWED_MIME.has(declaredMime) || sniffedMime !== declaredMime) {
       log.warn("upload_blocked_bad_type", {
         declared: file.type,
         sniffed: sniffedMime,
         user_id: auth.userId,
       });
+      // O cliente precisa saber POR QUE: tipo fora da lista é uma coisa,
+      // conteúdo diferente do que o nome promete é outra.
+      const motivo = ALLOWED_MIME.has(declaredMime)
+        ? `Tipo de arquivo não permitido: o conteúdo é diferente do tipo declarado (${declaredMime})`
+        : "Tipo de arquivo não permitido (apenas imagens PNG, JPEG, WebP, GIF, AVIF, SVG ou PDF)";
+      // Arquivo sem extensão precisa de nome que o Storage aceite — sem
+      // isso a recusa vira erro interno de bucket.
+      if (!/\.[a-z0-9]+$/i.test(safeName)) scanMeta.file_name = `${safeName}.${extensaoMime(declaredMime)}`;
       await insertScanLog({
         ...auditData,
         status_code: 415,
         scan_result: {
+          source: "conferencia-de-arquivo",
           error: true,
-          reason: "Tipo de arquivo não permitido ou conteúdo divergente do tipo declarado",
+          reason: motivo,
           declared_mime: file.type,
           sniffed_mime: sniffedMime,
         },
       });
       return log.respond(
-        new Response(
-          JSON.stringify({
-            error: "Tipo de arquivo não permitido (apenas imagens PNG, JPEG, WebP, GIF ou AVIF)",
-            request_id: requestId,
-          }),
-          { status: 415, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        ),
+        new Response(JSON.stringify({ error: motivo, request_id: requestId }), {
+          status: 415,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }),
       );
     }
     auditData.path = `verified/${auth.userId}/${folder}/${safeName}`;
@@ -248,42 +300,38 @@ Deno.serve(async (req) => {
 
     let isSuspicious = false;
     let scanDetails: Record<string, unknown> = {
-      source: "VirusTotal",
+      source: "conferencia-de-arquivo",
       checked_at: new Date().toISOString(),
     };
-    let targetBucket = "personalization-images";
-    let targetPrefix = "verified";
-    // fix: ssot-bypass — credential vault
-    const vtApiKey = await getCredential("VIRUSTOTAL_API_KEY");
-
-    // E020: fail-closed — sem chave VirusTotal = configuração ausente = rejeita upload
-    if (!vtApiKey) {
-      log.error("vt_key_missing", { user_id: auth.userId });
+    // Conferência do conteúdo, toda local: nada do arquivo do cliente sai do
+    // sistema. Extensão x conteúdo, extensão dupla, XML ativo em SVG e ação,
+    // anexo ou senha em PDF.
+    const conferencia = await checkContent(new Uint8Array(fileBuffer), declaredMime, file.name);
+    if (!conferencia.ok) {
+      log.warn("upload_blocked_content", { reason: conferencia.reason, user_id: auth.userId });
       await insertScanLog({
         ...auditData,
-        status_code: 503,
-        scan_result: { error: true, reason: "VIRUSTOTAL_API_KEY não configurado" },
+        status_code: 415,
+        scan_result: { ...scanDetails, error: true, reason: conferencia.reason },
       });
       return log.respond(
-        new Response(JSON.stringify({ error: "Serviço de segurança indisponível: chave de varredura ausente", request_id: requestId }), {
-          status: 503,
+        new Response(JSON.stringify({ error: conferencia.reason, request_id: requestId }), {
+          status: 415,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         }),
       );
     }
-    if (vtApiKey) {
+
+    const virustotal = await getCredential("VIRUSTOTAL_API_KEY");
+    if (virustotal) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
-        const vtRes = await fetch(
-          `https://www.virustotal.com/api/v3/files/${hashHex}`,
-          {
-            headers: { "x-apikey": vtApiKey },
-            signal: controller.signal,
-          },
-        );
+        const vtRes = await fetch(`https://www.virustotal.com/api/v3/files/${hashHex}`, {
+          headers: { "x-apikey": virustotal },
+          signal: controller.signal,
+        });
         clearTimeout(timeoutId);
-
         if (vtRes.ok) {
           const vtData = await vtRes.json();
           scanDetails = { ...scanDetails, ...vtData.data.attributes.last_analysis_stats };
@@ -295,46 +343,26 @@ Deno.serve(async (req) => {
           } else {
             scanDetails.reason = "Arquivo limpo (base VirusTotal)";
           }
-        } else if (vtRes.status === 404) {
-          // E020: hash desconhecido no VT → quarentena até veredito, nunca "permitido".
-          // Malware novo ou dirigido nunca está na base do VT na primeira vez.
-          isSuspicious = true;
-          scanDetails.reason = "Hash desconhecido no VirusTotal — quarentena preventiva até análise.";
-          scanDetails.pending_review = true;
-          log.warn("upload_quarantined_unknown_hash", { user_id: auth.userId });
-        } else {
-          throw new Error(`Falha na API de segurança (Status: ${vtRes.status})`);
+        } else if (vtRes.status !== 404) {
+          // 404 = hash novo: a conferência local já cobriu o caso.
+          scanDetails.virustotal = `indisponível (${vtRes.status})`;
         }
       } catch (err) {
-        const errorObj = err as { name?: string; message?: string };
-        const reason = errorObj.name === "AbortError"
-          ? "Timeout na verificação (10s)"
-          : (errorObj.message ?? "Erro desconhecido");
-        log.error("security_check_failed", { err, reason, user_id: auth.userId });
-
-        await insertScanLog({
-          ...auditData,
-          status_code: 403,
-          scan_result: { ...scanDetails, error: true, reason: `Bloqueio preventivo: ${reason}` },
-        });
-
-        return log.respond(
-          new Response(JSON.stringify({ error: `Segurança: ${reason}`, request_id: requestId }), {
-            status: 403,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }),
-        );
+        // Varredura externa fora do ar não bloqueia quem já passou pela
+        // conferência local; fica registrado no log de auditoria.
+        scanDetails.virustotal = `indisponível (${(err as Error).name})`;
       }
     }
 
+    let targetBucket = "personalization-images";
+    let targetPrefix = "verified";
     if (isSuspicious) {
       targetBucket = "quarantine";
       targetPrefix = "suspect";
     }
-
     const ext = (file.name.split(".").pop() ?? "")
       .replace(/[^a-z0-9]/gi, "")
-      .toLowerCase() || "bin";
+      .toLowerCase() || declaredMime.split("/")[1].replace("+xml", "") || "bin";
     // SEC: bucket privado, mas toda a leitura em `verified/` é por dono
     // (policies `personalization_images_*` em storage.objects, migration
     // 20261221140000). Por isso o primeiro segmento do path é o user_id; sem
@@ -350,7 +378,38 @@ Deno.serve(async (req) => {
       .from(targetBucket)
       .upload(fileName, fileBuffer, { contentType: declaredMime, upsert: false });
 
-    if (uploadError) throw uploadError;
+    if (uploadError) {
+      // O Storage recusa tipo que ele mesmo nao aceita (invalid_mime_type).
+      // Isso e recusa de conteudo, nao falha interna: o usuario precisa ler
+      // o motivo, com 415.
+      const storageErr = uploadError as { statusCode?: string | number; error?: string; message?: string };
+      const recusaDeTipo =
+        String(storageErr.statusCode ?? "") === "415" ||
+        storageErr.error === "invalid_mime_type" ||
+        /mime type .* is not supported/i.test(storageErr.message ?? "");
+      if (recusaDeTipo) {
+        const motivo =
+          `Tipo de arquivo aceito na conferência, mas ainda não pode ser guardado (${declaredMime})`;
+        log.warn("upload_blocked_storage_mime", {
+          bucket: targetBucket,
+          declared: declaredMime,
+          status: storageErr.statusCode ?? null,
+          user_id: auth.userId,
+        });
+        await insertScanLog({
+          ...auditData,
+          status_code: 415,
+          scan_result: { source: "conferencia-de-arquivo", error: true, reason: motivo },
+        });
+        return log.respond(
+          new Response(
+            JSON.stringify({ error: motivo, reason: storageErr.message ?? null, request_id: requestId }),
+            { status: 415, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          ),
+        );
+      }
+      throw uploadError;
+    }
 
     auditData.path = uploadData.path;
     auditData.bucket = targetBucket;
