@@ -18,6 +18,7 @@ import {
   castSupabaseClient,
 } from "../_shared/supabase-client-adapter.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 // ───────────────────────────────────────────────────────────────────────
 // Schema-validated service client (re-exports do adapter compartilhado)
@@ -184,11 +185,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro";
-    console.error(JSON.stringify({ evt: "auto-test-fatal", error: msg }));
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders, logLabel: "auto-test-fatal" });
   }
 });

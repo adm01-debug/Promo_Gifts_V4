@@ -11,7 +11,7 @@
 //
 // Coverage: JPEG+PNG+WebP+GIF ≈ 99.9% of all verified product images.
 // Throughput: 15 images/invocation × 12/hour ≈ 180 hashes/hour (safe sub-batching).
-import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { createClient } from 'jsr:@supabase/supabase-js@2.49.4'
 import { authorizeCron } from '../_shared/dispatcher-auth.ts'
 import { encode } from 'npm:blurhash@2.0.5'
 import jpeg from 'npm:jpeg-js@0.4.4'

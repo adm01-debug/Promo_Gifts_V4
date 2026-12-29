@@ -26,6 +26,7 @@ import { validateExternalUrl } from "../_shared/url-allowlist.ts";
 import { endpointHost, recordDeliveryMetric } from "../_shared/delivery-metrics.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { compatErrorResponse } from "../_shared/contracts/legacy-compat.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 
@@ -484,9 +485,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro desconhecido";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders, logLabel: "[webhook-dispatcher]" });
   }
 });

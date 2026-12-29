@@ -5,6 +5,7 @@ import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_sha
 // BUG-002 FIX: import resolveCredential for SSOT credential resolution (DB-first -> env fallback).
 // Previously used Deno.env.get() directly, bypassing the credential management system.
 import { resolveCredential } from '../_shared/credentials.ts';
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -71,10 +72,6 @@ Deno.serve(async (req) => {
     if (error instanceof CircuitOpenError) {
       return circuitOpenResponse(error, corsHeaders);
     }
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(
-      JSON.stringify({ error: message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return safeErrorResponse(error, { corsHeaders, logLabel: '[elevenlabs-scribe-token]' });
   }
 });

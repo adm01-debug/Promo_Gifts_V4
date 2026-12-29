@@ -3,6 +3,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { authorize } from "../_shared/authorize.ts";
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -144,9 +145,10 @@ Deno.serve(async (req) => {
     }), { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json", "X-Request-Id": __reqId } });
 
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json", "X-Request-Id": __reqId }
+    return safeErrorResponse(e, {
+      corsHeaders: { ...getCorsHeaders(req), "X-Request-Id": __reqId },
+      requestId: __reqId,
+      logLabel: "[audit-suite] unhandled error",
     });
   } finally {
     // E023: cleanup em finally — garante remoção mesmo em exceção

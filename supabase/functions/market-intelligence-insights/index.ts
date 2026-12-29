@@ -10,6 +10,7 @@ import {
   MarketIntelligenceInsightsSchemas,
 } from "../_shared/contracts/schemas/market-intelligence-insights.ts";
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from "../_shared/external-fetch.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const FUNCTION_NAME = "market-intelligence-insights";
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6h
@@ -455,9 +456,6 @@ Deno.serve(async (req) => {
   } catch (e: any) {
     if (e?.status) return authErrorResponse(e, getCorsHeaders(req));
     log("error", "internal_error", { user_id: userId, message: e?.message ?? String(e) });
-    return new Response(JSON.stringify({ error: e?.message ?? "internal_error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(e, { corsHeaders, logLabel: '[market-intelligence-insights]' });
   }
 });
