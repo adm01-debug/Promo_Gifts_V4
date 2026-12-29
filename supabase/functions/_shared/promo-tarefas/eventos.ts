@@ -8,10 +8,11 @@
  */
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { cabecalhosAssinados } from './assinatura.ts';
-import { validarContrato } from './contrato.ts';
+import { REGISTRO, validarContrato, type Registro, type ResultadoContrato } from './contrato.ts';
 import {
   CABECALHO_CONTRATO,
   chaveNomeada,
+  camposDaFaltaV2,
   conferirEnvelopeV2,
   correlacaoDe,
   idsSemCorrelacao,
@@ -33,6 +34,8 @@ export interface Envelope {
   dados: Record<string, unknown>;
   /** Correlação de ponta a ponta (v2). Aceita no topo ou dentro de `ids`. */
   correlacao_id?: string;
+  /** Os `ids` exatamente como vieram, apelidos inclusive (uso interno das regras). */
+  ids_originais?: Record<string, string>;
 }
 
 const TIPO = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/;
@@ -107,7 +110,11 @@ export function lerEnvelope(
 ): { envelope: Envelope } | { recusa: ErroDeValidacao } {
   const erros: Array<{ campo: string; motivo: MotivoDoCampo; codigo: string }> = [];
   const recusa = (nome: string, valor: unknown, motivo: MotivoDoCampo | null) => {
-    if (motivo) erros.push({ campo: nome, motivo, codigo: CODIGO_POR_CAMPO[nome] ?? 'envelope_invalido' });
+    if (motivo) {
+      // `ids.pedido` herda o código do campo `ids`, não um código próprio.
+      const raiz = nome.split('.')[0];
+      erros.push({ campo: nome, motivo, codigo: CODIGO_POR_CAMPO[raiz] ?? 'envelope_invalido' });
+    }
   };
 
   recusa('evento_id', corpo.evento_id, motivoDoUuid(corpo.evento_id));
@@ -147,6 +154,7 @@ export function lerEnvelope(
       origem: typeof corpo.origem === 'string' ? corpo.origem : null,
       ocorrido_em: typeof quando === 'string' ? quando : null,
       ids: ids as Record<string, string>,
+      ids_originais: ids as Record<string, string>,
       dados: dados as Record<string, unknown>,
       ...(typeof corpo.correlacao_id === 'string' && corpo.correlacao_id.trim()
         ? { correlacao_id: corpo.correlacao_id.trim() }
@@ -226,7 +234,7 @@ export async function despacharLote(opts: {
           // O CORPO da resposta é o motivo (ex.: {"erro":"assinatura_invalida"}).
           // Sem ele a fila para e o porquê fica só no log da edge, que ninguém lê.
           const resposta = (await res.text().catch(() => '')).replace(/\s+/g, ' ').trim();
-          erro = resposta ? `http_${res.status}:${resposta.slice(0, 500)}` : `http_${res.status}`;
+          erro = resposta ? `http_${res.status}:${resposta}` : `http_${res.status}`;
         }
       } catch (falha) {
         erro = `rede:${(falha as Error)?.message ?? String(falha)}`;
@@ -288,6 +296,57 @@ export function lerModoContrato(valor: string | undefined): ModoContrato {
   return valor === 'avisar' || valor === 'exigir' ? valor : 'off';
 }
 
+/**
+ * Cobra o contrato registrado do envelope. Devolve a resposta 422 quando o modo
+ * não deixa passar, e nada quando passa (ou quando só se avisa).
+ * A correlação é metadado do envelope, não id de negócio: fica fora da conferência.
+ */
+export function conferirContratoDoEnvelope(opts: {
+  envelope: Envelope;
+  modo: ModoContrato;
+  registro?: Registro;
+  logErro?: (...args: unknown[]) => void;
+  /** Prefixo da linha de log; padrão `eventos-inbox`. */
+  edge?: string;
+}): Response | null {
+  const edge = opts.edge ?? 'eventos-inbox';
+  if (opts.modo === 'off') return null;
+  const e = opts.envelope;
+  const log = registradorDe(opts.logErro);
+  const registro = opts.registro ?? REGISTRO;
+  const versao = e.versao ?? 1;
+  let conferencia: ResultadoContrato | null = null;
+  try {
+    conferencia = validarContrato(e.tipo, versao, { ids: idsSemCorrelacao(e.ids), dados: e.dados }, registro);
+  } catch {
+    if (opts.modo !== 'exigir') {
+      log(`${edge}: contrato_nao_registrado`, e.tipo, versao, e.evento_id);
+      return null;
+    }
+    // O campo é o que o remetente errou: tipo novo ou versão nova do mesmo tipo.
+    const campoErrado = registro.eventos.some((r) => r.tipo === e.tipo)
+      ? campo('versao', 'valor_invalido', `nenhum contrato para ${e.tipo} v${versao}`)
+      : campo('tipo', 'valor_invalido', `tipo ${e.tipo} sem contrato`);
+    return json(
+      erroDeValidacao('contrato_nao_registrado', [campoErrado], { tipo: e.tipo, versao }) as unknown as Record<string, unknown>,
+      STATUS_VALIDACAO,
+    );
+  }
+  if (conferencia.ok) return null;
+  if (opts.modo !== 'exigir') {
+    log(`${edge}: contrato_invalido`, e.tipo, e.evento_id, conferencia.erros.join(' | '));
+    return null;
+  }
+  return json(
+    erroDeValidacao(
+      'contrato_invalido',
+      conferencia.campos.map((c) => campo(c.campo, c.motivo)),
+      { tipo: e.tipo, versao, detalhes: conferencia.erros },
+    ) as unknown as Record<string, unknown>,
+    STATUS_VALIDACAO,
+  );
+}
+
 export function criarHandlerRecebedor(opts: {
   segredos: string[];
   caixa: CaixaDeEntrada;
@@ -297,6 +356,8 @@ export function criarHandlerRecebedor(opts: {
   modoAssinatura?: ModoAssinatura;
   agoraMs?: () => number;
   logErro?: (...args: unknown[]) => void;
+  /** Registro de contratos; padrão o gerado (`contratos.gerado.ts`). */
+  registro?: Registro;
 }): (req: Request) => Promise<Response> {
   return async (req) => {
     const lido = await lerPostAssinado(req, opts.segredos, opts.agoraMs?.(), opts.modoAssinatura);
@@ -308,29 +369,20 @@ export function criarHandlerRecebedor(opts: {
     const correlacao = correlacaoDe(r.envelope);
     if ((opts.modoEnvelope ?? 'v1') === 'v2') {
       const falta = conferirEnvelopeV2({ corpo: lido.corpo, ids: r.envelope.ids, correlacao_id: correlacao });
-      if (falta) return json({ erro: falta }, 422);
-    }
-    // A correlação é metadado do envelope, não id de negócio: fica fora da
-    // conferência do contrato e entra em `ids` só na hora de gravar.
-    const modo = opts.modoContrato ?? 'off';
-    if (modo !== 'off') {
-      const log = opts.logErro ?? console.error;
-      const e = r.envelope;
-      let conferencia: { ok: boolean; erros: string[] } | null = null;
-      try {
-        conferencia = validarContrato(e.tipo, e.versao ?? 1, { ids: idsSemCorrelacao(e.ids), dados: e.dados });
-      } catch {
-        // Tipo (ou versao) que ninguem registrou: em `exigir` nao entra calado.
-        if (modo === 'exigir') return json({ erro: 'contrato_nao_registrado', tipo: e.tipo, versao: e.versao ?? 1 }, 422);
-        log('eventos-inbox: contrato_nao_registrado', e.tipo, e.versao ?? 1, e.evento_id);
-      }
-      if (conferencia && !conferencia.ok) {
-        if (modo === 'exigir') {
-          return json({ erro: 'contrato_invalido', tipo: e.tipo, versao: e.versao ?? 1, detalhes: conferencia.erros }, 422);
-        }
-        log('eventos-inbox: contrato_invalido', e.tipo, e.evento_id, conferencia.erros.join(' | '));
+      if (falta) {
+        return json(
+          erroDeValidacao(falta, camposDaFaltaV2(falta, lido.corpo, correlacao)) as unknown as Record<string, unknown>,
+          STATUS_VALIDACAO,
+        );
       }
     }
+    const conferido = conferirContratoDoEnvelope({
+      envelope: r.envelope,
+      modo: opts.modoContrato ?? 'off',
+      registro: opts.registro,
+      logErro: opts.logErro,
+    });
+    if (conferido) return conferido;
     if (correlacao) r.envelope.ids = { ...r.envelope.ids, correlacao_id: correlacao };
     try {
       const novo = await opts.caixa.receber(r.envelope);

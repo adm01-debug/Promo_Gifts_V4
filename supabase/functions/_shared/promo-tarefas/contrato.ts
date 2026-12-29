@@ -13,9 +13,11 @@
  * `scripts/check-contratos.mjs` REPROVA qualquer esquema que use palavra fora
  * dessa lista, entao nenhum esquema promete algo que este validador ignora.
  */
-import { ESQUEMAS, REGISTRO, type EventoRegistrado } from './contratos.gerado.ts';
+import { ESQUEMAS, REGISTRO, type EventoRegistrado, type Registro } from './contratos.gerado.ts';
+import type { MotivoDoCampo } from './validacao.ts';
 
-export type { EventoRegistrado };
+export { REGISTRO };
+export type { EventoRegistrado, Registro };
 
 /** Palavras de JSON Schema que este validador entende de verdade. */
 export const KEYWORDS_SUPORTADAS = [
@@ -33,6 +35,8 @@ export interface ResultadoContrato {
   ok: boolean;
   /** Vazio quando ok. Cada erro e `<caminho>: <motivo>`. */
   erros: string[];
+  /** Os mesmos erros, ja no formato do 422: caminho sem `payload.` e motivo. */
+  campos: Array<{ campo: string; motivo: MotivoDoCampo }>;
 }
 
 type Esquema = Record<string, unknown>;
@@ -50,7 +54,14 @@ function tipoCombina(esperado: string, achado: string): boolean {
   return esperado === 'number' && achado === 'integer';
 }
 
-function conferir(esquema: Esquema, valor: unknown, caminho: string, erros: string[]): void {
+/** Um erro de contrato: o texto para o log e o motivo para o 422, juntos. */
+type ErroDeContrato = { caminho: string; motivo: MotivoDoCampo; texto: string };
+
+function anotar(erros: ErroDeContrato[], caminho: string, motivo: MotivoDoCampo, texto: string): void {
+  erros.push({ caminho, motivo, texto: `${caminho}: ${texto}` });
+}
+
+function conferir(esquema: Esquema, valor: unknown, caminho: string, erros: ErroDeContrato[]): void {
   const tipos = esquema.type === undefined
     ? []
     : Array.isArray(esquema.type)
@@ -58,22 +69,28 @@ function conferir(esquema: Esquema, valor: unknown, caminho: string, erros: stri
       : [esquema.type as string];
   const achado = tipoDeValor(valor);
   if (tipos.length > 0 && !tipos.some((t) => tipoCombina(t, achado))) {
-    erros.push(`${caminho}: esperava ${tipos.join('|')}, veio ${achado}`);
+    // `null`/ausente nao e tipo errado: e o campo que o contrato exige.
+    anotar(
+      erros,
+      caminho,
+      achado === 'null' ? 'obrigatorio' : 'tipo_invalido',
+      `esperava ${tipos.join('|')}, veio ${achado}`,
+    );
     return; // sem o tipo certo, as outras checagens nao dizem nada util
   }
 
   if (Array.isArray(esquema.enum) && !esquema.enum.includes(valor as never)) {
-    erros.push(`${caminho}: valor fora do enum (${(esquema.enum as unknown[]).join(', ')})`);
+    anotar(erros, caminho, 'valor_invalido', `valor fora do enum (${(esquema.enum as unknown[]).join(', ')})`);
   }
   if (typeof esquema.minLength === 'number' && typeof valor === 'string' && valor.length < esquema.minLength) {
-    erros.push(`${caminho}: texto vazio ou curto demais`);
+    anotar(erros, caminho, valor === '' ? 'vazio' : 'menor_que_minimo', 'texto vazio ou curto demais');
   }
   if (typeof esquema.minimum === 'number' && typeof valor === 'number' && valor < esquema.minimum) {
-    erros.push(`${caminho}: menor que o minimo ${esquema.minimum}`);
+    anotar(erros, caminho, 'menor_que_minimo', `menor que o minimo ${esquema.minimum}`);
   }
   if (typeof esquema.format === 'string' && typeof valor === 'string') {
-    if (esquema.format === 'uuid' && !UUID.test(valor)) erros.push(`${caminho}: nao e uuid`);
-    if (esquema.format === 'date-time' && Number.isNaN(Date.parse(valor))) erros.push(`${caminho}: nao e data/hora`);
+    if (esquema.format === 'uuid' && !UUID.test(valor)) anotar(erros, caminho, 'formato_invalido', 'nao e uuid');
+    if (esquema.format === 'date-time' && Number.isNaN(Date.parse(valor))) anotar(erros, caminho, 'formato_invalido', 'nao e data/hora');
   }
 
   if (achado === 'object') {
@@ -82,11 +99,11 @@ function conferir(esquema: Esquema, valor: unknown, caminho: string, erros: stri
     for (const nome of (esquema.required ?? []) as string[]) {
       // `null` nao satisfaz campo obrigatorio: e exatamente o buraco que o
       // contrato existe para fechar (custo_incorrido: 0 vale, null nao).
-      if (obj[nome] === undefined || obj[nome] === null) erros.push(`${caminho}.${nome}: obrigatorio e ausente`);
+      if (obj[nome] === undefined || obj[nome] === null) anotar(erros, `${caminho}.${nome}`, 'obrigatorio', 'obrigatorio e ausente');
     }
     if (esquema.additionalProperties === false) {
       for (const nome of Object.keys(obj)) {
-        if (!(nome in props)) erros.push(`${caminho}.${nome}: campo nao previsto no contrato`);
+        if (!(nome in props)) anotar(erros, `${caminho}.${nome}`, 'nao_previsto', 'campo nao previsto no contrato');
       }
     }
     for (const [nome, sub] of Object.entries(props)) {
@@ -98,7 +115,7 @@ function conferir(esquema: Esquema, valor: unknown, caminho: string, erros: stri
   if (achado === 'array') {
     const lista = valor as unknown[];
     if (typeof esquema.minItems === 'number' && lista.length < esquema.minItems) {
-      erros.push(`${caminho}: lista com menos de ${esquema.minItems} item(ns)`);
+      anotar(erros, caminho, 'menor_que_minimo', `lista com menos de ${esquema.minItems} item(ns)`);
     }
     const sub = esquema.items as Esquema | undefined;
     if (sub) lista.forEach((item, i) => conferir(sub, item, `${caminho}[${i}]`, erros));
@@ -110,8 +127,8 @@ export function chaveDoContrato(tipo: string, versao: number): string {
 }
 
 /** O que o registro diz sobre um tipo+versao, ou undefined se nao esta registrado. */
-export function registroDo(tipo: string, versao = 1): EventoRegistrado | undefined {
-  return REGISTRO.eventos.find((e) => e.tipo === tipo && e.versao === versao);
+export function registroDo(tipo: string, versao = 1, registro: Registro = REGISTRO): EventoRegistrado | undefined {
+  return registro.eventos.find((e) => e.tipo === tipo && e.versao === versao);
 }
 
 export function tiposRegistrados(): string[] {
@@ -124,12 +141,26 @@ export function tiposRegistrados(): string[] {
  * Tipo ou versao sem contrato LEVANTA erro: aceitar em silencio e o que fazia o
  * evento morrer sem rastro do outro lado.
  */
-export function validarContrato(tipo: string, versao: number, payload: unknown): ResultadoContrato {
+export function validarContrato(
+  tipo: string,
+  versao: number,
+  payload: unknown,
+  registro: Registro = REGISTRO,
+): ResultadoContrato {
+  // O registro injetado prova que (tipo, versao) existe antes de os esquemas
+  // entrarem: em teste, o registro é o mesmo da produção sem o aviso de saída.
+  if (!registro.eventos.some((e) => e.tipo === tipo && e.versao === versao)) {
+    throw new Error(`contrato_nao_registrado: ${tipo} v${versao}`);
+  }
   const esquema = ESQUEMAS[chaveDoContrato(tipo, versao)] as Esquema | undefined;
   if (!esquema) throw new Error(`contrato_nao_registrado: ${tipo} v${versao}`);
-  const erros: string[] = [];
+  const erros: ErroDeContrato[] = [];
   conferir(esquema, payload, 'payload', erros);
-  return { ok: erros.length === 0, erros };
+  return {
+    ok: erros.length === 0,
+    erros: erros.map((e) => e.texto),
+    campos: erros.map((e) => ({ campo: e.caminho.replace(/^payload\.?/, ''), motivo: e.motivo })),
+  };
 }
 
 /** Nome do plano de 100 etapas (E013) para a mesma funcao. */

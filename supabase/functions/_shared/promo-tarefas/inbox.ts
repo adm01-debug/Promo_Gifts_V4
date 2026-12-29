@@ -14,7 +14,9 @@
 import type { BancoTarefas } from './banco.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, type LogErro, lerPostAssinado, motivoDoErro, registradorDe } from './http.ts';
-import { lerEnvelope } from './eventos.ts';
+import { conferirContratoDoEnvelope, lerEnvelope, type ModoContrato } from './eventos.ts';
+import type { Registro } from './contrato.ts';
+import { idsParaAsRegras, normalizarIds } from './envelope.ts';
 import { STATUS_VALIDACAO } from './validacao.ts';
 
 export function criarHandlerInbox(opts: {
@@ -24,20 +26,39 @@ export function criarHandlerInbox(opts: {
   banco: BancoTarefas;
   agoraMs?: () => number;
   logErro?: LogErro;
+  /** Quanto se exige do contrato registrado; `off` (padrão) aceita qualquer tipo. */
+  modoContrato?: ModoContrato;
+  /** Registro de contratos; padrão o gerado (`contratos.gerado.ts`). */
+  registro?: Registro;
 }): (req: Request) => Promise<Response> {
   return async (req) => {
     const lido = await lerPostAssinado(req, opts.segredos, opts.agoraMs?.(), opts.modoAssinatura);
     if ('resposta' in lido) return lido.resposta;
     const lidoEnvelope = lerEnvelope(lido.corpo);
     if ('recusa' in lidoEnvelope) return json(lidoEnvelope.recusa as unknown as Record<string, unknown>, STATUS_VALIDACAO);
-    const { evento_id, tipo, origem, ids, dados } = lidoEnvelope.envelope;
+    // Os apelidos (`pedido_id` -> `champions_pedido_id`) existem porque o
+    // contrato registrado usa o nome universal: sem isto, quem publica pelo nome
+    // antigo seria recusado por um id que ele até mandou. `dados` fica como veio,
+    // para a regra continuar recebendo o campo com o nome que o emissor usou.
+    const envelope = { ...lidoEnvelope.envelope, ids: normalizarIds(lidoEnvelope.envelope.ids_originais ?? lidoEnvelope.envelope.ids) };
+    const { evento_id, tipo, origem, ids } = envelope;
+    // O envelope lido traz o `dados` cru do corpo: a regra o recebe como veio.
+    const dados = lido.corpo.dados;
+    const conferido = conferirContratoDoEnvelope({
+      envelope,
+      edge: 'tarefas-inbox',
+      modo: opts.modoContrato ?? 'off',
+      registro: opts.registro,
+      logErro: opts.logErro,
+    });
+    if (conferido) return conferido;
     try {
       const resultado = await opts.banco.processarEvento({
         evento_id,
         tipo,
         origem,
         // ids universais (Parte 2.5) ficam disponíveis às regras como campos de `dados`
-        dados: { ...ids, ...dados },
+        dados: { ...idsParaAsRegras(lidoEnvelope.envelope.ids_originais ?? ids), ...dados },
       });
       return json({ ok: true, ...resultado });
     } catch (erro) {
