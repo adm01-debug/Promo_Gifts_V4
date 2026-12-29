@@ -9,8 +9,8 @@ source "${repo}/scripts/lib/missing-prerequisite.sh"
 docker ps &>/dev/null || missing_prerequisite "test-quote-commercial-rules" "docker daemon nao disponivel" 1
 
 name="promo_quote_rules_$$"
-migration="${repo}/supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-rollback="${repo}/supabase/rollbacks/20270103100000_rollback.sql"
+migration="${repo}/supabase/migrations/20270103100100_regras_comerciais_do_orcamento.sql"
+rollback="${repo}/supabase/rollbacks/20270103100100_rollback.sql"
 cleanup() { docker rm -f -v "${name}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 docker run -d --name "${name}" --network none --tmpfs /var/lib/postgresql/data \
