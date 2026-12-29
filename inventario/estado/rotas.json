@@ -1,7 +1,7 @@
 {
- "gerado_em": "2026-12-21T12:56:13.963Z",
- "total": 170,
- "total_producao": 151,
+ "gerado_em": "2026-12-28T12:46:43.291Z",
+ "total": 176,
+ "total_producao": 157,
  "sem_tela_resolvida": [],
  "rotas": [
   {
@@ -10,7 +10,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 133,
+   "linha": 143,
    "tela": "src/pages/tools/OptimizedImageDemo.tsx",
    "hooks": [],
    "dados": {
@@ -28,7 +28,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 138,
+   "linha": 147,
    "tela": "src/pages/__visual/PreviewButtonHarness.tsx",
    "hooks": [],
    "dados": {
@@ -46,7 +46,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 141,
+   "linha": 150,
    "tela": "src/pages/__visual/QuoteViewOrderHarness.tsx",
    "hooks": [],
    "dados": {
@@ -64,7 +64,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 144,
+   "linha": 153,
    "tela": "src/pages/__visual/QuoteItemsListMobileHarness.tsx",
    "hooks": [],
    "dados": {
@@ -82,7 +82,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 150,
+   "linha": 159,
    "tela": "src/pages/__visual/QuoteItemEditorSheetHarness.tsx",
    "hooks": [],
    "dados": {
@@ -103,9 +103,7 @@
     "rpcs": [
      "request_discount_approval_transactional"
     ],
-    "edges": [
-     "quote-sync"
-    ],
+    "edges": [],
     "arquivos_lidos": 72
    },
    "arquivo": "src/routes/AppRoutes.tsx"
@@ -116,7 +114,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 156,
+   "linha": 165,
    "tela": "src/pages/__visual/QuoteAddProductButtonHarness.tsx",
    "hooks": [],
    "dados": {
@@ -157,6 +155,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -173,7 +172,7 @@
      "generate-product-seo",
      "materials-api"
     ],
-    "arquivos_lidos": 229
+    "arquivos_lidos": 231
    },
    "arquivo": "src/routes/AppRoutes.tsx"
   },
@@ -183,7 +182,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 161,
+   "linha": 170,
    "tela": "src/pages/__visual/CalendarHarness.tsx",
    "hooks": [],
    "dados": {
@@ -201,7 +200,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 163,
+   "linha": 172,
    "tela": "src/pages/__visual/DatePickerFieldHarness.tsx",
    "hooks": [],
    "dados": {
@@ -219,7 +218,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 166,
+   "linha": 175,
    "tela": "src/pages/__visual/NegotiationMarkupCardHarness.tsx",
    "hooks": [],
    "dados": {
@@ -237,7 +236,7 @@
    "grupo": null,
    "guardas": [],
    "somente_dev": true,
-   "linha": 172,
+   "linha": 181,
    "tela": "src/pages/__visual/QuoteFreightBlockHarness.tsx",
    "hooks": [],
    "dados": {
@@ -257,7 +256,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 91,
+   "linha": 93,
    "tela": "src/pages/bi/TrendsPage.tsx",
    "hooks": [
     {
@@ -341,6 +340,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_conversion_funnel",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -366,7 +366,7 @@
      "send-transactional-email",
      "trends-insights"
     ],
-    "arquivos_lidos": 263
+    "arquivos_lidos": 267
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -379,7 +379,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 93,
+   "linha": 95,
    "tela": null,
    "hooks": [],
    "dados": {
@@ -400,7 +400,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 94,
+   "linha": 96,
    "tela": "src/pages/admin/AdminUsuariosPage.tsx",
    "hooks": [
     {
@@ -470,13 +470,12 @@
      "get-visitor-info",
      "log-login-attempt",
      "manage-users",
-     "quote-sync",
      "secrets-manager",
      "step-up-verify",
      "validate-access",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 227
+    "arquivos_lidos": 228
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -489,7 +488,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 95,
+   "linha": 97,
    "tela": "src/pages/admin/AdminPromoverUsuarioPage.tsx",
    "hooks": [
     {
@@ -511,7 +510,7 @@
     "edges": [
      "manage-users"
     ],
-    "arquivos_lidos": 22
+    "arquivos_lidos": 24
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -524,7 +523,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 96,
+   "linha": 98,
    "tela": "src/pages/admin/AdminCrmSellerLinksPage.tsx",
    "hooks": [
     {
@@ -562,7 +561,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 97,
+   "linha": 99,
    "tela": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
    "hooks": [
     {
@@ -580,7 +579,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -593,7 +592,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 98,
+   "linha": 100,
    "tela": "src/pages/admin/RlsDenialsAdminPage.tsx",
    "hooks": [],
    "dados": {
@@ -603,7 +602,30 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 10
+    "arquivos_lidos": 11
+   },
+   "arquivo": "src/routes/admin-routes.tsx"
+  },
+  {
+   "path": "/admin/mfa-pendencias",
+   "componente": "MfaPendenciasPage",
+   "grupo": "adminRoutes",
+   "guardas": [
+    "ProtectedRoute",
+    "AdminRoute"
+   ],
+   "somente_dev": false,
+   "linha": 101,
+   "tela": "src/pages/admin/MfaPendenciasPage.tsx",
+   "hooks": [],
+   "dados": {
+    "tabelas": [
+     "v_mfa_pendencias"
+    ],
+    "buckets": [],
+    "rpcs": [],
+    "edges": [],
+    "arquivos_lidos": 12
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -616,7 +638,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 99,
+   "linha": 102,
    "tela": "src/pages/admin/OwnershipAuditAdminPage.tsx",
    "hooks": [],
    "dados": {
@@ -634,7 +656,7 @@
      "rls-integration-tests",
      "rls-matrix-export"
     ],
-    "arquivos_lidos": 20
+    "arquivos_lidos": 21
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -647,7 +669,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 100,
+   "linha": 103,
    "tela": "src/pages/admin/AdminCadastrosPage.tsx",
    "hooks": [],
    "dados": {
@@ -743,6 +765,7 @@
      "fn_batch_update_cart_item_sort_order",
      "fn_bulk_request_deactivation",
      "fn_categories_health_check",
+     "fn_fontes_custo_produto",
      "fn_get_discontinued_products",
      "fn_get_discontinued_stats",
      "fn_get_replenishment_stats",
@@ -770,7 +793,7 @@
      "product-visual-search",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 431
+    "arquivos_lidos": 436
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -783,7 +806,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 101,
+   "linha": 104,
    "tela": "src/pages/admin/AdminColaboradoresPage.tsx",
    "hooks": [
     {
@@ -798,7 +821,7 @@
     "edges": [
      "dp-colaboradores-bridge"
     ],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 15
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -811,7 +834,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 102,
+   "linha": 105,
    "tela": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
    "hooks": [
     {
@@ -832,7 +855,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 12
+    "arquivos_lidos": 13
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -845,7 +868,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 103,
+   "linha": 106,
    "tela": "src/pages/admin/AdminTagsAutomaticasPage.tsx",
    "hooks": [],
    "dados": {
@@ -871,7 +894,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 104,
+   "linha": 107,
    "tela": "src/pages/admin/AdminGruposSimilaresPage.tsx",
    "hooks": [
     {
@@ -913,7 +936,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -926,7 +949,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 105,
+   "linha": 108,
    "tela": "src/pages/admin/AdminFaqsPage.tsx",
    "hooks": [
     {
@@ -976,6 +999,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -986,7 +1010,7 @@
      "categories-api",
      "generate-product-seo"
     ],
-    "arquivos_lidos": 132
+    "arquivos_lidos": 133
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -999,7 +1023,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 106,
+   "linha": 109,
    "tela": "src/pages/admin/AdminDescontinuadosPage.tsx",
    "hooks": [
     {
@@ -1030,7 +1054,7 @@
      "fn_request_product_deactivation"
     ],
     "edges": [],
-    "arquivos_lidos": 17
+    "arquivos_lidos": 18
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1043,7 +1067,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 107,
+   "linha": 110,
    "tela": "src/pages/admin/AdminProductFormPage.tsx",
    "hooks": [
     {
@@ -1120,6 +1144,7 @@
      "compare_product_ai_versions",
      "fn_batch_update_cart_item_sort_order",
      "fn_calculate_kit_dimensions",
+     "fn_fontes_custo_produto",
      "fn_get_ncm_description",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -1150,7 +1175,7 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 365
+    "arquivos_lidos": 369
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1163,7 +1188,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 108,
+   "linha": 111,
    "tela": "src/pages/admin/AdminFreteSettingsPage.tsx",
    "hooks": [
     {
@@ -1193,7 +1218,7 @@
     "edges": [
      "freight-quote"
     ],
-    "arquivos_lidos": 72
+    "arquivos_lidos": 74
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1206,7 +1231,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 109,
+   "linha": 112,
    "tela": "src/pages/admin/PermissionsPage.tsx",
    "hooks": [
     {
@@ -1232,7 +1257,7 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1245,7 +1270,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 110,
+   "linha": 113,
    "tela": "src/pages/admin/RolesPage.tsx",
    "hooks": [
     {
@@ -1271,7 +1296,7 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1284,7 +1309,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 111,
+   "linha": 114,
    "tela": "src/pages/admin/RolePermissionsPage.tsx",
    "hooks": [
     {
@@ -1311,7 +1336,7 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1324,7 +1349,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 112,
+   "linha": 115,
    "tela": "src/pages/admin/AdminVideoVariantsPage.tsx",
    "hooks": [
     {
@@ -1398,6 +1423,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -1429,7 +1455,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 282
+    "arquivos_lidos": 287
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1442,7 +1468,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 113,
+   "linha": 116,
    "tela": "src/pages/admin/KitTemplatesAdminPage.tsx",
    "hooks": [
     {
@@ -1490,7 +1516,7 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 94
+    "arquivos_lidos": 96
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1503,7 +1529,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 114,
+   "linha": 117,
    "tela": "src/pages/admin/KitTemplatesMetricsPage.tsx",
    "hooks": [],
    "dados": {
@@ -1516,7 +1542,7 @@
      "save_custom_kit_atomic"
     ],
     "edges": [],
-    "arquivos_lidos": 26
+    "arquivos_lidos": 27
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1529,7 +1555,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 115,
+   "linha": 118,
    "tela": "src/pages/admin/AdminEmbalagensPage.tsx",
    "hooks": [
     {
@@ -1556,7 +1582,7 @@
      "fn_add_packaging_compatibility"
     ],
     "edges": [],
-    "arquivos_lidos": 13
+    "arquivos_lidos": 14
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1569,7 +1595,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 116,
+   "linha": 119,
    "tela": "src/pages/admin/AdminEmbalagensFerramentasPage.tsx",
    "hooks": [
     {
@@ -1594,7 +1620,7 @@
      "fn_count_products_by_packing"
     ],
     "edges": [],
-    "arquivos_lidos": 13
+    "arquivos_lidos": 14
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1607,7 +1633,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 117,
+   "linha": 120,
    "tela": "src/pages/admin/AdminUsoCatalogoPage.tsx",
    "hooks": [
     {
@@ -1623,7 +1649,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1636,7 +1662,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 118,
+   "linha": 121,
    "tela": "src/pages/admin/AdminDatasComemorativasPage.tsx",
    "hooks": [
     {
@@ -1675,7 +1701,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 12
+    "arquivos_lidos": 13
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1688,7 +1714,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 119,
+   "linha": 122,
    "tela": "src/pages/admin/DiscountApprovalsPage.tsx",
    "hooks": [],
    "dados": {
@@ -1704,7 +1730,7 @@
      "respond_discount_approval_transactional"
     ],
     "edges": [],
-    "arquivos_lidos": 17
+    "arquivos_lidos": 18
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1717,7 +1743,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 120,
+   "linha": 123,
    "tela": null,
    "hooks": [],
    "dados": {
@@ -1738,7 +1764,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 124,
+   "linha": 127,
    "tela": "src/pages/admin/DiscountRequestDetailPage.tsx",
    "hooks": [
     {
@@ -1755,7 +1781,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 19
+    "arquivos_lidos": 20
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1768,7 +1794,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 129,
+   "linha": 132,
    "tela": "src/pages/admin/AdminAlertasPage.tsx",
    "hooks": [
     {
@@ -1796,7 +1822,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 130,
+   "linha": 133,
    "tela": "src/pages/admin/AdminExperienciaUsuarioPage.tsx",
    "hooks": [
     {
@@ -1811,7 +1837,7 @@
      "fn_frontend_telemetry_overview"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1824,7 +1850,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 131,
+   "linha": 134,
    "tela": "src/pages/admin/AdminSeoCatalogoPage.tsx",
    "hooks": [
     {
@@ -1866,7 +1892,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 132,
+   "linha": 135,
    "tela": "src/pages/admin/RupturePurchasePlanPage.tsx",
    "hooks": [
     {
@@ -1908,7 +1934,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 133,
+   "linha": 136,
    "tela": "src/pages/admin/AdminNovidadesPipelinePage.tsx",
    "hooks": [
     {
@@ -1956,7 +1982,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 134,
+   "linha": 137,
    "tela": "src/pages/admin/AdminSaudeFiscalPage.tsx",
    "hooks": [
     {
@@ -1974,7 +2000,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1987,7 +2013,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 135,
+   "linha": 138,
    "tela": "src/pages/admin/AdminPromessasFornecedorPage.tsx",
    "hooks": [
     {
@@ -2006,7 +2032,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2019,7 +2045,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 136,
+   "linha": 139,
    "tela": "src/pages/admin/AdminCurvaAbcPage.tsx",
    "hooks": [
     {
@@ -2034,7 +2060,7 @@
      "get_abc_curve"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2047,7 +2073,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 137,
+   "linha": 140,
    "tela": "src/pages/admin/AdminFilaImagensAsiaPage.tsx",
    "hooks": [
     {
@@ -2067,7 +2093,7 @@
      "fn_asia_image_queue_requeue"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2080,7 +2106,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 138,
+   "linha": 141,
    "tela": "src/pages/admin/AdminCategoriaRevisarPage.tsx",
    "hooks": [
     {
@@ -2135,7 +2161,35 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 43
+    "arquivos_lidos": 44
+   },
+   "arquivo": "src/routes/admin-routes.tsx"
+  },
+  {
+   "path": "/admin/portao-publicacao",
+   "componente": "AdminPortaoPublicacaoPage",
+   "grupo": "adminRoutes",
+   "guardas": [
+    "ProtectedRoute",
+    "AdminRoute"
+   ],
+   "somente_dev": false,
+   "linha": 142,
+   "tela": "src/pages/admin/AdminPortaoPublicacaoPage.tsx",
+   "hooks": [
+    {
+     "hook": "usePublicationHolds",
+     "arquivo": "src/hooks/products/usePublicationHolds.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [],
+    "buckets": [],
+    "rpcs": [
+     "fn_admin_list_publication_holds"
+    ],
+    "edges": [],
+    "arquivos_lidos": 9
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2148,7 +2202,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 140,
+   "linha": 144,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -2169,7 +2223,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 149,
+   "linha": 153,
    "tela": "src/pages/admin/AdminDadosBackendPage.tsx",
    "hooks": [],
    "dados": {
@@ -2190,7 +2244,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 150,
+   "linha": 154,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -2211,7 +2265,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 159,
+   "linha": 163,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -2233,7 +2287,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 172,
+   "linha": 176,
    "tela": "src/pages/admin/AdminSegurancaPage.tsx",
    "hooks": [],
    "dados": {
@@ -2279,7 +2333,7 @@
      "validate-access",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 80
+    "arquivos_lidos": 81
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2293,7 +2347,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 173,
+   "linha": 177,
    "tela": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
    "hooks": [
     {
@@ -2334,7 +2388,7 @@
      "block-ip-temporarily",
      "force-global-logout"
     ],
-    "arquivos_lidos": 64
+    "arquivos_lidos": 65
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2348,7 +2402,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 174,
+   "linha": 178,
    "tela": "src/pages/admin/AdminSegurancaChavesPage.tsx",
    "hooks": [],
    "dados": {
@@ -2374,7 +2428,7 @@
      "mcp-keys-update",
      "rls-audit"
     ],
-    "arquivos_lidos": 52
+    "arquivos_lidos": 53
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2388,7 +2442,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 175,
+   "linha": 179,
    "tela": "src/pages/admin/DevChallengeExamplesPage.tsx",
    "hooks": [
     {
@@ -2422,7 +2476,7 @@
      "step-up-verify",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 27
+    "arquivos_lidos": 28
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2436,7 +2490,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 176,
+   "linha": 180,
    "tela": "src/pages/admin/AdminMigracaoPapeisPage.tsx",
    "hooks": [],
    "dados": {
@@ -2466,7 +2520,7 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2480,7 +2534,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 177,
+   "linha": 181,
    "tela": "src/pages/admin/AdminPromptsIAPage.tsx",
    "hooks": [],
    "dados": {
@@ -2501,7 +2555,7 @@
      "fn_admin_mockup_credits_resetar"
     ],
     "edges": [],
-    "arquivos_lidos": 18
+    "arquivos_lidos": 19
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2515,7 +2569,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 178,
+   "linha": 182,
    "tela": "src/pages/admin/PriceFreshnessSettings.tsx",
    "hooks": [
     {
@@ -2600,6 +2654,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -2630,7 +2685,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 286
+    "arquivos_lidos": 291
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2644,7 +2699,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 179,
+   "linha": 183,
    "tela": "src/pages/admin/IntelligenceBadgeSettingsPage.tsx",
    "hooks": [
     {
@@ -2659,7 +2714,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 10
+    "arquivos_lidos": 11
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2673,7 +2728,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 180,
+   "linha": 184,
    "tela": "src/pages/admin/AdminTelemetriaPage.tsx",
    "hooks": [
     {
@@ -2709,7 +2764,7 @@
     "edges": [
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 78
+    "arquivos_lidos": 79
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2723,7 +2778,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 181,
+   "linha": 185,
    "tela": "src/pages/admin/AdminDiagnosticosPage.tsx",
    "hooks": [
     {
@@ -2750,7 +2805,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 182,
+   "linha": 186,
    "tela": "src/pages/admin/EmaHealthPage.tsx",
    "hooks": [
     {
@@ -2768,7 +2823,7 @@
     "edges": [
      "ema-pipeline-health"
     ],
-    "arquivos_lidos": 12
+    "arquivos_lidos": 13
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2782,7 +2837,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 183,
+   "linha": 187,
    "tela": "src/pages/admin/AdminV4CallbacksPage.tsx",
    "hooks": [
     {
@@ -2811,7 +2866,7 @@
     "edges": [
      "crm-callback-reprocess"
     ],
-    "arquivos_lidos": 10
+    "arquivos_lidos": 11
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2825,7 +2880,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 185,
+   "linha": 189,
    "tela": "src/pages/admin/AdminDesignTokensPage.tsx",
    "hooks": [],
    "dados": {
@@ -2847,7 +2902,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 186,
+   "linha": 190,
    "tela": "src/pages/admin/AdminClientPerformancePage.tsx",
    "hooks": [],
    "dados": {
@@ -2871,7 +2926,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 187,
+   "linha": 191,
    "tela": "src/pages/system/RateLimitDashboardPage.tsx",
    "hooks": [
     {
@@ -2896,7 +2951,7 @@
      "fn_should_apply_kill_switch"
     ],
     "edges": [],
-    "arquivos_lidos": 37
+    "arquivos_lidos": 38
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2910,7 +2965,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 188,
+   "linha": 192,
    "tela": "src/pages/admin/AdminWorkflowsPage.tsx",
    "hooks": [],
    "dados": {
@@ -2923,7 +2978,7 @@
     "edges": [
      "run-workflow"
     ],
-    "arquivos_lidos": 16
+    "arquivos_lidos": 20
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2937,7 +2992,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 189,
+   "linha": 193,
    "tela": "src/pages/admin/AdminLoginAttemptsPage.tsx",
    "hooks": [
     {
@@ -2986,7 +3041,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 190,
+   "linha": 194,
    "tela": "src/pages/admin/AdminSessionsPage.tsx",
    "hooks": [
     {
@@ -3011,7 +3066,7 @@
     "edges": [
      "manage-users"
     ],
-    "arquivos_lidos": 15
+    "arquivos_lidos": 16
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3025,7 +3080,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 191,
+   "linha": 195,
    "tela": "src/pages/admin/AdminExternalDbPage.tsx",
    "hooks": [
     {
@@ -3102,7 +3157,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 208
+    "arquivos_lidos": 214
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3116,7 +3171,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 192,
+   "linha": 196,
    "tela": "src/pages/admin/AdminAiUsagePage.tsx",
    "hooks": [
     {
@@ -3196,7 +3251,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 235
+    "arquivos_lidos": 241
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3210,7 +3265,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 193,
+   "linha": 197,
    "tela": "src/pages/admin/AdminConexoesPage.tsx",
    "hooks": [
     {
@@ -3335,6 +3390,7 @@
      "mcp-keys-issue",
      "mcp-keys-revoke",
      "mcp-server",
+     "receive-quote-webhook",
      "secrets-manager",
      "send-transactional-email",
      "validate-access",
@@ -3342,7 +3398,7 @@
      "webhook-dispatcher",
      "webhook-inbound"
     ],
-    "arquivos_lidos": 339
+    "arquivos_lidos": 345
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3356,7 +3412,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 194,
+   "linha": 198,
    "tela": "src/pages/admin/AdminConexoesStatusPage.tsx",
    "hooks": [],
    "dados": {
@@ -3368,7 +3424,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 11
+    "arquivos_lidos": 12
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3382,7 +3438,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 195,
+   "linha": 199,
    "tela": "src/pages/system/SystemStatusPage.tsx",
    "hooks": [
     {
@@ -3417,7 +3473,7 @@
     "edges": [
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 56
+    "arquivos_lidos": 57
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3431,7 +3487,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 196,
+   "linha": 200,
    "tela": "src/pages/system/ExternalDatabaseTest.tsx",
    "hooks": [
     {
@@ -3506,7 +3562,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 169
+    "arquivos_lidos": 175
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3520,7 +3576,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 197,
+   "linha": 201,
    "tela": "src/pages/admin/AdminRbacRoutesPage.tsx",
    "hooks": [
     {
@@ -3533,7 +3589,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 4
+    "arquivos_lidos": 5
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3547,7 +3603,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 198,
+   "linha": 202,
    "tela": "src/pages/admin/StorageTestPage.tsx",
    "hooks": [
     {
@@ -3574,7 +3630,7 @@
     "edges": [
      "sync-external-db"
     ],
-    "arquivos_lidos": 41
+    "arquivos_lidos": 42
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3588,7 +3644,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 199,
+   "linha": 203,
    "tela": "src/pages/QAPage.tsx",
    "hooks": [
     {
@@ -3636,7 +3692,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 200,
+   "linha": 204,
    "tela": "src/pages/SidebarQAPage.tsx",
    "hooks": [],
    "dados": {
@@ -3658,7 +3714,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 201,
+   "linha": 205,
    "tela": "src/components/audit/AuditReport.tsx",
    "hooks": [],
    "dados": {
@@ -3670,7 +3726,7 @@
     "edges": [
      "audit-suite"
     ],
-    "arquivos_lidos": 15
+    "arquivos_lidos": 16
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3684,7 +3740,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 202,
+   "linha": 206,
    "tela": "src/pages/admin/ObservabilityDashboard.tsx",
    "hooks": [
     {
@@ -3709,7 +3765,7 @@
      "fn_capacity_forecast"
     ],
     "edges": [],
-    "arquivos_lidos": 20
+    "arquivos_lidos": 21
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3723,7 +3779,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 203,
+   "linha": 207,
    "tela": "src/pages/admin/AdminInfraOpsPage.tsx",
    "hooks": [
     {
@@ -3761,7 +3817,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 204,
+   "linha": 208,
    "tela": "src/pages/admin/AdminCloudflareImagesPage.tsx",
    "hooks": [],
    "dados": {
@@ -3774,7 +3830,7 @@
     "edges": [
      "image-proxy"
     ],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 15
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3788,7 +3844,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 205,
+   "linha": 209,
    "tela": "src/pages/admin/AdminSaudeBancoPage.tsx",
    "hooks": [
     {
@@ -3803,7 +3859,7 @@
      "fn_system_health_overview"
     ],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3848,6 +3904,8 @@
      "color_variations",
      "companies",
      "component_media",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "device_login_notifications",
      "expert_conversations",
@@ -3907,6 +3965,8 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -3914,6 +3974,7 @@
      "fn_log_search_analytics",
      "fn_market_intelligence_macro",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
      "get_favorite_list_counts",
@@ -3940,7 +4001,7 @@
      "send-transactional-email",
      "visual-search"
     ],
-    "arquivos_lidos": 432
+    "arquivos_lidos": 437
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -4036,6 +4097,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -4063,11 +4125,10 @@
      "generate-ad-image",
      "generate-product-seo",
      "magic-up-score",
-     "quote-sync",
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 334
+    "arquivos_lidos": 339
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -4237,6 +4298,8 @@
      "color_nuances",
      "color_variations",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "expert_conversations",
      "expert_messages",
      "external_connections",
@@ -4278,11 +4341,14 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
      "fn_log_search_analytics",
      "fn_market_intelligence_macro",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
      "get_promo_sales_ranking",
@@ -4302,7 +4368,7 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 248
+    "arquivos_lidos": 253
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -4332,6 +4398,8 @@
      "color_nuances",
      "color_variations",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "order_items",
      "orders",
      "produto_ramo_atividade",
@@ -4339,13 +4407,15 @@
     ],
     "buckets": [],
     "rpcs": [
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage",
      "rpc_sales_assistant_candidates"
     ],
     "edges": [
      "crm-db-bridge",
      "image-proxy"
     ],
-    "arquivos_lidos": 50
+    "arquivos_lidos": 54
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -4386,6 +4456,72 @@
     "arquivos_lidos": 4
    },
    "arquivo": "src/routes/client-routes.tsx"
+  },
+  {
+   "path": "/crm/negocios",
+   "componente": "CrmDealsPage",
+   "grupo": "crmRoutes",
+   "guardas": [
+    "ProtectedRoute"
+   ],
+   "somente_dev": false,
+   "linha": 14,
+   "tela": "src/pages/crm/CrmDealsPage.tsx",
+   "hooks": [
+    {
+     "hook": "useCrmDeals",
+     "arquivo": "src/hooks/crm/useCrmDeals.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [
+     "crm_deal_items",
+     "crm_deals"
+    ],
+    "buckets": [],
+    "rpcs": [
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage"
+    ],
+    "edges": [],
+    "arquivos_lidos": 17
+   },
+   "arquivo": "src/routes/crm-routes.tsx"
+  },
+  {
+   "path": "/crm/negocios/:dealId",
+   "componente": "CrmDealDetailPage",
+   "grupo": "crmRoutes",
+   "guardas": [
+    "ProtectedRoute"
+   ],
+   "somente_dev": false,
+   "linha": 15,
+   "tela": "src/pages/crm/CrmDealDetailPage.tsx",
+   "hooks": [
+    {
+     "hook": "useCrmDeal",
+     "arquivo": "src/hooks/crm/useCrmDeals.ts"
+    },
+    {
+     "hook": "useUpdateCrmDealStage",
+     "arquivo": "src/hooks/crm/useCrmDeals.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [
+     "crm_deal_items",
+     "crm_deals"
+    ],
+    "buckets": [],
+    "rpcs": [
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage"
+    ],
+    "edges": [],
+    "arquivos_lidos": 17
+   },
+   "arquivo": "src/routes/crm-routes.tsx"
   },
   {
    "path": "/produtos",
@@ -4443,6 +4579,8 @@
      "color_variations",
      "companies",
      "component_media",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "customization_price_tables",
      "device_login_notifications",
@@ -4508,6 +4646,8 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -4516,6 +4656,7 @@
      "fn_market_intelligence_macro",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_bundle_suggestions",
      "get_catalog_bestseller_page",
@@ -4547,7 +4688,7 @@
      "visual-search",
      "voice-agent"
     ],
-    "arquivos_lidos": 441
+    "arquivos_lidos": 448
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4693,6 +4834,7 @@
      "user_onboarding",
      "v_catalog_stats",
      "v_kit_component_complete",
+     "v_variant_sale_prices_public",
      "variant_supplier_sources",
      "video_variant_links",
      "voice_command_logs",
@@ -4705,6 +4847,7 @@
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
      "fn_find_compatible_packagings",
+     "fn_fontes_custo_produto",
      "fn_get_product_accessories",
      "fn_get_product_properties",
      "fn_get_replenishment_stats",
@@ -4747,7 +4890,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 462
+    "arquivos_lidos": 470
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4807,6 +4950,8 @@
      "color_variations",
      "companies",
      "component_media",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "customization_price_tables",
      "device_login_notifications",
@@ -4872,6 +5017,8 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -4880,6 +5027,7 @@
      "fn_market_intelligence_macro",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_bundle_suggestions",
      "get_catalog_bestseller_page",
@@ -4911,7 +5059,7 @@
      "visual-search",
      "voice-agent"
     ],
-    "arquivos_lidos": 441
+    "arquivos_lidos": 448
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4977,6 +5125,7 @@
     "rpcs": [
      "ensure_default_favorite_list",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -4995,7 +5144,7 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 328
+    "arquivos_lidos": 329
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5060,6 +5209,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -5079,7 +5229,7 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 338
+    "arquivos_lidos": 340
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5115,7 +5265,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 15
+    "arquivos_lidos": 17
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5235,6 +5385,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -5264,7 +5415,7 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 343
+    "arquivos_lidos": 347
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5359,6 +5510,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5389,7 +5541,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 299
+    "arquivos_lidos": 305
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5489,6 +5641,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5519,7 +5672,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 309
+    "arquivos_lidos": 314
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5597,6 +5750,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5617,7 +5771,7 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 265
+    "arquivos_lidos": 267
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5674,6 +5828,7 @@
     "rpcs": [
      "ensure_default_favorite_list",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -5690,7 +5845,7 @@
      "generate-product-seo",
      "image-proxy"
     ],
-    "arquivos_lidos": 188
+    "arquivos_lidos": 187
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5731,7 +5886,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 15
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5841,6 +5996,7 @@
      "check_ai_quota",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_color_swatches_batch",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
@@ -5874,63 +6030,12 @@
      "materials-api",
      "voice-agent"
     ],
-    "arquivos_lidos": 376
+    "arquivos_lidos": 382
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
   {
    "path": "/auth",
-   "componente": "Auth",
-   "grupo": "publicRoutes",
-   "guardas": [],
-   "somente_dev": false,
-   "linha": 52,
-   "tela": "src/pages/auth/Auth.tsx",
-   "hooks": [
-    {
-     "hook": "useToast",
-     "arquivo": "src/hooks/ui/use-toast.ts"
-    },
-    {
-     "hook": "useAuth",
-     "arquivo": "src/contexts/AuthContext.tsx"
-    },
-    {
-     "hook": "useDevGate",
-     "arquivo": "src/hooks/admin/useDevGate.ts"
-    },
-    {
-     "hook": "useIPValidation",
-     "arquivo": "src/hooks/admin/useIPValidation.ts"
-    }
-   ],
-   "dados": {
-    "tabelas": [
-     "consent_logs",
-     "password_reset_requests",
-     "profiles",
-     "user_roles"
-    ],
-    "buckets": [],
-    "rpcs": [
-     "get_profile_and_roles",
-     "log_user_logout",
-     "record_consent",
-     "request_password_reset"
-    ],
-    "edges": [
-     "check-login",
-     "detect-new-device",
-     "get-visitor-info",
-     "log-login-attempt",
-     "validate-access"
-    ],
-    "arquivos_lidos": 51
-   },
-   "arquivo": "src/routes/public-routes.tsx"
-  },
-  {
-   "path": "/login",
    "componente": "Auth",
    "grupo": "publicRoutes",
    "guardas": [],
@@ -5976,7 +6081,58 @@
      "log-login-attempt",
      "validate-access"
     ],
-    "arquivos_lidos": 51
+    "arquivos_lidos": 54
+   },
+   "arquivo": "src/routes/public-routes.tsx"
+  },
+  {
+   "path": "/login",
+   "componente": "Auth",
+   "grupo": "publicRoutes",
+   "guardas": [],
+   "somente_dev": false,
+   "linha": 56,
+   "tela": "src/pages/auth/Auth.tsx",
+   "hooks": [
+    {
+     "hook": "useToast",
+     "arquivo": "src/hooks/ui/use-toast.ts"
+    },
+    {
+     "hook": "useAuth",
+     "arquivo": "src/contexts/AuthContext.tsx"
+    },
+    {
+     "hook": "useDevGate",
+     "arquivo": "src/hooks/admin/useDevGate.ts"
+    },
+    {
+     "hook": "useIPValidation",
+     "arquivo": "src/hooks/admin/useIPValidation.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [
+     "consent_logs",
+     "password_reset_requests",
+     "profiles",
+     "user_roles"
+    ],
+    "buckets": [],
+    "rpcs": [
+     "get_profile_and_roles",
+     "log_user_logout",
+     "record_consent",
+     "request_password_reset"
+    ],
+    "edges": [
+     "check-login",
+     "detect-new-device",
+     "get-visitor-info",
+     "log-login-attempt",
+     "validate-access"
+    ],
+    "arquivos_lidos": 54
    },
    "arquivo": "src/routes/public-routes.tsx"
   },
@@ -5986,7 +6142,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 55,
+   "linha": 57,
    "tela": "src/pages/auth/ResetPassword.tsx",
    "hooks": [
     {
@@ -6005,7 +6161,7 @@
      "log_user_logout"
     ],
     "edges": [],
-    "arquivos_lidos": 23
+    "arquivos_lidos": 24
    },
    "arquivo": "src/routes/public-routes.tsx"
   },
@@ -6015,7 +6171,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 56,
+   "linha": 58,
    "tela": "src/pages/auth/ForgotPasswordConfirmation.tsx",
    "hooks": [],
    "dados": {
@@ -6033,7 +6189,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 57,
+   "linha": 59,
    "tela": "src/pages/auth/SSOCallbackPage.tsx",
    "hooks": [
     {
@@ -6066,7 +6222,7 @@
      "log-login-attempt",
      "validate-access"
     ],
-    "arquivos_lidos": 31
+    "arquivos_lidos": 32
    },
    "arquivo": "src/routes/public-routes.tsx"
   },
@@ -6076,7 +6232,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 58,
+   "linha": 60,
    "tela": "src/components/access/UnauthorizedPage.tsx",
    "hooks": [],
    "dados": {
@@ -6094,7 +6250,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 59,
+   "linha": 61,
    "tela": "src/pages/auth/TermsPage.tsx",
    "hooks": [],
    "dados": {
@@ -6112,7 +6268,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 60,
+   "linha": 62,
    "tela": "src/pages/auth/PrivacyPage.tsx",
    "hooks": [],
    "dados": {
@@ -6130,7 +6286,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 61,
+   "linha": 63,
    "tela": "src/pages/magazine/PublicMagazineView.tsx",
    "hooks": [
     {
@@ -6172,7 +6328,7 @@
      "magazine-reader-state-read",
      "magazine-reader-state-write"
     ],
-    "arquivos_lidos": 42
+    "arquivos_lidos": 44
    },
    "arquivo": "src/routes/public-routes.tsx"
   },
@@ -6182,7 +6338,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 62,
+   "linha": 64,
    "tela": "src/pages/magazine/RecipientMagazineView.tsx",
    "hooks": [],
    "dados": {
@@ -6217,7 +6373,7 @@
      "magazine-reader-state-read",
      "magazine-reader-state-write"
     ],
-    "arquivos_lidos": 44
+    "arquivos_lidos": 47
    },
    "arquivo": "src/routes/public-routes.tsx"
   },
@@ -6227,7 +6383,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 64,
+   "linha": 66,
    "tela": "src/pages/public/QuoteApprovalPage.tsx",
    "hooks": [
     {
@@ -6240,11 +6396,12 @@
     "buckets": [],
     "rpcs": [
      "get_quote_public_portal",
-     "mark_quote_token_viewed",
-     "sign_quote_response"
+     "mark_quote_token_viewed"
     ],
-    "edges": [],
-    "arquivos_lidos": 16
+    "edges": [
+     "quotes-lifecycle"
+    ],
+    "arquivos_lidos": 22
    },
    "arquivo": "src/routes/public-routes.tsx"
   },
@@ -6254,7 +6411,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 68,
+   "linha": 70,
    "tela": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
    "hooks": [
     {
@@ -6280,8 +6437,64 @@
     "rpcs": [
      "get_quote_public_by_token",
      "mark_quote_viewed",
-     "sign_quote_public",
-     "submit_quote_response"
+     "sign_quote_public"
+    ],
+    "edges": [
+     "quotes-lifecycle"
+    ],
+    "arquivos_lidos": 17
+   },
+   "arquivo": "src/routes/public-routes.tsx"
+  },
+  {
+   "path": "/kit/:token",
+   "componente": "PublicKitPage",
+   "grupo": "publicRoutes",
+   "guardas": [],
+   "somente_dev": false,
+   "linha": 74,
+   "tela": "src/pages/kits/PublicKitPage.tsx",
+   "hooks": [
+    {
+     "hook": "useMarkKitViewed",
+     "arquivo": "src/hooks/kits/usePublicKit.ts"
+    },
+    {
+     "hook": "usePublicKit",
+     "arquivo": "src/hooks/kits/usePublicKit.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [],
+    "buckets": [],
+    "rpcs": [
+     "get_kit_public_by_token",
+     "mark_kit_viewed"
+    ],
+    "edges": [],
+    "arquivos_lidos": 9
+   },
+   "arquivo": "src/routes/public-routes.tsx"
+  },
+  {
+   "path": "/colecao-publica/:token",
+   "componente": "PublicCollectionPage",
+   "grupo": "publicRoutes",
+   "guardas": [],
+   "somente_dev": false,
+   "linha": 78,
+   "tela": "src/pages/collections/PublicCollectionPage.tsx",
+   "hooks": [
+    {
+     "hook": "usePublicCollection",
+     "arquivo": "src/hooks/collections/usePublicCollection.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [],
+    "buckets": [],
+    "rpcs": [
+     "get_colecao_publica"
     ],
     "edges": [],
     "arquivos_lidos": 12
@@ -6294,7 +6507,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": false,
-   "linha": 69,
+   "linha": 79,
    "tela": "src/pages/magazine/components/MagazineErrorBoundary.tsx",
    "hooks": [],
    "dados": {
@@ -6302,7 +6515,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 8
+    "arquivos_lidos": 9
    },
    "arquivo": "src/routes/public-routes.tsx"
   },
@@ -6312,7 +6525,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 78,
+   "linha": 88,
    "tela": "src/pages/dev/ColorSwatchesHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6330,7 +6543,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 81,
+   "linha": 91,
    "tela": "src/pages/dev/ConfirmDialogHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6348,7 +6561,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 83,
+   "linha": 93,
    "tela": "src/pages/dev/AlertDialogHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6366,7 +6579,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 84,
+   "linha": 94,
    "tela": "src/pages/dev/DialogHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6384,7 +6597,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 85,
+   "linha": 95,
    "tela": "src/pages/dev/UndoToastHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6402,7 +6615,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 86,
+   "linha": 96,
    "tela": "src/pages/dev/CnpjFormHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6420,7 +6633,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 88,
+   "linha": 98,
    "tela": "src/pages/dev/MagazineRingHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6438,7 +6651,7 @@
    "grupo": "publicRoutes",
    "guardas": [],
    "somente_dev": true,
-   "linha": 90,
+   "linha": 100,
    "tela": "src/pages/dev/TabSkipHarness.tsx",
    "hooks": [],
    "dados": {
@@ -6496,8 +6709,8 @@
      "art-files"
     ],
     "rpcs": [
-     "create_quote_approval_link",
      "ensure_default_favorite_list",
+     "fn_sync_quote_to_crm",
      "log_rls_denial",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
@@ -6505,12 +6718,11 @@
     "edges": [
      "connection-tester",
      "crm-db-bridge",
-     "quote-sync",
      "quote-sync-promo-champions",
-     "send-transactional-email",
-     "sync-quote-bitrix"
+     "quotes-lifecycle",
+     "send-transactional-email"
     ],
-    "arquivos_lidos": 384
+    "arquivos_lidos": 381
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6557,10 +6769,9 @@
      "respond_discount_approval_transactional"
     ],
     "edges": [
-     "crm-db-bridge",
-     "quote-sync"
+     "crm-db-bridge"
     ],
-    "arquivos_lidos": 175
+    "arquivos_lidos": 174
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6610,8 +6821,8 @@
      "art-files"
     ],
     "rpcs": [
-     "create_quote_approval_link",
      "ensure_default_favorite_list",
+     "fn_sync_quote_to_crm",
      "log_rls_denial",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
@@ -6619,12 +6830,11 @@
     "edges": [
      "connection-tester",
      "crm-db-bridge",
-     "quote-sync",
      "quote-sync-promo-champions",
-     "send-transactional-email",
-     "sync-quote-bitrix"
+     "quotes-lifecycle",
+     "send-transactional-email"
     ],
-    "arquivos_lidos": 384
+    "arquivos_lidos": 381
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6688,6 +6898,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -6702,10 +6913,9 @@
      "connection-tester",
      "crm-db-bridge",
      "generate-product-seo",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 247
+    "arquivos_lidos": 249
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6736,7 +6946,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 16
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6772,7 +6982,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 47
+    "arquivos_lidos": 48
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6806,7 +7016,6 @@
      "ai_routing_decisions",
      "ai_usage_logs",
      "ai_usage_quotas",
-     "business_calendar",
      "cart_templates",
      "catalog_analytics",
      "categories",
@@ -6833,7 +7042,6 @@
      "order_items",
      "orders",
      "personalization_techniques",
-     "print_area_techniques",
      "product_component_locations",
      "product_components",
      "product_group_members",
@@ -6861,10 +7069,8 @@
      "shipping_boxes",
      "stock_daily_summary",
      "supplier_branches",
-     "supplier_settings",
      "suppliers",
      "system_kill_switches",
-     "tabela_preco_gravacao_oficial_faixa",
      "user_onboarding",
      "v_catalog_stats",
      "v_kit_component_complete",
@@ -6878,6 +7084,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -6901,15 +7108,13 @@
      "crm-db-bridge",
      "dropbox-list",
      "external-db-inspect",
-     "freight-quote",
      "generate-ad-image",
      "generate-product-seo",
      "magic-up-score",
      "materials-api",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 448
+    "arquivos_lidos": 452
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6944,7 +7149,6 @@
      "ai_routing_decisions",
      "ai_usage_logs",
      "ai_usage_quotas",
-     "business_calendar",
      "cart_templates",
      "catalog_analytics",
      "categories",
@@ -6971,7 +7175,6 @@
      "order_items",
      "orders",
      "personalization_techniques",
-     "print_area_techniques",
      "product_component_locations",
      "product_components",
      "product_group_members",
@@ -6999,10 +7202,8 @@
      "shipping_boxes",
      "stock_daily_summary",
      "supplier_branches",
-     "supplier_settings",
      "suppliers",
      "system_kill_switches",
-     "tabela_preco_gravacao_oficial_faixa",
      "user_onboarding",
      "v_catalog_stats",
      "v_kit_component_complete",
@@ -7016,6 +7217,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7039,15 +7241,13 @@
      "crm-db-bridge",
      "dropbox-list",
      "external-db-inspect",
-     "freight-quote",
      "generate-ad-image",
      "generate-product-seo",
      "magic-up-score",
      "materials-api",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 448
+    "arquivos_lidos": 452
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -7064,10 +7264,6 @@
    "tela": "src/pages/quotes/QuoteViewPage.tsx",
    "hooks": [
     {
-     "hook": "useDiscountApproval",
-     "arquivo": "src/hooks/quotes/index.ts"
-    },
-    {
      "hook": "useQuotes",
      "arquivo": "src/hooks/quotes/index.ts"
     },
@@ -7078,6 +7274,10 @@
     {
      "hook": "useFreightPlanView",
      "arquivo": "src/pages/quotes/quote-view/useFreightPlanView.ts"
+    },
+    {
+     "hook": "useQuoteApprovalRequest",
+     "arquivo": "src/pages/quotes/quote-view/useQuoteApprovalRequest.ts"
     }
    ],
    "dados": {
@@ -7133,13 +7333,13 @@
      "art-files"
     ],
     "rpcs": [
-     "convert_quote_to_order",
-     "create_quote_approval_link",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
      "fn_log_search_analytics",
+     "fn_sync_quote_to_crm",
      "get_catalog_bestseller_page",
      "log_rls_denial",
      "request_discount_approval_transactional",
@@ -7151,12 +7351,11 @@
      "connection-tester",
      "crm-db-bridge",
      "generate-product-seo",
-     "quote-sync",
      "quote-sync-promo-champions",
-     "send-transactional-email",
-     "sync-quote-bitrix"
+     "quotes-lifecycle",
+     "send-transactional-email"
     ],
-    "arquivos_lidos": 338
+    "arquivos_lidos": 342
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -7184,7 +7383,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 10
+    "arquivos_lidos": 11
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -7216,6 +7415,9 @@
      "personalization_simulations",
      "personalization_techniques",
      "print_area_techniques",
+     "product_images",
+     "product_print_positions",
+     "product_variants",
      "profiles",
      "simulator_wizard_drafts",
      "system_kill_switches",
@@ -7231,7 +7433,7 @@
      "analyze-logo-colors",
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 99
+    "arquivos_lidos": 103
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7265,7 +7467,7 @@
      "analyze-logo-colors",
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 99
+    "arquivos_lidos": 101
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7368,6 +7570,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7400,10 +7603,9 @@
      "generate-product-seo",
      "magic-up-score",
      "materials-api",
-     "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 383
+    "arquivos_lidos": 387
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7474,6 +7676,7 @@
     "buckets": [],
     "rpcs": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_rupture_alerts",
@@ -7496,7 +7699,7 @@
      "generate-product-seo",
      "materials-api"
     ],
-    "arquivos_lidos": 359
+    "arquivos_lidos": 361
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7583,6 +7786,7 @@
      "check_ai_quota",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7614,7 +7818,7 @@
      "materials-api",
      "voice-agent"
     ],
-    "arquivos_lidos": 277
+    "arquivos_lidos": 281
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7718,6 +7922,7 @@
      "create_kit_quote_transactional",
      "fn_batch_update_cart_item_sort_order",
      "fn_check_item_fits",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7742,7 +7947,7 @@
      "step-up-verify",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 362
+    "arquivos_lidos": 363
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7796,6 +8001,7 @@
      "kit_collaborators",
      "kit_comments",
      "kit_quote_requests",
+     "kit_share_tokens",
      "kit_templates",
      "kit_variants",
      "print_area_techniques",
@@ -7817,7 +8023,7 @@
     "edges": [
      "kit-identity-suggest"
     ],
-    "arquivos_lidos": 86
+    "arquivos_lidos": 90
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7924,6 +8130,8 @@
      "color_nuances",
      "color_variations",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "customization_price_tables",
      "expert_conversations",
      "expert_messages",
@@ -7977,6 +8185,8 @@
      "check_ai_quota",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_create_crm_deal",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -7984,6 +8194,7 @@
      "fn_market_intelligence_macro",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "fn_update_crm_deal_stage",
      "get_ai_generation_stats",
      "get_catalog_bestseller_page",
      "get_promo_sales_90d_by_product",
@@ -8008,7 +8219,7 @@
      "mockup-assistant",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 404
+    "arquivos_lidos": 410
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8091,6 +8302,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -8113,7 +8325,7 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 225
+    "arquivos_lidos": 228
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8197,7 +8409,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 189
+    "arquivos_lidos": 195
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8294,6 +8506,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -8328,7 +8541,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 352
+    "arquivos_lidos": 359
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8364,6 +8577,8 @@
     "tabelas": [
      "categories",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "favorite_items",
      "frontend_telemetry",
      "order_items",
@@ -8376,6 +8591,8 @@
     "buckets": [],
     "rpcs": [
      "ensure_default_favorite_list",
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage",
      "get_bundle_suggestions",
      "get_client_seasonality",
      "get_client_top_products",
@@ -8389,7 +8606,7 @@
      "crm-db-bridge",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 206
+    "arquivos_lidos": 210
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8408,6 +8625,8 @@
     "tabelas": [
      "categories",
      "companies",
+     "crm_deal_items",
+     "crm_deals",
      "favorite_items",
      "order_items",
      "orders",
@@ -8418,6 +8637,8 @@
     "buckets": [],
     "rpcs": [
      "ensure_default_favorite_list",
+     "fn_create_crm_deal",
+     "fn_update_crm_deal_stage",
      "get_client_seasonality",
      "get_client_top_products",
      "get_industry_benchmark_stats",
@@ -8429,7 +8650,7 @@
      "crm-db-bridge",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 164
+    "arquivos_lidos": 167
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8523,6 +8744,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -8553,7 +8775,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 285
+    "arquivos_lidos": 290
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8651,7 +8873,7 @@
      "validate-access",
      "voice-agent"
     ],
-    "arquivos_lidos": 189
+    "arquivos_lidos": 195
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8675,7 +8897,7 @@
      "audit-suite",
      "simulation-orchestrator"
     ],
-    "arquivos_lidos": 14
+    "arquivos_lidos": 15
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8786,6 +9008,7 @@
      "ensure_default_favorite_list",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
+     "fn_fontes_custo_produto",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
@@ -8817,7 +9040,7 @@
      "send-transactional-email",
      "visual-search"
     ],
-    "arquivos_lidos": 281
+    "arquivos_lidos": 286
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8890,7 +9113,7 @@
      "magazine-import-local",
      "magazine-public-view"
     ],
-    "arquivos_lidos": 81
+    "arquivos_lidos": 83
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8943,7 +9166,7 @@
     "edges": [
      "magazine-public-view"
     ],
-    "arquivos_lidos": 49
+    "arquivos_lidos": 50
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -9002,7 +9225,7 @@
      "crm-db-bridge",
      "magazine-public-view"
     ],
-    "arquivos_lidos": 86
+    "arquivos_lidos": 87
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -9041,7 +9264,7 @@
     "edges": [
      "magazine-public-view"
     ],
-    "arquivos_lidos": 36
+    "arquivos_lidos": 37
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
