@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): recibo da migration 20270102145100 sai do pendente (#6104)",
    "chore(schema): regenera snapshot semanal W53 e restaura allowlist do drift",
    "chore(deps)(deps-dev): bump vite (#6086)",
    "chore(schema): allowlist cobre ruido de round-trip de tarefa_anexos_arquivo_check (#6100)",
-   "ci(fila): limita testes de PRs que so receberam a main (#5986)",
-   "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)"
+   "ci(fila): limita testes de PRs que so receberam a main (#5986)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f2859e72996023c78516eda8dec4dff6d7ac84a5",
+  "commit": "b0340b451fee479b358fc2c37375d96e0a9bfbac",
   "branch": "main",
-  "data_commit": "2026-12-29T06:33:24-03:00",
+  "data_commit": "2026-12-29T09:39:15-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b0340b45",
+    "data": "2026-12-29",
+    "assunto": "fix(db): recibo da migration 20270102145100 sai do pendente (#6104)"
+   },
    {
     "sha": "f2859e72",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "5235461a",
     "data": "2026-12-27",
     "assunto": "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)"
-   },
-   {
-    "sha": "22504659",
-    "data": "2026-12-27",
-    "assunto": "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)"
    }
   ],
-  "arquivos_mudados_7d": 780,
+  "arquivos_mudados_7d": 722,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
