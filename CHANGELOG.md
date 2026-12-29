@@ -5,6 +5,14 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.30.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.0...gifts-store-v1.30.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **edge:** retrato de CORS em dia e logger estruturado nas oito funcoes ([#6093](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6093)) ([e39351e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e39351e99c0f7f42729e3dd514e8481ab33f82e3))
+* **revista:** link público da revista deixa de abrir ([#6090](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6090)) ([1aa1a49](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1aa1a499f2636b18b0cc187b07360b029b0e7cc4))
+
 ## [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-29)
 
 
