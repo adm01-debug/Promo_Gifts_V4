@@ -25,21 +25,37 @@ export interface ExternalProviders {
   google: boolean;
 }
 
-const DISABLED: ExternalProviders = { google: false };
-
 interface CacheEntry {
   providers: ExternalProviders;
   fetchedAt: number;
+}
+
+const DISABLED: ExternalProviders = { google: false };
+
+function isCacheEntry(value: unknown): value is CacheEntry {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  const providers = candidate.providers;
+  return (
+    typeof candidate.fetchedAt === 'number' &&
+    typeof providers === 'object' &&
+    providers !== null &&
+    'google' in providers &&
+    typeof (providers as Record<string, unknown>).google === 'boolean'
+  );
 }
 
 function readCache(): CacheEntry | null {
   try {
     const raw = sessionStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<CacheEntry>;
-    if (typeof parsed?.fetchedAt !== 'number' || !parsed.providers) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isCacheEntry(parsed)) return null;
     if (Date.now() - parsed.fetchedAt > CACHE_TTL_MS) return null;
-    return { providers: { google: Boolean(parsed.providers.google) }, fetchedAt: parsed.fetchedAt };
+    return {
+      providers: { google: parsed.providers.google },
+      fetchedAt: parsed.fetchedAt,
+    };
   } catch {
     return null;
   }
