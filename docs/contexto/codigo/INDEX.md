@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b50ef5754c49da4c90bc656ab14dc6a6465a0324` (2026-12-29T08:07:16Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9f7aaa0401c3ae7649712fc6b605bc4fb413f258` (2026-12-29T08:31:04Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -730,16 +730,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59701 nós · 102053 arestas · 3311 comunidades · grafo do commit `b50ef575`
+- 59701 nós · 102053 arestas · 3311 comunidades · grafo do commit `9f7aaa04`
 - comunidades maiores: vitest (1052), ref_components (935), ref_integrations (694), ref_lib (633), @tanstack/react-query (571), ref_node_child_process (506), ref_hooks (486), react-router-dom (472), ref_types (458), ref_node_fs (450), sonner (384), ref_utils (356)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (93)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (28)
-- package.json (23)
-- package-lock.json (20)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (27)
+- package.json (24)
+- package-lock.json (21)
 - docs/coordenacao/conflitos-semanticos.md (12)
 - src/integrations/supabase/types.ts (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (11)
@@ -1358,6 +1358,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.0...gifts-store-v1.30.1) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-29 `9f7aaa04` chore(deps)(deps-dev): bump vite (#6086)
 - 2026-12-29 `b50ef575` chore(schema): allowlist cobre ruido de round-trip de tarefa_anexos_arquivo_check (#6100)
 - 2026-12-29 `b52c1a7d` ci(fila): limita testes de PRs que so receberam a main (#5986)
 - 2026-12-29 `4217ecb6` ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)
@@ -1372,7 +1373,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-29 `644a66ef` docs(edge-deploy-log): recibo do deploy — run 52158688927 (#6096)
 - 2026-12-29 `8d773553` chore(main): release gifts-store 1.30.0 (#5432)
 - 2026-12-29 `55b20ba7` chore(ci): métricas semanais 2026-W53 (#6082)
-- 2026-12-28 `0dc44998` chore: ratchet semanal — baselines melhoradas (#6083)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

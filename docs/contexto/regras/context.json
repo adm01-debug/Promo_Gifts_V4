@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b50ef5754c49da4c90bc656ab14dc6a6465a0324",
+  "sha": "9f7aaa0401c3ae7649712fc6b605bc4fb413f258",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 08:10 UTC",
+  "generated_at": "2026-12-29 08:47 UTC",
   "files_total": 13341,
   "code_files": 11013,
   "code_lines": 1577104
  },
  "version": "1.3.2",
- "facts_hash": "1bf74854ef77c805",
+ "facts_hash": "cf9059ba2c1833e6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -87,7 +87,7 @@
     "in": "package.json"
    },
    "vite": {
-    "version": "^8.4.5",
+    "version": "^8.4.6",
     "role": "Bundler Vite",
     "in": "package.json"
    },
@@ -605882,10 +605882,20 @@
   }
  },
  "git": {
-  "sha": "b50ef5754c49da4c90bc656ab14dc6a6465a0324",
+  "sha": "9f7aaa0401c3ae7649712fc6b605bc4fb413f258",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9f7aaa0",
+    "date": "2026-12-29",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps-dev): bump vite (#6086)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "b50ef57",
     "date": "2026-12-29",
@@ -606428,30 +606438,16 @@
      "src/pages/products/product-detail/buildProductJsonLd.ts",
      "tests/pages/legacy-MagicUp.search-lifetime.test.tsx"
     ]
-   },
-   {
-    "sha": "bca2f68",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(ci): guarda que impede funcionalidade muda em producao por edge function nao deployada (#6022)",
-    "files": [
-     "docs/INCIDENTE-2026-12-18-MAIN-SOBRESCRITA.md",
-     "docs/agentes/resgates/2026-12-18-trabalho-nao-incorporado-autosave.md",
-     "docs/db/ORIGEM_APLICACOES_20261223_2026-12-26.md",
-     "e2e/helpers/totp.ts",
-     "src/tests/edge-functions-orfas.test.ts",
-     "supabase/EDGE_FUNCTIONS_INVENTARIO.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    8
+    9
    ],
    [
     "package-lock.json",
-    7
+    8
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b50ef5754c49da4c90bc656ab14dc6a6465a0324",
+  "commit": "9f7aaa0401c3ae7649712fc6b605bc4fb413f258",
   "branch": "main",
-  "data_commit": "2026-12-29T08:07:16Z",
+  "data_commit": "2026-12-29T08:31:04Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9f7aaa04",
+    "data": "2026-12-29",
+    "assunto": "chore(deps)(deps-dev): bump vite (#6086)"
+   },
    {
     "sha": "b50ef575",
     "data": "2026-12-29",
@@ -126,11 +131,6 @@
     "sha": "f8d10ee3",
     "data": "2026-12-27",
     "assunto": "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)"
-   },
-   {
-    "sha": "41658d49",
-    "data": "2026-12-26",
-    "assunto": "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)"
    }
   ],
   "arquivos_mudados_7d": 769,
@@ -203,15 +203,15 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 28
+    "mudancas": 27
    },
    {
     "arquivo": "package.json",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 266
+    "commits": 265
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 17
+    "commits": 18
    },
    {
     "autor": "github-actions[bot]",
