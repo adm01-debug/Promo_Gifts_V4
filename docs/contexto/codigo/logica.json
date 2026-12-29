@@ -1840,10 +1840,11 @@
     "TURNSTILE_GATE_UNAVAILABLE_MESSAGE",
     "evaluateLoginGate",
     "gateBlockMessage",
+    "gateWaitSeconds",
     "isOperationalGateBlock"
    ],
    "export_default": null,
-   "linhas": 133,
+   "linhas": 148,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -11736,7 +11737,7 @@
     "authService"
    ],
    "export_default": null,
-   "linhas": 191,
+   "linhas": 194,
    "tabelas": [
     "profiles",
     "user_roles"
@@ -11758,7 +11759,7 @@
     "hooks/auth",
     "pages/auth"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 5,
    "orfao": false
   },
   {

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8160008c8f7c8ec2f4041b3f8ef4f28f1883c3d1",
+  "commit": "de76ec7502b6b60f910b9fcda8a75e1db7e40c7f",
   "branch": "main",
-  "data_commit": "2026-12-29T20:48:31Z",
+  "data_commit": "2026-12-29T20:50:24Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "de76ec75",
+    "data": "2026-12-29",
+    "assunto": "fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)"
+   },
+   {
+    "sha": "ef8d5284",
+    "data": "2026-12-29",
+    "assunto": "fix(ci): Gate Final para de ficar orfao e Lighthouse sai do run dos gates (#6128)"
+   },
    {
     "sha": "8160008c",
     "data": "2026-12-29",
@@ -121,19 +131,9 @@
     "sha": "0dc44998",
     "data": "2026-12-28",
     "assunto": "chore: ratchet semanal — baselines melhoradas (#6083)"
-   },
-   {
-    "sha": "67d62a36",
-    "data": "2026-12-28",
-    "assunto": "chore: inventário do estado real 2026-W53 (#6088)"
-   },
-   {
-    "sha": "8d132905",
-    "data": "2026-12-28",
-    "assunto": "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)"
    }
   ],
-  "arquivos_mudados_7d": 709,
+  "arquivos_mudados_7d": 717,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 152
+    "mudancas": 150
    },
    {
     "pasta": "src/pages/admin",
@@ -202,12 +202,12 @@
     "mudancas": 89
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    "arquivo": "package.json",
     "mudancas": 25
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 25
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    "mudancas": 23
    },
    {
     "arquivo": "package-lock.json",
@@ -216,10 +216,6 @@
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 12
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 11
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -234,11 +230,15 @@
     "mudancas": 10
    },
    {
-    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
     "mudancas": 9
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 8
    },
    {
@@ -254,16 +254,16 @@
     "mudancas": 7
    },
    {
+    "arquivo": ".github/workflows/deploy-gates.yml",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
     "mudancas": 6
    },
    {
     "arquivo": "src/routes/public-routes.tsx",
     "mudancas": 6
-   },
-   {
-    "arquivo": ".github/workflows/deploy-gates.yml",
-    "mudancas": 5
    },
    {
     "arquivo": "bundle-size-baseline.json",
@@ -275,10 +275,6 @@
    },
    {
     "arquivo": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/functions/_shared/cors-snapshot.json",
     "mudancas": 5
    },
    {
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": ".github/workflows/codeql.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/ci/SEGREDOS.md",
     "mudancas": 4
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13396,
-  "arquivos_codigo": 6713,
-  "linhas_codigo": 1219928,
+  "arquivos_total": 13398,
+  "arquivos_codigo": 6714,
+  "linhas_codigo": 1220082,
   "rotas": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,8 +328,8 @@
   "tabelas": 660,
   "migrations": 3484,
   "cron_jobs": 195,
-  "testes": 3225,
-  "workflows": 95,
+  "testes": 3226,
+  "workflows": 96,
   "scripts": 309,
   "docs_md": 1762
  },
@@ -2028,7 +2028,7 @@
   },
   "src/contexts": {
    "arquivos": 20,
-   "linhas": 5340
+   "linhas": 5337
   },
   "src/data": {
    "arquivos": 2,
@@ -2048,7 +2048,7 @@
   },
   "src/lib": {
    "arquivos": 577,
-   "linhas": 83410
+   "linhas": 83452
   },
   "src/logic": {
    "arquivos": 5,
@@ -2060,15 +2060,15 @@
   },
   "src/pages": {
    "arquivos": 498,
-   "linhas": 105214
+   "linhas": 105272
   },
   "src/routes": {
    "arquivos": 19,
    "linhas": 1869
   },
   "src/services": {
-   "arquivos": 57,
-   "linhas": 9031
+   "arquivos": 58,
+   "linhas": 9088
   },
   "src/stores": {
    "arquivos": 13,

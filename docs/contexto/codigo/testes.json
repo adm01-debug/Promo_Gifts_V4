@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3225,
+ "total": 3226,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 18,
   "qa": 17,
-  "unit": 2422
+  "unit": 2423
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1158
+   "arquivos": 1159
   },
   {
    "padrao": "e2e/",
@@ -12441,11 +12441,11 @@
   {
    "arquivo": "src/lib/auth/__tests__/checkLoginGate.test.ts",
    "tipo": "unit",
-   "linhas": 183,
+   "linhas": 210,
    "testa": [
     "src/lib/auth/checkLoginGate.ts"
    ],
-   "casos": 16
+   "casos": 18
   },
   {
    "arquivo": "src/lib/auth/__tests__/is-credential-refusal.test.ts",
@@ -14635,12 +14635,12 @@
   {
    "arquivo": "src/pages/auth/__tests__/loginErrorCopy.test.ts",
    "tipo": "unit",
-   "linhas": 79,
+   "linhas": 106,
    "testa": [
     "src/lib/auth/checkLoginGate.ts",
     "src/pages/auth/loginErrorCopy.ts"
    ],
-   "casos": 10
+   "casos": 13
   },
   {
    "arquivo": "src/pages/auth/__tests__/postLoginGuards.test.ts",
@@ -15967,6 +15967,15 @@
     "src/services/authService.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/services/__tests__/authService.signOut.test.ts",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/services/authService.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/services/__tests__/businessCalendarService.test.ts",
@@ -29275,7 +29284,7 @@
   "src/routes/public-routes.tsx": 2,
   "src/routes/quote-routes.tsx": 1,
   "src/routes/tools-routes.tsx": 1,
-  "src/services/authService.ts": 4,
+  "src/services/authService.ts": 5,
   "src/services/businessCalendarService.ts": 3,
   "src/services/consentService.ts": 3,
   "src/services/freightQuoteService.ts": 1,

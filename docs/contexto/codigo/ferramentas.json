@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6201)",
+   "TypeScript (6202)",
    "SQL (4289)",
    "Markdown (1762)",
    "JavaScript (483)",
    "JSON (172)",
-   "YAML (123)",
+   "YAML (124)",
    "Shell (36)",
    "Python (34)"
   ],
@@ -1239,7 +1239,6 @@
     "database-integrity",
     "secrets-check",
     "e2e-smoke",
-    "lighthouse",
     "seo-sanity",
     "restore-cart-rpc-gate",
     "sensitive-rls-gate",
@@ -1334,7 +1333,6 @@
     "E2E_ADMIN_PASSWORD",
     "E2E_USER_EMAIL",
     "E2E_USER_PASSWORD",
-    "LHCI_GITHUB_APP_TOKEN",
     "NAME",
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -2423,6 +2421,36 @@
    "actions": [
     "actions/checkout",
     "crazy-max/ghaction-github-labeler"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/lighthouse.yml",
+   "nome": "Lighthouse (Gate 4)",
+   "gatilhos": [
+    "pull_request",
+    "push",
+    "workflow_dispatch"
+   ],
+   "crons": [],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "lighthouse"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [
+    "build"
+   ],
+   "secrets": [
+    "LHCI_GITHUB_APP_TOKEN"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/upload-artifact"
    ]
   },
   {

@@ -6559,7 +6559,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 571,
+   "linhas": 568,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],

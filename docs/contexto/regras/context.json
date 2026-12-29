@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8160008c8f7c8ec2f4041b3f8ef4f28f1883c3d1",
+  "sha": "de76ec7502b6b60f910b9fcda8a75e1db7e40c7f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 20:49 UTC",
-  "files_total": 13329,
-  "code_files": 10999,
-  "code_lines": 1574754
+  "generated_at": "2026-12-29 20:53 UTC",
+  "files_total": 13331,
+  "code_files": 11000,
+  "code_lines": 1574908
  },
  "version": "1.3.2",
- "facts_hash": "1f0645d0de6c9d60",
+ "facts_hash": "c0b84ad6697a6033",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -892,6 +892,15 @@
     ]
    },
    {
+    "file": ".github/workflows/lighthouse.yml",
+    "name": "Lighthouse (Gate 4)",
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
     "file": ".github/workflows/log-login-fuzz-weekly.yml",
     "name": "log-login-attempt — Fuzz Stress Weekly",
     "triggers": [
@@ -1200,7 +1209,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4289,
-   ".ts": 3749,
+   ".ts": 3750,
    ".tsx": 2452,
    ".mjs": 476,
    ".py": 34,
@@ -196364,7 +196373,7 @@
   {
    "module": "src/contexts",
    "files": 20,
-   "lines": 5340,
+   "lines": 5337,
    "tables": [],
    "exports": [
     "AuthContext.tsx: AppRole, Profile, AuthContext, AuthProvider, useAuth",
@@ -196817,7 +196826,7 @@
   {
    "module": "src/lib",
    "files": 578,
-   "lines": 83420,
+   "lines": 83462,
    "tables": [
     "...",
     "categories",
@@ -197030,7 +197039,7 @@
   {
    "module": "src/pages",
    "files": 498,
-   "lines": 105214,
+   "lines": 105272,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -197298,8 +197307,8 @@
   },
   {
    "module": "src/services",
-   "files": 57,
-   "lines": 9031,
+   "files": 58,
+   "lines": 9088,
    "tables": [
     "business_calendar",
     "consent_logs",
@@ -197410,6 +197419,7 @@
     "src/services/techniqueService.ts",
     "src/services/telemetryService.ts",
     "src/services/__tests__/authService.oauth.test.ts",
+    "src/services/__tests__/authService.signOut.test.ts",
     "src/services/__tests__/businessCalendarService.test.ts",
     "src/services/__tests__/consentService.test.ts",
     "src/services/__tests__/freightReadinessService.test.ts",
@@ -227066,10 +227076,6 @@
    {
     "file": "src/pages/auth/Auth.tsx",
     "text": "Cleanup rate-limit countdown timer on unmount to prevent state updates after unmount."
-   },
-   {
-    "file": "src/pages/auth/Auth.tsx",
-    "text": "fazia a RPC de lockout atingir o limite na metade das tentativas."
    },
    {
     "file": "src/pages/auth/Auth.tsx",
@@ -321314,6 +321320,14 @@
    },
    {
     "file": "src/lib/auth/__tests__/checkLoginGate.test.ts",
+    "name": "bloqueio com blocked_until leva os segundos restantes do servidor (tela mostra a espera certa)"
+   },
+   {
+    "file": "src/lib/auth/__tests__/checkLoginGate.test.ts",
+    "name": "bloqueio sem blocked_until não inventa espera"
+   },
+   {
+    "file": "src/lib/auth/__tests__/checkLoginGate.test.ts",
     "name": "allowed=false + security_check_error_fail_closed → 403 (decisão fail-closed da RPC)"
    },
    {
@@ -332709,6 +332723,18 @@
     "name": "erro desconhecido → copy genérica"
    },
    {
+    "file": "src/pages/auth/__tests__/loginErrorCopy.test.ts",
+    "name": "espera vinda do servidor manda no texto, mesmo com 400 de credencial"
+   },
+   {
+    "file": "src/pages/auth/__tests__/loginErrorCopy.test.ts",
+    "name": "espera em minutos arredonda para cima e no plural"
+   },
+   {
+    "file": "src/pages/auth/__tests__/loginErrorCopy.test.ts",
+    "name": "sem espera → copy de credencial intacta"
+   },
+   {
     "file": "src/pages/auth/__tests__/postLoginGuards.test.ts",
     "name": "ensureIPAllowed"
    },
@@ -337747,6 +337773,22 @@
    {
     "file": "src/services/__tests__/authService.oauth.test.ts",
     "name": "throw AbortError → err"
+   },
+   {
+    "file": "src/services/__tests__/authService.signOut.test.ts",
+    "name": "authService.signOut"
+   },
+   {
+    "file": "src/services/__tests__/authService.signOut.test.ts",
+    "name": "usa scope "
+   },
+   {
+    "file": "src/services/__tests__/authService.signOut.test.ts",
+    "name": "registra o logout antes de encerrar a sessão"
+   },
+   {
+    "file": "src/services/__tests__/authService.signOut.test.ts",
+    "name": "encerra a sessão mesmo se o RPC de log falhar"
    },
    {
     "file": "src/services/__tests__/businessCalendarService.test.ts",
@@ -586461,7 +586503,7 @@
   },
   "src/contexts/AuthContext.tsx": {
    "path": "src/contexts/AuthContext.tsx",
-   "lines": 571,
+   "lines": 568,
    "exports": [
     "type AppRole",
     "interface Profile",
@@ -612150,7 +612192,7 @@
   },
   "src/lib/auth/checkLoginGate.ts": {
    "path": "src/lib/auth/checkLoginGate.ts",
-   "lines": 133,
+   "lines": 148,
    "exports": [
     "interface CheckLoginGateResponse",
     "const TURNSTILE_GATE_UNAVAILABLE_MESSAGE",
@@ -612159,6 +612201,7 @@
     "function gateBlockMessage",
     "interface LoginGateLogger",
     "interface LoginGateBlock",
+    "function gateWaitSeconds",
     "function evaluateLoginGate"
    ],
    "env": [
@@ -612592,7 +612635,7 @@
   },
   "src/lib/auth/__tests__/checkLoginGate.test.ts": {
    "path": "src/lib/auth/__tests__/checkLoginGate.test.ts",
-   "lines": 183,
+   "lines": 210,
    "is_test": true,
    "rule_comments": [
     "* Matriz do gate server-side `check-login` (validação exaustiva 2026-10:",
@@ -612611,6 +612654,8 @@
     "evaluateLoginGate",
     "allowed=true → null (prossegue)",
     "allowed=false + reason de regra → 403 com blocked_until",
+    "bloqueio com blocked_until leva os segundos restantes do servidor (tela mostra a espera certa)",
+    "bloqueio sem blocked_until não inventa espera",
     "allowed=false + security_check_error_fail_closed → 403 (decisão fail-closed da RPC)",
     "allowed=false + %s sem token → null (fail-open operacional)",
     "allowed=false + turnstile_failed → 403 copy de desafio",
@@ -627953,7 +627998,7 @@
   },
   "src/pages/auth/Auth.tsx": {
    "path": "src/pages/auth/Auth.tsx",
-   "lines": 892,
+   "lines": 890,
    "exports": [
     "function Auth"
    ],
@@ -627994,7 +628039,6 @@
    "rule_comments": [
     "* Segundos restantes para rate limit. 0 = sem bloqueio. */",
     "Cleanup rate-limit countdown timer on unmount to prevent state updates after unmount.",
-    "fazia a RPC de lockout atingir o limite na metade das tentativas.",
     "nunca resolver — o login não pode ficar refém dela.",
     "3. Validação de IP — antes de qualquer redirect com sessão ativa,",
     "não pode segurar o usuário já autenticado na tela."
@@ -628198,9 +628242,10 @@
   },
   "src/pages/auth/loginErrorCopy.ts": {
    "path": "src/pages/auth/loginErrorCopy.ts",
-   "lines": 71,
+   "lines": 104,
    "exports": [
     "interface LoginErrorCopy",
+    "interface LoginErrorCopyOptions",
     "function loginErrorCopy"
    ],
    "rule_comments": [
@@ -628298,7 +628343,7 @@
   },
   "src/pages/auth/__tests__/loginErrorCopy.test.ts": {
    "path": "src/pages/auth/__tests__/loginErrorCopy.test.ts",
-   "lines": 79,
+   "lines": 106,
    "is_test": true,
    "rule_comments": [
     "* Copy de erro de login (validação exaustiva 2026-10) — cada status/mensagem"
@@ -628315,7 +628360,10 @@
     "503 sintético do gate Turnstile → copy de verificação de segurança",
     "503 real (outra mensagem) → manutenção, não Turnstile",
     "5xx genérico → manutenção",
-    "erro desconhecido → copy genérica"
+    "erro desconhecido → copy genérica",
+    "espera vinda do servidor manda no texto, mesmo com 400 de credencial",
+    "espera em minutos arredonda para cima e no plural",
+    "sem espera → copy de credencial intacta"
    ]
   },
   "src/pages/auth/__tests__/postLoginGuards.test.ts": {
@@ -636406,7 +636454,7 @@
   },
   "src/services/authService.ts": {
    "path": "src/services/authService.ts",
-   "lines": 191,
+   "lines": 194,
    "exports": [
     "const authService"
    ],
@@ -637699,6 +637747,18 @@
     "exchangeCodeForSessionSafe",
     "server 500 → err/server",
     "throw AbortError → err"
+   ]
+  },
+  "src/services/__tests__/authService.signOut.test.ts": {
+   "path": "src/services/__tests__/authService.signOut.test.ts",
+   "lines": 54,
+   "is_test": true,
+   "doc": "Tarefa #171 — sair encerra só o aparelho atual. scope 'global' revogava a sessão em todos os aparelhos do usuário.",
+   "tests": [
+    "authService.signOut",
+    "usa scope ",
+    "registra o logout antes de encerrar a sessão",
+    "encerra a sessão mesmo se o RPC de log falhar"
    ]
   },
   "src/services/__tests__/businessCalendarService.test.ts": {
@@ -701250,10 +701310,37 @@
   }
  },
  "git": {
-  "sha": "8160008c8f7c8ec2f4041b3f8ef4f28f1883c3d1",
+  "sha": "de76ec7502b6b60f910b9fcda8a75e1db7e40c7f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "de76ec7",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)",
+    "files": [
+     "src/contexts/AuthContext.tsx",
+     "src/lib/auth/__tests__/checkLoginGate.test.ts",
+     "src/lib/auth/checkLoginGate.ts",
+     "src/pages/auth/Auth.tsx",
+     "src/pages/auth/__tests__/loginErrorCopy.test.ts",
+     "src/pages/auth/loginErrorCopy.ts",
+     "src/services/__tests__/authService.signOut.test.ts",
+     "src/services/authService.ts"
+    ]
+   },
+   {
+    "sha": "ef8d528",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(ci): Gate Final para de ficar orfao e Lighthouse sai do run dos gates (#6128)",
+    "files": [
+     ".github/workflows/deploy-gates.yml",
+     ".github/workflows/lighthouse.yml",
+     "scripts/check-workflow-contracts.allowlist.json"
+    ]
+   },
    {
     "sha": "8160008",
     "date": "2026-12-29",
@@ -701723,135 +701810,24 @@
      "tests/p0/detect-new-device.test.ts",
      "tests/p0/edge-functions-failing.test.ts"
     ]
-   },
-   {
-    "sha": "07b9367",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "fix(front): recupera correções que ficaram fora da #6016 (#6037)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md",
-     "src/components/layout/MainLayout.tsx",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/components/legal/ConsentGate.tsx",
-     "src/components/quotes/QuoteAutoSave.tsx",
-     "src/hooks/admin/useIntelligenceBadgeSettings.ts",
-     "src/lib/legal/consent.ts",
-     "src/pages/magazine/MagazinePrintPage.tsx",
-     "src/pages/magazine/PublicMagazineView.tsx",
-     "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
-     "src/pages/quotes/QuoteBuilderPage.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-     "src/services/__tests__/magazineEdgeContract.test.ts",
-     "src/services/magazinePublicViewClient.ts",
-     "src/services/magazineService.ts",
-     "src/services/orderService.ts",
-     "tests/components/legal/ConsentGate.test.tsx",
-     "tests/security/rbac-route-matrix.test.ts",
-     "vite.config.ts"
-    ]
-   },
-   {
-    "sha": "5235461",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)",
-    "files": [
-     ".gitleaks.toml",
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
-     "package-lock.json",
-     "package.json",
-     "qa/migrations-draft/_archived/README.md",
-     "qa/migrations-draft/_archived/superadas/20261225163000_restaura_notification_templates_de_archive.sql",
-     "qa/migrations-draft/_archived/superadas/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-     "qa/migrations-draft/_archived/superadas/20261226130000_modelos_de_notificacao_voltam_de_archive.sql",
-     "qa/migrations-draft/_archived/superadas/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
-     "qa/migrations-draft/_archived/superadas/20261227090000_linter_views_e_backups.sql",
-     "qa/migrations-draft/_archived/superadas/20261227140000_fecha_backups_e_view_do_aviso_supabase.sql",
-     "qa/migrations-draft/_archived/superadas/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql",
-     "qa/migrations-draft/_archived/superadas/20261227160500_dp_colaboradores_schema_real.sql",
-     "qa/migrations-draft/_archived/superadas/20270103180000_mfa_aal2_supervisor_policies.sql",
-     "qa/migrations-draft/_archived/superadas/20270103181000_rotinas_que_falham_em_silencio.sql",
-     "qa/migrations-draft/_archived/superadas/20270103182000_spot_harvest_janela_de_leitura_90min.sql",
-     "scripts/migrations-superadas.json",
-     "src/components/admin/CommercialRulesCard.tsx",
-     "src/components/admin/DiscountApprovalQueue.tsx",
-     "src/components/admin/DiscountMarginAlert.tsx",
-     "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
-     "src/components/crm/CrmDealCreateDialog.tsx",
-     "src/components/quotes/MinOrderNotice.tsx",
-     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-     "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
-     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-     "src/components/quotes/QuoteSendToClientButton.tsx",
-     "src/components/quotes/__tests__/QuoteBuilderMarginInsight.test.tsx",
-     "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-     "src/hooks/intelligence/__tests__/productBatchLoader.test.ts",
-     "src/hooks/intelligence/productBatchLoader.ts",
-     "src/hooks/intelligence/useStockHistory.ts",
-     "src/hooks/quotes/__tests__/useQuoteBuilderCalcs.test.tsx",
-     "src/hooks/quotes/useCommercialRules.ts",
-     "src/hooks/quotes/usePublicQuoteApproval.ts",
-     "src/hooks/quotes/useQuotePublicPortal.ts",
-     "src/hooks/quotes/useSendQuoteToClient.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/db/postgrest.ts",
-     "src/lib/db/postgrest.write.test.ts",
-     "src/lib/db/strip-accents.ts",
-     "src/lib/db/write-returning.ts",
-     "src/lib/external-db/batch-import.ts",
-     "src/lib/external-db/batch-import.write.test.ts",
-     "src/lib/external-db/rest-native-types.ts",
-     "src/lib/external-db/rest-native.ts",
-     "src/lib/quotes/__tests__/quotesLifecycleCall.test.ts",
-     "src/lib/quotes/quotesLifecycleCall.ts",
-     "src/lib/rbac/route-matrix-audit.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/logic/quotes/__tests__/realMargin.test.ts",
-     "src/logic/quotes/calculations.ts",
-     "src/pages/admin/AdminRbacRoutesPage.tsx",
-     "src/pages/admin/DiscountRequestDetailPage.tsx",
-     "src/pages/admin/MfaPendenciasPage.tsx",
-     "src/pages/admin/SellerDiscountLimitRow.tsx",
-     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-     "src/pages/quotes/QuoteBuilderPage.tsx",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/pages/quotes/__tests__/QuoteConditions.left-align.test.ts",
-     "src/pages/quotes/components/QuotePaymentMethodField.tsx",
-     "src/pages/quotes/quote-view/useQuoteApprovalRequest.ts",
-     "src/services/quoteService.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/baseline/20261224231000_cron_jobs.json",
-     "supabase/functions/_shared/crm-seller-identity.ts",
-     "supabase/functions/expert-chat/index.ts",
-     "supabase/functions/product-webhook/index.ts",
-     "supabase/functions/quotes-lifecycle/index.ts",
-     "supabase/migrations/20270103121000_category_external_aliases.sql",
-     "supabase/rollbacks/20270103182000_rollback.sql",
-     "tests/contracts/webhook-schemas.ts",
-     "tests/sql/envio-orcamento/run-tests.py"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    7
-   ],
-   [
-    "package-lock.json",
     6
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
+    "package-lock.json",
     5
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    "supabase/MIGRATIONS_SYNC_LOG.md",
     4
+   ],
+   [
+    ".github/workflows/deploy-gates.yml",
+    3
    ],
    [
     ".release-please-manifest.json",
@@ -701859,10 +701835,6 @@
    ],
    [
     "CHANGELOG.md",
-    3
-   ],
-   [
-    "src/lib/rbac/route-matrix.ts",
     3
    ],
    [
@@ -701878,27 +701850,7 @@
     2
    ],
    [
-    "src/components/layout/SidebarReorganized.tsx",
-    2
-   ],
-   [
-    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    2
-   ],
-   [
-    "src/hooks/quotes/usePublicQuoteApproval.ts",
-    2
-   ],
-   [
-    "src/hooks/quotes/useQuotePublicPortal.ts",
-    2
-   ],
-   [
-    "src/lib/quotes/quotesLifecycleCall.ts",
-    2
-   ],
-   [
-    "src/pages/quotes/QuoteViewPage.tsx",
+    "src/lib/rbac/route-matrix.ts",
     2
    ],
    [
@@ -701906,15 +701858,39 @@
     2
    ],
    [
-    "supabase/functions/quotes-lifecycle/index.ts",
-    2
-   ],
-   [
-    "tests/contracts/webhook-schemas.ts",
-    2
-   ],
-   [
     "tests/edge-functions/live/descriptors.ts",
+    2
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
+   ],
+   [
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "supabase/functions/_shared/cors-snapshot.json",
+    2
+   ],
+   [
+    "supabase/functions/freight-quote/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/mockup-assistant/index.test.ts",
+    2
+   ],
+   [
+    "supabase/functions/run-workflow/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/magazine-public-react/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/magazine-public-view/index.ts",
     2
    ]
   ]

@@ -19829,7 +19829,7 @@
     "Profile"
    ],
    "export_default": null,
-   "linhas": 571,
+   "linhas": 568,
    "dominio": "contexts",
    "hooks_locais": [
     "useAuthMFA",
@@ -21536,7 +21536,7 @@
     "Auth"
    ],
    "export_default": "Auth",
-   "linhas": 892,
+   "linhas": 890,
    "dominio": "pages/auth",
    "hooks_locais": [
     "useAuth",
