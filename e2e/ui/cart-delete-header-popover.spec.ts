@@ -15,8 +15,7 @@
  * Regressão coberta: race entre o DismissableLayer do Popover e do
  * AlertDialog fazia o dialog nunca aparecer (a lixeira "não fazia nada").
  */
-import type { Page } from '@playwright/test';
-import { test, expect } from '../fixtures/test-base';
+import { test, expect, type Page } from '@playwright/test';
 import { loginAs } from '../helpers/auth';
 import { gotoAndSettle } from '../helpers/nav';
 import { mockSellerCartsAPI, makeMockCart } from '../helpers/cart-mock';

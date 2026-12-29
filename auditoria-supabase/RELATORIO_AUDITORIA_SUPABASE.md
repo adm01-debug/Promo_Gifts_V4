@@ -799,8 +799,6 @@ Lovable commita diretamente em `main` → deploy imediato em produção. Sem amb
 
 ### Edge functions divergentes (3)
 
-> Correção de 28/10/2026: só 1 era função (`xbz-image-uploader`); `deno.json` e `tests` não são publicáveis.
-
 3 funções no repo não existem em produção (ou vice-versa). Funcionalidades do frontend que chamam essas funções podem falhar silenciosamente.
 
 ### Placeholders de teste em código de produção

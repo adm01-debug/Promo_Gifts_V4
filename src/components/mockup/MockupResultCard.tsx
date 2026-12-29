@@ -23,9 +23,32 @@ import { ShareMenu } from './ShareMenu';
 import { useReducedMotion } from '@/hooks/ui/useReducedMotion';
 import { MockupCompletionStates, type MockupCompletionState } from './MockupCompletionStates';
 import { usePreservedMockupResult } from './usePreservedMockupResult';
-import { getConfettiTokenColors } from './mockupConfettiColors';
 
-export { getConfettiTokenColors };
+/**
+ * Tokens de cor do tema (Blue Premium) usados na celebração.
+ * A cor do confete NUNCA é literal: vem da variável CSS, que acompanha
+ * tema claro/escuro e alto contraste.
+ */
+const CONFETTI_TOKEN_VARS = ['--brand-primary', '--brand-primary-glow', '--success'] as const;
+
+/** Converte o valor HSL de um token ("217 91% 60%") em cor CSS ("hsl(217 91% 60%)"). */
+function tokenValueToCssColor(rawValue: string): string | null {
+  const parts = rawValue.trim().split(/\s+/);
+  if (parts.length !== 3) return null;
+  if (parts.some((part) => part === '' || Number.isNaN(parseFloat(part)))) return null;
+  return `hsl(${parts.join(' ')})`;
+}
+
+/**
+ * Cores do confete derivadas dos tokens do tema — zero hex no componente.
+ * Exportada para o teste provar a derivação sem montar o canvas.
+ */
+export function getConfettiTokenColors(): string[] {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return [];
+  const styles = getComputedStyle(document.documentElement);
+  return CONFETTI_TOKEN_VARS.map((name) => tokenValueToCssColor(styles.getPropertyValue(name)))
+    .filter((color): color is string => color !== null);
+}
 
 interface MockupResultCardProps {
   generatedMockup: string | null;
@@ -46,7 +69,6 @@ interface MockupResultCardProps {
   onRetryGenerate?: () => void;
   /** Persistência do projeto. `done` só com gravação CONFIRMADA — a imagem não conta como salvo. */
   projectSave?: MockupCompletionState;
-  sheet?: MockupCompletionState;
   /** Contador de reset do projeto: muda ⇒ o resultado anterior preservado é descartado. */
   projectResetCount?: number;
 }
@@ -66,7 +88,6 @@ export const MockupResultCard = memo(
     generationError,
     onRetryGenerate,
     projectSave,
-    sheet,
     projectResetCount,
   }: MockupResultCardProps) => {
     const [zoom, setZoom] = useState(1);
@@ -237,7 +258,6 @@ export const MockupResultCard = memo(
               imageError={generationError}
               onRetryImage={onRetryGenerate}
               projectSave={projectSave}
-              sheet={sheet}
             />
 
             {/* Before/After toggle */}

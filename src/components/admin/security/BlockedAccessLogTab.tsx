@@ -98,9 +98,8 @@ function KpiCard({ label, value, hint, tone = 'default' }: KpiCardProps) {
 
 export function BlockedAccessLogTab() {
   const [filters, setFilters] = useState<BlockedAccessFilters>(DEFAULT_BLOCKED_ACCESS_FILTERS);
-  const { rows, updatedAt, limit, isLoading, error, refetch } = useBlockedAccessLog();
-  // O período conta a partir da última leitura, não de quando a aba abriu.
-  const nowMs = useMemo(() => updatedAt || Date.now(), [updatedAt]);
+  const { rows, limit, isLoading, error, refetch } = useBlockedAccessLog();
+  const nowMs = useMemo(() => Date.now(), []);
 
   const periodScoped = useMemo(
     () => filterBlockedAccess(rows, { ...filters, reason: BLOCKED_ACCESS_ALL_REASONS }, nowMs),
@@ -115,7 +114,7 @@ export function BlockedAccessLogTab() {
     return sortBlockedAccess(scoped);
   }, [periodScoped, filters.reason]);
 
-  const summary = useMemo(() => summarizeBlockedAccess(visible, nowMs), [visible, nowMs]);
+  const summary = useMemo(() => summarizeBlockedAccess(periodScoped, nowMs), [periodScoped, nowMs]);
   const reasonOptions = useMemo(() => listBlockedAccessReasons(periodScoped), [periodScoped]);
   const rendered = visible.slice(0, MAX_ROWS_RENDERED);
   const truncated = rows.length >= limit;
@@ -175,8 +174,8 @@ export function BlockedAccessLogTab() {
       {truncated ? (
         <Card>
           <CardContent className="pt-6 text-sm text-muted-foreground">
-            Só os {limit} registros mais recentes são carregados; os anteriores não aparecem nesta
-            aba.
+            Mostrando os {limit} registros mais recentes. Reduza o período para auditar o histórico
+            anterior.
           </CardContent>
         </Card>
       ) : null}

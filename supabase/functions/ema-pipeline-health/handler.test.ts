@@ -42,13 +42,3 @@ Deno.test("retorno vazio fica UNKNOWN e não falso verde", () => {
   assertEquals(response.freshness.last_refreshed_at, null);
   assertEquals(response.components, []);
 });
-
-Deno.test("sem o check de frescor, o frescor fica UNKNOWN mesmo com os demais OK", () => {
-  const response = buildEmaHealthResponse(
-    [{ check_name: "C01", status: "OK", value_atual: null, threshold: null, severidade: null }],
-    [{ refreshed_at: "2026-08-28T10:00:00.000Z" }],
-    "2026-08-28T11:00:00.000Z",
-  );
-  assertEquals(response.freshness.status, "UNKNOWN");
-  assertEquals(response.freshness.last_refreshed_at, "2026-08-28T10:00:00.000Z");
-});

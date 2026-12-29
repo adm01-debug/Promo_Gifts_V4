@@ -108,8 +108,6 @@
     "word-magic"
   ],
   "pendentes_de_deploy": {
-    "web-push": "Nova: avisos Web Push. Precisa das tabelas push_devices/push_deliveries e dos segredos VAPID_*.",
-    "site-watch": "Nova: vigia do site e da publicacao. Precisa das tabelas ops_watch_state/ops_watch_events.",
     "app-vitals-ingest": "Deploy disparado (run 517), parado no portao Production. Chamada por src/lib/telemetry/vitalsIngest.ts:77.",
     "ci-vitality-monitor": "Deploy disparado (run 521), na fila. Chamada pelo cron da migration 20261224170000.",
     "freight-quote": "Mergeada na #5272 e nunca deployada. Chamada por src/services/freightQuoteService.ts:92 — cotacao de frete esta morta em producao.",
@@ -118,13 +116,11 @@
     "cart-concurrency": "Renomeada de test-cart-concurrency em 2026-12-13; producao ainda roda o nome antigo. Deployar e depois apagar o test-*.",
     "cart-limit": "Renomeada de test-cart-limit em 2026-12-13; producao ainda roda o nome antigo. Deployar e depois apagar o test-*.",
     "cart-rls": "Renomeada de test-cart-rls em 2026-12-13; producao ainda roda o nome antigo. Deployar e depois apagar o test-*.",
+    "notify-quote-client-response": "Mergeada na #4963 e nunca deployada. Sem consumidor no codigo — decidir entre ligar na UI ou remover.",
     "contract-check": "Gate de contrato entre edges; nasceu no kit de eventos e ainda nao subiu (deploy so por workflow_dispatch + portao Production).",
     "eventos-despachante": "Despachante do kit de eventos (E077-E085); fonte no repo, aguardando deploy manual.",
     "eventos-inbox": "Receptor do kit de eventos; fonte no repo, aguardando deploy manual.",
-    "voice-transcribe": "Transcricao de voz do assistente (src/hooks/voice/transcribeAudio.ts); sem ela a tela usa o reconhecimento do navegador.",
-    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual.",
-    "material-arquivo": "O Zapp busca o arquivo de um envio ao cliente (imagem e revista). Depende da tabela envios_cliente e do segredo MATERIAL_ARQUIVO_CHAVE_ZAPP; fonte no repo, aguardando deploy manual.",
-    "envio-canais": "Chamada por src/lib/envio-cliente/consultas.ts — canais do vendedor no Zapp antes de enviar. Depende da função vendedor-canais do Zapp e de ZAPP_CANAIS_URL/ZAPP_CANAIS_CHAVE; fonte no repo, aguardando deploy manual."
+    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual."
   },
   "vivas_sem_fonte": {
     "test-cart-concurrency": "Nome antigo de cart-concurrency. Apagar de producao depois que cart-concurrency subir.",

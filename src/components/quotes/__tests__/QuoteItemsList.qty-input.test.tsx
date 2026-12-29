@@ -13,7 +13,7 @@
  * +/- em SelectedItemsBadges), portanto o padrão qtyDraft não é aplicável lá.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QuoteItemsList } from '@/components/quotes/QuoteItemsList';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
@@ -136,22 +136,5 @@ describe('QuoteItemsList — input de quantidade (regressão)', () => {
       />,
     );
     expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('42');
-  });
-});
-
-describe('QuoteItemsList — atalho do mínimo do fornecedor', () => {
-  it('abaixo do mínimo mostra o número e ajusta a quantidade', () => {
-    const { input, onUpdateQuantity } = setup(makeItem({ quantity: 10, min_quantity: 50 }));
-    expect(screen.getByText(/Mínimo do fornecedor: 50 un\./)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Usar o mínimo' }));
-
-    expect(onUpdateQuantity).toHaveBeenCalledWith(50);
-    expect(input.value).toBe('50');
-  });
-
-  it('no mínimo ou acima não mostra o aviso', () => {
-    setup(makeItem({ quantity: 50, min_quantity: 50 }));
-    expect(screen.queryByRole('button', { name: 'Usar o mínimo' })).not.toBeInTheDocument();
   });
 });

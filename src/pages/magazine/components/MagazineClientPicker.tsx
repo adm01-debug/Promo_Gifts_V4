@@ -3,16 +3,14 @@
  * preenche nome + logo do cliente automaticamente. Fallback manual permanece.
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Building2, Check, ChevronDown, Search, X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { matchesCompanyTerm, useCrmCompanySearch } from '@/hooks/crm/useCrmCompanySearch';
 import { selectCrm } from '@/lib/crm-db';
-import { dedupeById } from '@/utils/product-search';
 import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
 import { PG_HELP, PG_INPUT } from '../pg';
 
@@ -47,7 +45,12 @@ export function MagazineClientPicker({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const server = useCrmCompanySearch(query);
+  const [debounced, setDebounced] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(query.trim()), 250);
+    return () => clearTimeout(t);
+  }, [query]);
 
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
@@ -83,23 +86,27 @@ export function MagazineClientPicker({
   const companies = useMemo(() => data?.pages.flat() ?? [], [data]);
 
   const filtered = useMemo(() => {
-    const term = query.trim();
-    if (!term) return companies.slice(0, 40);
-    const digits = term.replace(/\D/g, '');
-    const local = companies.filter(
-      (c) =>
-        matchesCompanyTerm(term, [c.name]) ||
-        (digits.length > 0 && (c.cnpj ?? '').replace(/\D/g, '').includes(digits)),
-    );
-    const remote = server.results.map<Row>((r) => ({
-      id: r.id,
-      name: r.name,
-      logo_url: r.logo_url,
-      cnpj: r.cnpj,
-      ramo: r.ramo_atividade,
-    }));
-    return dedupeById([...local, ...remote]).slice(0, 40);
-  }, [companies, query, server.results]);
+    if (!debounced) return companies.slice(0, 40);
+    const q = debounced.toLowerCase();
+    const digits = q.replace(/\D/g, '');
+    return companies
+      .filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          (digits.length > 0 && (c.cnpj ?? '').replace(/\D/g, '').includes(digits)),
+      )
+      .slice(0, 40);
+  }, [companies, debounced]);
+
+  // Ao buscar, percorre as páginas seguintes até achar correspondências ou
+  // esgotar o CRM. Assim um cliente fora da primeira página não vira falso
+  // “nenhum resultado”. A paginação manual continua disponível sem busca.
+  useEffect(() => {
+    if (!open || !debounced || filtered.length > 0 || !hasNextPage || isFetchingNextPage) {
+      return;
+    }
+    void fetchNextPage();
+  }, [debounced, fetchNextPage, filtered.length, hasNextPage, isFetchingNextPage, open]);
 
   const select = (row: Row) => {
     onChange({ clientCrmId: row.id, clientName: row.name, clientLogoUrl: row.logo_url });
@@ -179,30 +186,19 @@ export function MagazineClientPicker({
                     </button>
                   </div>
                 )}
-                {server.isPending && (
-                  <div role="status" className="p-4 text-center text-xs text-muted-foreground">
-                    Procurando em todo o CRM…
-                  </div>
-                )}
-                {server.isError && (
-                  <div role="alert" className="space-y-2 p-4 text-center text-xs text-destructive">
-                    <p>A busca no CRM falhou. O cliente pode existir.</p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        server.refetch().catch(() => undefined);
-                      }}
-                      className="font-medium text-primary underline-offset-2 hover:underline"
-                    >
-                      Buscar de novo
-                    </button>
-                  </div>
-                )}
                 {!isLoading &&
                   !isError &&
-                  !server.isPending &&
-                  !server.isError &&
-                  filtered.length === 0 && (
+                  filtered.length === 0 &&
+                  (hasNextPage || isFetchingNextPage) && (
+                    <div className="p-4 text-center text-xs text-muted-foreground">
+                      Procurando em todo o CRM…
+                    </div>
+                  )}
+                {!isLoading &&
+                  !isError &&
+                  filtered.length === 0 &&
+                  !hasNextPage &&
+                  !isFetchingNextPage && (
                     <div className="p-4 text-center text-xs text-muted-foreground">
                       Nenhum cliente encontrado.
                     </div>
@@ -244,7 +240,7 @@ export function MagazineClientPicker({
                     </button>
                   );
                 })}
-                {!isError && !query.trim() && hasNextPage && (
+                {!isError && hasNextPage && (
                   <button
                     type="button"
                     onClick={() => {

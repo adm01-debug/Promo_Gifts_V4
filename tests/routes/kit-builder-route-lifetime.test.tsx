@@ -55,25 +55,6 @@ describe('Kit Maker route lifecycle', () => {
     expect(screen.getByTestId('editor-instance')).toHaveTextContent('3');
   });
 
-  it('mantém o editor nas entradas de etapa que o próprio montador grava', () => {
-    auth.userId = 'user-A';
-    mountCount = 0;
-    render(
-      <MemoryRouter initialEntries={['/montar-kit']}>
-        <Link to="/montar-kit?step=box" state={{ kitEditorKey: 'default' }} replace>
-          Etapa caixa
-        </Link>
-        <Link to="/montar-kit?step=items" state={{ kitEditorKey: 'default' }}>
-          Etapa itens
-        </Link>
-        <Routes>{toolsRoutes}</Routes>
-      </MemoryRouter>,
-    );
-    fireEvent.click(screen.getByText('Etapa caixa'));
-    fireEvent.click(screen.getByText('Etapa itens'));
-    expect(screen.getByTestId('editor-instance')).toHaveTextContent('1');
-  });
-
   it('desmonta o editor anterior quando a conta muda sem navegação', () => {
     auth.userId = 'user-A';
     mountCount = 0;

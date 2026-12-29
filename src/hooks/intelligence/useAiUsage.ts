@@ -7,7 +7,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { fetchAllPages } from '@/lib/db/fetch-all-pages';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { AI_QUOTA_SUMMARY_QUERY_KEY } from '@/hooks/admin/useAiQuotaSummary';
 
 export interface AiUsageLog {
   id: string;
@@ -135,7 +134,6 @@ export function useUpdateQuota() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-usage-quotas'] });
-      queryClient.invalidateQueries({ queryKey: AI_QUOTA_SUMMARY_QUERY_KEY });
       toast.success('Cota atualizada com sucesso');
     },
     onError: () => {

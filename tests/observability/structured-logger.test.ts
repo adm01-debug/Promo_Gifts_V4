@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Mock do Sentry para evitar import real
-vi.mock('@/lib/sentry', () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
+vi.mock('@/lib/sentry', () => ({ captureException: vi.fn() }));
 
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { captureException } from '@/lib/sentry';

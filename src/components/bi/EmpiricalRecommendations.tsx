@@ -52,6 +52,8 @@ export function EmpiricalRecommendations({ ramoAtividade, clientId }: Props) {
               key={p.name}
               name={p.name}
               category={p.category}
+              priceFrom={p.priceFrom}
+              priceTo={p.priceTo}
               reason={p.reason}
               variant="expert"
               clientId={clientId}

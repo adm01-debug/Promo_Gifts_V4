@@ -55,12 +55,8 @@ export function VogueTemplate({ magazine, page, totalPages }: TemplatePageProps 
           </div>
         )}
         <h1
-          className="mb-10 line-clamp-3 break-words leading-[0.9]"
-          style={{
-            fontFamily: 'var(--mag-heading)',
-            fontSize: p.name.length > 48 ? 130 : p.name.length > 24 ? 170 : 220,
-            letterSpacing: '-0.035em',
-          }}
+          className="mb-10 leading-[0.9]"
+          style={{ fontFamily: 'var(--mag-heading)', fontSize: 220, letterSpacing: '-0.035em' }}
         >
           {p.name}
         </h1>

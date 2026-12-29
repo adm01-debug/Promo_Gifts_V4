@@ -1,6 +1,4 @@
-import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { logger } from '@/lib/logger';
-import { ipEntryMatches } from '@/lib/security/ipEntry';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { untypedFrom } from '@/lib/supabase-untyped';
@@ -25,7 +23,7 @@ export function useAllowedIPs(targetUserId?: string) {
   /**
    * BUG-22 FIX: mountedRef + AbortController para fetchCurrentIP/fetchAllowedIPs.
    *
-   * PROBLEMA ORIGINAL: fetchCurrentIP fazia fetch externo sem
+   * PROBLEMA ORIGINAL: fetchCurrentIP fazia fetch externo a api.ipify.org sem
    * AbortController nem flag de isMounted. Se o componente desmontasse durante
    * o round-trip (~200-500ms), setCurrentIP era chamado num componente desmontado.
    * fetchAllowedIPs também não tinha guard de isMounted.
@@ -40,13 +38,9 @@ export function useAllowedIPs(targetUserId?: string) {
   // Buscar IP atual do usuário
   const fetchCurrentIP = useCallback(async (signal?: AbortSignal) => {
     try {
-      // Tem de ser o IP que o servidor enxerga: é ele que a trava compara. Serviço externo
-      // pode devolver o IPv4 de quem chega ao servidor por IPv6.
-      const { data, error } = await invokeEdge<{ ip?: string | null }>('get-visitor-info', {
-        signal,
-      });
-      if (error) throw new Error(error.message);
-      if (mountedRef.current && !signal?.aborted) setCurrentIP(data?.ip ?? null);
+      const response = await fetch('https://api.ipify.org?format=json', { signal });
+      const data = (await response.json()) as { ip: string };
+      if (mountedRef.current) setCurrentIP(data.ip);
     } catch (error) {
       // AbortError é esperado no unmount — silenciar
       if (error instanceof Error && error.name === 'AbortError') return;
@@ -170,9 +164,7 @@ export function useAllowedIPs(targetUserId?: string) {
       if (allowedIPs.length === 0) return true;
 
       // Verificar se o IP está na lista de permitidos ativos
-      return allowedIPs.some(
-        (allowedIP) => allowedIP.is_active && ipEntryMatches(allowedIP.ip_address, ip),
-      );
+      return allowedIPs.some((allowedIP) => allowedIP.is_active && allowedIP.ip_address === ip);
     },
     [allowedIPs],
   );

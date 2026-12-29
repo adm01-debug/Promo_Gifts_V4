@@ -8,8 +8,6 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import type { KitState } from '@/lib/kit-builder';
-import { withKitSnapshotVersion } from '@/lib/kit-builder/snapshot/format';
-import { invalidateTemplateViews } from './invalidate-kit-views';
 
 export interface SnapshotInput {
   kitState: KitState;
@@ -30,7 +28,7 @@ export function buildTemplatePersonalizationSnapshot(
     __draft?: unknown;
   };
   delete snapshot.__draft;
-  return withKitSnapshotVersion(snapshot);
+  return snapshot;
 }
 
 export function useTemplateSnapshot() {
@@ -42,8 +40,7 @@ export function useTemplateSnapshot() {
       const payload = {
         name: overrideName || kitState.name || 'Template sem nome',
         description: identity?.description ?? null,
-        // Atualizar sem categoria informada mantém a que o modelo já tem.
-        ...(category || !templateId ? { category: category || 'Geral' } : {}),
+        category: category || 'Geral',
         color: identity?.color ?? '#3B82F6',
         icon: identity?.icon ?? 'Package',
         tag: identity?.tag ?? null,
@@ -52,7 +49,7 @@ export function useTemplateSnapshot() {
         personalization_data: buildTemplatePersonalizationSnapshot(kitState.personalization),
         total_price: kitState.totalPrice,
         volume_usage_percent: kitState.volumeUsagePercent,
-        ...(templateId ? {} : { is_active: true }),
+        is_active: true,
         updated_at: new Date().toISOString(),
       };
 
@@ -75,7 +72,7 @@ export function useTemplateSnapshot() {
       return data;
     },
     onSuccess: () => {
-      invalidateTemplateViews(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['admin-kit-templates'] });
       queryClient.invalidateQueries({ queryKey: ['kit-templates'] });
       toast.success('Template do sistema salvo!');
     },

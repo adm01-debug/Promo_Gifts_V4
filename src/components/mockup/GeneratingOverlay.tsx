@@ -1,12 +1,10 @@
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 interface GeneratingOverlayProps {
   isVisible: boolean;
   productName?: string;
   techniqueName?: string;
-  onCancel?: () => void;
 }
 
 /**
@@ -20,7 +18,6 @@ export function GeneratingOverlay({
   isVisible,
   productName,
   techniqueName,
-  onCancel,
 }: GeneratingOverlayProps) {
   if (!isVisible) return null;
 
@@ -67,12 +64,6 @@ export function GeneratingOverlay({
           </div>
 
           <p className="text-[10px] text-muted-foreground">Isso pode levar alguns segundos...</p>
-
-          {onCancel && (
-            <Button type="button" variant="outline" size="sm" onClick={onCancel}>
-              Cancelar
-            </Button>
-          )}
         </div>
       </div>
     </div>

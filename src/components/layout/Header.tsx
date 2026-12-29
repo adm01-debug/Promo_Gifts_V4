@@ -4,6 +4,7 @@ import {
   Heart,
   GitCompare,
   Search,
+  LogOut,
   Shield,
   MoreHorizontal,
   Palette,
@@ -47,7 +48,6 @@ import { cn } from '@/lib/utils';
 import { RoleBadge } from '@/components/RoleBadge';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { UserMenuShortcutItems } from '@/components/layout/UserMenuShortcutItems';
-import { SignOutMenuItems } from '@/components/layout/SignOutMenuItems';
 import { AnonymizeAccountDialog } from '@/components/privacy/AnonymizeAccountDialog';
 
 import { logger } from '@/lib/logger';
@@ -527,7 +527,13 @@ export const Header = React.memo(({ onMenuToggle, sidebarOpen }: HeaderProps) =>
                 <ShieldAlert className="mr-2 h-4 w-4" />
                 Excluir meus dados (LGPD)
               </DropdownMenuItem>
-              <SignOutMenuItems onSignOut={handleSignOut} />
+              <DropdownMenuItem
+                className="cursor-pointer text-destructive hover:bg-destructive/10 focus:bg-destructive/10 focus:text-destructive"
+                onClick={handleSignOut}
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Sair
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

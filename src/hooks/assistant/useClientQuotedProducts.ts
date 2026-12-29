@@ -26,7 +26,7 @@ export function useClientQuotedProducts(clientId: string | undefined): Map<strin
       return new Map<string, JaOrcado>(
         (rows ?? []).flatMap((row) =>
           row.product_id
-            ? [[row.product_id, { vezes: Number(row.occurrences), ultimaEm: row.last_quoted_at }]]
+            ? [[row.product_id, { vezes: Number(row.occurrences), ultimaEm: row.last_quoted_at ?? null }]]
             : [],
         ),
       );

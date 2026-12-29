@@ -11,7 +11,7 @@ import { render, screen } from '@testing-library/react';
 import { QuoteTemplatesList } from '../QuoteTemplatesList';
 import { AdminTemplatesManager } from '../AdminTemplatesManager';
 
-const h = vi.hoisted(() => ({ error: null as string | null, allError: null as string | null }));
+const h = vi.hoisted(() => ({ error: null as string | null }));
 
 vi.mock('@/hooks/quotes/useQuoteTemplates', () => ({
   useQuoteTemplates: () => ({
@@ -20,7 +20,6 @@ vi.mock('@/hooks/quotes/useQuoteTemplates', () => ({
     sellers: [],
     loading: false,
     error: h.error,
-    allError: h.allError,
     deleteTemplate: vi.fn(),
     setDefaultTemplate: vi.fn(),
     duplicateTemplate: vi.fn(),
@@ -38,7 +37,6 @@ vi.mock('@/hooks/ui', () => ({
 describe('telas de template — erro não pode virar lista vazia', () => {
   beforeEach(() => {
     h.error = null;
-    h.allError = null;
   });
 
   it('QuoteTemplatesList mostra falha quando o hook tem error', () => {
@@ -54,8 +52,8 @@ describe('telas de template — erro não pode virar lista vazia', () => {
     expect(screen.queryByText('Não foi possível carregar os templates')).not.toBeInTheDocument();
   });
 
-  it('AdminTemplatesManager mostra falha quando a visão geral não carregou', () => {
-    h.allError = 'Erro ao carregar templates';
+  it('AdminTemplatesManager mostra falha quando o hook tem error', () => {
+    h.error = 'Erro ao carregar templates';
     render(<AdminTemplatesManager />);
     expect(screen.getByText('Não foi possível carregar os templates')).toBeInTheDocument();
     expect(screen.queryByText('Nenhum template encontrado')).not.toBeInTheDocument();
@@ -63,12 +61,6 @@ describe('telas de template — erro não pode virar lista vazia', () => {
 
   it('AdminTemplatesManager mantem o vazio legitimo quando nao ha error', () => {
     render(<AdminTemplatesManager />);
-    expect(screen.getByText('Nenhum template encontrado')).toBeInTheDocument();
-  });
-
-  it('a falha de uma consulta não esconde a lista da outra', () => {
-    h.allError = 'Erro ao carregar templates';
-    render(<QuoteTemplatesList />);
     expect(screen.getByText('Nenhum template encontrado')).toBeInTheDocument();
   });
 });

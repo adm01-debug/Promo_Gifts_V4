@@ -6,9 +6,7 @@ import { gotoAndSettle } from "../../helpers/nav";
 buildAuthedRouteSuite({
   name: "/estoque",
   path: "/estoque",
-  // A página lê o catálogo direto no PostgREST; a `external-db-bridge` foi
-  // descontinuada, e mockar ela deixava os casos de erro sem disparar.
-  primary: { kind: "rest", key: "v_products_public", successBody: [] },
+  primary: { kind: "fn", key: "external-db-bridge", successBody: { rows: [] } },
 });
 
 /**

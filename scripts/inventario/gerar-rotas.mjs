@@ -7,7 +7,6 @@
  * dos <Route element={<XRoute/>}> que a envolvem e as herdadas do AppRoutes.tsx, ex.: ProtectedRoute),
  * hooks do projeto que a tela importa e dados alcancaveis (tabelas, buckets, RPCs, edges) seguindo
  * imports locais ate PROFUNDIDADE niveis. Harness /__* e rotas montadas com `X &&` saem com somente_dev.
- * `testes`: specs de e2e que citam o caminho e testes que importam a tela (dono unico: ver CODEOWNERS).
  *
  * Uso: node scripts/inventario/gerar-rotas.mjs
  */
@@ -230,33 +229,7 @@ export function componentesDoLocal(code, nome) {
   return [...new Set([...corpo.matchAll(/<\s*([A-Z][\w.]*)/g)].map((m) => m[1]))].filter((n) => n !== nome);
 }
 
-/** Testes que exercitam a rota: spec de e2e que cita o caminho, ou teste que importa a tela. */
-export function testesDaRota(caminho, tela, testes) {
-  const literal = caminho === '/' || caminho.includes('*') ? null : new RegExp(
-    `['"\x60]${caminho.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/:\w+/g, '[^/\'"\x60]+')}(?:[?#][^'"\x60]*)?['"\x60]`,
-  );
-  return testes
-    .filter((t) => (t.e2e ? literal?.test(t.code) : tela !== null && t.importa.includes(tela)))
-    .map((t) => t.arquivo)
-    .sort();
-}
-
-function listarTestes(dir, out = []) {
-  if (!existsSync(dir)) return out;
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) { if (e.name !== 'node_modules') listarTestes(p, out); continue; }
-    if (!/\.(test|spec)\.tsx?$/.test(e.name)) continue;
-    const code = readFileSync(p, 'utf8');
-    const e2e = rel(p).startsWith('e2e/');
-    const dinamicos = [...code.matchAll(/import\(\s*['"`]([^'"`]+)['"`]\s*\)/g)].map((m) => resolver(m[1], p));
-    out.push({ arquivo: rel(p), e2e, code: e2e ? semComentarios(code) : '', importa: e2e ? [] : [...Object.values(importsDe(code, p)), ...dinamicos].filter(Boolean) });
-  }
-  return out;
-}
-
 function main() {
-  const testes = ['e2e', 'src', 'tests'].flatMap((d) => listarTestes(join(RAIZ, d)));
   const guardasDoGrupo = guardasDosGrupos(lerSeExiste(join(RDIR, 'AppRoutes.tsx')) ?? '');
   const rotas = [];
   const redirecionamentos = new Set();
@@ -276,7 +249,7 @@ function main() {
         ? Object.entries(importsDe(readFileSync(tela, 'utf8'), tela)).filter(([n, f]) => f && /^use[A-Z]/.test(n)).map(([n, f]) => ({ hook: n, arquivo: rel(f) }))
         : [];
       const dados = tela ? dadosAlcancaveis(tela) : { tabelas: [], buckets: [], rpcs: [], edges: [], arquivos_lidos: 0 };
-      rotas.push({ ...r, tela: rel(tela), hooks, dados, testes: testesDaRota(r.path, tela, testes), arquivo: `src/routes/${arq}` });
+      rotas.push({ ...r, tela: rel(tela), hooks, dados, arquivo: `src/routes/${arq}` });
     }
   }
   const semTela = rotas.filter((r) => r.componente && !r.tela && !redirecionamentos.has(r.path) && !/^(Navigate|Deprecated)/.test(r.componente)).map((r) => `${r.path} -> ${r.componente}`);

@@ -8,9 +8,6 @@
 
 export interface StockViewFilters {
   activeLevel: string | null;
-  /** Níveis e fornecedor escolhidos na própria tabela de risco (views antigas não têm). */
-  levels?: string[];
-  supplierId?: string;
 }
 
 export interface SavedStockViewRow {
@@ -48,26 +45,15 @@ export function normalizeViewName(raw: string): string {
 
 export function normalizeFilters(value: unknown): StockViewFilters {
   if (!isRecord(value)) return { activeLevel: null };
-  const filters: StockViewFilters = { activeLevel: nonEmptyString(value.activeLevel) };
-  if (Array.isArray(value.levels)) {
-    filters.levels = value.levels.filter((l): l is string => typeof l === 'string');
-  }
-  const supplierId = nonEmptyString(value.supplierId);
-  if (supplierId) filters.supplierId = supplierId;
-  return filters;
+  return { activeLevel: nonEmptyString(value.activeLevel) };
 }
 
 export function serializeFilters(filters: StockViewFilters): Record<string, unknown> {
-  return { ...normalizeFilters(filters) };
+  return { activeLevel: filters.activeLevel };
 }
 
 export function describeFilters(filters: StockViewFilters): string {
-  const levels = filters.levels?.length
-    ? `níveis ${filters.levels.join(', ')}`
-    : filters.activeLevel
-      ? `nível ${filters.activeLevel}`
-      : 'todos os níveis';
-  return filters.supplierId ? `${levels} · um fornecedor` : levels;
+  return filters.activeLevel ? `nível ${filters.activeLevel}` : 'todos os níveis';
 }
 
 export function parseSavedStockView(raw: unknown): SavedStockViewRow | null {

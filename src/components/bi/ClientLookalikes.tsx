@@ -36,7 +36,7 @@ export function ClientLookalikes({ clientId, ramoAtividade }: Props) {
   const bi = useClientBI(clientId);
   const affinity = useClientAffinity(clientId);
   const clientCats = useClientCategoryAffinity(clientId);
-  const industryCats = useIndustryCategoryTrends(ramoAtividade, clientId);
+  const industryCats = useIndustryCategoryTrends(ramoAtividade);
 
   const ownProductIds = new Set(
     (affinity.data?.topProducts ?? []).map((p) => p.product_id).filter(Boolean) as string[],

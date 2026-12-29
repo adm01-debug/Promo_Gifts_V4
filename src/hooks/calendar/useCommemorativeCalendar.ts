@@ -18,7 +18,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { dbInvoke } from '@/lib/db/postgrest';
-import { nextMovableOccurrence } from '@/lib/dates/movableDates';
 
 const CALENDAR_SELECT =
   'id, name, slug, date_day, date_month, is_fixed_date, variable_date_rule, category, ' +
@@ -79,8 +78,6 @@ export interface DateProduct {
 }
 
 interface CalendarRow {
-  // O PostgREST devolve null para colunas anulaveis; a view pode nao garantir
-  // NOT NULL, entao os campos de texto aceitam null e o consumidor normaliza.
   id?: string | null;
   name?: string | null;
   slug?: string | null;
@@ -121,22 +118,13 @@ function num(value: unknown): number {
   return typeof n === 'number' && Number.isFinite(n) ? n : 0;
 }
 
-export function mapDate(row: CalendarRow, hoje: Date = new Date()): CommemorativeDate {
-  const movel =
-    typeof row.date_day === 'number' ? null : nextMovableOccurrence(row.slug ?? '', hoje);
-  const diaMes = movel
-    ? `${String(movel.getDate()).padStart(2, '0')}/${String(movel.getMonth() + 1).padStart(2, '0')}`
-    : null;
+export function mapDate(row: CalendarRow): CommemorativeDate {
   return {
     id: String(row.id ?? ''),
     name: row.name ?? 'Sem nome',
     slug: row.slug ?? '',
     dateDay: typeof row.date_day === 'number' ? row.date_day : null,
-    dateMonth: movel
-      ? movel.getMonth() + 1
-      : typeof row.date_month === 'number'
-        ? row.date_month
-        : null,
+    dateMonth: typeof row.date_month === 'number' ? row.date_month : null,
     isFixedDate: row.is_fixed_date === true,
     variableDateRule: row.variable_date_rule ?? null,
     category: row.category ?? 'geral',
@@ -145,7 +133,7 @@ export function mapDate(row: CalendarRow, hoje: Date = new Date()): Commemorativ
     colorHex: row.color_hex ?? null,
     campaignStartDays: typeof row.campaign_start_days === 'number' ? row.campaign_start_days : null,
     isFeatured: row.is_featured === true,
-    formattedDate: row.formatted_date ?? diaMes,
+    formattedDate: row.formatted_date ?? null,
     monthName: row.month_name ?? null,
     productCount: num(row.product_count),
   };
@@ -167,23 +155,17 @@ export function mapDateProduct(row: ProductLinkRow): DateProduct {
   };
 }
 
-function proximaFixa(date: CommemorativeDate, base: Date): Date | null {
-  if (date.dateDay === null || date.dateMonth === null) return null;
-  const alvo = new Date(base.getFullYear(), date.dateMonth - 1, date.dateDay);
-  return alvo.getTime() < base.getTime()
-    ? new Date(base.getFullYear() + 1, date.dateMonth - 1, date.dateDay)
-    : alvo;
-}
-
 /**
  * Dias até a data neste ano (ou no próximo, se já passou).
- * Datas móveis (sem dia no banco) seguem a regra do calendário.
+ * Datas móveis (sem dia) ficam sem contagem: a regra está em texto.
  */
 export function daysUntil(date: CommemorativeDate, hoje: Date): number | null {
+  if (date.dateDay === null || date.dateMonth === null) return null;
   const base = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-  const alvo =
-    date.dateDay === null ? nextMovableOccurrence(date.slug, base) : proximaFixa(date, base);
-  if (!alvo) return null;
+  let alvo = new Date(hoje.getFullYear(), date.dateMonth - 1, date.dateDay);
+  if (alvo.getTime() < base.getTime()) {
+    alvo = new Date(hoje.getFullYear() + 1, date.dateMonth - 1, date.dateDay);
+  }
   return Math.round((alvo.getTime() - base.getTime()) / 86_400_000);
 }
 
@@ -216,7 +198,7 @@ export function useCommemorativeCalendar() {
         secondaryOrderBy: { column: 'date_day', ascending: true },
         limit: 200,
       });
-      return (records ?? []).map((r) => mapDate(r));
+      return (records ?? []).map(mapDate);
     },
     staleTime: 600_000,
   });

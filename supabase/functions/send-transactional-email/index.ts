@@ -13,17 +13,16 @@ import {
   SendTransactionalEmailSchemas,
 } from '../_shared/contracts/schemas/send-transactional-email.ts';
 import { parseContract } from '../_shared/contracts/index.ts';
-import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
-import {
-  type EmailRequest,
-  emailLimiter,
-  isInternalCall,
-  scopeToRecord,
-  supabaseAccessDeps,
-} from './access.ts';
+
+interface EmailRequest {
+  event_type: string;
+  recipient_email: string;
+  recipient_name?: string;
+  data?: Record<string, unknown>;
+}
 
 function esc(value: unknown): string {
   return String(value ?? '')
@@ -44,7 +43,7 @@ function quoteItemsTable(items: unknown): string {
 }
 
 export function buildEmailContent(event: EmailRequest): { subject: string; html: string } {
-  const name = esc(event.recipient_name ?? 'Cliente');
+  const name = event.recipient_name ?? 'Cliente';
   const data = event.data ?? {};
 
   switch (event.event_type) {
@@ -52,7 +51,7 @@ export function buildEmailContent(event: EmailRequest): { subject: string; html:
       return {
         subject: `Cotação ${data.quote_number ?? ''} enviada — Promo Gifts`,
         html:
-          `<h2>Olá, ${name}!</h2><p>Segue a sua cotação <strong>${esc(data.quote_number)}</strong>.</p>` +
+          `<h2>Olá, ${esc(name)}!</h2><p>Segue a sua cotação <strong>${esc(data.quote_number)}</strong>.</p>` +
           quoteItemsTable(data.items) +
           `<p>Valor total: <strong>R$ ${esc(data.total ?? '—')}</strong></p>` +
           (data.valid_until ? `<p>Válida até <strong>${esc(data.valid_until)}</strong>.</p>` : '') +
@@ -68,6 +67,18 @@ export function buildEmailContent(event: EmailRequest): { subject: string; html:
         subject: `Cotação ${data.quote_number ?? ''} — retorno necessário`,
         html: `<h2>Olá, ${name}.</h2><p>Precisamos conversar sobre a cotação <strong>${data.quote_number ?? ''}</strong>.</p>`,
       };
+    case 'quote_approval_link': {
+      // `approval_url` vem validada por contrato como https do proprio app;
+      // mesmo assim escapa aspas para nao quebrar o atributo do <a>.
+      const url = String(data.approval_url ?? '').replace(/"/g, '&quot;');
+      const validade = data.valid_until
+        ? `<p>O link fica disponivel ate <strong>${String(data.valid_until)}</strong>.</p>`
+        : '';
+      return {
+        subject: `Cotacao ${String(data.quote_number ?? '')} para aprovacao — Promo Gifts`,
+        html: `<h2>Ola, ${name}!</h2><p>A cotacao <strong>${String(data.quote_number ?? '')}</strong> esta pronta para aprovacao.</p><p>Valor total: <strong>R$ ${String(data.total ?? '—')}</strong></p>${validade}<p><a href="${url}" style="background:#111;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">Aprovar ou recusar a cotacao</a></p><p>Se o botao nao abrir, copie o endereco: ${url}</p><p>Qualquer duvida estamos a disposicao.</p><p>Promo Brindes</p>`,
+      };
+    }
     case 'order_created':
       return {
         subject: `Pedido ${data.order_number ?? ''} recebido — Promo Gifts`,
@@ -108,18 +119,12 @@ const serveHandler = async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const killed = await assertSwitchEnabled('edge_send_transactional_email', req, corsHeaders);
-  if (killed) return killed;
-
-  // `userId` nulo = chamada interna (service role), que não passa pelo escopo.
-  const authHeader = req.headers.get('Authorization');
-  let userId: string | null = null;
-  if (!isInternalCall(authHeader, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'))) {
-    try {
-      userId = (await authenticateRequest(req)).userId;
-    } catch (authErr) {
-      return authErrorResponse(authErr, corsHeaders);
-    }
+  let user: { id: string; email?: string };
+  try {
+    const auth = await authenticateRequest(req);
+    user = { id: auth.userId };
+  } catch (authErr) {
+    return authErrorResponse(authErr, corsHeaders);
   }
 
   try {
@@ -127,12 +132,9 @@ const serveHandler = async (req: Request): Promise<Response> => {
       corsHeaders,
     });
     if (!contractResult.ok) return contractResult.response;
-    let body = contractResult.data as EmailRequest;
-    const reply = (status: number, error: string) =>
-      new Response(JSON.stringify({ error }), {
-        status,
-        headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
-      });
+    const body = contractResult.data as EmailRequest;
+
+    const { subject, html } = buildEmailContent(body);
 
     const adminClient = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -140,27 +142,14 @@ const serveHandler = async (req: Request): Promise<Response> => {
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
 
-    if (userId) {
-      if (!(await emailLimiter.check(userId)).allowed) {
-        return reply(429, 'Limite de e-mails por hora atingido. Tente mais tarde.');
-      }
-      const scoped = await scopeToRecord(body, supabaseAccessDeps(authHeader!));
-      if (!scoped.ok) return reply(scoped.status, scoped.error);
-      body = scoped.request;
-    }
-
-    const { subject, html } = buildEmailContent(body);
-
     // Store email log in workspace_notifications as a record
-    if (userId) {
-      await adminClient.from('workspace_notifications').insert({
-        user_id: userId,
-        title: `📧 Email: ${subject}`,
-        message: `Email transacional (${body.event_type}) para ${body.recipient_email}`,
-        type: 'info',
-        category: 'emails',
-      });
-    }
+    await adminClient.from('workspace_notifications').insert({
+      user_id: user.id,
+      title: `📧 Email: ${subject}`,
+      message: `Email transacional (${body.event_type}) para ${body.recipient_email}`,
+      type: 'info',
+      category: 'emails',
+    });
 
     // BUG-A01 FIX (26/05/2026): Email era "queued" mas nunca enviado.
     // Agora envia de fato via Resend usando a credencial configurada.
@@ -195,8 +184,8 @@ const serveHandler = async (req: Request): Promise<Response> => {
     // Na cotação a resposta do cliente tem que chegar ao vendedor, não ao noreply.
     // O endereço vem do cadastro de quem está logado, nunca do corpo do pedido.
     let replyTo: string | undefined;
-    if (userId && body.event_type === 'quote_sent') {
-      const { data: sender } = await adminClient.auth.admin.getUserById(userId);
+    if (body.event_type === 'quote_sent') {
+      const { data: sender } = await adminClient.auth.admin.getUserById(user.id);
       replyTo = sender?.user?.email ?? undefined;
     }
     const sendResult = await sendViaResend(resendKey, body.recipient_email, subject, html, replyTo);
@@ -204,7 +193,7 @@ const serveHandler = async (req: Request): Promise<Response> => {
 
     // Log activity (non-fatal)
     console.info('[send-transactional-email] activity', JSON.stringify({
-      userId, action: 'email_sent', resourceType: 'email',
+      userId: user.id, action: 'email_sent', resourceType: 'email',
       event_type: body.event_type, recipient: body.recipient_email, email_id: sendResult?.id,
     }));
 

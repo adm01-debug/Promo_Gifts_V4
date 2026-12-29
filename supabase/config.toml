@@ -116,9 +116,6 @@ verify_jwt = false
 [functions.word-magic]
 verify_jwt = true
 
-[functions.voice-transcribe]
-verify_jwt = true
-
 # Mockup module: pin gateway JWT enforcement so the in-function authenticateRequest()
 # is backed by gateway-level verify_jwt (defense-in-depth) and the posture is explicit
 # in source — protects against silent drift/reverts of these production endpoints.
@@ -141,19 +138,19 @@ verify_jwt = true
 # front-end (useMagazineReaderState.ts, magazine-import-local caller) não
 # envia nenhum header Authorization para essas 4 rotas públicas.
 
-# Desligada (410): a revista não abre mais por link público
+# Leitura pública de revista por token — SEM login (visitante anônimo)
 [functions.magazine-public-view]
 verify_jwt = false
 
-# Desligada (410)
+# Reações anônimas (like/love/fire/idea) — SEM login
 [functions.magazine-public-react]
 verify_jwt = false
 
-# Desligada (410)
+# Leitura do estado do leitor (bookmarks/last-page) — SEM login
 [functions.magazine-reader-state-read]
 verify_jwt = false
 
-# Desligada (410)
+# Escrita do estado do leitor — SEM login
 [functions.magazine-reader-state-write]
 verify_jwt = false
 
@@ -188,23 +185,4 @@ verify_jwt = false
 # eventos-despachante so e chamado pelo cron, com x-cron-secret conferido pela
 # RPC eventos_cron_valido; JWT impediria o cron de alcancar a edge.
 [functions.eventos-despachante]
-verify_jwt = false
-
-# web-push: o cron chama `dispatch` com x-cron-secret (sem JWT); as ações do usuário
-# validam o JWT dentro da função.
-[functions.web-push]
-verify_jwt = false
-
-# site-watch: o cron chama `run` com x-cron-secret (sem JWT); `status` exige JWT de dev
-# dentro da função.
-[functions.site-watch]
-verify_jwt = false
-
-# material-arquivo: o Zapp busca o arquivo do envio ao cliente servidor a servidor,
-# com assinatura HMAC da chave dele (MATERIAL_ARQUIVO_CHAVE_ZAPP); sem JWT.
-[functions.material-arquivo]
-verify_jwt = false
-
-# ai-textos-produto: só o cron chama, com x-cron-secret (sem JWT).
-[functions.ai-textos-produto]
 verify_jwt = false

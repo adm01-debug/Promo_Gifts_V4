@@ -32,7 +32,7 @@ describe('MockupEmptyState — orienta a busca e a seleção', () => {
     expect(screen.getByRole('heading', { name: 'Selecione um produto' })).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Escolha um produto no painel de configuração para começar. A empresa só é exigida no documento timbrado.',
+        'Escolha uma empresa e um produto no painel de configuração para começar a criar seu mockup.',
       ),
     ).toBeInTheDocument();
   });

@@ -20,8 +20,7 @@ import {
   transformToKitBox,
   transformToKitItem,
 } from '@/hooks/kit-builder/useKitBuilderTransformers';
-import { fetchKitStockVariants } from '@/hooks/kit-builder/useKitStockValidation';
-import { applyItemStock } from '@/hooks/kit-builder/applyItemStock';
+import { fetchKitStockVariants, evaluateKitStock } from '@/hooks/kit-builder/useKitStockValidation';
 import { logger } from '@/lib/logger';
 import { fetchAllowedVariantsByProduct, withAllowedVariants } from '@/lib/kit-builder/allowed-variants';
 
@@ -247,7 +246,7 @@ export function useKitComponentPrintAreas(productId: string | null) {
   });
 }
 
-export function useKitBuilderQueries(catalogEnabled = true) {
+export function useKitBuilderQueries() {
   // Debounced search state
   const [boxSearchInput, setBoxSearchInput] = useState('');
   const [itemSearchInput, setItemSearchInput] = useState('');
@@ -299,7 +298,6 @@ export function useKitBuilderQueries(catalogEnabled = true) {
     refetch: refetchBoxes,
   } = useQuery({
     queryKey: ['kit-builder', 'boxes', 'complete-catalog'],
-    enabled: catalogEnabled,
     queryFn: async () => {
       try {
         const products = await fetchAllActiveProducts(KIT_PACKAGING_SELECT, '', {
@@ -326,7 +324,6 @@ export function useKitBuilderQueries(catalogEnabled = true) {
     refetch: refetchItems,
   } = useQuery({
     queryKey: ['kit-builder', 'items', 'complete-catalog'],
-    enabled: catalogEnabled,
     queryFn: async () => {
       try {
         const products = await fetchAllActiveProducts(KIT_ITEM_SELECT, '');
@@ -362,10 +359,28 @@ export function useKitBuilderQueries(catalogEnabled = true) {
     retry: 1,
   });
 
-  const completeItemCatalog = useMemo(
-    () => applyItemStock(rawItemCatalog, itemStockData, itemStockErrored),
-    [rawItemCatalog, itemStockData, itemStockErrored],
-  );
+  // `null` (desconhecido) e `0` (sem estoque) nunca podem ser confundidos —
+  // mesma semântica já validada em `evaluateKitStock`/`useKitStockValidation`.
+  // Quando as retries se esgotam, a query erra e `itemStockData` nunca chega
+  // a existir; sem tratar isso à parte, `stock` ficaria `undefined` (lido
+  // pelo StockBadge como "carregando") para sempre, mesmo sem requisição em
+  // andamento — precisa virar `null` (desconhecido) assim que a busca falhar.
+  const completeItemCatalog = useMemo(() => {
+    if (itemStockErrored) {
+      return rawItemCatalog.map((item) => ({ ...item, stock: null }));
+    }
+    if (!itemStockData) return rawItemCatalog;
+    const { stockByProduct, unknownProductIds } = evaluateKitStock(
+      itemStockData,
+      rawItemCatalog,
+      null,
+      1,
+    );
+    return rawItemCatalog.map((item) => ({
+      ...item,
+      stock: unknownProductIds.has(item.id) ? null : (stockByProduct.get(item.id) ?? 0),
+    }));
+  }, [rawItemCatalog, itemStockData, itemStockErrored]);
 
   // Selector filters are projections over the complete cached catalogs. The
   // AI resolver receives the unfiltered arrays below, so a previous human

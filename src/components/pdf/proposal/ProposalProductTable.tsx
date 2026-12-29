@@ -9,9 +9,8 @@
 import React, { useEffect, useState } from 'react';
 import type { ProposalItem } from '../ProposalHtmlTemplate';
 import { processLogoTransparent } from './LogoWithTransparentBg';
-import { proposalEngravingLines } from '@/lib/quotes/personalizationSummary';
+import { formatPersonalizationSummary } from '@/lib/quotes/personalizationSummary';
 import { getProposalImageUrl } from '@/utils/image-utils';
-import { ON_REQUEST_LABEL } from '@/lib/sourced-item/item';
 import { PDF_TOKENS } from '../ProposalStyles';
 
 function ProductImageTransparent({ src, alt }: { src: string; alt: string }) {
@@ -52,8 +51,6 @@ function ProductImageTransparent({ src, alt }: { src: string; alt: string }) {
     </div>
   );
 }
-
-const onRequest = <span style={{ fontSize: '10px', color: '#555' }}>{ON_REQUEST_LABEL}</span>;
 
 function fmt(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -175,7 +172,10 @@ export function ProposalProductTable({ items, showHeader = true, startIndex = 0 
               const lineTotal = item.quantity * item.unitPrice + persTotal - itemDiscount;
               const isEven = globalIdx % 2 === 0;
 
-              const gravacaoBadges = proposalEngravingLines(item);
+              const personalizations = item.personalizations ?? [];
+              const gravacaoBadges = personalizations
+                .map((p) => formatPersonalizationSummary(p))
+                .filter((s): s is string => Boolean(s && s.trim().length > 0));
 
               return (
                 <tr
@@ -365,9 +365,9 @@ export function ProposalProductTable({ items, showHeader = true, startIndex = 0 
                     }}
                   >
                     <span style={{ fontSize: '13px', fontWeight: 600, color: '#333' }}>
-                      {item.priceOnRequest ? onRequest : fmt(allInUnitPrice)}
+                      {fmt(allInUnitPrice)}
                     </span>
-                    {itemDiscount > 0 && !item.priceOnRequest && (
+                    {itemDiscount > 0 && (
                       <span
                         style={{
                           display: 'block',
@@ -391,7 +391,7 @@ export function ProposalProductTable({ items, showHeader = true, startIndex = 0 
                     }}
                   >
                     <span style={{ fontSize: '13px', fontWeight: 700, color: '#111' }}>
-                      {item.priceOnRequest ? onRequest : fmt(lineTotal)}
+                      {fmt(lineTotal)}
                     </span>
                   </td>
                 </tr>

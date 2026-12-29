@@ -4,7 +4,7 @@
  * Estratégia (alinhada ao 04cd):
  *   - Loga como admin (que também é seller das próprias solicitações), evitando
  *     skip da metade de decremento por RLS no PATCH `approved`.
- *   - Hidrata o widget navegando ao /dashboard.
+ *   - Hidrata o widget navegando ao /admin/dashboard.
  *   - Seleciona um quote DO PRÓPRIO admin sem pending ativo, para não colidir
  *     com `uniq_dar_quote_pending` e garantir que o widget enxergue o evento
  *     realtime (filtrado por `seller_id=eq.<userId>`).
@@ -149,7 +149,7 @@ test.describe("MyDiscountRequestsWidget — badge de pendentes ao vivo", () => {
   }) => {
     test.setTimeout(120_000);
 
-    await gotoAndSettle(page, "/dashboard");
+    await gotoAndSettle(page, "/admin/dashboard");
     // Widget pode estar oculto até existir 1 pending; o teste valida AMBOS os
     // estados (ausente=0 → presente=N → ausente=0). Por isso não exigimos
     // visibilidade prévia — apenas que o componente esteja anexado quando já há linhas.

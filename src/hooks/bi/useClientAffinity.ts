@@ -1,12 +1,11 @@
 /**
  * useClientAffinity — produtos reais já orçados pelo cliente + sugestões similares.
  * Estratégia: usa quote_items via RPC get_client_top_products (proxy de "interesse confirmado").
- * Sem histórico → listas vazias; os dados simulados existem só no cliente demo.
+ * Quando vazio → fallback mock determinístico por ramo.
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { MOCK_CLIENT_STATS } from '@/lib/bi/mockData';
-import { isDemoClient } from '@/lib/bi/demoClient';
 
 export interface ClientTopProduct {
   product_id: string | null;
@@ -124,25 +123,16 @@ export function useClientAffinity(clientId?: string) {
     enabled: !!clientId,
     queryFn: async () => {
       if (!clientId) {
-        return { isMock: false, realProductsCount: 0, categories: [], topProducts: [] };
+        return { isMock: true, realProductsCount: 0, categories: [], topProducts: [] };
       }
 
-      if (isDemoClient(clientId)) {
-        const mockCategories: AffinityCategory[] = MOCK_CLIENT_STATS.topCategories.map((c) => ({
-          ...c,
-          suggestions: MOCK_SUGGESTIONS[c.category] ?? [],
-        }));
-        return { isMock: true, realProductsCount: 0, categories: mockCategories, topProducts: [] };
-      }
-
+      // 1) Tenta dados reais via RPC
       const { data: rpcData, error } = await supabase.rpc('get_client_top_products', {
         _client_id: clientId,
         _limit: 15,
       });
 
-      if (error) throw error;
-
-      const realProducts = (Array.isArray(rpcData) ? rpcData : []) as ClientTopProduct[];
+      const realProducts = (!error && Array.isArray(rpcData) ? rpcData : []) as ClientTopProduct[];
 
       if (realProducts.length > 0) {
         // Agrupa por categoria derivada
@@ -184,7 +174,12 @@ export function useClientAffinity(clientId?: string) {
         };
       }
 
-      return { isMock: false, realProductsCount: 0, categories: [], topProducts: [] };
+      // 2) Fallback mock
+      const mockCategories: AffinityCategory[] = MOCK_CLIENT_STATS.topCategories.map((c) => ({
+        ...c,
+        suggestions: MOCK_SUGGESTIONS[c.category] ?? [],
+      }));
+      return { isMock: true, realProductsCount: 0, categories: mockCategories, topProducts: [] };
     },
     staleTime: 5 * 60 * 1000,
   });

@@ -78,10 +78,6 @@ function classify(metrics: PlatformFailureMetrics, cfg: FailureAlertConfig): Ale
   return 'ok';
 }
 
-function clampPct(value: number): number {
-  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 100;
-}
-
 export function usePlatformFailureAlert(windowMinutes = 60): AlertState {
   const { data: metrics } = usePlatformFailureMetrics(windowMinutes);
   const [config, setConfigState] = useState<FailureAlertConfig>(() => loadAlertConfig());
@@ -89,14 +85,8 @@ export function usePlatformFailureAlert(windowMinutes = 60): AlertState {
   const lastLevel = useRef<AlertLevel>('ok');
 
   const setConfig = (cfg: FailureAlertConfig) => {
-    // Limite acima de 100% nunca seria atingido e desligaria o alerta sem avisar.
-    const safe = {
-      ...cfg,
-      threshold503Pct: clampPct(cfg.threshold503Pct),
-      thresholdColdStartPct: clampPct(cfg.thresholdColdStartPct),
-    };
-    setConfigState(safe);
-    saveAlertConfig(safe);
+    setConfigState(cfg);
+    saveAlertConfig(cfg);
   };
 
   const level: AlertLevel = useMemo(

@@ -1,8 +1,8 @@
 # Numeração de Orçamentos (`quote_number`) — Arquitetura
 
-> **SSOT:** banco `doufsxqlfjyuvxuezpln`, trigger `generate_quote_number`
+> **SSOT:** banco externo `doufsxqlfjyuvxuezpln`, trigger `generate_quote_number`
 > **Formato canônico:** `NNNNN/YY` (3–6 dígitos / 2 dígitos do ano)
-> **Última auditoria:** 2026-12-27 — leitura ao vivo de `pg_get_functiondef`, `pg_indexes` e `pg_trigger`
+> **Última auditoria:** 2026-06-25 — leitura ao vivo do `pg_get_functiondef`
 
 ---
 
@@ -23,24 +23,24 @@ computeNextQuoteNumberPreview(existing, year) → "~10012/26" | null
 **Se dois vendedores abrem o wizard ao mesmo tempo, ambos veem `~10012/26`.** Isso é esperado — quem persistir primeiro fica com `10012/26`, o segundo passa a `10013/26`.
 
 ### 1.2. Backend — número real (autoridade)
-Trigger `set_quote_number` (`BEFORE INSERT ON public.quotes`, só quando `quote_number` vem vazio) chamando
-`generate_quote_number()`:
+Trigger `BEFORE INSERT ON public.quotes` chamando `generate_quote_number()`:
 
 ```sql
 year_short := to_char(now(), 'YY');
-PERFORM pg_advisory_xact_lock(hashtext('quote_number:' || year_short)::bigint);
--- maior sequência do ano (só prefixos de 1 a 9 dígitos), mínimo 10000
-NEW.quote_number := (max + 1) || '/' || year_short;
+SELECT COALESCE(MAX(seq), 10000) + 1
+  FROM public.quotes
+ WHERE quote_number LIKE '%/' || year_short;
+NEW.quote_number := (max+1) || '/' || year_short;
 ```
 
 | Propriedade | Valor atual |
 |---|---|
 | Estratégia | **MAX+1** (não usa sequence PG) |
-| Lock | ✅ `pg_advisory_xact_lock` por ano |
-| Unique index | ✅ `quotes_quote_number_key` |
+| Lock | ❌ **Sem `FOR UPDATE`** |
+| Unique index | ❌ **Não existe `UNIQUE` em `quote_number`** |
 | Escopo de unicidade | **Global por ano** (não por `org_id` nem por `seller_id`) |
 | Reset anual | Automático (filtro por `YY` no `WHERE`) |
-| Rascunho consome número? | Sim — o trigger dispara em todo `INSERT` sem número. |
+| Rascunho consome número? | Sim — o trigger dispara em todo `INSERT`. Confirmar com PO se isso é desejado. |
 
 ### 1.3. Validação client-side (defesa)
 - `formatQuoteNumberLabel()` saneia espaços e rejeita não-canônico.
@@ -53,15 +53,24 @@ NEW.quote_number := (max + 1) || '/' || year_short;
 | Cenário | Comportamento esperado | Comportamento atual |
 |---|---|---|
 | Vendedores A e B salvam com diferença > ~10ms | A=`10012/26`, B=`10013/26` | ✅ OK (B já enxerga o INSERT de A) |
-| A e B fazem `INSERT` concorrente | Um espera o outro | ✅ OK (lock por ano; o índice único é a última defesa) |
+| A e B `INSERT` no **mesmo bloco transacional concorrente** | Um deve falhar ou serializar | ⚠️ **RISCO:** sem lock e sem unique index, ambos podem gravar `10012/26` |
 | Wizard aberto às 23:59:59 de 31/dez, salvo às 00:00:01 de 01/jan | Gera `00001/27` (não `13/26`) | ✅ OK (`to_char(now(),'YY')` no momento do INSERT) |
 | Rollback no meio da transação | Número não é “queimado” | ✅ OK (MAX+1 reconsulta) |
 
 ---
 
-## 3. Pontos em aberto
+## 3. 🚨 Gaps identificados (requerem aprovação do PO)
 
-O lock e o índice único já estão no banco. Resta decidir se rascunho deve consumir número (hoje consome).
+> Não foram aplicadas alterações no banco externo — toda mudança em
+> `doufsxqlfjyuvxuezpln` exige autorização explícita (regra do projeto).
+
+1. **Adicionar `UNIQUE INDEX` em `quote_number`** — defesa final contra duplicidade. Custo: detecta colisão via `23505`, o app retenta.
+2. **Adicionar `FOR UPDATE` no `SELECT MAX(...)`** dentro do trigger — serializa inserções do mesmo ano. Custo: leve degradação sob alta concorrência (aceitável).
+   - Alternativa mais barata: `pg_advisory_xact_lock(hashtext('quote_number:'||year_short))`.
+3. **Decidir escopo:** se houver multi-tenant (`organizations`), unicidade deveria ser `(org_id, quote_number)` e o filtro do `MAX` também.
+4. **Rascunhos:** se rascunho não deve consumir número, gate por `WHEN (NEW.status <> 'draft')` na trigger.
+
+Script SQL pronto para revisão (não aplicado): [`docs/sql/quote-number-hardening.sql`](./sql/quote-number-hardening.sql).
 
 ---
 

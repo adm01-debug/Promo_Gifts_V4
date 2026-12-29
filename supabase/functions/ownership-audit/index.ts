@@ -1,7 +1,6 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 import { authenticateRequest, authErrorResponse, requireRole } from "../_shared/auth.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 /**
  * ownership-audit — executa a varredura de propriedade de registros.
  *
@@ -70,7 +69,8 @@ Deno.serve(async (req) => {
       _triggered_by: triggeredBy,
     }));
     if (error) {
-      return internalError(req, error, "[ownership-audit] rpc error");
+      console.error("[ownership-audit] rpc error", error);
+      return json({ error: error.message }, 500);
     }
 
     const { data: report, error: fetchErr } = await admin
@@ -107,18 +107,10 @@ Deno.serve(async (req) => {
       rls_coverage: report.rls_coverage ?? [],
     });
   } catch (e) {
-    return internalError(req, e, "[ownership-audit] uncaught");
+    console.error("[ownership-audit] uncaught", e);
+    return json({ error: (e as Error).message }, 500);
   }
 });
-
-function internalError(req: Request, err: unknown, logLabel: string) {
-  return safeErrorResponse(err, {
-    corsHeaders: { ...corsHeaders, ...contractResponseHeaders },
-    req,
-    logLabel,
-    publicMessage: "Falha interna na auditoria. Tente novamente.",
-  });
-}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

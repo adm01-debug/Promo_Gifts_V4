@@ -238,13 +238,6 @@ export function BridgesLiveCard() {
                       key={s.id}
                       className="cursor-pointer border-b border-border/30 transition-colors hover:bg-muted/20"
                       onClick={() => openDetail(s)}
-                      tabIndex={0}
-                      aria-label={`Ver detalhes da chamada ${s.op}`}
-                      onKeyDown={(e) => {
-                        if (e.key !== 'Enter' && e.key !== ' ') return;
-                        e.preventDefault();
-                        openDetail(s);
-                      }}
                     >
                       <td className="p-2">{bridgeBadge(s.bridge)}</td>
                       <td className="p-2 font-mono text-xs">{s.op}</td>

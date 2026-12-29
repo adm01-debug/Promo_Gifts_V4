@@ -40,7 +40,6 @@ const {
     customizationCache: {
       source: {} as Record<string, unknown>,
       data: {} as Record<string, unknown>,
-      placeholder: false,
     },
     colorAnalysis: { analyzeImage: vi.fn(), clearAnalysis: vi.fn() },
     positionHistory: {
@@ -116,7 +115,6 @@ vi.mock('@/hooks/mockup/useMockupTechniques', async (importOriginal) => ({
   useFilteredTechniques: () => [],
   useProductCustomizationOptionsForMockup: (productId?: string) => ({
     data: getCustomizationData(productId),
-    isPlaceholderData: customizationCache.placeholder,
   }),
 }));
 
@@ -207,7 +205,6 @@ const RESTORED_DRAFT = {
 describe('B F-02 — locations nao recriam areas ja preenchidas', () => {
   beforeEach(() => {
     draftState.current = null;
-    customizationCache.placeholder = false;
     for (const key of Object.keys(locationsByProduct)) delete locationsByProduct[key];
     for (const key of Object.keys(customizationCache.source)) delete customizationCache.source[key];
     for (const key of Object.keys(customizationCache.data)) delete customizationCache.data[key];
@@ -299,51 +296,5 @@ describe('B F-02 — locations nao recriam areas ja preenchidas', () => {
 
     expect(result.current.personalizationAreas).toHaveLength(1);
     expect(result.current.personalizationAreas[0].id).toBe(areaId);
-  });
-
-  it('a logo enviada antes do produto passa para a primeira área dele', async () => {
-    locationsByProduct['prod-y'] = LOCATIONS_Y;
-    const { result } = renderHook(() => useMockupGenerator(), { wrapper: MemoryRouter });
-    await waitFor(() => expect(result.current.personalizationAreas).toHaveLength(1));
-    const provisoria = result.current.personalizationAreas[0]?.id;
-
-    act(() => {
-      result.current.updateActiveArea({ logoPreview: 'data:image/png;base64,BBBB' });
-    });
-    act(() => {
-      result.current.setProductSelection({
-        product: PRODUCT_Y as never,
-        variant: null,
-        imageUrl: 'y.png',
-      });
-    });
-
-    await waitFor(() => expect(result.current.personalizationAreas[0]?.name).toBe('Gargalo'));
-    expect(result.current.personalizationAreas[0]).toMatchObject({
-      id: provisoria,
-      logoPreview: 'data:image/png;base64,BBBB',
-    });
-  });
-
-  it('cadastro do produto anterior (placeholder) não cria áreas nem trava o produto novo', async () => {
-    locationsByProduct['prod-y'] = LOCATIONS_Y;
-    customizationCache.placeholder = true;
-    const { result, rerender } = renderHook(() => useMockupGenerator(), { wrapper: MemoryRouter });
-
-    act(() => {
-      result.current.setProductSelection({
-        product: PRODUCT_Y as never,
-        variant: null,
-        imageUrl: 'y.png',
-      });
-    });
-    expect(result.current.productLocations).toBeNull();
-    expect(result.current.personalizationAreas[0]?.name).not.toBe('Gargalo');
-
-    act(() => {
-      customizationCache.placeholder = false;
-      rerender();
-    });
-    await waitFor(() => expect(result.current.personalizationAreas[0]?.name).toBe('Gargalo'));
   });
 });

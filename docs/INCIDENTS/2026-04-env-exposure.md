@@ -22,7 +22,7 @@ Em algum momento durante 2026-04, o arquivo `.env` do projeto Promo_Gifts foi co
 | 2026-05-12 | Issue #76 **reaberta** ao descobrir consumidor adicional na auditoria Decision 012 (Bitrix24) | adm01-debug |
 | `__PENDING__` | Rotação Supabase `service_role` (projeto `doufsxqlfjyuvxuezpln`) | `__PENDING__` |
 | `__PENDING__` | Rotação n8n credentials | `__PENDING__` |
-| `__PENDING__` | Rotação webhook Bitrix24 (revogação do antigo antigo) | `__PENDING__` |
+| `__PENDING__` | Rotação webhook Bitrix24 (revogação do antigo `ipkwbb32nhewia33`) | `__PENDING__` |
 | `__PENDING__` | Rotação Evolution API keys (por instância) | `__PENDING__` |
 | `__PENDING__` | Vercel envs atualizados | `__PENDING__` |
 | `__PENDING__` | `.env` local atualizado em todas as 3 máquinas de dev | `__PENDING__` |
@@ -41,8 +41,8 @@ A enumerar pelo operador no momento da rotação. Para cada credencial, registra
 | Credencial | Sistema | Janela de exposição | Sinal de abuso? |
 |---|---|---|---|
 | `__PENDING__` | Supabase service_role (projeto `doufsxqlfjyuvxuezpln`) | `__PENDING__` | `__PENDING__` |
-| `__PENDING__` | Bitrix24 webhook antigo | `__PENDING__` | `__PENDING__` |
-| `__PENDING__` | Bitrix24 OAuth | `__PENDING__` | `__PENDING__` |
+| `__PENDING__` | Bitrix24 webhook `ipkwbb32nhewia33` | `__PENDING__` | `__PENDING__` |
+| `__PENDING__` | Bitrix24 OAuth `oEUYsInMBZbNlMoI` | `__PENDING__` | `__PENDING__` |
 | `__PENDING__` | n8n internal (variables + credentials) | `__PENDING__` | `__PENDING__` |
 | `__PENDING__` | Evolution API (key + instâncias) | `__PENDING__` | `__PENDING__` |
 
@@ -67,8 +67,8 @@ Detalhar comandos e validação por sistema. Templates abaixo.
 
 ### 3. Bitrix24
 
-- [ ] `__PENDING__`: Webhook antigo antigo confirmado revogado
-- [ ] `__PENDING__`: OAuth revogado e regenerado
+- [ ] `__PENDING__`: Webhook antigo `ipkwbb32nhewia33` confirmado revogado
+- [ ] `__PENDING__`: OAuth `oEUYsInMBZbNlMoI` revogado e regenerado
 - [ ] `__PENDING__`: `BITRIX24_WEBHOOK_URL` no Edge Function vault aponta para webhook NOVO
 
 ### 4. Evolution API

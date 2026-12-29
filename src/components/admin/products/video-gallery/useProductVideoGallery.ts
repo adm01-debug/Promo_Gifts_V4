@@ -23,7 +23,6 @@ import {
   useVideoVariantLinks,
   useVideoVariants,
 } from './useVideoGalleryLookups';
-import { useThumbnailRegeneration } from './useThumbnailRegeneration';
 import { isRejected, type VideoValidation } from './videoValidation';
 
 const EMPTY_VALIDATION = new Map<string, VideoValidation>();
@@ -42,6 +41,8 @@ export function useProductVideoGallery(productId?: string) {
   const { videoTypes } = useVideoTypes();
   const [linkingVideoId, setLinkingVideoId] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
+  const [isBulkRegenerating, setIsBulkRegenerating] = useState(false);
   const [editingVideoId, setEditingVideoId] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -74,8 +75,6 @@ export function useProductVideoGallery(productId?: string) {
   const { data: variants = [] } = useVideoVariants(productId);
   const { data: variantLinks = [] } = useVideoVariantLinks(productId);
   const { data: validationMap = EMPTY_VALIDATION } = useVideoValidationMap(productId);
-  const { regeneratingId, isBulkRegenerating, regenerateThumbnail, bulkRegenerateThumbnails } =
-    useThumbnailRegeneration(productId, videos);
 
   // Lookup maps
   const videoLinksMap = useMemo(() => {
@@ -456,6 +455,78 @@ export function useProductVideoGallery(productId?: string) {
     setDragIndex(null);
     setDragOverIndex(null);
   }, []);
+
+  // Regenerate thumbnail
+  const regenerateThumbnail = useCallback(
+    async (video: ExternalVideo) => {
+      const videoUrl = video.url_original || video.url_stream;
+      if (!videoUrl || !productId) {
+        toast.error('URL do vídeo não disponível');
+        return;
+      }
+      setRegeneratingId(video.id);
+      try {
+        const response = await fetch(videoUrl);
+        if (!response.ok) throw new Error('Falha ao baixar vídeo');
+        const blob = await response.blob();
+        const file = new File([blob], 'video.mp4', { type: blob.type || 'video/mp4' });
+        const thumbBlob = await extractThumbnailFromVideo(file);
+        if (!thumbBlob) {
+          toast.error('Não foi possível extrair frame');
+          return;
+        }
+        const baseName = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
+        const thumbPath = `thumbnails/${productId}/${baseName}.jpg`;
+        const { data: td, error: te } = await supabase.storage
+          .from('product-videos')
+          .upload(thumbPath, thumbBlob, {
+            contentType: 'image/jpeg',
+            cacheControl: '86400',
+            upsert: false,
+          });
+        if (te || !td) {
+          toast.error('Erro ao salvar thumbnail');
+          return;
+        }
+        const { data: tu } = supabase.storage.from('product-videos').getPublicUrl(td.path);
+        const { error: updateError } = await untypedFrom('product_videos')
+          .update({ url_thumbnail: tu.publicUrl })
+          .eq('id', video.id);
+        if (updateError) throw new Error(updateError.message || 'Erro ao salvar thumbnail');
+        queryClient.invalidateQueries({ queryKey: ['product-videos-ext', productId] });
+        toast.success('Thumbnail regenerada!');
+      } catch (err: unknown) {
+        toast.error(
+          `Erro ao regenerar thumbnail: ${err instanceof Error ? err.message : 'desconhecido'}`,
+        );
+      } finally {
+        setRegeneratingId(null);
+      }
+    },
+    [productId, queryClient],
+  );
+
+  const bulkRegenerateThumbnails = useCallback(async () => {
+    const withoutThumb = videos.filter(
+      (v) => !v.url_thumbnail && !v.source_youtube_id && (v.url_original || v.url_stream),
+    );
+    if (withoutThumb.length === 0) {
+      toast.info('Todos os vídeos já possuem thumbnail');
+      return;
+    }
+    setIsBulkRegenerating(true);
+    let successCount = 0;
+    for (const video of withoutThumb) {
+      try {
+        await regenerateThumbnail(video);
+        successCount++;
+      } catch {
+        /* empty */
+      }
+    }
+    setIsBulkRegenerating(false);
+    if (successCount > 0) toast.success(`${successCount} thumbnail(s) regenerada(s)`);
+  }, [videos, regenerateThumbnail]);
 
   const getThumbnail = (video: ExternalVideo): string | null => {
     if (video.url_thumbnail) return video.url_thumbnail;

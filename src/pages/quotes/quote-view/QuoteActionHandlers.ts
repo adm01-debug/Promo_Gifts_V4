@@ -8,7 +8,6 @@ import { toast } from 'sonner';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { normalizeCnpj } from '@/utils/masks';
-import { clientTotal } from '@/lib/sourced-item/item';
 
 export function formatCurrency(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -41,21 +40,26 @@ export async function handleDownloadPDF(
 }
 
 /**
- * Monta a conversa de WhatsApp com o resumo da proposta. Sem link: o orçamento não
- * abre fora do sistema (decisão do dono, 27/12/2026).
+ * Monta o link `wa.me` da proposta.
+ *
+ * `quoteLink` aponta para /orcamentos/:id, rota protegida: o cliente não tem
+ * login e cai no /auth. Por isso o texto chama de "link" (uso interno) e não
+ * promete aprovação — aprovar exigiria o portal público, descontinuado pelo PO
+ * em 07/05 (FT-022).
  */
-export function buildWhatsAppUrl(quote: Quote): string {
-  // Item sem preço não entra na conta: a mensagem avisa em vez de mostrar um total menor calado.
-  const total = clientTotal(quote.items ?? [], quote.total || 0, formatCurrency);
+export function buildWhatsAppUrl(quote: Quote, quoteLink: string | null): string {
   const lines = [
     `📋 *Proposta Comercial ${quote.quote_number || ''}*`,
     '',
-    `💰 Valor Total: *${total.value}*${total.note ? ` (${total.note})` : ''}`,
+    `💰 Valor Total: *${formatCurrency(quote.total || 0)}*`,
   ];
   if (quote.valid_until) {
     lines.push(
       `📅 Válida até: ${format(parseISO(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
     );
+  }
+  if (quoteLink) {
+    lines.push('', `🔗 Link da proposta: ${quoteLink}`);
   }
   lines.push('', 'Qualquer dúvida, estou à disposição! 😊');
   const message = encodeURIComponent(lines.join('\n'));

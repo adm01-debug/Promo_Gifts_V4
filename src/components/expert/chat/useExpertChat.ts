@@ -677,12 +677,12 @@ export function useExpertChat({
   }, []);
 
   return {
+    // State
     messages,
     input,
     setInput,
     isLoading,
     isFromVoice,
-    setIsFromVoice,
     showHistory,
     setShowHistory,
     historySearch,

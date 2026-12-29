@@ -407,7 +407,7 @@ export function MockupProductSelector({
                           data-index={virtualRow.index}
                           data-testid="mockup-product-row"
                           ref={rowVirtualizer.measureElement}
-                          className="absolute left-0 top-0 grid w-full gap-4 pb-4"
+                          className="absolute left-0 top-0 grid w-full gap-4"
                           style={{
                             transform: `translateY(${virtualRow.start}px)`,
                             // Mesma contagem de colunas usada para fatiar a linha — garante que

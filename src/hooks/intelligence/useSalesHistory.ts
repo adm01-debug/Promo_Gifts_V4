@@ -71,7 +71,7 @@ export function useSalesHistory(productId: string | undefined, days = 30) {
             .order('created_at', { ascending: true })
             .order('id', { ascending: true })
             .range(from, to),
-        ),
+        ).catch(() => []),
         fetchAllPages<{
           quantity: number | null;
           unit_price: number | null;
@@ -86,7 +86,7 @@ export function useSalesHistory(productId: string | undefined, days = 30) {
             .order('created_at', { ascending: true })
             .order('id', { ascending: true })
             .range(from, to),
-        ),
+        ).catch(() => []),
       ]);
 
       // Fetch related quotes for seller info
@@ -113,7 +113,7 @@ export function useSalesHistory(productId: string | undefined, days = 30) {
           const { data, error } = await q;
           if (error) {
             logger.warn(`[useSalesHistory] ${table} fetch failed:`, error);
-            throw error;
+            continue;
           }
           rows.push(...(data ?? []));
         }

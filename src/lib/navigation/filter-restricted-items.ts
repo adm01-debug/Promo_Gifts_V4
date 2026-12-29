@@ -14,7 +14,6 @@ import { canNavigateTo, isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/
 export interface RouteAccessRoles {
   isDev: boolean;
   isAdmin: boolean;
-  isSupervisorOrAbove?: boolean;
 }
 
 /**

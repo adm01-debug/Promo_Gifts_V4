@@ -64,26 +64,21 @@ const VariationSchema = z.unknown().superRefine((value, ctx) => {
 
 const ProductV1 = z.object({
   external_id: z.string().max(255).optional(),
-  // products.sku_promo (varchar 50) é sempre igual ao sku: acima disso o banco recusa.
-  sku: z.string().min(1).max(50),
+  sku: z.string().min(1).max(100),
   name: z.string().min(1).max(500),
   description: z.string().max(5000).optional(),
   price: z.number().nonnegative(),
   min_quantity: z.number().int().positive().optional(),
-  // Número legado (também em texto) ou UUID da categoria.
-  category_id: z.union([z.number().int(), z.string().max(50)]).optional(),
+  category_id: z.number().int().optional(),
   category_name: z.string().max(255).optional(),
   subcategory: z.string().max(255).optional(),
-  // UUID, código ou nome do fornecedor.
-  supplier_id: z.union([z.string().max(255), z.number().int()]).optional(),
+  supplier_id: z.string().max(255).optional(),
   supplier_name: z.string().max(255).optional(),
   stock: z.number().int().nonnegative().optional(),
   stock_status: z.string().max(50).optional(),
   is_kit: z.boolean().optional(),
   is_active: z.boolean().optional(),
   featured: z.boolean().optional(),
-  // Ligar o destaque exige a data de fim; sem ela a edge avisa e mantém o que está no banco.
-  featured_expires_at: z.string().datetime().nullable().optional(),
   new_arrival: z.boolean().optional(),
   on_sale: z.boolean().optional(),
   images: z.array(z.string().url().max(2000)).max(50).optional(),

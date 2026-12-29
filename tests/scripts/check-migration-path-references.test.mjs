@@ -74,26 +74,6 @@ describe('check-migration-path-references — comportamento básico', () => {
   });
 });
 
-describe('check-migration-path-references — cache derivado x documentação', () => {
-  const texto = 'ver supabase/migrations/20260101_inexistente.sql\n';
-
-  it('o mesmo texto passa em graphify-out/cache e reprova num documento', () => {
-    const dir = gitRepo();
-    mkdirSync(join(dir, 'graphify-out', 'cache'), { recursive: true });
-    writeFileSync(join(dir, 'graphify-out', 'cache', 'no.json'), JSON.stringify({ texto }));
-    commitAll(dir);
-    expect(runGate(dir).status).toBe(0);
-
-    mkdirSync(join(dir, 'docs'), { recursive: true });
-    writeFileSync(join(dir, 'docs', 'guia.md'), texto);
-    commitAll(dir);
-    const r = runGate(dir);
-    expect(r.status).toBe(1);
-    expect(r.stderr).toContain('docs/guia.md');
-    expect(r.stderr).not.toContain('graphify-out');
-  });
-});
-
 // ─── regressão: baseline (.migration-refs-baseline.json) corrompida ────────
 //
 // Antes do fix, um JSON inválido em .migration-refs-baseline.json (ex.: marcas

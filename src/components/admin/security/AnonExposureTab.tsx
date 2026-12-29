@@ -83,20 +83,12 @@ function KpiCard({ label, value, hint, tone = 'default' }: KpiCardProps) {
 
 export function AnonExposureTab() {
   const [busca, setBusca] = useState('');
-  const { snapshots, previous, isLoading, error, refetch } = useAnonExposureAudit();
+  const { snapshots, isLoading, error, refetch } = useAnonExposureAudit();
   const rodar = useRunAnonExposureAudit();
   const { toast } = useToast();
 
   const resumo = useMemo(() => resumirExposicao(snapshots), [snapshots]);
-  // A verificação anterior à última linha entra só na conta da variação dela.
-  const historico = useMemo(
-    () =>
-      variacoesPorSnapshot(previous ? [...snapshots, previous] : snapshots).slice(
-        0,
-        snapshots.length,
-      ),
-    [snapshots, previous],
-  );
+  const historico = useMemo(() => variacoesPorSnapshot(snapshots), [snapshots]);
   const atual = useMemo(() => ordenarSnapshots(snapshots).at(0) ?? null, [snapshots]);
   const violacoesVisiveis = useMemo(
     () => filtrarViolacoes(atual ? atual.violations : [], busca),
@@ -192,10 +184,10 @@ export function AnonExposureTab() {
             </div>
           </div>
           <CardDescription>
-            O tripwire <code>fn_verify_anon_catalog_grants</code> confere em tempo real o contrato
-            do catálogo para visitante anônimo (views públicas, RPCs de busca, matviews e travas de
-            objetos sensíveis listados). Zero violações significa que nenhum deles saiu do contrato.
-            Cada execução grava um snapshot no histórico abaixo.
+            O tripwire <code>fn_verify_anon_catalog_grants</code> confere em tempo real tudo o que
+            um visitante anônimo consegue ler (views públicas, RPCs de busca, matviews e travas de
+            objetos sensíveis). Zero violações significa que nenhum objeto saiu do contrato. Cada
+            execução grava um snapshot no histórico abaixo.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -204,11 +196,7 @@ export function AnonExposureTab() {
         <CardHeader className="pb-2">
           <CardDescription>Status da verificação mais recente</CardDescription>
           <CardTitle className="flex items-center gap-2">
-            {semHistorico ? (
-              <>
-                <ShieldAlert className="h-5 w-5 text-muted-foreground" /> Ainda não verificado
-              </>
-            ) : resumo.saudavel ? (
+            {resumo.saudavel ? (
               <>
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" /> Contrato intacto
               </>
@@ -246,7 +234,7 @@ export function AnonExposureTab() {
           label="Pior contagem"
           value={resumo.piorContagem}
           tone={resumo.piorContagem > 0 ? 'warning' : 'default'}
-          hint="Maior número nas verificações lidas (até 40)"
+          hint="Maior número de violações já registrado"
         />
       </div>
 

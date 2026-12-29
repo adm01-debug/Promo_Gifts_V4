@@ -1,82 +1,111 @@
 /**
- * P0 — webhook-dispatcher: destino é qualquer https público; rede interna não entra.
+ * P0 — webhook-dispatcher: só entrega para host na allowlist (item 11 de edge-functions).
  *
  * Duas camadas:
- *   - comportamental: `assertSafeFetchTarget` roda no vitest com DNS injetado;
+ *   - comportamental: `validateExternalUrl` é TS puro (sem Deno), então roda direto no vitest;
  *   - contrato: o handler roda em Deno e não é importável aqui, então o teste lê o arquivo e
- *     prova que a checagem acontece ANTES do fetch, que o redirect não é seguido e que o
- *     bloqueio não entra em retry.
+ *     prova que a checagem acontece ANTES do fetch e que o bloqueio não entra em retry.
+ *
+ * Sem a allowlist o dispatcher é um SSRF: `webhooks.url` é dado de tabela, então quem consegue
+ * gravar uma URL manda a edge buscar metadata cloud ou um host interno.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { assertSafeFetchTarget } from '../../supabase/functions/_shared/ssrf-guard';
+import {
+  ALLOWED_HOSTS,
+  ALLOWED_HOST_SUFFIXES,
+  validateExternalUrl,
+} from '../../supabase/functions/_shared/url-allowlist';
 
 const DISPATCHER = path.join(process.cwd(), 'supabase/functions/webhook-dispatcher/index.ts');
-const publico = () => Promise.resolve(['93.184.216.34']);
+
+function source(): string {
+  return fs.readFileSync(DISPATCHER, 'utf8');
+}
 
 /** Remove comentários para não casar com código citado em documentação. */
 function code(): string {
-  return fs
-    .readFileSync(DISPATCHER, 'utf8')
+  return source()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .split('\n')
     .filter((line) => !line.trim().startsWith('//'))
     .join('\n');
 }
 
-describe('destino do webhook-dispatcher', () => {
-  it('aceita destino https público que não é CDN de catálogo', async () => {
-    const r = await assertSafeFetchTarget('https://hooks.empresa.com.br/x', { resolve: publico });
-
-    expect(r.ok).toBe(true);
-  });
-
-  it.each([
-    'http://hooks.empresa.com.br/x',
-    'https://localhost/hook',
-    'https://127.0.0.1/hook',
-    'https://169.254.169.254/latest/meta-data/',
-    'https://[::ffff:169.254.169.254]/x',
-    'https://10.0.0.5/hook',
-  ])('recusa %s', async (url) => {
-    expect((await assertSafeFetchTarget(url, { resolve: publico })).ok).toBe(false);
-  });
-
-  it('recusa nome público que resolve para endereço interno', async () => {
-    const r = await assertSafeFetchTarget('https://rebind.exemplo.com/x', {
-      resolve: () => Promise.resolve(['192.168.0.10']),
-    });
+describe('allowlist de destino do webhook-dispatcher', () => {
+  it('recusa host que não está na allowlist', () => {
+    const r = validateExternalUrl('https://evil.example.com/hook');
 
     expect(r.ok).toBe(false);
+    expect(r.reason).toContain('não está na lista de origens permitidas');
+  });
+
+  it('recusa loopback IPv4 e localhost', () => {
+    expect(validateExternalUrl('http://127.0.0.1:3000/hook').ok).toBe(false);
+    expect(validateExternalUrl('https://localhost/hook').ok).toBe(false);
+  });
+
+  it('recusa endereço de metadata cloud (169.254.x.x)', () => {
+    const r = validateExternalUrl('http://169.254.169.254/latest/meta-data/');
+
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain('IP privado/reservado');
+  });
+
+  it('recusa protocolo fora de http/https', () => {
+    const r = validateExternalUrl('ftp://imagedelivery.net/arquivo');
+
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain('Protocolo não permitido');
+  });
+
+  it('recusa URL vazia e URL malformada', () => {
+    expect(validateExternalUrl('').ok).toBe(false);
+    expect(validateExternalUrl('nao-e-url').ok).toBe(false);
+  });
+
+  it('aceita host da allowlist exata e sufixo permitido', () => {
+    expect(validateExternalUrl('https://imagedelivery.net/abc/public').ok).toBe(true);
+    expect(validateExternalUrl('https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/x').ok).toBe(
+      true,
+    );
+  });
+
+  it('não confunde host parecido com sufixo permitido', () => {
+    // endsWith('.supabase.co') é o contrato; 'evil-supabase.co' e 'supabase.co.evil.com' não valem.
+    expect(validateExternalUrl('https://evil-supabase.co/hook').ok).toBe(false);
+    expect(validateExternalUrl('https://supabase.co.evil.com/hook').ok).toBe(false);
+  });
+
+  it('a allowlist de sufixos não inclui host genérico', () => {
+    expect(ALLOWED_HOST_SUFFIXES).not.toContain('com');
+    expect(ALLOWED_HOST_SUFFIXES).not.toContain('com.br');
+    expect(ALLOWED_HOSTS.size).toBeGreaterThan(0);
   });
 });
 
-describe('contrato do handler: checagem antes do fetch, sem redirect e sem retry', () => {
-  it('valida a URL do webhook antes de cada fetch', () => {
+describe('contrato do handler: checagem antes do fetch e sem retry', () => {
+  it('valida a URL do webhook antes de chamar fetch', () => {
     const body = code();
-    const checks = [...body.matchAll(/assertSafeFetchTarget\(hook\.url\)/g)].map((m) => m.index);
-    const fetches = [...body.matchAll(/await fetch\(hook\.url/g)].map((m) => m.index);
+    const checkAt = body.indexOf('validateExternalUrl(hook.url)');
+    const fetchAt = body.indexOf('fetch(hook.url');
 
-    expect(fetches).toHaveLength(2);
-    expect(checks).toHaveLength(2);
-    fetches.forEach((fetchAt, i) => expect(checks[i]).toBeLessThan(fetchAt ?? -1));
+    expect(checkAt).toBeGreaterThan(-1);
+    expect(fetchAt).toBeGreaterThan(-1);
+    expect(checkAt).toBeLessThan(fetchAt);
   });
 
-  it('nenhuma entrega segue redirect', () => {
-    const calls = code().match(/await fetch\(hook\.url[^;]*?\);/g) ?? [];
-
-    expect(calls).toHaveLength(2);
-    for (const call of calls) expect(call).toContain('redirect: "manual"');
-  });
-
-  it('bloqueio registra destination_blocked e sai do loop sem retry', () => {
+  it('bloqueio registra allowlist_blocked e sai do loop sem retry', () => {
     const body = code();
-    const blockAt = body.lastIndexOf('if (!destino.ok)');
+    const blockAt = body.indexOf('if (!_allowlistCheck.ok)');
+    expect(blockAt).toBeGreaterThan(-1);
+
     const block = body.slice(blockAt, body.indexOf('const fetchStartedAt', blockAt));
 
-    expect(block).toContain('destination_blocked');
+    expect(block).toContain('allowlist_blocked');
     expect(block).toContain('webhook_deliveries');
     expect(block).toContain('break;');
+    expect(block).not.toContain('attempt + 1');
   });
 });

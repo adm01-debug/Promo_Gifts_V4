@@ -443,7 +443,7 @@ Encontrados 6 padrões `.catch(() => {})` — 4 são aceitáveis (log de auditor
 **Observação:** Ritmo elevado de migrations recentes (múltiplas por dia) indica desenvolvimento ativo. As migrations mais recentes focam em:
 - Hardening de RLS (múltiplas iterações)
 - Segurança de buckets de Storage (todos tornados privados)
-- `file_scan_logs` para registro de uploads
+- `file_scan_logs` para antivírus em uploads
 - Restauração de GRANT EXECUTE para RPCs usadas em políticas de RLS
 
 ### 5.2 Últimas 20 migrations (por data)
@@ -470,7 +470,7 @@ Encontrados 6 padrões `.catch(() => {})` — 4 são aceitáveis (log de auditor
 | `20260427143410_*.sql` | Dashboard saúde: RPCs `get_app_health_summary` etc. |
 | `20260427211500_*.sql` | Storage: limites 5MB, MIME types restritos |
 | `20260427212820_*.sql` | Bucket `quarantine` criado |
-| `20260427213016_*.sql` | `file_scan_logs` para registro de uploads |
+| `20260427213016_*.sql` | `file_scan_logs` para antivírus |
 | `20260427213631_*.sql` | Bucket `personalization-images` configurado privado |
 | `20260427213832_*.sql` | Quarantine privado, policy de acesso restrito |
 | `20260427213920_*.sql` | Força `public = false` em TODOS os buckets |

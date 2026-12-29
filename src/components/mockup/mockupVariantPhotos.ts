@@ -3,16 +3,11 @@ import { getCdnUrl } from '@/utils/image-utils';
 import type { ExternalVariantStock, Product } from '@/hooks/products';
 
 /** Sufixo de tamanho do Cloudflare Images no fim da URL de uma foto. */
-const CDN_SIZE_SUFFIX = /\/(thumbnail|small|card|medium|large|public)$/;
 
+/** O que a tela diz quando a variante s tem miniatura ou placeholder (nao gera mockup). */
 export const NO_REAL_PHOTO_MESSAGE =
-  'Este produto não tem foto real, por isso o mockup não pode ser gerado. Escolha uma cor com foto ou peça o cadastro da foto do produto.';
-
-/** Foto de verdade do produto: URL preenchida e que não é o placeholder. */
-export function isRealProductPhoto(source: string | null | undefined): source is string {
-  const url = source?.trim();
-  return Boolean(url) && url !== '/placeholder.svg';
-}
+  'Este produto s tem miniatura ou imagem de exemplo. Pe?a a foto original ao fornecedor para gerar o mockup.';
+const CDN_SIZE_SUFFIX = /\/(thumbnail|small|card|medium|large|public)$/;
 
 /**
  * Fotos REAIS disponíveis para a geração — sempre a ORIGINAL, nunca a miniatura,
@@ -28,11 +23,16 @@ export function getMockupVariantPhotos(
   variant: ExternalVariantStock | null,
   product: Product | null,
 ): string[] {
+  const isRealPhoto = (source: string | null | undefined): source is string => {
+    const url = source?.trim();
+    return Boolean(url) && url !== '/placeholder.svg';
+  };
+
   const variantPhotos = (
     variant ? [...(variant.images ?? []), variant.selected_thumbnail] : []
-  ).filter(isRealProductPhoto);
+  ).filter(isRealPhoto);
   const productPhotos = [...(product?.images ?? []), product?.image_url ?? null].filter(
-    isRealProductPhoto,
+    isRealPhoto,
   );
   const sources = variantPhotos.length > 0 ? variantPhotos : productPhotos;
 

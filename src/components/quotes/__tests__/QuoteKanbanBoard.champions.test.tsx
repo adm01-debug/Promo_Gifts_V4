@@ -100,13 +100,4 @@ describe('QuoteKanbanBoard — status do Promo Champions', () => {
     expect(h.updateQuoteStatus).toHaveBeenCalledWith('q1', 'pending');
     expect(h.toast.info).not.toHaveBeenCalled();
   });
-
-  it('arrastar para "aguardando aprovação" não grava: o pedido nasce no orçamento', async () => {
-    await drop('pending', 'pending_approval');
-    expect(h.updateQuoteStatus).not.toHaveBeenCalled();
-    expect(h.toast.info).toHaveBeenCalledWith(
-      'A aprovação é pedida dentro do orçamento',
-      expect.objectContaining({ action: expect.objectContaining({ label: 'Abrir' }) }),
-    );
-  });
 });

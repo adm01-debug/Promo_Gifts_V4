@@ -1,20 +1,7 @@
 import { z } from 'zod';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 
-// O banco devolve `null` no campo vazio; recusar isso tornava o rascunho inteiro ilegível.
-const optionalNumber = z
-  .number()
-  .finite()
-  .nullish()
-  .transform((value) => value ?? undefined);
-const optionalString = z
-  .string()
-  .nullish()
-  .transform((value) => value ?? undefined);
-const optionalUrls = z
-  .array(z.string())
-  .nullish()
-  .transform((value) => value ?? undefined);
+const optionalNumber = z.number().finite().optional();
 const nullableString = z.string().nullish();
 function isCalendarDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -25,25 +12,25 @@ const company = z
   .object({
     id: z.string(),
     name: z.string(),
-    cnpj: optionalString,
-    ramo_atividade: optionalString,
+    cnpj: z.string().optional(),
+    ramo_atividade: z.string().optional(),
   })
   .passthrough();
 const contact = z
   .object({
     id: z.string(),
     name: z.string(),
-    email: optionalString,
-    phone: optionalString,
-    cargo: optionalString,
+    email: z.string().optional(),
+    phone: z.string().optional(),
+    cargo: z.string().optional(),
   })
   .passthrough();
 const personalization = z
   .object({
     technique_id: z.string(),
-    technique_name: optionalString,
-    location_code: optionalString,
-    location_name: optionalString,
+    technique_name: z.string().optional(),
+    location_code: z.string().optional(),
+    location_name: z.string().optional(),
     colors_count: optionalNumber,
     positions_count: optionalNumber,
     area_cm2: optionalNumber,
@@ -53,36 +40,33 @@ const personalization = z
     setup_cost: optionalNumber,
     unit_cost: optionalNumber,
     total_cost: optionalNumber,
-    notes: optionalString,
+    notes: z.string().optional(),
   })
   .passthrough();
 
 const item: z.ZodType<QuoteItem> = z
   .object({
-    id: optionalString,
-    quote_id: optionalString,
+    id: z.string().optional(),
+    quote_id: z.string().optional(),
     product_id: z.string(),
     product_variant_id: nullableString,
     product_name: z.string(),
     product_description: nullableString,
-    product_sku: optionalString,
-    product_image_url: optionalString,
-    has_personalization: z
-      .boolean()
-      .nullish()
-      .transform((value) => value ?? undefined),
+    product_sku: z.string().optional(),
+    product_image_url: z.string().optional(),
+    has_personalization: z.boolean().optional(),
     personalization_config: z.json().optional(),
     personalization_cost: optionalNumber,
-    mockup_urls: optionalUrls,
-    artwork_urls: optionalUrls,
+    mockup_urls: z.array(z.string()).optional(),
+    artwork_urls: z.array(z.string()).optional(),
     quantity: z.number().finite(),
     unit_price: z.number().finite(),
     discount_percentage: optionalNumber,
     discount_amount: optionalNumber,
     subtotal: optionalNumber,
-    color_name: optionalString,
-    color_hex: optionalString,
-    notes: optionalString,
+    color_name: z.string().optional(),
+    color_hex: z.string().optional(),
+    notes: z.string().optional(),
     sort_order: optionalNumber,
     bitrix_product_id: z.union([z.string(), z.number().finite(), z.null()]).optional(),
     kit_group_id: nullableString,
@@ -97,10 +81,7 @@ const item: z.ZodType<QuoteItem> = z
     selected_packaging_id: nullableString,
     selected_packaging_name: nullableString,
     selected_packaging_unit_cost: z.number().finite().nullish(),
-    personalizations: z
-      .array(personalization)
-      .nullish()
-      .transform((value) => value ?? undefined),
+    personalizations: z.array(personalization).optional(),
   })
   .passthrough();
 

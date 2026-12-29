@@ -16,7 +16,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useCatalogQuality } from '@/hooks/products/useCatalogQuality';
 import { ProductPropertiesGapPanel } from './ProductPropertiesGapPanel';
 import { CatalogAttributeBackfill } from './CatalogAttributeBackfill';
-import { CatalogGapsPanel } from './CatalogGapsPanel';
 
 const integer = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
@@ -207,8 +206,6 @@ export function CatalogQualityPanel() {
           </CardContent>
         </Card>
       </div>
-
-      <CatalogGapsPanel />
 
       <ProductPropertiesGapPanel />
 

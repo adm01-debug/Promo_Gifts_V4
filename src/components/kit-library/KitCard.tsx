@@ -14,6 +14,7 @@ import {
   Scale,
   Archive,
   ArchiveRestore,
+  Share2,
 } from 'lucide-react';
 import { TruncatedTooltip } from '@/components/ui/truncated-tooltip';
 import { Card, CardContent } from '@/components/ui/card';
@@ -44,14 +45,14 @@ export interface KitCardData {
   usageBadge?: string;
   /** Optional canonical image from a template or the saved kit snapshot. */
   coverImageUrl?: string | null;
-  /** Como o kit nasceu; kit antigo não informa. */
-  origin?: KitOrigin;
   /** Client name from the quote draft, when one was saved with the kit. */
   clientName?: string | null;
   /** ISO timestamp — powers "Editado há X". */
   updatedAt?: string | null;
   /** Drives the primary CTA copy — a draft is continued, a ready kit is opened. */
   isDraft?: boolean;
+  /** De onde o kit saiu: montagem manual, modelo ou sugestao da IA. */
+  origin?: KitOrigin;
 }
 
 interface Props {
@@ -88,6 +89,7 @@ export function KitCard({
   onToggleFavorite,
   onTogglePin,
   onToggleArchive,
+  onShare,
   onUseTemplate,
   shared,
   readOnly,
@@ -119,7 +121,6 @@ export function KitCard({
             <Icon className="h-10 w-10 opacity-50" />
           </div>
           <img
-            key={data.coverImageUrl}
             src={data.coverImageUrl}
             alt={`Capa do kit ${displayName}`}
             className="relative z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -259,7 +260,6 @@ export function KitCard({
             </span>
           )}
           {data.status === null && <span>Status não informado</span>}
-          {data.origin && <span>Origem: {KIT_ORIGIN_LABELS[data.origin]}</span>}
           {variant === 'mine' && data.clientName && (
             <span className="flex items-center gap-1">
               <Building2 className="h-3 w-3" />
@@ -271,6 +271,9 @@ export function KitCard({
           )}
           {variant === 'mine' && data.updatedAt !== undefined && !hasEditDate && (
             <span>Edição não informada</span>
+          )}
+          {variant === 'mine' && data.origin && (
+            <span>Origem: {KIT_ORIGIN_LABELS[data.origin]}</span>
           )}
         </div>
 
@@ -315,6 +318,24 @@ export function KitCard({
                     <TooltipContent>Duplicar kit</TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
+                {onShare && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={onShare}
+                          aria-label="Compartilhar kit"
+                        >
+                          <Share2 className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Compartilhar kit com o cliente</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
                 {onToggleArchive && (
                   <Button
                     variant="ghost"

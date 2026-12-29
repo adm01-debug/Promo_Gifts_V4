@@ -52,7 +52,7 @@ export default function ObservabilityDashboard(): ReactElement {
       <header className="flex items-start justify-between border-b pb-4">
         <div>
           <h1 className="text-2xl font-bold">Observabilidade do Sistema</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-gray-500">
             Kill-switches, hits e smoke tests · Auto-refresh a cada 30s
           </p>
         </div>
@@ -61,7 +61,7 @@ export default function ObservabilityDashboard(): ReactElement {
             ksData.refresh();
             void smoke.runNow();
           }}
-          className="shrink-0 rounded-md border bg-card px-3 py-1.5 text-sm font-medium shadow-sm hover:bg-muted"
+          className="shrink-0 rounded-md border bg-white px-3 py-1.5 text-sm font-medium shadow-sm hover:bg-gray-50"
         >
           ↺ Atualizar
         </button>
@@ -72,33 +72,33 @@ export default function ObservabilityDashboard(): ReactElement {
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           🚦 Kill-Switches
           {ksData.lastRefresh && (
-            <span className="text-xs font-normal text-muted-foreground">
+            <span className="text-xs font-normal text-gray-500">
               · atualizado {formatRelative(ksData.lastRefresh.toISOString())}
             </span>
           )}
         </h2>
-        {ksData.loading && <p className="text-sm text-muted-foreground">Carregando...</p>}
+        {ksData.loading && <p className="text-sm text-gray-500">Carregando...</p>}
         {ksData.error && (
           <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
             Erro: {ksData.error}
           </p>
         )}
         {!ksData.loading && ksData.switches.length === 0 && (
-          <p className="text-sm text-muted-foreground">Nenhum switch configurado.</p>
+          <p className="text-sm text-gray-500">Nenhum switch configurado.</p>
         )}
         <div className="grid gap-2">
           {ksData.switches.map((s) => (
             <div
               key={s.switch_name}
-              className="flex items-center justify-between rounded-md border bg-card p-3"
+              className="flex items-center justify-between rounded-md border bg-white p-3"
             >
               <div className="min-w-0 flex-1">
                 <div className="font-mono text-sm font-medium">{s.switch_name}</div>
                 {s.legacy_message && (
-                  <div className="mt-1 text-xs text-muted-foreground">{s.legacy_message}</div>
+                  <div className="mt-1 text-xs text-gray-600">{s.legacy_message}</div>
                 )}
                 {s.updated_at && (
-                  <div className="mt-0.5 text-xs text-muted-foreground">
+                  <div className="mt-0.5 text-xs text-gray-400">
                     atualizado {formatRelative(s.updated_at)}
                   </div>
                 )}
@@ -135,7 +135,7 @@ export default function ObservabilityDashboard(): ReactElement {
         {ksData.summary.length > 0 && (
           <div className="overflow-x-auto rounded-md border">
             <table className="min-w-full text-sm">
-              <thead className="bg-muted text-xs uppercase text-muted-foreground">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-600">
                 <tr>
                   <th className="px-3 py-2 text-left">Switch</th>
                   <th className="px-3 py-2 text-left">Origem</th>
@@ -149,7 +149,7 @@ export default function ObservabilityDashboard(): ReactElement {
               </thead>
               <tbody className="divide-y">
                 {ksData.summary.slice(0, 25).map((row, idx) => (
-                  <tr key={`${row.switch_name}-${row.source}-${idx}`} className="hover:bg-muted">
+                  <tr key={`${row.switch_name}-${row.source}-${idx}`} className="hover:bg-gray-50">
                     <td className="px-3 py-2 font-mono text-xs">{row.switch_name}</td>
                     <td className="px-3 py-2">
                       <span
@@ -168,10 +168,10 @@ export default function ObservabilityDashboard(): ReactElement {
                     <td className="px-3 py-2 text-right font-medium tabular-nums">
                       {row.hits_24h}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+                    <td className="px-3 py-2 text-right tabular-nums text-gray-500">
                       {row.hits_7d}
                     </td>
-                    <td className="px-3 py-2 text-right text-xs text-muted-foreground">
+                    <td className="px-3 py-2 text-right text-xs text-gray-500">
                       {formatRelative(row.last_hit)}
                     </td>
                   </tr>
@@ -191,7 +191,7 @@ export default function ObservabilityDashboard(): ReactElement {
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             🧪 Smoke Tests
             {smoke.lastRun && (
-              <span className="text-xs font-normal text-muted-foreground">
+              <span className="text-xs font-normal text-gray-500">
                 · última: {formatDate(smoke.lastRun.toISOString())}
               </span>
             )}
@@ -216,26 +216,26 @@ export default function ObservabilityDashboard(): ReactElement {
 
         {smoke.latest.length > 0 && (
           <div className="grid gap-2 md:grid-cols-4">
-            <div className="rounded border bg-card p-3 text-sm">
-              <div className="text-muted-foreground">Taxa de flake</div>
+            <div className="rounded border bg-white p-3 text-sm">
+              <div className="text-gray-500">Taxa de flake</div>
               <div className="text-lg font-semibold">{smoke.summary.flake_rate.toFixed(1)}%</div>
             </div>
-            <div className="rounded border bg-card p-3 text-sm">
-              <div className="text-muted-foreground">Tempo médio</div>
+            <div className="rounded border bg-white p-3 text-sm">
+              <div className="text-gray-500">Tempo médio</div>
               <div className="text-lg font-semibold">
                 {smoke.summary.avg_duration_ms !== null
                   ? `${smoke.summary.avg_duration_ms.toFixed(1)}ms`
                   : '—'}
               </div>
             </div>
-            <div className="rounded border bg-card p-3 text-sm">
-              <div className="text-muted-foreground">Falhas</div>
+            <div className="rounded border bg-white p-3 text-sm">
+              <div className="text-gray-500">Falhas</div>
               <div className="text-lg font-semibold">
                 {smoke.summary.failed}/{smoke.summary.total}
               </div>
             </div>
-            <div className="rounded border bg-card p-3 text-sm">
-              <div className="text-muted-foreground">Densidade de asserts úteis</div>
+            <div className="rounded border bg-white p-3 text-sm">
+              <div className="text-gray-500">Densidade de asserts úteis</div>
               <div className="text-lg font-semibold">
                 {smoke.summary.useful_assert_density.toFixed(2)} / teste
               </div>
@@ -246,7 +246,7 @@ export default function ObservabilityDashboard(): ReactElement {
         {smoke.summary.module_failure_rates.length > 0 && (
           <div className="overflow-x-auto rounded-md border">
             <table className="min-w-full text-sm">
-              <thead className="bg-muted text-xs uppercase text-muted-foreground">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-600">
                 <tr>
                   <th className="px-3 py-2 text-left">Módulo</th>
                   <th className="px-3 py-2 text-right">Falhas</th>
@@ -256,7 +256,7 @@ export default function ObservabilityDashboard(): ReactElement {
               </thead>
               <tbody className="divide-y">
                 {smoke.summary.module_failure_rates.slice(0, 8).map((row) => (
-                  <tr key={row.module} className="hover:bg-muted">
+                  <tr key={row.module} className="hover:bg-gray-50">
                     <td className="px-3 py-2 font-mono text-xs">{row.module}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{row.failed}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{row.total}</td>
@@ -273,7 +273,7 @@ export default function ObservabilityDashboard(): ReactElement {
         {smoke.historical.length > 0 && (
           <div className="overflow-x-auto rounded-md border">
             <table className="min-w-full text-sm">
-              <thead className="bg-muted text-xs uppercase text-muted-foreground">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-600">
                 <tr>
                   <th className="px-3 py-2 text-left">Execução</th>
                   <th className="px-3 py-2 text-right">Taxa de falha</th>
@@ -300,7 +300,7 @@ export default function ObservabilityDashboard(): ReactElement {
         {/* Tendência: últimas execuções */}
         {smoke.trend.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto text-xs">
-            <span className="shrink-0 text-muted-foreground">Tendência:</span>
+            <span className="shrink-0 text-gray-500">Tendência:</span>
             {smoke.trend
               .slice(0, 12)
               .reverse()
@@ -330,7 +330,7 @@ export default function ObservabilityDashboard(): ReactElement {
         {smoke.latest.length > 0 && (
           <div className="overflow-x-auto rounded-md border">
             <table className="min-w-full text-sm">
-              <thead className="bg-muted text-xs uppercase text-muted-foreground">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-600">
                 <tr>
                   <th className="px-3 py-2 text-left">Resultado</th>
                   <th className="px-3 py-2 text-left">Teste</th>
@@ -341,19 +341,17 @@ export default function ObservabilityDashboard(): ReactElement {
               </thead>
               <tbody className="divide-y">
                 {smoke.latest.map((row, idx) => (
-                  <tr key={`${row.test_name}-${idx}`} className="hover:bg-muted">
+                  <tr key={`${row.test_name}-${idx}`} className="hover:bg-gray-50">
                     <td className="whitespace-nowrap px-3 py-2 font-medium">{row.result}</td>
                     <td className="px-3 py-2 font-mono text-xs">{row.test_name}</td>
-                    <td className="px-3 py-2 text-xs text-muted-foreground">
-                      {row.test_category ?? '—'}
-                    </td>
+                    <td className="px-3 py-2 text-xs text-gray-600">{row.test_category ?? '—'}</td>
                     <td
-                      className="max-w-md truncate px-3 py-2 text-xs text-muted-foreground"
+                      className="max-w-md truncate px-3 py-2 text-xs text-gray-600"
                       title={row.details ?? ''}
                     >
                       {row.details ?? '—'}
                     </td>
-                    <td className="px-3 py-2 text-right text-xs tabular-nums text-muted-foreground">
+                    <td className="px-3 py-2 text-right text-xs tabular-nums text-gray-500">
                       {row.duration_ms !== null ? `${Number(row.duration_ms).toFixed(1)}ms` : '—'}
                     </td>
                   </tr>

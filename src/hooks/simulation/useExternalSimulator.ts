@@ -23,7 +23,6 @@ export interface ExternalProduct {
   images: string[] | null; // Preenchido via product_images
   primary_image_url: string | null; // Preenchido via product_images
   category_id: string | null;
-  category_name: string | null;
   main_category_id: string | null;
   supplier_reference: string | null;
   description: string | null;
@@ -112,7 +111,7 @@ async function dbInvokeLocal<T>(
 
 // Select fields que existem no schema Promobrind (campos legados mantidos para fallback)
 const PRODUCT_SELECT =
-  'id, name, sku, sale_price, primary_image_url, category_id, category_name, main_category_id, supplier_reference, description, brand, is_active, active, stock_quantity';
+  'id, name, sku, sale_price, primary_image_url, category_id, main_category_id, supplier_reference, description, brand, is_active, active, stock_quantity';
 
 /**
  * Busca produtos do banco externo Promobrind com imagens da nova tabela product_images

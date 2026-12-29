@@ -25,8 +25,6 @@
  * - só oferece rascunho gravado ANTES desta montagem (o que esta sessão grava
  *   agora não é recuperação);
  * - "Agora não" fecha sem apagar; só "Descartar" remove, e aí remove o histórico.
- *   O autosave grava na mesma chave do rascunho (e a apaga ao sair da tela), então a
- *   cópia oferecida vai para uma chave de reserva até o vendedor decidir.
  */
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -54,12 +52,7 @@ import {
   type QuoteDraftSnapshot,
   type StoredQuoteDraft,
 } from '@/hooks/quotes/quoteDraftApply';
-import {
-  chaveDoRascunho,
-  esquecerBaseRestaurada,
-  registrarBaseRestaurada,
-} from '@/hooks/quotes/restoredDraftBase';
-import { logger } from '@/lib/logger';
+import { chaveDoRascunho, registrarBaseRestaurada } from '@/hooks/quotes/restoredDraftBase';
 
 interface QuoteDraftRecoveryProps {
   s: QuoteDraftApplyTarget & QuoteDraftSnapshot & { quoteId?: string; isEditMode: boolean };
@@ -76,25 +69,6 @@ const TEXTO_ILEGIVEL: Record<MotivoIlegivel, string> = {
   'fora-de-forma': 'o rascunho tem campos incompatíveis com esta versão do sistema',
 };
 
-const chaveDeReserva = (quoteId: string) => `${quoteDraftKey(quoteId)}:reserva`;
-
-function guardarReserva(origem: string, quoteId: string): void {
-  try {
-    const bruto = localStorage.getItem(origem);
-    if (bruto) localStorage.setItem(chaveDeReserva(quoteId), bruto);
-  } catch (err) {
-    logger.warn('Não foi possível guardar a cópia do rascunho', err);
-  }
-}
-
-function soltarReserva(quoteId: string): void {
-  try {
-    localStorage.removeItem(chaveDeReserva(quoteId));
-  } catch (err) {
-    logger.warn('Não foi possível apagar a cópia do rascunho', err);
-  }
-}
-
 export function QuoteDraftRecovery({ s }: QuoteDraftRecoveryProps) {
   // `s` muda de identidade a cada render; o efeito só depende de quoteId/isEditMode.
   const sRef = useRef(s);
@@ -106,35 +80,21 @@ export function QuoteDraftRecovery({ s }: QuoteDraftRecoveryProps) {
 
   const { isEditMode, quoteId } = s;
 
-  // Ao sair do orçamento a base restaurada morre com a tela: reabrir não pode
-  // regravar campos de um rascunho antigo.
-  useEffect(() => {
-    if (!quoteId) return undefined;
-    return () => esquecerBaseRestaurada(chaveDoRascunho(quoteId));
-  }, [quoteId]);
-
   useEffect(() => {
     if (!isEditMode || !quoteId) return;
     if (checkedForRef.current === quoteId) return;
     checkedForRef.current = quoteId;
 
-    // A reserva vem primeiro: é o rascunho que o vendedor deixou para decidir depois,
-    // e a chave principal pode já ter sido regravada desde então.
-    for (const chave of [chaveDeReserva(quoteId), quoteDraftKey(quoteId)]) {
-      const resultado = inspectStoredQuoteDraft(chave);
-      if (resultado.estado === 'ausente') continue;
-      if (resultado.estado === 'ilegivel') {
-        guardarReserva(chave, quoteId);
-        setOferta({ tipo: 'ilegivel', motivo: resultado.motivo });
-        return;
-      }
-      const { draft } = resultado;
-      if (draft.savedAt >= mountedAtRef.current) continue;
-      if (!draftDiffersFromCurrent(draft.data, sRef.current)) continue;
-      guardarReserva(chave, quoteId);
-      setOferta({ tipo: 'rascunho', draft });
+    const resultado = inspectStoredQuoteDraft(quoteDraftKey(quoteId));
+    if (resultado.estado === 'ausente') return;
+    if (resultado.estado === 'ilegivel') {
+      setOferta({ tipo: 'ilegivel', motivo: resultado.motivo });
       return;
     }
+    const { draft } = resultado;
+    if (draft.savedAt >= mountedAtRef.current) return;
+    if (!draftDiffersFromCurrent(draft.data, sRef.current)) return;
+    setOferta({ tipo: 'rascunho', draft });
   }, [isEditMode, quoteId]);
 
   if (!oferta || !quoteId) return null;
@@ -147,7 +107,6 @@ export function QuoteDraftRecovery({ s }: QuoteDraftRecoveryProps) {
     // apagar do rascunho as chaves que esta tela nao modela.
     registrarBaseRestaurada(chaveDoRascunho(quoteId), oferta.draft.data);
     applyDraftToBuilder(oferta.draft.data, sRef.current);
-    soltarReserva(quoteId);
     setOferta(null);
     toast.success('Rascunho restaurado', {
       description: 'As alterações voltaram para a tela. Salve o orçamento para gravá-las.',
@@ -156,7 +115,6 @@ export function QuoteDraftRecovery({ s }: QuoteDraftRecoveryProps) {
 
   const handleDiscard = () => {
     discardStoredQuoteDraft(quoteDraftKey(quoteId));
-    soltarReserva(quoteId);
     setOferta(null);
     toast.info('Rascunho descartado');
   };

@@ -57,8 +57,6 @@ export function useImpactoProdutos(segmentoIds: string[]) {
 
   return {
     contagens: query.data ?? CONTAGENS_VAZIAS,
-    // Contagem em cache não serve para liberar exclusão: espera a resposta atual.
-    isLoading: query.isFetching,
-    isError: query.isError,
+    isLoading: query.isLoading,
   };
 }

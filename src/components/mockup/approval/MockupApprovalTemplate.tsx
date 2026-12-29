@@ -7,7 +7,6 @@ import { forwardRef } from 'react';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import { LogoWithTransparentBg } from '@/components/pdf/proposal/LogoWithTransparentBg';
 import { maskCnpj } from '@/utils/masks';
-import { ApprovalCaption } from './ApprovalCaption';
 
 export const DOC_TOKENS = {
   white: '#fff',
@@ -94,7 +93,20 @@ export const MockupApprovalTemplate = forwardRef<HTMLDivElement, { data: MockupA
                   loading="lazy"
                 />
               </div>
-              <ApprovalCaption layoutMode={data.layoutMode} color={DOC_TOKENS.textMuted} />
+              <div
+                style={{
+                  marginTop: '4px',
+                  textAlign: 'center',
+                  fontSize: '10px',
+                  color: DOC_TOKENS.textMuted,
+                  textTransform: 'uppercase',
+                  letterSpacing: '1px',
+                  fontFamily: "'Montserrat', sans-serif",
+                  fontWeight: 600,
+                }}
+              >
+                {data.layoutMode === 'ai' ? 'Gerado com IA' : 'Composição Estática'}
+              </div>
             </div>
 
             {/* Right: Product info + Personalization stacked */}

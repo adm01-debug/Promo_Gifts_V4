@@ -100,9 +100,8 @@ class RamoAtividadeService {
   }
 
   async getRamosComEstatisticas(): Promise<{ groups: RamoAtividadeGroup[]; count: number }> {
-    // Alimenta os filtros do catálogo: só o que está ativo (o cadastro usa outra leitura).
-    const { ramos } = await this.getRamos(true);
-    const { segmentos } = await this.getSegmentos(true);
+    const { ramos } = await this.getRamos(false);
+    const { segmentos } = await this.getSegmentos(false);
 
     const countByRamo = new Map<string, number>();
     segmentos.forEach((seg) => {

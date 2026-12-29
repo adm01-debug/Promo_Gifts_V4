@@ -303,9 +303,6 @@ export function useKitStockValidation(items: KitItem[], box: KitBox | null, kitQ
     isLoading,
     isError,
     error,
-    dataUpdatedAt,
-    isFetching,
-    refetch,
   } = useQuery({
     queryKey: ['kit-stock-validation', productIds.join(',')],
     queryFn: async () => {
@@ -349,9 +346,6 @@ export function useKitStockValidation(items: KitItem[], box: KitBox | null, kitQ
     hasStockIssues: alerts.length > 0 || stockStatus === 'checking' || stockStatus === 'unknown',
     stockStatus,
     stockError: error,
-    stockCheckedAt: dataUpdatedAt,
-    isRefreshingStock: isFetching,
-    refreshStock: refetch,
     isStockKnown:
       stockStatus === 'available' || stockStatus === 'unavailable' || stockStatus === 'idle',
   };

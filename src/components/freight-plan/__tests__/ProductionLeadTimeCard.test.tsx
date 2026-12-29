@@ -153,12 +153,6 @@ describe('prazo de entrega estimado', () => {
     expect(screen.getByText('ajustado manualmente')).toBeTruthy();
   });
 
-  it('apagar um prazo salvo diferente do calculado deixa o campo vazio', async () => {
-    render(<Harness initial={30} />);
-    await userEvent.clear(campo());
-    expect(campo()).toHaveValue(null);
-  });
-
   it('apagar o campo não mostra "ajustado manualmente", mas o botão para usar o calculado continua', async () => {
     render(<Harness initial={14} />);
     await userEvent.clear(campo());

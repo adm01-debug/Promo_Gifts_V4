@@ -1,4 +1,4 @@
-import { Palette, HelpCircle, UserRound } from 'lucide-react';
+import { Palette, HelpCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -11,14 +11,6 @@ export function UserMenuShortcutItems() {
 
   return (
     <>
-      <DropdownMenuItem
-        onClick={() => navigate('/perfil')}
-        data-testid="user-menu-item-perfil"
-        className="cursor-pointer hover:bg-primary/10 focus:bg-primary/10"
-      >
-        <UserRound className="mr-2 h-4 w-4" />
-        Meu perfil
-      </DropdownMenuItem>
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuItem

@@ -45,6 +45,7 @@ import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
+import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteViewActionsMenu } from '@/components/quotes/QuoteViewActionsMenu';
 import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
@@ -62,6 +63,7 @@ export default function QuoteViewPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -284,6 +286,7 @@ export default function QuoteViewPage() {
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
               quoteId={quote.id}
+              quoteNumber={quote.quote_number}
               quoteStatus={quote.status}
               issuerCompany={{
                 companies: issuerCompany.companies,
@@ -421,6 +424,12 @@ export default function QuoteViewPage() {
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
+      />
+
+      <QuoteApprovalLinkDialog
+        quoteId={quote?.id ?? null}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
       />
 
       <ConfirmDialog

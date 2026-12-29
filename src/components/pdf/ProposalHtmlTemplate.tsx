@@ -32,7 +32,6 @@ import {
   FooterSection,
 } from './ProposalSections';
 import { ProposalFreightVolumes } from './proposal/ProposalFreightVolumes';
-import { ProposalMockupGrid, useProposalMockupPages } from './proposal/ProposalMockups';
 
 export interface ProposalItemPersonalization {
   technique_name: string;
@@ -62,17 +61,13 @@ export interface ProposalItem {
   gender?: string;
   imageUrl?: string;
   material?: string;
-  /** Mockups anexados ao item (`quote_items.mockup_urls`): caminho no bucket privado. */
-  mockupPaths?: string[];
-  /** Os mesmos anexos já embutidos para o PDF. */
-  mockupImages?: string[];
   personalizations?: ProposalItemPersonalization[];
-  /** O fornecedor entrega a peça gravada; a proposta não diz quem é. */
-  engravingIncluded?: boolean;
-  /** Item ainda sem preço: a proposta escreve "valor em confirmação", nunca zero. */
-  priceOnRequest?: boolean;
   kit_group_id?: string | null;
   kit_name?: string | null;
+  /** Mockups ja embutidos (base64) quando o documento e montado no servidor. */
+  mockupImages?: string[];
+  /** Caminhos no bucket de mockups: o endereco e assinado na hora de exibir. */
+  mockupPaths?: string[];
 }
 
 export interface ProposalTemplateData {
@@ -153,7 +148,6 @@ export const ProposalHtmlTemplate = forwardRef<HTMLDivElement, { data: ProposalT
   ({ data }, ref) => {
     const company = data.client.company || data.client.name;
     const contact = data.client.contactName || '';
-    const mockupPages = useProposalMockupPages(data.items);
 
     return (
       <div
@@ -176,11 +170,10 @@ export const ProposalHtmlTemplate = forwardRef<HTMLDivElement, { data: ProposalT
           <ClientBar company={company} contact={contact} cnpj={data.client.cnpj} />
           <ProductsTable items={data.items} />
           <TotalsSection data={data} />
-          {data.freightPlan?.status === 'ok' &&
-            data.freightPlan.plan.status === 'ok' &&
-            data.showFreightPlanToClient && <ProposalFreightVolumes plan={data.freightPlan.plan} />}
+          {data.freightPlan?.status === 'ok' && data.showFreightPlanToClient && (
+            <ProposalFreightVolumes plan={data.freightPlan.plan} />
+          )}
           <NotesSection data={data} />
-          {mockupPages.length > 0 && <ProposalMockupGrid entries={mockupPages.flat()} />}
         </div>
         <FooterSection data={data} />
       </div>

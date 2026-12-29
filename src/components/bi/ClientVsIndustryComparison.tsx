@@ -157,17 +157,6 @@ function ShareOfWalletCard({
             label: 'Baixa penetração',
           };
 
-  if (clientLtv <= 0) {
-    return (
-      <div className="space-y-2 rounded-lg border bg-card/50 p-3">
-        <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          <Wallet className="h-3 w-3" /> Share of wallet
-        </span>
-        <p className="text-xs text-muted-foreground">Sem histórico de compras deste cliente.</p>
-      </div>
-    );
-  }
-
   return (
     <button
       type="button"

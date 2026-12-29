@@ -8,8 +8,6 @@ import type { useMockupGenerator } from '@/hooks/mockup';
 import type { Profile } from '@/contexts/AuthContext';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { LayoutCaptureRequest } from '@/components/mockup/approval/OffscreenLayoutCapture';
-import { pantoneDocumentName } from '@/utils/pantoneLabel';
-import { mockupDocumentIdentity } from '@/lib/mockup-document';
 
 type MockupGeneratorState = ReturnType<typeof useMockupGenerator>;
 
@@ -39,20 +37,33 @@ export function useLayoutCaptureRequest(
   const coresDaLogo = logoColorAnalysis.colors;
 
   return useMemo((): LayoutCaptureRequest | null => {
-    // A ficha é documento timbrado: só com cliente escolhido.
-    if (!selectedClient) return null;
     if (!lastSavedRecordId || !userId || !selectedProduct || !selectedTechnique) return null;
     const mockupUrl = lastSavedMockupUrl || generatedMockup || '';
     if (!mockupUrl) return null;
 
+    // recordId é estável por captura → derivamos data/numeroDoc dele para manter o memo determinístico
+    const stableSeed = lastSavedRecordId;
+    const seedDate = new Date(parseInt(stableSeed.slice(0, 8), 16) * 1000 || Date.now());
+    const dateStr = seedDate.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+    const docNumber = `MK-${stableSeed.slice(0, 12).toUpperCase()}`;
+
     const tech = selectedTechnique;
     const techLocationName = typeof tech.locationName === 'string' ? tech.locationName : null;
     const approvalData: MockupApprovalData = {
-      ...mockupDocumentIdentity(mockupUrl),
+      documentNumber: docNumber,
+      date: dateStr,
       client: {
-        name: selectedClient.nome_fantasia || selectedClient.razao_social || selectedClient.name,
-        cnpj: selectedClient.cnpj,
-        logoUrl: selectedClient.logo_url || undefined,
+        name:
+          selectedClient?.nome_fantasia ||
+          selectedClient?.razao_social ||
+          selectedClient?.name ||
+          '—',
+        cnpj: selectedClient?.cnpj,
+        logoUrl: selectedClient?.logo_url || undefined,
       },
       seller: { name: profile?.full_name || '—', email: profile?.email || undefined },
       product: {
@@ -81,7 +92,7 @@ export function useLayoutCaptureRequest(
         colorsCount: techniqueColorConfig?.colorCount,
       },
       pantoneColors: (coresDaLogo || []).map((c) => ({
-        name: pantoneDocumentName(c),
+        name: c.selectedPantone || c.pantoneMatch?.pantoneCode || c.name || '',
         hex: c.hex,
       })),
       mockupImageUrl: mockupUrl,

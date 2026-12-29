@@ -45,8 +45,15 @@ import {
   type InvokeGlobalSummary,
 } from '@/lib/edge/invokeTelemetrySink';
 import { rankBottlenecks, rollupByCategory } from '@/lib/edge/invokeBottlenecks';
-import { EdgeInvokeShortcutsHelp } from './EdgeInvokeShortcutsHelp';
-import { WINDOW_OPTIONS, useEdgeInvokeWindow, type WindowMs } from './edgeInvokeWindow';
+
+const WINDOW_OPTIONS = [
+  { value: 60_000, label: '1min' },
+  { value: 5 * 60_000, label: '5min' },
+  { value: 15 * 60_000, label: '15min' },
+  { value: 60 * 60_000, label: '1h' },
+] as const;
+
+type WindowMs = (typeof WINDOW_OPTIONS)[number]['value'];
 
 function fmtMs(n: number | null | undefined): string {
   if (n === null || n === undefined) return '—';
@@ -59,7 +66,7 @@ function fmtPct(n: number): string {
 }
 
 export function EdgeInvokeLivePanel() {
-  const [windowMs, setWindowMs] = useEdgeInvokeWindow();
+  const [windowMs, setWindowMs] = useState<WindowMs>(5 * 60_000);
   const [tick, setTick] = useState(0);
 
   const events = useSyncExternalStore(
@@ -94,7 +101,6 @@ export function EdgeInvokeLivePanel() {
       data-testid="edge-invoke-live-panel"
       className="space-y-3 rounded-xl border border-border/60 bg-card/40 p-3 sm:space-y-4 sm:p-4"
     >
-      <EdgeInvokeShortcutsHelp />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Radio className="h-5 w-5 text-primary" />

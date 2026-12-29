@@ -134,7 +134,6 @@ export function CompanyContactSelector({
 
   // Propagate company info once the React Query result resolves (covers the case where
   // fetchedCompany still held the previous company when handleSelectCompany fired).
-  // Só o que o orçamento grava: campo extra preenchido aqui acusava "não salvo" ao abrir.
   useEffect(() => {
     if (!fetchedCompany || !companyId) return;
     if (fetchedCompany.id !== companyId) return;
@@ -142,6 +141,7 @@ export function CompanyContactSelector({
       id: fetchedCompany.id,
       name: fetchedCompany.name,
       cnpj: fetchedCompany.cnpj || undefined,
+      ramo_atividade: fetchedCompany.ramo_atividade || undefined,
     });
     // Only re-run when the resolved company data changes, not every render of onCompanyInfoChange
     // eslint-disable-next-line react-hooks/exhaustive-deps

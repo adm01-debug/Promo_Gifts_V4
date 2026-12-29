@@ -11,7 +11,6 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  evaluateLocalLock,
   evaluateLoginGate,
   isOperationalGateBlock,
   gateBlockMessage,
@@ -179,29 +178,5 @@ describe('evaluateLoginGate', () => {
         body: { email: 'a@b.com', turnstile_token: 'tok-abc' },
       }),
     );
-  });
-});
-
-describe('evaluateLocalLock', () => {
-  it('servidor bloqueando → mostra o prazo do servidor, não o deste aparelho', async () => {
-    mockInvokeEdge.mockResolvedValue({
-      data: { allowed: false, reason: 'login_blocked', blocked_until: '2030-01-01T12:00:00Z' },
-      error: null,
-    });
-    const block = await evaluateLocalLock(makeLog(), 'a@b.com', 300);
-    expect(block.status).toBe(403);
-    expect(block.message).toContain('2030');
-    expect(block.waitSeconds).toBeUndefined();
-  });
-
-  it.each([
-    ['liberando', { data: { allowed: true }, error: null }],
-    ['fora do ar', { data: null, error: { status: 500 } }],
-  ])('servidor %s → vale o prazo deste aparelho', async (_caso, response) => {
-    mockInvokeEdge.mockResolvedValue(response);
-    expect(await evaluateLocalLock(makeLog(), 'a@b.com', 298)).toMatchObject({
-      status: 429,
-      waitSeconds: 298,
-    });
   });
 });

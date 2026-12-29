@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { roundMoney } from '@/lib/money';
 
 interface CurrencyInputProps {
   value: number;
@@ -20,7 +19,7 @@ interface CurrencyInputProps {
   [key: string]: unknown;
 }
 
-export const round2 = (n: number) => (Number.isFinite(n) ? roundMoney(n) : n);
+export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 export const formatBR = (n: number) =>
   round2(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

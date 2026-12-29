@@ -8,6 +8,9 @@ import {
 } from './types';
 import { checkItemFits } from './volume-calculator';
 
+const isPersonalizationConfigured = (config: KitPersonalization['items'][string]): boolean =>
+  Boolean(config?.enabled || config?.techniqueName || config?.artworkUrl || config?.generatedMockupUrl);
+
 /**
  * Swaps one kit line for another product while preserving the source quantity.
  *
@@ -81,6 +84,27 @@ export function checkKitItemReplacement(
 }
 
 /**
+ * O que a troca descarta quando o substituto nao aceita personalizacao.
+ * `null` quando nao ha nada a perder (linha sem personalizacao, substituto compativel
+ * ou a configuracao que viria e a mesma que ja esta na linha).
+ */
+export function describeItemSwapLoss(
+  personalization: KitPersonalization,
+  oldItemId: string,
+  newItem: KitItem,
+): string[] | null {
+  const carried = personalization.items[oldItemId];
+  if (!carried || !isPersonalizationConfigured(carried)) return null;
+  if (newItem.allowsPersonalization !== false) return null;
+
+  const lost: string[] = [];
+  if (carried.techniqueName) lost.push(`Técnica: ${carried.techniqueName}`);
+  if (carried.artworkUrl) lost.push('Arte anexada a esta linha');
+  if (carried.generatedMockupUrl) lost.push('Mockup gerado');
+  return lost.length > 0 ? lost : null;
+}
+
+/**
  * Leva a configuração de arte da linha trocada para a chave da nova linha.
  * Só leva quando o substituto aceita personalização; o mockup gerado é do
  * produto antigo e não vale para o novo, então é descartado.
@@ -99,25 +123,4 @@ export function carryPersonalizationToReplacement(
   const { generatedMockupUrl: _staleMockup, ...config } = carried;
   const newLineId = getKitItemLineId(normalizeKitItemLine(newItem));
   return { ...personalization, items: { ...rest, [newLineId]: config } };
-}
-
-/**
- * O que a troca joga fora quando o substituto não aceita gravação, uma linha por
- * perda. `null` = nada configurado se perde e a troca segue sem perguntar.
- */
-export function describeItemSwapLoss(
-  personalization: KitPersonalization,
-  oldItemId: string,
-  newItem: KitItem,
-): string[] | null {
-  const carried = personalization.items[oldItemId];
-  if (!carried || newItem.allowsPersonalization !== false) return null;
-  if (!carried.enabled && !carried.techniqueId && !carried.artworkUrl) return null;
-
-  const area = carried.positionName ?? carried.position;
-  return [
-    carried.techniqueName ? `Técnica: ${carried.techniqueName}` : 'Gravação configurada',
-    ...(area ? [`Área de aplicação: ${area}`] : []),
-    ...(carried.artworkUrl ? ['Arte anexada a esta linha'] : []),
-  ];
 }

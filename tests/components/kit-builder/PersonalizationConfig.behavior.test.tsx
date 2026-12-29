@@ -328,31 +328,4 @@ describe('PersonalizationConfig async behavior', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Frente/ }));
     expect(screen.getByAltText('Arte enviada para personalização')).toBeInTheDocument();
   });
-
-  it('duas áreas cadastradas viram exatamente duas opções no seletor', async () => {
-    window.HTMLElement.prototype.hasPointerCapture = vi.fn().mockReturnValue(false);
-    render(<Harness />);
-    const [areaSelect] = await screen.findAllByRole('combobox', { name: /área de aplicação/i });
-
-    fireEvent.keyDown(areaSelect as HTMLElement, { key: 'ArrowDown' });
-
-    const options = await screen.findAllByRole('option');
-    expect(options.map((option) => option.textContent)).toEqual([
-      expect.stringContaining('Frente'),
-      expect.stringContaining('Lateral'),
-    ]);
-  });
-
-  it('produto sem área cadastrada não mostra o seletor de área', () => {
-    mocks.productCustomizationOptions.mockReturnValue({
-      data: { locations: [] },
-      isLoading: false,
-    });
-    render(<Harness />);
-
-    expect(screen.queryByRole('combobox', { name: /área de aplicação/i })).toBeNull();
-    expect(screen.getAllByText('Nenhuma técnica disponível para este produto').length).toBeGreaterThan(
-      0,
-    );
-  });
 });

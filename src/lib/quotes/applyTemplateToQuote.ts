@@ -108,13 +108,6 @@ export function fromTemplateItems(itens: QuoteTemplateItem[]): QuoteItem[] {
             positions_count: numeroFinito(p.positionsCount) ?? undefined,
             unit_cost: numeroFinito(p.unitCost) ?? undefined,
             setup_cost: numeroFinito(p.setupCost) ?? undefined,
-            location_code: textoPreenchido(p.locationCode) ?? undefined,
-            location_name: textoPreenchido(p.locationName) ?? undefined,
-            width_cm: numeroFinitoPositivo(p.widthCm) ?? undefined,
-            height_cm: numeroFinitoPositivo(p.heightCm) ?? undefined,
-            area_cm2: numeroFinitoPositivo(p.areaCm2) ?? undefined,
-            notes: textoPreenchido(p.notes) ?? undefined,
-            personalized_quantity: quantidade,
             total_cost: calcPersonalizationTotalCost(
               { unitCost: p.unitCost, setupCost: p.setupCost },
               item.quantity,

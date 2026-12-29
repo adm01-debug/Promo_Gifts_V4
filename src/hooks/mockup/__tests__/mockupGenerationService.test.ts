@@ -271,42 +271,6 @@ describe('saveMockupToDb', () => {
     expect(cfg.positionX).toBeDefined();
   });
 
-  it('layout em data: vai para o bucket e o histórico guarda o caminho, nunca o base64', async () => {
-    tableResults.generated_mockups = { data: { id: 'rec-s' }, error: null };
-    await saveMockupToDb({
-      userId: 'user-1',
-      product: { id: 'prod-1', name: 'Caneca', sku: 'CAN-001' },
-      technique: silk,
-      client: null,
-      area: area(),
-      mockupUrl: 'data:image/png;base64,AAAA',
-    });
-
-    expect(uploadLogoToStorage).toHaveBeenCalledWith(
-      'user-1',
-      'data:image/png;base64,AAAA',
-      expect.any(String),
-      'mockups',
-    );
-    expect(captured.insert!.asset_path).toBe('u/logos/uploaded-logo.png');
-    expect(JSON.stringify(captured.insert)).not.toContain('base64');
-  });
-
-  it('não grava o histórico quando o envio do layout falha', async () => {
-    vi.mocked(uploadLogoToStorage).mockResolvedValueOnce(null);
-    delete captured.insert;
-    const recordId = await saveMockupToDb({
-      userId: 'user-1',
-      product: { id: 'prod-1', name: 'Caneca' },
-      technique: silk,
-      client: null,
-      area: area(),
-      mockupUrl: 'data:image/png;base64,AAAA',
-    });
-    expect(recordId).toBeNull();
-    expect(captured.insert).toBeUndefined();
-  });
-
   it('returns null (does not throw) when the insert fails', async () => {
     tableResults.products = { data: { id: 'prod-1' }, error: null };
     tableResults.generated_mockups = { data: null, error: new Error('insert boom') };

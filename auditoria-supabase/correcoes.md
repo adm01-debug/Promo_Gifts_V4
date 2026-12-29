@@ -39,9 +39,6 @@ GRANT SELECT ON products, product_variants, suppliers TO anon;
 
 ## C3 — ALTO: Migrar integration_credentials.secret_value para Vault
 
-> **Antes de qualquer `DROP COLUMN secret_value`:** `_shared/credentials.ts` lê essa coluna direto; sem atualizar e
-> publicar as edges antes, todas as integrações param.
-
 **Impacto:** segredos de integração ficam criptografados em repouso e fora do alcance de SQL injection
 
 ⚠️ **A ORDEM É OBRIGATÓRIA — o `DROP COLUMN` não pode ser o passo seguinte ao backfill.**
@@ -124,9 +121,6 @@ grep -r "hardening_health_snapshots" supabase/functions/ src/
 ---
 
 ## C8 — BAIXO: Adicionar filtro de tenant na policy ai_usage_quotas
-
-> **Não se aplica. Não executar o SQL abaixo:** `ai_usage_quotas` não tem coluna `user_id` (cotas por papel; ver
-> SB-0007 no relatório). Conferido no banco em 27/12/2026.
 
 **Migration:**
 ```sql

@@ -275,7 +275,7 @@ describe('resumo do kit', () => {
         }}
       />,
     );
-    expect(screen.getByText(/encaixe e volume/).closest('li')).toHaveAttribute(
+    expect(screen.getByText(/encaixe, volume e peso/).closest('li')).toHaveAttribute(
       'data-state',
       'pending',
     );

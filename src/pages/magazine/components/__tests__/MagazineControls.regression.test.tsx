@@ -12,42 +12,30 @@ const fixtures = vi.hoisted(() => ({
   isError: false,
   refetch: vi.fn(),
   lastFilters: undefined as Record<string, unknown> | undefined,
+  lastOptions: undefined as Record<string, unknown> | undefined,
+  lastFetchOptions: undefined as Record<string, unknown> | undefined,
   lastCrmOptions: undefined as Record<string, unknown> | undefined,
 }));
-vi.mock('@/hooks/favorites/useFavoriteBulkAdd', () => ({
-  useFavoriteBulkAdd: () => ({ addMany: vi.fn(), removeAll: vi.fn() }),
-}));
-vi.mock('../../hooks/useMagazineCatalog', () => ({
-  useMagazineCatalog: (filters: { search: string }) => {
+vi.mock('@/hooks/products/useProducts', () => ({
+  useProducts: (
+    filters: { search: string },
+    options: Record<string, unknown>,
+    fetchOptions: Record<string, unknown>,
+  ) => {
     fixtures.lastFilters = filters;
-    const products = fixtures.products.filter((p) =>
-      p.name.toLowerCase().includes(filters.search.toLowerCase()),
-    );
+    fixtures.lastOptions = options;
+    fixtures.lastFetchOptions = fetchOptions;
     return {
-      products,
-      total: products.length,
+      data: fixtures.products.filter((p) =>
+        p.name.toLowerCase().includes(filters.search.toLowerCase()),
+      ),
       isLoading: false,
       isError: fixtures.isError,
       refetch: fixtures.refetch,
-      hasMore: false,
-      loadMore: vi.fn(),
-      isLoadingMore: false,
-      categoryOptions: [],
-      searchTotal: products.length,
     };
   },
 }));
 vi.mock('@/lib/crm-db', () => ({
-  invokeCrmBatch: (queries: Array<{ search?: { term: string } }>) =>
-    Promise.resolve(
-      queries.map(({ search }) => ({
-        success: true,
-        data: {
-          records: search?.term.startsWith('Beta') ? [{ id: 'b', razao_social: 'Beta' }] : [],
-          count: 0,
-        },
-      })),
-    ),
   selectCrm: (_table: string, options: Record<string, unknown>) => {
     fixtures.lastCrmOptions = options;
     return Promise.resolve([
@@ -79,12 +67,14 @@ describe('Magazine — controles reais, dados isolados', () => {
     fixtures.isError = false;
   });
 
-  it('pede a ordenação ao servidor e oferece retry inline em erro', () => {
+  it('carrega o conjunto paginado integral e oferece retry inline em erro', () => {
     fixtures.isError = true;
     fixtures.refetch.mockClear();
     productEditor();
 
-    expect(fixtures.lastFilters).toMatchObject({ sort: 'name', category: null });
+    expect(fixtures.lastFilters).not.toHaveProperty('limit');
+    expect(fixtures.lastOptions).toMatchObject({ throwOnError: false });
+    expect(fixtures.lastFetchOptions).toEqual({ enrichment: 'base', requireComplete: true });
     fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
     expect(fixtures.refetch).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar o catálogo');

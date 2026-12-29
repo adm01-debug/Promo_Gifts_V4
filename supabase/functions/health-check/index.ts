@@ -51,22 +51,17 @@ function getExternalClient(): Promise<SupabaseClient | null> {
         auth: { persistSession: false, autoRefreshToken: false },
       });
     })();
-    // Cofre travado conta como falha (não como "sem credenciais"); a próxima chamada tenta de novo.
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Race the credential fetch against a timeout so a hung vault doesn't stall the handler.
+    // On timeout, reset the singleton so the next invocation retries.
     externalClientPromise = Promise.race([
       p,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error(`credential timeout after ${CREDENTIAL_TIMEOUT_MS}ms`)),
-          CREDENTIAL_TIMEOUT_MS,
-        );
-      }),
-    ])
-      .catch((e: unknown) => {
-        externalClientPromise = null;
-        throw e;
-      })
-      .finally(() => clearTimeout(timer));
+      new Promise<null>((resolve) =>
+        setTimeout(() => {
+          externalClientPromise = null;
+          resolve(null);
+        }, CREDENTIAL_TIMEOUT_MS),
+      ),
+    ]);
   }
   return externalClientPromise;
 }
@@ -217,16 +212,8 @@ Deno.serve(async (req) => {
 
   log.info(snap.status === "healthy" ? "health_ok" : "health_degraded", responseBody);
 
-  // Endpoint público: a mensagem do banco fica só no log acima.
-  const checks = Object.fromEntries(
-    Object.entries(snap.results).map(([name, r]) => [
-      name,
-      r.error && r.status !== "skipped" ? { ...r, error: "check_failed" } : r,
-    ]),
-  );
-
   return log.respond(
-    new Response(JSON.stringify({ ...responseBody, checks }), {
+    new Response(JSON.stringify(responseBody), {
       status: snap.status === "unhealthy" ? 503 : 200,
       headers: corsHeaders,
     }),

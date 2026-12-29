@@ -1,4 +1,4 @@
-﻿import { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo } from 'react';
 import { useProducts } from '@/hooks/products';
 import { useExternalTechniques } from '@/hooks/intelligence';
 import { fetchPromobrindPriceTables } from '@/lib/external-db';
@@ -9,7 +9,6 @@ import {
   type ViewMode,
   DEFAULT_FILTERS,
 } from '@/pages/advanced-price-search/types';
-import { lerBusca, salvarBusca } from '@/pages/advanced-price-search/searchSession';
 import type { Product, ProductColor, ProductFilters } from '@/types/product-catalog';
 
 /**
@@ -21,34 +20,22 @@ import type { Product, ProductColor, ProductFilters } from '@/types/product-cata
 export const PRICE_SEARCH_LIMIT = 3000;
 
 export function useAdvancedPriceSearch() {
-  const [salva] = useState(lerBusca);
-  const [filters, setFilters] = useState<SearchFilters>(salva.filters);
-  const [viewMode, setViewMode] = useState<ViewMode>(salva.viewMode);
-  const [isSearching, setIsSearching] = useState(salva.isSearching);
+  const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
+  const [viewMode, setViewMode] = useState<ViewMode>('cards');
+  const [isSearching, setIsSearching] = useState(false);
   // Snapshot dos filtros no momento em que "Buscar" foi clicado. A busca reage
   // a isso, não a cada tecla digitada em searchQuery — evita refetch a cada
   // caractere.
-  const [committedQuery, setCommittedQuery] = useState(salva.committedQuery);
+  const [committedQuery, setCommittedQuery] = useState('');
   // Snapshot da faixa de pre?o/tipo no clique de "Buscar". A faixa vai ao servidor
   // (ver `searchFilters` abaixo); se lesse `filters` ao vivo, cada tecla digitada no
   // campo de pre?o dispararia um novo fetch de milhares de produtos.
   const [committedPriceRange, setCommittedPriceRange] = useState<[number, number]>(
-    salva.committedPriceRange,
+    DEFAULT_FILTERS.priceRange,
   );
   const [committedPriceType, setCommittedPriceType] = useState<SearchFilters['priceType']>(
-    salva.committedPriceType,
+    DEFAULT_FILTERS.priceType,
   );
-
-  useEffect(() => {
-    salvarBusca({
-      filters,
-      viewMode,
-      isSearching,
-      committedQuery,
-      committedPriceRange,
-      committedPriceType,
-    });
-  }, [filters, viewMode, isSearching, committedQuery, committedPriceRange, committedPriceType]);
 
   // FIX 2026-08-15: useProducts() sem argumento nenhum disparava paginação
   // client-side ilimitada (até 7.406 produtos, ~37 requisições sequenciais)

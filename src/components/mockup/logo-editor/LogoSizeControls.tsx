@@ -51,19 +51,9 @@ export function LogoSizeControls({
    * o que é exibido, nunca a proporção usada na conta seguinte.
    */
   const razaoRef = useRef<number | null>(null);
-  // Medida vista por último e a que este controle pediu: se ela mudou por fora (outra
-  // área, técnica, desfazer), a razão passa a ser a da medida nova.
-  const vistaRef = useRef('');
-  const pedidaRef = useRef('');
-  const atual = `${logoWidth}x${logoHeight}`;
-  if (logoWidth > 0 && logoHeight > 0 && vistaRef.current !== atual) {
-    if (pedidaRef.current !== atual) razaoRef.current = logoWidth / logoHeight;
-    vistaRef.current = atual;
+  if (logoWidth > 0 && logoHeight > 0 && razaoRef.current === null) {
+    razaoRef.current = logoWidth / logoHeight;
   }
-  const pedirVinculado = (width: number, height: number) => {
-    pedidaRef.current = `${width}x${height}`;
-    onSizeChange(width, height);
-  };
   const ratio = razaoRef.current ?? 1;
 
   // Com o vínculo ligado, o intervalo da dimensão editada já embute os limites
@@ -74,7 +64,7 @@ export function LogoSizeControls({
       const linkedMinW = Math.max(1, ratio);
       const linkedMaxW = Math.min(effectiveMaxW, effectiveMaxH * ratio);
       const width = Math.min(linkedMaxW, Math.max(linkedMinW, nextWidth));
-      pedirVinculado(round2(width), round2(width / ratio));
+      onSizeChange(round2(width), round2(width / ratio));
       return;
     }
     onSizeChange(round2(Math.min(effectiveMaxW, Math.max(1, nextWidth))), logoHeight);
@@ -85,7 +75,7 @@ export function LogoSizeControls({
       const linkedMinH = Math.max(1, 1 / ratio);
       const linkedMaxH = Math.min(effectiveMaxH, effectiveMaxW / ratio);
       const height = Math.min(linkedMaxH, Math.max(linkedMinH, nextHeight));
-      pedirVinculado(round2(height * ratio), round2(height));
+      onSizeChange(round2(height * ratio), round2(height));
       return;
     }
     onSizeChange(logoWidth, round2(Math.min(effectiveMaxH, Math.max(1, nextHeight))));

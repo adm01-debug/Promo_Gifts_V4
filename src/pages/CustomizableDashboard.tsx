@@ -20,7 +20,6 @@ import { RecentKitsWidget } from '@/components/dashboard/RecentKitsWidget';
 import { MyRecentQuotesWidget } from '@/components/dashboard/MyRecentQuotesWidget';
 import { MyDiscountRequestsWidget } from '@/components/dashboard/MyDiscountRequestsWidget';
 import { MyClientsWidget } from '@/components/dashboard/MyClientsWidget';
-import { SalesKpiWidget } from '@/components/dashboard/SalesKpiWidget';
 import { SalesGoalsCard } from '@/components/goals/SalesGoalsCard';
 import { ScopeBadge } from '@/components/common/ScopeBadge';
 import { ScheduledReportsManager } from '@/components/reports/ScheduledReportsManager';
@@ -40,16 +39,15 @@ interface WidgetConfig {
 
 const DEFAULT_WIDGETS: WidgetConfig[] = [
   { id: 'quick-actions', title: 'Ações Rápidas', visible: true, order: 0 },
-  { id: 'sales-kpis', title: 'Orçamentos do Mês', visible: true, order: 1 },
-  { id: 'upcoming-dates', title: 'Datas Comemorativas', visible: true, order: 2 },
-  { id: 'recent-kits', title: 'Kits Recentes', visible: true, order: 3 },
-  { id: 'my-quotes', title: 'Minhas Propostas Recentes', visible: true, order: 4 },
-  { id: 'my-discounts', title: 'Minhas Solicitações de Desconto', visible: true, order: 5 },
-  { id: 'my-clients', title: 'Meus Clientes', visible: true, order: 6 },
-  { id: 'vendas', title: 'Total de Orçamentos', visible: true, order: 7 },
-  { id: 'orcamentos', title: 'Rascunhos', visible: true, order: 8 },
-  { id: 'scheduled-reports', title: 'Relatórios Agendados', visible: true, order: 9 },
-  { id: 'sales-goal', title: 'Meta de Vendas', visible: true, order: 10 },
+  { id: 'upcoming-dates', title: 'Datas Comemorativas', visible: true, order: 1 },
+  { id: 'recent-kits', title: 'Kits Recentes', visible: true, order: 2 },
+  { id: 'my-quotes', title: 'Minhas Propostas Recentes', visible: true, order: 3 },
+  { id: 'my-discounts', title: 'Minhas Solicitações de Desconto', visible: true, order: 4 },
+  { id: 'my-clients', title: 'Meus Clientes', visible: true, order: 5 },
+  { id: 'vendas', title: 'Total de Orçamentos', visible: true, order: 6 },
+  { id: 'orcamentos', title: 'Rascunhos', visible: true, order: 7 },
+  { id: 'scheduled-reports', title: 'Relatórios Agendados', visible: true, order: 8 },
+  { id: 'sales-goal', title: 'Meta de Vendas', visible: true, order: 9 },
 ];
 
 const LAYOUT_KEY = 'dashboard_layout';
@@ -124,7 +122,6 @@ function MetricCard({
 
 const FULL_WIDTH_WIDGET_IDS = new Set([
   'quick-actions',
-  'sales-kpis',
   'upcoming-dates',
   'recent-kits',
   'my-quotes',
@@ -231,8 +228,6 @@ export function CustomizableDashboard() {
     switch (widgetId) {
       case 'quick-actions':
         return <QuickActionsPanel />;
-      case 'sales-kpis':
-        return <SalesKpiWidget />;
       case 'upcoming-dates':
         return <UpcomingDatesWidget variant="compact" daysAhead={60} maxItems={6} />;
       case 'recent-kits':

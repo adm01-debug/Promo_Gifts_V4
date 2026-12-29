@@ -1,4 +1,4 @@
-import { Layers3, Play, RotateCcw } from 'lucide-react';
+import { Layers3, Play } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,8 +10,7 @@ interface MagicUpBatchGenerationPanelProps {
   running: boolean;
   canGenerate: boolean;
   onSetQueue: (queue: MagicUpBatchVariant[]) => void;
-  /** `'failed'` repete só as variações que ficaram sem imagem (não paga as prontas de novo). */
-  onRunQueue: (only?: 'failed') => void;
+  onRunQueue: () => void;
   onClearQueue: () => void;
 }
 
@@ -107,22 +106,10 @@ export function MagicUpBatchGenerationPanel({
           variant="outline"
           className="w-full gap-2"
           disabled={!queue.length || !canGenerate || running}
-          onClick={() => onRunQueue()}
+          onClick={onRunQueue}
         >
           <Play className="h-4 w-4" /> {running ? 'Gerando fila...' : 'Executar fila local'}
         </Button>
-
-        {!running && queue.some((item) => item.status === 'failed') && (
-          <Button
-            type="button"
-            variant="secondary"
-            className="w-full gap-2"
-            disabled={!canGenerate}
-            onClick={() => onRunQueue('failed')}
-          >
-            <RotateCcw className="h-4 w-4" /> Repetir as que falharam
-          </Button>
-        )}
       </CardContent>
     </Card>
   );

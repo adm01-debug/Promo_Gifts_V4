@@ -13,27 +13,9 @@ import { normalizeCnpj, type LogoByCnpj } from '@/hooks/quotes/useQuoteClientLog
 import { maskCnpj } from '@/utils/masks';
 import type { Quote } from '@/hooks/quotes';
 import { computeExpiration } from '@/lib/quotes/expiration';
-import { lerEtiquetas } from '@/lib/quotes/quoteTags';
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-
-function QuoteRowTags({ tags }: { tags: unknown }) {
-  const etiquetas = lerEtiquetas(tags);
-  if (etiquetas.length === 0) return null;
-  return (
-    <span className="flex shrink-0 items-center gap-1" title={etiquetas.join(', ')}>
-      {etiquetas.slice(0, 2).map((etiqueta) => (
-        <Badge key={etiqueta} variant="secondary" className="h-4 max-w-20 px-1 text-[10px]">
-          <span className="truncate">{etiqueta}</span>
-        </Badge>
-      ))}
-      {etiquetas.length > 2 && (
-        <span className="text-[10px] text-muted-foreground">+{etiquetas.length - 2}</span>
-      )}
-    </span>
-  );
-}
 
 export function renderQuoteCell(
   quote: Quote,
@@ -67,11 +49,8 @@ export function renderQuoteCell(
             isLoading={logoLoading}
           />
           <div className="flex min-w-0 flex-col">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate text-[13px] font-medium tracking-tight text-foreground">
-                {clientDisplay}
-              </span>
-              <QuoteRowTags tags={quote.tags} />
+            <span className="truncate text-[13px] font-medium tracking-tight text-foreground">
+              {clientDisplay}
             </span>
             {quote.client_cnpj && (
               <span className="truncate font-mono text-[10px] tabular-nums text-muted-foreground/60">

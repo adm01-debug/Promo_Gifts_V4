@@ -20,6 +20,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -417,26 +418,31 @@ export function PdfGenerationDialog({
 
                 {/* Actions footer */}
                 <div className="flex items-center justify-end gap-3 border-t border-border bg-card px-4 py-3 sm:px-6 sm:py-4">
-                  <p id="pdf-generate-hint" className="mr-auto text-xs text-muted-foreground">
-                    Gera e baixa o PDF final da proposta
-                  </p>
-                  <Button
-                    size="default"
-                    className={cn(
-                      'min-h-11 gap-2 text-sm',
-                      'px-5 sm:px-6 md:px-7',
-                      'shadow-sm transition-all',
-                      'hover:shadow-md hover:brightness-110 active:scale-[0.98] active:brightness-95',
-                      'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-                    )}
-                    onClick={handleGenerate}
-                    data-testid="pdf-generate-confirm"
-                    aria-describedby="pdf-generate-hint"
-                    aria-label="Gerar e baixar PDF da proposta"
-                  >
-                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Gerar PDF</span>
-                  </Button>
+                  <TooltipProvider delayDuration={200}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="default"
+                          className={cn(
+                            'min-h-11 gap-2 text-sm',
+                            'px-5 sm:px-6 md:px-7',
+                            'shadow-sm transition-all',
+                            'hover:shadow-md hover:brightness-110 active:scale-[0.98] active:brightness-95',
+                            'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+                          )}
+                          onClick={handleGenerate}
+                          data-testid="pdf-generate-confirm"
+                          aria-label="Gerar e baixar PDF da proposta"
+                        >
+                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Gerar PDF</span>
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" align="end">
+                        Gera e baixa o PDF final da proposta
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             )}

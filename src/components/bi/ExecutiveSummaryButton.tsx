@@ -41,11 +41,11 @@ export function ExecutiveSummaryButton({ clientId, clientName, ramoAtividade }: 
   const health = useClientHealthScore(clientId, ramoAtividade);
   const bi = useClientBI(clientId);
   const affinity = useClientAffinity(clientId);
-  const trends = useIndustryTrends(ramoAtividade, clientId);
+  const trends = useIndustryTrends(ramoAtividade);
   const seas = useClientSeasonality(clientId, ramoAtividade);
   const vs = useClientVsIndustry(clientId, ramoAtividade);
   const catAffinity = useClientCategoryAffinity(clientId);
-  const catIndustry = useIndustryCategoryTrends(ramoAtividade, clientId);
+  const catIndustry = useIndustryCategoryTrends(ramoAtividade);
 
   const handleCopy = async () => {
     setBusy('copy');

@@ -28,10 +28,7 @@ import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
 import { EngravingBadge } from './EngravingBadge';
-import { EngravingShareNotice } from './EngravingShareNotice';
 import { SortableSummaryCard } from './SortableSummaryCard';
-import { SourcedItemTag } from './sourced-item/SourcedItemTag';
-import { isSourcedItem, lineAmount } from '@/lib/sourced-item/item';
 
 interface QuoteBuilderSummaryItemsProps {
   items: QuoteItem[];
@@ -131,7 +128,6 @@ export function QuoteBuilderSummaryItems({
                   // Drag desabilitado quando há filtro ativo (índices visíveis ≠ índices reais
                   // do array `items`, o que tornaria a reordenação inconsistente).
                   const dragDisabled = !onReorder || showOnlyStale;
-                  const amount = (value: number) => lineAmount(item, value, formatCurrency);
                   return (
                     <SortableSummaryCard
                       key={sortableId}
@@ -197,7 +193,6 @@ export function QuoteBuilderSummaryItems({
                                   >
                                     {item.product_sku}
                                   </Badge>
-                                  {isSourcedItem(item) && <SourcedItemTag />}
                                   {item.color_name && (
                                     <div className="flex items-center gap-1">
                                       <div
@@ -231,7 +226,7 @@ export function QuoteBuilderSummaryItems({
                                       Vl Unitário
                                     </span>
                                     <span className="text-xs font-medium leading-none">
-                                      {amount(item.unit_price)}
+                                      {formatCurrency(item.unit_price)}
                                     </span>
                                   </div>
                                   <div className="flex flex-col items-end gap-2">
@@ -239,7 +234,7 @@ export function QuoteBuilderSummaryItems({
                                       Subtotal
                                     </span>
                                     <span className="text-xs font-semibold leading-none text-foreground">
-                                      {amount(item.quantity * item.unit_price)}
+                                      {formatCurrency(item.quantity * item.unit_price)}
                                     </span>
                                   </div>
                                 </div>
@@ -343,16 +338,13 @@ export function QuoteBuilderSummaryItems({
                                   <span className="text-muted-foreground">Qtd:</span>
                                   <span className="font-medium">{item.quantity}</span>
                                   <span className="text-muted-foreground">×</span>
-                                  <span className="font-medium">{amount(item.unit_price)}</span>
+                                  <span className="font-medium">
+                                    {formatCurrency(item.unit_price)}
+                                  </span>
                                   <span className="ml-auto font-semibold tabular-nums text-foreground">
-                                    {amount(item.quantity * item.unit_price)}
+                                    {formatCurrency(item.quantity * item.unit_price)}
                                   </span>
                                 </div>
-                                {item.engraving_source === 'fornecedor' && (
-                                  <p className="pt-0.5 text-[10px] text-primary">
-                                    Gravação inclusa pelo fornecedor
-                                  </p>
-                                )}
                                 {(item.price_updated_at || item.price_confirmed_at) && (
                                   <div
                                     onClick={(e) => e.stopPropagation()}
@@ -381,9 +373,6 @@ export function QuoteBuilderSummaryItems({
                                 )}
                               </div>
                             )}
-                          </div>
-                          <div className="px-3 pb-2 empty:hidden">
-                            <EngravingShareNotice item={item} />
                           </div>
                           {!isCollapsed &&
                             item.personalizations &&
@@ -476,11 +465,7 @@ export function QuoteBuilderSummaryItems({
                         </p>
                         <p className="text-[10px] text-muted-foreground">
                           {activeItemForOverlay.quantity} ×{' '}
-                          {lineAmount(
-                            activeItemForOverlay,
-                            activeItemForOverlay.unit_price,
-                            formatCurrency,
-                          )}
+                          {formatCurrency(activeItemForOverlay.unit_price)}
                         </p>
                       </div>
                     </div>

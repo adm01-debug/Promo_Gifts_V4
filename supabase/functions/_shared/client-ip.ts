@@ -7,8 +7,8 @@
  * `cf-connecting-ip` traz o IP real, e a Cloudflare responde 403 a quem tenta
  * enviá-lo; um `x-forwarded-for` do cliente não altera o primeiro item.
  *
- * `runBotProtection` usa este IP, menos na chave de limite dos endpoints que o
- * escritório inteiro chama de um IP só (ver `PROXY_KEYED_ENDPOINTS`).
+ * `runBotProtection` segue com a leitura própria: `image-proxy` limita 200/min
+ * por IP com bloqueio de 30 min, e o escritório inteiro sai por um IP só.
  */
 export function getRealClientIp(req: Request): string | null {
   return req.headers.get('cf-connecting-ip')?.trim() ||

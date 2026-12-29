@@ -7,7 +7,7 @@
  *
  * Filtro explícito por seller_id = auth.uid().
  */
-import { useMemo, useState, useCallback, useEffect, useId } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -75,8 +75,6 @@ export function MyDiscountRequestsWidget() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   // Estado do canal realtime — quando cair, ativamos polling acelerado.
   const [realtimeOk, setRealtimeOk] = useState<boolean>(true);
-  // Dois widgets da mesma pessoa não podem dividir o canal: remover um derrubava o outro.
-  const channelSuffix = useId();
 
   // Realtime: assina INSERT/UPDATE em discount_approval_requests do próprio
   // vendedor e invalida a query para refletir approved/rejected sem refresh.
@@ -87,7 +85,7 @@ export function MyDiscountRequestsWidget() {
     let warnedOffline = false;
     let warnedOnline = false;
     const channel = supabase
-      .channel(`dar-seller-${userId}-${channelSuffix}`)
+      .channel(`dar-seller-${userId}`)
       .on(
         'postgres_changes',
         {
@@ -126,7 +124,7 @@ export function MyDiscountRequestsWidget() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, queryClient, channelSuffix]);
+  }, [userId, queryClient]);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery({
     queryKey: ['my-discount-requests-widget', userId],

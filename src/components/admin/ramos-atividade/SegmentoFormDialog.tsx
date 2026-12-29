@@ -38,7 +38,6 @@ import {
   type SegmentoErros,
   type SegmentoFormValues,
 } from '@/lib/crm/ramos-catalogo';
-import { useImpactoProdutos } from '@/hooks/crm/useRamosAdministracao';
 
 interface SegmentoFormDialogProps {
   open: boolean;
@@ -55,19 +54,6 @@ interface SegmentoFormDialogProps {
 function MensagemErro({ texto }: { texto?: string }) {
   if (!texto) return null;
   return <p className="mt-1 text-xs text-destructive">{texto}</p>;
-}
-
-/** Mover o segmento leva junto a classificação dos produtos ligados a ele. */
-function AvisoMudancaDeRamo({ segmentoId }: { segmentoId: string }) {
-  const { contagens, isLoading } = useImpactoProdutos([segmentoId]);
-  const produtos = contagens.get(segmentoId) ?? 0;
-  return (
-    <p role="alert" className="mt-1 text-xs text-amber-600">
-      {isLoading
-        ? 'Contando os produtos ligados a este segmento…'
-        : `${produtos} produto(s) ligado(s) a este segmento passam para o novo ramo ao salvar.`}
-    </p>
-  );
 }
 
 export function SegmentoFormDialog({
@@ -128,10 +114,7 @@ export function SegmentoFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(proximo) => !salvando && onOpenChange(proximo)}>
-      <DialogContent
-        className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
-        data-testid="segmento-form-dialog"
-      >
+      <DialogContent className="sm:max-w-md" data-testid="segmento-form-dialog">
         <DialogHeader>
           <DialogTitle>{segmento ? 'Editar segmento' : 'Novo segmento'}</DialogTitle>
           <DialogDescription>
@@ -164,9 +147,6 @@ export function SegmentoFormDialog({
               </SelectContent>
             </Select>
             <MensagemErro texto={erros.ramoId} />
-            {segmento && valores.ramoId !== segmento.ramo_atividade_id && (
-              <AvisoMudancaDeRamo segmentoId={segmento.id} />
-            )}
           </div>
 
           <div>
@@ -195,8 +175,6 @@ export function SegmentoFormDialog({
               className="mt-1.5 h-9 font-mono"
               maxLength={SEGMENTO_SLUG_MAX}
               value={valores.slug}
-              // Filtros salvos e links apontam para o identificador: não muda depois de criado.
-              readOnly={Boolean(segmento)}
               aria-invalid={Boolean(erros.slug)}
               onChange={(e) => {
                 setSlugTocado(true);

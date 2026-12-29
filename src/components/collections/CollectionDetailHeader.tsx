@@ -1,9 +1,9 @@
 /**
  * CollectionDetailHeader — Header section for collection detail page.
- * Contains back button, collection info, CRM badge, export and action buttons.
+ * Contains back button, collection info, CRM badge, share, export and action buttons.
  */
 import { m as motion } from 'framer-motion';
-import { Monitor, Package, FileText, Clock, Users, ArrowRight } from 'lucide-react';
+import { Monitor, Package, FileText, Clock, Users, Share2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExportCollectionButton } from './ExportCollectionButton';
@@ -31,6 +31,8 @@ interface CollectionDetailHeaderProps {
   onBack?: () => void;
   onCreateQuote: () => void;
   onPresent: () => void;
+  onShare?: () => void;
+  showShare?: boolean;
 }
 
 export function CollectionDetailHeader({
@@ -44,6 +46,8 @@ export function CollectionDetailHeader({
   onBack: _onBack, // Mantido para compatibilidade legado mas não usado no render atual
   onCreateQuote,
   onPresent,
+  onShare,
+  showShare,
 }: CollectionDetailHeaderProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -100,6 +104,12 @@ export function CollectionDetailHeader({
                 notesMap={notesMap}
                 collectionName={collection.name}
               />
+              {showShare && onShare && (
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={onShare}>
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span className="hidden text-xs sm:inline">Compartilhar</span>
+                </Button>
+              )}
               <Button variant="outline" size="sm" className="gap-1.5" onClick={onPresent}>
                 <Monitor className="h-3.5 w-3.5" />
                 <span className="hidden text-xs sm:inline">Apresentar</span>

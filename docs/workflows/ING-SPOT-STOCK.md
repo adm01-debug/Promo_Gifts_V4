@@ -1,7 +1,5 @@
 # ING-SPOT-STOCK — Sincronização de Estoque SPOT/Stricker
 
-> **Obsoleto (27/12/2026).** Este workflow n8n (SPOT) não é o caminho vivo: o estoque SPOT é atualizado por jobs do `pg_cron` no banco (`spot-stock-collect-dispatch`, `spot-stock-collect-harvest`, `spot-stock-fast-sync`).
-
 ## Visão Geral
 Workflow n8n que sincroniza estoque SPOT a cada 30 minutos, seguindo o padrão Medallion Bronze→Silver→Gold.
 

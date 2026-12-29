@@ -11,7 +11,7 @@
  *
  *   2. IntegrationsHealthCard exibe contagem de conexões ativas > 0.
  *
- *   3. Aba 🐛 Debug → BridgeProductsPreviewPanel lê o catálogo do banco do sistema
+ *   3. Aba 🐛 Debug → BridgeProductsPreviewPanel chama o external-db-bridge
  *      (operação select em products) e renderiza pelo menos uma linha de
  *      produto real, com o contador "X–Y de N produto(s)" preenchido.
  *
@@ -78,7 +78,7 @@ test.describe("Admin Conexões — credenciais preenchidas → cards ativos + pr
     }
   });
 
-  test("Aba 🐛 Debug renderiza produtos reais do catálogo", async ({ page }) => {
+  test("Aba 🐛 Debug renderiza produtos reais do external-db-bridge", async ({ page }) => {
     // Garante que a zona Conexões está expandida (onde vivem as tabs).
     const zone = page.locator("#zone-connections");
     await expect(zone).toBeVisible();
@@ -89,8 +89,8 @@ test.describe("Admin Conexões — credenciais preenchidas → cards ativos + pr
     await debugTab.click();
     await expect(debugTab).toHaveAttribute("aria-selected", "true");
 
-    // Aguarda o painel "Produtos do catálogo" aparecer.
-    const panelHeading = page.getByText(/^Produtos do catálogo$/i);
+    // Aguarda o painel "Produtos preenchidos (external-db-bridge)" aparecer.
+    const panelHeading = page.getByText(/Produtos preenchidos \(external-db-bridge\)/i);
     await expect(panelHeading).toBeVisible({ timeout: 10_000 });
 
     // O painel está dentro de um Card com cabeçalho de tabela "SKU" — escopo seguro.
@@ -140,7 +140,7 @@ test.describe("Admin Conexões — credenciais preenchidas → cards ativos + pr
     const zone = page.locator("#zone-connections");
     await zone.getByRole("tab", { name: /Debug/i }).click();
 
-    const panelHeading = page.getByText(/^Produtos do catálogo$/i);
+    const panelHeading = page.getByText(/Produtos preenchidos \(external-db-bridge\)/i);
     await expect(panelHeading).toBeVisible({ timeout: 10_000 });
 
     const productsCard = panelHeading.locator(

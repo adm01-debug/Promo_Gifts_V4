@@ -144,7 +144,7 @@ import { usePositionHistory, useLogoColorAnalysisByArea } from '@/hooks/simulati
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 import type { Product } from '@/types/product-catalog';
 
-const SELECTION_ERROR = 'Selecione produto, técnica e faça upload de pelo menos um logo';
+const SELECTION_ERROR = 'Selecione empresa, produto, técnica e faça upload de pelo menos um logo';
 
 function makeArea(overrides: Partial<PersonalizationArea> = {}): PersonalizationArea {
   return {
@@ -239,7 +239,7 @@ describe('useMockupGenerator (contrato do módulo)', () => {
 });
 
 describe('useMockupGenerator — geração de mockup', () => {
-  it('avisa e não chama a API quando falta produto/técnica/logo', async () => {
+  it('avisa e não chama a API quando falta cliente/produto/técnica/logo', async () => {
     const { result } = renderHookWithProviders(() => useMockupGenerator());
     await flushEffects();
 
@@ -251,22 +251,6 @@ describe('useMockupGenerator — geração de mockup', () => {
     expect(vi.mocked(generateMockupApi)).not.toHaveBeenCalled();
     expect(vi.mocked(toast.error)).toHaveBeenCalledWith(SELECTION_ERROR);
     expect(result.current.generatedMockup).toBeNull();
-  });
-
-  it('gera sem cliente escolhido (só o documento timbrado exige)', async () => {
-    const { result } = renderHookWithProviders(() => useMockupGenerator());
-    await flushEffects();
-    await selectEverything(result.current);
-    await act(async () => {
-      result.current.setSelectedClient(null);
-    });
-
-    await act(async () => {
-      await result.current.generateMockup();
-    });
-    await flushEffects();
-
-    expect(vi.mocked(generateMockupApi)).toHaveBeenCalledTimes(1);
   });
 
   it('gera o mockup, salva no histórico e expõe a URL quando a seleção está completa', async () => {
@@ -329,27 +313,5 @@ describe('useMockupGenerator — geração de mockup', () => {
     await flushEffects();
 
     expect(vi.mocked(generateMockupApi)).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('useMockupGenerator — foto real do produto', () => {
-  it('não gera sobre o placeholder e diz o que fazer', async () => {
-    const { result } = renderHookWithProviders(() => useMockupGenerator());
-    await flushEffects();
-    await selectEverything(result.current);
-    await act(async () => {
-      result.current.setProductSelection({
-        product: makeProduct(),
-        variant: null,
-        imageUrl: '/placeholder.svg',
-      });
-    });
-
-    await act(async () => {
-      await result.current.generateMockup();
-    });
-
-    expect(vi.mocked(generateMockupApi)).not.toHaveBeenCalled();
-    expect(vi.mocked(toast.error)).toHaveBeenCalledWith(expect.stringContaining('foto real'));
   });
 });

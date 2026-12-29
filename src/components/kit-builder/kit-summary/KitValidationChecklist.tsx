@@ -29,7 +29,7 @@ interface ChecklistLine {
 /** Uma linha por categoria de pendência; o agrupamento usa `category`, nunca o texto. */
 const CATEGORY_LINES: Array<{ category: KitValidationCategory; label: string }> = [
   { category: 'cadastral', label: 'Caixa, itens e dimensões cadastrados' },
-  { category: 'fisica', label: 'Itens compatíveis com a caixa (encaixe e volume)' },
+  { category: 'fisica', label: 'Itens compatíveis com a caixa (encaixe, volume e peso)' },
   { category: 'personalizacao', label: 'Personalização com técnica e área definidas' },
   { category: 'financeira', label: 'Preços do kit e da personalização confirmados' },
 ];

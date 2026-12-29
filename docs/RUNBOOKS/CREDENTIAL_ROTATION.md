@@ -26,18 +26,18 @@ A ordem importa. Alguns serviços dependem de outros; rotacionar Supabase antes 
 
 ### 3.1 Supabase (banco + Edge Functions)
 
-1. Acessar https://supabase.com/dashboard → projeto `doufsxqlfjyuvxuezpln` (o oficial; conferir em `AGENTS.md`)
-2. **Settings → API Keys** → identificar o que vazou:
+1. Acessar https://supabase.com/dashboard → projeto `allrjhkpuscmgbsnmjlv`
+2. **Settings → API** → anotar valores atuais:
    - `Project URL` (não muda — informativo apenas)
-   - `sb_publishable_…` / `anon` (pública por design — não rotacionar)
-   - `sb_secret_…` / `service_role` 🔥 **(PRIVADA — rotacionar)**
-3. Antes de criar a nova chave, listar consumidores em outra aba:
+   - `anon` public key (pública por design — não rotacionar)
+   - `service_role` key 🔥 **(PRIVADA — rotacionar)**
+3. Antes de clicar em **Reset service_role key**, listar consumidores em outra aba:
    - n8n workflows (variáveis com nome `SUPABASE_SERVICE_ROLE_KEY` ou similar)
    - Edge Functions (Settings → Edge Functions → Secrets)
    - Cloudflare Workers (env bindings)
    - Aplicação local em desenvolvimento (`.env`)
-4. **Não existe "reset" só da `service_role`.** Criar uma `sb_secret_…` nova, trocar em todos os consumidores e só então apagar a vazada (apagar não tem volta).
-5. Se a vazada for a `service_role` legada: desativar as chaves legadas, o que derruba a `anon` junto. Antes, seguir `docs/runbooks/CHAVES_API_FORMATO_NOVO.md` e depois revogar o segredo JWT legado ([guia do Supabase](https://supabase.com/docs/guides/security/rotate-leaked-api-keys)).
+4. **Reset service_role key** → copiar nova key (só aparece UMA VEZ)
+5. ⚡ Imediatamente atualizar todos os consumidores listados (próximas seções)
 
 ### 3.2 n8n (variáveis e credenciais)
 
@@ -49,8 +49,8 @@ A ordem importa. Alguns serviços dependem de outros; rotacionar Supabase antes 
 ### 3.3 Bitrix24 (OAuth e webhooks)
 
 1. Acessar Bitrix24 → **Aplicativos → Webhooks de entrada/saída**
-2. **Importante:** o webhook clássico antigo está marcado como **INVÁLIDO** no histórico. Confirmar que está revogado.
-3. **OAuth Bitrix24 ↔ n8n**:
+2. **Importante:** o webhook clássico `ipkwbb32nhewia33` está marcado como **INVÁLIDO** no histórico. Confirmar que está revogado.
+3. **OAuth Bitrix24 ↔ n8n** (`oEUYsInMBZbNlMoI`):
    - Verificar se ainda está em uso
    - Se sim, revogar e gerar novo OAuth client
    - Atualizar n8n com novo `client_id` + `client_secret`

@@ -10,8 +10,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { KitState } from '@/lib/kit-builder';
-import { kitSnapshotRefusal } from '@/lib/kit-builder/snapshot/format';
-import { invalidateSavedKitViews } from './invalidate-kit-views';
 import { logger } from '@/lib/logger';
 import {
   buildKitPersistencePayload,
@@ -60,22 +58,6 @@ export function useCustomKitPersistence() {
   // RLS protects the server, but a shared React Query cache must also be
   // partitioned by account when users switch without a full page reload.
   const queryKey = useMemo(() => ['custom-kits', user?.id] as const, [user?.id]);
-  // Ordena as requisições de pin. Sem isso, duas chamadas em sequência (ou uma
-  // rede lenta) resolviam fora de ordem e o último toast exibido era o da
-  // requisição velha, anunciando um estado que já não era o pedido. Trocar de
-  // conta também incrementa: a resposta em voo da conta anterior não anuncia
-  // nada nem invalida a chave da conta nova.
-  const pinSeqRef = useRef(0);
-  // Salvamento sem resposta: repetir manda a mesma operação, sem criar outro kit.
-  const unansweredRef = useRef<{
-    key: string;
-    requestId: string;
-    payload: ReturnType<typeof buildKitPersistencePayload>;
-  } | null>(null);
-  useEffect(() => {
-    pinSeqRef.current += 1;
-  }, [user?.id]);
-
   // Lista os kits do usuário
   const { data: savedKits = [], isLoading: isLoadingKits } = useQuery({
     queryKey,
@@ -94,6 +76,16 @@ export function useCustomKitPersistence() {
     staleTime: 30_000,
   });
 
+  // Repetir um salvamento que falhou (rede caiu antes da resposta) tem de ser a
+  // MESMA operacao: o servidor usa o requestId para reconhecer a repeticao em vez
+  // de gravar de novo. A chave muda quando o conteudo muda ou quando uma resposta
+  // chega, entao so a repeticao do mesmo pedido pendente reaproveita.
+  const saveOperationRef = useRef<{
+    fingerprint: string;
+    requestId: string;
+    payload: ReturnType<typeof buildKitPersistencePayload>;
+  } | null>(null);
+
   // Salvar kit (insert ou update)
   const saveMutation = useMutation({
     mutationFn: async ({
@@ -101,42 +93,33 @@ export function useCustomKitPersistence() {
       kitState,
       kitQuantity,
       expectedRevision,
+      requestId,
       context,
     }: {
       kitId?: string;
       kitState: KitState;
       kitQuantity: number;
       expectedRevision?: number | null;
+      requestId: string;
       context?: KitDraftContext;
     }) => {
       if (!user?.id) throw new Error('Usuário não autenticado');
 
-      const payload = buildKitPersistencePayload(user.id, kitState, kitQuantity, context);
-      // `updated_at` muda a cada tentativa e não faz parte do que se quer gravar.
-      const key = JSON.stringify([kitId, expectedRevision, { ...payload, updated_at: null }]);
-      const operation =
-        unansweredRef.current?.key === key
-          ? unansweredRef.current
-          : { key, requestId: globalThis.crypto.randomUUID(), payload };
-      unansweredRef.current = operation;
+      // O chamador pode ja ter montado este payload (repeticao de uma operacao
+      // que falhou precisa reenviar exatamente o mesmo conteudo).
+      const payload =
+        saveOperationRef.current?.requestId === requestId
+          ? saveOperationRef.current.payload
+          : buildKitPersistencePayload(user.id, kitState, kitQuantity, context);
 
-      return persistCustomKitAtomically({
-        kitId,
-        expectedRevision,
-        payload: operation.payload,
-        requestId: operation.requestId,
-      });
+      return persistCustomKitAtomically({ kitId, expectedRevision, payload, requestId });
     },
     onSuccess: () => {
-      unansweredRef.current = null;
       queryClient.invalidateQueries({ queryKey });
-      invalidateSavedKitViews(queryClient);
       toast.success('Kit salvo com sucesso!');
     },
     onError: (err: Error) => {
-      toast.error('Erro ao salvar kit', {
-        description: kitSnapshotRefusal(err) ?? sanitizeError(err),
-      });
+      toast.error('Erro ao salvar kit', { description: sanitizeError(err) });
     },
   });
 
@@ -153,7 +136,6 @@ export function useCustomKitPersistence() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      invalidateSavedKitViews(queryClient);
       toast.success('Kit removido');
     },
     onError: (err: Error) => {
@@ -161,6 +143,10 @@ export function useCustomKitPersistence() {
     },
   });
 
+  // Repetir um salvamento que falhou (rede caiu antes da resposta) tem de ser a
+  // MESMA operacao: o servidor usa o requestId para reconhecer a repeticao em vez
+  // de gravar de novo. A chave muda quando o conteudo muda ou quando uma resposta
+  // chega, entao so a repeticao do mesmo pedido pendente reaproveita.
   const saveKit = useCallback(
     (
       kitState: KitState,
@@ -168,15 +154,39 @@ export function useCustomKitPersistence() {
       kitId?: string,
       expectedRevision?: number | null,
       context?: KitDraftContext,
-    ) =>
-      saveMutation.mutateAsync({
+    ) => {
+      const identidade = JSON.stringify([
+        kitId ?? null,
+        expectedRevision ?? null,
+        kitState,
+        kitQuantity,
+        context ?? null,
+      ]);
+      const anterior = saveOperationRef.current;
+      const repetindo = anterior?.fingerprint === identidade;
+      const requestId = repetindo ? anterior.requestId : globalThis.crypto.randomUUID();
+      // A repeticao reenvia exatamente o payload original (o RPC compara e
+      // recusa repeticao com conteudo diferente).
+      const payload = repetindo
+        ? anterior.payload
+        : buildKitPersistencePayload(user?.id ?? '', kitState, kitQuantity, context);
+      saveOperationRef.current = { fingerprint: identidade, requestId, payload };
+      return saveMutation.mutateAsync({
         kitId,
         kitState,
         kitQuantity,
         expectedRevision,
+        requestId,
         context,
-      }),
-    [saveMutation],
+      }).then((res) => {
+        // Sucesso do servidor: a proxima gravacao e uma operacao nova. Falha ou
+        // rejeicao mantem o requestId para a repeticao ser reconhecida.
+        const atual = saveOperationRef.current;
+        if (atual?.requestId === requestId) saveOperationRef.current = null;
+        return res;
+      });
+    },
+    [saveMutation, user?.id],
   );
 
   const deleteKit = useCallback(
@@ -207,8 +217,6 @@ export function useCustomKitPersistence() {
   const togglePinned = useCallback(
     async (kitId: string, value: boolean) => {
       if (!user?.id) return;
-      pinSeqRef.current += 1;
-      const seq = pinSeqRef.current;
       try {
         // A pair of browser updates cannot preserve this invariant when two
         // tabs act at once. The RPC owns the transaction, lock and unique
@@ -217,15 +225,10 @@ export function useCustomKitPersistence() {
           _kit_id: kitId,
           _is_pinned: value,
         });
-        // O que já gravou atualiza a lista, mesmo com outro pedido na frente.
-        if (!pinErr) queryClient.invalidateQueries({ queryKey });
-        // Resposta obsoleta: outro toggle (ou uma troca de conta) aconteceu
-        // depois desta chamada. Quem decide o que a tela diz é a última.
-        if (seq !== pinSeqRef.current) return;
-        if (pinErr) throw new Error(pinErr.message || 'Não foi possível alterar o destaque');
+        if (pinErr) throw new Error(pinErr.message || 'Nao foi possivel alterar o destaque');
+        queryClient.invalidateQueries({ queryKey });
         toast.success(value ? 'Kit fixado em destaque' : 'Kit desafixado');
       } catch (err) {
-        if (seq !== pinSeqRef.current) return;
         toast.error('Erro ao alterar destaque', { description: sanitizeError(err) });
       }
     },

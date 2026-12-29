@@ -10,7 +10,6 @@ import {
   X,
   ChevronRight,
 } from 'lucide-react';
-import { Clickable } from '@/components/shared/Clickable';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -432,12 +431,18 @@ export function DataSourceDebugTab() {
               </thead>
               <tbody>
                 {FIELD_MAP.map((row) => (
-                  <Clickable
-                    as="tr"
+                  <tr
                     key={row.field}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setDrillField(row.field)}
-                    showFocusRing={false}
-                    className="border-b align-top outline-none last:border-0 hover:bg-muted/40 focus:bg-muted/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setDrillField(row.field);
+                      }
+                    }}
+                    className="cursor-pointer border-b align-top outline-none last:border-0 hover:bg-muted/40 focus:bg-muted/60"
                     aria-label={`Ver origem técnica e amostras de ${row.field}`}
                   >
                     <td className="py-2 pr-3">
@@ -465,7 +470,7 @@ export function DataSourceDebugTab() {
                         aria-hidden="true"
                       />
                     </td>
-                  </Clickable>
+                  </tr>
                 ))}
               </tbody>
             </table>

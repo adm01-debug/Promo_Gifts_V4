@@ -113,36 +113,118 @@ paths:
                   error: { type: string, enum: [method_not_allowed] }
 
   /functions/v1/magazine-public-view:
+    get:
+      tags: [public]
+      summary: Leitura pública de revista publicada
+      description: >
+        Único caminho de leitura pública de revista — usa service_role
+        internamente e nunca expõe dados de outras tabelas. Rate limit
+        20 req/min por IP.
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema: { type: string, minLength: 24, maxLength: 64, pattern: "^[a-f0-9]+$" }
+          description: public_token hex da revista
+      responses:
+        "200":
+          description: Revista renderizável (capa, páginas, itens)
+        "400": { description: token inválido (formato) }
+        "404": { description: revista não encontrada / não publicada }
+        "429": { description: rate limit excedido }
     post:
       tags: [public]
-      summary: Desligada (a revista não abre mais por link público)
-      deprecated: true
+      summary: Leitura pública via body (mesmo contrato do GET)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, minLength: 24, maxLength: 64, pattern: "^[a-f0-9]+$" }
       responses:
-        "410": { description: link público encerrado; nenhum dado é devolvido }
+        "200": { description: Revista renderizável }
+        "400": { description: token inválido }
+        "404": { description: não encontrada }
+        "429": { description: rate limit }
 
   /functions/v1/magazine-public-react:
     post:
       tags: [public]
-      summary: Desligada (a revista não abre mais por link público)
-      deprecated: true
+      summary: Reação anônima em página/item de revista
+      description: Rate limit 5 req/min por IP (chave token+fingerprint).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, fingerprint, kind]
+              properties:
+                token: { type: string, minLength: 24, maxLength: 64, pattern: "^[a-f0-9]+$" }
+                fingerprint: { type: string, minLength: 8, maxLength: 128 }
+                kind: { type: string, enum: [like, love, fire, idea] }
+                pageIndex: { type: integer, minimum: 0, maximum: 9999, nullable: true }
+                itemId: { type: string, format: uuid, nullable: true }
       responses:
-        "410": { description: link público encerrado; nenhum dado é devolvido }
+        "200": { description: Reação registrada }
+        "400": { description: body inválido (zod) }
+        "429": { description: rate limit }
 
   /functions/v1/magazine-reader-state-read:
-    post:
+    get:
       tags: [public]
-      summary: Desligada (a revista não abre mais por link público)
-      deprecated: true
+      summary: Estado de leitura anônimo (página, bookmarks)
+      description: Rate limit 30 req/min por IP.
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema: { type: string, minLength: 24, maxLength: 64, pattern: "^[a-f0-9]+$" }
+        - name: fingerprint
+          in: query
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 128 }
       responses:
-        "410": { description: link público encerrado; nenhum dado é devolvido }
+        "200":
+          description: Estado persistido do leitor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lastPageIndex: { type: integer }
+                  bookmarks: { type: array, items: { type: integer } }
+        "400": { description: parâmetros inválidos }
+        "429": { description: rate limit }
 
   /functions/v1/magazine-reader-state-write:
     post:
       tags: [public]
-      summary: Desligada (a revista não abre mais por link público)
-      deprecated: true
+      summary: Persiste estado de leitura anônimo
+      description: Rate limit 5 req/s por IP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, fingerprint]
+              properties:
+                token: { type: string, minLength: 24, maxLength: 64, pattern: "^[a-f0-9]+$" }
+                fingerprint: { type: string, minLength: 8, maxLength: 128 }
+                lastPageIndex: { type: integer, minimum: 0, maximum: 9999 }
+                bookmarks:
+                  type: array
+                  maxItems: 500
+                  items: { type: integer, minimum: 0 }
+                sessionId: { type: string, maxLength: 128 }
       responses:
-        "410": { description: link público encerrado; nenhum dado é devolvido }
+        "200": { description: Estado salvo }
+        "400": { description: body inválido }
+        "429": { description: rate limit }
 
   /functions/v1/receive-crm-callback:
     post:

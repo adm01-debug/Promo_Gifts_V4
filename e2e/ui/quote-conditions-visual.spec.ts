@@ -25,7 +25,7 @@ type Theme = 'light' | 'dark';
 
 async function gotoQuoteBuilder(page: Page, theme: Theme = 'light') {
   await loginAs(page);
-  await page.goto('/orcamentos/novo');
+  await page.goto('/quotes/new');
   await page.waitForSelector('h3:has-text("Condições")', { timeout: 15000 });
   // Reduz flakiness: espera rede quieta + fontes carregadas + desativa animações.
   await page.waitForLoadState('networkidle').catch(() => {});

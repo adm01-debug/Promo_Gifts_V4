@@ -20,20 +20,20 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
 
   if (isLoading || !data) return null;
 
-  const kits = `${kitQuantity} kit${kitQuantity === 1 ? '' : 's'}`;
-
   if (data.ready) {
     return (
       <Card className="border-success/50 bg-success/5">
-        <CardContent className="flex items-center gap-3 p-4">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Estoque</CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center gap-3 pb-4 pt-0">
           <CheckCircle2 className="h-5 w-5 text-success" />
           <div className="text-sm">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Estoque
-            </h4>
-            <p className="font-medium text-success">Estoque suficiente para {kits}</p>
+            <p className="font-medium text-success">
+              Estoque suficiente para {kitQuantity} {kitQuantity === 1 ? 'kit' : 'kits'}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Todos os itens disponíveis na quantidade necessária.
+              Todos os itens dispon\u00edveis na quantidade necess\u00e1ria.
             </p>
           </div>
         </CardContent>
@@ -55,7 +55,7 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
           <CalendarClock className="h-4 w-4 text-warning" />
-          Estoque
+          Previsão de Fechamento
           {data.idealClosingDate && (
             <Badge variant="outline" className="ml-auto">
               {formatDate(data.idealClosingDate)}
@@ -64,7 +64,9 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
-        <p className="text-sm font-medium">Falta estoque para {kits}</p>
+        <p className="text-sm font-medium text-destructive">
+          Falta estoque para {kitQuantity} {kitQuantity === 1 ? 'kit' : 'kits'}
+        </p>
         {data.idealClosingDate ? (
           <p className="text-xs text-muted-foreground">
             Data ideal de fechamento considera reposição prevista + buffer de {data.bufferDays}{' '}
@@ -76,15 +78,12 @@ export function KitStockForecastCard({ items, kitQuantity }: Props) {
           </p>
         )}
         <ul className="space-y-1">
-          {data.itemsAtRisk.map((it, index) => (
+          {data.itemsAtRisk.map((it) => (
             <li
-              key={`${it.itemId}:${index}`}
+              key={it.itemId}
               className="flex items-center justify-between rounded bg-muted/40 px-2 py-1 text-xs"
             >
-              <Link
-                to={`/produto/${it.itemId}`}
-                className="min-w-0 flex-1 truncate underline underline-offset-2 hover:text-primary"
-              >
+              <Link to={`/produto/${it.itemId}`} className="flex-1 truncate underline-offset-2 hover:underline">
                 {it.itemName}
               </Link>
               <span className="ml-2 font-medium text-destructive">−{it.deficit}</span>

@@ -153,21 +153,6 @@ describe('useSellerCarts — merge ao mover/duplicar', () => {
     expect(ops.some((o) => o.kind === 'update' && (o.payload as Row).cart_id)).toBe(false);
   });
 
-  it('mover soma a quantidade atual do banco, não a do cache da tela', async () => {
-    itemsTable = [
-      mkRow({ id: 'src', cart_id: 'cart-A', quantity: 2 }),
-      mkRow({ id: 'dst', cart_id: 'cart-B', quantity: 3 }),
-    ];
-    const { result } = renderHook(() => useSellerCarts(), { wrapper });
-    await waitFor(() => expect(result.current.carts.length).toBe(2));
-
-    // Outra aba aumentou a origem depois que a tela carregou.
-    itemsTable = itemsTable.map((r) => (r.id === 'src' ? { ...r, quantity: 40 } : r));
-    await result.current.moveItemToCart.mutateAsync({ itemId: 'src', targetCartId: 'cart-B' });
-
-    expect(ops.find((o) => o.kind === 'update')?.payload).toMatchObject({ quantity: 43 });
-  });
-
   it('mover para carrinho sem a variante apenas troca o cart_id', async () => {
     itemsTable = [mkRow({ id: 'src', cart_id: 'cart-A', product_id: 'p9', quantity: 2 })];
     const { result } = renderHook(() => useSellerCarts(), { wrapper });

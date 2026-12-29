@@ -2,14 +2,8 @@ import { serializeJsonValue } from '@/lib/json-value';
 import { hasKnownKitPrices, KIT_UNKNOWN_PRICE_MESSAGE } from './pricing-availability';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
-import type { KitAISuggestionBrief, KitBuilderFlow, KitBuilderStep, KitState } from './types';
-import {
-  getKitSnapshotLimitError,
-  isKitSnapshotSupported,
-  KitSnapshotError,
-  KIT_SNAPSHOT_UNSUPPORTED_MESSAGE,
-  withKitSnapshotVersion,
-} from './snapshot/format';
+import type { KitAISuggestionBrief, KitBuilderFlow, KitState } from './types';
+import { isKitSnapshotSupported, withKitSnapshotVersion } from './snapshot/format';
 
 export type PersistedCustomKit = Database['public']['Tables']['custom_kits']['Row'];
 
@@ -26,8 +20,6 @@ export interface KitDraftContext {
   quoteClient?: KitDraftClient;
   /** Journey cannot be inferred safely from the current wizard step. */
   flow?: KitBuilderFlow;
-  /** Etapa em que o vendedor estava: reabrir o rascunho volta para ela. */
-  step?: KitBuilderStep;
   /** Structured IA constraints only; never chat history, secrets or credentials. */
   aiBriefing?: KitAISuggestionBrief;
 }
@@ -116,9 +108,6 @@ export function buildKitPersistencePayload(
   if (!hasKnownKitPrices(kitState)) throw new Error(KIT_UNKNOWN_PRICE_MESSAGE);
   const identity = kitState.identity;
   const personalization: unknown = kitState.personalization;
-  if (!isKitSnapshotSupported(personalization)) {
-    throw new KitSnapshotError(KIT_SNAPSHOT_UNSUPPORTED_MESSAGE);
-  }
   const rawDraft =
     typeof personalization === 'object' && personalization !== null && '__draft' in personalization
       ? personalization.__draft
@@ -134,13 +123,18 @@ export function buildKitPersistencePayload(
   }
   const existingDraft =
     typeof rawDraft === 'object' && rawDraft !== null && !Array.isArray(rawDraft) ? rawDraft : {};
+  if (!isKitSnapshotSupported(kitState.personalization)) {
+    throw new Error(
+      'Este kit foi salvo em uma versão mais nova do sistema. Atualize a página para continuar.',
+    );
+  }
   if ('version' in existingDraft && existingDraft.version !== 1) {
     throw new Error(
       'A versão dos dados deste rascunho não é suportada. Os dados originais foram preservados.',
     );
   }
-  const personalizationData = {
-    ...withKitSnapshotVersion(structuredClone(kitState.personalization)),
+  const personalizationData = withKitSnapshotVersion({
+    ...structuredClone(kitState.personalization),
     __draft: {
       ...structuredClone(existingDraft),
       version: 1,
@@ -152,10 +146,9 @@ export function buildKitPersistencePayload(
             ),
           }
         : {}),
-      ...(kitState.notes !== undefined ? { notes: kitState.notes } : {}),
       ...(kitState.origin !== undefined ? { origin: kitState.origin } : {}),
+      ...(kitState.notes !== undefined ? { notes: kitState.notes } : {}),
       ...(context.flow !== undefined ? { flow: context.flow } : {}),
-      ...(context.step !== undefined ? { step: context.step } : {}),
       ...(context.aiBriefing !== undefined
         ? {
             aiBriefing: mergeDraftBrief(
@@ -165,14 +158,7 @@ export function buildKitPersistencePayload(
           }
         : {}),
     },
-  };
-
-  const limitError = getKitSnapshotLimitError({
-    box: kitState.box,
-    items: kitState.items,
-    personalization: personalizationData,
   });
-  if (limitError) throw new KitSnapshotError(limitError);
 
   return {
     user_id: userId,
@@ -196,6 +182,7 @@ export function buildKitPersistencePayload(
     updated_at: new Date().toISOString(),
   };
 }
+
 
 /**
  * Persists one logical save through the canonical optimistic-locking RPC.

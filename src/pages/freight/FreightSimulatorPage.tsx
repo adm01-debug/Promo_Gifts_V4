@@ -34,16 +34,6 @@ import type { MixMode } from '@/lib/freight';
 
 const QUOTE_BUILDER_AUTOSAVE_KEY = 'quote_builder_autosave';
 const AUTOSAVE_SCHEMA_VERSION = 2;
-
-/**
- * O orçamento novo que estava guardado vai para outra chave antes de a simulação ocupar a
- * de sempre: ele aparece como "outro rascunho" em vez de sumir.
- */
-function guardarRascunhoAnterior(): void {
-  const anterior = localStorage.getItem(QUOTE_BUILDER_AUTOSAVE_KEY);
-  if (!anterior?.includes('"product_id"')) return;
-  localStorage.setItem(`${QUOTE_BUILDER_AUTOSAVE_KEY}:${crypto.randomUUID()}`, anterior);
-}
 const CEP_RE = /^\d{5}-\d{3}$/;
 
 interface SimulatorItem {
@@ -78,6 +68,8 @@ export default function FreightSimulatorPage() {
     placeholderData: (previousData) => previousData,
   });
 
+  const filteredProducts = useMemo(() => products.filter((p) => p.price > 0), [products]);
+
   // Lista local de itens
   const [items, setItems] = useState<SimulatorItem[]>([]);
 
@@ -95,7 +87,7 @@ export default function FreightSimulatorPage() {
           product_sku: p.sku,
           product_image: p.images?.[0] ?? null,
           product_price: p.price,
-          quantity: Math.max(1, Math.floor(p.minQuantity ?? 1)),
+          quantity: 1,
         },
       ];
     });
@@ -177,7 +169,7 @@ export default function FreightSimulatorPage() {
         product_name: i.product_name,
         product_sku: i.product_sku,
         product_image_url: i.product_image || undefined,
-        quantity: i.quantity * kitQuantity,
+        quantity: i.quantity,
         unit_price: i.product_price,
         personalizations: [],
       })),
@@ -195,7 +187,6 @@ export default function FreightSimulatorPage() {
       validUntil: '',
     };
     try {
-      guardarRascunhoAnterior();
       localStorage.setItem(
         QUOTE_BUILDER_AUTOSAVE_KEY,
         JSON.stringify({
@@ -414,7 +405,7 @@ export default function FreightSimulatorPage() {
         onOpenChange={setSearchOpen}
         productSearch={productSearch}
         setProductSearch={setProductSearch}
-        filteredProducts={products}
+        filteredProducts={filteredProducts}
         selectedProductForColor={selectedProductForColor}
         setSelectedProductForColor={setSelectedProductForColor}
         onProductClick={addProduct}

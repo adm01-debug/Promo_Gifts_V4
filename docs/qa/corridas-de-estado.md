@@ -25,29 +25,29 @@ Resultado: **118 arquivos candidatos** — 15 em caminho de preço,
 | Arquivo | 1º `await` | `setState` no arquivo | Veredicto |
 | --- | --- | --- | --- |
 | `src/components/admin/DiscountManagementPanel.tsx` | :95 | 103, 113, 115, 129, 268, 344, … | — a triar |
-| `src/components/pricing/simulator/MultiEngravingResult.tsx` | :74 | 68, 72, 101, 102, 105, 140, … | Falso positivo: o efeito já descarta o resultado superado (`cancelled`); corrigido só o indicador que ficava ligado ao remover tudo. |
+| `src/components/pricing/simulator/MultiEngravingResult.tsx` | :74 | 68, 72, 101, 102, 105, 140, … | — a triar |
 | `src/components/quotes/AdminTemplatesManager.tsx` | :84 | 85, 92, 93, 94, 119, 168, … | — a triar |
 | `src/components/quotes/PdfGenerationDialog.tsx` | :114 | 107, 108, 109, 113, 115, 117, … | — a triar |
 | `src/components/quotes/QuoteCommentsSection.tsx` | :37 | 35, 37, 40, 85, 231, 235, … | — a triar |
 | `src/components/quotes/QuoteTemplateForm.tsx` | :64 | 60, 80, 84, 92 | — a triar |
 | `src/components/quotes/QuoteTemplatesList.tsx` | :115 | 116, 124, 125, 126, 150, 151, … | — a triar |
-| `src/components/quotes/QuoteVersionCompare.tsx` | :145 | 130, 131, 142, 143, 156, 159, … | Corrigido: resposta atrasada sobrescrevia a comparação das versões escolhidas depois. |
+| `src/components/quotes/QuoteVersionCompare.tsx` | :145 | 130, 131, 142, 143, 156, 159, … | — a triar |
 | `src/components/quotes/QuoteVersionHistory.tsx` | :41 | 40, 42, 85 | — a triar |
 | `src/hooks/quotes/useQuoteBuilderState.helpers.ts` | :92 | 272, 289, 314, 514, 515, 516, … | — a triar |
-| `src/hooks/quotes/useQuoteHistory.ts` | :40 | 38, 49, 55 | Corrigido: histórico de um orçamento anterior podia sobrescrever o atual. |
+| `src/hooks/quotes/useQuoteHistory.ts` | :40 | 38, 49, 55 | — a triar |
 | `src/hooks/quotes/useQuoteTemplates.ts` | :101 | 92, 93, 98, 99, 108, 111, … | — a triar |
 | `src/hooks/quotes/useQuoteVersions.ts` | :44 | 41, 100, 104, 117, 263 | — a triar |
 | `src/hooks/simulation/useCustomizationPrice.ts` | :57 | 40, 41, 62, 65, 72, 73, … | Ação do usuário, não fetch de montagem; estado afetado é só `loading`/`error` — baixo impacto. |
-| `src/hooks/useQuoteComments.ts` | :49 | 46, 47, 86, 90, 95, 101, … | Falso positivo: já descarta resposta superada (`requestId`). |
+| `src/hooks/useQuoteComments.ts` | :49 | 46, 47, 86, 90, 95, 101, … | — a triar |
 
 ## Impacto: estoque (5)
 
 | Arquivo | 1º `await` | `setState` no arquivo | Veredicto |
 | --- | --- | --- | --- |
-| `src/components/admin/products/SupplierFiscalInfo.tsx` | :181 | 161, 171, 175, 179, 184, 193, … | Corrigido: a edição aberta valia para o fornecedor trocado; o painel agora reinicia por produto e fornecedor. |
+| `src/components/admin/products/SupplierFiscalInfo.tsx` | :181 | 161, 171, 175, 179, 184, 193, … | — a triar |
 | `src/components/admin/products/new-supplier/useNewSupplierForm.ts` | :121 | 115, 116, 119, 130, 131, 133, … | — a triar |
 | `src/components/admin/suppliers-manager/useSuppliersManager.ts` | :87 | 81, 82, 85, 96, 97, 99, … | — a triar |
-| `src/components/inventory/VariantStockRowActions.tsx` | :50 | 60, 103, 105, 177, 198, 244 | Corrigido: clique duplo em Orçamento buscava o preço e navegava duas vezes. |
+| `src/components/inventory/VariantStockRowActions.tsx` | :50 | 60, 103, 105, 177, 198, 244 | — a triar |
 | `src/components/inventory/useStockSelection.ts` | :54 | 104, 113, 122, 125, 126 | Falso positivo: os `setState` são todos síncronos em `useCallback`; o `await` está no meio do arquivo. |
 
 ## Impacto: outro (98)

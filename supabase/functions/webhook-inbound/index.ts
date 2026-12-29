@@ -14,7 +14,6 @@ import { parseContract } from "../_shared/contracts/index.ts";
 import { WebhookInboundSchemas } from "../_shared/contracts/schemas/webhook-inbound.ts";
 import { retrySupabaseCall } from "../_shared/retry-backoff.ts";
 import { safeErrorFields } from "../_shared/log-safety.ts";
-import { getRealClientIp } from "../_shared/client-ip.ts";
 
 const corsHeaders = buildPublicCorsHeaders({
   extraAllowHeaders: [
@@ -283,7 +282,11 @@ Deno.serve(async (req) => {
       }, 404);
     }
 
-    const sourceIp = getRealClientIp(req);
+    // O gateway anexa o IP real como ÚLTIMO elemento do x-forwarded-for —
+    // o primeiro é forjável pelo cliente e permitiria burlar allowed_ips
+    // (mesmo fix SEC_0001 das outras edges).
+    const sourceIp =
+      req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || null;
     if (
       endpoint.allowed_ips?.length &&
       (!sourceIp || !endpoint.allowed_ips.includes(sourceIp))

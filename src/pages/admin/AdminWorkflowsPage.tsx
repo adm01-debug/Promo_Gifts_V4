@@ -1,6 +1,5 @@
 import { WorkflowCanvas } from '@/components/workflows/WorkflowCanvas';
-import { Info, Workflow } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Workflow } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 
 export default function AdminWorkflowsPage() {
@@ -29,14 +28,6 @@ export default function AdminWorkflowsPage() {
             </p>
           </div>
         </div>
-
-        <Alert>
-          <Info className="h-4 w-4" />
-          <AlertDescription>
-            Rascunho visual: os fluxos não são gravados nem executados. Ao recarregar a página, as
-            alterações se perdem.
-          </AlertDescription>
-        </Alert>
 
         <WorkflowCanvas />
       </div>

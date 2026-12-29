@@ -75,13 +75,9 @@ describe('BoxSelector', () => {
     );
   });
 
-  it('explica o motivo e o que ajustar quando nenhuma caixa está disponível', () => {
+  it('keeps the commercial exit visible when no catalog box is available', () => {
     renderSelector([], [item()]);
-    expect(
-      screen.getByText(
-        'Nenhuma caixa está disponível com os filtros atuais. Ajuste os filtros ou reveja os itens.',
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /falar com o comercial/i })).toBeInTheDocument();
   });
 
   it('explains an invalid dimension range instead of looking like an empty result', () => {
@@ -98,7 +94,7 @@ describe('BoxSelector', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /filtros avançados/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'SlidersHorizontal' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/mínimo não pode ser maior/i);
   });
 

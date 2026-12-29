@@ -97,14 +97,14 @@ describe('useConnectionHealth', () => {
 describe('useSupplierPipelineHealth', () => {
   it('chama fn_dev_supplier_pipeline_health e normaliza o erro isolado por fornecedor', async () => {
     untypedRpcMock.mockResolvedValue({
-      data: { xbz: { error: 'sem XBZ' }, somarcas: { vault: { sm_session_cookie: 'ok' } } },
+      data: { xbz: { error: 'sem XBZ' }, somarcas: { vault: { jina_api_key: 'ok' } } },
       error: null,
     });
     const { result } = renderHook(() => useSupplierPipelineHealth(), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(untypedRpcMock).toHaveBeenCalledWith('fn_dev_supplier_pipeline_health', undefined);
     expect(result.current.data?.xbz.error).toBe('sem XBZ');
-    expect(result.current.data?.somarcas.data?.vault.smSessionCookie).toBe(true);
+    expect(result.current.data?.somarcas.data?.vault.jinaApiKey).toBe(true);
   });
 });
 

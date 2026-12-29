@@ -118,7 +118,14 @@ beforeEach(() => {
   localStorage.clear();
   m.saving = false;
   m.rows = [row()];
-  m.persist.mockReset().mockResolvedValue({ id: 'k-novo', revision: 1 });
+  // O id devolvido muda por chamada: o mock fixo devolveria `k-novo` para o
+  // kit aberto (`k1`) e para o kit novo, e o teste de reenvio nao distinguiria.
+  m.persist
+    .mockReset()
+    .mockImplementation(async (args: { kitId?: string }) => ({
+      id: args?.kitId ?? `k-novo-${m.persist.mock.calls.length}`,
+      revision: 1,
+    }));
   m.save.mockReset();
 });
 afterEach(() => {

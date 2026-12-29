@@ -15,14 +15,8 @@ interface PrefetchHandlersLike {
   onTouchStart?: () => void;
 }
 
-export type ClientCardData = Pick<
-  CrmCompany,
-  'cnpj' | 'id' | 'logo_url' | 'nome_fantasia' | 'razao_social' | 'title'
-> &
-  Partial<Pick<CrmCompany, 'cidade' | 'estado' | 'is_carrier' | 'is_customer' | 'is_supplier'>>;
-
 interface ClientCardProps {
-  client: ClientCardData;
+  client: CrmCompany;
   onClick?: () => void;
   prefetchHandlers?: PrefetchHandlersLike;
 }

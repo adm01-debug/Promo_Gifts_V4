@@ -9,15 +9,11 @@ import {
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
-import { acquireAiQuota, finishAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
-import { aiRateLimit } from '../_shared/ai-rate-limit.ts';
-import { buildKitAiResponse } from './response.ts';
-import { reportServerError } from '../_shared/error-report.ts';
+import { acquireAiQuota, logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
 // ============================================================
 // EDGE FUNCTION: kit-ai-builder
 // Recebe um prompt natural e devolve uma sugestão estruturada de kit
 // (box keywords, item keywords, kit_type, justificativa).
-// Modelo híbrido: candidatos e preços saem do catálogo no cliente (response.ts).
 // Usa Lovable AI Gateway com tool-calling para JSON estrito.
 // ============================================================
 
@@ -53,15 +49,13 @@ Deno.serve(async (req: Request) => {
   // dentro do try) para ficar acessível também no catch, que precisa
   // distinguir AbortError (timeout) de qualquer outra exceção.
   const aiTimeoutMs = 20_000;
-  // Linha reservada pela cota: o resultado da chamada fecha essa mesma linha.
-  let usageLogId: string | undefined;
   const logCall = (params: {
     status: 'success' | 'error';
     inputTokens?: number;
     outputTokens?: number;
     errorMessage?: string;
   }) =>
-    finishAiUsage(usageLogId, {
+    logAiUsage({
       userId: authCtx.userId,
       functionName: 'kit-ai-builder',
       model: MODEL,
@@ -76,9 +70,6 @@ Deno.serve(async (req: Request) => {
     if (!contractResult.ok) return contractResult.response;
     const { data: body, responseHeaders } = contractResult;
     const prompt = body.prompt.trim();
-
-    const limited = await aiRateLimit(authCtx.userId, 'kit-ai-builder', corsHeaders);
-    if (limited) return limited;
 
     // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
     // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
@@ -105,7 +96,6 @@ Deno.serve(async (req: Request) => {
         { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
-    usageLogId = quota.log_id;
 
     const systemPrompt = `Você é especialista em montagem de kits corporativos de brindes promocionais brasileiros.
 Receba a descrição do cliente e devolva sugestões objetivas de:
@@ -170,11 +160,7 @@ Use português do Brasil. Seja conciso e prático.`;
                     maxLength: 160,
                     description: 'Descrição comercial do kit, até 160 caracteres.',
                   },
-                  style_tag: {
-                    type: 'string',
-                    maxLength: 40,
-                    description: 'Estilo do kit em 1 palavra/expressão curta, até 40 caracteres.',
-                  },
+                  style_tag: { type: 'string', description: 'Estilo do kit em 1 palavra/expressão curta.' },
                 },
                 required: [
                   'kit_type',
@@ -221,12 +207,10 @@ Use português do Brasil. Seja conciso e prático.`;
     }
 
     const aiJson = await aiRes.json();
-    // A resposta foi cobrada mesmo quando é inválida: os tokens vão em todos os registros.
-    const { input: inputTokens, output: outputTokens } = extractTokensFromResponse(aiJson);
     const toolCall = aiJson?.choices?.[0]?.message?.tool_calls?.[0];
     const argsStr = toolCall?.function?.arguments;
     if (!argsStr) {
-      await logCall({ status: 'error', errorMessage: 'empty_tool_call', inputTokens, outputTokens });
+      await logCall({ status: 'error', errorMessage: 'empty_tool_call' });
       return new Response(JSON.stringify({ error: 'Resposta vazia da IA' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -236,7 +220,7 @@ Use português do Brasil. Seja conciso e prático.`;
     try {
       rawSuggestion = JSON.parse(argsStr);
     } catch {
-      await logCall({ status: 'error', errorMessage: 'invalid_json_arguments', inputTokens, outputTokens });
+      await logCall({ status: 'error', errorMessage: 'invalid_json_arguments' });
       return new Response(JSON.stringify({ error: 'Resposta da IA em formato inválido' }), {
         status: 502,
         headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
@@ -253,29 +237,23 @@ Use português do Brasil. Seja conciso e prático.`;
       console.warn('kit-ai-builder invalid model output', {
         issues: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')),
       });
-      await logCall({ status: 'error', errorMessage: 'schema_validation_failed', inputTokens, outputTokens });
-      reportServerError({
-        fn: 'kit-ai-builder',
-        status: 502,
-        error: new Error('resposta da IA não pôde ser validada'),
-        extra: { campos: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')) },
-      });
+      await logCall({ status: 'error', errorMessage: 'schema_validation_failed' });
       return new Response(JSON.stringify({ error: 'Resposta da IA não pôde ser validada' }), {
         status: 502,
         headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    await logCall({ status: 'success', inputTokens, outputTokens });
-    return new Response(JSON.stringify(buildKitAiResponse(parsedSuggestion.data)), {
+    const tokens = extractTokensFromResponse(aiJson);
+    await logCall({ status: 'success', inputTokens: tokens.input, outputTokens: tokens.output });
+    return new Response(JSON.stringify({ suggestion: parsedSuggestion.data }), {
       status: 200,
       headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
     });
   } catch (e) {
     console.error('kit-ai-builder error:', safeErrorFields(e));
     if (e instanceof CircuitOpenError) {
-      // Nada saiu para o provedor: a reserva sai da contagem, sem linha nova de uso.
-      if (usageLogId) await logCall({ status: 'error', errorMessage: `circuit_open:${e.service}` });
+      await logCall({ status: 'error', errorMessage: `circuit_open:${e.service}` });
       return circuitOpenResponse(e, corsHeaders);
     }
     if (e instanceof DOMException && e.name === 'AbortError') {

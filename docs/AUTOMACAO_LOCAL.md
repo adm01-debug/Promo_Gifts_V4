@@ -341,7 +341,7 @@ Hooks inventariados: `.husky/_` era o hooksPath observado. A tabela registra os 
 | `.husky/pre-commit` | `pre-commit`         | Hook preservado e encadeado antes do novo dispatcher. |
 | `.husky/pre-push`   | `pre-push`           | Hook preservado e encadeado antes do novo dispatcher. |
 
-Workflows anteriores preservados: 94. Os gatilhos e condições de cada arquivo continuam definidos no YAML original; esta listagem não os promove ao novo pipeline e não executa suas operações. Lista de 27/12/2026; boa parte está **desligada** no GitHub (`gh workflow list --all` mostra quais).
+Workflows anteriores preservados: 95. Os gatilhos e condições de cada arquivo continuam definidos no YAML original; esta listagem não os promove ao novo pipeline e não executa suas operações.
 
 - `.github/workflows/_e2e-relevance.yml`
 - `.github/workflows/_secrets-check.yml`
@@ -350,17 +350,17 @@ Workflows anteriores preservados: 94. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/bundle-size-report.yml`
 - `.github/workflows/cache-prune.yml`
 - `.github/workflows/capacity-growth-report.yml`
+- `.github/workflows/check-no-prod-leak.yml`
+- `.github/workflows/check-select-columns.yml`
 - `.github/workflows/ci-metrics-weekly.yml`
 - `.github/workflows/ci-security-drift.yml`
 - `.github/workflows/ci.yml`
 - `.github/workflows/codeql.yml`
 - `.github/workflows/contexto.yml`
 - `.github/workflows/contract-tests.yml`
-- `.github/workflows/cron-failure-report.yml`
 - `.github/workflows/cross-reference-issues.yml`
 - `.github/workflows/daily-flows-simulation.yml`
 - `.github/workflows/db-apply-migration.yml`
-- `.github/workflows/db-data-backup.yml`
 - `.github/workflows/db-schema-drift-check.yml`
 - `.github/workflows/ddl-out-of-band-detector.yml`
 - `.github/workflows/delete-orphan-edges.yml`
@@ -374,7 +374,6 @@ Workflows anteriores preservados: 94. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/e2e-cart.yml`
 - `.github/workflows/e2e-check-calendar-snapshots.yml`
 - `.github/workflows/e2e-color-swatch-grid.yml`
-- `.github/workflows/e2e-critical-flows.yml`
 - `.github/workflows/e2e-crm-callback-approved.yml`
 - `.github/workflows/e2e-customization-collapse.yml`
 - `.github/workflows/e2e-dialogs-pr-check.yml`
@@ -385,31 +384,31 @@ Workflows anteriores preservados: 94. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/e2e-magazine-header.yml`
 - `.github/workflows/e2e-pdf-dialog.yml`
 - `.github/workflows/e2e-personalization.yml`
-- `.github/workflows/e2e-prova-orfaos-a.yml`
 - `.github/workflows/e2e-quotes.yml`
 - `.github/workflows/e2e-stock.yml`
 - `.github/workflows/e2e-swatch-quickview.yml`
 - `.github/workflows/e2e-visual-preview-button.yml`
 - `.github/workflows/e2e.yml`
-- `.github/workflows/edge-functions-deno-tests.yml`
 - `.github/workflows/edge-functions-drift-check.yml`
 - `.github/workflows/edge-integration-all.yml`
 - `.github/workflows/gitleaks-history-audit.yml`
 - `.github/workflows/global-search-gate.yml`
-- `.github/workflows/inventario-estado-semanal.yml`
 - `.github/workflows/kit-coverage-integration.yml`
 - `.github/workflows/labels-sync.yml`
+- `.github/workflows/lint-untyped-from.yml`
 - `.github/workflows/log-login-fuzz-weekly.yml`
+- `.github/workflows/lovable-autoheal.yml`
+- `.github/workflows/lovable-edit-tracker.yml`
+- `.github/workflows/lovable-protected-audit.yml`
 - `.github/workflows/magazine-flakiness.yml`
 - `.github/workflows/magazine-mutation.yml`
 - `.github/workflows/magazine-unit-tests.yml`
 - `.github/workflows/migration-dry-run.yml`
+- `.github/workflows/migrations-sync-log-gate.yml`
 - `.github/workflows/nightly-full.yml`
 - `.github/workflows/optimized-image-e2e.yml`
-- `.github/workflows/p0-suites.yml`
 - `.github/workflows/pdf-quality.yml`
 - `.github/workflows/pdf-visual-regression.yml`
-- `.github/workflows/personalization-trace-diagnostics.yml`
 - `.github/workflows/pgss-slo-report.yml`
 - `.github/workflows/policies-baseline.yml`
 - `.github/workflows/pr-size-guard.yml`
@@ -420,22 +419,24 @@ Workflows anteriores preservados: 94. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/release-please.yml`
 - `.github/workflows/replenishment-quality.yml`
 - `.github/workflows/required-checks-guard.yml`
+- `.github/workflows/restore-seller-cart-rpc.yml`
 - `.github/workflows/schema-snapshot-export.yml`
 - `.github/workflows/security-definer-acl-multi-env.yml`
 - `.github/workflows/security.yml`
 - `.github/workflows/sentinel-self-test.yml`
-- `.github/workflows/sitemap-production-preconditions.yml`
 - `.github/workflows/ssot-supabase.yml`
 - `.github/workflows/stale.yml`
-- `.github/workflows/static-checks.yml`
 - `.github/workflows/stock-rupture-fuzz.yml`
 - `.github/workflows/supabase-linter-gate.yml`
 - `.github/workflows/supabase-security-gate.yml`
 - `.github/workflows/supplier-comparison.yml`
 - `.github/workflows/ts-unused-ratchet.yml`
+- `.github/workflows/ui-visual-a11y.yml`
 - `.github/workflows/update-snapshots.yml`
 - `.github/workflows/uptime-monitor.yml`
+- `.github/workflows/url-state-unit.yml`
 - `.github/workflows/visual-tests.yml`
+- `.github/workflows/workflow-lint.yml`
 - `.github/workflows/wraparound-monitor-report.yml`
 
 Os helpers dos corretores anteriores são cobertos por suites de regressão em fixtures; a chamada operacional original continua no respectivo hook/workflow. Os quatro registros principais e helpers ficam explícitos no JSON, sem globs para novos arquivos.

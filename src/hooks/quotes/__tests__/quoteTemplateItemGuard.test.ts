@@ -49,29 +49,3 @@ describe('validateTemplateItems', () => {
     expect(out.items_data).toHaveLength(2);
   });
 });
-
-describe('item como o banco devolve (campos vazios em null)', () => {
-  it('aceita sem imagem, sem cor e com gravação sem número de cores', () => {
-    const doBanco = {
-      productId: 'p1',
-      productSku: null,
-      productName: 'Caneta',
-      productImageUrl: null,
-      quantity: 10,
-      unitPrice: 2.5,
-      colorName: null,
-      colorHex: null,
-      personalizations: [
-        {
-          techniqueId: 't1',
-          techniqueName: 'Laser',
-          colorsCount: null,
-          positionsCount: null,
-          unitCost: 1,
-          setupCost: null,
-        },
-      ],
-    };
-    expect(validateTemplateItems([doBanco]).items_error).toBeNull();
-  });
-});

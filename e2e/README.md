@@ -21,7 +21,7 @@ e2e/
     ├── 02-navigation.spec.ts
     ├── 03-products.spec.ts
     ├── 04-quotes.spec.ts
-    ├── 05-clients-crud.spec.ts
+    ├── 05-orders.spec.ts
     ├── 06-kit-builder.spec.ts
     ├── 07-collections.spec.ts
     ├── 08-favorites.spec.ts
@@ -163,9 +163,8 @@ ambiguidade ao escrever cenários E2E, contratos de API e critérios de aceite.
 ## Cleanup automático (pós-suite)
 
 Para evitar acúmulo de favoritos, carrinhos, coleções, comparações e
-orçamentos criados pelos testes, existe a edge function `e2e-cleanup`. A suíte
-ainda não a chama sozinha (não há `globalTeardown`): rode a chamada manual abaixo
-ao final.
+orçamentos criados pelos testes, o `globalTeardown` chama a edge function
+`e2e-cleanup` ao final da suite.
 
 ### Configuração
 

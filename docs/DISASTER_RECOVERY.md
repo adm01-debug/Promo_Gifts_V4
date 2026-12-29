@@ -1,6 +1,6 @@
 # Plano de Recuperação de Desastre (DR) — Promo Gifts V4
 
-> Última atualização: 2026-12-27 · criado em 2026-10-02 (auditoria 20-dimensões).
+> Última atualização: 2026-10-02 · Auditoria 20-dimensões (achado: ausência de runbook de DR).
 > Público: PO/adm + devs. Linguagem direta; cada passo aponta a ferramenta exata.
 
 ## 1. Ativos críticos e o que cobre cada um
@@ -8,8 +8,8 @@
 | Ativo | Onde | Cobre | RPO esperado |
 |---|---|---|---|
 | Banco Postgres (`doufsxqlfjyuvxuezpln`) | Supabase — Database → Backups | **DADOS** (somente se PITR/backups estiverem ativos no plano) | ver §2 |
-| Dump schema-only | `supabase/baseline/*_baseline_schema.sql` (o mais novo) e `docs/db/BACKUP_SCHEMA_ONLY_2026-12-15.sql` (+ checksums) | **DDL** — reconstrói estrutura, NÃO dados | data no nome do arquivo |
-| Ledger de migrations | `docs/db/LEDGER_DATA_2026-12-15.sql` | histórico `schema_migrations` | snapshot 2026-12-15 |
+| Dump schema-only | `docs/db/BACKUP_SCHEMA_ONLY_2026-09-16.sql` (+ checksums) | **DDL** — reconstrói estrutura, NÃO dados | snapshot 2026-09-16 |
+| Ledger de migrations | `docs/db/LEDGER_DATA_2026-09-16.sql` | histórico `schema_migrations` | snapshot 2026-09-16 |
 | Código + edge functions | GitHub `main` | todo o código | cada merge |
 | Deploy frontend | Vercel (redeploy de qualquer commit) | site | cada commit |
 | Secrets de edge | Supabase — Edge Functions → Secrets | chaves de API de produção | manual (não versionado) |
@@ -39,12 +39,12 @@
 2. Se PITR ativo: Supabase → Backups → Restore para ponto anterior à migration.
 3. Se sem PITR: escrever migration corretiva, revisar, aplicar via
    `db-apply-migration.yml` (workflow_dispatch) — único caminho autorizado.
-4. Registrar pós-incidente em `docs/INCIDENTS/` (modelo `docs/POSTMORTEM_TEMPLATE.md`).
+4. Registrar pós-incidente: criar `docs/POSMORTEM_<data>.md` (padrão existente).
 
 ### 3.3 Perda total do projeto Supabase (cenário extremo)
 1. Criar projeto Supabase novo (mesma região).
-2. Restaurar DDL: aplicar o dump de schema mais novo (tabela do §1) via `psql -f` no projeto **novo** e vazio.
-   `supabase db push` é proibido neste projeto.
+2. Restaurar DDL: aplicar `docs/db/BACKUP_SCHEMA_ONLY_*.sql` via `psql -f`
+   (ou `supabase db push` em ordem — preferir o dump canônico).
 3. Restaurar ledger: `docs/db/LEDGER_DATA_*.sql`.
 4. Dados de usuários: só recuperáveis via backup Supabase/PITR — sem eles,
    perda total de dados transacionais (catálogo pode ser reingerido via
@@ -57,8 +57,8 @@
 
 ### 3.4 Comprometimento de credenciais
 1. Rotacionar em Supabase → Edge Functions → Secrets (afetadas).
-2. `service_role`/`anon` vazada: seguir `docs/RUNBOOKS/CREDENTIAL_ROTATION.md` §3.1 (criar chave
-   `sb_secret_` nova, trocar consumidores, só então apagar ou desativar a vazada).
+2. Rotacionar service_role/anon se vazadas: Supabase → Settings → API →
+   "Generate new keys" (atualiza o JWT secret — invalida sessões).
 3. Revogar tokens GitHub PAT usados em Actions (Settings → Secrets).
 4. Auditar `admin_audit_log` e `log_login_attempt` para atividade do período.
 
@@ -66,8 +66,7 @@
 
 - PO / aprovador de produção: Joaquim (adm01-debug)
 - Escalonamento: provedor Supabase (status.supabase.com), Vercel (status.vercel.com)
-- Meta de detecção: uptime-monitor (cron 30 min). O alerta de falha de deploy está desligado no GitHub
-  (conferido em 27/12/2026): ver o painel da Vercel.
+- Meta de detecção: uptime-monitor (cron 15min) + deploy-failure-alert (realtime)
 - Meta de restauração (RTO alvo): deploy ≤ 15 min (rollback Vercel) · banco
   conforme PITR (definir após confirmação do PO)
 

@@ -1,8 +1,7 @@
 # SCHEMA_REFERENCE.md — Banco Canônico PromoGifts (Gold/Medallion)
 
 > **Projeto:** `doufsxqlfjyuvxuezpln` — SSOT de produção (serve promogifts.com.br via Vercel).
-> **Sumário (§1) recontado em:** 2026-12-27 · **PostgreSQL:** 17.6 · **Tamanho:** 6.566 MB
-> **§2 a §9 são a auditoria de 2026-09-16** (números e achados daquela data; conferir antes de usar).
+> **Auditado em:** 2026-09-16 · **PostgreSQL:** 17.6 · **Tamanho:** 6.374 MB
 > **Método:** exclusivamente via `pg_catalog` / `information_schema`. **Read-only.** Nenhuma DDL executada.
 > **Gerado por:** sessão Claude (E04 de `docs/plans/PLANO_DBA_CORRECOES_MELHORIAS_50_ETAPAS_2026-09-16.md`)
 > **Substitui:** versão de 2026-07-16. Divergência medida > 5% em quase toda métrica — regenerado por completo, não remendado (regra do próprio documento, §10).
@@ -23,25 +22,20 @@ Toda query deste documento está em §8 e é reproduzível.
 
 ## 1. SUMÁRIO EXECUTIVO
 
-Contagem de 27/12/2026 por `pg_catalog` (colunas: `information_schema.columns` de `public`, com views).
-
 | Objeto | Qtd |
 |---|---|
-| Tabelas base (`public`) | **470** |
+| Tabelas base (`public`) | **383** |
 | Tabelas particionadas | 2 (`magazine_public_view_events`, `supplier_products_raw_history`) |
-| Colunas (`public`) | **8.840** |
-| Views | **211** |
+| Colunas (`public`) | **7.799** |
+| Views | **193** |
 | Materialized views | 12 |
-| Funções | **1.654** (825 SECURITY DEFINER) |
-| Policies RLS | **1.190** |
-| Triggers | 516 |
-| Índices | 1.485 |
-| Foreign keys | 478 |
+| Funções | **1.320** (563 SECURITY DEFINER) |
+| Policies RLS | **940** |
+| Triggers | 395 |
+| Índices | 1.182 |
+| Foreign keys | 405 |
 | Enums | 15 |
-| Cron jobs | **178** (164 ativos) |
-
-Extensões instaladas: 18. Em `public`: 0 tabelas sem RLS, 6 com RLS sem policy (negam tudo fora do
-`service_role`) e 0 funções `SECURITY DEFINER` sem `search_path`.
+| Cron jobs | **138** (136 ativos) |
 
 ### Comparativo com a auditoria anterior (2026-07-16 → 2026-09-16)
 
@@ -206,7 +200,7 @@ Contrato de colunas (`.security/public-views-columns.json`) e gate de drift
 não é vazamento de custo/PII, mas é superfície de integração/fiscal exposta a `anon` sem decisão
 registrada; status `REQUER-PO`, não corrigido nesta etapa (regra do plano: achado aqui é `[RO]`,
 correção é etapa `[REQUER-PO]` separada). Detalhe completo em
-`docs/arquivo/2026-09/E16_VIEWS_PUBLIC_SECDEF_2026-09-16.md`.
+`docs/E16_VIEWS_PUBLIC_SECDEF_2026-09-16.md`.
 
 ### ⚠️ P7 (NOVO, 2026-09-16) — SECDEF executáveis por `authenticated` (baseline histórica: 69 → 94)
 
@@ -370,7 +364,7 @@ WHERE n.nspname='public' AND p.prosecdef
 > **falso positivo**. Rodada real em 2026-09-17: a query antiga achou 57
 > jobs, mas só **6 tinham statements internos genuinamente múltiplos**
 > (os outros 51 eram wrapped-single-statement). Ver
-> `docs/arquivo/2026-09/E37_CRON_MULTISTATEMENT_2026-09-17.md`.
+> `docs/E37_CRON_MULTISTATEMENT_2026-09-17.md`.
 
 ```sql
 -- Query corrigida: para jobs "wrapped" em fn_cron_safe_run, conta quantas

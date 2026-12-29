@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -65,7 +64,6 @@ export default function PermissionsPage() {
     category: 'geral',
   });
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const fetchPermissions = useCallback(
     async (isCancelled: () => boolean = () => false) => {
@@ -119,8 +117,6 @@ export default function PermissionsPage() {
         if (error) throw error;
         toast({ title: 'Permissão criada com sucesso' });
       }
-      // A tela de papéis guarda o catálogo por 5 min; sem isto a nova fica fora do "Marcar todas".
-      queryClient.invalidateQueries({ queryKey: ['permissions-catalog'] });
       setIsDialogOpen(false);
       setEditingPermission(null);
       setFormData({ code: '', label: '', description: '', category: 'geral' });
@@ -157,7 +153,6 @@ export default function PermissionsPage() {
         throw new RlsDeniedError('Sem permissão para excluir permissões (somente dev).');
       }
       toast({ title: 'Permissão excluída com sucesso' });
-      queryClient.invalidateQueries({ queryKey: ['permissions-catalog'] });
       fetchPermissions();
     } catch (error: unknown) {
       toast({

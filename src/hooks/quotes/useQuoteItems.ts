@@ -2,7 +2,6 @@ import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { type QuoteItem, type QuoteItemPersonalization } from '@/hooks/quotes';
 import { type ExternalVariantStock } from '@/hooks/products';
-import { calcPersonalizationTotalCost } from '@/lib/quotes/templateTotal';
 
 interface Product {
   id: string;
@@ -16,26 +15,6 @@ interface Product {
   priceFreshnessThresholdDays?: number;
   categoryId?: string | null;
   categoryName?: string | null;
-}
-
-/**
- * Gravação sem local não tem configurador que a recalcule (vem de modelo antigo ou de
- * prefill): acompanha a quantidade pela regra oficial, o maior entre gravação e setup.
- */
-function withQuantity(item: QuoteItem, quantity: number): QuoteItem {
-  const personalizations = item.personalizations?.map((p) =>
-    p.location_code || p.supplier_engraved || !p.unit_cost
-      ? p
-      : {
-          ...p,
-          personalized_quantity: quantity,
-          total_cost: calcPersonalizationTotalCost(
-            { unitCost: p.unit_cost, setupCost: p.setup_cost },
-            quantity,
-          ),
-        },
-  );
-  return personalizations ? { ...item, quantity, personalizations } : { ...item, quantity };
 }
 
 export function useQuoteItems(initialItems: QuoteItem[] = []) {
@@ -78,7 +57,7 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
         );
         if (existingIndex >= 0) {
           const newItems = prev.map((item, idx) =>
-            idx === existingIndex ? withQuantity(item, item.quantity + 1) : item,
+            idx === existingIndex ? { ...item, quantity: item.quantity + 1 } : item,
           );
           setActiveItemIndex(existingIndex);
           setExpandedItems((p) => new Set(p).add(existingIndex));
@@ -131,9 +110,7 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
 
   const updateItemQuantity = useCallback((index: number, quantity: number) => {
     if (quantity < 1) return;
-    setItems((prev) =>
-      prev.map((item, idx) => (idx === index ? withQuantity(item, quantity) : item)),
-    );
+    setItems((prev) => prev.map((item, idx) => (idx === index ? { ...item, quantity } : item)));
   }, []);
 
   const updateItemPrice = useCallback((index: number, price: number) => {

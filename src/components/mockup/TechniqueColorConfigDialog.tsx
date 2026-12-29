@@ -57,10 +57,10 @@ interface TechniqueColorConfigDialogProps {
   techniqueName: string;
   techniqueCode?: string | null;
   detectedColors: DetectedColor[];
-  /** Máximo de cores que a técnica imprime; vazio = sem limite cadastrado. */
-  maxColors?: number | null;
   currentConfig?: TechniqueColorConfig | null;
   onConfirm: (config: TechniqueColorConfig) => void;
+  /** Teto de cores desta tecnica (cadastro do produto); `null` usa o padrao de 3. */
+  maxColors?: number | null;
 }
 
 export function TechniqueColorConfigDialog({
@@ -69,17 +69,14 @@ export function TechniqueColorConfigDialog({
   techniqueName,
   techniqueCode,
   detectedColors,
-  maxColors,
   currentConfig,
   onConfirm,
+  maxColors,
 }: TechniqueColorConfigDialogProps) {
   const category = useMemo(
     () => classifyTechnique(techniqueName, techniqueCode),
     [techniqueName, techniqueCode],
   );
-
-  const colorOptions = [1, 2, 3].filter((n) => n === 1 || !maxColors || n <= maxColors);
-  const highestOption = colorOptions[colorOptions.length - 1] ?? 1;
 
   // Local state for form
   const [laserTone, setLaserTone] = useState<LaserTone>(currentConfig?.laserTone || 'escuro');
@@ -92,10 +89,10 @@ export function TechniqueColorConfigDialog({
   useEffect(() => {
     if (open) {
       setLaserTone(currentConfig?.laserTone || 'escuro');
-      setColorCount(Math.min(currentConfig?.colorCount || 1, highestOption));
+      setColorCount(currentConfig?.colorCount || 1);
       setSelectedIndices(currentConfig?.selectedPantoneIndices ?? []);
     }
-  }, [open, currentConfig, highestOption]);
+  }, [open, currentConfig]);
 
   // When color count changes, trim selected indices if needed
   useEffect(() => {
@@ -228,17 +225,19 @@ export function TechniqueColorConfigDialog({
               <div className="space-y-2">
                 <Label className="text-sm font-medium">Quantidade de Cores</Label>
                 <div className="flex gap-2">
-                  {colorOptions.map((n) => (
-                    <Button
-                      key={n}
-                      variant={colorCount === n ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => setColorCount(n)}
-                      className="flex-1"
-                    >
-                      {n} {n === 1 ? 'cor' : 'cores'}
-                    </Button>
-                  ))}
+                  {[1, 2, 3]
+                    .filter((n) => !maxColors || n <= maxColors)
+                    .map((n) => (
+                      <Button
+                        key={n}
+                        variant={colorCount === n ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setColorCount(n)}
+                        className="flex-1"
+                      >
+                        {n} {n === 1 ? 'cor' : 'cores'}
+                      </Button>
+                    ))}
                 </div>
               </div>
 

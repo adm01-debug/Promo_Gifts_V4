@@ -51,27 +51,37 @@ describe('useIPValidation', () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
-    it('tries get-visitor-info again instead of asking a third party', async () => {
+    it('falls back to ipify when get-visitor-info fails', async () => {
       vi.mocked(supabase.functions.invoke).mockResolvedValueOnce({
         data: null,
         error: { message: 'Failed' },
       });
-
-      const { result } = renderHook(() => useIPValidation());
-
-      expect(await result.current.fetchCurrentIP()).toBe('1.2.3.4');
-      expect(mockFetch).not.toHaveBeenCalled();
-    });
-
-    it('returns null when both attempts fail', async () => {
-      vi.mocked(supabase.functions.invoke).mockResolvedValue({
-        data: null,
-        error: { message: 'Failed' },
+      mockFetch.mockResolvedValueOnce({
+        // eslint-disable-next-line @typescript-eslint/require-await
+        json: async () => ({ ip: '5.6.7.8' }),
       });
 
       const { result } = renderHook(() => useIPValidation());
+      const ip = await result.current.fetchCurrentIP();
 
-      expect(await result.current.fetchCurrentIP()).toBeNull();
+      expect(ip).toBe('5.6.7.8');
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://api.ipify.org?format=json',
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
+    });
+
+    it('returns null when both methods fail', async () => {
+      vi.mocked(supabase.functions.invoke).mockResolvedValueOnce({
+        data: null,
+        error: { message: 'Failed' },
+      });
+      mockFetch.mockRejectedValueOnce(new Error('Network error'));
+
+      const { result } = renderHook(() => useIPValidation());
+      const ip = await result.current.fetchCurrentIP();
+
+      expect(ip).toBeNull();
     });
   });
 

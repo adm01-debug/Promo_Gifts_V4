@@ -86,18 +86,13 @@ export async function resolveCrmSellerId(
   if (!userEmail) {
     return { ok: false, status: 403, error: "Usuário sem e-mail para mapeamento no CRM" };
   }
-  // Sem diferença de maiúscula no banco; a igualdade exata é conferida depois de normalizar.
-  const normalizedEmail = userEmail.trim().toLowerCase();
-  const { data: candidates, error } = await crm
+  const { data, error } = await crm
     .from("users")
-    .select("id,email")
-    .ilike("email", normalizedEmail.replace(/[%_*\\]/g, (c) => `\\${c}`))
+    .select("id")
+    .eq("email", userEmail.trim().toLowerCase())
     .eq("is_active", true)
     .eq("is_vendedor", true)
-    .limit(10);
-  const data = candidates?.filter(
-    (row: { email?: string }) => String(row.email).trim().toLowerCase() === normalizedEmail,
-  );
+    .limit(2);
   if (error) return { ok: false, status: 500, error: "Falha ao mapear vendedor no CRM" };
   if (!data || data.length === 0) return { ok: false, status: 403, error: "Vendedor não mapeado no CRM" };
   if (data.length > 1 || typeof data[0]?.id !== "number") {

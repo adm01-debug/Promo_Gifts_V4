@@ -129,8 +129,6 @@ export function MyClientsWidget() {
     queryKey: ['my-clients-widget', userId],
     enabled: !!userId,
     staleTime: 60_000,
-    // Voltar ao painel depois de salvar um orçamento não pode mostrar a lista antiga.
-    refetchOnMount: 'always',
     initialPageParam: { q: null, o: null, qDone: false, oDone: false } as ClientsPageParam,
     queryFn: async ({ pageParam }) => {
       if (!userId) return { quotes: [], orders: [] };

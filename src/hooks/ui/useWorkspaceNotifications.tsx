@@ -5,6 +5,7 @@ import { untypedFrom } from '@/lib/supabase-untyped';
 import { useAuth } from '@/contexts/AuthContext';
 import { notificationsMetrics, type FetchSource } from '@/lib/notifications-metrics';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+
 import { logger } from '@/lib/logger';
 export interface WorkspaceNotification {
   id: string;
@@ -14,7 +15,6 @@ export interface WorkspaceNotification {
   type: 'error' | 'info' | 'success' | 'warning';
   category: string;
   is_read: boolean;
-  idempotency_key?: string | null;
   action_url: string | null;
   metadata: Record<string, unknown>;
   created_at: string;

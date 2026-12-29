@@ -7,6 +7,9 @@ import {
 import { hasKnownKitPrice } from './pricing-availability';
 import type { CompatibilityResult, KitBox, KitItem } from './types';
 
+/** Caixa sem estoque: so quando o catalogo diz zero (ausente ou nao consultado nao e zero). */
+export const isBoxOutOfStock = (box: Pick<KitBox, 'stock'>): boolean => box.stock === 0;
+
 export type BoxRecommendationStatus = 'compatible' | 'incompatible' | 'inconclusive';
 
 export interface BoxRecommendation {
@@ -15,8 +18,6 @@ export interface BoxRecommendation {
   compatibility: CompatibilityResult;
   usagePercent: number;
   availableVolume: number;
-  /** Peso da composição em gramas; ausente se algum item não informa peso. */
-  compositionWeight?: number;
 }
 
 /**
@@ -26,11 +27,6 @@ export interface BoxRecommendation {
  * passed. Missing measurements remain explicitly inconclusive.
  */
 export function evaluateBoxForItems(box: KitBox, items: KitItem[]): BoxRecommendation {
-  const compositionWeight =
-    items.length > 0 && items.every((item) => (item.weight ?? 0) > 0)
-      ? items.reduce((total, item) => total + (item.weight ?? 0) * item.quantity, 0)
-      : undefined;
-
   if (items.length === 0) {
     return {
       box,
@@ -61,7 +57,6 @@ export function evaluateBoxForItems(box: KitBox, items: KitItem[]): BoxRecommend
           box.internalVolume,
         ),
         availableVolume: Math.max(0, calculateUsableVolume(box) - calculateTotalItemsVolume(items)),
-        compositionWeight,
       };
     }
     hasUnverifiedCompatibility ||= compatibility.confidence !== 'verified';
@@ -92,7 +87,6 @@ export function evaluateBoxForItems(box: KitBox, items: KitItem[]): BoxRecommend
         },
     usagePercent,
     availableVolume: Math.max(0, usableVolume - totalVolume),
-    compositionWeight,
   };
 }
 
@@ -102,15 +96,9 @@ const STATUS_RANK: Record<BoxRecommendationStatus, number> = {
   incompatible: 2,
 };
 
-/** Estoque desconhecido não é estoque zero: só o zero confirmado conta. */
-export function isBoxOutOfStock(box: KitBox): boolean {
-  return typeof box.stock === 'number' && box.stock <= 0;
-}
-
 /**
- * Order recommendations deterministically: incompatible options last, then
- * boxes without stock below the ones that can be shipped (they stay listed),
- * then verified fits before incomplete data. Within a status:
+ * Order recommendations deterministically: verified fits first, then
+ * incomplete data, and finally incompatible options. Within a status:
  *
  * 1. a box whose useful load covers the composition wins over one that does not
  *    (an over-ceiling box is a recommendation the seller cannot ship);
@@ -120,8 +108,8 @@ export function isBoxOutOfStock(box: KitBox): boolean {
  * Weight is a tie-breaker only: a box without a registered ceiling is not
  * demoted, so missing data never pretends to be a negative fact.
  *
- * The quantity-aware stock check still happens in `useKitStockValidation`, when
- * the seller confirms the kit.
+ * Stock is the last tie-breaker: a box with zero stock sinks but never leaves
+ * the list, and missing stock data never demotes.
  */
 export function rankBoxesForItems(boxes: KitBox[], items: KitItem[]): BoxRecommendation[] {
   const itemsWeightGrams = items.reduce(
@@ -134,17 +122,18 @@ export function rankBoxesForItems(boxes: KitBox[], items: KitItem[]): BoxRecomme
     return itemsWeightGrams <= box.maxWeight! ? 0 : 2;
   };
 
+  // Caixa zerada no catalogo desce, mas nunca some da lista (regra R5b).
+  const stockRank = (box: KitBox): number => (isBoxOutOfStock(box) ? 1 : 0);
+
   return boxes
     .map((box) => evaluateBoxForItems(box, items))
     .sort((left, right) => {
-      const availabilityDifference =
-        Number(left.status === 'incompatible') - Number(right.status === 'incompatible') ||
-        Number(isBoxOutOfStock(left.box)) - Number(isBoxOutOfStock(right.box));
-      if (availabilityDifference !== 0) return availabilityDifference;
       const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status];
       if (statusDifference !== 0) return statusDifference;
       const weightDifference = weightRank(left.box) - weightRank(right.box);
       if (weightDifference !== 0) return weightDifference;
+      const stockDifference = stockRank(left.box) - stockRank(right.box);
+      if (stockDifference !== 0) return stockDifference;
       const occupancyDifference =
         Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70);
       if (occupancyDifference !== 0) return occupancyDifference;
@@ -154,7 +143,10 @@ export function rankBoxesForItems(boxes: KitBox[], items: KitItem[]): BoxRecomme
     });
 }
 
-/** Motivos exibidos junto da caixa recomendada. */
+/**
+ * Motivos curtos que explicam por que a caixa e a melhor estimativa: o texto
+ * precisa continuar verdadeiro mesmo quando a ordem da lista muda.
+ */
 export function describeBestBox(
   best: BoxRecommendation | null,
   compatible: BoxRecommendation[],
@@ -166,7 +158,10 @@ export function describeBestBox(
   const isCheapest =
     hasKnownKitPrice(best.box) &&
     compatible.every(
-      (r) => r.box.id === best.box.id || !hasKnownKitPrice(r.box) || r.box.price >= best.box.price,
+      (entry) =>
+        entry.box.id === best.box.id ||
+        !hasKnownKitPrice(entry.box) ||
+        entry.box.price >= best.box.price,
     );
   if (isCheapest && compatible.length > 1) reasons.push('Menor preço entre as compatíveis');
   return reasons.slice(0, 3);

@@ -1,4 +1,3 @@
-import { StorageImage } from '@/components/common/StorageImage';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -28,7 +27,7 @@ export function BasicDataTab({ form }: BasicDataTabProps) {
         <div className="relative shrink-0">
           {form.logoUrl ? (
             <div className="relative h-20 w-20 overflow-hidden rounded-lg border border-border bg-muted">
-              <StorageImage
+              <img
                 src={form.logoUrl}
                 alt="Logo"
                 className="h-full w-full object-contain"

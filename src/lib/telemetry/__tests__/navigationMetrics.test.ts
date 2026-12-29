@@ -73,20 +73,3 @@ describe('navigationMetrics — kill switch e flag', () => {
     expect(mod.normalizeRoute('/estoque')).toBe('/estoque');
   });
 });
-
-describe('navigationMetrics — SLO de login', () => {
-  it('envia 1 para login que entrou e 0 para falha', async () => {
-    (import.meta.env as Record<string, unknown>).VITE_ENABLE_NAV_METRICS = 'true';
-    const mod = await loadModule();
-    const { captureMessage } = await import('@/lib/sentry');
-    vi.mocked(captureMessage).mockClear();
-
-    mod.recordLoginOutcome(true);
-    mod.recordLoginOutcome(false);
-
-    expect(vi.mocked(captureMessage).mock.calls.map((c) => [c[0], c[2]?.value])).toEqual([
-      ['nav.metric.login', 1],
-      ['nav.metric.login', 0],
-    ]);
-  });
-});

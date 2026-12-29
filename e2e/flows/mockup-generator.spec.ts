@@ -62,7 +62,7 @@ test.describe('Mockup Generator - Full E2E Suite', () => {
 
   test('should handle loading states and skeletons during data fetch', async ({ page }) => {
     // We can simulate slow loading by intercepting the CRM fetch
-    await page.route('**/functions/v1/crm-db-bridge*', async route => {
+    await page.route('**/functions/v1/crm-companies*', async route => {
       await new Promise(resolve => setTimeout(resolve, 1000));
       await route.continue();
     });

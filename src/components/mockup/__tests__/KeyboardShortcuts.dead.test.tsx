@@ -97,12 +97,6 @@ describe('useKeyboardShortcuts depois da limpeza', () => {
     pressKey({ key: 'Enter', ctrlKey: true });
     expect(onGenerate).not.toHaveBeenCalled();
   });
-
-  it('não dispara outra geração enquanto a anterior ainda roda', () => {
-    const { onGenerate } = renderShortcuts({ isLoading: true });
-    pressKey({ key: 'Enter', ctrlKey: true });
-    expect(onGenerate).not.toHaveBeenCalled();
-  });
 });
 
 describe('atalhos destrutivos removidos (Esc, Ctrl+R, Ctrl+D) continuam fora', () => {

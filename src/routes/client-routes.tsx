@@ -7,7 +7,6 @@ import {
   CustomizableDashboard,
   Index,
   NotFound,
-  ProfilePage,
 } from './lazy-pages';
 
 /**
@@ -27,7 +26,7 @@ export const homeAndClientRoutes = (
     <Route path="/admin/temas" element={<AdminTemasPage />} />
 
     {/* Redirects */}
-    <Route path="/configuracoes" element={<Navigate to="/perfil" replace />} />
+    <Route path="/configuracoes" element={<Navigate to="/admin/usuarios" replace />} />
     <Route path="/admin/personalizacao" element={<Navigate to="/admin/cadastros" replace />} />
     <Route path="/cadastro-produtos" element={<Navigate to="/admin/cadastros" replace />} />
     <Route path="/cadastro-gravacao" element={<Navigate to="/admin/cadastros" replace />} />
@@ -45,8 +44,8 @@ export const homeAndClientRoutes = (
     <Route path="/clientes" element={<ClientsPage />} />
     <Route path="/clientes/:id" element={<ClientDetailPage />} />
 
-    {/* Dados da própria pessoa */}
-    <Route path="/perfil" element={<ProfilePage />} />
+    {/* Redirects legados */}
+    <Route path="/perfil" element={<Navigate to="/admin/usuarios" replace />} />
   </>
 );
 

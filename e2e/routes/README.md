@@ -4,10 +4,10 @@ Cobertura por rota crítica do app, organizada em 4 áreas:
 
 | Pasta                  | Auth?      | Project Playwright   |
 |------------------------|------------|----------------------|
-| `routes/public/`       | Não        | `chromium-public`    |
-| `routes/app/`          | Sim        | `chromium-authed`    |
-| `routes/quotes/`       | Sim        | `chromium-authed`    |
-| `routes/admin/`        | Sim+admin  | `chromium-authed`    |
+| `routes/public/`       | Não        | `routes-public`      |
+| `routes/app/`          | Sim        | `routes-authed`      |
+| `routes/quotes/`       | Sim        | `routes-authed`      |
+| `routes/admin/`        | Sim+admin  | `routes-authed`      |
 
 ## Convenção oficial (arquivo + describe/it + tags)
 
@@ -85,12 +85,12 @@ Tudo via `e2e/routes/_shared.ts` com `page.route()` (sem rede real). Helpers:
 ## Como rodar
 
 ```bash
+# Tudo
+npx playwright test --project=routes-public --project=routes-authed
+
 # Só pública
-npx playwright test e2e/routes/public --project=chromium-public
+npx playwright test e2e/routes/public
 
-# Autenticadas
-npx playwright test e2e/routes/app e2e/routes/quotes e2e/routes/admin --project=chromium-authed
-
-# Mobile
-npx playwright test e2e/routes --project=mobile-chrome
+# Só mobile
+npx playwright test --project=routes-mobile
 ```

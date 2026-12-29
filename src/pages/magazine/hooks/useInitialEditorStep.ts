@@ -3,18 +3,9 @@
  * (revista completa abre na geração). Roda uma única vez por montagem.
  * `skip` (ex.: `?applyTemplate`) tem precedência: aquele fluxo já escolhe o passo.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Magazine } from '@/types/magazine';
 import { resolveInitialStep, type StepId } from '../utils/stepValidation';
-import { reportEditorStep } from '../utils/editorStepStore';
-
-/** Passo do editor; cada mudança fica registrada para o relatório de erro. */
-export function useEditorStep(magazineId: string | undefined) {
-  const state = useState<StepId>('identity');
-  const [step] = state;
-  useEffect(() => reportEditorStep(magazineId, step), [magazineId, step]);
-  return state;
-}
 
 export function useInitialEditorStep(
   magazine: Magazine | null | undefined,

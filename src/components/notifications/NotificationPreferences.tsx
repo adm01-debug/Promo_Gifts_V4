@@ -7,7 +7,6 @@ import {
   notificationPreferenceService,
   type UserNotificationPreference,
 } from '@/services/notificationPreferenceService';
-import { PushDevicesCard } from '@/components/notifications/PushDevicesCard';
 import { toast } from 'sonner';
 
 const CATEGORIES = [
@@ -70,11 +69,7 @@ export function NotificationPreferences() {
     type: 'in_app_enabled' | 'push_enabled',
     value: boolean,
   ) {
-    const current = preferences.find((p) => p.category === category);
-    // Os dois valores vão juntos: a coluna de push nasce desligada no banco, e a tela mostra ligada.
     const success = await notificationPreferenceService.updatePreference(category, {
-      in_app_enabled: current?.in_app_enabled ?? true,
-      push_enabled: current?.push_enabled ?? true,
       [type]: value,
     });
     if (success) {
@@ -109,7 +104,6 @@ export function NotificationPreferences() {
 
   return (
     <div className="space-y-6">
-      <PushDevicesCard />
       <div className="grid gap-6">
         {CATEGORIES.map((cat) => {
           const pref = preferences.find((p) => p.category === cat.id) || {

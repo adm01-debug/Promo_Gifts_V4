@@ -7,8 +7,6 @@ import { useExternalCategoriesQuery } from '@/hooks/products/useExternalCategori
 import { useSupplierNames } from '@/hooks/products/useSupplierNames';
 import { toTitleCase } from '@/lib/textUtils';
 import { X } from 'lucide-react';
-import { describeAttributeFilters } from '@/components/filters/filter-panel/attributeFilters';
-import { defaultFilters } from '@/components/filters/filter-panel/types';
 
 interface CatalogActiveFiltersProps {
   filters: FilterState;
@@ -314,13 +312,6 @@ export const CatalogActiveFilters = memo(
           )}
         {filters.onSale &&
           rmBadge('🔥 Em promoção', () => setFilters({ ...filters, onSale: false }), 'on-sale')}
-        {describeAttributeFilters(filters).map((chip) =>
-          rmBadge(
-            `${chip.label}: ${chip.value}`,
-            () => setFilters({ ...filters, [chip.key]: defaultFilters[chip.key] }),
-            chip.key,
-          ),
-        )}
         {filters.hasCommercialPackaging &&
           rmBadge(
             '🎁 Emb. comercial',

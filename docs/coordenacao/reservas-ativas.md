@@ -1,6 +1,6 @@
-# Reservas Ativas (ledger vivo)
+# Reservas Ativas (ledger vivo — protocolo multiagente §3)
 
-> Arquivo vivo, sem sufixo de data. Regras em `../agentes/regras-de-trabalho.md`.
+> Arquivo vivo, sem sufixo de data. Regras em `../PROTOCOLO_MULTIAGENTE_2026-08-29.md`.
 > TTL padrão: 48 h. Reserva expirada está liberada. Este ledger é informativo e não substitui
 > CODEOWNERS nem autorizações.
 

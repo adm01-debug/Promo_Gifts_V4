@@ -6,6 +6,7 @@ import { getCdnUrl } from '@/utils/image-utils';
 type Props = {
   mg: Pick<
     ReturnType<typeof useMockupGenerator>,
+    | 'areasPhotoBase'
     | 'activeArea'
     | 'getProductImage'
     | 'personalizationAreas'
@@ -21,7 +22,7 @@ export function AreaPhotoPicker({ mg }: Props) {
   if (!activeArea || !productSelection || !base || personalizationAreas.length < 2) return null;
   const photos = getMockupVariantPhotos(productSelection.variant, productSelection.product);
   if (photos.length < 2) return null;
-  const current = mg.getProductImage(activeArea);
+  const current = mg.areasPhotoBase()[activeArea.id];
 
   return (
     <div role="group" aria-label={`Foto da área ${activeArea.name}`} className="space-y-1.5">

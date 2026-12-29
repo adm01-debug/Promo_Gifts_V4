@@ -8,7 +8,7 @@
  * (`receive-crm-callback`), que roda no servidor e não passa por este guarda.
  *
  * Por isso o usuário do Gifts não pode gravar `approved`, `rejected` ou
- * `converted`, nem converter em pedido.
+ * `converted`, nem converter em pedido, nem gerar link de aprovação por clique.
  * As telas e funções antigas continuam no código, desligadas por este módulo.
  */
 import { RlsDeniedError } from '@/lib/security/sanitize-error';
@@ -20,6 +20,10 @@ export const CHAMPIONS_OWNERSHIP_MESSAGE = 'Aprovação e pedido ficam no Promo 
 
 export const CHAMPIONS_OWNERSHIP_DETAIL =
   'A aprovação do cliente vale só por e-mail corporativo e é registrada no Promo Champions; o status chega aqui sozinho.';
+
+/** Mensagem para o cliente no portal público (ele não conhece o Champions). */
+export const CHAMPIONS_CLIENT_RESPONSE_MESSAGE =
+  'Para aprovar ou recusar este orçamento, responda por e-mail ao seu vendedor.';
 
 /**
  * Estende `RlsDeniedError` porque é uma recusa com mensagem segura para exibir:

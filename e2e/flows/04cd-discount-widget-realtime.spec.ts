@@ -3,7 +3,7 @@
  *
  * Cenário em UMA aba (admin que é seu próprio "seller"):
  *   1. Seed 1+ pending com seller_id = admin (helper já faz isso).
- *   2. Abre `/dashboard` que renderiza `MyDiscountRequestsWidget`.
+ *   2. Abre `/admin/dashboard` que renderiza `MyDiscountRequestsWidget`.
  *   3. Expande o card pending e confirma `data-status="pending"`.
  *   4. PATCH direto via REST (status='approved') usando JWT do localStorage.
  *   5. Sem reload, o widget deve refletir `data-status="approved"` em até 15s
@@ -35,7 +35,7 @@ test.describe("Discount widget — realtime update", () => {
     const { seed } = await setupDiscountAdmin(page, testInfo, { minPending: 1 });
     test.skip(seed.pendingTotal < 1, "Sem pending para atualizar");
 
-    await gotoAndSettle(page, "/dashboard");
+    await gotoAndSettle(page, "/admin/dashboard");
     const widget = page.getByTestId("my-discount-requests-widget");
     await expect(widget).toBeVisible({ timeout: 10_000 });
 

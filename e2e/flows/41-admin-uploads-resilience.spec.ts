@@ -5,7 +5,7 @@ test.describe('Admin Uploads & State Resilience', () => {
   test.use({ storageState: 'e2e/.auth/storageState.json' });
 
   test('should handle media uploads without duplicate requests and persist state', async ({ page }) => {
-    await page.goto('/admin/cadastros');
+    await page.goto('/admin/produtos');
     
     // Monitorar requests para detectar duplicatas
     const requests: string[] = [];

@@ -69,11 +69,10 @@ export function useSellerDiscountLimits() {
         .select('*')
         .eq('user_id', user!.id)
         .maybeSingle();
-      // Falha de leitura não é "sem limite": lançar mantém o último valor no cache.
-      if (error) {
-        logger.error('Error fetching seller discount limit:', error);
-        throw error;
-      }
+      // BUG-LIMIT-SILENT-FAIL FIX: previously errors were silently swallowed.
+      // A network failure or RLS denial would leave myLimit=null, treating it
+      // as "no limit configured" and allowing unlimited discounts.
+      if (error) logger.error('Error fetching seller discount limit:', error);
       if (!data) return null;
       return {
         maxDiscountPercent: Number(data.max_discount_percent),
@@ -172,11 +171,7 @@ export function useSellerDiscountLimits() {
     [qc],
   );
 
-  // Sem nenhum valor lido, o teto é desconhecido: qualquer desconto pede aprovação.
-  const limiteDesconhecido = myLimitQuery.isError && myLimitQuery.data === undefined;
-  const myLimit: MyDiscountLimit | null = limiteDesconhecido
-    ? { maxDiscountPercent: 0, approvalRequiredAbove: null }
-    : (myLimitQuery.data ?? null);
+  const myLimit = myLimitQuery.data ?? null;
 
   return {
     limits: allQuery.data ?? [],

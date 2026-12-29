@@ -34,9 +34,8 @@ export function useMockupTechniquesLoad(): MockupTechniquesLoadState {
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [techniquesError, setTechniquesError] = useState<string | null>(null);
 
-  // `isLoadingData` cobre só a primeira carga: ele troca o painel inteiro, e a repetição
-  // das técnicas não pode desmontar o que o vendedor já preencheu.
   const reloadTechniques = useCallback(async () => {
+    setIsLoadingData(true);
     try {
       const techniquesData = await loadMockupTechniques();
       setTechniques(techniquesData);

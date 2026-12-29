@@ -11,14 +11,26 @@ import {
   Undo2,
   Redo2,
   Check,
+  Library,
   Sparkles,
+  Package,
+  Gift,
+  Heart,
+  Star,
+  Crown,
+  Briefcase,
+  Coffee,
+  Laptop,
+  Leaf,
+  Trophy,
+  Users,
   AlertTriangle,
+  type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { KitCollaborationDialog } from '@/components/kit-builder/KitCollaborationDialog';
 import { Button } from '@/components/ui/button';
-import { getKitTemplateIcon } from '@/components/kit-library/kit-template-icons';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -43,8 +55,6 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { KitAIPromptDialog } from '@/components/kit-builder/KitAIPromptDialog';
-import { KitHeaderContext } from '@/components/kit-builder/KitHeaderContext';
-import { KitHeaderSecondaryActions } from '@/components/kit-builder/KitHeaderSecondaryActions';
 import { KitIdentityPicker } from '@/components/kit-builder/KitIdentityPicker';
 import { IdentitySuggestionButton } from '@/components/kit-builder/IdentitySuggestionButton';
 import { useRBAC } from '@/hooks/auth';
@@ -53,7 +63,6 @@ import type {
   KitAIComposition,
   KitAISuggestionBrief,
   KitBox,
-  KitBuilderFlow,
   KitBuilderStep,
   KitIdentity,
   KitItem,
@@ -69,6 +78,22 @@ const STEP_LABELS: Record<KitBuilderStep, string> = {
   summary: 'Resumo',
 };
 
+/** Lookup estático dos ícones do PRESET_ICONS — evita namespace import. */
+const ICON_MAP: Record<string, LucideIcon | undefined> = {
+  Package,
+  Gift,
+  Heart,
+  Star,
+  Crown,
+  Sparkles,
+  Briefcase,
+  Coffee,
+  Laptop,
+  Leaf,
+  Trophy,
+  Users,
+};
+
 interface KitBuilderHeaderProps {
   kitName: string;
   onKitNameChange: (name: string) => void;
@@ -79,13 +104,11 @@ interface KitBuilderHeaderProps {
   autoSaveError?: string | null;
   /**
    * True when the last autosave failed with a PostgreSQL serialization
-   * conflict (another user saved the same kit first). Reenviar repetiria o
-   * conflito: o caminho é recarregar o kit.
+   * conflict (another user saved the same kit first). The retry replays the
+   * pending snapshot against the revision the database now holds.
    */
   isConflictError?: boolean;
   onRetryAutoSave?: () => Promise<void> | void;
-  /** Recarrega o kit na versão que o banco tem (conflito de edição). */
-  onReloadKit?: () => void;
   hasContent: boolean;
   isExistingKit: boolean;
   canUndo: boolean;
@@ -114,9 +137,6 @@ interface KitBuilderHeaderProps {
   currentKitId?: string;
   /** Passo atual do wizard — alimenta o breadcrumb "Início > Kit Maker > <passo>". */
   currentStep: KitBuilderStep;
-  flow?: KitBuilderFlow;
-  onSwitchFlow?: (flow: KitBuilderFlow) => void;
-  onOpenGuide?: () => void;
 }
 
 export function KitBuilderHeader({
@@ -129,7 +149,6 @@ export function KitBuilderHeader({
   autoSaveError,
   isConflictError = false,
   onRetryAutoSave,
-  onReloadKit,
   hasContent,
   isExistingKit,
   canUndo,
@@ -149,9 +168,6 @@ export function KitBuilderHeader({
   templateId,
   currentKitId,
   currentStep,
-  flow,
-  onSwitchFlow,
-  onOpenGuide,
 }: KitBuilderHeaderProps) {
   const navigate = useNavigate();
   const { isAdmin } = useRBAC();
@@ -161,7 +177,7 @@ export function KitBuilderHeader({
 
   const identityColor = identity?.color || '#3B82F6';
   const identityIconName = identity?.icon || 'Package';
-  const IdentityIcon = getKitTemplateIcon(identityIconName);
+  const IdentityIcon = ICON_MAP[identityIconName] ?? Package;
 
   return (
     <header className="sticky top-0 z-30 border-b bg-card/80 backdrop-blur-md">
@@ -192,15 +208,9 @@ export function KitBuilderHeader({
           </BreadcrumbList>
         </Breadcrumb>
         <BackButton fallbackPath="/meus-kits" className="mb-2" />
-        <KitHeaderContext
-          currentStep={currentStep}
-          flow={flow}
-          onSwitchFlow={onSwitchFlow}
-          onOpenGuide={onOpenGuide}
-        />
 
         {/* TIER 1 — Identity */}
-        <div className="mb-3 flex flex-wrap items-center gap-3">
+        <div className="mb-3 flex items-center gap-3">
           <div
             className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-colors"
             style={{
@@ -267,8 +277,7 @@ export function KitBuilderHeader({
                   size="sm"
                   className="h-5 gap-1 border-warning/40 px-1.5 text-[10px] text-warning hover:text-warning"
                   onClick={() => {
-                    if (isConflictError) onReloadKit?.();
-                    else onRetryAutoSave?.();
+                    onRetryAutoSave?.();
                   }}
                   title={
                     isConflictError
@@ -277,7 +286,7 @@ export function KitBuilderHeader({
                   }
                   aria-label={
                     isConflictError
-                      ? 'Conflito de edição: recarregar o kit'
+                      ? 'Conflito de edição: tentar salvar novamente'
                       : 'Rascunho não salvo: tentar salvar novamente'
                   }
                   data-testid={
@@ -286,8 +295,7 @@ export function KitBuilderHeader({
                 >
                   {isConflictError ? (
                     <>
-                      <AlertTriangle className="h-2.5 w-2.5" /> Conflito de edição — recarregar o
-                      kit
+                      <AlertTriangle className="h-2.5 w-2.5" /> Conflito de edição — tentar novamente
                     </>
                   ) : (
                     <>
@@ -305,7 +313,7 @@ export function KitBuilderHeader({
           </div>
 
           {/* TIER 2 — Primary actions */}
-          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -357,17 +365,75 @@ export function KitBuilderHeader({
               }
             />
 
-            <KitHeaderSecondaryActions
-              onOpenLibrary={() => navigate('/meus-kits')}
-              onOpenCollaboration={currentKitId ? () => setCollaborationOpen(true) : undefined}
-              onSaveTemplate={
-                (isAdmin || templateId) && kitState && hasContent
-                  ? () => saveAsTemplate({ kitState, templateId })
-                  : undefined
-              }
-              isSavingTemplate={isSavingTemplate}
-              editingTemplate={!!templateId}
-            />
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate('/meus-kits')}
+                    className="gap-2"
+                    aria-label="Abrir biblioteca de kits"
+                  >
+                    <Library className="h-4 w-4" />
+                    <span className="hidden md:inline">Biblioteca</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Abrir biblioteca de kits</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
+            {currentKitId && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCollaborationOpen(true)}
+                      className="gap-2"
+                      aria-label="Abrir colaboração do kit"
+                      data-testid="kit-collaboration-trigger"
+                    >
+                      <Users className="h-4 w-4" />
+                      <span className="hidden md:inline">Colaboração</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Convidar colaboradores e ver comentários</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+
+            {isAdmin && kitState && hasContent && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => saveAsTemplate({ kitState, templateId })}
+                      disabled={isSavingTemplate}
+                      className="gap-2 border-primary/40 text-primary hover:bg-primary/10"
+                      aria-label="Salvar como template do sistema"
+                    >
+                      {isSavingTemplate ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-4 w-4" />
+                      )}
+                      <span className="hidden md:inline">
+                        {templateId ? 'Atualizar template' : 'Salvar como template'}
+                      </span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {templateId
+                      ? 'Atualizar template do sistema'
+                      : 'Salvar este kit como template do sistema (admin)'}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
 
             <Button
               variant={isValid && hasContent ? 'default' : 'outline'}

@@ -30,7 +30,7 @@ export interface SmCronJob {
 
 export interface SomarcasPipelineHealth {
   ts: string | null;
-  vault: { smSessionCookie: boolean };
+  vault: { jinaApiKey: boolean; smSessionCookie: boolean };
   bronze: { total: number; siteFailed: number; sitePending: number; lastScrapedAt: string | null };
   urlMap: { total: number; withUrl: number; coveragePct: number | null };
   gold: { totalProducts: number; withSiteUrl: number };
@@ -122,6 +122,7 @@ function parseSomarcas(raw: Record<string, unknown>): SomarcasPipelineHealth {
   return {
     ts: str(raw.ts),
     vault: {
+      jinaApiKey: vault.jina_api_key === 'ok',
       smSessionCookie: vault.sm_session_cookie === 'ok',
     },
     bronze: {
@@ -181,6 +182,7 @@ export function xbzAlerts(health: XbzPipelineHealth): string[] {
 /** Avisos legíveis da Só Marcas: segredo ausente, cron inativo e raspagem parada. */
 export function somarcasAlerts(health: SomarcasPipelineHealth, now: number = Date.now()): string[] {
   const alerts: string[] = [];
+  if (!health.vault.jinaApiKey) alerts.push('Segredo jina_api_key ausente no Vault.');
   if (!health.vault.smSessionCookie) alerts.push('Segredo sm_session_cookie ausente no Vault.');
   const inactive = health.cronJobs.filter((job) => !job.active).map((job) => job.name);
   if (inactive.length > 0) alerts.push(`Cron inativo: ${inactive.join(', ')}.`);

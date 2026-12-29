@@ -46,6 +46,9 @@ export interface RouteEntry {
 export const PUBLIC_ROUTES: RouteEntry[] = [
   { path: "/login", area: "public", feature: "login", description: "Tela de login" },
   { path: "/reset-password", area: "public", feature: "reset-password", description: "Recuperação de senha" },
+  { path: `/approve/${SAMPLE_TOKEN}`, area: "public", feature: "quote-public-approval" },
+  { path: `/proposta/${SAMPLE_TOKEN}`, area: "public", feature: "quote-public-proposal" },
+  { path: `/kit/${SAMPLE_TOKEN}`, area: "public", feature: "kit-public" },
   { path: `/dossie/${SAMPLE_TOKEN}`, area: "public", feature: "dossier-public" },
 ];
 

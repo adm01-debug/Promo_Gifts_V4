@@ -7,7 +7,6 @@
  * Ctrl/Cmd + Shift + N → New quote
  * Ctrl/Cmd + Shift + C → Open cart
  * ? → Help / Restart Tour
- * G K → Meus kits · G C → Coleções · G L → Favoritos
  *
  * Existing Alt shortcuts (sidebar): Alt+N novo orçamento, Alt+O orçamentos,
  *   Alt+R carrinhos, Alt+P produtos, Alt+F super filtro, Alt+M mockup, Alt+S simulador.
@@ -20,12 +19,6 @@ import { useNavigate } from 'react-router-dom';
 import { useOracleVoiceBridge } from '@/stores/oracleVoiceBridge';
 import { useSearchStore } from '@/stores/useSearchStore';
 import { useOptionalOnboardingContext } from '@/contexts/OnboardingContext';
-
-const GO_TO_ROUTES = new Map([
-  ['c', '/colecoes'],
-  ['k', '/meus-kits'],
-  ['l', '/favoritos'],
-]);
 
 interface ShortcutHandlers {
   onSearchFocus?: () => void;
@@ -59,18 +52,16 @@ export function useGlobalShortcuts(handlers?: ShortcutHandlers) {
       const isInput =
         target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
 
-      // G then K/C/L (within 800ms) → kits, coleções, favoritos — no modifier, ignored in inputs
+      // G then K (within 800ms) → open kit library — no modifier, ignored in inputs
       if (!isMod && !e.altKey && !e.shiftKey && !isInput) {
         if (e.key === 'g' || e.key === 'G') {
           lastGAtRef.current = Date.now(); // BUG-25 FIX: ref por instância
           return;
         }
-        const destino = GO_TO_ROUTES.get(e.key.toLowerCase());
-        if (destino && Date.now() - lastGAtRef.current < 800) {
+        if ((e.key === 'k' || e.key === 'K') && Date.now() - lastGAtRef.current < 800) {
           e.preventDefault();
           lastGAtRef.current = 0; // BUG-25 FIX: reset do ref por instância
-          // Na própria tela o atalho local já responde: não empilha histórico.
-          if (window.location.pathname !== destino) navigate(destino);
+          navigate('/meus-kits');
           return;
         }
       }

@@ -88,11 +88,7 @@ export function RamosAtividadeManager() {
     if (!alvo) return [];
     return alvo.tipo === 'ramo' ? alvo.segmentos.map((s) => s.id) : [alvo.segmento.id];
   }, [alvo]);
-  const {
-    contagens,
-    isLoading: conferindoVinculos,
-    isError: semConferencia,
-  } = useImpactoProdutos(idsAlvo);
+  const { contagens, isLoading: conferindoVinculos } = useImpactoProdutos(idsAlvo);
 
   const ramosOpcoes = useMemo(
     () => arvore.map((no) => ({ id: no.ramo.id, nome: no.ramo.nome })),
@@ -127,8 +123,7 @@ export function RamosAtividadeManager() {
   const excluindo = excluirRamo.isPending || excluirSegmento.isPending;
 
   const confirmarExclusao = async () => {
-    // Sem a contagem atual não se sabe o que a exclusão apagaria junto.
-    if (!alvo || semConferencia || conferindoVinculos) return;
+    if (!alvo) return;
     try {
       if (alvo.tipo === 'ramo') {
         await excluirRamo.mutateAsync(alvo.ramo.id);
@@ -292,11 +287,9 @@ export function RamosAtividadeManager() {
                       size="sm"
                       variant="ghost"
                       className="gap-1.5 text-destructive"
-                      // `no` pode estar recortado pela busca: a exclusão apaga o ramo inteiro.
-                      onClick={() => {
-                        const inteiro = arvore.find((a) => a.ramo.id === no.ramo.id) ?? no;
-                        setAlvo({ tipo: 'ramo', ramo: no.ramo, segmentos: inteiro.segmentos });
-                      }}
+                      onClick={() =>
+                        setAlvo({ tipo: 'ramo', ramo: no.ramo, segmentos: no.segmentos })
+                      }
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Excluir
@@ -414,19 +407,15 @@ export function RamosAtividadeManager() {
           alvo
             ? `${alvo.tipo === 'ramo' ? alvo.ramo.nome : `"${alvo.segmento.nome}" em ${alvo.ramo.nome}`}${
                 conferindoVinculos ? ' — conferindo vinculos de produto...' : ''
-              }${
-                semConferencia && !conferindoVinculos
-                  ? ' — não foi possível conferir os vínculos de produto. Feche e tente de novo.'
-                  : ''
               }`
             : undefined
         }
-        confirmLabel={semConferencia ? 'Fechar' : 'Excluir'}
-        variant={semConferencia ? 'warning' : 'destructive'}
+        confirmLabel="Excluir"
+        variant="destructive"
         loading={conferindoVinculos || excluindo}
         testId="ramos-exclusao"
         impactPreview={
-          conferindoVinculos || semConferencia
+          conferindoVinculos
             ? undefined
             : { title: 'Isso sera apagado em cascata:', items: linhasImpacto }
         }

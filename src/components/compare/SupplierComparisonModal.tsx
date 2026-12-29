@@ -205,7 +205,7 @@ export function SupplierComparisonModal({
         data: filteredProducts.map((row) => ({
           supplier: row.product.supplier?.name ?? '—',
           price: row.product.price,
-          moq: row.product.minQuantity ?? row.effectiveMOQ, // o mínimo do fornecedor da linha
+          moq: row.effectiveMOQ,
           stock: row.product.stock,
           leadTime: row.leadTimeDays ?? '',
           score: row.score,

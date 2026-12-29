@@ -9,7 +9,6 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { HelmetProvider } from 'react-helmet-async';
 import { ProductsProvider } from '@/contexts/ProductsContext';
 import { AriaLiveProvider } from '@/components/a11y/AriaLive';
-import { rememberMockupRecord } from '@/lib/mockup-document';
 
 const { mockKeyboardShortcuts, mockTechnique } = vi.hoisted(() => ({
   mockKeyboardShortcuts: vi.fn(),
@@ -719,17 +718,12 @@ describe('Mockup Deletion Flow', () => {
       saveMockupToHistory: vi.fn().mockResolvedValue('record-static-1'),
     });
 
-    rememberMockupRecord('https://example.com/saved.png', {
-      id: '65f0e100abcdef123456',
-      created_at: '2026-03-05T15:00:00Z',
-    });
-
     renderWithProviders(<MockupGenerator />);
 
     await screen.findByTestId('logo-editor');
     expect(screen.getByText('Verso')).toBeInTheDocument();
     expect(screen.getByTestId('layout-capture')).toHaveTextContent(
-      '65f0e100abcdef123456:MK-20260305-65F0E100:Empresa Exemplo',
+      '65f0e100abcdef123456:MK-65F0E100ABCD:Empresa Exemplo',
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }));

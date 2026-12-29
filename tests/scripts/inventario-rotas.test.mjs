@@ -2,7 +2,7 @@
 // proprias, de wrapper e herdadas do AppRoutes.tsx; marca harness de dev; acha dados por acesso a tabela.
 import { describe, expect, it } from 'vitest';
 
-import { componentesDoLocal, dadosDe, edgesChamadasNoCodigo, extrairRotas, guardasDosGrupos, segredosViaResolver, testesDaRota } from '../../scripts/inventario/gerar-rotas.mjs';
+import { componentesDoLocal, dadosDe, edgesChamadasNoCodigo, extrairRotas, guardasDosGrupos, segredosViaResolver } from '../../scripts/inventario/gerar-rotas.mjs';
 
 const APP = `
 export function AppRoutes() {
@@ -155,25 +155,5 @@ const d = await getCredential('EXTERNAL_PROMOBRIND_URL');
     expect([...segredosViaResolver(code)].sort()).toEqual([
       'BITRIX24_TOKEN', 'EXTERNAL_CRM_ANON_KEY', 'EXTERNAL_CRM_URL', 'EXTERNAL_PROMOBRIND_URL', 'LOVABLE_API_KEY', 'OUTRO_TOKEN',
     ]);
-  });
-});
-
-describe('testesDaRota', () => {
-  const testes = [
-    { arquivo: 'e2e/orcamento.spec.ts', e2e: true, code: "await page.goto('/orcamentos/123?aba=itens');", importa: [] },
-    { arquivo: 'e2e/lista.spec.ts', e2e: true, code: "await page.goto('/orcamentos');", importa: [] },
-    { arquivo: 'src/pages/q/__tests__/View.test.tsx', e2e: false, code: '', importa: ['/r/src/pages/q/View.tsx'] },
-  ];
-
-  it('casa o caminho com parâmetro e o teste que importa a tela', () => {
-    expect(testesDaRota('/orcamentos/:id', '/r/src/pages/q/View.tsx', testes)).toEqual([
-      'e2e/orcamento.spec.ts',
-      'src/pages/q/__tests__/View.test.tsx',
-    ]);
-  });
-
-  it('não confunde a lista com o detalhe e ignora a raiz', () => {
-    expect(testesDaRota('/orcamentos', null, testes)).toEqual(['e2e/lista.spec.ts']);
-    expect(testesDaRota('/', null, testes)).toEqual([]);
   });
 });

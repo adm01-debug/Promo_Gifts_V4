@@ -7,7 +7,6 @@
  */
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, ShoppingCart } from 'lucide-react';
-import { IntelligenceActionLists } from '@/components/admin/stock/IntelligenceActionLists';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -311,8 +310,6 @@ export default function RupturePurchasePlanPage() {
             )}
           </CardContent>
         </Card>
-
-        <IntelligenceActionLists />
       </div>
     </>
   );

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatRate, type StockVelocityRow } from '@/lib/stock/velocity';
+import type { StockVelocityRow } from '@/lib/stock/velocity';
 import { StockVelocityPanel } from '../StockVelocityPanel';
 
 const mock = vi.hoisted(() => {
@@ -11,21 +11,7 @@ const mock = vi.hoisted(() => {
     error: Error | null;
     stock: unknown[];
   } = { rows: [], isLoading: false, error: null, stock: [] };
-  const searchRow: StockVelocityRow = {
-    variant_id: 'var-longe',
-    product_id: 'prod-longe',
-    avg_daily_depletion_7d: 1,
-    avg_daily_depletion_30d: 1,
-    avg_daily_depletion_90d: 1,
-    raw_avg_depletion_30d: 1,
-    p99_cap_30d: 40,
-    was_capped: false,
-    total_depleted_7d: 7,
-    total_depleted_30d: 30,
-    total_depleted_90d: 90,
-    active_days_30d: 10,
-  };
-  return { state, searchRow, refetch: vi.fn() };
+  return { state, refetch: vi.fn() };
 });
 
 vi.mock('@/hooks/stock/useStockVelocity', () => ({
@@ -34,10 +20,6 @@ vi.mock('@/hooks/stock/useStockVelocity', () => ({
     isLoading: mock.state.isLoading,
     error: mock.state.error,
     refetch: mock.refetch,
-  }),
-  useStockVelocitySearch: (term: string) => ({
-    data: term === 'garrafa' ? [mock.searchRow] : undefined,
-    isError: false,
   }),
 }));
 
@@ -155,35 +137,5 @@ describe('StockVelocityPanel', () => {
     mock.state.isLoading = true;
     render(<StockVelocityPanel />);
     expect(screen.getByTestId('velocity-loading')).toBeInTheDocument();
-  });
-});
-
-describe('StockVelocityPanel — busca e limite de faixa', () => {
-  beforeEach(() => {
-    mock.state.rows = [row()];
-    mock.state.isLoading = false;
-    mock.state.error = null;
-    mock.state.stock = [
-      ...stockCache,
-      {
-        productId: 'prod-longe',
-        productName: 'Garrafa distante',
-        variants: [{ variantId: 'var-longe', colorName: 'Verde', currentStock: 3 }],
-      },
-    ];
-  });
-
-  it('acha produto fora do recorte de maior giro', async () => {
-    render(<StockVelocityPanel />);
-    await userEvent.type(screen.getByLabelText('Filtrar giro por variante'), 'garrafa');
-
-    expect(await screen.findByText('Garrafa distante')).toBeTruthy();
-  });
-
-  it('não arredonda 4,99 para 5 (a faixa é a de baixo)', () => {
-    expect(formatRate(4.99)).toBe('4.99');
-    expect(formatRate(4.2)).toBe('4.2');
-    expect(formatRate(0.999)).toBe('0.99');
-    expect(formatRate(12.04)).toBe('12');
   });
 });

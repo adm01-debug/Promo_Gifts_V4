@@ -3,16 +3,34 @@
  *
  * Só aparece na última página, entre os totais e as condições comerciais,
  * quando o vendedor marcou "mostrar ao cliente" (`showFreightPlanToClient`)
- * e o orçamento tem plano `ok` calculado. O cliente vê só os totais, o mesmo texto
- * que a tela mostra em "Como o cliente verá": sem caixas, códigos nem peças.
- * Cores inline, no mesmo padrão do restante da proposta.
+ * e o orçamento tem plano `ok` calculado. Usa <table> (html2canvas não
+ * suporta grid) e cores inline, no mesmo padrão do restante da proposta.
  */
 import type { FreightPlan } from '@/lib/freight';
-import { formatPlanForClient } from '@/lib/freight/format';
 
 const GREEN = '#00c853';
 
+function fmtKg(grams: number): string {
+  return `${(grams / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg`;
+}
+
+function fmtM3(m3: number): string {
+  return `${m3.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m³`;
+}
+
 export function ProposalFreightVolumes({ plan }: { plan: FreightPlan }) {
+  const codes = Object.entries(plan.totals.boxesByCode);
+  const rows = plan.volumes;
+  const boxTotalFor = (code: string): number =>
+    rows
+      .filter((v) => v.box.code === code)
+      .reduce((s, v) => s + v.items.reduce((a, i) => a + i.quantity, 0), 0);
+  // Sem caixas consolidadas… tem volumes por caixa: soma as quantidades das peças.
+  const boxRows =
+    codes.length > 0
+      ? codes.map(([code, qty]) => ({ code, qty: Math.max(qty, boxTotalFor(code)) }))
+      : rows.map((v) => ({ code: v.box.code, qty: v.items.reduce((a, i) => a + i.quantity, 0) }));
+
   return (
     <div style={{ marginTop: '14px' }}>
       <div
@@ -37,14 +55,76 @@ export function ProposalFreightVolumes({ plan }: { plan: FreightPlan }) {
           backgroundColor: '#fafafa',
         }}
       >
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '8px' }}>
+          <thead>
+            <tr>
+              <th
+                style={{
+                  textAlign: 'left',
+                  fontSize: '9px',
+                  fontWeight: 700,
+                  color: '#888',
+                  textTransform: 'uppercase',
+                  padding: '0 8px 4px 0',
+                }}
+              >
+                Caixa
+              </th>
+              <th
+                style={{
+                  textAlign: 'right',
+                  fontSize: '9px',
+                  fontWeight: 700,
+                  color: '#888',
+                  textTransform: 'uppercase',
+                  padding: '0 0 4px 8px',
+                }}
+              >
+                Quantidade
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {boxRows.map((row) => (
+              <tr key={row.code} style={{ borderBottom: '1px solid #eee' }}>
+                <td
+                  style={{
+                    fontSize: '10px',
+                    color: '#333',
+                    fontWeight: 600,
+                    padding: '4px 8px 4px 0',
+                  }}
+                >
+                  Caixa {row.code}
+                </td>
+                <td
+                  style={{
+                    fontSize: '10px',
+                    color: '#333',
+                    fontWeight: 600,
+                    textAlign: 'right',
+                    padding: '4px 0 4px 8px',
+                  }}
+                >
+                  {row.qty}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <div
           style={{
             fontSize: '10px',
             color: '#333',
             fontWeight: 600,
+            display: 'flex',
+            justifyContent: 'space-between',
+            borderTop: '2px solid #e8f5e9',
+            paddingTop: '6px',
           }}
         >
-          {formatPlanForClient(plan)}
+          <span>Peso total:&nbsp;{fmtKg(plan.totals.grossWeightG)}</span>
+          <span>Volume total:&nbsp;{fmtM3(plan.totals.volumeM3)}</span>
         </div>
         <p
           style={{

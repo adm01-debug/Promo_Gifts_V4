@@ -1,6 +1,6 @@
 import type { BoxFilters, KitBox, KitItem } from '@/lib/kit-builder';
 
-export type BoxSortMode = 'name' | 'occupancy' | 'price' | 'score' | 'size';
+export type BoxSortMode = 'occupancy' | 'price' | 'score' | 'name' | 'size';
 export type BoxViewMode = 'grid' | 'list';
 
 export interface BoxSelectorProps {
@@ -14,6 +14,8 @@ export interface BoxSelectorProps {
   allBoxes?: KitBox[];
   selectedBox: KitBox | null;
   kitItems?: KitItem[];
+  /** Nome do kit em montagem — vai na mensagem de apoio comercial. */
+  kitName?: string;
   isLoading: boolean;
   filters: BoxFilters;
   onFiltersChange: (filters: BoxFilters) => void;

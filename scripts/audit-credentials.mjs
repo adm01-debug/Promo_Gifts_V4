@@ -71,6 +71,7 @@ const USER_CREDENTIAL_PATTERNS = [
   /^BITRIX_/,
   /^CRM_/,
   /^RESEND_/,
+  /^VIRUSTOTAL_/,
   /^WEBHOOK_DISPATCHER_SECRET$/,
 ];
 

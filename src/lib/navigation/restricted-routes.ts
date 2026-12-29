@@ -47,6 +47,9 @@ export const DEV_ONLY_ROUTE_PREFIXES = [
 ] as const;
 
 /** Prefixos `/admin/*` administrativos (não técnicos) — exigem `admin` ou `dev`. */
+/** Telas exclusivas de quem tem `is_admin()` no banco (dev, admin ou manager). */
+export const STRICT_ADMIN_ROUTE_PREFIXES = ['/admin/usuarios', '/admin/cadastros'] as const;
+
 export const ADMIN_ONLY_ROUTE_PREFIXES = ['/admin/usuarios', '/admin/cadastros'] as const;
 
 /** Telas de `/admin` abertas também ao papel `coordenador`: só a aprovação de desconto. */
@@ -54,6 +57,11 @@ const COORDENADOR_ROUTE_PREFIXES = ['/admin/aprovacoes-desconto'] as const;
 
 export function isCoordenadorPath(pathname: string): boolean {
   return COORDENADOR_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** Exige `is_admin()` no banco: supervisor nao entra, mesmo sendo da area admin. */
+export function isStrictAdminPath(pathname: string): boolean {
+  return STRICT_ADMIN_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 export function isDevOnlyPath(pathname: string): boolean {

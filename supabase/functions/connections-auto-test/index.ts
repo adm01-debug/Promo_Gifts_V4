@@ -1,6 +1,4 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { withRequestLog } from "../_shared/with-request-log.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 // connections-auto-test: cron-driven (every 15min). Re-tests every active
 // connection in `external_connections` and updates last_test_* fields +
 // inserts a row in `connection_test_history` with triggered_by='cron'.
@@ -124,7 +122,7 @@ export async function processBatch<
   }));
 }
 
-Deno.serve(withRequestLog("connections-auto-test", async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -186,6 +184,11 @@ Deno.serve(withRequestLog("connections-auto-test", async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'auto_test_failed', logLabel: '[auto-test-fatal]' });
+    const msg = err instanceof Error ? err.message : "Erro";
+    console.error(JSON.stringify({ evt: "auto-test-fatal", error: msg }));
+    return new Response(JSON.stringify({ error: msg }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
-}));
+});

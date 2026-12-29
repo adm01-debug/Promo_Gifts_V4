@@ -47,23 +47,15 @@ const SSRF_BLOCKED_HOSTNAME = (hostname: string): boolean => {
     if (SSRF_BLOCKED_HOSTNAME(derivedIpv4)) return true;
   }
 
-  // As faixas privadas valem para endereço IPv4, não para nomes como 10.cdn.exemplo.com.
-  const isIpv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
-  if (
-    isIpv4 &&
-    (h.startsWith('127.') || // 127.0.0.0/8 loopback
-      h.startsWith('10.') || // 10.0.0.0/8 privada
-      h.startsWith('192.168.') || // 192.168.0.0/16 privada
-      /^172\.(1[6-9]|2\d|3[01])\./.test(h) || // 172.16-31.x privada
-      h.startsWith('169.254.')) // 169.254.0.0/16 link-local (metadados de nuvem)
-  ) {
-    return true;
-  }
-
   return (
     h === 'localhost' ||
     h === '0.0.0.0' ||
     h === '::1' ||
+    h.startsWith('127.') || // 127.0.0.0/8 loopback
+    h.startsWith('10.') || // 10.0.0.0/8 privada
+    h.startsWith('192.168.') || // 192.168.0.0/16 privada
+    /^172\.(1[6-9]|2\d|3[01])\./.test(h) || // 172.16-31.x privada
+    h.startsWith('169.254.') || // 169.254.0.0/16 link-local (metadados de nuvem)
     /^fe[89ab][0-9a-f]:/i.test(h) || // IPv6 link-local fe80::/10
     /\.(local|internal|corp|intranet|lan)$/i.test(h) // TLDs internos comuns
   );

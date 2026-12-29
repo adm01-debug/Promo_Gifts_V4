@@ -10,9 +10,6 @@ const authState = vi.hoisted(() => ({
   isLoading: false,
 }));
 
-vi.mock('@/components/legal/ConsentWithdrawalGate', () => ({
-  ConsentWithdrawalGate: ({ children }: { children: unknown }) => children,
-}));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => authState,
 }));

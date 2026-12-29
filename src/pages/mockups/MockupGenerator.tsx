@@ -21,15 +21,9 @@ import {
   type ClientBrandDisposition,
 } from '@/pages/mockups/mockup-generator/MockupToolbar';
 import { MockupEmptyState } from '@/pages/mockups/mockup-generator/MockupEmptyState';
-import { MockupBatchGrid } from '@/pages/mockups/mockup-generator/MockupBatchGrid';
-import { MockupHistoryError } from '@/pages/mockups/mockup-generator/MockupHistoryError';
 import { useKeyboardShortcuts } from '@/components/mockup/KeyboardShortcuts';
 import { GeneratingOverlay } from '@/components/mockup/GeneratingOverlay';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
-import { MissingDimensionsNotice } from '@/components/mockup/MissingDimensionsNotice';
-import { MissingPhotoNotice } from '@/pages/mockups/mockup-generator/MissingPhotoNotice';
-import { AreaPhotoPicker } from '@/pages/mockups/mockup-generator/AreaPhotoPicker';
-import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 import { useMockupGenerator } from '@/hooks/mockup';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTechniqueHandlers } from '@/pages/mockups/mockup-generator/MockupTechniqueHandlers';
@@ -39,11 +33,9 @@ import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 
 const log = createClientLogger('mockup-generator');
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { editorLimit } from '@/hooks/mockup/mockupGeneratorModel';
 import { useLayoutCaptureRequest } from '@/pages/mockups/mockup-generator/useLayoutCaptureRequest';
 import { useWizardNavigation } from '@/pages/mockups/mockup-generator/useWizardNavigation';
 import { useMockupCompletionStatus } from '@/pages/mockups/mockup-generator/useMockupCompletionStatus';
-import { useColorLimitConfirm } from '@/pages/mockups/mockup-generator/useColorLimitConfirm';
 
 // Lazy load heavy sub-components
 const LogoPositionEditor = lazyWithRetry(() =>
@@ -71,8 +63,10 @@ const OffscreenLayoutCapture = lazyWithRetry(() =>
     default: m.OffscreenLayoutCapture,
   })),
 );
-const MockupColorDialogs = lazyWithRetry(() =>
-  import('./mockup-generator/MockupColorDialogs').then((m) => ({ default: m.MockupColorDialogs })),
+const TechniqueColorConfigDialog = lazyWithRetry(() =>
+  import('@/components/mockup/TechniqueColorConfigDialog').then((m) => ({
+    default: m.TechniqueColorConfigDialog,
+  })),
 );
 const AIMockupAssistant = lazyWithRetry(() =>
   import('@/components/ai').then((m) => ({ default: m.AIMockupAssistant })),
@@ -127,8 +121,6 @@ export default function MockupGenerator() {
     setTechniqueColorConfig: mg.setTechniqueColorConfig,
   });
 
-  const colorLimit = useColorLimitConfirm(mg);
-  const missingPhoto = !!mg.selectedProduct && !isRealProductPhoto(mg.getProductImage());
   const handleTechniqueSelect = useCallback(
     (t: { id: string; name: string; code: string | null } | null) =>
       technique.handleTechniqueChange(t as unknown as MockupTechnique | null),
@@ -137,13 +129,10 @@ export default function MockupGenerator() {
   );
 
   useKeyboardShortcuts({
-    onGenerate: colorLimit.generate,
+    onGenerate: mg.generateMockup,
     onReset: mg.resetForm,
     onDownload: () => mg.downloadMockup(),
-    canGenerate:
-      !mockupBlocked &&
-      !missingPhoto &&
-      !!(mg.selectedTechnique && mg.selectedProduct && mg.hasLogo),
+    canGenerate: !mockupBlocked && !!(mg.selectedProduct && mg.selectedTechnique && mg.hasLogo),
     canDownload: !!mg.generatedMockup,
     isLoading: mg.isLoading,
     onStepChange: (step) => {
@@ -191,7 +180,7 @@ export default function MockupGenerator() {
   // Duas condições independentes, cada uma do seu dado: a imagem vem de
   // generatedMockup/generationError; o salvo segue o resultado EXIBIDO, com o
   // seu próprio rastreio (useMockupCompletionStatus).
-  const completion = useMockupCompletionStatus(mg, layoutCaptureRequest);
+  const completion = useMockupCompletionStatus(mg);
 
   return (
     <DiagnosticProfiler id="MockupGenerator">
@@ -212,7 +201,6 @@ export default function MockupGenerator() {
         isVisible={mg.isLoading}
         productName={mg.selectedProduct?.name}
         techniqueName={mg.selectedTechnique?.name}
-        onCancel={mg.cancelGeneration}
       />
 
       <div className="mx-auto -mt-3 w-full max-w-[1920px] animate-fade-in space-y-2 px-3 pb-24 pb-3 pt-0 sm:-mt-4 sm:space-y-3 sm:px-4 sm:pb-4 sm:pt-0 md:pb-6 lg:-mt-6 lg:px-6 xl:px-8">
@@ -243,11 +231,6 @@ export default function MockupGenerator() {
         )}
 
         <MockupSwitchNotice />
-
-        {mg.missingDimensions && mg.selectedProduct && (
-          <MissingDimensionsNotice product={mg.selectedProduct} />
-        )}
-        {missingPhoto && <MissingPhotoNotice />}
 
         {mg.showDraftRestoredNotice && (
           <Alert className="border-success/50 bg-success/10">
@@ -345,9 +328,8 @@ export default function MockupGenerator() {
                   }}
                   onTechniqueSelect={handleTechniqueSelect}
                   onClientSelect={(client) => {
-                    // Escolher o cliente depois de gerar (para o documento) é o mesmo projeto.
-                    if (mg.selectedClient) mg.resetProjectIdentity();
                     mg.setSelectedClient(client);
+                    mg.resetProjectIdentity();
                   }}
                   onReset={mg.resetForm}
                   activeAreaId={mg.activeAreaId}
@@ -367,7 +349,7 @@ export default function MockupGenerator() {
                   productLocations={mg.productLocations}
                   areaErrors={mg.areaErrors}
                   retryingAreaIds={mg.retryingAreaIds}
-                  onRetryArea={mockupBlocked ? undefined : mg.retryArea}
+                  onRetryArea={mg.retryArea}
                   logoColorAnalysis={mg.logoColorAnalysis}
                   artAttachments={mg.artAttachments}
                   onArtAttachmentsChange={mg.setArtAttachments}
@@ -375,10 +357,9 @@ export default function MockupGenerator() {
                 />
 
                 <div className="space-y-4 transition-all duration-300 lg:sticky lg:top-24 lg:self-start">
-                  <AreaPhotoPicker mg={mg} />
                   {mg.selectedProduct && mg.getProductImage() && mg.activeArea ? (
                     <LogoPositionEditor
-                      productImageUrl={mg.getProductImage(mg.activeArea) ?? ''}
+                      productImageUrl={mg.getProductImage() ?? ''}
                       logoPreview={mg.activeArea.logoPreview}
                       positionX={mg.activeArea.positionX}
                       positionY={mg.activeArea.positionY}
@@ -388,8 +369,16 @@ export default function MockupGenerator() {
                       logoScale={mg.activeArea.logoScale ?? 100}
                       techniqueCode={mg.selectedTechnique?.code}
                       techniqueName={mg.selectedTechnique?.name}
-                      maxWidth={editorLimit(mg.activeArea, mg.selectedTechnique, 'maxWidth')}
-                      maxHeight={editorLimit(mg.activeArea, mg.selectedTechnique, 'maxHeight')}
+                      maxWidth={
+                        mg.selectedTechnique && 'maxWidth' in mg.selectedTechnique
+                          ? (mg.selectedTechnique as { maxWidth: number | null }).maxWidth
+                          : null
+                      }
+                      maxHeight={
+                        mg.selectedTechnique && 'maxHeight' in mg.selectedTechnique
+                          ? (mg.selectedTechnique as { maxHeight: number | null }).maxHeight
+                          : null
+                      }
                       productHeightCm={
                         mg.selectedProduct?.dimensions?.height_cm ??
                         (mg.selectedProduct?.metadata?.height_mm
@@ -419,7 +408,7 @@ export default function MockupGenerator() {
                               ? {
                                   name: mg.selectedProduct.name,
                                   sku: mg.selectedProduct.sku,
-                                  imageUrl: mg.getProductImage(mg.activeArea) || undefined,
+                                  imageUrl: mg.getProductImage() || undefined,
                                   color: mg.productSelection?.colorName,
                                   colorHex: mg.productSelection?.colorHex,
                                   material: mg.selectedProduct.materials?.[0],
@@ -437,16 +426,16 @@ export default function MockupGenerator() {
                               ? {
                                   name: mg.selectedTechnique.name,
                                   code: mg.selectedTechnique.code,
-                                  maxWidth: editorLimit(
-                                    mg.activeArea,
-                                    mg.selectedTechnique,
-                                    'maxWidth',
-                                  ),
-                                  maxHeight: editorLimit(
-                                    mg.activeArea,
-                                    mg.selectedTechnique,
-                                    'maxHeight',
-                                  ),
+                                  maxWidth:
+                                    'maxWidth' in mg.selectedTechnique
+                                      ? (mg.selectedTechnique as { maxWidth: number | null })
+                                          .maxWidth
+                                      : null,
+                                  maxHeight:
+                                    'maxHeight' in mg.selectedTechnique
+                                      ? (mg.selectedTechnique as { maxHeight: number | null })
+                                          .maxHeight
+                                      : null,
                                   locationName:
                                     'locationName' in mg.selectedTechnique
                                       ? (mg.selectedTechnique as { locationName: string | null })
@@ -502,11 +491,9 @@ export default function MockupGenerator() {
                               }
                             }
                           }}
-                          onGenerateMockup={colorLimit.generate}
-                          isGeneratingMockup={mg.isLoading || !!mg.retryingAreaIds?.length}
-                          generationBlockedReason={
-                            blockedMessage ?? (missingPhoto ? NO_REAL_PHOTO_MESSAGE : null)
-                          }
+                          onGenerateMockup={mg.generateMockup}
+                          isGeneratingMockup={mg.isLoading}
+                          generationBlockedReason={blockedMessage}
                         />
                       }
                     />
@@ -531,15 +518,40 @@ export default function MockupGenerator() {
                     annotations={mg.mockupAnnotations}
                     onAnnotationsChange={mg.setMockupAnnotations}
                     generationError={mg.generationError}
-                    onRetryGenerate={mockupBlocked ? undefined : colorLimit.generate}
+                    onRetryGenerate={mg.generateMockup}
                     projectSave={completion.projectSave}
-                    sheet={completion.sheet}
                     projectResetCount={mg.projectResetCount}
                   />
 
-                  {/* O lote sempre vem junto de generatedMockup: sem amarrar os dois, limpar
-                      a marca ao trocar de cliente deixava os PNGs do anterior na tela. */}
-                  {mg.generatedMockup && <MockupBatchGrid mockups={mg.generatedBatchMockups} />}
+                  {/* A grade "Todas as áreas" é um anexo do preview: o lote sempre
+                      vem junto de generatedMockup (useMockupGenerator.ts:613-614).
+                      Sem amarrar as duas coisas, limpar a marca ao trocar de cliente
+                      deixava na tela os PNGs com a marca do cliente anterior. */}
+                  {mg.generatedMockup && mg.generatedBatchMockups.length > 1 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium text-muted-foreground">
+                        Todas as áreas ({mg.generatedBatchMockups.length})
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {mg.generatedBatchMockups.map((batch, idx) => (
+                          <div
+                            key={batch.areaId ?? idx}
+                            className="overflow-hidden rounded-lg border border-border/30 bg-card"
+                          >
+                            <img
+                              src={batch.url}
+                              alt={batch.areaName}
+                              className="aspect-square w-full object-contain"
+                              loading="lazy"
+                            />
+                            <div className="p-2 text-center">
+                              <p className="truncate text-[10px] font-medium">{batch.areaName}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <AIMockupAssistant
                     productName={mg.selectedProduct?.name}
@@ -571,25 +583,21 @@ export default function MockupGenerator() {
                 </div>
               }
             >
-              {mg.historyError && mg.mockupHistory.length === 0 ? (
-                <MockupHistoryError onRetry={mg.fetchHistory} />
-              ) : (
-                <MockupHistoryPanel
-                  mockupHistory={mg.mockupHistory}
-                  isLoading={mg.isLoadingHistory}
-                  clients={mg.historyClients}
-                  techniques={mg.techniques}
-                  onDelete={(id) => {
-                    mg.setMockupToDelete(id);
-                    mg.setDeleteDialogOpen(true);
-                  }}
-                  onDownload={(mockup) => mg.downloadMockup(mockup)}
-                  onLoadFromHistory={(mockup) => {
-                    mg.setGenerationError(null);
-                    mg.loadFromHistory(mockup);
-                  }}
-                />
-              )}
+              <MockupHistoryPanel
+                mockupHistory={mg.mockupHistory}
+                isLoading={mg.isLoadingHistory}
+                clients={mg.historyClients}
+                techniques={mg.techniques}
+                onDelete={(id) => {
+                  mg.setMockupToDelete(id);
+                  mg.setDeleteDialogOpen(true);
+                }}
+                onDownload={(mockup) => mg.downloadMockup(mockup)}
+                onLoadFromHistory={(mockup) => {
+                  mg.setGenerationError(null);
+                  mg.loadFromHistory(mockup);
+                }}
+              />
             </Suspense>
           </TabsContent>
         </Tabs>
@@ -615,13 +623,13 @@ export default function MockupGenerator() {
           onConfirm={mg.deleteMockup}
         />
 
-        <MockupColorDialogs
-          colorLimit={colorLimit}
+        <TechniqueColorConfigDialog
           open={technique.colorConfigDialogOpen}
           onOpenChange={technique.setColorConfigDialogOpen}
           currentConfig={mg.techniqueColorConfig}
           onConfirm={mg.setTechniqueColorConfig}
-          technique={mg.selectedTechnique}
+          techniqueName={mg.selectedTechnique?.name ?? ''}
+          techniqueCode={mg.selectedTechnique?.code}
           detectedColors={mg.logoColorAnalysis.colors || []}
         />
       </div>

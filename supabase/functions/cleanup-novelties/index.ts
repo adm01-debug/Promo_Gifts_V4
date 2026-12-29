@@ -1,15 +1,13 @@
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
-import { withRequestLog } from '../_shared/with-request-log.ts';
 import { getCredential } from '../_shared/credentials.ts';
 import { authorizeCron } from '../_shared/dispatcher-auth.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { alertStuckLoops } from './stuck-loop-alert.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 
 // CORS headers are now dynamic — use getCorsHeaders(req) inside the handler
 // See _shared/cors.ts for the centralized configuration
 
-Deno.serve(withRequestLog("cleanup-novelties", async (req) => {
+Deno.serve(async (req) => {
   // Cron: exige x-cron-secret para evitar chamadas diretas não autorizadas
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 });
   const cronAuth = await authorizeCron(req, {
@@ -51,7 +49,6 @@ Deno.serve(withRequestLog("cleanup-novelties", async (req) => {
     // de grandeza acima de qualquer lote diário de expiração, então nunca trunca
     // trabalho legítimo; só impede o giro infinito.
     const MAX_LOOP_PAGES = 1000;
-    const stuckLoops: string[] = [];
 
     // Utilitário: limpa um flag expirado em um banco específico, com paginação completa
     async function cleanExpiredFlag(
@@ -65,7 +62,6 @@ Deno.serve(withRequestLog("cleanup-novelties", async (req) => {
       let pageGuard = 0;
       while (true) {
         if (pageGuard++ >= MAX_LOOP_PAGES) {
-          stuckLoops.push(`${dbLabel}: ${flag}`);
           console.warn(
             `⚠️ [${dbLabel}] ${flag}: limite de ${MAX_LOOP_PAGES} páginas atingido — abortando laço (possível UPDATE falhando em loop)`,
           );
@@ -128,7 +124,6 @@ Deno.serve(withRequestLog("cleanup-novelties", async (req) => {
       let pnPageGuard = 0;
       while (true) {
         if (pnPageGuard++ >= MAX_LOOP_PAGES) {
-          stuckLoops.push('product_novelties');
           console.warn(
             `⚠️ product_novelties: limite de ${MAX_LOOP_PAGES} páginas atingido — abortando laço (possível UPDATE falhando em loop)`,
           );
@@ -222,8 +217,6 @@ Deno.serve(withRequestLog("cleanup-novelties", async (req) => {
       // Ignorar se a função não existir
     }
 
-    await alertStuckLoops(supabase, stuckLoops);
-
     const totalCleaned = Object.values(results).reduce(
       (sum, v) => sum + (typeof v === 'number' ? v : 0),
       0,
@@ -260,4 +253,4 @@ Deno.serve(withRequestLog("cleanup-novelties", async (req) => {
       },
     );
   }
-}));
+});

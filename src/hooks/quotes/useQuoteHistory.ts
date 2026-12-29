@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Json } from '@/integrations/supabase/types';
@@ -34,11 +34,7 @@ export function useQuoteHistory() {
   const [history, setHistory] = useState<QuoteHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Resposta atrasada de outro orçamento não pode sobrescrever a tela atual.
-  const requestRef = useRef(0);
-
   const fetchHistory = async (quoteId: string): Promise<QuoteHistoryEntry[]> => {
-    const request = ++requestRef.current;
     setIsLoading(true);
     try {
       const { data, error } = await supabase
@@ -50,13 +46,13 @@ export function useQuoteHistory() {
 
       if (error) throw error;
       const entries = ((data as unknown[]) || []) as QuoteHistoryEntry[];
-      if (request === requestRef.current) setHistory(entries);
+      setHistory(entries);
       return entries;
     } catch (err) {
       logger.error('Error fetching history:', err);
       return [];
     } finally {
-      if (request === requestRef.current) setIsLoading(false);
+      setIsLoading(false);
     }
   };
 

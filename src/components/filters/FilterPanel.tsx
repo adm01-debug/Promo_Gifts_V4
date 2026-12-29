@@ -34,7 +34,6 @@ import {
   StockFilter,
 } from './filter-panel/sections/SimpleFilters';
 import { SizeFilter } from './filter-panel/sections/SizeFilter';
-import { AttributesFilter } from './filter-panel/sections/AttributesFilter';
 
 export function FilterPanel({
   filters,
@@ -256,9 +255,6 @@ export function FilterPanel({
         filters={filters}
         toggleBooleanFilter={state.toggleBooleanFilter}
       />
-    ),
-    especificacoes: () => (
-      <AttributesFilter filters={filters} onFilterChange={onFilterChange} />
     ),
     estoque: () => (
       <StockFilter

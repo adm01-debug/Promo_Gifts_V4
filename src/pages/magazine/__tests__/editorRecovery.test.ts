@@ -4,7 +4,6 @@ import {
   readMagazineEditorRecovery,
   writeMagazineEditorRecovery,
 } from '../editorRecovery';
-import { DEFAULT_BRANDING, DEFAULT_MAGAZINE_CONTENT } from '@/types/magazine';
 
 describe('editorRecovery', () => {
   beforeEach(() => localStorage.clear());
@@ -125,33 +124,5 @@ describe('editorRecovery', () => {
       }),
     } as unknown as Storage;
     expect(readMagazineEditorRecovery('u1', 'm1', storage)).toBeNull();
-  });
-
-  it('duas abas editando campos diferentes do conteúdo não se sobrescrevem', () => {
-    const content = { ...DEFAULT_MAGAZINE_CONTENT, introText: '', closingText: '' };
-    const base = { content, branding: DEFAULT_BRANDING, editVersion: 3 };
-    writeMagazineEditorRecovery(
-      'u1',
-      'm-merge',
-      3,
-      { content: { ...content, introText: 'da aba A' } },
-      window.localStorage,
-      'tab-a',
-    );
-    writeMagazineEditorRecovery(
-      'u1',
-      'm-merge',
-      3,
-      { content: { ...content, closingText: 'da aba B' } },
-      window.localStorage,
-      'tab-b',
-    );
-
-    const merged = readMagazineEditorRecovery('u1', 'm-merge', window.localStorage, base);
-
-    expect(merged?.patch.content).toMatchObject({
-      introText: 'da aba A',
-      closingText: 'da aba B',
-    });
   });
 });

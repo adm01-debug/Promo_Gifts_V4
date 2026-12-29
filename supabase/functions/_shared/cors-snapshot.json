@@ -1,22 +1,14 @@
 {
-  "generated_at": "2026-12-28T21:58:01.113Z",
-  "total": 123,
+  "generated_at": "2026-12-26T13:34:20.516Z",
+  "total": 116,
   "counts": {
-    "shared": 116,
+    "shared": 110,
     "inline": 0,
-    "none": 7
+    "none": 6
   },
   "functions": [
     {
       "name": "ai-recommendations",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "ai-textos-produto",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -336,14 +328,6 @@
       "allowOrigin": null
     },
     {
-      "name": "envio-canais",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "eventos-despachante",
       "mode": "none",
       "allowHeaders": [],
@@ -600,14 +584,6 @@
       "allowOrigin": null
     },
     {
-      "name": "material-arquivo",
-      "mode": "none",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "materials-api",
       "mode": "shared",
       "allowHeaders": [],
@@ -752,14 +728,6 @@
       "allowOrigin": null
     },
     {
-      "name": "quotes-lifecycle",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "rate-limit-check",
       "mode": "shared",
       "allowHeaders": [],
@@ -872,14 +840,6 @@
       "allowOrigin": null
     },
     {
-      "name": "site-watch",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "step-up-verify",
       "mode": "shared",
       "allowHeaders": [],
@@ -945,22 +905,6 @@
     },
     {
       "name": "voice-agent",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "voice-transcribe",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "web-push",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

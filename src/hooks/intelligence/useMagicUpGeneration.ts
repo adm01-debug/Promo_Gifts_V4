@@ -6,25 +6,36 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { sanitizeError } from '@/lib/security/sanitize-error';
-import type { TablesInsert } from '@/integrations/supabase/types';
-import { storeMagicUpImage, toJson, toJsonRecord } from '@/hooks/intelligence/magicUpPersistence';
-import type { VariationItem } from '@/hooks/intelligence/useMagicUpState';
-import type { GenerationDeps } from '@/hooks/intelligence/useMagicUpGeneration.types';
+import type { Json, TablesInsert } from '@/integrations/supabase/types';
+import {
+  type VariationItem,
+  type MagicUpProduct,
+  type Technique,
+  type SelectedClient,
+  type ProductColor,
+} from '@/hooks/intelligence/useMagicUpState';
 import { magicUpShareFileName, prepareMagicUpShare } from '@/hooks/intelligence/magicUpShare';
+import type { ScenePrompt } from '@/components/magic-up/PromptBank';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';
 import {
   buildQualityDiagnosis,
   type MagicUpBatchVariant,
+  type MagicUpBrandKit,
   type MagicUpBrief,
+  type MagicUpCampaign,
+  type MagicUpCopyPack,
   type MagicUpCreativeControls,
   type MagicUpCurationStatus,
   type MagicUpGenerationResult,
   type MagicUpQualityDiagnosis,
+  type MagicUpQualityScore,
+  type MagicUpRefinement,
 } from '@/pages/magic-up/magicUpStrategy';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+const toJson = (value: unknown): Json => value as Json;
 const GENERATION_BLOCKED_MESSAGE =
   'Geração indisponível no momento — verifique limites de uso e tente de novo.';
 const MISSING_PRODUCT_OR_LOGO_MESSAGE = 'Selecione o produto e envie o logo antes de gerar.';
@@ -33,7 +44,39 @@ const IN_FLIGHT_MESSAGE =
   'Ja existe uma geracao em andamento — aguarde ou cancele antes de gerar de novo.';
 /** Cancelamento pedido pelo usuario (nao e falha do provedor). */
 const CANCELED_MESSAGE = 'Geracao cancelada.';
-const PRODUCT_CHANGED_MESSAGE = 'O produto mudou durante a geração.';
+const toJsonRecord = (value: Json | null | undefined): Record<string, Json> =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, Json>)
+    : {};
+
+interface GenerationDeps {
+  selectedProduct: MagicUpProduct | null;
+  currentImage: string | null;
+  logoPreview: string | null;
+  effectivePrompt: string;
+  selectedColor: ProductColor | null;
+  selectedTechnique: Technique | null;
+  selectedLocationName: string | null;
+  selectedScene: ScenePrompt | null;
+  selectedClient: SelectedClient | null;
+  userId: string | undefined;
+  brief: MagicUpBrief;
+  creativeControls: MagicUpCreativeControls;
+  qualityScore: MagicUpQualityScore;
+  copyPack: MagicUpCopyPack;
+  fullPromptPreview: string;
+  activeCampaign: MagicUpCampaign | null;
+  brandKit: MagicUpBrandKit;
+  brandNotes: string;
+  activeRefinement: MagicUpRefinement | null;
+  /**
+   * Magic Up modo de geração:
+   * - 'pro' (default): Gemini 3 Pro Image Preview, qualidade máxima
+   * - 'fast': Gemini 2.5 Flash Image Preview ("nano-banana"), mais rápido/barato
+   *   para iterações e refinamentos
+   */
+  imageModel?: 'fast' | 'pro';
+}
 
 export function useMagicUpGeneration(deps: GenerationDeps) {
   const queryClient = useQueryClient();
@@ -59,10 +102,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
   // AbortController da geracao em andamento: `cancelGeneration` aborta o
   // pedido, encerra o wrapper SEM retry (safeAuthCall) e descarta a imagem.
   const abortRef = useRef<AbortController | null>(null);
-  // Produto na tela agora: a geracao (e a fila em lote) guarda o produto de quando
-  // foi pedida e nao pode entregar resultado no produto escolhido depois.
-  const productIdRef = useRef(deps.selectedProduct?.id);
-  productIdRef.current = deps.selectedProduct?.id;
 
   /**
    * Cancela a geracao paga em andamento. Devolve `false` quando nao ha nada
@@ -130,9 +169,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
       }
       if (inFlightRef.current) {
         return { ok: false, error: IN_FLIGHT_MESSAGE };
-      }
-      if (productIdRef.current !== selectedProduct.id) {
-        return { ok: false, canceled: true, error: PRODUCT_CHANGED_MESSAGE };
       }
 
       const controller = new AbortController();
@@ -223,7 +259,8 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
           abortRef.current = null;
           let genId: string | null = null;
           const diagnosis = await analyzeQuality(data.imageUrl, variantBrief, variantControls);
-          const image = await storeMagicUpImage(deps.userId, data.imageUrl);
+          setQualityDiagnosis(diagnosis);
+          setCurationStatus('draft');
           if (deps.userId) {
             const generationPayload: TablesInsert<'magic_up_generations'> = {
               user_id: deps.userId,
@@ -233,11 +270,10 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
               product_sku: selectedProduct.sku,
               scene_title: deps.selectedScene?.title || null,
               scene_category: deps.selectedScene?.category || batchVariant?.id || 'custom',
-              generated_image_url: image.saved,
+              generated_image_url: data.imageUrl,
               client_name: deps.selectedClient?.name || deps.activeCampaign?.clientName || null,
               prompt_text: deps.fullPromptPreview || deps.effectivePrompt,
-              // A função não devolve o modelo: vale o modo pedido.
-              model: data.model || `magic-up-${deps.imageModel ?? 'pro'}`,
+              model: data.model || 'magic-up-pro',
               channel: data.outputChannel || variantBrief.channel,
               aspect_ratio: data.aspectRatio || variantControls.aspectRatio,
               quality_score: diagnosis.total,
@@ -262,7 +298,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
                 brandNotes: deps.brandNotes,
                 refinement: deps.activeRefinement,
                 batch: batchVariant || null,
-                scenePrompt: variantPrompt,
                 functionResult: {
                   qualityMode: data.qualityMode,
                   aspectRatio: data.aspectRatio,
@@ -283,18 +318,9 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
             if (inserted) genId = inserted.id;
             queryClient.invalidateQueries({ queryKey: ['magic-up-history'] });
           }
-          if (productIdRef.current !== selectedProduct.id) {
-            log.info('generate_discarded_product_changed', { hasGenId: !!genId });
-            if (genId) {
-              toast.info(`A imagem de ${selectedProduct.name} ficou salva no histórico.`);
-            }
-            return { ok: false, canceled: true, error: PRODUCT_CHANGED_MESSAGE };
-          }
-          setQualityDiagnosis(diagnosis);
-          setCurationStatus('draft');
           const newVariation: VariationItem = {
             id: genId,
-            imageUrl: image.url,
+            imageUrl: data.imageUrl,
             isFavorite: false,
             qualityScore: diagnosis.total,
             qualityDiagnosis: diagnosis,

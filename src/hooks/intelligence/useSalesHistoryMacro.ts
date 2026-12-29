@@ -45,7 +45,7 @@ export function useSalesHistoryMacro(days = 30, productId?: string) {
               .gte('created_at', cutoffStr)
               .order('id', { ascending: true })
               .range(from, to),
-          ),
+          ).catch(() => []),
           fetchAllPages<{ id: string }>((from, to) =>
             supabase
               .from('orders')
@@ -54,7 +54,7 @@ export function useSalesHistoryMacro(days = 30, productId?: string) {
               .gte('created_at', cutoffStr)
               .order('id', { ascending: true })
               .range(from, to),
-          ),
+          ).catch(() => []),
         ]);
         scopedQuoteIds = myQuotes.map((r) => r.id);
         scopedOrderIds = myOrders.map((r) => r.id);
@@ -112,13 +112,18 @@ export function useSalesHistoryMacro(days = 30, productId?: string) {
           'quote_id',
           'quantity, unit_price, subtotal, created_at, quote_id',
           scopedQuoteIds,
-        ),
+        ).catch(() => []),
         fetchScopedItems<{
           quantity: number | null;
           unit_price: number | null;
           created_at: string | null;
           order_id: string | null;
-        }>('order_items', 'order_id', 'quantity, unit_price, created_at, order_id', scopedOrderIds),
+        }>(
+          'order_items',
+          'order_id',
+          'quantity, unit_price, created_at, order_id',
+          scopedOrderIds,
+        ).catch(() => []),
       ]);
 
       // Fetch quotes/orders for seller info + status
@@ -145,7 +150,7 @@ export function useSalesHistoryMacro(days = 30, productId?: string) {
           const { data, error } = await q;
           if (error) {
             logger.warn(`[useSalesHistoryMacro] ${table} fetch failed:`, error);
-            throw error;
+            continue;
           }
           rows.push(...(data ?? []));
         }

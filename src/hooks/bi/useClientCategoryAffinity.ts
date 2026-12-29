@@ -2,15 +2,14 @@
  * useClientCategoryAffinity — agrega histórico do cliente por CATEGORIA.
  *
  * Reaproveita o RPC `get_client_top_products` (já usado em useClientAffinity)
- * e dobra o resultado por categoria via `categoryResolver`. Sem histórico,
- * devolve vazio; os dados simulados existem só no cliente demo.
+ * e dobra o resultado por categoria via `categoryResolver`. Quando vazio,
+ * cai para mock determinístico baseado em MOCK_CLIENT_STATS.topCategories.
  */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveBICategory, type BICategorySlug } from '@/lib/bi/categoryResolver';
 import { MOCK_CLIENT_STATS } from '@/lib/bi/mockData';
-import { isDemoClient } from '@/lib/bi/demoClient';
 
 export interface ClientTopProductRow {
   product_id: string | null;
@@ -21,17 +20,6 @@ export interface ClientTopProductRow {
   total_revenue: number;
   avg_unit_price: number;
   last_quoted_at: string | null;
-  /** Categoria cadastrada no produto; sem ela vale a leitura pelo nome. */
-  category_name?: string | null;
-}
-
-/** Junta a categoria real de cada produto. Falha na leitura não derruba a afinidade. */
-async function withRealCategory(rows: ClientTopProductRow[]): Promise<ClientTopProductRow[]> {
-  const ids = rows.flatMap((r) => (r.product_id ? [r.product_id] : []));
-  if (ids.length === 0) return rows;
-  const { data } = await supabase.from('products').select('id, category_name').in('id', ids);
-  const names = new Map((data ?? []).map((p) => [p.id, p.category_name]));
-  return rows.map((r) => ({ ...r, category_name: names.get(r.product_id ?? '') ?? null }));
 }
 
 export interface CategoryAggregate {
@@ -104,18 +92,10 @@ function buildMockResult(): ClientCategoryAffinityResult {
   };
 }
 
-const EMPTY_RESULT: ClientCategoryAffinityResult = {
-  isMock: false,
-  realProductsCount: 0,
-  categories: [],
-  favorite: null,
-};
-
 export function useClientCategoryAffinity(clientId?: string) {
-  const isDemo = isDemoClient(clientId);
   const query = useQuery<ClientTopProductRow[]>({
     queryKey: ['bi-client-category-affinity-raw', clientId],
-    enabled: !!clientId && !isDemo,
+    enabled: !!clientId,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       if (!clientId) return [];
@@ -124,14 +104,13 @@ export function useClientCategoryAffinity(clientId?: string) {
         _limit: 50,
       });
       if (error) return [];
-      return withRealCategory((Array.isArray(data) ? data : []) as ClientTopProductRow[]);
+      return (Array.isArray(data) ? data : []) as ClientTopProductRow[];
     },
   });
 
   const result = useMemo<ClientCategoryAffinityResult>(() => {
     const rows = query.data ?? [];
-    if (isDemo) return buildMockResult();
-    if (rows.length === 0) return EMPTY_RESULT;
+    if (rows.length === 0) return buildMockResult();
 
     const now = Date.now();
     const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;
@@ -139,12 +118,9 @@ export function useClientCategoryAffinity(clientId?: string) {
     const previousCutoff = now - 2 * NINETY_DAYS;
 
     const byCat = new Map<string, CategoryAggregate>();
-    // "Outros" só leva nome próprio quando reúne uma categoria cadastrada.
-    const otherLabels = new Set<string>();
     for (const r of rows) {
-      const meta = resolveBICategory(r.product_name, r.category_name);
+      const meta = resolveBICategory(r.product_name);
       const key = meta.slug;
-      if (key === 'outros') otherLabels.add(meta.label);
       const cur =
         byCat.get(key) ??
         ({
@@ -204,7 +180,6 @@ export function useClientCategoryAffinity(clientId?: string) {
           topProducts: c.topProducts.sort((a, b) => b.revenue - a.revenue).slice(0, 5),
         };
       })
-      .map((c) => (c.slug === 'outros' && otherLabels.size > 1 ? { ...c, label: 'Outros' } : c))
       .sort((a, b) => b.totalRevenue - a.totalRevenue);
 
     return {
@@ -213,7 +188,7 @@ export function useClientCategoryAffinity(clientId?: string) {
       categories,
       favorite: categories[0] ?? null,
     };
-  }, [query.data, isDemo]);
+  }, [query.data]);
 
   return { ...result, isLoading: query.isLoading };
 }

@@ -2,6 +2,7 @@
  * Regressão — Módulo Magazine, rodada QA 2026-07-15.
  *
  * Fecha o backlog remanescente das auditorias 2026-07-12:
+ *  - V-BUG (P0 descoberto nesta rodada): comentário `//` renderizado como texto no MiniMap durante drag.
  *  - T-I1: logos com alt genérico ("logo") — deve usar clientName.
  *  - T-N4: TemplateRegistry rejeita productsPerPage inválido em dev.
  *  - S-GAP3: magazineService.create trima title vazio/whitespace.
@@ -56,6 +57,27 @@ const baseMagazine: Magazine = {
 };
 
 const emptyPage: MagazinePage = { index: 0, kind: 'cover', items: [] };
+
+// ---------- V-BUG: comentário `//` no JSX do MiniMap ----------
+
+describe('V-BUG · MagazineMiniMap: sem comentários `//` órfãos em children JSX', () => {
+  it('não contém `// eslint-disable-next-line` fora de bloco JSX comment', () => {
+    const src = readFileSync(join(process.cwd(), 'src/pages/magazine/components/MagazineMiniMap.tsx'), 'utf8');
+    // Um comentário `//` DENTRO de `{...}` de JSX vira texto. Guarda:
+    // - Nenhuma linha que abre `{...}` de JSX seguida de linha começando com `//`
+    const lines = src.split('\n');
+    for (let i = 1; i < lines.length; i += 1) {
+      const prev = lines[i - 1].trim();
+      const cur = lines[i].trim();
+      // Heurística: linha anterior fecha um bloco JSX (`)}` ou `>` sozinho) e
+      // linha atual começa com `//` — indica comentário perdido no meio de children.
+      if ((prev.endsWith(')}') || prev === '>' || prev.endsWith('/>')) && cur.startsWith('//')) {
+        throw new Error(`Comentário // órfão em JSX children (linha ${i + 1}): ${cur}`);
+      }
+    }
+    expect(true).toBe(true);
+  });
+});
 
 // ---------- T-I1: logos com clientName no alt ----------
 

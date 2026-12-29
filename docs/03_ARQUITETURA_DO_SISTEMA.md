@@ -1,7 +1,5 @@
 # 🏗️ Arquitetura do Sistema
 
-> **Histórico.** Descreve um desenho multi-tenant que não é o do sistema atual (uso interno da Promo Brindes; acesso por papel). Arquitetura atual: `docs/ARQUITETURA_ECOSSISTEMA_PROMO.md` e `AGENTS.md`.
-
 > **Sistema Multi-tenant Gifts Store**  
 > Documentação completa da arquitetura e design patterns
 

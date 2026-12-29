@@ -59,9 +59,7 @@ export function useTechniquePricingOptions(techniqueCode: string | null): Techni
 
   useEffect(() => {
     if (!techniqueCode) {
-      requestTokenRef.current += 1; // a busca pendente não repõe preços depois de limpar
       setTables([]);
-      setIsLoading(false);
       return;
     }
     // Trocar de técnica rápido não pode deixar a resposta anterior sobrescrever
@@ -163,9 +161,7 @@ export function useMultipleTechniquePricing(techniqueCodes: string[]) {
   useEffect(() => {
     const codes = techniqueCodesKey ? techniqueCodesKey.split(',').filter(Boolean) : [];
     if (codes.length === 0) {
-      requestTokenRef.current += 1;
       setAllTables({});
-      setIsLoading(false);
       return;
     }
     const token = ++requestTokenRef.current;

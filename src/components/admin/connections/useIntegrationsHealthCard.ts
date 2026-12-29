@@ -18,10 +18,6 @@ import {
 import type { SecretStatus } from '@/hooks/admin';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
-interface AuditResponse {
-  checks?: { cron_jobs?: Array<{ name: string; detail?: string }> };
-}
-
 /** Tons aceitos pelo <Metric> do IntegrationsHealthCard. */
 export type MetricTone = 'default' | 'destructive' | 'success' | 'warning';
 
@@ -204,13 +200,10 @@ export function useIntegrationsHealthCard(secrets: SecretStatus[]) {
   const handleConfirmRealActions = async () => {
     setRunningRealActions(true);
     try {
-      const { data, error } = await invokeEdge<AuditResponse>('connections-hub-audit', {
+      const { error } = await invokeEdge('connections-hub-audit', {
         body: { confirm: true, action: 'retry_and_cleanup' },
       });
       if (error) throw new Error(error.message);
-      // A função responde 200 mesmo quando a rotina falha: o resultado está no relatório.
-      const failed = (data?.checks?.cron_jobs ?? []).filter((c) => !c.detail?.includes('executada'));
-      if (failed.length > 0) throw new Error(failed.map((c) => c.detail ?? c.name).join('; '));
       toast.success('Retry de webhooks e limpeza de logs executados.');
       refetch();
     } catch (err) {

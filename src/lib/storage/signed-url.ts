@@ -85,34 +85,17 @@ export function invalidateSignedUrl(bucket: string, path: string) {
   cache.delete(`${bucket}/${path}`);
 }
 
-/** Versão assinada de uma URL do Storage; devolve a própria URL se não der para assinar. */
-export async function resolveStorageUrl(url: string): Promise<string> {
+/** URL assinada de qualquer arquivo do Storage; devolve a original se n?o for do Storage. */
+export async function resolveStorageUrl(url: string | null | undefined): Promise<string | null> {
+  if (!url) return null;
   const location = parseStorageUrl(url);
   if (!location) return url;
   return (await signOnce(location)) ?? url;
 }
 
-/**
- * Como `useStorageImageUrl`, mas devolve `null` enquanto assina — para player de
- * vídeo, que daria erro se recebesse primeiro a URL que o bucket privado recusa.
- */
+/** Mesma coisa para v?deo: o hook de imagem serve, mas o nome diz o contexto de uso. */
 export function useSignedStorageUrl(url: string | null | undefined): string | null {
-  const [signed, setSigned] = useState<{ source: string; url: string } | null>(null);
-  const needsSignature = parseStorageUrl(url) !== null;
-
-  useEffect(() => {
-    let active = true;
-    if (!url || !parseStorageUrl(url)) return;
-    resolveStorageUrl(url).then((resolved) => {
-      if (active) setSigned({ source: url, url: resolved });
-    });
-    return () => {
-      active = false;
-    };
-  }, [url]);
-
-  if (!needsSignature) return url ?? null;
-  return signed && signed.source === url ? signed.url : null;
+  return useStorageImageUrl(url);
 }
 
 /**

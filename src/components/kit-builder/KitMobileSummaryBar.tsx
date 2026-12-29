@@ -1,3 +1,4 @@
+import { hasKnownKitPrices } from '@/lib/kit-builder/pricing-availability';
 /**
  * Mobile Sticky Bottom Summary
  * Shows price/volume/weight at-a-glance and opens a drawer with full sidebar content.
@@ -12,8 +13,7 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer';
 import { Badge } from '@/components/ui/badge';
-import { formatCurrency, type KitState } from '@/lib/kit-builder';
-import { useKitFinalPricing } from '@/hooks/kit-builder/useKitFinalPricing';
+import { calculateTotalKitPrice, formatCurrency, type KitState } from '@/lib/kit-builder';
 import { formatPlanSummary } from '@/lib/freight';
 import { useKitFreightPlan } from '@/hooks/freight';
 import type { FreightKit } from '@/lib/freight/fromKit';
@@ -27,14 +27,20 @@ interface KitMobileSummaryBarProps {
 
 export function KitMobileSummaryBar({ kitState, kitQuantity, children }: KitMobileSummaryBarProps) {
   const [open, setOpen] = useState(false);
-  // Mesma conta do resumo do computador (desconto por quantidade incluído).
-  const { pricesKnown, pricing, discount, finalTotal, finalUnitPrice } = useKitFinalPricing(
-    kitState,
-    kitQuantity,
-  );
+  // `KitState.totalPrice` already includes `kitQuantity` (see
+  // calculateTotalKitPrice). Multiplying it here made the mobile summary show
+  // a total inflated by the lot quantity.
+  const pricesKnown = hasKnownKitPrices(kitState);
   // Personalização sem preço não entra como R$ 0: o total fica pendente.
-  const totalsKnown = pricesKnown && pricing.personalizationPriced;
-  const pendingLabel = pricesKnown ? 'Preço pendente' : 'Não informado';
+  const personalizationPriced = calculateTotalKitPrice(
+    kitState.box,
+    kitState.items,
+    kitState.personalization,
+    kitQuantity,
+  ).personalizationPriced;
+  const totalsKnown = pricesKnown && personalizationPriced;
+  const totalLabel = pricesKnown ? 'Preço pendente' : 'Não informado';
+  const grandTotal = kitState.totalPrice;
   const volume = Math.round(kitState.volumeUsagePercent);
 
   const freightKit = useMemo<FreightKit>(
@@ -56,7 +62,7 @@ export function KitMobileSummaryBar({ kitState, kitQuantity, children }: KitMobi
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/80 lg:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 lg:hidden">
         <DrawerTrigger asChild>
           <button
             className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
@@ -68,13 +74,11 @@ export function KitMobileSummaryBar({ kitState, kitQuantity, children }: KitMobi
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold leading-tight">
-                  {totalsKnown ? formatCurrency(finalUnitPrice) : pendingLabel}
+                  {totalsKnown ? formatCurrency(kitState.totalPrice) : totalLabel}
                   <span className="font-normal text-muted-foreground"> /kit</span>
                 </p>
                 <p className="truncate text-[11px] text-muted-foreground">
-                  Total {totalsKnown ? formatCurrency(finalTotal) : pendingLabel} · {kitQuantity}{' '}
-                  {kitQuantity === 1 ? 'kit' : 'kits'}
-                  {totalsKnown && !!discount?.percent && ` · ${discount.percent}% de desconto`}
+                  Total {totalsKnown ? formatCurrency(grandTotal) : totalLabel} · {kitQuantity}x
                 </p>
                 {planSummary && (
                   <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">

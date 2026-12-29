@@ -8,22 +8,20 @@ import '@testing-library/jest-dom';
 import * as RTL from '@testing-library/react';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { KitAIPromptDialog } from '../KitAIPromptDialog';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
-import type { ReactNode } from 'react';
-import { MemoryRouter } from 'react-router-dom';
 
-// O host do guia lê `?guia=` via `useSearchParams`; sem Router o componente
-// explode. Envolve cada render num MemoryRouter em vez de mudar cada chamada.
+const invokeEdgeMock = vi.fn();
+
+// O host do guia lê `?guia=`; sem Router o componente explode.
 const render = (ui: ReactNode, opts?: Parameters<typeof RTL.render>[1]) =>
   RTL.render(ui, {
     ...opts,
     wrapper: ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>,
   });
-
-
-const invokeEdgeMock = vi.fn();
 
 vi.mock('@/lib/edge/safeInvokeCall', () => ({
   invokeEdge: (...args: unknown[]) => invokeEdgeMock(...args),

@@ -26,14 +26,10 @@ export function useEnrichedFavoriteItems(listId: string | null) {
     return items.map((item) => {
       const product = map.get(item.product_id);
       const variantInfo = item.variant_info;
-      // `favoriteItemId` distingue duas cores do mesmo produto na lista (exportação).
-      const productWithVariant = product && {
-        ...product,
-        favoriteItemId: item.id,
-        images: variantInfo?.thumbnail
-          ? [variantInfo.thumbnail, ...(product.images || [])]
-          : product.images,
-      };
+      const productWithVariant =
+        product && variantInfo?.thumbnail
+          ? { ...product, images: [variantInfo.thumbnail, ...(product.images || [])] }
+          : product;
 
       let priceDiffPct: number | null = null;
       if (product && item.price_at_save && item.price_at_save > 0) {

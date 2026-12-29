@@ -8,7 +8,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { logger } from '@/lib/logger';
-import { invalidateSavedKitViews } from './invalidate-kit-views';
 
 export function useCustomKitsRealtime() {
   const { user } = useAuth();
@@ -32,9 +31,7 @@ export function useCustomKitsRealtime() {
           filter: `user_id=eq.${user.id}`,
         },
         () => {
-          // Cobre também o salvamento automático, que grava direto.
           queryClient.invalidateQueries({ queryKey: ['custom-kits'] });
-          invalidateSavedKitViews(queryClient);
         },
       )
       .subscribe((status, err) => {

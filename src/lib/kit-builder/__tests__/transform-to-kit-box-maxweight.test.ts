@@ -1,11 +1,12 @@
 /**
- * `products.box_weight_kg` é o peso da embalagem vazia, não a carga que ela
- * suporta: não pode virar `maxWeight` nem aprovar/reprovar kit.
+ * D1 (2026-11-21): maxWeight do Kit Builder vem de `products.box_weight_kg`
+ * (carga util maxima da caixa de brinde, em kg). shipping_boxes e outra coisa
+ * (caixa de TRANSPORTE do frete). Sem o campo, a regra de peso em
+ * useKitBuilder.ts:140 nunca disparava.
  */
 import { describe, expect, it } from 'vitest';
 
 import { transformToKitBox } from '@/hooks/kit-builder/useKitBuilderTransformers';
-import { toSavedKitSnapshot } from '@/lib/kit-builder/snapshot/read-draft';
 import type { ExternalProductForKit } from '@/lib/kit-builder';
 
 function packagingBox(overrides: Partial<ExternalProductForKit> = {}): ExternalProductForKit {
@@ -25,27 +26,19 @@ function packagingBox(overrides: Partial<ExternalProductForKit> = {}): ExternalP
   };
 }
 
-describe('transformToKitBox sem carga útil inventada', () => {
-  it('não usa o peso da embalagem como carga máxima', () => {
-    expect(transformToKitBox(packagingBox())?.maxWeight).toBeUndefined();
+describe('transformToKitBox maxWeight (D1)', () => {
+  it('preenche maxWeight em gramas a partir de box_weight_kg (kg)', () => {
+    const box = transformToKitBox(packagingBox({ box_weight_kg: 12.5 }));
+    expect(box?.maxWeight).toBe(12500);
   });
 
-  it('descarta o limite antigo de um rascunho salvo', () => {
-    const box = transformToKitBox(packagingBox());
-    const snapshot = toSavedKitSnapshot({
-      box_data: { ...box, maxWeight: 12500 },
-      color: null,
-      description: null,
-      icon: null,
-      is_favorite: false,
-      items_data: [],
-      kit_quantity: 1,
-      kit_type: 'montado',
-      name: 'Kit antigo',
-      personalization_data: {},
-      tag: null,
-    });
-    expect(snapshot?.box?.id).toBe('box-1');
-    expect(snapshot?.box).not.toHaveProperty('maxWeight');
+  it('box_weight_kg ausente/nulo deixa maxWeight indefinido (limite desconhecido)', () => {
+    expect(transformToKitBox(packagingBox({ box_weight_kg: null }))?.maxWeight).toBeUndefined();
+    expect(transformToKitBox(packagingBox({ box_weight_kg: undefined }))?.maxWeight).toBeUndefined();
+  });
+
+  it('valores invalidos (zero/negativo/NaN) nao viram maxWeight falso', () => {
+    expect(transformToKitBox(packagingBox({ box_weight_kg: 0 }))?.maxWeight).toBeUndefined();
+    expect(transformToKitBox(packagingBox({ box_weight_kg: -1 }))?.maxWeight).toBeUndefined();
   });
 });

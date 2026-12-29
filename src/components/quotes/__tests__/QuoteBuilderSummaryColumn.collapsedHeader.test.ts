@@ -134,10 +134,8 @@ describe('QuoteBuilderSummaryColumn — modo Expandido inalterado', () => {
     // A mudança do nome para 2 linhas não pode ter mexido no bloco expandido.
     expect(SOURCE).toMatch(/\{!isCollapsed && \(/);
     expect(SOURCE).toMatch(/<span className="text-muted-foreground">\s*Qtd:\s*<\/span>/);
-    // O preço passa por `amount()`, que aplica o valor do fornecedor ao item
-    // terceirizado; o par unitário/subtotal continua saindo de `item.unit_price`.
-    expect(SOURCE).toMatch(/\(item\.unit_price\)/);
-    expect(SOURCE).toMatch(/\(item\.quantity \* item\.unit_price\)/);
+    expect(SOURCE).toMatch(/formatCurrency\(item\.unit_price\)/);
+    expect(SOURCE).toMatch(/formatCurrency\(item\.quantity \* item\.unit_price\)/);
     // "×" separador entre Qtd e unit_price no bloco expandido
     expect(SOURCE).toMatch(/<span className="text-muted-foreground">×<\/span>/);
   });

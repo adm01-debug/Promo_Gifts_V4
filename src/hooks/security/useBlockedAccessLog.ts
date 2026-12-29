@@ -22,8 +22,6 @@ const COLUMNS = 'id,email,ip_address,city,state,country,block_reason,user_agent,
 
 export interface UseBlockedAccessLogResult {
   rows: BlockedAccessRow[];
-  /** Quando as linhas foram lidas (base do filtro de período). */
-  updatedAt?: number;
   limit: number;
   isLoading: boolean;
   error: Error | null;
@@ -33,7 +31,7 @@ export interface UseBlockedAccessLogResult {
 export function useBlockedAccessLog(
   limit: number = BLOCKED_ACCESS_LIMIT,
 ): UseBlockedAccessLogResult {
-  const { data, dataUpdatedAt, isLoading, error, refetch } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: [BLOCKED_ACCESS_QUERY_KEY, limit],
     queryFn: async (): Promise<BlockedAccessRow[]> => {
       const { data: rowsData, error: queryError } = await supabase
@@ -51,7 +49,6 @@ export function useBlockedAccessLog(
 
   return {
     rows: data ?? [],
-    updatedAt: dataUpdatedAt,
     limit,
     isLoading,
     error: error ?? null,

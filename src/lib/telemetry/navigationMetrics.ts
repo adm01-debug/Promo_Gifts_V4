@@ -279,20 +279,6 @@ function observeTTI(): void {
   }
 }
 
-/**
- * SLO de login (>= 99%): 1 = entrou, 0 = falha do sistema (senha errada não conta).
- * A taxa é a média da distribuição `nav.metric.login`. Sem amostragem: login é raro.
- */
-export function recordLoginOutcome(ok: boolean): void {
-  if (!isEnabled()) return;
-  captureMessage('nav.metric.login', 'info', {
-    route: '/auth',
-    device: currentDevice(),
-    value: ok ? 1 : 0,
-    rating: ok ? 'good' : 'poor',
-  });
-}
-
 // ── Route change timing ──────────────────────────────────────────────────────
 let routeChangeStart: number | null = null;
 let lastPath: string | null = null;

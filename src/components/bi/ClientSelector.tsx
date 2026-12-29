@@ -8,9 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCrmCompanies, useCrmCompany } from '@/hooks/crm';
-import { matchesCompanyTerm, useCrmCompanySearch } from '@/hooks/crm/useCrmCompanySearch';
-import { dedupeById } from '@/utils/product-search';
+import { useCrmCompanies } from '@/hooks/crm';
 import { getCompanyDisplayName } from '@/types/crm';
 import { useSearchHistory } from '@/hooks/common';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -18,44 +16,29 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 interface ClientSelectorProps {
   value: string | null;
   onChange: (clientId: string | null) => void;
-  className?: string;
 }
 
-interface ClientOption {
-  id: string;
-  name: string;
-  ramo_atividade: string | null;
-  cidade: string | null;
-}
-
-export function ClientSelector({ value, onChange, className }: ClientSelectorProps) {
+export function ClientSelector({ value, onChange }: ClientSelectorProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const { data: companies, isLoading } = useCrmCompanies({ is_customer: true });
   const { history, addToHistory, removeFromHistory, clearHistory } = useSearchHistory('company');
 
-  const server = useCrmCompanySearch(search);
-
-  const filtered = useMemo<ClientOption[]>(() => {
-    const loaded = (companies ?? []).filter(
-      (c) =>
-        !search.trim() ||
-        matchesCompanyTerm(search, [
-          getCompanyDisplayName(c),
-          c.razao_social,
-          c.cnpj,
-          c.ramo_atividade,
-        ]),
-    );
-    const local = loaded.map((c) => ({
-      id: c.id,
-      name: getCompanyDisplayName(c),
-      ramo_atividade: c.ramo_atividade,
-      cidade: c.cidade,
-    }));
-    const remote = server.results.map((r) => ({ ...r, cidade: null }));
-    return dedupeById<ClientOption>([...local, ...remote]).slice(0, 50);
-  }, [companies, search, server.results]);
+  const filtered = useMemo(() => {
+    if (!companies) return [];
+    if (!search.trim()) return companies.slice(0, 50);
+    const needle = search.toLowerCase();
+    return companies
+      .filter((c) => {
+        const display = getCompanyDisplayName(c).toLowerCase();
+        return (
+          display.includes(needle) ||
+          c.cnpj?.toLowerCase().includes(needle) ||
+          c.ramo_atividade?.toLowerCase().includes(needle)
+        );
+      })
+      .slice(0, 50);
+  }, [companies, search]);
 
   const handleSelect = (clientId: string, clientName: string) => {
     addToHistory({
@@ -68,9 +51,7 @@ export function ClientSelector({ value, onChange, className }: ClientSelectorPro
     setSearch('');
   };
 
-  const inList = companies?.find((c) => c.id === value);
-  const { data: fetched } = useCrmCompany(value && !inList ? value : null);
-  const selected = inList ?? fetched;
+  const selected = companies?.find((c) => c.id === value);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -79,10 +60,7 @@ export function ClientSelector({ value, onChange, className }: ClientSelectorPro
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className={cn(
-            'h-12 w-full justify-between border-[1.5px] px-4 font-display',
-            className,
-          )}
+          className="h-12 w-full justify-between border-[1.5px] px-4 font-display"
         >
           <span className="flex items-center gap-2 truncate">
             <Building2 className="h-4 w-4 shrink-0 text-primary" />
@@ -149,8 +127,7 @@ export function ClientSelector({ value, onChange, className }: ClientSelectorPro
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Remover ${item.label} do histórico`}
-                        className="absolute right-1 top-1/2 h-5 w-5 -translate-y-1/2 opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+                        className="absolute right-1 top-1/2 h-5 w-5 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
                         onClick={(e) => {
                           e.stopPropagation();
                           removeFromHistory(item.id);
@@ -163,31 +140,16 @@ export function ClientSelector({ value, onChange, className }: ClientSelectorPro
                 </div>
               )}
 
-              {server.isError && (
-                <div role="alert" className="p-3 text-center text-xs text-destructive">
-                  A busca no CRM falhou.{' '}
-                  <button type="button" className="underline" onClick={() => server.refetch()}>
-                    Buscar de novo
-                  </button>
-                </div>
-              )}
-              {server.isPending && (
-                <div role="status" className="p-3 text-center text-xs text-muted-foreground">
-                  Buscando em todos os clientes…
-                </div>
-              )}
               {filtered.length === 0 ? (
-                server.isPending || server.isError ? null : (
-                  <div className="p-6 text-center text-sm text-muted-foreground">
-                    Nenhum cliente encontrado.
-                  </div>
-                )
+                <div className="p-6 text-center text-sm text-muted-foreground">
+                  Nenhum cliente encontrado.
+                </div>
               ) : (
                 filtered.map((c) => (
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => handleSelect(c.id, c.name)}
+                    onClick={() => handleSelect(c.id, getCompanyDisplayName(c))}
                     className={cn(
                       'flex w-full items-start gap-3 px-3 py-2 text-left transition-colors hover:bg-accent',
                       value === c.id && 'bg-accent',
@@ -200,7 +162,7 @@ export function ClientSelector({ value, onChange, className }: ClientSelectorPro
                       )}
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{c.name}</div>
+                      <div className="truncate text-sm font-medium">{getCompanyDisplayName(c)}</div>
                       <div className="truncate text-xs text-muted-foreground">
                         {c.ramo_atividade ?? 'Sem ramo'}
                         {c.cidade ? ` · ${c.cidade}` : ''}

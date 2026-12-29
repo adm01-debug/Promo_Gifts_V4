@@ -12,7 +12,6 @@ import { useLogoDrag } from './logo-editor/useLogoDrag';
 import { LogoPreviewCanvas } from './logo-editor/LogoPreviewCanvas';
 import { LogoQuickActions } from './logo-editor/LogoQuickActions';
 import { LogoSizeControls } from './logo-editor/LogoSizeControls';
-import { PREVIA_INDICATIVA } from './approval/ApprovalCaption';
 
 interface LogoPositionEditorProps {
   productImageUrl: string;
@@ -141,14 +140,13 @@ export const LogoPositionEditor = memo(
       productBounds,
     ]);
 
-    const userScaleFactor = (logoScale || 100) / 100;
-
-    // O limite do arraste usa o tamanho que aparece na tela, com a escala do logo.
     const { handlePointerDown, handleKeyDown } = useLogoDrag(containerRef, positionX, positionY, onPositionChange, {
-      logoWidthPx: logoDisplay ? logoDisplay.widthPx * userScaleFactor : undefined,
-      logoHeightPx: logoDisplay ? logoDisplay.heightPx * userScaleFactor : undefined,
+      logoWidthPx: logoDisplay?.widthPx,
+      logoHeightPx: logoDisplay?.heightPx,
       rotationDeg: logoRotation,
     });
+
+    const userScaleFactor = (logoScale || 100) / 100;
 
     return (
       <Card>
@@ -192,8 +190,6 @@ export const LogoPositionEditor = memo(
             onKeyDown={handleKeyDown}
             onColorConfigClick={onColorConfigClick}
           />
-
-          <p className="text-center text-xs text-muted-foreground">{PREVIA_INDICATIVA}</p>
 
           <LogoQuickActions
             logoPreview={logoPreview}

@@ -11,7 +11,6 @@ import { useRamoAtividadeFilter } from '@/hooks/crm';
 import { usePublicoAlvoOptions } from '@/hooks/products/usePublicoAlvoOptions';
 import { useAvailableSizes } from '@/hooks/products/useProductsBySize';
 import type { FilterState, FilterPanelProps } from './types';
-import { countAttributeFilters } from './attributeFilters';
 
 export function useFilterPanelState(
   filters: FilterState,
@@ -250,7 +249,6 @@ export function useFilterPanelState(
       endomarketing: filters.endomarketing?.length || 0,
       materiais: materialCount,
       estoque: stockCount,
-      especificacoes: countAttributeFilters(filters),
       'ramos-atividade': ramoCount,
       tecnicas: (filters.techniques || []).length,
       tags: (filters.tags || []).length,

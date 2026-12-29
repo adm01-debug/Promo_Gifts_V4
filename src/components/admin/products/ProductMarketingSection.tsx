@@ -7,7 +7,7 @@
  * marcações = vínculos do produto. Ver productMarketingData.ts. Não toca products.tags.
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -89,14 +89,9 @@ export function ProductMarketingSection({ productId }: ProductMarketingSectionPr
     };
   }, [productId]);
 
-  // Duas marcações seguidas: só a releitura mais recente de cada categoria vale.
-  const reloadSeq = useRef<Partial<Record<CategoryKey, number>>>({});
   const reloadLinks = useCallback(
     async (category: CategoryKey) => {
-      const seq = (reloadSeq.current[category] ?? 0) + 1;
-      reloadSeq.current[category] = seq;
       const links = await fetchProductMarketingLinks(productId, category);
-      if (reloadSeq.current[category] !== seq) return;
       setData((prev) => ({ ...prev, [category]: { ...prev[category], links } }));
     },
     [productId],
@@ -126,9 +121,7 @@ export function ProductMarketingSection({ productId }: ProductMarketingSectionPr
         try {
           await reloadLinks(category);
         } catch {
-          toast.warning('A marcação na tela pode estar desatualizada', {
-            description: 'Não foi possível reler. Recarregue a página para conferir.',
-          });
+          // a leitura falhou: mantém o estado anterior, o toast do erro já foi mostrado
         }
         setSaving(false);
         setTogglingKeys((prev) => {

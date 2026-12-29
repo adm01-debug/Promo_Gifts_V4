@@ -110,6 +110,8 @@ export function KitAIPromptDialog({
   const [style, setStyle] = useState('');
   const [quantity, setQuantity] = useState('');
   const [loading, setLoading] = useState(false);
+  // Regera??o sobre uma sugest?o existente: mant?m a anterior na tela.
+  const [generatingNew, setGeneratingNew] = useState(false);
   // Sugestão e o briefing que a gerou: ela fica na tela até a próxima chegar.
   const [result, setResult] = useState<{
     briefing: KitAIBriefingForm;
@@ -155,11 +157,13 @@ export function KitAIPromptDialog({
   const dropGeneration = () => {
     latestGenerationRef.current += 1;
     generationInFlightRef.current = false;
+    // Sem isto o bot?o do rodap? continua desabilitado depois do cancelamento.
     setLoading(false);
   };
 
   const cancelGeneration = () => {
     dropGeneration();
+    setGeneratingNew(false);
     toast.info('Geração cancelada.');
   };
 
@@ -170,6 +174,7 @@ export function KitAIPromptDialog({
     }
     if (generationInFlightRef.current) return;
     generationInFlightRef.current = true;
+    setGeneratingNew(!!result);
     const generation = latestGenerationRef.current + 1;
     latestGenerationRef.current = generation;
     setLoading(true);
@@ -230,6 +235,7 @@ export function KitAIPromptDialog({
     } finally {
       if (latestGenerationRef.current === generation) {
         generationInFlightRef.current = false;
+        setGeneratingNew(false);
         setLoading(false);
       }
     }
@@ -364,7 +370,7 @@ export function KitAIPromptDialog({
             </div>
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-              {loading ? (
+              {loading && !result ? (
                 <Button type="button" variant="outline" onClick={cancelGeneration}>
                   Cancelar geração
                 </Button>
@@ -385,12 +391,21 @@ export function KitAIPromptDialog({
                 ) : (
                   <Wand2 className="h-4 w-4" />
                 )}
-                {loading
-                  ? 'Gerando...'
-                  : catalogLoading
-                    ? 'Carregando catálogo...'
-                    : 'Gerar sugestões'}
+                {generatingNew ? (
+                  'Gerando nova sugestão...'
+                ) : loading && !result ? (
+                  'Gerando...'
+                ) : catalogLoading ? (
+                  'Carregando catálogo...'
+                ) : (
+                  <span>{'\u0047\u0065\u0072\u0061\u0072\u0020\u0073\u0075\u0067\u0065\u0073\u0074\u00f5\u0065\u0073'}</span>
+                )}
               </Button>
+              {generatingNew && (
+                <Button type="button" variant="secondary" onClick={cancelGeneration}>
+                  Cancelar geração
+                </Button>
+              )}
             </div>
           </section>
 

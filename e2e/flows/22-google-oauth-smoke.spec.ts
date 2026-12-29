@@ -96,10 +96,6 @@ test.describe('@smoke Google OAuth — wiring até /auth/callback', () => {
       await route.abort();
     });
 
-    // O botão só aparece com o provedor ligado no servidor (SocialLoginSection).
-    await page.route('**/auth/v1/settings', (route) =>
-      route.fulfill({ json: { external: { email: true, google: true } } }),
-    );
     await gotoAndSettle(page, '/login');
     await expectVisibleByTestId(page, 'social-login-google');
 

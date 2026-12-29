@@ -33,6 +33,7 @@ describe('foto por área do mockup', () => {
             imageUrl: front,
           } as never,
           getProductImage: () => front,
+          areasPhotoBase: () => ({ a1: front, a2: front }),
           updateActiveArea,
         }}
       />,

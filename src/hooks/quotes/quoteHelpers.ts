@@ -1,4 +1,3 @@
-import { sourcedPayload } from '@/lib/sourced-item/item';
 /**
  * quoteHelpers — Cálculos e payloads reutilizáveis de orçamentos
  */
@@ -246,10 +245,7 @@ export function buildItemsInsertPayload(
     product_description: item.product_description ?? null,
     product_sku: item.product_sku,
     product_image_url: item.product_image_url,
-    // Com a lista carregada ela manda: a marca antiga não sobrevive a incluir ou tirar gravação.
-    has_personalization: item.personalizations
-      ? item.personalizations.length > 0
-      : Boolean(item.has_personalization),
+    has_personalization: item.has_personalization ?? Boolean(item.personalizations?.length),
     personalization_config: item.personalization_config ?? null,
     personalization_cost: round2(
       item.personalization_cost ??
@@ -288,7 +284,6 @@ export function buildItemsInsertPayload(
       item.bitrix_product_id !== null && item.bitrix_product_id !== undefined
         ? String(item.bitrix_product_id)
         : null,
-    ...sourcedPayload(item),
   }));
 }
 

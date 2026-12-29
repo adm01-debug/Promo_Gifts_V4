@@ -5,7 +5,6 @@ import {
   type MagazineTemplateId,
 } from '@/types/magazine';
 import type { EditorPatch } from './editorPersistence';
-import type { Magazine } from '@/types/magazine';
 
 const PREFIX = 'magazine:editor-recovery:v2';
 const LEGACY_PREFIX = 'magazine:editor-recovery:v1';
@@ -166,32 +165,7 @@ function pruneV2Records(userId: string, magazineId: string, storage: Storage): v
   }
 }
 
-/** Versão do servidor sobre a qual as recuperações foram feitas. */
-export type MagazineRecoveryBase = Pick<Magazine, 'branding' | 'content' | 'editVersion'>;
-
-/**
- * `content` e `branding` vão inteiros em cada registro: do mais antigo ao mais novo,
- * cada um só leva os campos que de fato mudou em relação ao servidor.
- */
-function mergeFields<T extends object>(base: T, edits: readonly (T | undefined)[]): T | undefined {
-  let merged: T | undefined;
-  for (const edit of edits) {
-    if (!edit) continue;
-    const changed = Object.fromEntries(
-      // `Object(base)`: linha antiga pode ter a coluna nula.
-      Object.entries(edit).filter(
-        ([key, value]) => JSON.stringify(value) !== JSON.stringify(Reflect.get(Object(base), key)),
-      ),
-    );
-    merged = { ...(merged ?? base), ...changed };
-  }
-  return merged;
-}
-
-function mergedRecovery(
-  records: MagazineEditorRecovery[],
-  base?: MagazineRecoveryBase,
-): MagazineEditorRecovery | null {
+function mergedRecovery(records: MagazineEditorRecovery[]): MagazineEditorRecovery | null {
   if (records.length === 0) return null;
   const latest = [...records].sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt))[0];
   // Different server revisions must never be combined. Within the most recent
@@ -200,26 +174,10 @@ function mergedRecovery(
   const compatible = records
     .filter((record) => record.baseEditVersion === latest.baseEditVersion)
     .sort((a, b) => Date.parse(a.savedAt) - Date.parse(b.savedAt));
-  const patch = compatible.reduce<EditorPatch>(
-    (merged, record) => ({ ...merged, ...record.patch }),
-    {},
-  );
-  if (base && base.editVersion === latest.baseEditVersion) {
-    const content = mergeFields(
-      base.content,
-      compatible.map((record) => record.patch.content),
-    );
-    const branding = mergeFields(
-      base.branding,
-      compatible.map((record) => record.patch.branding),
-    );
-    if (content) patch.content = content;
-    if (branding) patch.branding = branding;
-  }
   return {
     savedAt: latest.savedAt,
     baseEditVersion: latest.baseEditVersion,
-    patch,
+    patch: compatible.reduce<EditorPatch>((patch, record) => ({ ...patch, ...record.patch }), {}),
     writerId: latest.writerId,
     writerIds: compatible.map((record) => record.writerId ?? 'legacy'),
   };
@@ -229,17 +187,16 @@ export function readMagazineEditorRecovery(
   userId: string,
   magazineId: string,
   storage: Storage = window.localStorage,
-  base?: MagazineRecoveryBase,
 ): MagazineEditorRecovery | null {
   const oldStorageKey = legacyKey(userId, magazineId);
   try {
     const records = v2Records(userId, magazineId, storage);
-    if (records.length > 0) return mergedRecovery(records, base);
+    if (records.length > 0) return mergedRecovery(records);
 
     const legacyRaw = storage.getItem(oldStorageKey);
     const legacyRecords = readRecords(legacyRaw);
     if (legacyRaw && !legacyRecords) remove(storage, oldStorageKey);
-    return legacyRecords ? mergedRecovery(legacyRecords, base) : null;
+    return legacyRecords ? mergedRecovery(legacyRecords) : null;
   } catch {
     return null;
   }

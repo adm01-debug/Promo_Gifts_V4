@@ -10,10 +10,7 @@ import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
-import { hydrateSourcedItems, sourcedCopy, withPendingQuotes } from '@/lib/sourced-item/lines';
-import { fetchTodosOrcamentos } from '@/services/quoteListService';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
-import { engravingPayload, personalizationEngravingPayload } from '@/lib/engraving-supply/item';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -113,7 +110,7 @@ export function useQuotes() {
     queryKey: ['quotes', userId, scope],
     queryFn: () => {
       if (!userId) return Promise.resolve([]);
-      return fetchTodosOrcamentos(userId, scope);
+      return quoteService.fetchQuotes(userId, scope);
     },
     enabled: !!userId,
     retry: 3,
@@ -139,9 +136,7 @@ export function useQuotes() {
       approvalSellerNotes?: string;
     }) => {
       if (!userId) throw new Error('Usuario nao autenticado');
-      return quoteService
-        .createQuote(quote, items, userId, orgId, approvalSellerNotes)
-        .then(withPendingQuotes(items));
+      return quoteService.createQuote(quote, items, userId, orgId, approvalSellerNotes);
     },
     onSuccess: (newQuote) => {
       invalidateQuoteCaches(queryClient);
@@ -170,10 +165,7 @@ export function useQuotes() {
       items: QuoteItem[];
       expectedVersion?: number | null;
       approvalSellerNotes?: string;
-    }) =>
-      quoteService
-        .updateQuote(quoteId, quote, items, expectedVersion, approvalSellerNotes)
-        .then(withPendingQuotes(items)),
+    }) => quoteService.updateQuote(quoteId, quote, items, expectedVersion, approvalSellerNotes),
     onSuccess: () => {
       invalidateQuoteCaches(queryClient);
       toast.success('Orçamento atualizado!');
@@ -213,9 +205,7 @@ export function useQuotes() {
   // Actions
   const fetchQuote = useCallback(async (quoteId: string) => {
     try {
-      const quote = await quoteService.fetchQuote(quoteId);
-      if (quote?.items) await hydrateSourcedItems(quote.items);
-      return quote;
+      return await quoteService.fetchQuote(quoteId);
     } catch (err: unknown) {
       toast.error('Erro ao carregar orçamento', { description: getErrorMessage(err) });
       return null;
@@ -276,12 +266,8 @@ export function useQuotes() {
       const original = await fetchQuote(quoteId);
       if (!original) throw new Error('Orçamento não encontrado');
 
-      const context = { organizationId: orgId, userId };
-      const copies = await Promise.all(
-        (original.items ?? []).map((item) => sourcedCopy(item, context)),
-      );
       const items: QuoteItem[] =
-        original.items?.map((item, index) => ({
+        original.items?.map((item) => ({
           product_id: item.product_id,
           product_variant_id: item.product_variant_id,
           product_name: item.product_name,
@@ -289,7 +275,6 @@ export function useQuotes() {
           product_image_url: item.product_image_url,
           quantity: item.quantity,
           unit_price: item.unit_price,
-          ...engravingPayload(item),
           color_name: item.color_name,
           color_hex: item.color_hex,
           size_code: item.size_code,
@@ -301,7 +286,6 @@ export function useQuotes() {
           price_updated_at: item.price_updated_at,
           price_freshness_threshold_days: item.price_freshness_threshold_days,
           // price_confirmed_at omitted intentionally: seller must re-confirm for the new quote
-          ...copies[index],
           personalizations: item.personalizations?.map((p) => ({
             technique_id: p.technique_id,
             technique_name: p.technique_name,
@@ -317,7 +301,6 @@ export function useQuotes() {
             unit_cost: p.unit_cost,
             total_cost: p.total_cost,
             notes: p.notes,
-            ...personalizationEngravingPayload(p),
           })),
         })) ?? [];
 

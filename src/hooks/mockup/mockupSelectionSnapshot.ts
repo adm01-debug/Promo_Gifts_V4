@@ -129,18 +129,14 @@ function evictHistory(userId: string | null | undefined, keep: number, protected
 /** Fachada usada pelo gerador de mockup (rascunho + histórico). */
 export const mockupSelection = {
   /** Extrai o que precisa sobreviver ao reload a partir da seleção atual. */
-  snapshot(
-    selection: MockupProductSelection | null,
-    /** Foto da área que gerou o registro, quando não é a da seleção. */
-    areaImageUrl?: string,
-  ): MockupSelectionSnapshot | null {
+  snapshot(selection: MockupProductSelection | null): MockupSelectionSnapshot | null {
     if (!selection) return null;
     return {
       productId: selection.product?.id ?? null,
       variant: selection.variant,
       colorName: selection.colorName ?? null,
       colorHex: selection.colorHex ?? null,
-      imageUrl: areaImageUrl || selection.imageUrl || null,
+      imageUrl: selection.imageUrl || null,
     };
   },
 

@@ -76,7 +76,7 @@ npm run dev   # http://localhost:8080
 1. Pegue uma issue `good-first-issue`
 2. Crie branch `feat/<short-name>`
 3. Rode `npm run lint && npm test` antes de commit
-4. Husky pre-push roda `lint:baseline` (regressão de ESLint); com `HUSKY_FULL=1` roda também o `typecheck`
+4. Husky pre-push roda `typecheck` + `lint:baseline` (gate de regressão de ESLint)
 5. PR usando o template em `.github/pull_request_template.md`
 
 ## 8. Comandos úteis

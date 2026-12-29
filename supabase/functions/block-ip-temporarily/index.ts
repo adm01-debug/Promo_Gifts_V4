@@ -1,5 +1,4 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorize } from "../_shared/authorize.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
 import {
@@ -55,7 +54,7 @@ Deno.serve(async (req) => {
     });
 
     if (insertErr) {
-      return safeErrorResponse(insertErr, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível bloquear o IP.', logLabel: '[block-ip-temporarily]' });
+      return jsonRes({ error: insertErr.message }, 500);
     }
 
     const ua = req.headers.get("user-agent") || null;
@@ -76,6 +75,6 @@ Deno.serve(async (req) => {
 
     return jsonRes({ success: true, ip, expires_at: expiresAt, hours });
   } catch (err) {
-    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível bloquear o IP.', logLabel: '[block-ip-temporarily]' });
+    return jsonRes({ error: err instanceof Error ? err.message : "Erro interno" }, 500);
   }
 });

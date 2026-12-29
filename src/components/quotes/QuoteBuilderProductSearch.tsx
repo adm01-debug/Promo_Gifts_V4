@@ -33,8 +33,6 @@ interface Props {
   onProductClick: (p: Product) => void;
   onAddWithColor: (p: Product, v: ExternalVariantStock | null) => void;
   formatCurrency: (v: number) => string;
-  /** Ação extra no rodapé da busca (item fora do catálogo). */
-  extra?: React.ReactNode;
 }
 
 export function QuoteBuilderProductSearch({
@@ -48,7 +46,6 @@ export function QuoteBuilderProductSearch({
   onProductClick,
   onAddWithColor,
   formatCurrency,
-  extra,
 }: Props) {
   return (
     <Dialog
@@ -243,7 +240,6 @@ export function QuoteBuilderProductSearch({
                   </div>
                 )}
               </div>
-              {extra}
             </>
           )}
         </div>

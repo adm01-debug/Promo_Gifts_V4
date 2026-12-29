@@ -26,7 +26,7 @@ import {
   type ProposalItem,
   type ProposalTemplateData,
 } from './ProposalHtmlTemplate';
-import { proposalEngravingLines } from '@/lib/quotes/personalizationSummary';
+import { formatPersonalizationsList } from '@/lib/quotes/personalizationSummary';
 
 /* ─── Header ─── */
 export function HeaderSection({ data }: { data: ProposalTemplateData }) {
@@ -209,17 +209,7 @@ export function ClientBar({
   );
 }
 
-/* ─── Product Row (marca de gravação igual à do PDF: uma faixa por personalização) ─── */
-const gravacaoStyle = {
-  display: 'table',
-  marginTop: '3px',
-  padding: '1px 7px',
-  borderLeft: '3px solid #00796b',
-  backgroundColor: '#e0f2f1',
-  color: '#00796b',
-  fontSize: '11px',
-  fontWeight: 600,
-} as const;
+/* ─── Product Row ─── */
 export function ProductRow({ item }: { item: ProposalItem }) {
   const persUnitCost =
     item.personalizations?.reduce((sum, p) => {
@@ -231,6 +221,8 @@ export function ProductRow({ item }: { item: ProposalItem }) {
   // BUG-048c: use p.total_cost directly for line total to avoid double-rounding
   const persTotal = item.personalizations?.reduce((s, p) => s + (p.total_cost || 0), 0) || 0;
   const total = item.quantity * item.unitPrice + persTotal - itemDiscount * item.quantity;
+
+  const gravacao = formatPersonalizationsList(item.personalizations ?? []);
 
   return (
     <tr style={{ borderBottom: '1px solid #f0f0f0' }}>
@@ -323,12 +315,20 @@ export function ProductRow({ item }: { item: ProposalItem }) {
             {item.description}
           </span>
         )}
-        {proposalEngravingLines(item).map((line, i) => (
-          <span key={i} style={gravacaoStyle}>
-            {line}
+        {gravacao && (
+          <span
+            style={{
+              display: 'block',
+              fontSize: '13px',
+              color: '#555',
+              marginTop: '4px',
+              lineHeight: '1.5',
+            }}
+          >
+            Gravação: {gravacao}
           </span>
-        ))}
-        {item.color && (
+        )}
+        {!gravacao && item.color && (
           <span style={{ display: 'block', fontSize: '13px', color: '#555', marginTop: '4px' }}>
             Cor: {item.color}
             {item.size && ` | Tam: ${item.size}`}
@@ -568,7 +568,7 @@ export function FooterSection({ data }: { data: ProposalTemplateData }) {
             marginTop: '8px',
           }}
         >
-          {data.seller.email || 'adm01@promobrindes.com.br'}
+          adm01@promobrindes.com.br
         </div>
         <div style={{ position: 'absolute', top: '10px', right: '50px', textAlign: 'center' }}>
           <div

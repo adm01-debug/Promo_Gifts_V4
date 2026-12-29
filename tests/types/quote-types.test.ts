@@ -72,6 +72,38 @@ describe('QuoteComment shape', () => {
   });
 });
 
+describe('ApprovalToken shape', () => {
+  const token = {
+    id: 'at-1',
+    quote_id: 'q1',
+    token: 'abc123',
+    seller_id: 'u1',
+    client_name: 'Cliente',
+    client_email: 'cliente@email.com',
+    status: 'active',
+    expires_at: '2025-02-01T00:00:00Z',
+    viewed_at: null,
+    responded_at: null,
+    response: null,
+    response_notes: null,
+    created_at: '2025-01-01T00:00:00Z',
+  };
+
+  it('has token field', () => {
+    expect(token.token).toBe('abc123');
+  });
+
+  it('status defaults to active', () => {
+    expect(token.status).toBe('active');
+  });
+
+  it('response fields are nullable', () => {
+    expect(token.viewed_at).toBeNull();
+    expect(token.responded_at).toBeNull();
+    expect(token.response).toBeNull();
+  });
+});
+
 describe('CartTemplateItem shape', () => {
   const item = {
     product_id: 'p1',

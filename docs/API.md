@@ -1,7 +1,5 @@
 # 📡 Documentação de APIs - Gifts Store
 
-> **Conferido em 27/12/2026.** Contrato das edges públicas: [`openapi/edges-publicas.yaml`](openapi/edges-publicas.yaml). Lista completa e categoria de acesso: [`supabase/functions/README.md`](../supabase/functions/README.md). Os schemas de banco abaixo são um resumo antigo; o real está em `src/integrations/supabase/types.ts`.
-
 ## Edge Functions
 
 ### 1. **ai-recommendations**
@@ -35,6 +33,24 @@ Gera recomendações personalizadas de produtos usando IA.
 
 ---
 
+### 2. **bitrix-sync**
+Sincroniza dados entre Gifts Store e Bitrix24.
+
+**Endpoint:** `https://[project].supabase.co/functions/v1/bitrix-sync`
+
+**Método:** POST
+
+**Body:**
+```json
+{
+  "entity": "clients" | "quotes" | "products",
+  "direction": "import" | "export",
+  "filters": {}
+}
+```
+
+---
+
 ### 3. **expert-chat**
 Chatbot especialista em brindes.
 
@@ -53,6 +69,25 @@ Chatbot especialista em brindes.
 
 ---
 
+### 4. **quote-approval**
+Processa aprovações de orçamentos via token.
+
+**Endpoint:** `https://[project].supabase.co/functions/v1/quote-approval`
+
+**Método:** POST
+
+**Body:**
+```json
+{
+  "token": "string",
+  "action": "approve" | "reject",
+  "notes": "string"
+}
+```
+
+---
+
+
 ## Matriz padronizada de status por endpoint
 
 > Referência para testes de contrato das Edge Functions principais.
@@ -60,11 +95,13 @@ Chatbot especialista em brindes.
 | Endpoint | Sucesso | Validação | Auth | Não encontrado | Conflito | Erro interno |
 |---|---:|---:|---:|---:|---:|---:|
 | `ai-recommendations` | 200 | 400/422 | 401/403 | 404 | 409 | 500 |
+| `bitrix-sync` | 200/202 | 400/422 | 401/403 | 404 | 409 | 500 |
 | `expert-chat` | 200 | 400/422 | 401/403 | 404 | 409 | 500 |
+| `quote-approval` | 200 | 400/422 | 401/403 | 404 | 409 | 500 |
 
 ### Regras de aplicação
 
-- **Sucesso (2xx):** processamento concluído.
+- **Sucesso (2xx):** processamento concluído (ou aceito para processamento assíncrono em `bitrix-sync`).
 - **Validação (400/422):** payload ausente, inválido ou semanticamente inconsistente.
 - **Auth (401/403):** token ausente/inválido ou sem role/permissão exigida.
 - **Não encontrado (404):** recurso/token/identificador não localizado.
@@ -124,17 +161,70 @@ interface QuoteItem {
 
 ---
 
-## Hooks e validações
+## Hooks Customizados
 
-Os hooks ficam em `src/hooks/` (ex.: `useQuotes` em `src/hooks/quotes/useQuotes.ts`, `useProducts` em
-`src/hooks/products/useProducts.ts`) e os schemas Zod em `src/lib/validations/`. A assinatura certa é a do código.
+### useQuotes()
+Gerencia orçamentos completos.
+
+```typescript
+const {
+  quotes,           // Quote[]
+  isLoading,        // boolean
+  createQuote,      // (data: CreateQuoteInput) => Promise<Quote>
+  updateQuote,      // (id: string, data: UpdateQuoteInput) => Promise<Quote>
+  deleteQuote,      // (id: string) => Promise<void>
+  duplicateQuote    // (id: string) => Promise<Quote>
+} = useQuotes();
+```
+
+### useProducts()
+Gerencia catálogo de produtos.
+
+```typescript
+const {
+  products,         // Product[]
+  isLoading,
+  searchProducts,   // (query: string) => void
+  filterByCategory  // (category: string) => void
+} = useProducts();
+```
+
+### useGamification()
+Sistema de pontos e conquistas.
+
+```typescript
+const {
+  userStats,        // { points, level, rank }
+  achievements,     // Achievement[]
+  addPoints,        // (points: number, reason: string) => void
+  unlockAchievement // (achievementId: string) => void
+} = useGamification();
+```
+
+---
+
+## Validações (Zod)
+
+### Quote Schema
+```typescript
+import { quoteSchema } from '@/lib/validations';
+
+const validatedData = quoteSchema.parse({
+  client_id: 'uuid',
+  items: [
+    { product_id: 'uuid', quantity: 10, unit_price: 5.00 }
+  ],
+  valid_until: '2025-12-31'
+});
+```
 
 ---
 
 ## Rate Limiting
 
-Não há limite global por IP nem um limite único por função. Cada edge function que limita declara o próprio valor
-no código (`supabase/functions/<nome>/index.ts`), usando os utilitários de `supabase/functions/_shared/`.
+- **Global:** 100 requisições/minuto por IP
+- **Edge Functions:** 50 requisições/minuto por função
+- **Supabase Client:** Ilimitado (RLS aplicado)
 
 ---
 

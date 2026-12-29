@@ -123,17 +123,12 @@ export function filterCrmSellerLinks(
   });
 }
 
-/** `jaIdentificado`: a correção de um vínculo vai pelo id do usuário; o e-mail pode faltar. */
-export function validateLinkInput(
-  email: string,
-  sellerIdInput: string,
-  jaIdentificado = false,
-): LinkInputValidation {
+export function validateLinkInput(email: string, sellerIdInput: string): LinkInputValidation {
   const normalizedEmail = email.trim().toLowerCase();
-  if (normalizedEmail === '' && !jaIdentificado) {
+  if (normalizedEmail === '') {
     return { ok: false, error: 'Informe o e-mail do usuário do sistema.' };
   }
-  if (!jaIdentificado && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return { ok: false, error: 'E-mail inválido.' };
   }
   const sellerId = toSellerId(sellerIdInput.trim());

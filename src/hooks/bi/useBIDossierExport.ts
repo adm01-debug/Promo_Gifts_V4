@@ -12,7 +12,6 @@ import { useIndustryTrends } from '@/hooks/bi/useIndustryTrends';
 import { useClientCategoryAffinity } from '@/hooks/bi/useClientCategoryAffinity';
 import { useIndustryCategoryTrends } from '@/hooks/bi/useIndustryCategoryTrends';
 import { resolveIndustryRecommendation } from '@/lib/bi/industryRecommendations';
-import { isDemoClient } from '@/lib/bi/demoClient';
 // 🔥 Lazy: jsPDF só carrega quando usuário clica em exportar (evita +619KB no bundle inicial)
 // import { generateBIDossierPDF, buildDossierFileName } from '@/lib/bi/dossierPdfGenerator';
 import { buildCategorySection } from '@/lib/bi/executive-summary';
@@ -21,10 +20,6 @@ import { getCompanyDisplayName } from '@/types/crm';
 interface UseBIDossierExport {
   isReady: boolean;
   isExporting: boolean;
-  /** Alguma consulta falhou: exportar mostraria zeros como se não houvesse histórico. */
-  hasError: boolean;
-  /** Cliente de demonstração: os blocos são simulados e não viram documento. */
-  isSimulated: boolean;
   exportPDF: () => Promise<void>;
 }
 
@@ -36,16 +31,14 @@ export function useBIDossierExport(clientId: string | null): UseBIDossierExport 
   const clientBI = useClientBI(clientId ?? undefined);
   const vsIndustry = useClientVsIndustry(clientId, ramo);
   const affinityQ = useClientAffinity(clientId ?? undefined);
-  const trendsQ = useIndustryTrends(ramo, clientId);
+  const trendsQ = useIndustryTrends(ramo);
   const catAffinity = useClientCategoryAffinity(clientId ?? undefined);
-  const catIndustry = useIndustryCategoryTrends(ramo, clientId);
+  const catIndustry = useIndustryCategoryTrends(ramo);
 
   const [isExporting, setIsExporting] = useState(false);
-  const isSimulated = isDemoClient(clientId);
-  const hasError = clientBI.isError || affinityQ.isError || trendsQ.isError;
 
   const isReady = useMemo(() => {
-    if (!clientId || isSimulated || hasError) return false;
+    if (!clientId) return false;
     if (companyLoading) return false;
     if (clientBI.isLoading || vsIndustry.isLoading) return false;
     if (affinityQ.isLoading) return false;
@@ -54,8 +47,6 @@ export function useBIDossierExport(clientId: string | null): UseBIDossierExport 
     return true;
   }, [
     clientId,
-    isSimulated,
-    hasError,
     companyLoading,
     clientBI.isLoading,
     vsIndustry.isLoading,
@@ -124,5 +115,5 @@ export function useBIDossierExport(clientId: string | null): UseBIDossierExport 
     ramo,
   ]);
 
-  return { isReady, isExporting, isSimulated, hasError, exportPDF };
+  return { isReady, isExporting, exportPDF };
 }

@@ -17,9 +17,10 @@ export interface VideoVariantLink {
   created_at: string;
 }
 
-/** Leitura única de `['video-variant-links']`: quem usa a chave usa esta função. */
-export function videoVariantLinksQuery(productId?: string) {
-  return {
+export function useVideoVariantLinks(productId?: string) {
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
     queryKey: ['video-variant-links', productId],
     queryFn: async () => {
       let q = supabase
@@ -31,14 +32,6 @@ export function videoVariantLinksQuery(productId?: string) {
       if (error) throw error;
       return data as VideoVariantLink[];
     },
-  };
-}
-
-export function useVideoVariantLinks(productId?: string) {
-  const queryClient = useQueryClient();
-
-  const query = useQuery({
-    ...videoVariantLinksQuery(productId),
     enabled: !!productId || productId === undefined,
   });
 

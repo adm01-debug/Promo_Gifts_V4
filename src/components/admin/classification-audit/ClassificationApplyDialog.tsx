@@ -40,8 +40,7 @@ export function ClassificationApplyDialog({
           <AlertDialogTitle>Aplicar sugestões de categoria</AlertDialogTitle>
           <AlertDialogDescription>
             Aplicação das sugestões com pelo menos {minMatches} matches que ainda não estão
-            atribuídas ao produto. Vale para todos os produtos, inclusive os que a busca por SKU
-            escondeu na tela. A auditoria do sistema registra a aplicação com as contagens.
+            atribuídas ao produto. Cada atribuição criada fica registrada na auditoria do sistema.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

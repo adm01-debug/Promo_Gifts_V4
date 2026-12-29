@@ -46,7 +46,7 @@ test.describe('Módulo de Reposição - Uploads Seguros', () => {
   test('Deve retornar erro para tipos de arquivos inválidos (Fuzzing)', async ({ request }) => {
     const invalidFiles = [
       { name: 'shell.sh', mime: 'application/x-sh', content: '#!/bin/bash\necho "hack"' },
-      { name: 'programa.exe', mime: 'application/x-msdownload', content: 'MZ...' },
+      { name: 'malware.exe', mime: 'application/x-msdownload', content: 'MZ...' },
     ];
 
     for (const file of invalidFiles) {
@@ -60,7 +60,7 @@ test.describe('Módulo de Reposição - Uploads Seguros', () => {
         }
       });
       
-      // O sistema deve barrar executáveis
+      // O sistema deve barrar ou ao menos não retornar 200 para executáveis se houver VirusTotal ativo
       if (response.status() !== 404) {
         expect(response.status()).not.toBe(200);
       }

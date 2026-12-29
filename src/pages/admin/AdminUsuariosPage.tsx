@@ -42,9 +42,7 @@ const VALID_TABS = ['users', 'password-reset', 'discounts', 'audit'] as const;
 type TabValue = (typeof VALID_TABS)[number];
 
 export default function AdminUsuariosPage() {
-  // isAdmin = is_admin() (dev/admin/manager): criar conta e trocar papel.
-  // Descontos e reset de senha são de supervisor ou acima.
-  const { user, isAdmin, isDev, isSupervisorOrAbove, rolesLoaded } = useAuth();
+  const { user, isAdmin, isDev, rolesLoaded } = useAuth();
   const { pendingCount } = usePasswordResetRequests();
   const {
     users,
@@ -83,7 +81,7 @@ export default function AdminUsuariosPage() {
         .eq('status', 'pending');
       return count || 0;
     },
-    enabled: rolesLoaded && Boolean(isSupervisorOrAbove), // FIX 2026-06-18: rolesLoaded garante JWT pronto
+    enabled: rolesLoaded && Boolean(isAdmin), // FIX 2026-06-18: rolesLoaded garante JWT pronto
     refetchInterval: 30_000,
     staleTime: 15_000,
     retry: 0,           // sem flood em erro temporário
@@ -180,7 +178,7 @@ export default function AdminUsuariosPage() {
                 </Badge>
               )}
             </TabsTrigger>
-            {isSupervisorOrAbove && (
+            {isAdmin && (
               <TabsTrigger value="discounts" className="gap-2">
                 <Percent className="h-4 w-4" />
                 Gestão de Descontos
@@ -219,20 +217,16 @@ export default function AdminUsuariosPage() {
                       Limites de Desconto
                     </Link>
                   </Button>
-                  {isAdmin && (
-                    <>
-                      <Button asChild variant="outline" className="gap-2">
-                        <Link to="/admin/usuarios/promover">
-                          <ArrowUpCircle className="h-4 w-4" />
-                          Promover Agente
-                        </Link>
-                      </Button>
-                      <Button onClick={() => setIsCreateOpen(true)} className="gap-2">
-                        <Plus className="h-4 w-4" />
-                        Novo Usuário
-                      </Button>
-                    </>
-                  )}
+                  <Button asChild variant="outline" className="gap-2">
+                    <Link to="/admin/usuarios/promover">
+                      <ArrowUpCircle className="h-4 w-4" />
+                      Promover Agente
+                    </Link>
+                  </Button>
+                  <Button onClick={() => setIsCreateOpen(true)} className="gap-2">
+                    <Plus className="h-4 w-4" />
+                    Novo Usuário
+                  </Button>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -263,9 +257,9 @@ export default function AdminUsuariosPage() {
                     currentUserId={user?.id}
                     updatingUserId={updatingUserId}
                     onEditUser={setEditDialogUser}
-                    onChangeRole={isAdmin ? setRoleDialogUser : undefined}
+                    onChangeRole={setRoleDialogUser}
                     onDeleteUser={setDeleteDialogUser}
-                    onPromoteUser={isAdmin ? setPromoteDialogUser : undefined}
+                    onPromoteUser={setPromoteDialogUser}
                   />
                 )}
               </CardContent>
@@ -276,7 +270,7 @@ export default function AdminUsuariosPage() {
             <PasswordResetApproval />
           </TabsContent>
 
-          {isSupervisorOrAbove && (
+          {isAdmin && (
             <TabsContent value="discounts" className="space-y-4">
               <DiscountNotificationFilterPanel />
               <DiscountManagementPanel />

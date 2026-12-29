@@ -280,8 +280,8 @@ export function LogoPreviewCanvas({
     productHeightCm,
     maxWidthCm,
     maxHeightCm,
-    logoWidthCm: logoWidthCm && logoWidthCm * userScaleFactor,
-    logoHeightCm: logoHeightCm && logoHeightCm * userScaleFactor,
+    logoWidthCm,
+    logoHeightCm,
   });
   const GeometryIcon = GEOMETRY_ICONS[geometry.state];
 
@@ -371,7 +371,7 @@ export function LogoPreviewCanvas({
               <img
                 src={isCanvasProcessed ? processedLogoUrl : logoPreview}
                 alt="Logo para personalização"
-                className="absolute left-1/2 top-1/2 max-w-none object-contain"
+                className="absolute left-1/2 top-1/2 object-contain"
                 style={{
                   width: `${logoDisplay.widthPx}px`,
                   height: `${logoDisplay.heightPx}px`,

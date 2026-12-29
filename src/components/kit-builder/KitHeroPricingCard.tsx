@@ -6,8 +6,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, Sparkles } from 'lucide-react';
 import { formatCurrency } from '@/lib/kit-builder';
-import type { KitType } from '@/lib/kit-builder/types';
-import { KitDiscountLine } from './KitDiscountLine';
 import { cn } from '@/lib/utils';
 
 const GLOW_STYLE = {
@@ -21,8 +19,6 @@ interface KitHeroPricingCardProps {
   isValid: boolean;
   hasContent: boolean;
   pricesKnown?: boolean;
-  /** Com o tipo do kit, o card mostra o desconto por quantidade. */
-  kitType?: KitType;
 }
 
 export function KitHeroPricingCard({
@@ -32,7 +28,6 @@ export function KitHeroPricingCard({
   isValid,
   hasContent,
   pricesKnown = true,
-  kitType,
 }: KitHeroPricingCardProps) {
   if (!hasContent) {
     return (
@@ -85,9 +80,6 @@ export function KitHeroPricingCard({
               {pricesKnown ? formatCurrency(total) : 'Não informado'}
             </span>
           </div>
-          {kitType && pricesKnown && (
-            <KitDiscountLine kitType={kitType} kitQuantity={kitQuantity} subtotal={total} />
-          )}
         </div>
       </CardContent>
     </Card>

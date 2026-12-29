@@ -98,9 +98,7 @@ describe('crm-db-bridge — escopo de vendedor', () => {
     expect(source.indexOf('.from("crm_seller_identity_links")')).toBeLessThan(
       source.indexOf('if (!userEmail)'),
     );
-    // Busca sem diferença de maiúscula, mas só vale o e-mail igual depois de normalizar.
-    expect(source).toContain('.ilike("email", escapeLikePattern(normalizedEmail))');
-    expect(source).toContain('String(row.email).trim().toLowerCase() === normalizedEmail');
+    expect(source).toContain('.eq("email", userEmail.trim().toLowerCase())');
     expect(source).toContain('.eq("is_active", true)');
     expect(source).toContain('.eq("is_vendedor", true)');
     expect(source).toContain('crmSellerId = sellerMapping.sellerId');

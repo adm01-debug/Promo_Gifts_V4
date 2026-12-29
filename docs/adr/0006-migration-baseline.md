@@ -1,8 +1,6 @@
 # ADR 0006 — Baseline de Migrations: Aceitar Estado Atual (Opção A)
 
-> **Superado.** DDL hoje entra por migration versionada aplicada pelo `db-apply-migration.yml` (`docs/db/POLITICA_DDL.md`), não por MCP nem pelo painel. `supabase db push` segue proibido.
-
-**Status:** Superseded · **Decision:** 013 · **Date:** 2026-05-12
+**Status:** Accepted · **Decision:** 013 · **Date:** 2026-05-12
 
 ## Contexto
 
@@ -20,7 +18,7 @@ As três opções avaliadas foram:
 1. `supabase/migrations/` é tratado como **histórico legado** — não representa o estado do banco
 2. Toda nova DDL entra via **MCP `apply_migration`** ou **Supabase Dashboard SQL Editor**
 3. Novas migrations no repo são criadas manualmente após aplicação confirmada no banco
-4. `supabase db push` está **proibido** neste projeto (aviso em `docs/db/POLITICA_DDL.md`)
+4. `supabase db push` está **proibido** neste projeto (aviso em `supabase/migrations/README.md`)
 
 ## Justificativa (por que não Opção B)
 
@@ -44,4 +42,4 @@ Reconsiderar Opção B quando: (a) Lovable passar a ter integração nativa com 
 
 - Issue #153 — diagnóstico completo
 - `docs/redeploy/REDEPLOY-T3-MIGRATIONS-AUDIT.md` — auditoria das 332 migrations
-- `docs/db/POLITICA_DDL.md` — aviso operacional
+- `supabase/migrations/README.md` — aviso operacional

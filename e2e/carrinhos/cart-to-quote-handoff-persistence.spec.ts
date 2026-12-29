@@ -9,7 +9,7 @@
  *   5. Invariante: cliente e itens do CARRINHO continuam presentes; nunca
  *      voltam para o rascunho antigo.
  */
-import { test, expect } from '../fixtures/test-base';
+import { test, expect } from '@playwright/test';
 import { setupAuthedWithCarts } from '../helpers/cart-setup';
 import { gotoAndSettle } from '../helpers/nav';
 import type { MockCart } from '../helpers/cart-mock';
@@ -65,11 +65,7 @@ test.describe('Handoff Carrinho → QuoteBuilder · persistência pós-reload/tr
       },
     });
 
-    // O init script roda de novo no reload: semeia uma vez só, senão o próprio
-    // teste devolve o rascunho antigo por cima do que o app acabou de salvar.
     await page.addInitScript((draft) => {
-      if (window.sessionStorage.getItem('e2e-rascunho-semeado')) return;
-      window.sessionStorage.setItem('e2e-rascunho-semeado', '1');
       window.localStorage.setItem('quote_builder_autosave', JSON.stringify(draft));
     }, STALE_DRAFT);
 

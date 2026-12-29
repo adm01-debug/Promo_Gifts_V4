@@ -113,13 +113,6 @@ iframe {
     min-width: 44px;
   }
 
-  /* As bolinhas de cor têm tamanho próprio (--swatch-size, 24,2px: acima dos 24px
-     do WCAG 2.2 AA). Infladas para 44px, o card as corta em duas linhas. */
-  button[data-color-name] {
-    min-height: 0;
-    min-width: 0;
-  }
-
   /* Evitar zoom automático em inputs no iOS Safari */
   input:not([type='range']),
   select,

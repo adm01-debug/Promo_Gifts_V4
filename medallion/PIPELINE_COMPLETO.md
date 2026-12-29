@@ -1,9 +1,5 @@
 # Pipeline Completo — Arquitetura Medallion PromoGifts
 
-> **SUBSTITUÍDO.** Este documento descreve a Silver antiga (`silver_*`, `fn_spot_to_silver`).
-> O fluxo em vigor está em [`README.md`](README.md) e em
-> [`docs/adr/0007-silver-de-para-pipeline-unico.md`](../docs/adr/0007-silver-de-para-pipeline-unico.md).
-
 ## Fluxo Bronze → Silver → Gold
 
 ```

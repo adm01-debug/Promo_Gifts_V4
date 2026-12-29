@@ -25,8 +25,6 @@ import { QuoteBuilderNotesCard } from '@/pages/quotes/components/QuoteBuilderNot
 import { QuotePaymentMethodField } from '@/pages/quotes/components/QuotePaymentMethodField';
 import { QuoteProductionLeadTimeSection } from '@/pages/quotes/components/QuoteProductionLeadTimeSection';
 import { QuoteTemplateSelector } from '@/components/quotes/QuoteTemplateSelector';
-import { QuoteAiSuggestions } from '@/components/quotes/QuoteAiSuggestions';
-import { ValorForaDaLista } from '@/components/quotes/ValorForaDaLista';
 
 import {
   FileText,
@@ -59,7 +57,6 @@ import { UnsavedChangesDialog } from '@/components/common/UnsavedChangesDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { getQuoteStatusLabel } from '@/lib/quote-status-config';
 import { QuoteNumberSubtitle } from './QuoteNumberSubtitle';
-import { useSourcedItemBuilder } from '@/components/quotes/sourced-item/useSourcedItemBuilder';
 
 export default function QuoteBuilderPage() {
   const s = useQuoteBuilderState();
@@ -98,8 +95,6 @@ export default function QuoteBuilderPage() {
   const { showDialog, confirmLeave, cancelLeave, message } = useUnsavedChangesGuard({
     hasUnsavedChanges,
   });
-
-  const sourced = useSourcedItemBuilder(s);
 
   if (s.loadingQuote) {
     return <QuoteBuilderSkeleton />;
@@ -366,17 +361,6 @@ export default function QuoteBuilderPage() {
                             <SelectItem value="50_50">
                               50/50 | 50% entrada / 50% após entrega
                             </SelectItem>
-                            <ValorForaDaLista
-                              valor={s.paymentTerms}
-                              lista={[
-                                '7_dias',
-                                '14_dias',
-                                '21_dias',
-                                '28_dias',
-                                '7_14_dias',
-                                '50_50',
-                              ]}
-                            />
                           </SelectContent>
                         </Select>
                       </div>
@@ -460,10 +444,6 @@ export default function QuoteBuilderPage() {
                                 <SelectItem value="21_dias">21 dias | Após aprovação</SelectItem>
                                 <SelectItem value="28_dias">28 dias | Após aprovação</SelectItem>
                                 <SelectItem value="45_dias">45 dias | Após aprovação</SelectItem>
-                                <ValorForaDaLista
-                                  valor={s.deliveryTime}
-                                  lista={['7_dias', '14_dias', '21_dias', '28_dias', '45_dias']}
-                                />
                               </SelectContent>
                             </Select>
                           ) : (
@@ -639,17 +619,6 @@ export default function QuoteBuilderPage() {
                 discountValue={s.discountValue}
                 usarTemplate={<QuoteTemplateSelector itemCount={s.items.length} s={s} />}
               />
-
-              <QuoteAiSuggestions
-                items={s.items}
-                clientName={s.contactInfo?.name || s.companyInfo?.name}
-                company={s.companyInfo?.name}
-                onPick={(product) => {
-                  // Mesmo caminho do "Adicionar produto": escolhe a cor e entra no orçamento.
-                  s.setSelectedProductForColor(product);
-                  s.setProductSearchOpen(true);
-                }}
-              />
             </div>
           </div>
 
@@ -713,9 +682,7 @@ export default function QuoteBuilderPage() {
         onProductClick={s.handleProductClick}
         onAddWithColor={s.addProductWithColor}
         formatCurrency={s.formatCurrency}
-        extra={sourced.button}
       />
-      {sourced.dialog}
 
       <QuoteItemEditorSheet
         open={s.activeItemIndex !== null && !!s.items[s.activeItemIndex ?? -1]}
@@ -742,7 +709,6 @@ export default function QuoteBuilderPage() {
         formatCurrency={s.formatCurrency}
         onAddProduct={() => s.setProductSearchOpen(true)}
         hasUnsavedChanges={hasUnsavedChanges}
-        onSourcedItemChange={sourced.apply}
       />
 
       <UnsavedChangesDialog

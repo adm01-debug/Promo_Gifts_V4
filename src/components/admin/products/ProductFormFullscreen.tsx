@@ -14,7 +14,6 @@ import { useSystemSettings } from '@/hooks/admin/useSystemSettings';
 import { ProductPreviewPanel } from './ProductPreviewPanel';
 import { HorizontalStepper, type StepDef } from './HorizontalStepper';
 import { ProductFormStepContent } from './ProductFormStepContent';
-import { suggestedSalePrice } from './productPriceRounding';
 import { useProductFormDraft } from './hooks/useProductFormDraft';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -234,6 +233,7 @@ export function ProductFormFullscreen({
     if (costPriceValue && costPriceValue > 0 && !costPriceDisplay)
       setCostPriceDisplay(costPriceValue.toFixed(2));
   }, [costPriceValue, costPriceDisplay]);
+
   useEffect(() => {
     if (salePriceValue && salePriceValue > 0 && !salePriceDisplay)
       setSalePriceDisplay(salePriceValue.toFixed(2));
@@ -241,7 +241,7 @@ export function ProductFormFullscreen({
 
   useEffect(() => {
     if (!supplierMarkup || !costPriceValue || costPriceValue <= 0) return;
-    const calc = suggestedSalePrice(costPriceValue, supplierMarkup);
+    const calc = Math.round(costPriceValue * (1 + supplierMarkup / 100) * 100) / 100;
     setValue('suggested_price', calc);
     if (!priceManuallyEdited) {
       setValue('sale_price', calc);

@@ -1720,6 +1720,12 @@
       "line": 186
     },
     {
+      "file": "src/components/quotes/QuoteSignaturePad.tsx",
+      "hash": "7036d617c66fa688",
+      "snippet": "<Label>Assine no quadro abaixo</Label>",
+      "line": 112
+    },
+    {
       "file": "src/components/reports/ScheduledReportsManager.tsx",
       "hash": "2ad0869ae427be71",
       "snippet": "<Label>Tipo de Relatório</Label>",

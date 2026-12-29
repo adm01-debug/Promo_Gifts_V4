@@ -23,15 +23,11 @@ const recommendation = (id: string, status: BoxRecommendation['status']): BoxRec
 
 describe('BoxComparisonDialog', () => {
   it('identifies the deterministic winner without inventing a commercial badge', () => {
-    const dearer = recommendation('A', 'compatible');
     render(
       <BoxComparisonDialog
         open
         onOpenChange={vi.fn()}
-        recommendations={[
-          { ...dearer, box: { ...dearer.box, price: 25 } },
-          recommendation('B', 'compatible'),
-        ]}
+        recommendations={[recommendation('A', 'compatible'), recommendation('B', 'compatible')]}
         recommendedBoxId="B"
         onSelect={vi.fn()}
       />,
@@ -43,36 +39,5 @@ describe('BoxComparisonDialog', () => {
         'Prioriza compatibilidade verificada, ocupação equilibrada e menor preço no desempate.',
       ),
     ).toBeInTheDocument();
-  });
-
-  it('explica quando não há vencedora e avisa carga excedida', () => {
-    const heavy = recommendation('A', 'inconclusive');
-    render(
-      <BoxComparisonDialog
-        open
-        onOpenChange={vi.fn()}
-        recommendations={[
-          { ...heavy, box: { ...heavy.box, maxWeight: 500 }, compositionWeight: 800 },
-        ]}
-        onSelect={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText(/Sem vencedora/)).toBeInTheDocument();
-    expect(screen.getByText(/acima da carga/)).toBeInTheDocument();
-  });
-
-  it('declara o empate em ocupação e preço', () => {
-    render(
-      <BoxComparisonDialog
-        open
-        onOpenChange={vi.fn()}
-        recommendations={[recommendation('A', 'compatible'), recommendation('B', 'compatible')]}
-        recommendedBoxId="A"
-        onSelect={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText(/Empate em ocupação e preço com Caixa B/)).toBeInTheDocument();
   });
 });

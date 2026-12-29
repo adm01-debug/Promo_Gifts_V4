@@ -44,9 +44,6 @@ const authState = {
   role: "dev" as const,
 };
 
-vi.mock("@/components/legal/ConsentWithdrawalGate", () => ({
-  ConsentWithdrawalGate: ({ children }: { children: unknown }) => children,
-}));
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => authState,
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,

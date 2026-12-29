@@ -56,8 +56,8 @@ test.describe("Fluxo Catálogo → Kit Builder", () => {
     });
   });
 
-  test("biblioteca de kits (/meus-kits) carrega", async ({ page }) => {
-    await gotoAndSettle(page, "/meus-kits");
+  test("biblioteca de kits (/kits) carrega", async ({ page }) => {
+    await gotoAndSettle(page, "/kits");
     await expect(page).not.toHaveURL(/\/login/);
     await expect(page.locator("body")).not.toContainText(SERVER_ERROR_MESSAGE);
   });

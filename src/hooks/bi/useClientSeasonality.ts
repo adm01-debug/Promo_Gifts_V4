@@ -2,13 +2,12 @@
  * useClientSeasonality — sazonalidade Cliente × Setor (12 meses).
  * Combina RPC do cliente + RPC do setor (empresas mesmo ramo).
  * Calcula: distribuição mensal, top 3 picos, próximo pico, insight textual.
- * Com < 3 meses não há pico nem insight; dados simulados só no cliente demo.
+ * Fallback mock determinístico se < 3 meses com dados.
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { selectCrm } from '@/lib/crm-db';
 import { getMockSeasonality } from '@/lib/bi/mockData';
-import { isDemoClient } from '@/lib/bi/demoClient';
 
 const MONTH_LABELS = [
   'Jan',
@@ -286,7 +285,8 @@ export function useClientSeasonality(
   const realIndustryCells = buildIndustryCells(industryRows);
   const hasEnoughData = monthsCovered >= 3;
 
-  if (isDemoClient(clientId)) {
+  // Fallback mock se cliente sem dados suficientes
+  if (!hasEnoughData) {
     const mock = getMockSeasonality();
     const topClient = pickTop(mock.client, 'quotesCount', 3);
     const topIndustry = pickTop(mock.industry, 'avgQuotesPerCompany', 3);
@@ -310,14 +310,14 @@ export function useClientSeasonality(
   // Setor sem dados: mantém as células reais (zeradas); nunca mistura mock em resultado `isMock:false`
   const industryCells = realIndustryCells;
 
-  const topClient = hasEnoughData ? pickTop(clientCells, 'quotesCount', 3) : [];
+  const topClient = pickTop(clientCells, 'quotesCount', 3);
   const topIndustry = pickTop(industryCells, 'avgQuotesPerCompany', 3);
   const nextPeak = findNextPeak(topClient);
 
   return {
     isLoading,
     isMock: false,
-    hasEnoughData,
+    hasEnoughData: true,
     monthsCovered,
     windowMonths: WINDOW_MONTHS,
     client: clientCells,

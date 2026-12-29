@@ -3,7 +3,7 @@
 //
 // Responsabilidades:
 //   1) Resolver routing da função (DB/cache 60s)
-//   2) Filtrar candidatos por capabilities exigidas e pela família de modelo da função
+//   2) Filtrar candidatos por capabilities exigidas
 //   3) Chamar adapter do provider primário; fallback em ordem se erro retryable
 //   4) Logar uso (ai_usage_logs) + decisão de routing (ai_routing_decisions)
 //   5) Respeitar quota de usuário (acquireAiQuota) e quota de provider (PR futuro)
@@ -20,7 +20,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCredential } from "../credentials.ts";
-import { acquireAiQuota, finishAiUsage, QuotaExceededError } from "../ai-usage.ts";
+import { acquireAiQuota, logAiUsage, QuotaExceededError } from "../ai-usage.ts";
 import type { Adapter, AdapterCallOpts, ApiFormat, UnifiedRequest, UnifiedResponse } from "./types.ts";
 import { AdapterError } from "./types.ts";
 import { openaiCompatibleAdapter } from "./openai-compatible.ts";
@@ -92,10 +92,17 @@ const CACHE_TTL_MS = 60_000;
 let _serviceClient: SupabaseClient | null = null;
 function getServiceClient(): SupabaseClient {
   if (_serviceClient) return _serviceClient;
-  // Rotas, provedores e credenciais de IA ficam no banco do próprio projeto:
-  // é nele que /admin/conexoes grava.
-  const url = Deno.env.get("SUPABASE_URL")!;
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  // Routing/providers/models tables live in the canonical external DB.
+  // Fallback to internal SUPABASE_URL if external is not configured.
+  const url =
+    Deno.env.get("EXTERNAL_SUPABASE_URL") ??
+    Deno.env.get("EXTERNAL_PROMOBRIND_URL") ??
+    Deno.env.get("SUPABASE_URL")!;
+  const key =
+    Deno.env.get("EXTERNAL_SUPABASE_SERVICE_ROLE_KEY") ??
+    Deno.env.get("EXTERNAL_SUPABASE_SERVICE_KEY") ??
+    Deno.env.get("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY") ??
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   _serviceClient = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -151,18 +158,6 @@ function satisfiesCapabilities(caps: Record<string, boolean>, required: Record<s
     if (need && !caps[key]) return false;
   }
   return true;
-}
-
-/** Famílias de modelo aceitas por função, conferidas antes de gastar com o provedor. */
-const FUNCTION_MODEL_PATTERNS: Record<string, RegExp> = {
-  // Política do dono: o assistente de mockup usa somente DeepSeek Flash.
-  "mockup-assistant": /^deepseek-(?:[a-z0-9.-]*-)?flash$/,
-};
-
-function isModelAllowed(functionName: string, modelName: string): boolean {
-  const pattern = FUNCTION_MODEL_PATTERNS[functionName];
-  if (!pattern) return true;
-  return pattern.test(modelName.slice(modelName.lastIndexOf("/") + 1).trim().toLowerCase());
 }
 
 function isRetryableError(err: unknown): boolean {
@@ -225,7 +220,26 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
     );
   }
 
-  // 2) Build candidate list
+  // 2) Quota check ? so depois de saber que existe routing.
+  if (!opts.skipQuota) {
+    const quota = await acquireAiQuota(opts.userId, opts.functionName, "router-pending");
+    if (!quota.allowed) {
+      // BUG-A11 FIX: await logDecision only on error paths (ensures log exists before throwing)
+      await logDecision({
+        functionName: opts.functionName,
+        userId: opts.userId,
+        outcomes: [],
+        finalModelId: null,
+        finalProviderId: null,
+        outcome: "quota_blocked",
+        durationMs: Date.now() - t0,
+        requestId: opts.requestId,
+      });
+      throw new QuotaExceededError(quota);
+    }
+  }
+
+  // 3) Build candidate list
   const required = routing.required_capabilities ?? {};
   const candidates: Array<{ modelId: string; modelName: string; providerSlug: string }> = [];
 
@@ -250,37 +264,13 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
     });
   }
 
-  const allowed = candidates.filter((c) => isModelAllowed(opts.functionName, c.modelName));
-
-  if (allowed.length === 0) {
+  if (candidates.length === 0) {
     throw new AdapterError(
       `Nenhum modelo satisfaz as capabilities necessárias para "${opts.functionName}". ` +
       `Necessário: ${JSON.stringify(required)}. ` +
       `Verifique em /admin/conexoes > AI Models se os modelos estão ativos.`,
       { retryable: false, errorKind: "client" },
     );
-  }
-
-  // 3) Quota check: só depois de saber que existe modelo para chamar, senão a
-  // reserva fica órfã. A linha reservada é fechada no fim (sucesso ou erro).
-  let usageLogId: string | undefined;
-  if (!opts.skipQuota) {
-    const quota = await acquireAiQuota(opts.userId, opts.functionName, "router-pending");
-    if (!quota.allowed) {
-      // BUG-A11 FIX: await logDecision only on error paths (ensures log exists before throwing)
-      await logDecision({
-        functionName: opts.functionName,
-        userId: opts.userId,
-        outcomes: [],
-        finalModelId: null,
-        finalProviderId: null,
-        outcome: "quota_blocked",
-        durationMs: Date.now() - t0,
-        requestId: opts.requestId,
-      });
-      throw new QuotaExceededError(quota);
-    }
-    usageLogId = quota.log_id;
   }
 
   // 4) Apply request overrides
@@ -290,7 +280,7 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
   const outcomes: AttemptOutcome[] = [];
   let fatalError: unknown = null;
 
-  for (const cand of allowed) {
+  for (const cand of candidates) {
     const tStart = Date.now();
     let providerId: string | null = null;
     try {
@@ -363,7 +353,7 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
       });
 
       if (!opts.skipQuota) {
-        finishAiUsage(usageLogId, {
+        logAiUsage({
           userId: opts.userId,
           functionName: opts.functionName,
           model: `${cand.providerSlug}/${cand.modelName}`,
@@ -432,19 +422,6 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
   }
 
   // 6) Todos os candidatos falharam — await aqui para garantir log antes do throw
-  if (!opts.skipQuota) {
-    const last = allowed[outcomes.length - 1];
-    await finishAiUsage(usageLogId, {
-      userId: opts.userId,
-      functionName: opts.functionName,
-      model: last ? `${last.providerSlug}/${last.modelName}` : "router-pending",
-      durationMs: Date.now() - t0,
-      status: "error",
-      // Leva o status do provedor ("HTTP 402"): o monitor avisa quando falta saldo.
-      errorMessage: `router_all_failed:${outcomes.at(-1)?.error_kind ?? "unknown"} ${outcomes.at(-1)?.error_message ?? ""}`,
-      metadata: { attempts: outcomes.length, request_id: opts.requestId },
-    });
-  }
   await logDecision({
     functionName: opts.functionName,
     userId: opts.userId,

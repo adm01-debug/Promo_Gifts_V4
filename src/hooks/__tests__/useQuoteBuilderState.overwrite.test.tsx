@@ -16,8 +16,6 @@ import type React from 'react';
 // ao topo do arquivo e avaliada ao resolver useQuoteBuilderState; declarar estes
 // valores via vi.hoisted garante que estejam inicializados antes disso, evitando
 // um ReferenceError de TDZ (createQuoteSpy/updateQuoteSpy/fetchQuoteSpy/VALID_ITEM).
-const releitura = vi.hoisted(() => ({ falhar: false }));
-
 const { updateQuoteSpy, createQuoteSpy, requestApprovalSpy, fetchQuoteSpy, VALID_ITEM } =
   vi.hoisted(() => {
     // Orçamento completo e válido, salvo no passado (baseline antigo).
@@ -90,11 +88,10 @@ vi.mock('@/integrations/supabase/client', async (importActual) => {
         select: () => ({
           eq: () => ({
             single: () =>
-              Promise.resolve(
-                releitura.falhar
-                  ? { data: null, error: { message: 'sem rede' } }
-                  : { data: { updated_at: '2026-02-01T00:00:00.000Z', version: 6 }, error: null },
-              ),
+              Promise.resolve({
+                data: { updated_at: '2026-02-01T00:00:00.000Z', version: 6 },
+                error: null,
+              }),
           }),
         }),
       }),
@@ -147,25 +144,6 @@ describe('useQuoteBuilderState — overwrite preserva status', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    releitura.falhar = false;
-  });
-
-  it('se a releitura da sobrescrita falha, o aviso de conflito continua na tela', async () => {
-    const { result } = renderHook(() => useQuoteBuilderState(), { wrapper });
-    await waitFor(() => expect(result.current.loadingQuote).toBe(false));
-    await waitFor(() => expect(result.current.isFormValid).toBe(true));
-    await act(async () => {
-      await result.current.handleSaveQuote('pending');
-    });
-    expect(result.current.conflictInfo).not.toBeNull();
-
-    releitura.falhar = true;
-    await act(async () => {
-      await result.current.overwriteAndSave();
-    });
-
-    expect(result.current.conflictInfo).not.toBeNull();
-    expect(updateQuoteSpy).not.toHaveBeenCalled();
   });
 
   it('save "pending" com conflito não persiste; overwrite mantém "pending" (não rebaixa p/ draft)', async () => {

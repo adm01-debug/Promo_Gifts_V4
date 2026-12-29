@@ -1,6 +1,5 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorize } from "../_shared/authorize.ts";
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
@@ -145,7 +144,10 @@ Deno.serve(async (req) => {
     }), { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json", "X-Request-Id": __reqId } });
 
   } catch (e) {
-    return safeErrorResponse(e, { corsHeaders: getCorsHeaders(req), req, requestId: __reqId, publicMessage: 'Falha ao rodar a auditoria.', logLabel: '[audit-suite]' });
+    return new Response(JSON.stringify({ error: (e as Error).message }), {
+      status: 500,
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json", "X-Request-Id": __reqId }
+    });
   } finally {
     // E023: cleanup em finally — garante remoção mesmo em exceção
     if (s1Id) await admin.auth.admin.deleteUser(s1Id);

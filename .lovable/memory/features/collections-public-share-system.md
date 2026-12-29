@@ -1,11 +1,19 @@
 ---
 name: Collections public share system
-description: DESLIGADO em 27/12/2026 — coleção não tem link público; não recriar
+description: Rota pública /colecao-publica/:token + reactions anônimas + edge function com rate limit
 type: feature
 ---
 
-Decisão do dono (27/12/2026): material ao cliente não sai do Gifts por link público; sai por Promo Champions e Zapp.
+Sistema espelha favorites-public-share-system para o módulo Coleções.
 
-- `/colecao-publica/:token` mostra só o aviso de link indisponível (`src/pages/public/LinkIndisponivelPage.tsx`).
-- A coleção não tem botão de compartilhar. Criar, editar, ordenar, apresentar, exportar e gerar orçamento continuam.
-- Não recriar página, botão, função de servidor nem leitura anônima por token.
+**Rota:** `/colecao-publica/:token` (em `src/App.tsx`, fora do AuthLayout, lazy via `lazyWithRetry`).
+**Página:** `src/pages/PublicCollectionPage.tsx` consulta `collections` por `share_token` válido (não expirado, `is_public=true`).
+
+**Reações anônimas:** tabela `collection_item_reactions` (anon_id + ip_hash + emoji) com RLS que permite INSERT público apenas via edge function.
+
+**Edge function:** `supabase/functions/collections-public-react/index.ts`
+- Validação Zod do payload
+- Rate limit 5 reactions/min por IP (hash SHA-256)
+- Toggle: clicar mesmo emoji remove a reação
+
+**Geração de token:** ao clicar em "Compartilhar publicamente" na coleção, hook gera `share_token = gen_random_uuid()` + `share_expires_at = now() + 30 days` + `is_public = true` e copia URL ao clipboard.

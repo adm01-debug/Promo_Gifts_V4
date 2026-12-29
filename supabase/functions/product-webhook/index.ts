@@ -14,15 +14,6 @@ import {
   collectCategoryNames,
   resolveCategoryId,
 } from '../_shared/resolve-category.ts';
-import {
-  buildSupplierMaps,
-  dedupeBySku,
-  errorText,
-  featuredColumns,
-  groupByColumns,
-  resolveSupplierId,
-  type SupplierMaps,
-} from '../_shared/product-webhook-rules.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -95,8 +86,8 @@ type NormalizedProduct = {
   is_stockout: boolean;        // DB column: is_stockout (was: stock_status string)
   sync_status: string;         // DB column: sync_status, always 'synced' on webhook write
   is_kit: boolean;
-  is_featured?: boolean;       // ausente = preserva o que está no banco
-  is_featured_expires_at?: string | null; // obrigatória quando is_featured = true (CHECK)
+  is_active: boolean;
+  is_featured: boolean;        // DB column: is_featured (was: featured)
   is_new: boolean;             // DB column: is_new (was: new_arrival)
   is_on_sale: boolean;         // DB column: is_on_sale (was: on_sale)
   images: string[];
@@ -114,11 +105,7 @@ type UpsertOutcome = {
   updated: number;
   failed: number;
   processed: number;
-  /** Motivo real, só para o log interno. */
   errors: string[];
-  /** O que volta a quem chamou: sem mensagem de banco. */
-  client_errors: string[];
-  warnings: string[];
   db_roundtrips: number;
   duration_ms: number;
   chunk_metrics: Array<{
@@ -344,24 +331,15 @@ Deno.serve(async (req) => {
       failed: 0,
       processed: 0,
       errors: [],
-      client_errors: [],
-      warnings: [],
       db_roundtrips: 0,
       duration_ms: 0,
       chunk_metrics: [],
     };
 
-    // Pedido incompleto é erro de quem chamou: 422 com o motivo, não 500.
-    const unprocessable = (message: string) =>
-      new Response(JSON.stringify({ code: 'invalid_request', message, fields: [] }), {
-        status: 422,
-        headers: okHeaders,
-      });
-
     switch (data.action) {
       case 'upsert': {
         if (!singleProduct) {
-          return unprocessable('Product data is required for upsert action');
+          throw new Error('Product data is required for upsert action');
         }
         outcome = await upsertProducts(supabase, [singleProduct], BATCH_SIZE);
         break;
@@ -370,7 +348,7 @@ Deno.serve(async (req) => {
       case 'batch_upsert':
       case 'sync': {
         if (!products || products.length === 0) {
-          return unprocessable('Products array is required for batch_upsert/sync action');
+          throw new Error('Products array is required for batch_upsert/sync action');
         }
         outcome = await upsertProducts(supabase, products, BATCH_SIZE);
         break;
@@ -378,25 +356,32 @@ Deno.serve(async (req) => {
 
       case 'delete': {
         if (!externalIds || externalIds.length === 0) {
-          return unprocessable('external_ids array is required for delete action');
+          throw new Error('external_ids array is required for delete action');
         }
-        // Produto só sai do catálogo com aprovação humana: vira pedido em Descontinuados.
-        // O casamento é exato por sku; id externo que não bate não derruba nada.
-        const { data: found, error: findError } = await supabase
+        // Soft-delete: set is_active=false + is_deleted=true + deleted_at timestamp.
+        // Hard delete is irreversible and has no audit trail; misconfigured n8n nodes
+        // could permanently wipe catalog entries. Soft-delete allows recovery.
+        // external_ids não resolve para nenhuma coluna do schema canônico
+        // (products.external_id não existe). Casar em `sku` arriscaria
+        // desativar produtos errados se os ids externos divergirem do sku,
+        // então o lookup é exato por sku — se nada bater, count=0 fica
+        // honesto em vez de deletar por identidade errada.
+        const { error: deleteError, count } = await supabase
           .from('products')
-          .select('id,sku')
+          .update({
+            is_active: false,
+            is_deleted: true,
+            deleted_at: new Date().toISOString(),
+          })
           .in('sku', externalIds);
-        if (findError) throw findError;
-        const requested = await requestDeactivation(supabase, found ?? [], outcome);
-        const unknown = externalIds.length - (found?.length ?? 0);
-        if (unknown > 0) outcome.warnings.push(`${unknown} sku(s) não encontrado(s)`);
-        outcome.processed = requested;
-        outcome.db_roundtrips += 1;
+        if (deleteError) throw deleteError;
+        outcome = { ...outcome, processed: externalIds.length, db_roundtrips: 1 };
+        console.log(`[product-webhook] Soft-deleted ${count ?? 0} products via external_ids`);
         break;
       }
 
       default:
-        return unprocessable(`Unknown action: ${(data as { action: string }).action}`);
+        throw new Error(`Unknown action: ${(data as { action: string }).action}`);
     }
 
     if (syncLogId) {
@@ -433,17 +418,16 @@ Deno.serve(async (req) => {
         duration_ms: outcome.duration_ms,
         db_roundtrips: outcome.db_roundtrips,
         chunk_metrics: outcome.chunk_metrics,
-        errors: outcome.client_errors,
-        warnings: outcome.warnings,
+        errors: outcome.errors,
         sync_log_id: syncLogId,
       }),
       { headers: okHeaders },
     );
   } catch (error) {
-    // O motivo fica no log: mensagem de banco descreve esquema e consulta.
-    console.error('Product webhook error:', errorText(error));
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Product webhook error:', error);
     return new Response(
-      JSON.stringify({ code: 'internal_error', message: 'Erro interno ao processar o lote', fields: [] }),
+      JSON.stringify({ code: 'internal_error', message: errorMessage, fields: [] }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   }
@@ -456,51 +440,18 @@ async function upsertProducts(
   chunkSize: number,
 ): Promise<UpsertOutcome> {
   const startedAt = Date.now();
+  const rawChunks = chunkArray(products, chunkSize);
+
   let created = 0;
   let updated = 0;
   let failed = 0;
   let processed = 0;
   let db_roundtrips = 0;
   const errors: string[] = [];
-  const client_errors: string[] = [];
-  const warnings: string[] = [];
   const chunk_metrics: UpsertOutcome['chunk_metrics'] = [];
 
-  const { data: supplierRows, error: supplierError } = await supabase
-    .from('suppliers')
-    .select('id,name,code');
-  db_roundtrips += 1;
-  if (supplierError) throw supplierError;
-  const suppliers = buildSupplierMaps(supplierRows ?? []);
-
-  // Produto que já existe herda categoria e fornecedor do banco: qualquer ocorrência serve.
-  const seen = new Set<string>();
-  const repeated = new Set(products.map((p) => p.sku).filter((sku) => seen.has(sku) || !seen.add(sku)));
-  const known = new Set<string | null>();
-  if (repeated.size > 0) {
-    const { data, error } = await supabase.from('products').select('sku').in('sku', [...repeated]);
-    db_roundtrips += 1;
-    if (error) throw error;
-    for (const row of data ?? []) known.add(row.sku);
-  }
-  const { indexes, discarded } = dedupeBySku(
-    products,
-    (product) =>
-      known.has(product.sku) ||
-      (resolveSupplierId(product, suppliers) !== null &&
-        Boolean(product.category_id || product.category_name || product.subcategory)),
-  );
-  if (discarded > 0) {
-    warnings.push(`${discarded} linha(s) com sku repetido no lote: vale a última que dá para gravar`);
-  }
-  const noExpiry = products.filter((p) => p.featured === true && !p.featured_expires_at);
-  if (noExpiry.length > 0) {
-    warnings.push(`${noExpiry.length} sku(s) com featured sem featured_expires_at: destaque não ligado`);
-  }
-  const rawChunks = chunkArray(indexes.map((i) => products[i]), chunkSize);
-
   for (const [index, rawChunk] of rawChunks.entries()) {
-    const chunk = rawChunk.map((product) => normalizeProduct(product, suppliers));
+    const chunk = rawChunk.map(normalizeProduct);
     const chunkStart = Date.now();
     let chunkRoundtrips = 0;
     let chunkRejected = 0;
@@ -541,8 +492,8 @@ async function upsertProducts(
       const legacyCategoryIds = Array.from(
         new Set(
           rawChunk
-            .map((raw) => legacyCategoryId(raw.category_id))
-            .filter((id): id is number => id !== null),
+            .map((raw) => raw.category_id)
+            .filter((id): id is number => typeof id === 'number'),
         ),
       );
       const rawCategoryNames = collectCategoryNames(rawChunk);
@@ -573,18 +524,15 @@ async function upsertProducts(
           .is('deleted_at', null);
         chunkRoundtrips += 1;
         if (nameError) throw nameError;
-        const ambiguous = new Set<string>();
         for (const row of nameRows ?? []) {
-          if (!row.name) continue;
-          if (categoryByName.has(row.name)) ambiguous.add(row.name);
-          categoryByName.set(row.name, row.id);
+          if (row.name && !categoryByName.has(row.name)) {
+            categoryByName.set(row.name, row.id);
+          }
         }
-        // Duas categorias com o mesmo nome em ramos diferentes: não adivinha.
-        for (const name of ambiguous) categoryByName.delete(name);
       }
 
       const resolveCategory = (raw: (typeof rawChunk)[number]): string | null =>
-        resolveCategoryId({ ...raw, category_id: legacyCategoryId(raw.category_id) }, {
+        resolveCategoryId(raw, {
           byAlias: new Map(),
           byName: categoryByName,
           byLegacyId: categoryByLegacyId,
@@ -592,12 +540,10 @@ async function upsertProducts(
 
       let chunkCreated = 0;
       let chunkUpdated = 0;
-      let chunkProcessed = 0;
       const rows: NormalizedProduct[] = [];
       // Kits novos sem categoria resolvida: o trigger fn_auto_classify_kit_product preenche
       // category_id pelo nome. Vão em lote separado para um NOT NULL não derrubar o chunk.
       const kitRows: NormalizedProduct[] = [];
-      const toDeactivate: Array<{ id: string; sku: string | null }> = [];
 
       for (const [itemIndex, item] of chunk.entries()) {
         // 'variations' is NOT a products column (variant data lives in product_variants).
@@ -615,37 +561,26 @@ async function upsertProducts(
 
         if (!item.category_id || !item.supplier_id) {
           chunkRejected += 1;
-          // O sku é dado de quem chamou: pode voltar para ele corrigir.
-          const reason = `sku ${item.sku}: ${!item.category_id ? 'category_id' : 'supplier_id'} não resolvido para produto novo`;
-          errors.push(reason);
-          client_errors.push(reason);
+          errors.push(
+            `sku ${item.sku}: ${!item.category_id ? 'category_id' : 'supplier_id'} não resolvido para produto novo`,
+          );
           continue;
-        }
-
-        if (existing && rawChunk[itemIndex].is_active === false) {
-          toDeactivate.push({ id: existing.id, sku: item.sku });
         }
 
         rows.push(item);
+        if (existing) {
+          chunkUpdated += 1;
+        } else {
+          chunkCreated += 1;
+        }
       }
 
-      // Um grupo que falha não esconde o que já foi gravado nem derruba os outros.
-      for (const group of groupByColumns(rows)) {
+      if (rows.length > 0) {
         const { error: upsertBySkuError } = await supabase
           .from('products')
-          .upsert(group as never, { onConflict: 'sku', ignoreDuplicates: false });
+          .upsert(rows as never, { onConflict: 'sku', ignoreDuplicates: false });
         chunkRoundtrips += 1;
-        if (upsertBySkuError) {
-          chunkRejected += group.length;
-          errors.push(`chunk_${index + 1}: ${errorText(upsertBySkuError)}`);
-          client_errors.push(`chunk_${index + 1}: falha ao gravar ${group.length} produto(s)`);
-          continue;
-        }
-        chunkProcessed += group.length;
-        for (const row of group) {
-          if (existingBySku.has(row.sku)) chunkUpdated += 1;
-          else chunkCreated += 1;
-        }
+        if (upsertBySkuError) throw upsertBySkuError;
       }
 
       if (kitRows.length > 0) {
@@ -655,30 +590,26 @@ async function upsertProducts(
         chunkRoundtrips += 1;
         if (kitUpsertError) {
           chunkRejected += kitRows.length;
-          const skus = kitRows.map((k) => k.sku).join(', ');
-          errors.push(`kits sem categoria (${skus}): ${errorText(kitUpsertError)}`);
-          client_errors.push(`kits sem categoria: ${skus}`);
+          errors.push(
+            `kits sem categoria (${kitRows.map((k) => k.sku).join(', ')}): ${kitUpsertError.message}`,
+          );
         } else {
           chunkCreated += kitRows.length;
-          chunkProcessed += kitRows.length;
+          rows.push(...kitRows);
         }
-      }
-
-      if (toDeactivate.length > 0) {
-        await requestDeactivation(supabase, toDeactivate, { errors, client_errors, warnings });
       }
 
       created += chunkCreated;
       updated += chunkUpdated;
       failed += chunkRejected;
-      processed += chunkProcessed;
+      processed += rows.length;
       db_roundtrips += chunkRoundtrips;
 
       const chunkDuration = Date.now() - chunkStart;
       chunk_metrics.push({
         chunk: index + 1,
         received: chunk.length,
-        processed: chunkProcessed,
+        processed: rows.length,
         duration_ms: chunkDuration,
         db_roundtrips: chunkRoundtrips,
         created: chunkCreated,
@@ -687,12 +618,12 @@ async function upsertProducts(
       });
 
       console.log(
-        `[product-webhook][chunk ${index + 1}] received=${chunk.length} processed=${chunkProcessed} rejected=${chunkRejected} duration_ms=${chunkDuration} db_roundtrips=${chunkRoundtrips}`,
+        `[product-webhook][chunk ${index + 1}] received=${chunk.length} processed=${rows.length} rejected=${chunkRejected} duration_ms=${chunkDuration} db_roundtrips=${chunkRoundtrips}`,
       );
     } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Unknown error';
       failed += chunk.length;
-      errors.push(`chunk_${index + 1}: ${errorText(err)}`);
-      client_errors.push(`chunk_${index + 1}: falha interna, ${chunk.length} produto(s) não gravado(s)`);
+      errors.push(`chunk_${index + 1}: ${errMsg}`);
       db_roundtrips += chunkRoundtrips;
       chunk_metrics.push({
         chunk: index + 1,
@@ -704,7 +635,7 @@ async function upsertProducts(
         updated: 0,
         failed: chunk.length,
       });
-      console.error(`[product-webhook][chunk ${index + 1}] failed:`, errorText(err));
+      console.error(`[product-webhook][chunk ${index + 1}] failed:`, err);
     }
   }
 
@@ -714,55 +645,21 @@ async function upsertProducts(
     failed,
     processed,
     errors,
-    client_errors,
-    warnings,
     db_roundtrips,
     duration_ms: Date.now() - startedAt,
     chunk_metrics,
   };
 }
 
-/** Id numérico legado da categoria, como número ou texto ("47"). */
-function legacyCategoryId(raw: unknown): number | null {
-  if (typeof raw === 'number' && Number.isInteger(raw)) return raw;
-  if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) return Number(raw.trim());
-  return null;
-}
-
-/** Abre o pedido em Descontinuados; quem aprova é uma pessoa. Devolve quantos foram abertos. */
-async function requestDeactivation(
-  supabase: SupabaseClient<Database>,
-  products: ReadonlyArray<{ id: string; sku: string | null }>,
-  outcome: Pick<UpsertOutcome, 'client_errors' | 'errors' | 'warnings'>,
-): Promise<number> {
-  let opened = 0;
-  let already = 0;
-  for (const product of products) {
-    const { data, error } = await supabase.rpc('fn_request_product_deactivation', {
-      p_product_id: product.id,
-      p_reason: 'Pedido recebido pela integração de produtos',
-      p_reason_code: 'discontinued',
-      p_notes: null,
-    } as never);
-    const result = data as { ok?: boolean; error?: string } | null;
-    if (error || (!result?.ok && !['produto_ja_inativo', 'ja_existe_solicitacao_pendente'].includes(result?.error ?? ''))) {
-      outcome.errors.push(`desativação ${product.sku}: ${error ? errorText(error) : result?.error}`);
-      outcome.client_errors.push(`sku ${product.sku}: pedido de desativação não aberto`);
-    } else if (result?.ok) opened += 1;
-    else already += 1;
-  }
-  if (opened > 0) {
-    outcome.warnings.push(`${opened} pedido(s) de desativação aberto(s): esperam aprovação em Descontinuados`);
-  }
-  if (already > 0) outcome.warnings.push(`${already} produto(s) já inativo(s) ou com pedido aberto`);
-  return opened;
-}
-
-function normalizeProduct(product: ProductPayload, suppliers: SupplierMaps): NormalizedProduct {
+function normalizeProduct(product: ProductPayload): NormalizedProduct {
   const stockQty = product.stock ?? 0;
-  // Id numérico e nome são resolvidos por lote, em upsertProducts.
-  const categoryId = isUUID(product.category_id) ? product.category_id.toLowerCase() : null;
-  const supplierId = resolveSupplierId(product, suppliers);
+  const isActive = product.is_active !== false;
+  // category_id from external systems is a Bitrix numeric ID; DB column is UUID.
+  // String "42" would be stored as-is but fail UUID FK lookups. Null it out until
+  // a category-reconciliation step looks up the UUID via categories.bitrix_id.
+  const categoryId = isUUID(product.category_id) ? (product.category_id as string) : null;
+  // supplier_id must be a valid UUID referencing the suppliers table.
+  const supplierId = isUUID(product.supplier_id) ? product.supplier_id : null;
   // Merge metadata + kit_items into schema_json (single jsonb column).
   const schemaJson: Record<string, unknown> = {
     ...((product.metadata || {}) as Record<string, unknown>),
@@ -781,15 +678,13 @@ function normalizeProduct(product: ProductPayload, suppliers: SupplierMaps): Nor
     min_quantity: product.min_quantity || 1,
     category_id: categoryId,
     supplier_id: supplierId,
-    // brand é varchar(100); o contrato aceita nome de até 255.
-    brand: product.supplier_name ? Array.from(product.supplier_name).slice(0, 100).join('') : null,
+    brand: product.supplier_name || null,
     stock_quantity: stockQty,
     is_stockout: stockQty <= 0,
     sync_status: 'synced',
     is_kit: product.is_kit || false,
-    // is_active não vai: produto novo nasce ativo pelo padrão da tabela, produto desativado por
-    // uma pessoa não volta por causa de um sync, e desativar vira pedido.
-    ...featuredColumns(product),
+    is_active: isActive,
+    is_featured: product.featured || false,
     is_new: product.new_arrival || false,
     is_on_sale: product.on_sale || false,
     images: product.images || [],

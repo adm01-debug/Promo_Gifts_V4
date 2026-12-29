@@ -16,8 +16,7 @@ rodando. Estado real da proteção (`…/rules/branches/main`): `strict=true` e 
 JSON junto, senão o Required Checks Guard alerta.
 
 Tipo `job` = job independente no Actions (procure pelo `name:` do job); `step` = passo dentro de um job
-agregador (procure pelo `- name:` do step). Só dois jobs agregam passos: `lint-typecheck`
-("Gate 1 - Lint + TypeScript", onde estão todos os passos abaixo menos o 1.6) e `build` (1.6).
+agregador (`static-gates`, `drift-gates`, `security-gates` ou `build`; procure pelo `- name:` do step).
 `scripts/check-gates-table.mjs` exige que todo step `Gate X.Y` de `deploy-gates.yml` tenha linha nesta tabela.
 
 | Gate | Descrição | Tipo | Bloqueante |
@@ -25,21 +24,21 @@ agregador (procure pelo `- name:` do step). Só dois jobs agregam passos: `lint-
 | Gate 0 | SSOT — ID canônico `doufsxqlfjyuvxuezpln` (`validate-supabase-config.mjs`) | job | sim |
 | Gate 0.5 | `npm audit --audit-level high` — sem dependências com CVE high/critical | job | sim |
 | Gate 0.6 | Dependency Review — deps com CVE severity ≥ high bloqueiam o PR (E97, PR-only) | job | sim (PR-only) |
-| Gate 1 | Lint (ESLint) + TypeScript sem erros (`npm run typecheck`, `npm run lint:baseline`) — job `lint-typecheck` | job | sim |
+| Gate 1 | Lint (ESLint) + TypeScript sem erros — job `static-gates` | job | sim |
 | Gate 1.1 | Campos críticos do tipo `Product` presentes (REGRA #2) | step | sim |
 | Gate 1.2 | Drift estrutural de `types.ts` (nenhuma tabela/view/function/enum sumiu sem allowlist) | step | sim |
-| Gate 1.3 | Contratos de migration — `check-migration-path-references`, `check-supabase-reference-catalog`, `check-migration-filename-contract` | step | sim |
+| Gate 1.3 | Contratos de migration (preflight — E15) | step | sim |
 | Gate 1.4 | Visual baselines commitados | step | sim |
 | Gate 1.5 | Sem "Salvar Alterações" em fluxos de rascunho | step | sim |
 | Gate 1.6 | Bundle size dentro dos limites — step dentro do job `build` | step | sim |
 | Gate 1.7 | TSC ratchet file guard — baseline não aumenta sem label `ratchet-override` (E41, PR-only) | step | sim (PR-only) |
 | Gate 1.8 | Detect accidentally base64-encoded files — texto encodado em base64 acidentalmente | step | sim |
-| Gate 1.9 | Dois passos com o mesmo número: arquivos gerados protegidos contra truncamento (PR-only) e dívida técnica (ratchets TODO, `as`, `as unknown`, file-size, `eslint-disable`) | step | sim |
+| Gate 1.9 | Dívida técnica — ratchets TODO/FIXME/`as any`/file-size não aumentam | step | sim |
 | Gate 1.9.1 | `console.*` baseline — número de chamadas não aumenta sem justificativa | step | sim |
 | Gate 1.9.2 | Boundary cross-domain — sem import novo entre `src/pages/*` de domínios diferentes | step | sim |
 | Gate 1.10 | indexed-access ratchet — `object[key]` não aumenta (E15: promovido de advisory para bloqueante) | step | sim |
 | Gate 1.11 | Workflow contracts `check-workflow-contracts --gate` (C10–C26) | step | sim |
-| Gate 1.12 | Contract coverage, soft-delete policy, ratchet Zod das edges e manifest de autorização das edges | step | sim |
+| Gate 1.12 | Contract coverage + soft-delete policy commitada | step | sim |
 | Gate 1.12.1 | Matriz `RBAC_ROUTES` vs roteador real — `check-rbac-route-matrix.mjs` (rota protegida no código e ausente da matriz, ou o contrário, reprova) | step | sim |
 | Gate 1.13 | RLS policies baseline vs pg_policies live (bloqueante com credenciais) | step | sim |
 | Gate 1.13.1 | Tabelas com RLS habilitada e zero policies (deny-all silencioso) — `check-rls-no-policy-drift.mjs --gate` (E045) | step | sim |
@@ -50,17 +49,7 @@ agregador (procure pelo `- name:` do step). Só dois jobs agregam passos: `lint-
 | Gate 1.16 | Quotes list invariants — integridade da listagem de orçamentos | step | sim |
 | Gate 1.17 | CODEOWNERS coverage de gate files (E72) | step | sim |
 | Gate 1.18 | Ledger de conflitos semânticos (E188) — PRs de agentes diferentes bloqueados sem aprovação | step | sim |
-| Gate E89 | Intervalo ≥ 20 min entre crons de workflows privilegiados (`ci-cron-table.mjs`) | step | sim |
-| Gate E95 | CORS: sem curinga nas edges sensíveis | step | sim |
-| Gate E113 | Toast leaks (`check-toast-leaks.mjs`) | step | sim |
-| Gate E118a–h | `asChild`, `route-ref-usage`, `route-error-element`, CORS inline, cores do resumo, escopo do vendedor, log estruturado no cliente e referência de schema | step | sim |
-| Gate E118i | Views públicas × allowlist de `anon` (live; estático em PR de fork ou do Dependabot) | step | sim |
-| Gate E118j | Configs propostas do ESLint (`check-eslint-config-current --strict`) | step | sim |
-| Gate E119 | Sem duplicata nova da interface `Product` | step | sim |
-| Gate E23 | Sinalizador `has_e2e` — informa se Gate 3 pode executar testes autenticados (job `secrets-check`) | job | não (Gate 3 falhará se for pulado em push ou PR confiável) |
-| Gate E23 | Secret scan com gitleaks (job `secret-scan`) | job | sim |
-| Gate E40 | Detecta mudança de schema e, havendo, roda o drift check (jobs `check-schema-paths` e `schema-drift-gate`) | job | sim quando há mudança de schema |
-| Gate Q05 | `anon` bloqueado nas tabelas sensíveis (job `sensitive-rls-gate`) | job | sim |
+| Gate E23 | Sinalizador `has_e2e` — informa se Gate 3 pode executar testes autenticados | job | não (Gate 3 falhará se for pulado em push ou PR confiável) |
 | Gate 2 | Testes unitários (`vitest`) — job `unit-tests` | job | sim |
 | Gate 2.5 | Integridade transacional PostgreSQL — job `database-integrity` | job | sim |
 | Gate 3 | E2E Smoke (Playwright, chromium) — job `e2e-smoke` | job | sim |

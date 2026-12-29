@@ -3,18 +3,16 @@
 /**
  * quote-followup-reminders
  * Cria notificacoes para vendedores cujos orcamentos enviados ha >=2 dias
- * ainda nao tiveram resposta do cliente. Idempotente por dia (nao duplica).
+ * ainda nao foram visualizados pelo cliente. Idempotente por dia (nao duplica).
  */
 // BULK-SDK-FIX: Changed from esm.sh URL to npm: direct — removes import_map dependency.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { withRequestLog } from "../_shared/with-request-log.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 
 const corsHeaders = buildPublicCorsHeaders();
 
-Deno.serve(withRequestLog("quote-followup-reminders", async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   // Cron: exige x-cron-secret para evitar chamadas diretas nao autorizadas
@@ -37,8 +35,8 @@ Deno.serve(withRequestLog("quote-followup-reminders", async (req) => {
     // Usa sent_at (data em que o status virou 'sent') como referência — não updated_at,
     // pois qualquer edição no orçamento reseta updated_at e zeraria o timer de follow-up.
     // Fallback: quotes sem sent_at preenchido (legados) são ignorados intencionalmente.
-    // BUG-N FIX: include 'viewed' (status de registro antigo): precisa de
-    // follow-up tanto quanto 'sent'.
+    // BUG-N FIX: include 'viewed' — client opened link but hasn't responded yet;
+    // still needs follow-up after 2 days just as much as 'sent' quotes.
     const { data: quotes, error: qErr } = await supabase
       .from("quotes")
       .select("id, quote_number, client_name, seller_id, sent_at, status")
@@ -67,8 +65,8 @@ Deno.serve(withRequestLog("quote-followup-reminders", async (req) => {
     const existingSet = new Set((existing || []).map((e) => e.quote_id));
 
     // BUG-N FIX: reminder_type and message differ by status:
-    // 'sent'   → sem resposta do cliente (no_view, valor aceito pelo banco)
-    // 'viewed' → registro antigo: visto e sem resposta (no_response)
+    // 'sent'   → client hasn't opened the link yet (no_view)
+    // 'viewed' → client opened but hasn't responded (no_response)
     const toInsert = candidates
       .filter((c) => !existingSet.has(c.id) && c.seller_id)
       .map((c) => {
@@ -80,10 +78,10 @@ Deno.serve(withRequestLog("quote-followup-reminders", async (req) => {
           scheduled_for: new Date().toISOString(),
           title: isViewed
             ? `Orcamento ${c.quote_number} sem resposta`
-            : `Orcamento ${c.quote_number} sem retorno`,
+            : `Orcamento ${c.quote_number} sem visualizacao`,
           notes: isViewed
             ? `Cliente ${c.client_name || "--"} visualizou mas nao respondeu. Considere entrar em contato.`
-            : `Cliente ${c.client_name || "--"} ainda nao respondeu. Considere enviar follow-up.`,
+            : `Cliente ${c.client_name || "--"} ainda nao abriu o link. Considere enviar follow-up.`,
           is_sent: true,
           sent_at: new Date().toISOString(),
         };
@@ -103,6 +101,10 @@ Deno.serve(withRequestLog("quote-followup-reminders", async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
-    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'followup_reminders_failed', logLabel: '[quote-followup-reminders]', extra: { ok: false } });
+    const msg = err instanceof Error ? err.message : "unknown";
+    return new Response(JSON.stringify({ ok: false, error: msg }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
-}));
+});

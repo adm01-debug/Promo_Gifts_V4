@@ -32,52 +32,20 @@ export function isBlockedIPv4(ip: string): boolean {
   return false;
 }
 
-/** Expande um literal IPv6 nos 8 grupos de 16 bits; `null` se nao for um IPv6 valido. */
-function parseIPv6(ip: string): number[] | null {
-  let s = ip.replace(/^\[|\]$/g, "").trim().toLowerCase().split("%")[0] ?? "";
-  const v4 = /^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
-  if (v4) {
-    const [a = 0, b = 0, c = 0, d = 0] = v4.slice(2).map(Number);
-    if ([a, b, c, d].some((n) => n > 255)) return null;
-    s = `${v4[1]}${(a * 256 + b).toString(16)}:${(c * 256 + d).toString(16)}`;
-  }
-  const halves = s.split("::");
-  if (halves.length > 2) return null;
-  const [head = [], tail = []] = halves.map((h) => (h ? h.split(":") : []));
-  const missing = 8 - head.length - tail.length;
-  if (halves.length === 2 ? missing < 1 : missing !== 0) return null;
-  const groups = [...head, ...Array<string>(missing).fill("0"), ...tail];
-  if (!groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return null;
-  return groups.map((g) => parseInt(g, 16));
-}
-
-/**
- * IPv6 que nao pode ser alvo: ::/96, fc00::/7, fe80::/9, multicast, e as formas
- * que embutem um IPv4 interno (mapped, NAT64, 6to4). O parser de URL entrega
- * `::ffff:127.0.0.1` como `::ffff:7f00:1`, por isso a checagem e numerica.
- */
+/** IPv6 de escopo local: ::1, fe80::/10, fc00::/7, ::ffff:127.x (mapped loopback). */
 export function isBlockedIPv6(ip: string): boolean {
-  // Sem ":" e nome ou IPv4, nao IPv6 (senao "fcx.com.br" seria lido como fc00::/7).
-  if (!ip.includes(":")) return false;
-  const g = parseIPv6(ip);
-  if (!g) return true;
-  const [g0 = 0, g1 = 0, g2 = 0, g3 = 0, g4 = 0, g5 = 0, g6 = 0, g7 = 0] = g;
-  const embeddedBlocked = (hi: number, lo: number) =>
-    isBlockedIPv4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
-  if ((g0 | g1 | g2 | g3) === 0) {
-    if (g4 === 0 && g5 === 0) return true;
-    if ((g4 === 0 && g5 === 0xffff) || (g4 === 0xffff && g5 === 0)) return embeddedBlocked(g6, g7);
-  }
-  if (g0 === 0x64 && g1 === 0xff9b) {
-    return g2 === 1 || embeddedBlocked(g6, g7);
-  }
-  if (g0 === 0x2002) return embeddedBlocked(g1, g2);
-  return (g0 & 0xfe00) === 0xfc00 || (g0 & 0xff80) === 0xfe80 || (g0 & 0xff00) === 0xff00;
+  const s = ip.replace(/^\[|\]$/g, "").trim().toLowerCase();
+  const v4mapped = /^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(s);
+  if (v4mapped) return isBlockedIPv4(v4mapped[1]);
+  if (s === "::1" || s === "::") return true;
+  if (s.startsWith("fe8") || s.startsWith("fe9") || s.startsWith("fea") || s.startsWith("feb")) return true; // fe80::/10
+  if (s.startsWith("fc") || s.startsWith("fd")) return true; // unique local
+  return false;
 }
 
 /** Nomes que nunca podem virar alvo de fetch a partir do servidor. */
 export function isBlockedHostname(hostname: string): boolean {
-  const h = hostname.replace(/^\[|\]$/g, "").replace(/\.+$/, "").toLowerCase();
+  const h = hostname.replace(/^\[|\]$/g, "").toLowerCase();
   if (! h) return true;
   return (
     h === "localhost" ||

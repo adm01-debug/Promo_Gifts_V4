@@ -1,6 +1,6 @@
 # 🔐 Ativação SSO em Produção — Guia Pré-Deploy
 
-**Status:** provedor Google desligado no Supabase. O botão "Continuar com Google" fica escondido enquanto isso (`SocialLoginSection` lê `/auth/v1/settings`) e aparece sozinho quando o passo 3 for feito, sem novo deploy.
+**Status:** SSO desabilitado em código. Login social (botão "Continuar com Google") está visível na UI mas vai retornar erro `Provider not enabled` até este guia ser executado.
 
 **Quando executar:** Antes do deploy de produção. Pode ser feito em ~30 minutos.
 

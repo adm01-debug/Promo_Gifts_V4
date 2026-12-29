@@ -34,6 +34,7 @@ import {
   type KitTemplateRow,
 } from '@/hooks/kit-builder';
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
+import { readKitOrigin } from '@/lib/kit-builder/origin';
 import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { newRequestId } from '@/lib/telemetry/requestId';
@@ -380,6 +381,7 @@ export default function KitLibraryPage() {
       coverImageUrl: customKitCoverImage(k),
       clientName: extractDraftClientName(k.personalization_data),
       updatedAt: k.updated_at,
+      origin: readKitOrigin(k.personalization_data),
       isDraft: k.status === 'draft',
       badge: getKitStatusBadge(k.status),
     };

@@ -25,13 +25,6 @@ export interface QuoteTemplateItem {
     positionsCount?: number;
     unitCost?: number;
     setupCost?: number;
-    locationCode?: string;
-    locationName?: string;
-    widthCm?: number;
-    heightCm?: number;
-    areaCm2?: number;
-    /** Observação da gravação: carrega o código da tabela de preço e o tom do laser. */
-    notes?: string;
   }[];
 }
 

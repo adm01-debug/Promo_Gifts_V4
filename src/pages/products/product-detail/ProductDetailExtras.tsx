@@ -1,5 +1,4 @@
 import { ProductCatalogInfoBlock } from '@/components/products/ProductCatalogInfoBlock';
-import { NotebookSpecsSection } from './NotebookSpecsSection';
 import { ProductFaqSection } from './ProductFaqSection';
 import { ProductPropertiesSection } from './ProductPropertiesSection';
 import { ProductUsageSection } from './ProductUsageSection';
@@ -24,7 +23,6 @@ export function ProductDetailExtras({ productId, categoryId, categoryName }: Pro
         categoryName={categoryName}
       />
       <ProductPropertiesSection productId={productId} />
-      <NotebookSpecsSection productId={productId} />
       <ProductUsageSection productId={productId} />
       <ProductFaqSection productId={productId} categoryId={categoryId} />
     </div>

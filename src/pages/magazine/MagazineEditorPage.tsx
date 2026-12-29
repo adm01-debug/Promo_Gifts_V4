@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useEditorStep, useInitialEditorStep } from '@/pages/magazine/hooks/useInitialEditorStep';
+import { useInitialEditorStep } from '@/pages/magazine/hooks/useInitialEditorStep';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -27,6 +27,7 @@ import {
   MoreHorizontal,
   RotateCcw,
   Save,
+  Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
@@ -104,7 +105,7 @@ export default function MagazineEditorPage() {
   useBluePremiumTheme();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [step, setStep] = useEditorStep(id);
+  const [step, setStep] = useState<StepId>('identity');
   const [previewIdx, setPreviewIdx] = useState(0);
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null);
   const [previewSheetOpen, setPreviewSheetOpen] = useState(false);
@@ -251,7 +252,7 @@ export default function MagazineEditorPage() {
     try {
       if (magazine.status === 'published') {
         await editor.unpublish();
-        toast.success('Revista reaberta para edição.');
+        toast.success('Revista despublicada e liberada para edição.');
       } else {
         await editor.reactivate();
         toast.success('Revista reativada como rascunho.');
@@ -301,38 +302,10 @@ export default function MagazineEditorPage() {
 
   const safePreviewIdx = Math.min(previewIdx, Math.max(0, pages.length - 1));
   const canPrev = currentIdx > 0;
-  // "Existe próximo passo" e "pode avançar" são coisas diferentes: bloqueado não vira Finalizar.
-  const hasNext = currentIdx < STEPS.length - 1;
-  const canNext = hasNext && validation.blocks.length === 0;
+  const canNext = currentIdx < STEPS.length - 1 && validation.blocks.length === 0;
   const isReadOnly = !canEdit;
   const layout = STEP_LAYOUT[step];
   const itemCount = (magazine.items ?? []).length;
-  // Onde o painel lateral existe (xl), o botão do preview em gaveta montaria um segundo.
-  const previewButtonClass = cn(
-    PG_BTN_OUTLINE,
-    'h-11 min-h-0 rounded-md px-4 text-[14px]',
-    layout !== 'one' && 'xl:hidden',
-  );
-
-  const publishButton = (label: string) => (
-    <Button
-      size="sm"
-      onClick={publish}
-      disabled={!publishable || publishing}
-      aria-busy={publishing}
-      className={cn(PG_BTN, 'h-11 min-h-0 rounded-md px-5 text-[14px]')}
-    >
-      {publishing ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Finalizando…
-        </>
-      ) : (
-        <>
-          <Check className="mr-2 h-4 w-4" aria-hidden /> {label}
-        </>
-      )}
-    </Button>
-  );
 
   const openPrint = async () => {
     // Open synchronously to retain the user gesture; navigate only after saving.
@@ -493,14 +466,14 @@ export default function MagazineEditorPage() {
                 ) : (
                   <RotateCcw className="mr-2 h-4 w-4" aria-hidden />
                 )}
-                {magazine.status === 'published' ? 'Reabrir para editar' : 'Reativar rascunho'}
+                {magazine.status === 'published' ? 'Despublicar e editar' : 'Reativar rascunho'}
               </Button>
             )}
 
             {/*
              * Botões do header mudam por etapa (§24):
-             *   identity / layout  → Preview | PDF | Finalizar | ⋯
-             *   products / content / design → PDF | Ver preview | Salvar rascunho | Finalizar | Continuar →
+             *   identity / layout  → Preview | PDF | Publicar | ⋯
+             *   products / content / design → PDF | Ver preview | Salvar rascunho | Continuar →
              */}
             {step === 'products' || step === 'content' || step === 'design' ? (
               <>
@@ -518,7 +491,11 @@ export default function MagazineEditorPage() {
                 {/* Ver preview (drawer) */}
                 <Sheet open={previewSheetOpen} onOpenChange={setPreviewSheetOpen}>
                   <SheetTrigger asChild>
-                    <Button variant="outline" size="sm" className={previewButtonClass}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className={cn(PG_BTN_OUTLINE, 'h-11 min-h-0 rounded-md px-4 text-[14px]')}
+                    >
                       <Eye className="mr-2 h-4 w-4" aria-hidden /> Ver preview
                     </Button>
                   </SheetTrigger>
@@ -550,8 +527,6 @@ export default function MagazineEditorPage() {
                   <Save className="mr-2 h-4 w-4" aria-hidden /> Salvar rascunho
                 </Button>
 
-                {publishButton('Finalizar')}
-
                 {/* Continuar → */}
                 {canNext && (
                   <Button
@@ -568,7 +543,11 @@ export default function MagazineEditorPage() {
                 {/* Preview em drawer — identity / layout */}
                 <Sheet open={previewSheetOpen} onOpenChange={setPreviewSheetOpen}>
                   <SheetTrigger asChild>
-                    <Button variant="outline" size="sm" className={previewButtonClass}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className={cn(PG_BTN_OUTLINE, 'h-11 min-h-0 rounded-md px-4 text-[14px]')}
+                    >
                       <Eye className="mr-2 h-4 w-4" aria-hidden /> Preview
                     </Button>
                   </SheetTrigger>
@@ -595,7 +574,23 @@ export default function MagazineEditorPage() {
                 >
                   <Download className="mr-2 h-4 w-4" aria-hidden /> PDF
                 </Button>
-                {publishButton('Finalizar')}
+                <Button
+                  size="sm"
+                  onClick={publish}
+                  disabled={!publishable || publishing}
+                  aria-busy={publishing}
+                  className={cn(PG_BTN, 'h-11 min-h-0 rounded-md px-5 text-[14px]')}
+                >
+                  {publishing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Publicando…
+                    </>
+                  ) : (
+                    <>
+                      <Send className="mr-2 h-4 w-4" aria-hidden /> Publicar
+                    </>
+                  )}
+                </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -692,7 +687,7 @@ export default function MagazineEditorPage() {
             <p>
               {editor.isOwner
                 ? magazine.status === 'published'
-                  ? 'Esta revista está finalizada. Reabra para alterar conteúdo, produtos ou layout.'
+                  ? 'Esta revista está publicada. Despublique-a antes de alterar conteúdo, produtos ou layout.'
                   : magazine.status === 'archived'
                     ? 'Esta revista está arquivada. Reative o rascunho antes de editar.'
                     : 'Esta revista está em modo somente leitura.'
@@ -825,8 +820,11 @@ export default function MagazineEditorPage() {
           {layout === 'three' && (
             <aside className="hidden min-w-0 xl:block" data-testid="magazine-pages-rail">
               <PagesRail
-                {...previewProps}
-                onPageOrderChange={isReadOnly ? undefined : editor.setPageOrder}
+                magazine={magazine}
+                pages={pages}
+                activeIdx={safePreviewIdx}
+                onSelect={setPreviewIdx}
+                highlightedItemId={highlightedItemId}
                 className="sticky top-2 max-h-[calc(100vh-24px)]"
               />
             </aside>
@@ -843,16 +841,30 @@ export default function MagazineEditorPage() {
           >
             <ArrowLeft className="mr-2 h-4 w-4" aria-hidden /> Voltar
           </Button>
-          {hasNext ? (
+          {canNext ? (
             <Button
-              disabled={!canNext}
               onClick={() => goToStep(STEPS[Math.min(STEPS.length - 1, currentIdx + 1)].id)}
               className={cn(PG_BTN, 'h-11 min-h-0 rounded-md px-5 text-[14px]')}
             >
               Continuar <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
             </Button>
           ) : (
-            publishButton('Finalizar revista')
+            <Button
+              onClick={publish}
+              disabled={!publishable || publishing}
+              aria-busy={publishing}
+              className={cn(PG_BTN, 'h-11 min-h-0 rounded-md px-5 text-[14px]')}
+            >
+              {publishing ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Publicando…
+                </>
+              ) : (
+                <>
+                  <Send className="mr-2 h-4 w-4" aria-hidden /> Publicar revista
+                </>
+              )}
+            </Button>
           )}
         </div>
       </div>

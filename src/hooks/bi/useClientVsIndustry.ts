@@ -148,6 +148,12 @@ export function useClientVsIndustry(
     };
   }
 
+  // Estimativa: itens/orçamento do cliente — sem RPC dedicada, derivamos de recentOrders
+  const clientAvgItems = clientBI.recentOrders.length
+    ? clientBI.recentOrders.reduce((s, o) => s + (o.itemsCount ?? 1), 0) /
+      clientBI.recentOrders.length
+    : 0;
+
   const metrics: MetricComparison[] = [
     {
       label: 'LTV',
@@ -173,6 +179,14 @@ export function useClientVsIndustry(
       classification: classify(
         pctDelta(clientBI.ordersCount, Number(benchmark.avg_quotes_per_client)),
       ),
+      format: 'number',
+    },
+    {
+      label: 'Itens por orçamento',
+      clientValue: clientAvgItems,
+      industryAvg: Number(benchmark.avg_items_per_quote),
+      deltaPercent: pctDelta(clientAvgItems, Number(benchmark.avg_items_per_quote)),
+      classification: classify(pctDelta(clientAvgItems, Number(benchmark.avg_items_per_quote))),
       format: 'number',
     },
   ];

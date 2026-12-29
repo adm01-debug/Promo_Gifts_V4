@@ -94,7 +94,7 @@ function parseHeaderList(headerString: string | null): string[] {
     .filter(Boolean);
 }
 
-export function isAllowedOrigin(origin: string): boolean {
+function isAllowedOrigin(origin: string): boolean {
   return (
     EXACT_ALLOWED_ORIGINS.has(origin) ||
     ALLOWED_ORIGIN_PATTERNS.some((pattern) => pattern.test(origin))

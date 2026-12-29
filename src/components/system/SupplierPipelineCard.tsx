@@ -140,6 +140,7 @@ function SomarcasBlock({ entry }: { entry: SupplierEntry<SomarcasPipelineHealth>
       {d && (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-x-6 gap-y-1">
+            <Semaforo ok={d.vault.jinaApiKey} label="jina_api_key" />
             <Semaforo ok={d.vault.smSessionCookie} label="sm_session_cookie" />
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

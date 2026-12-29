@@ -9,7 +9,6 @@ import { normalizeProductSearch } from '@/utils/product-search';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { searchCrm } from '@/lib/crm-db';
 import type { CrmCompany } from '@/types/crm';
-import { signMagicUpImages } from '@/hooks/intelligence/magicUpPersistence';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';
 import {
   DEFAULT_BRAND_KIT,
@@ -114,7 +113,7 @@ export async function fetchMagicUpHistory(
     .order('created_at', { ascending: false })
     .limit(50);
   if (histErr) throw histErr;
-  return signMagicUpImages((data || []) as GenerationHistoryItem[]);
+  return (data || []) as GenerationHistoryItem[];
 }
 
 export async function fetchMagicUpCampaigns(

@@ -117,9 +117,6 @@ são liberados a usuário logado comum. O acesso a essas tabelas é por coluna, 
 `GRANT SELECT` na tabela inteira a `authenticated`/`anon` em tabela que guarde custo ou credencial (a #5477
 foi fechada por isso). Tela que precisar de fornecedores, estoque ou preço pede só as colunas liberadas
 (nada de `select *`); se faltar coluna, a correção é na consulta da tela, não na permissão.
-- **Sem antivírus (ordem do dono, 27/12/2026, permanente).** Este sistema não tem e não terá verificação de vírus;
-  isso é só do Zapp Web V2. Não propor, não criar, não pedir chave e não citar em plano, tela ou PR.
-  No envio de arquivo fica a conferência de tipo e tamanho.
 
 ## Grafo de código (graphify)
 Com `graphify-out/graph.json`: `graphify query "<pergunta>"` antes de buscar por texto. Após alterar

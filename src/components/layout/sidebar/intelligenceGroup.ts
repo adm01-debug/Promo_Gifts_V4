@@ -2,8 +2,6 @@ import {
   Activity,
   BarChart3,
   Brain,
-  Target,
-  Users,
 } from 'lucide-react';
 import type { NavGroup } from './SidebarNavGroup';
 
@@ -19,19 +17,6 @@ export const intelligenceGroup: NavGroup = {
   icon: Brain,
   defaultOpen: false,
   items: [
-    {
-      icon: Target,
-      label: 'Meu Painel',
-      href: '/dashboard',
-      tooltip: 'Acompanhe sua meta de vendas, atalhos e próximas datas num só lugar.',
-    },
-    {
-      icon: Users,
-      label: 'Clientes',
-      href: '/clientes',
-      tourId: 'clients',
-      tooltip: 'Consulte a carteira de clientes, o histórico e as preferências de cada um.',
-    },
     {
       icon: Brain,
       label: 'Inteligência de Mercado',

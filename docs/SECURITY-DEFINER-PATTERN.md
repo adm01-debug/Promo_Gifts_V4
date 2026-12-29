@@ -99,7 +99,7 @@ Não é citada em nenhuma policy. Se for, vira Padrão A.
 
 ## Padrão C — Public-intent
 
-**Exemplos no repo:** `get_colecao_publica` (valida token público).
+**Exemplos no repo:** `submit_quote_response`, `get_quote_token_by_value` (validam token público).
 
 **Template canônico:**
 

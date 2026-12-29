@@ -44,7 +44,7 @@ export function useSingleClientComparisonRow(clientId: string): ClientComparison
   const seas = useClientSeasonality(clientId, ramo);
   const affinity = useClientAffinity(clientId);
   const catAffinity = useClientCategoryAffinity(clientId);
-  const catIndustry = useIndustryCategoryTrends(ramo, clientId);
+  const catIndustry = useIndustryCategoryTrends(ramo);
 
   const topCategory =
     catAffinity.favorite?.label ??

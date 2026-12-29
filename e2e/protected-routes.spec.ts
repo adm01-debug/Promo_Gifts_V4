@@ -31,8 +31,8 @@ test.describe('Protected Routes — Auth Guards', () => {
   }
 });
 
-// As publicas sao as de src/routes/public-routes.tsx. As antigas
-// ('/proposta/test-token', '/approve/test-token') NAO existem no
+// As publicas sao as de src/routes/public-routes.tsx. As tres antigas
+// ('/proposta/test-token', '/approve/test-token', '/kit/test-token') NAO existem no
 // router: rota inexistente cai em NotFound, que tambem nao redireciona para /login,
 // entao o teste passava e certificava como "publica funcionando" uma rota que nao
 // existe. Falso verde. '/auth' e a rota canonica e nao era coberta.

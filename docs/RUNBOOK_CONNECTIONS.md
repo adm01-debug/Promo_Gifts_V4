@@ -100,18 +100,13 @@ SELECT current_setting('app.supabase_anon_key', true)           AS anon_key_pres
 **Checklist pós-rotação:**
 
 ```sql
--- 1) Validar comandos dos jobs (não pode conter chave 'eyJ...'; o host do projeto é fixo no comando)
+-- 1) Validar comandos dos jobs (não pode conter host fixo nem 'eyJ...')
 SELECT jobname, command
   FROM cron.job
  WHERE jobname IN ('connections-auto-test','external-db-bridge-keepalive');
 
--- 2) Disparo manual de fumaça (mesma chamada do cron; escreve, exige autorização)
-SELECT net.http_post(
-  url := 'https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/connections-auto-test',
-  headers := jsonb_build_object('Content-Type','application/json',
-             'x-cron-secret', public.get_edge_function_secret('CONNECTIONS_AUTO_TEST_SECRET')),
-  body := '{"trigger":"cron"}'::jsonb
-);
+-- 2) Disparo manual de fumaça
+SELECT public.run_connections_auto_test();
 
 -- 3) Saúde recente do cron
 SELECT j.jobname, d.status, d.return_message, d.start_time
@@ -139,10 +134,8 @@ Se `current_setting(..., true)` retornar `NULL`, o cron vai falhar com erro de U
 
 ## 🩺 Endpoints de Diagnóstico do `crm-db-bridge`
 
-Todos exigem `Authorization: Bearer <token de usuário>` (sem credencial: 401).
-`ping` responde a qualquer usuário do sistema; os demais exigem papel de
-supervisor ou acima (`dev`, `admin`, `supervisor`, `manager`, `coordenador`), e
-`creds_health` exige ainda sessão com MFA (AAL2). Respondem com o breaker aberto.
+Todos com **bypass de auth** — operadores precisam diagnosticar mesmo com JWT
+quebrado ou breaker aberto.
 
 ```
 GET  /functions/v1/crm-db-bridge?op=ping            → liveness
@@ -221,6 +214,7 @@ SELECT policyname, cmd FROM pg_policies
 | `crm-db-bridge` | `EXTERNAL_CRM_URL`, `_SERVICE_ROLE_KEY`, `_ANON_KEY` | front "Carregando..." |
 | `quote-sync` | `EXTERNAL_CRM_URL`, `_SERVICE_ROLE_KEY` | sync de orçamentos pausa |
 | `expert-chat` | `EXTERNAL_CRM_URL`, `_SERVICE_ROLE_KEY` | chat sem contexto de cliente |
+| `quote-public-view` | `EXTERNAL_CRM_URL`, `_SERVICE_ROLE_KEY` | link público quebra |
 
 Todas usam `resolveCredential()` — DB-first, env como fallback.
 

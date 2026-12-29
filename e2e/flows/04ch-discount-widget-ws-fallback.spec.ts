@@ -2,7 +2,7 @@
  * E2E — Indicador de realtime + fallback de polling sob queda de WebSocket.
  *
  * Bloqueia o handshake WebSocket do Supabase Realtime (`page.route` em
- * `**\/realtime/v1/websocket*`) antes de carregar `/dashboard`.
+ * `**\/realtime/v1/websocket*`) antes de carregar `/admin/dashboard`.
  * Sem WS:
  *   1. O indicador `data-testid="discount-widget-realtime-status"` muda para
  *      `data-realtime="fallback"`.
@@ -48,7 +48,7 @@ test.describe("Discount widget — fallback polling sob queda do WebSocket", () 
     // Bloqueia o handshake do realtime ANTES de navegar para o dashboard.
     await page.route("**/realtime/v1/websocket*", (route) => route.abort());
 
-    await gotoAndSettle(page, "/dashboard");
+    await gotoAndSettle(page, "/admin/dashboard");
     const widget = page.getByTestId("my-discount-requests-widget");
     await expect(widget).toBeVisible({ timeout: 10_000 });
 

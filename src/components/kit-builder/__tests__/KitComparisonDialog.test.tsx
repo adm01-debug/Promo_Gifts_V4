@@ -1,12 +1,7 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { KitComparisonDialog } from '../KitComparisonDialog';
-
-const freight = vi.hoisted(() => ({ plan: null as unknown }));
-vi.mock('@/hooks/freight', () => ({
-  useKitFreightPlan: () => ({ plan: freight.plan, isLoading: false }),
-}));
 
 const baseKit = {
   id: 'kit-1',
@@ -56,13 +51,5 @@ describe('KitComparisonDialog', () => {
 
     const cells = screen.getAllByText('—');
     expect(cells.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('calcula os volumes ao abrir a comparação quando o kit não traz o plano', () => {
-    freight.plan = { status: 'ok', totals: { boxesByCode: { M: 2 }, grossWeightG: 900 } };
-    renderWith([{ id: 'kit-1' }, { id: 'kit-2', name: 'Kit B' }]);
-
-    expect(screen.getAllByText('2× M · 900g')).toHaveLength(2);
-    freight.plan = null;
   });
 });

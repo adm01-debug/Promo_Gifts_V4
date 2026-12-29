@@ -54,7 +54,7 @@ export function BIAiCopilot({ open, onOpenChange, clientId, clientName, ramoAtiv
   const health = useClientHealthScore(clientId, ramoAtividade);
   const bi = useClientBI(clientId);
   const affinity = useClientAffinity(clientId);
-  const trends = useIndustryTrends(ramoAtividade, clientId);
+  const trends = useIndustryTrends(ramoAtividade);
   const seas = useClientSeasonality(clientId, ramoAtividade);
   const vs = useClientVsIndustry(clientId, ramoAtividade);
 
@@ -77,10 +77,10 @@ export function BIAiCopilot({ open, onOpenChange, clientId, clientName, ramoAtiv
         metricas: bi.isMock,
         afinidade: !!affinity.data?.isMock,
         tendenciasSetor: !!trends.data?.isMock,
-        sazonalidade: !seas.hasEnoughData,
+        sazonalidade: seas.isMock,
         clienteVsSetor: vs.isMock,
         // Score de saúde é derivado de metricas + clienteVsSetor + sazonalidade.
-        saude: bi.isMock || vs.isMock || !seas.hasEnoughData,
+        saude: bi.isMock || vs.isMock || seas.isMock,
       };
       const context = {
         dadosSimulados: Object.entries(simulated).filter(([, v]) => v).map(([k]) => k),
@@ -249,12 +249,7 @@ export function BIAiCopilot({ open, onOpenChange, clientId, clientName, ramoAtiv
             disabled={loading}
             className="flex-1"
           />
-          <Button
-            type="submit"
-            size="icon"
-            aria-label="Enviar pergunta"
-            disabled={loading || !input.trim()}
-          >
+          <Button type="submit" size="icon" disabled={loading || !input.trim()}>
             <Send className="h-4 w-4" />
           </Button>
         </form>

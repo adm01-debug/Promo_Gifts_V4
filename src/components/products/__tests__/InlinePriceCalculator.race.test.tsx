@@ -25,13 +25,16 @@ vi.mock('@/components/products/inline-price/QuantityCalculator', () => ({
   QuantityCalculator: () => <div data-testid="quantity" />,
 }));
 
-const linhaDePrecos = (precos: number[]) => {
-  const linha: Record<string, number> = {};
-  precos.forEach((preco, index) => {
-    linha[`sale_price_${index + 1}`] = preco;
-    linha[`min_qty_${index + 1}`] = index === 0 ? 1 : 100 * index;
+// O markup é derivado do próprio custo, então duas variantes com custos
+// diferentes exibem o mesmo preço final. A diferença que o teste observa é a
+// QUANTIDADE de faixas: a variante A tem duas, a B tem uma.
+const sourceWithCosts = (costs: number[]) => {
+  const source: Record<string, number | string> = { id: 'source', cost_price: costs[0] };
+  costs.forEach((cost, index) => {
+    source[`cost_price_${index + 1}`] = cost;
+    source[`min_qty_${index + 1}`] = index === 0 ? 1 : 100 * index;
   });
-  return linha;
+  return source;
 };
 
 const respond = async (index: number, records: unknown[]) => {
@@ -67,8 +70,8 @@ describe('corrida na busca de faixas de preço (ACH-043)', () => {
     expect(state.calls[1].table).toBe('product_variants');
 
     await respond(1, [{ id: 'VAR-B' }]);
-    expect(state.calls[2].table).toBe('v_variant_sale_prices_public');
-    await respond(2, [linhaDePrecos([20])]);
+    expect(state.calls[2].table).toBe('variant_supplier_sources');
+    await respond(2, [sourceWithCosts([20])]);
 
     // A busca da variante anterior é descartada logo depois de responder: nem
     // chega a consultar o fornecedor, então nenhuma chamada nova aparece.

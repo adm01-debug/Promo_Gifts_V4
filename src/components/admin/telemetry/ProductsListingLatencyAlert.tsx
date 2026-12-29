@@ -83,7 +83,7 @@ export function ProductsListingLatencyAlert() {
                 : 'Possível regressão de latência detectada.'}
             </p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Janela atual: 1h · Baseline: 24h prévias · atualiza a cada 15 min
+              Janela atual: 1h · Baseline: 24h prévias · auto-refresh 60s
             </p>
           </div>
         </div>

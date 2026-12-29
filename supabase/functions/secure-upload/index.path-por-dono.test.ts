@@ -19,18 +19,21 @@ import path from "node:path";
 const USER_ID = "8f1c2b7e-4a3d-4e2a-9c1b-0d5e6f7a8b9c";
 
 function buildFileName(opts: {
+  targetPrefix: string;
   userId: string;
   folder: string;
   now: number;
   rand: string;
   ext: string;
 }): string {
-  return `verified/${opts.userId}/${opts.folder}/${opts.now}-${opts.rand}.${opts.ext}`;
+  const ownerSegment = opts.targetPrefix === "verified" ? `${opts.userId}/` : "";
+  return `${opts.targetPrefix}/${ownerSegment}${opts.folder}/${opts.now}-${opts.rand}.${opts.ext}`;
 }
 
 describe("secure-upload — pasta do arte (#4584)", () => {
   it("arte verificado entra em verified/<user_id>/<pasta>/…", () => {
     const p = buildFileName({
+      targetPrefix: "verified",
       userId: USER_ID,
       folder: "artwork",
       now: 1700000000000,
@@ -40,6 +43,18 @@ describe("secure-upload — pasta do arte (#4584)", () => {
     expect(p).toBe(`verified/${USER_ID}/artwork/1700000000000-abc123.png`);
     expect(p.split("/")[1]).toBe(USER_ID);
   });
+
+  it("quarentena continua com prefixo fixo, sem user_id (só a equipe de segurança lê)", () => {
+    const p = buildFileName({
+      targetPrefix: "suspect",
+      userId: USER_ID,
+      folder: "artwork",
+      now: 1700000000000,
+      rand: "abc123",
+      ext: "png",
+    });
+    expect(p).toBe("suspect/artwork/1700000000000-abc123.png");
+  });
 });
 
 describe("secure-upload — contrato do fonte", () => {
@@ -48,8 +63,9 @@ describe("secure-upload — contrato do fonte", () => {
     "utf8",
   );
 
-  it("monta o path com o segmento do dono e grava o registro com o caminho salvo", () => {
-    expect(src).toContain("`verified/${auth.userId}/${folder}/");
-    expect(src).toContain("path: uploadData.path,");
+  it("monta o path com o segmento do dono e grava a auditoria com o mesmo formato", () => {
+    expect(src).toContain('const ownerSegment = targetPrefix === "verified" ? `${auth.userId}/` : "";');
+    expect(src).toContain("${targetPrefix}/${ownerSegment}${folder}/");
+    expect(src).toContain("auditData.path = `verified/${auth.userId}/${folder}/${safeName}`;");
   });
 });

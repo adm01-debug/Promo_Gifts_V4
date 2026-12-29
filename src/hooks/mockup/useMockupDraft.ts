@@ -423,20 +423,19 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
     // espera o upsert que já está no ar. Assim o delete é a ÚLTIMA escrita.
     const clearSeq = ++saveSeqRef.current;
     let releaseChain: () => void = () => undefined;
-    // A vez na cadeia é reservada ANTES de esperar, e a cópia local sai já: o que for
-    // salvo durante a espera é o rascunho novo e não pode ser apagado junto.
-    const inFlight = upsertChainRef.current;
+    await upsertChainRef.current;
     upsertChainRef.current = new Promise<void>((resolve) => {
       releaseChain = resolve;
     });
-    try {
-      localStorage.removeItem(`${LOCAL_STORAGE_KEY}_${user?.id || 'anonymous'}_${draftKey}`);
-    } catch (err) {
-      logger.error('Erro ao limpar localStorage:', err);
-    }
-    await inFlight;
 
     try {
+      try {
+        const key = `${LOCAL_STORAGE_KEY}_${user?.id || 'anonymous'}_${draftKey}`;
+        localStorage.removeItem(key);
+      } catch (err) {
+        logger.error('Erro ao limpar localStorage:', err);
+      }
+
       if (user) {
         try {
           const { error: deleteError } = await supabase

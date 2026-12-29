@@ -2,11 +2,11 @@
  * DiscountApprovalQueue — fila administrativa de solicitações de desconto pendentes.
  *
  * FIX 2026-06-18 (BUG-DAR-401 / G9): guards de autenticação completos:
- *   - useAuth: isSupervisorOrAbove + rolesLoaded — impede query antes do JWT estar pronto
- *   - enabled: rolesLoaded && Boolean(isSupervisorOrAbove)
+ *   - useAuth: isAdmin + rolesLoaded — impede query antes do JWT estar pronto
+ *   - enabled: rolesLoaded && Boolean(isAdmin)
  *   - retry: 0 / retryOnMount: false — sem flood em erro 401/403
  *   - isLoading composto: !rolesLoaded || queryLoading — UX correta durante auth
- *   - Early return silencioso quando !isSupervisorOrAbove pós-carregamento
+ *   - Early return silencioso quando !isAdmin pós-carregamento
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';

@@ -60,8 +60,6 @@ export function ImageUploadButton({
       let uploadSuccess = false;
       let lastError: unknown = null;
 
-      let refusal: string | null = null;
-
       while (retryCount < maxRetries && !uploadSuccess) {
         try {
           const { data, error } = await invokeEdge<{ url: string }>('secure-upload', {
@@ -69,11 +67,6 @@ export function ImageUploadButton({
           });
 
           if (error) {
-            // Recusa do arquivo não muda com nova tentativa: mostra o motivo e para.
-            if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
-              refusal = error.message;
-              break;
-            }
             throw new Error(error.message);
           }
 
@@ -82,6 +75,17 @@ export function ImageUploadButton({
           uploadSuccess = true;
         } catch (error: unknown) {
           lastError = error;
+          const errObj = error as Record<string, unknown>;
+
+          // Se for bloqueio de segurança (403), interrompe as tentativas
+          if (
+            errObj?.status === 403 ||
+            (errObj?.context as Record<string, unknown>)?.status === 403 ||
+            ((errObj?.context as Record<string, unknown>)?.context as Record<string, unknown>)
+              ?.status === 403
+          ) {
+            break;
+          }
 
           retryCount++;
           if (retryCount < maxRetries) {
@@ -97,9 +101,7 @@ export function ImageUploadButton({
         }
       }
 
-      if (refusal) {
-        toast.error(refusal);
-      } else if (!uploadSuccess) {
+      if (!uploadSuccess) {
         throw lastError;
       }
     } catch (error) {

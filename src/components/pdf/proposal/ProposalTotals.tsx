@@ -5,7 +5,6 @@
 import { type ProposalTemplateData, formatShipping } from '../ProposalHtmlTemplate';
 import { TOTALS_BLOCK_WIDTH_PX } from '../ProposalStyles';
 import { getTotalsColorTokens } from '@/lib/pdf/totalsColorScheme';
-import { ON_REQUEST_LABEL, pendingTotalNote } from '@/lib/sourced-item/item';
 
 function fmt(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -18,10 +17,6 @@ export function ProposalTotals({ data }: { data: ProposalTemplateData }) {
     : data.shippingCost
       ? fmt(data.shippingCost)
       : 'Cortesia';
-  // Se tudo está em confirmação não há número a mostrar; se é parte, o total diz o que falta.
-  const pending = data.items.filter((item) => item.priceOnRequest).length;
-  const allPending = pending > 0 && pending === data.items.length;
-  const pendingNote = allPending ? null : pendingTotalNote(pending);
 
   return (
     <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }} data-totals-scheme={tokens.scheme}>
@@ -42,7 +37,7 @@ export function ProposalTotals({ data }: { data: ProposalTemplateData }) {
                   fontWeight: 600,
                 }}
               >
-                {allPending ? ON_REQUEST_LABEL : fmt(data.subtotal)}
+                {fmt(data.subtotal)}
               </td>
             </tr>
           </tbody>
@@ -143,17 +138,12 @@ export function ProposalTotals({ data }: { data: ProposalTemplateData }) {
                     style={{
                       fontFamily: "'Montserrat', sans-serif",
                       fontWeight: 800,
-                      fontSize: allPending ? '13px' : '19px',
+                      fontSize: '19px',
                       color: tokens.total.fg,
                     }}
                   >
-                    {allPending ? ON_REQUEST_LABEL : fmt(data.total)}
+                    {fmt(data.total)}
                   </strong>
-                  {pendingNote && (
-                    <span style={{ display: 'block', fontSize: '10px', color: tokens.total.fg }}>
-                      {pendingNote}
-                    </span>
-                  )}
                 </td>
               </tr>
             </tbody>

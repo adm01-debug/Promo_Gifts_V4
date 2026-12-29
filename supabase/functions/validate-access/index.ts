@@ -1,8 +1,6 @@
 import { getRealClientIp } from "../_shared/client-ip.ts";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { countryAllowed, ipAllowed, parseGeoBlocking } from '../_shared/access-rules.ts';
-import { ipGeoUrl, parseIpGeo, type IpGeo } from '../_shared/ip-geo.ts';
 import { z } from "npm:zod@3.23.8";
 import {
   invalidJsonResponse,
@@ -17,12 +15,30 @@ const AccessBodySchema = z.object({
 // CORS headers are now dynamic — use getCorsHeaders(req) inside the handler
 // See _shared/cors.ts for the centralized configuration
 
-type GeoInfo = IpGeo;
+interface GeoInfo {
+  ip: string;
+  city: string;
+  region: string;
+  country: string;
+  org: string;
+}
 
 async function getGeoInfo(ip: string): Promise<GeoInfo | null> {
   try {
-    const response = await fetch(ipGeoUrl(ip), { signal: AbortSignal.timeout(3000) });
-    return parseIpGeo(await response.json(), ip);
+    // Usa ip-api.com (gratuito para uso não-comercial, 45 req/min)
+    const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,city,regionName,countryCode,org,query`);
+    const data = await response.json();
+
+    if (data.status === "success") {
+      return {
+        ip: data.query || ip,
+        city: data.city || "Desconhecida",
+        region: data.regionName || "",
+        country: data.countryCode || "",
+        org: data.org || "",
+      };
+    }
+    return null;
   } catch (e) {
     console.error("Erro ao buscar geolocalização:", e);
     return null;
@@ -121,57 +137,6 @@ Deno.serve(async (req: Request) => {
     const clientIp = getRealClientIp(req) ?? "unknown";
     const userAgent = body.userAgent || req.headers.get("user-agent") || "";
 
-    const blocked = async (reason: string, details: Record<string, unknown> = {}, geo?: GeoInfo) => {
-      const { error: blockLogError } = await supabaseAdmin.from("access_blocked_log").insert({
-        email: userEmail,
-        ip_address: clientIp,
-        city: geo?.city,
-        state: geo?.region,
-        country: geo?.country,
-        block_reason: reason,
-        user_agent: userAgent,
-      });
-      if (blockLogError) console.error("[validate-access] access_blocked_log insert failed:", blockLogError.message);
-      return new Response(
-        JSON.stringify({ allowed: false, reason, details }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    };
-
-    // ============ IP PERMITIDO DA PRÓPRIA PESSOA ============
-    // Cadastrado em Segurança > IPs (user_ip_allowlist). Vale mesmo sem as travas gerais.
-    const { data: ownIps, error: ownIpsError } = await supabaseAdmin
-      .from("user_ip_allowlist")
-      .select("ip_address")
-      .eq("user_id", user.id)
-      .eq("is_active", true);
-    if (ownIpsError) console.error("[validate-access] user_ip_allowlist:", ownIpsError.message);
-    if (!ipAllowed((ownIps ?? []).map((r) => String(r.ip_address)), clientIp)) {
-      return await blocked("user_ip_not_allowed");
-    }
-
-    // ============ PAÍS ============
-    // Segurança > Países (security_settings.geo_blocking + geo_allowed_countries).
-    let geoLookup: Promise<GeoInfo | null> | null = null;
-    const lookupGeo = () => (geoLookup ??= getGeoInfo(clientIp));
-    const { data: geoSetting } = await supabaseAdmin
-      .from("security_settings")
-      .select("setting_value")
-      .eq("setting_key", "geo_blocking")
-      .maybeSingle();
-    const geoBlocking = parseGeoBlocking(geoSetting?.setting_value);
-    if (geoBlocking.enabled) {
-      const { data: countries } = await supabaseAdmin
-        .from("geo_allowed_countries")
-        .select("country_code")
-        .eq("is_active", true);
-      // País não identificado (serviço de localização fora) não barra: igual à trava de cidade.
-      const geo = await lookupGeo();
-      if (geo?.country && !countryAllowed(geoBlocking, (countries ?? []).map((c) => String(c.country_code)), geo.country)) {
-        return await blocked("country_not_allowed", { detected_country: geo.country }, geo);
-      }
-    }
-
     // Buscar configurações de segurança
     const { data: settings } = await supabaseAdmin
       .from("access_security_settings")
@@ -201,25 +166,41 @@ Deno.serve(async (req: Request) => {
 
       const ipList = (allowedIps || []).map((r) => r.ip_address);
 
-      if (!ipAllowed(ipList, clientIp)) {
-        results.allowed = false;
-        results.reason = "ip_not_whitelisted";
-
-        // Logar tentativa bloqueada
-        const { error: blockLogError } = await supabaseAdmin.from("access_blocked_log").insert({
-          email: userEmail,
-          ip_address: clientIp,
-          block_reason: "ip_not_whitelisted",
-          user_agent: userAgent,
+      if (ipList.length > 0 && !ipList.includes(clientIp)) {
+        // Verificar se o IP faz match parcial (ex: range /24)
+        const isAllowed = ipList.some((allowedIp) => {
+          if (allowedIp.includes("/")) {
+            // CIDR check simplificado (apenas /24 e /16)
+            const [base, bits] = allowedIp.split("/");
+            const baseParts = base.split(".");
+            const ipParts = clientIp.split(".");
+            const cidr = parseInt(bits);
+            if (cidr === 24) return baseParts.slice(0, 3).join(".") === ipParts.slice(0, 3).join(".");
+            if (cidr === 16) return baseParts.slice(0, 2).join(".") === ipParts.slice(0, 2).join(".");
+          }
+          return allowedIp === clientIp;
         });
-        if (blockLogError) console.error("[validate-access] access_blocked_log insert failed:", blockLogError.message);
+
+        if (!isAllowed) {
+          results.allowed = false;
+          results.reason = "ip_not_whitelisted";
+
+          // Logar tentativa bloqueada
+          const { error: blockLogError } = await supabaseAdmin.from("access_blocked_log").insert({
+            email: userEmail,
+            ip_address: clientIp,
+            block_reason: "ip_not_whitelisted",
+            user_agent: userAgent,
+          });
+          if (blockLogError) console.error("[validate-access] access_blocked_log insert failed:", blockLogError.message);
+        }
       }
     }
 
     // ============ VERIFICAÇÃO DE CIDADE ============
     if (settings.city_whitelist_enabled && results.allowed) {
       // Buscar geolocalização do IP
-      const geo = await lookupGeo();
+      const geo = await getGeoInfo(clientIp);
 
       if (geo) {
         const { data: allowedCities } = await supabaseAdmin

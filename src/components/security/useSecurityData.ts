@@ -57,15 +57,6 @@ const defaultMetrics: SecurityMetrics = {
   securityAlerts: 0,
 };
 
-function securityScore(mfa: boolean, ipRules: boolean, devices: number, failures: number): number {
-  let score = 40;
-  if (mfa) score += 30;
-  if (ipRules) score += 20;
-  if (devices > 0) score += 10;
-  if (failures > 5) score -= 10;
-  return Math.min(100, Math.max(0, score));
-}
-
 export function useSecurityData(
   effectiveUserId: string | undefined,
   isManagingOther: boolean,
@@ -99,24 +90,6 @@ export function useSecurityData(
   useEffect(() => {
     allowedIPsRef.current = allowedIPs;
   }, [allowedIPs]);
-
-  const ipRestrictionsActive = allowedIPs.length > 0;
-  useEffect(() => {
-    setMetrics(
-      (current) =>
-        current && {
-          ...current,
-          mfaEnabled: is2FAEnabled,
-          ipRestrictionsActive,
-          score: securityScore(
-            is2FAEnabled,
-            ipRestrictionsActive,
-            current.knownDevicesCount,
-            current.failedLoginAttempts,
-          ),
-        },
-    );
-  }, [is2FAEnabled, ipRestrictionsActive]);
 
   const loadSecurityData = useCallback(async () => {
     if (!effectiveUserId || !rolesLoaded) return;
@@ -155,13 +128,14 @@ export function useSecurityData(
       const currentIs2FA = is2FAEnabledRef.current;
       const currentAllowedIPs = allowedIPsRef.current;
 
+      let score = 40;
+      if (currentIs2FA) score += 30;
+      if (currentAllowedIPs.length > 0) score += 20;
+      if (devicesCount && devicesCount > 0) score += 10;
+      if (failedAttempts > 5) score -= 10;
+
       setMetrics({
-        score: securityScore(
-          currentIs2FA,
-          currentAllowedIPs.length > 0,
-          devicesCount || 0,
-          failedAttempts,
-        ),
+        score: Math.min(100, Math.max(0, score)),
         mfaEnabled: currentIs2FA,
         ipRestrictionsActive: currentAllowedIPs.length > 0,
         knownDevicesCount: devicesCount || 0,

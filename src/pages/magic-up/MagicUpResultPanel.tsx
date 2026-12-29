@@ -4,7 +4,6 @@
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { BotaoEnviarImagem } from '@/components/envio-cliente/BotaoEnviarImagem';
 import { AdImageResult } from '@/components/magic-up/AdImageResult';
 import { MagicUpVariationComparator } from '@/components/magic-up/MagicUpVariationComparator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -168,16 +167,6 @@ export function MagicUpResultPanel({ m }: MagicUpResultPanelProps) {
         copyPack={m.copyPack}
         aspectRatio={m.creativeControls.aspectRatio}
       />
-
-      {m.currentVariation?.id && m.currentVariation.imageUrl && !m.generating && (
-        <BotaoEnviarImagem
-          key={m.currentVariation.id}
-          geracaoId={m.currentVariation.id}
-          imagemUrl={m.currentVariation.imageUrl}
-          produto={m.selectedProduct?.name}
-          clienteId={m.selectedClient?.id}
-        />
-      )}
 
       <MagicUpVariationComparator
         variations={m.variations}

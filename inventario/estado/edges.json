@@ -1895,7 +1895,8 @@
     "LOG_CREDENTIAL_RESOLUTION",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "SUPABASE_URL",
+    "VIRUSTOTAL_API_KEY"
    ],
    "chamada_em": {
     "src": 2,

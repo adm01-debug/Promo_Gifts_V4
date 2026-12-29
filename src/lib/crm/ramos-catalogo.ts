@@ -272,9 +272,8 @@ export function resumirRamos(arvore: readonly RamoComSegmentos[]): ResumoRamos {
 function ordemValida(valor: string): number | null {
   const texto = normalizarTexto(valor);
   if (!texto) return 0;
-  // `ordem` é integer no banco: "2.5" não vira 2 em silêncio, e o teto é o do tipo.
-  const numero = Number(texto);
-  if (!Number.isInteger(numero) || numero < 0 || numero > 2_147_483_647) return null;
+  const numero = Number.parseInt(texto, 10);
+  if (!Number.isInteger(numero) || numero < 0) return null;
   return numero;
 }
 

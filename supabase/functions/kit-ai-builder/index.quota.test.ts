@@ -64,7 +64,7 @@ vi.mock('../_shared/ai-usage.ts', () => ({
     h.quotaCalls.push({ userId, functionName, model });
     return h.quota;
   },
-  finishAiUsage: async (_logId: string | undefined, params: Record<string, unknown>) => {
+  logAiUsage: async (params: Record<string, unknown>) => {
     h.usage.push(params);
   },
   extractTokensFromResponse: () => ({ input: 12, output: 34 }),

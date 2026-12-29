@@ -49,35 +49,3 @@ export function useStockVelocity(limit: number = STOCK_VELOCITY_LIMIT): UseStock
     },
   };
 }
-
-const SEARCH_PRODUCT_LIMIT = 100;
-
-/**
- * Giro dos produtos cujo nome casa com a busca, para achar o que está fora das
- * linhas de maior giro. Sem termo (ou com menos de 3 letras) não consulta nada.
- */
-export function useStockVelocitySearch(term: string) {
-  const search = term.trim().replace(/[%_]/g, '');
-  return useQuery({
-    queryKey: [STOCK_VELOCITY_QUERY_KEY, 'search', search],
-    enabled: search.length >= 3,
-    queryFn: async (): Promise<StockVelocityRow[]> => {
-      const { data: products, error: productsError } = await supabase
-        .from('v_products_public')
-        .select('id')
-        .ilike('name', `%${search}%`)
-        .limit(SEARCH_PRODUCT_LIMIT);
-      if (productsError) throw new Error(productsError.message);
-      const ids = (products ?? []).flatMap((p) => (p.id ? [p.id] : []));
-      if (ids.length === 0) return [];
-      const { data, error } = await supabase
-        .from('v_stock_velocity_safe')
-        .select(COLUMNS)
-        .in('product_id', ids)
-        .order('avg_daily_depletion_30d', { ascending: false, nullsFirst: false });
-      if (error) throw new Error(error.message);
-      return data ?? [];
-    },
-    staleTime: 10 * 60 * 1000,
-  });
-}

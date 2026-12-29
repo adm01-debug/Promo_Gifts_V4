@@ -41,7 +41,9 @@ export function MonoTemplate({ magazine, page, totalPages }: TemplatePageProps) 
           {/* Printing chips (info stack style) */}
           {c.showPersonalization && p.hasPersonalization && (
             <div className="mt-6 flex flex-wrap gap-2">
-              <PrintingChip label="Personalizável" />
+              <PrintingChip label="UV Printing" />
+              <PrintingChip label="Screen Printing" />
+              <PrintingChip label="Laser Engraving" />
             </div>
           )}
         </div>

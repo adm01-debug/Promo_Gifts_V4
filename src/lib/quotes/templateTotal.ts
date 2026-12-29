@@ -20,7 +20,6 @@
  * ⇒ `null` ⇒ a tela diz "Valor indisponível".
  */
 import type { QuoteTemplateItem } from '@/hooks/quotes/useQuoteTemplates';
-import { roundMoney } from '@/lib/money';
 
 /**
  * Forma mínima para calcular um total. Serve tanto para `QuoteTemplate` (linha
@@ -34,8 +33,8 @@ export interface EntradaDeTotal {
 }
 
 /**
- * Custo de uma gravação de template para uma quantidade. Regra oficial
- * (`total_cobrado`): o maior entre a gravação (`unitCost × qty`) e o setup, nunca a soma.
+ * Calcula o custo total de uma personalização de template para uma quantidade.
+ * Fórmula canônica: unitCost × qty + setupCost
  */
 export function calcPersonalizationTotalCost(
   p: { unitCost?: number | null; setupCost?: number | null },
@@ -43,7 +42,7 @@ export function calcPersonalizationTotalCost(
 ): number {
   const unit = typeof p.unitCost === 'number' && Number.isFinite(p.unitCost) ? p.unitCost : 0;
   const setup = typeof p.setupCost === 'number' && Number.isFinite(p.setupCost) ? p.setupCost : 0;
-  return roundMoney(Math.max(unit * qty, setup));
+  return unit * qty + setup;
 }
 
 function numeroUsavel(v: unknown): v is number {
@@ -66,7 +65,10 @@ export function totalDoTemplate(template: EntradaDeTotal): number | null {
   const itemsTotal = itens.reduce((sum, item) => {
     const personalizationCost =
       item.personalizations?.reduce(
-        (pSum, p) => pSum + calcPersonalizationTotalCost(p, item.quantity),
+        (pSum, p) =>
+          pSum +
+          (numeroUsavel(p.unitCost) ? p.unitCost : 0) * item.quantity +
+          (numeroUsavel(p.setupCost) ? p.setupCost : 0),
         0,
       ) ?? 0;
     return sum + item.quantity * item.unitPrice + personalizationCost;

@@ -5,9 +5,6 @@
  * de cada função na fronteira de autenticação + classifica funções destrutivas
  * (que NÃO podem ser exercitadas no happy-path live).
  */
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import {
   EDGE_AUTHZ_MANIFEST,
   type AuthzCategory,
@@ -21,27 +18,42 @@ export function categoryOf(fn: string): AuthzCategory | undefined {
 }
 
 /**
- * Funções com `verify_jwt = false`, lidas de supabase/config.toml. Para elas o gateway
+ * Funções com `verify_jwt = false` em supabase/config.toml. Para elas o gateway
  * NÃO exige JWT → a chamada anônima ALCANÇA o handler (que pode validar inline e
- * devolver 400/401/422).
+ * devolver 400/401/422). Mantido em sincronia com config.toml (decodificado).
  */
-export function funcoesSemJwtNoGateway(configToml: string): Set<string> {
-  const nomes = new Set<string>();
-  let funcao: string | undefined;
-  for (const linha of configToml.split("\n")) {
-    const secao = /^\s*\[([^\]]+)\]/.exec(linha);
-    if (secao) {
-      funcao = /^functions\.([\w-]+)$/.exec(secao[1] ?? "")?.[1];
-    } else if (funcao && /^\s*verify_jwt\s*=\s*false\b/.test(linha)) {
-      nomes.add(funcao);
-    }
-  }
-  return nomes;
-}
-
-export const VERIFY_JWT_FALSE = funcoesSemJwtNoGateway(
-  readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8"),
-);
+export const VERIFY_JWT_FALSE = new Set<string>([
+  "crm-db-bridge",
+  "ai-recommendations",
+  "external-db-inspect",
+  "external-db-bridge",
+  "image-proxy",
+  "webhook-dispatcher",
+  "webhook-inbound",
+  "mcp-server",
+  "connections-auto-test",
+  "e2e-cleanup",
+  "get-visitor-info",
+  "cleanup-notifications",
+  "cleanup-novelties",
+  "collections-watcher",
+  "comparison-price-watcher",
+  "connections-health-check",
+  "favorites-watcher",
+  "ownership-audit",
+  "process-queue",
+  "process-scheduled-reports",
+  "quote-followup-reminders",
+  "send-digest",
+  "send-notification",
+  "send-scheduled-reports",
+  "sync-external-db",
+  // Cron functions with verify_jwt=false — called by pg_cron, not browsers.
+  // Auth is enforced inline via x-cron-secret, so anon reaches the handler.
+  "asia-ingestion",
+  "backfill-image-dimensions",
+  "receive-crm-callback",
+]);
 
 /**
  * Status aceitáveis para uma chamada ANÔNIMA (sem Authorization).

@@ -24,7 +24,6 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/ui';
 import { useAllowedIPs } from '@/hooks/admin';
-import { ipEntryMatches, isValidIpEntry } from '@/lib/security/ipEntry';
 
 interface IPRestrictionManagerProps {
   targetUserId?: string;
@@ -44,13 +43,6 @@ export function IPRestrictionManager({
   const [newLabel, setNewLabel] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Só na própria conta: com a lista ativa e sem este IP, a próxima entrada é recusada.
-  const selfLockout =
-    !targetUserId &&
-    hasIPRestriction &&
-    currentIP !== null &&
-    !allowedIPs.some((ip) => ip.is_active && ipEntryMatches(ip.ip_address, currentIP));
-
   const handleAddCurrentIP = () => {
     if (currentIP) {
       setNewIP(currentIP);
@@ -61,10 +53,13 @@ export function IPRestrictionManager({
   const handleAddIP = async () => {
     if (!newIP.trim()) return;
 
-    if (!isValidIpEntry(newIP)) {
+    // Validação básica de IP
+    const ipRegex =
+      /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+    if (!ipRegex.test(newIP.trim())) {
       toast({
         title: 'IP Inválido',
-        description: 'Digite um endereço (203.0.113.9) ou uma faixa (203.0.113.0/24).',
+        description: 'Por favor, digite um endereço IP válido.',
         variant: 'destructive',
       });
       return;
@@ -160,16 +155,6 @@ export function IPRestrictionManager({
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
               A restrição por IP está ativa. Apenas os IPs listados abaixo podem acessar esta conta.
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {selfLockout && (
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              Seu IP atual ({currentIP}) não está na lista. Adicione-o antes de sair, ou a próxima
-              entrada nesta conta será recusada.
             </AlertDescription>
           </Alert>
         )}

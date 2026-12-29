@@ -105,8 +105,14 @@ export function transformToKitBox(product: ExternalProductForKit): KitBox | null
     finish: product.packaging_finish || undefined,
     stock: product.stock_quantity ?? undefined,
     weight: isKnownItemWeight(product.weight_g) ? product.weight_g : undefined,
-    // Sem `maxWeight`: `box_weight_kg` é o peso da própria embalagem, não a carga que ela
-    // suporta. Sem dado confiável, o kit não é aprovado nem reprovado por peso.
+    // D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catalogo
+    // (`products.box_weight_kg`); em gramas para bater com itemsWeight em validate-composition.
+    maxWeight:
+      typeof product.box_weight_kg === 'number' &&
+      Number.isFinite(product.box_weight_kg) &&
+      product.box_weight_kg > 0
+        ? Math.round(product.box_weight_kg * 1000)
+        : undefined,
   };
 }
 

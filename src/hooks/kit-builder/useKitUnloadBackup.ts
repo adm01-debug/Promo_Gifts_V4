@@ -21,6 +21,8 @@ export interface PendingKitOperation {
   kitId?: string;
   expectedRevision: number | null;
   payload: ReturnType<typeof buildKitPersistencePayload>;
+  /** Versao das edicoes que esta operacao carrega, para nao regravar a mesma edicao. */
+  editVersion?: number;
 }
 
 export interface BackupFullState {

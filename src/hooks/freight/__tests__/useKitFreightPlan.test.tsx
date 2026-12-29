@@ -72,13 +72,4 @@ describe('useKitFreightPlan', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.plan?.status).toBe('dados_insuficientes');
   });
-
-  it('produto que o banco não devolve fica em indisponíveis, não em cadastro incompleto', async () => {
-    const kit = { box: null, items: [{ id: 'produto-inativo', name: 'Inativo', quantity: 1 }] };
-    const { result } = renderHook(() => useKitFreightPlan(kit, 1), { wrapper });
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.plan?.status).toBe('dados_insuficientes');
-    expect(result.current.unavailable).toEqual([{ productId: 'produto-inativo', name: 'Inativo' }]);
-    expect(result.current.plan?.missing).toEqual([]);
-  });
 });

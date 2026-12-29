@@ -6,7 +6,6 @@ import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Fuse from 'fuse.js';
 import { Building2, Search, Loader2, Star, Clock, Globe } from 'lucide-react';
-import { Clickable } from '@/components/shared/Clickable';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -264,19 +263,24 @@ export function CartCompanyPickerDialog({
   const canSelect = canCreateCart && !isCreating;
 
   const renderRow = (company: CompanyItem) => (
-    <Clickable
+    <div
       key={company.id}
+      role="button"
       tabIndex={canSelect ? 0 : -1}
       aria-disabled={!canSelect}
       data-testid="cart-company-picker-select"
       data-company-id={company.id}
       className={cn(
-        'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left',
+        'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left',
         'group transition-colors hover:bg-accent/60',
         !canSelect && 'pointer-events-none opacity-50',
       )}
-      onClick={() => {
-        if (canSelect) handleSelect(company);
+      onClick={() => canSelect && handleSelect(company)}
+      onKeyDown={(e) => {
+        if (canSelect && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleSelect(company);
+        }
       }}
     >
       {company.logo_url ? (
@@ -320,7 +324,7 @@ export function CartCompanyPickerDialog({
           className={cn('h-4 w-4', isFavorite(company.id) && 'fill-current')}
         />
       </button>
-    </Clickable>
+    </div>
   );
 
   return (

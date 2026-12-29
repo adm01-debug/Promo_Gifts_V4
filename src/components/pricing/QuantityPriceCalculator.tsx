@@ -61,7 +61,7 @@ export function QuantityPriceCalculator({ className }: QuantityPriceCalculatorPr
       sku: product.sku,
       price: product.price,
       images: product.images,
-      category_name: product.category_name,
+      category_name: null,
     });
     setSelectedConfigs([]);
   }, []);

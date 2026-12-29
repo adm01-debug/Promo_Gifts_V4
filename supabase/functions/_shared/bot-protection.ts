@@ -7,7 +7,6 @@ import {
   type SecurityEventClient,
   writeSecurityEvent,
 } from "./security.ts";
-import { getRealClientIp } from "./client-ip.ts";
 
 // Known scraper / automation User-Agents (case-insensitive substring match)
 const BOT_UA_PATTERNS = [
@@ -65,21 +64,11 @@ export function detectBot(userAgent: string | null): BotCheckResult {
   return { isBot: false, isAllowedBot: false };
 }
 
-/**
- * Endpoints com limite por IP que o escritório inteiro chama saindo por um IP só:
- * contar pelo IP real, com bloqueio de 30-60 min, derrubaria todo mundo. Seguem
- * contando pelo proxy (último item do `x-forwarded-for`), que só segura rajada.
- * - image-proxy: cada tela do catálogo pede dezenas de imagens, sem login.
- * - get-visitor-info: chamada por toda tela de login, sem login.
- * - kit-identity-suggest: 10/min para todos os vendedores; o certo é chave por
- *   usuário na própria função.
- * Lista manual de IP e registro de bloqueio usam sempre o IP real.
- */
-const PROXY_KEYED_ENDPOINTS = new Set(['get-visitor-info', 'image-proxy', 'kit-identity-suggest']);
-
-function getProxyHopIp(req: Request): string {
-  return req.headers.get('x-forwarded-for')?.split(',').pop()?.trim()
-    || req.headers.get('cf-connecting-ip')
+/** Extract the best-effort client IP from a request. */
+export function getClientIp(req: Request): string {
+  const xff = req.headers.get('x-forwarded-for');
+  if (xff) return xff.split(',').pop()!.trim(); // SEC_0001: último elemento (gateway-appended), não o primeiro (forjável)
+  return req.headers.get('cf-connecting-ip')
     || req.headers.get('x-real-ip')
     || 'unknown';
 }
@@ -126,7 +115,7 @@ export async function runBotProtection(
   opts: BotProtectionOptions,
   corsHeaders: Record<string, string>,
 ): Promise<BotProtectionResult> {
-  const ip = getRealClientIp(req) ?? 'unknown';
+  const ip = getClientIp(req);
   const ua = req.headers.get('user-agent');
   const admin = getBotAdminClient();
 
@@ -185,8 +174,7 @@ export async function runBotProtection(
   }
 
   // 2. Persistent rate limit via DB function
-  const identifier = opts.customIdentifier ||
-    (PROXY_KEYED_ENDPOINTS.has(opts.endpoint) ? getProxyHopIp(req) : ip);
+  const identifier = opts.customIdentifier || ip;
   const { data, error } = await admin.rpc('check_rate_limit', {
     _identifier: identifier,
     _endpoint: opts.endpoint,

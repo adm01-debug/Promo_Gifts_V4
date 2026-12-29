@@ -74,16 +74,13 @@ describe('KitBuilderHeader ? L31 conflito de edi??o', () => {
     expect(banner.getAttribute('title')).toMatch(/Outro usu/i);
   });
 
-  it('o botão de conflito recarrega o kit em vez de reenviar a mesma revisão', () => {
-    const onReloadKit = vi.fn();
+  it('o bot?o de conflito chama a retomada do salvamento pendente', () => {
     const { onRetryAutoSave } = renderHeader({
-      autoSaveError: 'Conflito de serialização',
+      autoSaveError: 'Conflito de serializa??o',
       isConflictError: true,
-      onReloadKit,
     });
     screen.getByTestId('kit-autosave-conflict-banner').click();
-    expect(onReloadKit).toHaveBeenCalledTimes(1);
-    expect(onRetryAutoSave).not.toHaveBeenCalled();
+    expect(onRetryAutoSave).toHaveBeenCalledTimes(1);
   });
 
   it('n?o mostra banner nenhum quando o autosave est? saud?vel', () => {

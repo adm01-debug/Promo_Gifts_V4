@@ -6,7 +6,6 @@ import { StockHeroRiskBanner } from '@/components/inventory/StockHeroRiskBanner'
 import { InventoryHealthPanel } from '@/components/inventory/InventoryHealthPanel';
 import { StockSavedViewsMenu } from '@/components/inventory/StockSavedViewsMenu';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import type { RuptureTableFilters } from '@/components/inventory/risk/useRuptureViewSync';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -50,18 +49,12 @@ export default function StockDashboardPage() {
   const queryClient = useQueryClient();
   const [emaActiveLevel, setEmaActiveLevel] = useState<string | null>(null);
   const [showWhatIf, setShowWhatIf] = useState(false);
-  const [tableFilters, setTableFilters] = useState<RuptureTableFilters>({});
-  const [appliedView, setAppliedView] = useState<RuptureTableFilters | null>(null);
   const emaPanelRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
     queryClient.invalidateQueries({ queryKey: ['variant-stock-data'] });
     queryClient.invalidateQueries({ queryKey: ['rupture-alerts'] });
-    // Indicadores do topo (StockHeroRiskBanner), que ficam em cache por 10 min.
-    for (const key of ['ema-kpi-by-level', 'ema-coverage-stats', 'supplier-risk-breakdown']) {
-      queryClient.invalidateQueries({ queryKey: [key] });
-    }
   }, [queryClient]);
 
   function handleLevelClick(level: string | null) {
@@ -131,11 +124,8 @@ export default function StockDashboardPage() {
               </Badge>
             )}
             <StockSavedViewsMenu
-              filters={{ activeLevel: emaActiveLevel, ...tableFilters }}
-              onApply={(next) => {
-                setEmaActiveLevel(next.activeLevel);
-                setAppliedView({ levels: next.levels, supplierId: next.supplierId });
-              }}
+              filters={{ activeLevel: emaActiveLevel }}
+              onApply={(next) => setEmaActiveLevel(next.activeLevel)}
             />
             <span className="ml-auto hidden text-[10px] text-muted-foreground/60 lg:inline">
               <kbd className="rounded border px-1">Ctrl+E</kbd> navegar ·{' '}
@@ -143,11 +133,7 @@ export default function StockDashboardPage() {
             </span>
           </div>
           <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
-            <RupturePanelEma
-              focusedLevel={emaActiveLevel}
-              applied={appliedView}
-              onFiltersChange={setTableFilters}
-            />
+            <RupturePanelEma focusedLevel={emaActiveLevel} />
           </Suspense>
         </div>
       </div>

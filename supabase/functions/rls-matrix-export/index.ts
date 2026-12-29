@@ -1,5 +1,4 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 /**
  * rls-matrix-export — exporta a matriz RLS por tabela crítica × operação.
  *
@@ -90,7 +89,7 @@ Deno.serve(async (req) => {
     }>(admin.rpc("audit_rls_matrix"));
     if (matErr) {
       console.error("[rls-matrix-export] rpc error", matErr);
-      return safeErrorResponse(matErr, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível montar a matriz de acesso.', logLabel: '[rls-matrix-export]' });
+      return json({ error: matErr.message }, 500);
     }
 
     const rows: MatrixRow[] = matrix ?? [];

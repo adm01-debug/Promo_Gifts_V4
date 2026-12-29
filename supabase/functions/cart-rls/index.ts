@@ -8,7 +8,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { authorize } from "../_shared/authorize.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -121,7 +120,10 @@ Deno.serve(async (req) => {
     }), { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
 
   } catch (err) {
-    return safeErrorResponse(err, { corsHeaders: getCorsHeaders(req), req, logLabel: "[cart-rls] error" });
+    return new Response(
+      JSON.stringify({ error: String(err) }),
+      { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
+    );
   } finally {
     // Cleanup: deleteUser cascateia seller_carts (ON DELETE CASCADE)
     if (user1Id) await admin.auth.admin.deleteUser(user1Id);

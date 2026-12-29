@@ -14,9 +14,8 @@
 import { useMemo } from 'react';
 import { Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { Magazine, MagazinePage, MagazinePageOrder } from '@/types/magazine';
+import type { Magazine, MagazinePage } from '@/types/magazine';
 import { MagazinePageRenderer } from './MagazinePageRenderer';
-import { NewPageMenu, PageActionsMenu } from './PagesRailMenus';
 import { PG_PANEL, PG_PANEL_TITLE } from '../pg';
 
 export function pageLabel(p: MagazinePage): string {
@@ -34,8 +33,6 @@ interface Props {
   activeIdx: number;
   onSelect: (idx: number) => void;
   highlightedItemId?: string | null;
-  /** Com ele o trilho cria páginas e abre o menu de cada uma; a ordem é gravada. */
-  onPageOrderChange?: (pageOrder: MagazinePageOrder) => void;
   /** Painel próprio (borda/título) ou lista nua para embutir em outro painel. */
   framed?: boolean;
   className?: string;
@@ -47,7 +44,6 @@ export function PagesRail({
   activeIdx,
   onSelect,
   highlightedItemId,
-  onPageOrderChange,
   framed = true,
   className,
 }: Props) {
@@ -62,7 +58,7 @@ export function PagesRail({
         const isHighlighted = idx === highlightedPageIdx;
         const isActive = idx === activeIdx;
         return (
-          <li key={p.pageId ?? p.index} className="relative">
+          <li key={p.pageId ?? p.index}>
             <button
               type="button"
               onClick={() => onSelect(idx)}
@@ -90,14 +86,6 @@ export function PagesRail({
                 <div className="truncate text-xs text-muted-foreground">{pageLabel(p)}</div>
               </div>
             </button>
-            {onPageOrderChange && (
-              <PageActionsMenu
-                magazine={magazine}
-                page={p}
-                number={idx + 1}
-                onPageOrderChange={onPageOrderChange}
-              />
-            )}
           </li>
         );
       })}
@@ -119,9 +107,6 @@ export function PagesRail({
         </span>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">{list}</div>
-      {onPageOrderChange && (
-        <NewPageMenu magazine={magazine} onPageOrderChange={onPageOrderChange} />
-      )}
     </section>
   );
 }

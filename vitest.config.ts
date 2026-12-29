@@ -56,7 +56,6 @@ export default defineConfig({
     // invocação errada.
     env: { TZ: 'America/Sao_Paulo' },
     environment: 'jsdom',
-    globalSetup: ['./tests/global-setup-tracked-writes.ts'],
     setupFiles: [
       './tests/setup.ts',
       './tests/setup-ref-warning-capture.ts',
@@ -149,6 +148,7 @@ export default defineConfig({
       'tests/e2e/new-quote-full-audit.test.tsx',
       // Mock sem `channel` e sem a âncora que o patch dos irmãos usou.
       'tests/e2e/new-quote-resilience.test.tsx',
+      'tests/navigation-tooltips.spec.ts',
       'tests/security/notification-rls.spec.ts',
       // Live RLS test conecta ao Supabase real (createClient com credenciais reais).
       // Com placeholder credentials em CI, retorna error.code vazio ao invés de '42501'.

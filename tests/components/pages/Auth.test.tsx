@@ -18,8 +18,8 @@ vi.mock("@/components/auth/SessionGate", () => ({
   SessionGate: ({ children }: any) => <>{children}</>,
 }));
 
-vi.mock("@/components/auth/SocialLoginSection", () => ({
-  SocialLoginSection: () => <div data-testid="social-buttons" />,
+vi.mock("@/components/auth/SocialLoginButtons", () => ({
+  SocialLoginButtons: () => <div data-testid="social-buttons" />,
 }));
 
 vi.mock("@/components/auth/TermsCheckbox", () => ({

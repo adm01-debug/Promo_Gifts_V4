@@ -27,7 +27,7 @@ vi.mock('@/lib/telemetry/structuredLogger', () => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn(), functions: { invoke: vi.fn() }, storage: { from: vi.fn() } },
 }));
-vi.mock('@/lib/crm-db', () => ({ invokeCrmDb: vi.fn().mockResolvedValue({ data: [] }) }));
+vi.mock('@/lib/crm-db', () => ({ searchCrm: vi.fn().mockResolvedValue([]) }));
 vi.mock('@/components/mockup/MultiAreaManager', () => ({ MultiAreaManager: () => null }));
 vi.mock('@/components/mockup/MockupProductSelector', () => ({
   MockupProductSelector: ({ selection }: { selection: MockupProductSelection | null }) =>

@@ -19,7 +19,6 @@ import type {
   BatchMockupResult,
   ProductPhysicalDimensions,
 } from '@/hooks/mockup/mockupGeneratorModel';
-import type { SavedMockupProject } from '@/hooks/mockup/useSavedMockupProject';
 import { logger } from '@/lib/logger';
 
 export interface UseMockupAreaRetryParams {
@@ -30,11 +29,6 @@ export interface UseMockupAreaRetryParams {
   selectedProduct: Product | null | undefined;
   productDimensions: ProductPhysicalDimensions;
   saveMockupToHistory: (url: string, area: PersonalizationArea) => Promise<string | null>;
-  /**
-   * `recordSave` marca o registro como o exibido (dispara a ficha de aprovação);
-   * `projectResetCount` muda quando outro projeto é aberto.
-   */
-  savedProject: Pick<SavedMockupProject, 'projectResetCount' | 'recordSave'>;
   fetchHistory: () => unknown;
   setGeneratedBatchMockups: Dispatch<SetStateAction<BatchMockupResult[]>>;
   setGeneratedMockup: Dispatch<SetStateAction<string | null>>;
@@ -48,18 +42,13 @@ export function useMockupAreaRetry({
   selectedProduct,
   productDimensions,
   saveMockupToHistory,
-  savedProject,
   fetchHistory,
   setGeneratedBatchMockups,
   setGeneratedMockup,
 }: UseMockupAreaRetryParams) {
-  const { projectResetCount, recordSave } = savedProject;
   const [areaErrors, setAreaErrors] = useState<Record<string, string>>({});
   const [retryingAreaIds, setRetryingAreaIds] = useState<string[]>([]);
   const retryingRef = useRef<Set<string>>(new Set());
-  const projectRef = useRef(projectResetCount);
-  projectRef.current = projectResetCount;
-  const isBusy = useCallback(() => retryingRef.current.size > 0, []);
 
   const retryArea = useCallback(
     async (areaId: string) => {
@@ -72,8 +61,6 @@ export function useMockupAreaRetry({
       }
       retryingRef.current.add(areaId);
       setRetryingAreaIds((prev) => [...prev, areaId]);
-      const project = projectRef.current;
-      const changedProject = () => projectRef.current !== project;
       try {
         const result = await generateMockupApi({
           productImage,
@@ -86,11 +73,7 @@ export function useMockupAreaRetry({
         });
         const url = result.singleUrl ?? result.batchResults[0]?.url;
         if (!url) throw new Error('O serviço não retornou uma imagem.');
-        // Outro projeto aberto no meio: o resultado antigo não entra nele.
-        if (changedProject()) return;
-        const recordId = await saveMockupToHistory(url, area);
-        if (changedProject()) return;
-        recordSave(url, area, recordId);
+        await saveMockupToHistory(url, area);
         setGeneratedBatchMockups((prev) => [
           ...prev.filter((b) => b.areaId !== areaId),
           { areaId, areaName: area.name, url },
@@ -105,7 +88,6 @@ export function useMockupAreaRetry({
         fetchHistory();
       } catch (error: unknown) {
         logger.error('Error regenerating area mockup:', error);
-        if (changedProject()) return;
         const message = error instanceof Error ? error.message : 'Erro ao gerar esta área';
         setAreaErrors((prev) => ({ ...prev, [areaId]: message }));
         toast.error(message);
@@ -122,12 +104,11 @@ export function useMockupAreaRetry({
       selectedProduct,
       productDimensions,
       saveMockupToHistory,
-      recordSave,
       fetchHistory,
       setGeneratedBatchMockups,
       setGeneratedMockup,
     ],
   );
 
-  return { areaErrors, setAreaErrors, retryingAreaIds, retryArea, isBusy };
+  return { areaErrors, setAreaErrors, retryingAreaIds, retryArea };
 }

@@ -1,5 +1,4 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { safeErrorResponse } from '../_shared/error-response.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
@@ -72,6 +71,10 @@ Deno.serve(async (req) => {
     if (error instanceof CircuitOpenError) {
       return circuitOpenResponse(error, corsHeaders);
     }
-    return safeErrorResponse(error, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível iniciar a transcrição.', logLabel: '[elevenlabs-scribe-token]' });
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return new Response(
+      JSON.stringify({ error: message }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 });

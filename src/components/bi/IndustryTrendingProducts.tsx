@@ -51,7 +51,7 @@ function normalize(s: string): string {
 }
 
 export function IndustryTrendingProducts({ ramoAtividade, clientId }: Props) {
-  const { data, isLoading, isError } = useIndustryTrends(ramoAtividade, clientId);
+  const { data, isLoading } = useIndustryTrends(ramoAtividade);
   const { data: affinity } = useClientAffinity(clientId);
   const { focusedSlug, focusedLabel } = useBICategoryFocus();
   const [onlyOpportunities, setOnlyOpportunities] = useState(false);
@@ -148,7 +148,6 @@ export function IndustryTrendingProducts({ ramoAtividade, clientId }: Props) {
               </label>
             )}
             {data &&
-              totalCount > 0 &&
               (data.isMock ? (
                 <Badge variant="secondary" className="gap-1 text-[10px]">
                   <Sparkles className="h-3 w-3" /> Simulado
@@ -204,6 +203,9 @@ export function IndustryTrendingProducts({ ramoAtividade, clientId }: Props) {
         {topOpportunities.length > 0 && !onlyOpportunities && (
           <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-3">
             {topOpportunities.map((t, i) => {
+              // Projeção: ticket médio do setor × 3 (ciclo trimestre)
+              const projectedRevenue =
+                t.avgPrice * Math.max(t.unitsSold / Math.max(t.ordersCount, 1), 1) * 3;
               return (
                 <div
                   key={`hero-${i}`}
@@ -235,9 +237,15 @@ export function IndustryTrendingProducts({ ramoAtividade, clientId }: Props) {
                       <div className="mt-0.5 text-[10px] text-muted-foreground">{t.category}</div>
                     </div>
                   </div>
-                  <div className="mt-3 border-t border-success/20 pt-2 text-[11px]">
-                    <div className="text-muted-foreground">Preço médio no setor</div>
-                    <div className="font-bold text-foreground">{fmtBRL(t.avgPrice)}</div>
+                  <div className="mt-3 grid grid-cols-2 gap-2 border-t border-success/20 pt-2 text-[11px]">
+                    <div>
+                      <div className="text-muted-foreground">Ticket setor</div>
+                      <div className="font-bold text-foreground">{fmtBRL(t.avgPrice)}</div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Projeção 90d</div>
+                      <div className="font-bold text-success">{fmtBRL(projectedRevenue)}</div>
+                    </div>
                   </div>
                 </div>
               );
@@ -247,16 +255,14 @@ export function IndustryTrendingProducts({ ramoAtividade, clientId }: Props) {
 
         {!enriched.filtered.length ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            {isError
-              ? 'Não foi possível carregar a tendência do setor.'
-              : onlyOpportunities
-                ? 'Cliente já compra todos os top produtos do setor 🎉'
-                : 'Sem histórico de vendas para este ramo.'}
+            {onlyOpportunities
+              ? 'Cliente já compra todos os top produtos do setor 🎉'
+              : 'Sem dados de tendência para este ramo.'}
           </p>
         ) : (
           <div className="space-y-1.5">
             {enriched.filtered.map((t, i) => {
-              const Trend = t.trend ? trendIcon[t.trend] : null;
+              const Trend = trendIcon[t.trend];
               return (
                 <div
                   key={`${t.productName}-${i}`}
@@ -319,7 +325,7 @@ export function IndustryTrendingProducts({ ramoAtividade, clientId }: Props) {
                     <div className="text-xs text-muted-foreground">preço médio</div>
                     <div className="text-sm font-semibold">{fmtBRL(t.avgPrice)}</div>
                   </div>
-                  {Trend && <Trend.icon className={cn('h-4 w-4 shrink-0', Trend.className)} />}
+                  <Trend.icon className={cn('h-4 w-4 shrink-0', Trend.className)} />
                 </div>
               );
             })}

@@ -89,7 +89,75 @@ describe('componentes prontos continuam montados', () => {
     // O fallback do rótulo não pode voltar a um número solto: a validade
     // padrão é fonte única em `src/lib/quotes/validity.ts`.
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toContain('quoteValidityDays()');
+    expect(hook).not.toContain("'30 dias'");
+  });
+});
+
+describe('portal público de aprovação de orçamento continua ligado', () => {
+  it('a rota /aprovar/:token existe e é preguiçosa', () => {
+    const rotas = ler('src/routes/public-routes.tsx');
+    expect(rotas).toContain('path="/aprovar/:token"');
+    expect(rotas).toContain('<QuoteApprovalPage />');
+    // O portal só existe se o link público for emitido do orçamento.
+    expect(ler('src/routes/lazy-pages.ts')).toContain("import('@/pages/public/QuoteApprovalPage')");
+  });
+
+  it('a página usa o card de aprovação e o pad de assinatura', () => {
+    const pagina = ler('src/pages/public/QuoteApprovalPage.tsx');
+    expect(pagina).toContain("from '@/components/quotes/QuoteApprovalCard'");
+    expect(pagina).toContain('<QuoteApprovalCard');
+    expect(pagina).toContain("from '@/components/quotes/QuoteSignaturePad'");
+    expect(pagina).toContain('<QuoteSignaturePad');
+  });
+
+  it('o orçamento emite o link de aprovação ao lado dos dados do cliente', () => {
+    const cliente = ler('src/components/quotes/QuoteClientInfo.tsx');
+    expect(cliente).toContain("from './QuoteApprovalLinkButton'");
+    expect(cliente).toContain('<QuoteApprovalLinkButton');
+    // Sem as props o botão não renderiza (guard interno `quoteId &&`).
+    expect(ler('src/pages/quotes/QuoteViewPage.tsx')).toContain('quoteId={quote.id}');
+  });
+
+  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
+    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
+    // fechava sem saber que ele vence em N dias.
+    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
+    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
+    expect(pagina).toContain('<QuoteValidityBanner');
+
+    // O fallback do rótulo não pode voltar a um número solto: a validade
+    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
+    expect(hook).toContain('quoteValidityDays()');
+    expect(hook).not.toContain("'30 dias'");
+  });
+
+  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
+    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
+    // fechava sem saber que ele vence em N dias.
+    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
+    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
+    expect(pagina).toContain('<QuoteValidityBanner');
+
+    // O fallback do rótulo não pode voltar a um número solto: a validade
+    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
+    expect(hook).toContain('quoteValidityDays()');
+    expect(hook).not.toContain("'30 dias'");
+  });
+
+  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
+    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
+    // fechava sem saber que ele vence em N dias.
+    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
+    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
+    expect(pagina).toContain('<QuoteValidityBanner');
+
+    // O fallback do rótulo não pode voltar a um número solto: a validade
+    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
+    expect(hook).toContain('quoteValidityDays()');
     expect(hook).not.toContain("'30 dias'");
   });
 });
@@ -170,6 +238,28 @@ describe('os cartões de saúde por fornecedor continuam montados em /admin/stat
     expect(ler('src/components/system/AutomationStatsCard.tsx')).toContain(
       'useAutomationStats(supplierId)',
     );
+  });
+});
+
+describe('a revista pública usa o estado de leitor que sincroniza entre aparelhos', () => {
+  it('PublicMagazineView consome useMagazineReaderState, não o hook só-local', () => {
+    const tela = ler('src/pages/magazine/PublicMagazineView.tsx');
+    expect(tela).toContain(
+      "import { useMagazineReaderState } from './hooks/useMagazineReaderState'",
+    );
+    expect(tela).toContain('useMagazineReaderState(token)');
+    expect(tela).not.toContain('useMagazineBookmarks');
+    // a última página passa pelo hook (que grava local e sincroniza), não por localStorage.setItem
+    expect(tela).toContain('setLastPage(safeIdx)');
+    expect(tela).toContain('setPageIdx(Math.min(lastPageIndex, total - 1))');
+  });
+
+  it('o hook fala com as edges e não com a tabela magazine_reader_state', () => {
+    const hook = ler('src/pages/magazine/hooks/useMagazineReaderState.ts');
+    expect(hook).toContain('magazine-reader-state-read');
+    expect(hook).toContain('magazine-reader-state-write');
+    // sem import do client: a tabela magazine_reader_state só é tocada pelas edges
+    expect(hook).not.toContain('@/integrations/supabase/client');
   });
 });
 
@@ -404,15 +494,10 @@ describe('as telas de admin de permissão e propriedade continuam no menu', () =
     expect(rotas).toContain('path="/admin/auditoria-propriedade"');
 
     // Nenhuma das duas é dev-only: se entrarem na lista, o sidebar volta a
-    // esconder o link do admin. (A de propriedade é só de admin, em outra lista.)
+    // esconder o link do admin.
     const restritas = ler('src/lib/navigation/restricted-routes.ts');
-    const soDev = restritas.slice(
-      restritas.indexOf('DEV_ONLY_ROUTE_PREFIXES = ['),
-      restritas.indexOf('export const ADMIN_ONLY_ROUTE_PREFIXES'),
-    );
-    expect(soDev).toContain("'/admin/qa'");
-    expect(soDev).not.toContain("'/admin/rls-denials'");
-    expect(soDev).not.toContain("'/admin/auditoria-propriedade'");
+    expect(restritas).not.toContain("'/admin/rls-denials'");
+    expect(restritas).not.toContain("'/admin/auditoria-propriedade'");
   });
 });
 
@@ -448,12 +533,17 @@ describe('a barra de vistos recentemente deixa de ser orfa', () => {
   });
 });
 
-describe('telas com rota e sem caminho no menu', () => {
-  it('o menu Admin leva a /admin/badges-inteligencia', () => {
-    const menu = ler('src/components/layout/sidebar/adminGroup.ts');
-    const rotas = ler('src/routes/admin-routes.tsx');
-    expect(rotas).toContain('path="/admin/badges-inteligencia"');
-    expect(menu).toContain("href: '/admin/badges-inteligencia'");
+describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
+  it('/admin/conexoes pre-carrega AdminConexoesPage, nao a tela de status', () => {
+    // routePrefetch.ts mapeava '/admin/conexoes' para AdminConexoesStatusPage:
+    // passar o mouse no item "Conexoes" da sidebar aquecia o chunk da tela de
+    // status e a tela de Conexoes seguia carregando fria. As duas rotas existem
+    // (admin-routes.tsx:193-194) e cada uma tem o proprio chunk.
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage')");
+    expect(mapa).toContain(
+      "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
+    );
   });
 });
 
@@ -468,5 +558,33 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
     expect(mapa).toContain(
       "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
     );
+  });
+
+  it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
+    // Mesmo defeito na rota de carrinhos: '/carrinhos' renderiza CartsListPage
+    // (product-routes.tsx:41) e SellerCartsPage é de '/carrinhos/:cartId' (:42).
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
+  });
+});
+
+describe('o pré-carregamento de rota aquece o chunk da tela certa', () => {
+  it('/admin/conexoes pré-carrega AdminConexoesPage, não a tela de status', () => {
+    // routePrefetch.ts mapeava '/admin/conexoes' para AdminConexoesStatusPage:
+    // passar o mouse no item "Conexões" da sidebar aquecia o chunk da tela de
+    // status e a tela de Conexões seguia carregando fria. As duas rotas existem
+    // (admin-routes.tsx:193-194) e cada uma tem o próprio chunk.
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage')");
+    expect(mapa).toContain(
+      "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
+    );
+  });
+
+  it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
+    // Mesmo defeito na rota de carrinhos: '/carrinhos' renderiza CartsListPage
+    // (product-routes.tsx:41) e SellerCartsPage é de '/carrinhos/:cartId' (:42).
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
   });
 });

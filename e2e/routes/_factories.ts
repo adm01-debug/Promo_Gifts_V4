@@ -208,6 +208,7 @@ export function buildAuthedRouteSuite(spec: AuthedRouteSpec) {
       );
       await gotoAndSettle(page, spec.path);
       await waitRouteReady(page);
+      const redirected = /\/login/.test(page.url());
       // A 401 from an Edge Function can invalidate the session. A 401 from a
       // REST projection can also be a column/RLS denial while the session is
       // still valid; that must surface an actionable catalog error, not force
@@ -218,14 +219,8 @@ export function buildAuthedRouteSuite(spec: AuthedRouteSpec) {
       const expectedCopy = spec.primary.kind === "fn"
         ? /sessão|login|autentica|falha|erro/i
         : /acesso|não foi possível|tente novamente|tentar novamente|falha|erro/i;
-      // Com espera: telas com retry só mostram o erro depois da última tentativa.
-      await expect
-        .poll(
-          async () =>
-            /\/login/.test(page.url()) || (await page.getByText(expectedCopy).first().isVisible()),
-          { timeout: 30_000 },
-        )
-        .toBe(true);
+      const msg = await page.getByText(expectedCopy).first().isVisible().catch(() => false);
+      expect(redirected || msg).toBeTruthy();
     });
 
     test(label("payload inválido: 400 do backend exibe erro legível", meta, ["regression", "edge"]), async ({ page }) => {
@@ -234,9 +229,8 @@ export function buildAuthedRouteSuite(spec: AuthedRouteSpec) {
       );
       await gotoAndSettle(page, spec.path);
       await waitRouteReady(page);
-      await expect(page.getByRole("alert").or(page.getByText(/inválid|erro|falh/i)).first()).toBeVisible({
-        timeout: 30_000,
-      });
+      const ok = await page.getByRole("alert").or(page.getByText(/inválid|erro|falhou/i)).first().isVisible({ timeout: 8000 }).catch(() => false);
+      expect(ok).toBe(true);
     });
 
     test(label("timeout: backend lento mostra loading e não trava", meta, ["regression", "fuzz"]), async ({ page }) => {
@@ -255,9 +249,13 @@ export function buildAuthedRouteSuite(spec: AuthedRouteSpec) {
       );
       await gotoAndSettle(page, spec.path);
       await waitRouteReady(page);
-      await expect(
-        page.getByRole("alert").or(page.getByText(/indispon|tente novamente|erro|falha/i)).first(),
-      ).toBeVisible({ timeout: 30_000 });
+      const ok = await page
+        .getByRole("alert")
+        .or(page.getByText(/indispon|tente novamente|erro/i))
+        .first()
+        .isVisible({ timeout: 10_000 })
+        .catch(() => false);
+      expect(ok).toBe(true);
     });
 
     test(label("a11y básico", meta, ["smoke"]), async ({ page }) => {

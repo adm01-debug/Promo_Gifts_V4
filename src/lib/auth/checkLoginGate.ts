@@ -77,8 +77,6 @@ export interface LoginGateLogger {
 export interface LoginGateBlock {
   message: string;
   status: number;
-  /** Segundos até poder tentar de novo, quando conhecidos. */
-  waitSeconds?: number;
 }
 
 /**
@@ -131,25 +129,4 @@ export async function evaluateLoginGate(
     }
   }
   return null;
-}
-
-/**
- * Trava deste aparelho (5 erros seguidos): quem manda no prazo é o servidor, que bloqueia
- * por mais tempo. A tela prometia 5 minutos e a pessoa voltava a ser recusada até completar
- * os 30. Sem bloqueio no servidor, ou sem resposta dele, vale o prazo local.
- */
-export async function evaluateLocalLock(
-  log: LoginGateLogger,
-  email: string,
-  remainingSeconds: number,
-  turnstileToken?: string,
-): Promise<LoginGateBlock> {
-  const serverBlock = await evaluateLoginGate(log, email, turnstileToken);
-  return (
-    serverBlock ?? {
-      message: 'Muitas tentativas seguidas neste aparelho.',
-      status: 429,
-      waitSeconds: remainingSeconds,
-    }
-  );
 }

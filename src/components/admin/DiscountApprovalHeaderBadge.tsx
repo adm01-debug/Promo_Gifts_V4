@@ -13,7 +13,7 @@ const QUERY_KEY = ['pending-discount-approvals-count'];
 
 export function DiscountApprovalHeaderBadge() {
   // FIX 2026-06-18 (BUG-DAR-401): adicionado rolesLoaded para evitar race condition.
-  // Sem rolesLoaded, isSupervisorOrAbove podia ser true antes do JWT estar anexado ao
+  // Sem rolesLoaded, isAdmin podia ser true antes do JWT estar anexado ao
   // supabase-js client, fazendo a query disparar com anon key → HTTP 401.
   // rolesLoaded=true garante que fetchUserData completou, portanto o JWT já
   // está no cliente e a request vai como authenticated → HTTP 200 com RLS.

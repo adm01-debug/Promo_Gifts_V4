@@ -70,11 +70,8 @@ export function MagicUpBrandKitPanel({
         <Separator />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="brand-kit-cor-primaria" className="text-xs text-muted-foreground">
-              Cor primária
-            </Label>
+            <Label className="text-xs text-muted-foreground">Cor primária</Label>
             <Input
-              id="brand-kit-cor-primaria"
               value={kit.primaryColor || ''}
               onChange={(e) => onUpdate({ primaryColor: e.target.value })}
               placeholder="#1D4ED8"
@@ -82,11 +79,8 @@ export function MagicUpBrandKitPanel({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="brand-kit-cor-secundaria" className="text-xs text-muted-foreground">
-              Cor secundária
-            </Label>
+            <Label className="text-xs text-muted-foreground">Cor secundária</Label>
             <Input
-              id="brand-kit-cor-secundaria"
               value={kit.secondaryColor || ''}
               onChange={(e) => onUpdate({ secondaryColor: e.target.value })}
               placeholder="#F59E0B"
@@ -94,11 +88,8 @@ export function MagicUpBrandKitPanel({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="brand-kit-tom" className="text-xs text-muted-foreground">
-              Tom de voz
-            </Label>
+            <Label className="text-xs text-muted-foreground">Tom de voz</Label>
             <Input
-              id="brand-kit-tom"
               value={kit.toneOfVoice}
               onChange={(e) => onUpdate({ toneOfVoice: e.target.value })}
               placeholder="premium-consultivo"
@@ -106,11 +97,8 @@ export function MagicUpBrandKitPanel({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="brand-kit-estilo" className="text-xs text-muted-foreground">
-              Estilo visual
-            </Label>
+            <Label className="text-xs text-muted-foreground">Estilo visual</Label>
             <Input
-              id="brand-kit-estilo"
               value={kit.visualStyle}
               onChange={(e) => onUpdate({ visualStyle: e.target.value })}
               placeholder="limpo-corporativo"
@@ -120,11 +108,8 @@ export function MagicUpBrandKitPanel({
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="brand-kit-obrigatorias" className="text-xs text-muted-foreground">
-              Palavras obrigatórias
-            </Label>
+            <Label className="text-xs text-muted-foreground">Palavras obrigatórias</Label>
             <Input
-              id="brand-kit-obrigatorias"
               value={kit.requiredWords.join(', ')}
               onChange={(e) => onUpdate({ requiredWords: parseWordList(e.target.value) })}
               placeholder="sustentável, premium"
@@ -132,11 +117,8 @@ export function MagicUpBrandKitPanel({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="brand-kit-proibidas" className="text-xs text-muted-foreground">
-              Palavras proibidas
-            </Label>
+            <Label className="text-xs text-muted-foreground">Palavras proibidas</Label>
             <Input
-              id="brand-kit-proibidas"
               value={kit.forbiddenWords.join(', ')}
               onChange={(e) => onUpdate({ forbiddenWords: parseWordList(e.target.value) })}
               placeholder="barato, genérico"
@@ -145,7 +127,6 @@ export function MagicUpBrandKitPanel({
           </div>
         </div>
         <Textarea
-          aria-label="Observações da marca"
           value={kit.notes}
           onChange={(e) => onUpdate({ notes: e.target.value })}
           placeholder="Ex: manter logo em área limpa, priorizar fundos claros, evitar linguagem informal..."

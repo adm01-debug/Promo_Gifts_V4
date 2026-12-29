@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 test.describe('PromoFlix Video Player', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to the test playground
-    await page.goto('/promoflix-playground');
+    await page.goto('/promoflix-test');
     
     // Wait for the container to render
     await page.waitForSelector('.group.relative.w-full.overflow-hidden.bg-black');

@@ -3,19 +3,15 @@
  *
  * As rotinas do banco são só do servidor; a edge tira a pessoa da sessão e o banco
  * confere dono, equipe e papel em nome dela. Nada de vendedor ou empresa no corpo.
- *
- * `convert_quote_to_order` tem EXECUTE só para `service_role` no baseline de
- * grants. Chamadas de `src/` rodam como `authenticated` e voltavam
- * `permission denied` — a conversão em pedido estava quebrada na interface.
- *
- * Aqui a chamada sai pela edge `quotes-lifecycle`, que guarda a credencial de
- * serviço no servidor e mantém a autorização: JWT obrigatório (a RPC ainda
- * revalida dono/gestão).
  */
 import { z } from 'zod';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
-export type QuotesLifecycleOp = 'convert_quote_to_order';
+export type QuotesLifecycleOp =
+  | 'convert_quote_to_order'
+  | 'create_quote_approval_link'
+  | 'sign_quote_response'
+  | 'submit_quote_response';
 
 /** Erro no formato que os chamadores já tratam (`{ message, code }`). */
 export interface QuotesLifecycleError {

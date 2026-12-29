@@ -51,14 +51,6 @@ describe('SelectedItemsBadges — alvos de toque', () => {
     }
   });
 
-  it('no celular os botões têm área de toque de 44px', () => {
-    renderBadges();
-    for (const label of ['Diminuir quantidade', 'Aumentar quantidade', 'Fechar']) {
-      const classes = screen.getByLabelText(label).className.split(/\s+/);
-      expect(classes).toEqual(expect.arrayContaining(['h-11', 'w-11', 'sm:h-5', 'sm:w-5']));
-    }
-  });
-
   it('clique em "−" com quantidade > 1 decrementa, sem cair no "+"', () => {
     const { onUpdateQuantity, onRemoveItem } = renderBadges();
 

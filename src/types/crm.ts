@@ -88,9 +88,7 @@ export interface CrmCompany {
 }
 
 /** Nome de exibição: title > nome_fantasia > razao_social */
-export function getCompanyDisplayName(
-  company: Pick<CrmCompany, 'nome_fantasia' | 'razao_social' | 'title'>,
-): string {
+export function getCompanyDisplayName(company: CrmCompany): string {
   return company.title || company.nome_fantasia || company.razao_social;
 }
 

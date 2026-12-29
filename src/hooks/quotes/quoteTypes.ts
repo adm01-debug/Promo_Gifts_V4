@@ -3,8 +3,6 @@
  */
 import type { QuoteStatus } from '@/types/quote';
 import type { Json } from '@/integrations/supabase/types';
-import type { EngravingFields } from '@/lib/engraving-supply/types';
-import type { SourcedItemFields } from '@/lib/sourced-item/types';
 
 export interface QuoteItemPersonalization {
   id?: string;
@@ -23,11 +21,11 @@ export interface QuoteItemPersonalization {
   unit_cost?: number;
   total_cost?: number;
   notes?: string;
-  /** Esta gravação já vem do fornecedor: a Promo não cobra. */
+  /** Gravacao feita pelo fornecedor: nao e cobrada do cliente. */
   supplier_engraved?: boolean;
 }
 
-export interface QuoteItem extends EngravingFields, SourcedItemFields {
+export interface QuoteItem {
   id?: string;
   quote_id?: string;
   product_id: string;
@@ -78,6 +76,18 @@ export interface QuoteItem extends EngravingFields, SourcedItemFields {
   selected_packaging_name?: string | null;
   selected_packaging_unit_cost?: number | null;
   personalizations?: QuoteItemPersonalization[];
+  /** Item fora do catalogo: id da linha e do custo consultado. */
+  sourced_item_id?: string | null;
+  sourced_cost_id?: string | null;
+  /** Preco firme ou ainda em confirmacao com o fornecedor. */
+  price_status?: 'a_confirmar' | 'firme' | null;
+  /** Pedido de cotacao a abrir depois que o orcamento for salvo (so na tela). */
+  quote_request?: {
+    crm_supplier_id?: string | null;
+    note?: string | null;
+    photo_path?: string | null;
+    supplier_name?: string | null;
+  };
 }
 
 export interface Quote {
@@ -118,8 +128,6 @@ export interface Quote {
   /** Desconto efetivo real vs real_subtotal (validado contra alçada). Somente leitura. */
   real_discount_percent?: number;
   internal_notes?: string;
-  /** Lista de etiquetas ou metadados do Montador de Kit; ler com `lerEtiquetas`. */
-  tags?: unknown;
   valid_until?: string;
   bitrix_deal_id?: string;
   bitrix_quote_id?: string;
@@ -144,8 +152,6 @@ export interface Quote {
   discount_approval_status?: 'approved' | 'expired' | 'pending' | 'rejected' | null;
   /** ISO timestamp da última resposta de aprovação de desconto (espelho do DAR). */
   discount_approved_at?: string | null;
-  /** Coluna `quotes.sent_at`: quando a proposta foi enviada ao cliente. */
-  sent_at?: string | null;
 }
 
 export interface PersonalizationTechnique {

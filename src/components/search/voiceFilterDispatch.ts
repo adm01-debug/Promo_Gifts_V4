@@ -23,11 +23,6 @@ export interface DespachoDeVoz {
   navigate: (rota: string) => void;
 }
 
-function buscaAtualDoCatalogo(): string {
-  if (window.location.pathname !== '/') return '';
-  return new URLSearchParams(window.location.search).get('search') ?? '';
-}
-
 function abrirBusca(termo: string, d: DespachoDeVoz) {
   d.fecharOverlay();
   d.setQuery(termo);
@@ -44,9 +39,7 @@ export function despacharFiltroDeVoz(data: VoiceAgentAction['data'], d: Despacho
       if (filtros) {
         d.fecharOverlay();
         useVoiceFilterBridge.getState().requestFilters(filtros);
-        // Sem termo novo, o filtro ditado não apaga a busca que já está na tela.
-        const busca = termo || buscaAtualDoCatalogo();
-        d.navigate(busca ? `/?search=${encodeURIComponent(busca)}` : '/');
+        d.navigate(termo ? `/?search=${encodeURIComponent(termo)}` : '/');
       } else {
         abrirBusca(termo, d);
       }

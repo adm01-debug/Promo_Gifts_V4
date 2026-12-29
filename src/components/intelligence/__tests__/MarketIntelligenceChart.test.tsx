@@ -83,25 +83,6 @@ describe('MarketIntelligenceChart — sem dados reais', () => {
     expect(screen.queryByText('Brasil Brindes')).not.toBeInTheDocument();
   });
 
-  it('sem histórico os cartões não afirmam demanda baixa nem tendência estável', () => {
-    mockMacro.mockReturnValue({ data: undefined, isLoading: false, error: null });
-    render(<MarketIntelligenceChart />);
-
-    expect(screen.getByText('Sem dados')).toBeInTheDocument();
-    expect(screen.queryByText('Baixa')).not.toBeInTheDocument();
-    expect(screen.queryByText('demanda estável')).not.toBeInTheDocument();
-  });
-
-  it('erro atual aparece mesmo com o aviso de agregação em cache', () => {
-    mockMacro.mockReturnValue({
-      data: { daily: [], kpis: null, supplierIds: [], aggregationUnavailable: true },
-      isLoading: false,
-      error: new Error('boom'),
-    });
-    render(<MarketIntelligenceChart />);
-    expect(screen.getByText('Erro ao carregar dados de mercado')).toBeInTheDocument();
-  });
-
   it('mantém o estado de erro quando a RPC falha', () => {
     mockMacro.mockReturnValue({ data: undefined, isLoading: false, error: new Error('boom') });
     render(<MarketIntelligenceChart />);

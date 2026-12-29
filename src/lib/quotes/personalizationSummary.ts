@@ -12,7 +12,6 @@
  */
 
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
-import { toneFromNotes } from '@/lib/customization/laserTone';
 
 
 export interface PersonalizationSummaryInput {
@@ -96,9 +95,6 @@ export function formatPersonalizationSummary(p: PersonalizationSummaryInput): st
   s += ` | ${formatColors(p.colors_count)}`;
 
   if (p.material?.trim()) s += ` | ${p.material.trim()}`;
-
-  const tone = toneFromNotes(p.notes);
-  if (tone) s += ` | ${tone}`;
   return s;
 }
 
@@ -107,15 +103,4 @@ export const PERSONALIZATION_JOIN_SEPARATOR = ' · ';
 
 export function formatPersonalizationsList(items: PersonalizationSummaryInput[]): string {
   return items.map(formatPersonalizationSummary).join(PERSONALIZATION_JOIN_SEPARATOR);
-}
-
-export const ENGRAVING_INCLUDED_LABEL = 'Gravação inclusa';
-
-/** Linhas de gravação de um item na proposta que o cliente vê. */
-export function proposalEngravingLines(item: {
-  engravingIncluded?: boolean;
-  personalizations?: PersonalizationSummaryInput[];
-}): string[] {
-  const included = item.engravingIncluded ? [ENGRAVING_INCLUDED_LABEL] : [];
-  return [...included, ...(item.personalizations ?? []).map(formatPersonalizationSummary)];
 }

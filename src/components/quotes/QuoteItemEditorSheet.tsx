@@ -18,8 +18,6 @@ import { QuoteItemsList } from './QuoteItemsList';
 import { QuoteProductCustomization } from './QuoteProductCustomization';
 import { QuoteItemMockups } from './QuoteItemMockups';
 import type { QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes/quoteTypes';
-import type { EngravingPatch } from '@/lib/engraving-supply/item';
-import { isSourcedItem } from '@/lib/sourced-item/item';
 
 interface QuoteItemEditorSheetProps {
   open: boolean;
@@ -37,10 +35,6 @@ interface QuoteItemEditorSheetProps {
    * Opcional para não quebrar callers que não gerenciam mockups.
    */
   onMockupUrlsChange?: (index: number, paths: string[]) => void;
-  /** Gravação feita pelo fornecedor: aviso no item e troca para gravar por fora. */
-  onEngravingChange?: (index: number, patch: EngravingPatch) => void;
-  /** Item cotado: valor novo depois de "Atualizar valor". */
-  onSourcedItemChange?: (index: number, patch: Partial<QuoteItem>) => void;
   /** Cliente do orçamento — habilita o seletor de mockups salvos. */
   clientId?: string | null;
   clientName?: string | null;
@@ -71,8 +65,6 @@ export function QuoteItemEditorSheet({
   onConfirmPrice,
   onPersonalizationsChange,
   onMockupUrlsChange,
-  onEngravingChange,
-  onSourcedItemChange,
   clientId,
   clientName,
   formatCurrency,
@@ -165,34 +157,19 @@ export function QuoteItemEditorSheet({
                 }}
                 onRestore={onRestore ? (it) => onRestore(it, index) : undefined}
                 onConfirmPrice={() => onConfirmPrice(index)}
-                onEngravingChange={
-                  onEngravingChange ? (_, patch) => onEngravingChange(index, patch) : undefined
-                }
-                onSourcedChange={
-                  onSourcedItemChange
-                    ? (_, patch) => onSourcedItemChange(index, patch)
-                    : undefined
-                }
                 onTogglePersonalization={() => {
                   /* sempre aberto dentro do sheet */
                 }}
                 expandedItems={new Set([0])}
                 renderPersonalization={() => (
                   <>
-                    {isSourcedItem(item) ? (
-                      <p className="text-xs text-muted-foreground">
-                        Item cotado não tem tabela de gravação: a gravação vem junto na cotação do
-                        fornecedor.
-                      </p>
-                    ) : (
-                      <QuoteProductCustomization
-                        productId={item.product_id}
-                        quantity={item.quantity}
-                        existingPersonalizations={item.personalizations}
-                        onPersonalizationsChange={(p) => onPersonalizationsChange(index, p)}
-                        layout="stacked"
-                      />
-                    )}
+                    <QuoteProductCustomization
+                      productId={item.product_id}
+                      quantity={item.quantity}
+                      existingPersonalizations={item.personalizations}
+                      onPersonalizationsChange={(p) => onPersonalizationsChange(index, p)}
+                      layout="stacked"
+                    />
                     <div className="mt-3">
                       <QuoteItemMockups
                         clientId={clientId}

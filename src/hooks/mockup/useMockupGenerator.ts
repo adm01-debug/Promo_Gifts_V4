@@ -9,9 +9,8 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { toast } from 'sonner';
-import { needsConversion, ensureSupportedFormat } from '@/lib/image-converter';
-import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 import { areaPhoto } from '@/components/mockup/areaPhoto';
+import { needsConversion, ensureSupportedFormat } from '@/lib/image-converter';
 import { getCdnUrl } from '@/utils/image-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -44,14 +43,12 @@ import {
   deleteMockupFromDb,
   isMockupInUseError,
 } from '@/hooks/mockup/mockupGenerationService';
-import { useMockupHistoryList } from '@/hooks/mockup/useMockupHistoryList';
+import { fetchRecentMockupHistory } from '@/hooks/mockup/mockupHistoryAdapter';
 import { buildHistoryClients } from '@/hooks/mockup/mockupHistoryClients';
 import { useMockupAreaRetry } from '@/hooks/mockup/useMockupAreaRetry';
 import { useMockupEntryParams } from '@/hooks/mockup/useMockupEntryParams';
 import { useMockupTechniquesLoad } from '@/hooks/mockup/useMockupTechniquesLoad';
 import { useSavedMockupProject } from '@/hooks/mockup/useSavedMockupProject';
-import { areaLimits, useAreaTechniqueLimits } from '@/hooks/mockup/useAreaTechniqueLimits';
-import { usePersistMockupAnnotations } from '@/hooks/mockup/usePersistMockupAnnotations';
 import {
   MAX_BATCH_AREAS,
   MISSING_DIMENSIONS_MESSAGE,
@@ -61,7 +58,6 @@ import {
   logoLimitWarnings,
   saveBatchResults,
   failedAreaErrors,
-  withProvisionalLogo,
   type BatchMockupResult,
   type MockupGenerationOutcome,
 } from '@/hooks/mockup/mockupGeneratorModel';
@@ -114,13 +110,12 @@ export function useMockupGenerator() {
   const [techniqueColorConfig, setTechniqueColorConfig] = useState<TechniqueColorConfig | null>(
     null,
   );
-  const { mockupHistory, setMockupHistory, isLoadingHistory, historyError, fetchHistory } =
-    useMockupHistoryList(user?.id);
+  const [mockupHistory, setMockupHistory] = useState<GeneratedMockup[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [mockupToDelete, setMockupToDelete] = useState<string | null>(null);
   // Registro gravado do resultado exibido (id, URL, modo, ÁREA) + identidade do projeto.
   const savedProject = useSavedMockupProject();
-  const { rememberRecord } = savedProject;
   const [hasDraftRestored, setHasDraftRestored] = useState(false);
   const [showDraftRestoredNotice, setShowDraftRestoredNotice] = useState(false);
   const isRestoringDraft = useRef(false);
@@ -169,9 +164,9 @@ export function useMockupGenerator() {
   );
   const missingDimensions = !!selectedProduct && !hasRealProductDimensions(productDimensions);
   const filteredTechniques = useFilteredTechniques(techniques, selectedProduct);
-  const customization = useProductCustomizationOptionsForMockup(selectedProduct?.id);
-  // Trocando de produto, a consulta ainda devolve o cadastro do anterior: não serve.
-  const customizationOptions = customization.isPlaceholderData ? undefined : customization.data;
+  const { data: customizationOptions } = useProductCustomizationOptionsForMockup(
+    selectedProduct?.id,
+  );
   const hasLogo = personalizationAreas.some((a) => !!a.logoPreview);
   useEffect(() => () => generationAbortRef.current?.abort(), [productSelection]);
 
@@ -181,11 +176,20 @@ export function useMockupGenerator() {
     if (!customizationOptions?.locations?.length) return null;
     return customizationOptions.locations.map((loc) => {
       const opts = loc.options || [];
+      const widths = opts
+        .map((o: CustomizationOption) => o.efetiva_largura_max || o.max_width || 0)
+        .filter(Boolean);
+      const heights = opts
+        .map((o: CustomizationOption) => o.efetiva_altura_max || o.max_height || 0)
+        .filter(Boolean);
+      const colors = opts.map((o: CustomizationOption) => o.max_cores || 0).filter(Boolean);
       return {
         code: loc.location_code,
         name: loc.location_name,
         order: loc.location_order,
-        ...areaLimits(opts),
+        maxWidthCm: widths.length ? Math.max(...widths) : null,
+        maxHeightCm: heights.length ? Math.max(...heights) : null,
+        maxColors: colors.length ? Math.max(...colors) : null,
         isCurved: opts.some((o: CustomizationOption) => o.is_curved),
         techniquesAvailable: opts.length,
       };
@@ -215,13 +219,12 @@ export function useMockupGenerator() {
         isCurved: loc.isCurved,
         techniquesAvailable: loc.techniquesAvailable,
       }));
-    const areas = withProvisionalLogo(newAreas, areasProductIdRef.current, personalizationAreas);
-    if (areas[0]) {
-      setPersonalizationAreas(areas);
-      setActiveAreaId(areas[0].id);
+    if (newAreas.length > 0) {
+      setPersonalizationAreas(newAreas);
+      setActiveAreaId(newAreas[0].id);
       areasProductIdRef.current = productId;
     }
-  }, [productLocations, hasDraftRestored, selectedProduct, personalizationAreas]);
+  }, [productLocations, hasDraftRestored, selectedProduct]);
 
   useEffect(() => {
     if (!activeAreaId && personalizationAreas.length > 0)
@@ -237,13 +240,6 @@ export function useMockupGenerator() {
     const resolved = resolveTechnique(filteredTechniques, selectedTechnique);
     if (resolved?.id !== selectedTechnique.id) setSelectedTechnique(resolved);
   }, [filteredTechniques, selectedTechnique]);
-
-  useAreaTechniqueLimits(
-    customizationOptions?.locations,
-    selectedTechnique?.name,
-    personalizationAreas,
-    setPersonalizationAreas,
-  );
 
   useEffect(() => {
     if (!selectedTechnique) return;
@@ -353,6 +349,23 @@ export function useMockupGenerator() {
     hasDraftRestored,
   ]);
 
+  useEffect(() => {
+    if (user?.id) fetchHistory();
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fetchHistory = useCallback(async () => {
+    setIsLoadingHistory(true);
+    try {
+      // Busca/filtros/paginação da aba são no cliente: o servidor devolve o teto cheio.
+      const data = await fetchRecentMockupHistory(user?.id);
+      setMockupHistory(data);
+    } catch (error) {
+      logger.error('Error fetching history:', error);
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  }, [user?.id]);
+
   const updateActiveArea = useCallback(
     (updates: Partial<PersonalizationArea>) => {
       if (!activeAreaId) return;
@@ -441,14 +454,22 @@ export function useMockupGenerator() {
     [logoColorAnalysis],
   );
 
-  const getProductImage = useCallback(
-    (area?: PersonalizationArea | null): string | null => {
-      const url = productSelection?.imageUrl;
-      const base = url ? getCdnUrl(url, 'public') : selectedProduct?.images?.[0] || null;
-      return areaPhoto(area, base) ?? base;
-    },
-    [productSelection, selectedProduct],
-  );
+  const getProductImage = useCallback((): string | null => {
+    if (productSelection?.imageUrl) {
+      const url = productSelection.imageUrl;
+      return getCdnUrl(url, 'public');
+    }
+    return selectedProduct?.images?.[0] || null;
+  }, [productSelection, selectedProduct]);
+
+  /** Foto-base de cada area: a vista propria escolhida, ou a foto principal do produto. */
+  const areasPhotoBase = useCallback((): Record<string, string> => {
+    const base = getProductImage();
+    if (!base) return {};
+    return Object.fromEntries(
+      personalizationAreas.map((area) => [area.id, areaPhoto(area, base) ?? base]),
+    );
+  }, [getProductImage, personalizationAreas]);
 
   const saveMockupToHistory = useCallback(
     async (
@@ -464,24 +485,15 @@ export function useMockupGenerator() {
         client: selectedClient,
         area,
         mockupUrl,
+        annotations: mockupAnnotations,
         extra,
       });
       // Histórico sem coluna para variante/foto: guarda a seleção junto do registro.
-      const areaImage = areaPhoto(area, getCdnUrl(productSelection?.imageUrl, 'public'));
-      const selection = mockupSelection.snapshot(productSelection, areaImage);
-      mockupSelection.saveForHistory(user.id, recordId, selection);
-      if (recordId) rememberRecord(mockupUrl, recordId);
+      mockupSelection.saveForHistory(user.id, recordId, mockupSelection.snapshot(productSelection));
       return recordId;
     },
-    [user, selectedProduct, selectedTechnique, selectedClient, rememberRecord, productSelection],
+    [user, selectedProduct, selectedTechnique, selectedClient, mockupAnnotations, productSelection],
   );
-  // O insert não leva anotações: elas pertencem à imagem já exibida e são gravadas aqui.
-  usePersistMockupAnnotations({
-    recordId: savedProject.recordIds.get(generatedMockup ?? '') ?? null,
-    userId: user?.id,
-    imageUrl: generatedMockup,
-    annotations: mockupAnnotations,
-  });
 
   const downloadMockup = useCallback(
     async (url?: string) => {
@@ -497,7 +509,7 @@ export function useMockupGenerator() {
   );
 
   // Erro por área do último lote + regerar só a área que falhou (estado próprio).
-  const { areaErrors, setAreaErrors, retryingAreaIds, retryArea, isBusy } = useMockupAreaRetry({
+  const { areaErrors, setAreaErrors, retryingAreaIds, retryArea } = useMockupAreaRetry({
     isGeneratingRef,
     personalizationAreas,
     getProductImage,
@@ -505,7 +517,6 @@ export function useMockupGenerator() {
     selectedProduct,
     productDimensions,
     saveMockupToHistory,
-    savedProject,
     fetchHistory,
     setGeneratedBatchMockups,
     setGeneratedMockup,
@@ -514,11 +525,10 @@ export function useMockupGenerator() {
   const generateMockup = useCallback(async (): Promise<MockupGenerationOutcome | undefined> => {
     // Re-entrancy guard (see isGeneratingRef): block a second concurrent generation
     // that slips through before the isLoading-driven `disabled` re-render commits.
-    if (isGeneratingRef.current || isBusy()) return;
+    if (isGeneratingRef.current) return;
     const areasWithLogos = personalizationAreas.filter((a) => a.logoPreview);
-    // Cliente é opcional para gerar: só o documento timbrado exige.
-    if (!productSelection || !selectedTechnique || areasWithLogos.length === 0) {
-      toast.error('Selecione produto, técnica e faça upload de pelo menos um logo');
+    if (!selectedClient || !productSelection || !selectedTechnique || areasWithLogos.length === 0) {
+      toast.error('Selecione empresa, produto, técnica e faça upload de pelo menos um logo');
       return;
     }
     if (areasWithLogos.length > MAX_BATCH_AREAS) {
@@ -535,8 +545,8 @@ export function useMockupGenerator() {
       return { ok: false, error: MISSING_DIMENSIONS_REFUSAL };
     }
     const productImage = getProductImage();
-    if (!isRealProductPhoto(productImage)) {
-      toast.error(NO_REAL_PHOTO_MESSAGE);
+    if (!productImage) {
+      toast.error('O produto selecionado não possui imagem');
       return;
     }
     // BUG-NO-DIM-VALIDATION FIX: avisa (sem bloquear) logo acima do limite da técnica/área.
@@ -551,7 +561,7 @@ export function useMockupGenerator() {
     setAreaErrors({});
     setGenerationError(null);
     setMockupAnnotations([]);
-    setBeforeImage(getProductImage(areasWithLogos[0]));
+    setBeforeImage(productImage);
     const controller = new AbortController();
     generationAbortRef.current = controller;
     try {
@@ -613,6 +623,7 @@ export function useMockupGenerator() {
       isGeneratingRef.current = false;
     }
   }, [
+    selectedClient,
     productSelection,
     selectedTechnique,
     personalizationAreas,
@@ -626,8 +637,6 @@ export function useMockupGenerator() {
     setAreaErrors,
     savedProject,
   ]);
-
-  const cancelGeneration = useCallback(() => generationAbortRef.current?.abort(), []);
 
   const deleteMockup = useCallback(async () => {
     if (!mockupToDelete) return;
@@ -791,14 +800,12 @@ export function useMockupGenerator() {
       generationError,
       setGenerationError,
       generateMockup,
-      cancelGeneration,
       downloadMockup,
       mockupAnnotations,
       setMockupAnnotations,
       beforeImage,
       mockupHistory,
       isLoadingHistory,
-      historyError,
       deleteDialogOpen,
       setDeleteDialogOpen,
       mockupToDelete,
@@ -825,6 +832,7 @@ export function useMockupGenerator() {
       setTechniqueColorConfig,
       filteredTechniques,
       getProductImage,
+      areasPhotoBase,
       resetForm,
       saveMockupToHistory,
       fetchHistory,
@@ -854,13 +862,11 @@ export function useMockupGenerator() {
       isLoading,
       generationError,
       generateMockup,
-      cancelGeneration,
       downloadMockup,
       mockupAnnotations,
       beforeImage,
       mockupHistory,
       isLoadingHistory,
-      historyError,
       deleteDialogOpen,
       mockupToDelete,
       deleteMockup,

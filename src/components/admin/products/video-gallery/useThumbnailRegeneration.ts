@@ -18,7 +18,9 @@ export function useThumbnailRegeneration(productId: string | undefined, videos: 
       if (!videoUrl || !productId) return 'URL do vídeo não disponível';
       setRegeneratingId(video.id);
       try {
-        const response = await fetch(await resolveStorageUrl(videoUrl));
+        const resolvedUrl = await resolveStorageUrl(videoUrl);
+        if (!resolvedUrl) throw new Error('Falha ao assinar o video');
+        const response = await fetch(resolvedUrl);
         if (!response.ok) throw new Error('Falha ao baixar vídeo');
         const blob = await response.blob();
         const file = new File([blob], 'video.mp4', { type: blob.type || 'video/mp4' });

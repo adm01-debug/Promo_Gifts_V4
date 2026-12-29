@@ -3,6 +3,11 @@ import {
   Bell,
   CheckCheck,
   Trash2,
+  Info,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  ExternalLink,
   Loader2,
   Search,
   Settings2,
@@ -29,17 +34,23 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { useAriaLive } from '@/components/a11y/AriaLive';
+import { ptBR } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { notificationsMetrics, type TriggerSource } from '@/lib/notifications-metrics';
 import { NotificationsBadgeStatsPanel } from './NotificationsBadgeStatsPanel';
 import { NotificationPreferences } from './NotificationPreferences';
-import { NotificationItem } from './NotificationItem';
-import { groupSimilar } from '@/lib/notifications/group-similar';
 import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
+
+const typeConfig = {
+  info: { icon: Info, color: 'text-primary', bg: 'bg-primary/10' },
+  warning: { icon: AlertTriangle, color: 'text-warning', bg: 'bg-warning/10' },
+  success: { icon: CheckCircle2, color: 'text-primary', bg: 'bg-primary/10' },
+  error: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10' },
+};
 
 /**
  * Default trailing-edge debounce delay (ms) for hover/focus prefetch on the bell.
@@ -120,6 +131,65 @@ const RefetchSpinner = React.memo(({ isRefetching }: { isRefetching: boolean }) 
     </span>
   );
 });
+
+function NotificationItem({
+  notification,
+  onRead,
+  onNavigate,
+}: {
+  notification: WorkspaceNotification;
+  onRead: (id: string) => void;
+  onNavigate: (url: string) => void;
+}) {
+  const config = typeConfig[notification.type] || typeConfig.info;
+  const Icon = config.icon;
+
+  return (
+    <div
+      className={cn(
+        'animate-fade-in',
+        'group flex cursor-pointer gap-3 rounded-lg p-3 transition-all duration-200 hover:bg-muted/50 hover:shadow-sm',
+        !notification.is_read && 'border-l-2 border-primary bg-primary/5',
+      )}
+      onClick={() => {
+        if (!notification.is_read) onRead(notification.id);
+        if (notification.action_url) onNavigate(notification.action_url);
+      }}
+    >
+      <div className={cn('mt-0.5 shrink-0 rounded-lg p-1.5', config.bg)}>
+        <Icon className={cn('h-4 w-4', config.color)} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <p
+            className={cn(
+              'text-sm font-medium leading-tight',
+              !notification.is_read && 'text-foreground',
+              notification.is_read && 'text-muted-foreground',
+            )}
+          >
+            {notification.title}
+          </p>
+          {notification.action_url && (
+            <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+          )}
+        </div>
+        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{notification.message}</p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <span className="text-[10px] text-muted-foreground">
+            {formatDistanceToNow(new Date(notification.created_at), {
+              addSuffix: true,
+              locale: ptBR,
+            })}
+          </span>
+          <Badge variant="outline" className="h-4 px-1.5 py-0 text-[9px]">
+            {notification.category}
+          </Badge>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export const NotificationBell = React.forwardRef<HTMLDivElement, NotificationBellProps>(
   ({ prefetchDebounceMs = DEFAULT_PREFETCH_DEBOUNCE_MS }, ref) => {
@@ -204,14 +274,11 @@ export const NotificationBell = React.forwardRef<HTMLDivElement, NotificationBel
     ]);
 
     const markAsRead = useCallback(
-      async (ids: string[]) => {
-        await Promise.all(ids.map((id) => baseMarkAsRead(id)));
+      async (id: string) => {
+        await baseMarkAsRead(id);
         showUndoToast({
-          title:
-            ids.length > 1
-              ? `${ids.length} notificações marcadas como lidas`
-              : 'Notificação marcada como lida',
-          onUndo: () => Promise.all(ids.map((id) => undoMarkAsRead(id))).then(() => undefined),
+          title: 'Notificação marcada como lida',
+          onUndo: () => undoMarkAsRead(id),
         });
       },
       [baseMarkAsRead, undoMarkAsRead],
@@ -362,7 +429,7 @@ export const NotificationBell = React.forwardRef<HTMLDivElement, NotificationBel
         }}
       >
         <SheetTrigger asChild>
-          <div ref={ref} data-tour="notifications">
+          <div ref={ref}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -599,10 +666,10 @@ export const NotificationBell = React.forwardRef<HTMLDivElement, NotificationBel
                   </div>
                 ) : (
                   <div className="space-y-1 p-2">
-                    {groupSimilar(notifications).map((group) => (
+                    {notifications.map((n) => (
                       <NotificationItem
-                        key={group.head.id}
-                        group={group}
+                        key={n.id}
+                        notification={n}
                         onRead={markAsRead}
                         onNavigate={handleNavigate}
                       />

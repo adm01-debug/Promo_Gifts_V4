@@ -5,7 +5,9 @@
 [![Stack](https://img.shields.io/badge/Stack-React%2019%20%2B%20TypeScript%205%20%2B%20Supabase-blue)]()
 [![Build](https://img.shields.io/badge/Build-Vite%208-purple)]()
 [![Design](https://img.shields.io/badge/UI-Tailwind%20CSS%20%2B%20shadcn%2Fui-cyan)]()
+[![Stock Rupture E2E](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml/badge.svg)](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml)
 
+> 📊 **Último relatório E2E (Risco de Ruptura):** abra a execução mais recente em [Actions → stock-rupture-horizon-e2e](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml) e baixe o artefato `playwright-report-stock-rupture-horizon-*`.
 
 ---
 
@@ -34,7 +36,7 @@
 
 - **Catálogo** com 6.100+ produtos, filtros avançados e infinite scroll virtualizado
 - **Simulador de Preços** com cálculo de personalização (gravação, serigrafia, etc.)
-- **Criador de Orçamentos** com versionamento (a aprovação do cliente é registrada no Promo Champions)
+- **Criador de Orçamentos** com versionamento e aprovação do cliente
 - **Flow — Assistente IA** para recomendação de produtos e propostas comerciais
 - **Montador de Kits** com preview visual e exportação PDF
 - **Gerador de Mockups** com IA generativa
@@ -122,7 +124,7 @@ Para cada projeto Supabase você precisa de:
    npx supabase link --project-ref <seu-project-ref>
    npx supabase migration up
    ```
-   > ⚠️ **Nunca rode comandos destrutivos de sincronização de schema contra o banco de produção.** O repo tem <!-- counts:migrations -->3.482<!-- /counts:migrations --> migrations versionadas — divergência histórica. Para qualquer mudança no banco principal, ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+   > ⚠️ **Nunca rode comandos destrutivos de sincronização de schema contra o banco de produção.** O repo tem <!-- counts:migrations -->3.147<!-- /counts:migrations --> migrations versionadas — divergência histórica. Para qualquer mudança no banco principal, ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 4. Deployar as edge functions (opcional em dev — feito via CI):
    ```bash
    npx supabase functions deploy --project-ref <seu-project-ref>
@@ -240,7 +242,7 @@ Todos os scripts usam `--project=chromium-public` para consistência com o CI.
 
 ### E2E · Snapshots visuais do card "Condições" (Quote Builder)
 
-Spec: `e2e/ui/quote-conditions-visual.spec.ts` — roda em **6 combinações** (viewports 375 / 768 / 1280 × temas `light` / `dark`). Não há baselines versionadas; o nome esperado é `quote-conditions-<viewport>-<theme>.png`.
+Spec: `e2e/ui/quote-conditions-visual.spec.ts` — roda em **6 combinações** (viewports 375 / 768 / 1280 × temas `light` / `dark`). Baselines em `e2e/ui/__screenshots__/quote-conditions-visual.spec.ts/` seguem o padrão `quote-conditions-<viewport>-<theme>.png`.
 
 **Rodar localmente (mesmos flags do CI — `chromium-public`, `--trace=retain-on-failure`, gera HTML preview em falha):**
 ```bash
@@ -334,12 +336,12 @@ src/
 
 supabase/
 ├── config.toml       # Configuração do projeto Supabase
-├── functions/        # Edge Functions (Deno) — ver supabase/functions/README.md
+├── functions/        # 81 Edge Functions (Deno) — ver docs/EDGE_FUNCTIONS.md
 │   ├── _shared/      # Utilitários compartilhados (CORS, auth, validação)
 │   ├── expert-chat/  # Assistente IA
 │   ├── external-db-bridge/ # Bridge para banco externo
 │   └── ...
-├── migrations/       # <!-- counts:migrations -->3.482<!-- /counts:migrations --> arquivos SQL versionados (SSOT de schema) — ver supabase/MIGRATIONS_README.md
+├── migrations/       # <!-- counts:migrations -->3.147<!-- /counts:migrations --> arquivos SQL versionados (SSOT de schema) — ver supabase/MIGRATIONS_README.md
 └── migrations-snapshot/  # Snapshots consolidados (ALL_IN_ONE.sql, SCHEMA_LIVE.sql) — auditoria read-only
 ```
 
@@ -363,6 +365,7 @@ supabase/
 ### 3. Criador de Orçamentos (`/orcamentos/novo`)
 - Stepper animado de 6 etapas com micro-interações
 - Versionamento de orçamentos com histórico completo
+- Aprovação do cliente via link público com token único
 - Exportação PDF profissional
 
 ### 4. Flow — Assistente IA
@@ -376,10 +379,10 @@ supabase/
 - Drag-and-drop de produtos
 - Preview visual do kit com cálculo de volume
 - Estimativa de frete (SEDEX/PAC)
-- Compartilhamento do kit com colegas
+- Compartilhamento via link público
 
-### 6. Dashboard BI (`/ferramentas/bi`)
-- Métricas de vendas (Recharts)
+### 6. Dashboard BI (`/bi`)
+- Métricas de vendas em tempo real (Recharts)
 - Análise de tendências e sazonalidade
 - Top produtos, categorias e fornecedores
 - Exportação de relatórios
@@ -420,7 +423,7 @@ supabase/
 ### Supabase (Interno)
 - **269 tabelas** em `public`, **100% com RLS ativo** (662 policies, ~2.5 por tabela)
 - **112 funções `SECURITY DEFINER`**, 100% com `search_path` setado (gate de CI bloqueia regressão)
-- **<!-- counts:migrations -->3.482<!-- /counts:migrations --> migrations** versionadas em `supabase/migrations/` (diretório padrão do Supabase CLI — sem override em `config.toml`); status de reconciliação em [`supabase/MIGRATIONS_README.md`](supabase/MIGRATIONS_README.md)
+- **<!-- counts:migrations -->3.147<!-- /counts:migrations --> migrations** versionadas em `supabase/migrations/` (diretório padrão do Supabase CLI — sem override em `config.toml`); status de reconciliação em [`supabase/MIGRATIONS_README.md`](supabase/MIGRATIONS_README.md)
 - Tipos gerados automaticamente (`supabase gen types`)
 - Connection pooling via Supabase pooler
 - 17 cron jobs ativos via `pg_cron` (autenticados por secret no vault)
@@ -435,15 +438,15 @@ supabase/
 
 ## ⚡ Edge Functions
 
-**<!-- counts:edge_functions -->119<!-- /counts:edge_functions --> Edge Functions** (Deno) organizadas em categorias. **41 marcadas `verify_jwt = false`** em `supabase/config.toml`: nessas, a função precisa autenticar por conta própria (segredo no cofre, `x-mcp-key`, `x-dispatcher-secret`, `runBotProtection` ou `authenticateRequest`). Para inventário completo veja [`supabase/functions/README.md`](supabase/functions/README.md).
+**<!-- counts:edge_functions -->112<!-- /counts:edge_functions --> Edge Functions** (Deno) organizadas em categorias. **24 marcadas `verify_jwt = false`** em `supabase/config.toml` — todas com defesa interna validada (vault secret, `x-mcp-key`, `x-dispatcher-secret`, `runBotProtection`, ou `authenticateRequest`). Para inventário completo veja [`docs/EDGE_FUNCTIONS.md`](docs/EDGE_FUNCTIONS.md).
 
 | Categoria | Funções |
 |---|---|
-| **IA** | `expert-chat`, `generate-ad-image`, `generate-mockup` |
-| **Dados** | `external-db-bridge`, `crm-db-bridge` |
+| **IA** | `expert-chat`, `generate-ad-image`, `generate-mockup-*` |
+| **Dados** | `external-db-bridge`, `fetch-product-details` |
 | **Auth** | `verify-email`, `rate-limit-check` |
-| **Integrações** | `webhook-dispatcher`, `webhook-inbound` |
-| **Utilitários** | `send-transactional-email`, `elevenlabs-tts` |
+| **Integrações** | `bitrix-*`, `webhook-dispatcher` |
+| **Utilitários** | `generate-pdf`, `send-email`, `tts-*` |
 
 ### Padrões
 - CORS com allowlist restritiva (`_shared/cors.ts`)
@@ -486,14 +489,16 @@ supabase/
 
 ## 🚢 Deploy
 
-O merge na `main` publica em produção pela **Vercel**:
+O deploy é gerenciado automaticamente pelo **Lovable Cloud**:
 
-1. PR mergeada na `main`
-2. Build da Vercel (Vite) e deploy de produção
-3. Edge Functions **não** sobem sozinhas: rodar o workflow `deploy-edge-functions.yml` (`docs/db/POLITICA_EDGE_DEPLOY.md`)
+1. Push para a branch principal
+2. Build automático via Vite
+3. Edge Functions deployadas automaticamente
+4. Preview disponível em URL única
 
 ### URLs
-- **Produção**: `https://www.promogifts.com.br`
+- **Preview**: `https://id-preview--*.lovable.app`
+- **Produção**: `https://criar-together-now.lovable.app`
 
 ---
 
@@ -564,14 +569,22 @@ Fluxo recomendado ao mexer no popover do carrinho:
 
 ### Interpretando artefatos do CI
 
-O workflow `.github/workflows/e2e.yml` publica `playwright-report` (relatório HTML), `blob-report-*` e
-`e2e-evidence-*` (por projeto e shard). Ele está **desligado** no GitHub em 27/12/2026.
+O workflow `.github/workflows/playwright.yml` publica dois artefatos:
 
-Para diagnosticar uma falha, baixe o `playwright-report` na aba **Actions → Run → Artifacts**, abra `index.html`
-e veja a captura de tela. No CI o trace e o vídeo ficam desligados (ver `playwright.config.ts`): para vê-los,
-rode a spec localmente.
+- **`playwright-report`** (sempre): relatório HTML completo. Baixe, extraia e
+  abra `index.html` (ou rode `npx playwright show-report <pasta>`).
+- **`playwright-failure-bundle`** (só em falha): inclui o report HTML +
+  `trace.zip`, screenshots `only-on-failure` e vídeos `retain-on-failure`.
 
-CI usa `--retries=1 --workers=2`: testes que passam após a nova tentativa aparecem como "flaky" no report.
+Para diagnosticar uma falha:
+
+1. Baixe `playwright-failure-bundle` na aba **Actions → Run → Artifacts**.
+2. Inspecione o `trace.zip` com `npx playwright show-trace path/para/trace.zip`
+   — mostra DOM, console, network e screenshot por step.
+3. Cruze com o `*.png` (estado final) e o `*.webm` (gravação da execução).
+
+CI usa `--retries=2 --workers=2`: testes que passam após retry aparecem como
+"flaky" no report; falhas em todas as tentativas continuam vermelhas.
 
 ---
 

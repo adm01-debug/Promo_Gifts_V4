@@ -39,9 +39,7 @@ const abrir = (clientId: string) =>
   render(<ClientHealthHero clientId={clientId} ramoAtividade="Tecnologia" clientName="ACME" />);
 
 describe('ClientHealthHero sem histórico', () => {
-  beforeEach(() => {
-    h.health.mockReset();
-  });
+  beforeEach(() => h.health.mockReset());
 
   it('não mostra nota simulada para cliente real', () => {
     h.health.mockReturnValue(saude(true));

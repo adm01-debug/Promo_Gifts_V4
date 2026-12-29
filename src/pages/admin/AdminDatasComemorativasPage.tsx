@@ -6,7 +6,6 @@
 import { useMemo, useState } from 'react';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
-import { ExclusionVariantSelect } from '@/components/admin/datas-comemorativas/ExclusionVariantSelect';
 import { ProductSearchPicker } from '@/components/admin/products/ProductSearchPicker';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -125,9 +124,7 @@ function ColorsTab({ dateId, canWrite }: { dateId: string; canWrite: boolean }) 
       {canWrite && (
         <div className="grid max-w-2xl gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_auto_6rem_auto] sm:items-end">
           <div>
-            <Label className="text-xs font-semibold" htmlFor="datas-com-grupo-cor">
-              Grupo de cor
-            </Label>
+            <Label className="text-xs font-semibold" htmlFor="datas-com-grupo-cor">Grupo de cor</Label>
             <Select value={groupId} onValueChange={setGroupId}>
               <SelectTrigger
                 id="datas-com-grupo-cor"
@@ -206,16 +203,9 @@ function ExclusionsTab({ dateId, canWrite }: { dateId: string; canWrite: boolean
   const { addExclusion, removeExclusion } = useCurationMutations();
   const [picked, setPicked] = useState<{ id: string; name: string; sku: string } | null>(null);
   const [reason, setReason] = useState('');
-  const [variantId, setVariantId] = useState('');
 
   const excludedIds = useMemo(
-    // Só o produto inteiro some da busca: com uma cor excluída, ainda dá para excluir outra.
-    () =>
-      new Set(
-        (exclusions.data ?? []).flatMap((e) =>
-          e.product_id && !e.variant_id ? [e.product_id] : [],
-        ),
-      ),
+    () => new Set((exclusions.data ?? []).flatMap((e) => (e.product_id ? [e.product_id] : []))),
     [exclusions.data],
   );
 
@@ -275,26 +265,12 @@ function ExclusionsTab({ dateId, canWrite }: { dateId: string; canWrite: boolean
               <span className="truncate">
                 {picked.name} <span className="font-mono text-xs">{picked.sku}</span>
               </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setPicked(null);
-                  setVariantId('');
-                }}
-              >
+              <Button size="sm" variant="ghost" onClick={() => setPicked(null)}>
                 Trocar
               </Button>
             </div>
           ) : (
             <ProductSearchPicker excludeIds={excludedIds} onSelect={setPicked} />
-          )}
-          {picked && (
-            <ExclusionVariantSelect
-              productId={picked.id}
-              value={variantId}
-              onChange={setVariantId}
-            />
           )}
           <div>
             <Label htmlFor="curation-reason" className="text-xs font-semibold">
@@ -314,17 +290,10 @@ function ExclusionsTab({ dateId, canWrite }: { dateId: string; canWrite: boolean
             onClick={() =>
               picked &&
               addExclusion.mutate(
-                {
-                  dateId,
-                  productId: picked.id,
-                  variantId: variantId || null,
-                  reason,
-                  userId: user?.id ?? null,
-                },
+                { dateId, productId: picked.id, reason, userId: user?.id ?? null },
                 {
                   onSuccess: () => {
                     setPicked(null);
-                    setVariantId('');
                     setReason('');
                   },
                 },
@@ -372,15 +341,9 @@ export default function AdminDatasComemorativasPage() {
       ) : (
         <>
           <div className="max-w-sm">
-            <Label className="text-xs font-semibold" htmlFor="datas-com-data-selecionada">
-              Data
-            </Label>
+            <Label className="text-xs font-semibold" htmlFor="datas-com-data-selecionada">Data</Label>
             <Select value={selected} onValueChange={setDateId}>
-              <SelectTrigger
-                id="datas-com-data-selecionada"
-                className="mt-1.5"
-                aria-label="Data comemorativa"
-              >
+              <SelectTrigger id="datas-com-data-selecionada" className="mt-1.5" aria-label="Data comemorativa">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -1,12 +1,10 @@
 /**
  * whitelabel-comparison (C6 #3) — Gera PDF white-label com branding do cliente vinculado.
- * Nome, logo e cores vêm da empresa no CRM (ponte `crm-db-bridge`); sem cliente
- * ou sem marca cadastrada, o cabeçalho sai genérico.
+ * Busca companies.brand_logo_url / brand_color quando há clientId; cai para genérico se ausente.
  */
-import { selectCrmById } from '@/lib/crm-db';
-import { hexesDaMarcaDaEmpresa } from '@/hooks/assistant/useClientBrandSignals';
-import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
-import { logger } from '@/lib/logger';
+import { supabase } from '@/integrations/supabase/client';
+import { type createClient } from '@supabase/supabase-js';
+const db = supabase as unknown as ReturnType<typeof createClient>;
 
 export interface ClientBranding {
   name: string | null;
@@ -17,19 +15,19 @@ export interface ClientBranding {
 export async function fetchClientBranding(clientId: string | null): Promise<ClientBranding | null> {
   if (!clientId) return null;
   try {
-    const company = await selectCrmById<CrmCompany>(
-      'companies',
-      clientId,
-      'id, razao_social, nome_fantasia, logo_url, brand_colors, cores_marca',
-    );
-    if (!company) return null;
+    const { data, error } = await db
+      .from('companies')
+      .select('name, brand_logo_url, brand_color')
+      .eq('id', clientId)
+      .maybeSingle();
+    if (error || !data) return null;
+    const d = data as Record<string, unknown>;
     return {
-      name: getCompanyDisplayName(company) || null,
-      logoUrl: company.logo_url ?? null,
-      brandColor: hexesDaMarcaDaEmpresa(company)[0] ?? null,
+      name: (d.name as string | null) ?? null,
+      logoUrl: (d.brand_logo_url as string | null) ?? null,
+      brandColor: (d.brand_color as string | null) ?? null,
     };
-  } catch (error) {
-    logger.warn('[whitelabel-comparison] marca do cliente indisponível', error);
+  } catch {
     return null;
   }
 }
@@ -61,8 +59,7 @@ export async function exportWhitelabelComparisonPDF(opts: {
   const [r, g, b] = hexToRgb(accent);
   pdf.setFillColor(r, g, b);
   pdf.rect(0, 0, pageWidth, 14, 'F');
-  const textShade = r * 0.299 + g * 0.587 + b * 0.114 > 160 ? 0 : 255;
-  pdf.setTextColor(textShade, textShade, textShade);
+  pdf.setTextColor(255, 255, 255);
   pdf.setFontSize(13);
   pdf.text(
     branding?.name
@@ -78,15 +75,9 @@ export async function exportWhitelabelComparisonPDF(opts: {
   if (branding?.logoUrl) {
     try {
       const logoData = await fetchImageAsDataUrl(branding.logoUrl);
-      if (logoData) {
-        const { width, height, fileType } = pdf.getImageProperties(logoData);
-        const scale = Math.min(18 / width, 10 / height);
-        pdf.setFillColor(255, 255, 255);
-        pdf.rect(pageWidth - 51, 1.5, 20, 11, 'F');
-        pdf.addImage(logoData, fileType, pageWidth - 50, 2, width * scale, height * scale);
-      }
-    } catch (error) {
-      logger.warn('[whitelabel-comparison] logo do cliente não entrou no PDF', error);
+      if (logoData) pdf.addImage(logoData, 'PNG', pageWidth - 50, 2, 18, 10);
+    } catch {
+      /* silencioso */
     }
   }
 
@@ -121,7 +112,6 @@ async function fetchImageAsDataUrl(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, { mode: 'cors' });
     const blob = await res.blob();
-    if (!res.ok || !blob.type.startsWith('image/')) return null;
     return await new Promise((resolve) => {
       const r = new FileReader();
       r.onloadend = () => resolve(r.result as string);

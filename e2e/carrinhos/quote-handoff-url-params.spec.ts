@@ -6,7 +6,7 @@
  * localStorage NÃO pode sobrescrever o produto vindo da URL — nem no primeiro
  * render, nem após reload, nem após visibilitychange (troca de aba).
  */
-import { test, expect } from '../fixtures/test-base';
+import { test, expect } from '@playwright/test';
 import { loginAs } from '../helpers/auth';
 import { gotoAndSettle } from '../helpers/nav';
 
@@ -60,11 +60,7 @@ test.describe('Handoff QuoteBuilder via URL params · rascunho antigo NÃO sobre
     await loginAs(page, 'seller');
 
     // Semeia rascunho antigo ANTES da navegação.
-    // O init script roda de novo no reload: semeia uma vez só, senão o próprio
-    // teste devolve o rascunho antigo por cima do que o app acabou de salvar.
     await page.addInitScript((draft) => {
-      if (window.sessionStorage.getItem('e2e-rascunho-semeado')) return;
-      window.sessionStorage.setItem('e2e-rascunho-semeado', '1');
       window.localStorage.setItem('quote_builder_autosave', JSON.stringify(draft));
     }, STALE_DRAFT);
 

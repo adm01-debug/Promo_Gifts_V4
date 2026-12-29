@@ -70,7 +70,6 @@ export function useRBAC() {
     isDev,
     isSupervisor,
     isSupervisorOrAbove,
-    isAdmin,
     isAgente,
   } = useAuth();
 
@@ -171,8 +170,7 @@ export function useRBAC() {
     isSupervisorOrAbove,
     isAgente,
     // Aliases legados — preferir os helpers acima
-    // Igual a public.is_admin(): dev, admin ou manager (supervisor fora desde 20261224230000).
-    isAdmin,
+    isAdmin: isSupervisorOrAbove,
     isManagerOrAbove: isSupervisorOrAbove,
     getPermissions,
   };

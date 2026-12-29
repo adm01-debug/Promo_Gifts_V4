@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { TruncationNotice } from '@/components/admin/TruncationNotice';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import {
@@ -299,8 +298,6 @@ export default function AdminV4CallbacksPage() {
             </Card>
           ))}
         </div>
-
-        <TruncationNotice shown={data?.length ?? 0} limit={filters.limit ?? 50} />
 
         {/* Gráficos */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">

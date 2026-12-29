@@ -1,11 +1,11 @@
 /**
  * BUG-22 Regression Test — useAllowedIPs AbortController
  *
- * Verifica que a consulta do IP (get-visitor-info) é abortada quando o componente desmonta
+ * Verifica que o fetch a api.ipify.org é abortado quando o componente desmonta
  * e que setState não é chamado após unmount.
  */
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import '../components/render-helpers';
 import { waitFor } from '@testing-library/react';
 import { renderHookWithProviders } from './_helpers/render-hook-providers';
@@ -24,54 +24,125 @@ vi.mock('@/contexts/AuthContext', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
 }));
 
-const invokeEdge = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge }));
-
 describe('useAllowedIPs — BUG-22: AbortController em fetchCurrentIP', () => {
+  let abortSpy: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
     resetSupabaseMocks();
-    invokeEdge.mockReset().mockResolvedValue({ data: { ip: '203.0.113.1' }, error: null });
-    mockFromOnce({ data: [], error: null });
+    abortSpy = vi.fn();
+
+    // Fetch padrão: retorna IP válido para ipify, ignora outras URLs (auth etc.)
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string, opts?: RequestInit) => {
+      let isIpify = false;
+      try { isIpify = /(^|\.)ipify\.org$/.test(new URL(String(url)).hostname); } catch {}
+      if (isIpify) {
+        return Promise.resolve({
+          json: () => Promise.resolve({ ip: '9.9.9.9' }),
+        });
+      }
+      // Para outras URLs (auth, etc.), retorna resposta padrão
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({}),
+        text: () => Promise.resolve(''),
+        headers: { get: () => null },
+      });
+    }));
   });
 
-  it('aborta a consulta do IP ao desmontar', async () => {
-    let signal: AbortSignal | undefined;
-    invokeEdge.mockImplementation((_fn: string, options: { signal?: AbortSignal }) => {
-      signal = options.signal;
-      return new Promise(() => {}); // nunca resolve
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it('aborta o fetch de IP externo ao desmontar', async () => {
+    // Override apenas para ipify: fetch que nunca resolve + captura signal
+    vi.mocked(global.fetch).mockImplementation((url: string, opts?: RequestInit) => {
+      let isIpify = false;
+      try { isIpify = /(^|\.)ipify\.org$/.test(new URL(String(url)).hostname); } catch {}
+      if (isIpify) {
+        const signal = opts?.signal as AbortSignal | undefined;
+        if (signal) signal.addEventListener('abort', abortSpy);
+        return new Promise(() => {}); // nunca resolve — testa abort
+      }
+      return Promise.resolve({
+        ok: true, status: 200,
+        json: () => Promise.resolve({}),
+        text: () => Promise.resolve(''),
+        headers: { get: () => null },
+      } as Response);
     });
 
-    const { unmount } = renderHookWithProviders(() => useAllowedIPs());
-    await waitFor(() => expect(invokeEdge).toHaveBeenCalled());
-    expect(signal?.aborted).toBe(false);
+    mockFromOnce({ data: [], error: null });
 
+    const { unmount } = renderHookWithProviders(() => useAllowedIPs());
+
+    // Aguarda o fetch ser chamado
+    await waitFor(() => expect(vi.mocked(global.fetch)).toHaveBeenCalledWith(
+      expect.stringContaining('ipify'), expect.any(Object),
+    ));
+
+    // Desmonta — deve acionar abort
     unmount();
-    expect(signal?.aborted).toBe(true);
+
+    // BUG-22: antes do fix, o signal não era passado e abort nunca era chamado
+    expect(abortSpy).toHaveBeenCalled();
   });
 
-  it('silencia AbortError', async () => {
+  it('silencia AbortError — não chama console.error para abort do ipify', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    invokeEdge.mockRejectedValue(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+
+    // ipify rejeita com AbortError; outras URLs respondem normalmente
+    vi.mocked(global.fetch).mockImplementation((url: string, _opts?: RequestInit) => {
+      let isIpify = false;
+      try { isIpify = /(^|\.)ipify\.org$/.test(new URL(String(url)).hostname); } catch {}
+      if (isIpify) {
+        return Promise.reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+      }
+      return Promise.resolve({
+        ok: true, status: 200,
+        json: () => Promise.resolve({}),
+        text: () => Promise.resolve(''),
+        headers: { get: () => null },
+      } as Response);
+    });
+
+    mockFromOnce({ data: [], error: null });
 
     const { result } = renderHookWithProviders(() => useAllowedIPs());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    // AbortError deve ser silenciado
     const abortErrors = consoleSpy.mock.calls.filter(
       ([msg]) => typeof msg === 'string' && msg.toLowerCase().includes('abort'),
     );
     expect(abortErrors).toHaveLength(0);
+
     consoleSpy.mockRestore();
   });
 
-  it('define currentIP com o endereço que o servidor enxerga', async () => {
-    const { result } = renderHookWithProviders(() => useAllowedIPs());
-    await waitFor(() => expect(result.current.currentIP).toBe('203.0.113.1'));
-  });
+  it('define currentIP quando fetch resolve normalmente', async () => {
+    vi.mocked(global.fetch).mockImplementation((url: string, _opts?: RequestInit) => {
+      let isIpify = false;
+      try { isIpify = /(^|\.)ipify\.org$/.test(new URL(String(url)).hostname); } catch {}
+      if (isIpify) {
+        return Promise.resolve({
+          json: () => Promise.resolve({ ip: '203.0.113.1' }),
+        } as Response);
+      }
+      return Promise.resolve({
+        ok: true, status: 200,
+        json: () => Promise.resolve({}),
+        text: () => Promise.resolve(''),
+        headers: { get: () => null },
+      } as Response);
+    });
 
-  it('falha da consulta não derruba a tela', async () => {
-    invokeEdge.mockResolvedValue({ data: null, error: { message: 'fora do ar' } });
+    mockFromOnce({ data: [], error: null });
+
     const { result } = renderHookWithProviders(() => useAllowedIPs());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.currentIP).toBeNull();
+    await waitFor(() => expect(result.current.currentIP).toBe('203.0.113.1'));
   });
 });

@@ -35,12 +35,12 @@ const NO_ENV: EnvReader = { get: () => undefined };
 const PROJECT = DEFAULT_MOCKUP_FETCH_HOSTS[0];
 const onlyCdn = (u: string) => isAllowedFetchHost(new URL(u).hostname, ["cdn.example.com"]);
 
-Deno.test("env ausente = default restrito (projeto, fotos e fornecedores), nunca tudo liberado", () => {
+Deno.test("env ausente = default (host do projeto: Storage + image-proxy), nunca tudo liberado", () => {
   const allow = allowedFetchHosts(NO_ENV);
-  assertEquals(allow, [...DEFAULT_MOCKUP_FETCH_HOSTS]);
+  assertEquals(allow, [PROJECT]);
   assertEquals(isAllowedFetchHost(PROJECT, allow), true);
   assertEquals(isAllowedFetchHost("attacker.example", allow), false);
-  assertEquals(isAllowedFetchHost("outro-projeto.supabase.co", allow), false);
+  assertEquals(isAllowedFetchHost("imagedelivery.net", allow), false);
 });
 
 Deno.test("env definida substitui o default (trim/case; subdomínio aceito)", () => {
@@ -80,20 +80,4 @@ Deno.test("falha fechado: redirect opaco, loop de redirects e URL inicial recusa
   const none: Array<{ url: string }> = [];
   await rejectsWith(() => fetchBytes("https://attacker.example/x.png", 1000, onlyCdn, stub([{ status: 200 }], none)));
   assertEquals(none.length, 0);
-});
-
-Deno.test("sem env, as fotos do catálogo passam (CDN, worker de variação e fornecedores)", () => {
-  const allow = allowedFetchHosts(NO_ENV);
-  const fotos = [
-    "https://imagedelivery.net/conta/id/public",
-    "https://promo-brindes-images.adm01.workers.dev/spot/1.jpg",
-    "https://cdn.xbzbrindes.com.br/a.jpg",
-    "https://www.xbzbrindes.com.br/a.jpg",
-    "https://media.asiaimport.com.br/a.jpg",
-    "https://www.spotgifts.com.br/fotos/a.jpg",
-    "https://cdndeprodutos.azureedge.net/a.jpg",
-  ];
-  for (const foto of fotos) assertEquals(isAllowedFetchHost(new URL(foto).hostname, allow), true, foto);
-  assertEquals(isAllowedFetchHost("imagedelivery.net.exemplo.com", allow), false);
-  assertEquals(isAllowedFetchHost("outro.adm01.workers.dev", allow), false);
 });

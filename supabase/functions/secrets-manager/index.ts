@@ -1,5 +1,4 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 // Admin-only secrets manager for the Conexões hub.
 // Persists values in `integration_credentials` and never returns plaintext to the client.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -428,6 +427,9 @@ Deno.serve(async (req) => {
       status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return safeErrorResponse(err, { corsHeaders, req, publicMessage: 'internal_error', logLabel: '[secrets-manager]', extra: { ok: false, error: { code: 'unexpected', message: 'Não foi possível concluir a operação.' } } });
+    const msg = err instanceof Error ? err.message : "Erro desconhecido";
+    return new Response(JSON.stringify({ ok: false, error: { code: "unexpected", message: msg } }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

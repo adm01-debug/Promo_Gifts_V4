@@ -23,7 +23,7 @@ import { SidebarNavGroup, type NavGroup } from '../SidebarNavGroup';
 const _routerCtx = UNSAFE_DataRouterContext;
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ isAdmin: true, isSupervisorOrAbove: true, isDev: true, user: { id: 'u1' } }),
+  useAuth: () => ({ isAdmin: true, isDev: true, user: { id: 'u1' } }),
 }));
 vi.mock('@/hooks/auth', () => ({
   useRBAC: () => ({ hasPermission: () => true }),
@@ -34,7 +34,6 @@ vi.mock('@/lib/routePrefetch', () => ({
 vi.mock('@/lib/navigation/restricted-routes', () => ({
   isDevOnlyPath: () => false,
   isAdminOnlyPath: () => false,
-  isStrictAdminPath: () => false,
 }));
 
 // Radix Tooltip usa PointerEvent — jsdom não implementa nativamente.

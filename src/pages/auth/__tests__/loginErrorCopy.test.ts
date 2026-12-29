@@ -4,7 +4,7 @@
  * 503 real de manutenção.
  */
 import { describe, it, expect } from 'vitest';
-import { formatWait, loginErrorCopy } from '@/pages/auth/loginErrorCopy';
+import { loginErrorCopy } from '@/pages/auth/loginErrorCopy';
 import { TURNSTILE_GATE_UNAVAILABLE_MESSAGE } from '@/lib/auth/checkLoginGate';
 
 describe('loginErrorCopy', () => {
@@ -41,20 +41,6 @@ describe('loginErrorCopy', () => {
   it('429 sem tempo na mensagem → countdown default 60s', () => {
     const copy = loginErrorCopy({ message: 'rate limit exceeded', status: 429 });
     expect(copy.waitSeconds).toBe(60);
-  });
-
-  it('429 com o prazo conhecido → usa o prazo, em minutos', () => {
-    const copy = loginErrorCopy({ message: 'Muitas tentativas', status: 429, waitSeconds: 298 });
-    expect(copy.waitSeconds).toBe(298);
-    expect(copy.hint).toContain('4 min 58 s');
-  });
-
-  it.each([
-    [47, '47 s'],
-    [60, '1 min'],
-    [1800, '30 min'],
-  ])('formatWait(%i) = %s', (seconds, text) => {
-    expect(formatWait(seconds)).toBe(text);
   });
 
   it.each([

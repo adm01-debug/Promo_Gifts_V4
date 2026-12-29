@@ -67,7 +67,7 @@ export function MockupEmptyState({
             </h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {!hasProduct
-                ? 'Escolha um produto no painel de configuração para começar. A empresa só é exigida no documento timbrado.'
+                ? 'Escolha uma empresa e um produto no painel de configuração para começar a criar seu mockup.'
                 : 'Agora defina a técnica e envie o logo para visualizar o resultado aqui.'}
             </p>
           </div>

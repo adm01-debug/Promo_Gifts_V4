@@ -10,12 +10,10 @@ import { PipelineHealthHistoryCard } from '@/components/system/PipelineHealthHis
 import { PipelineKnownIssuesCard } from '@/components/system/PipelineKnownIssuesCard';
 import { PublicContractCard } from '@/components/system/PublicContractCard';
 import { SentryConfigCard } from '@/components/system/SentryConfigCard';
-import { SiteWatchCard } from '@/components/system/SiteWatchCard';
 
 export function PipelineObservabilitySection() {
   return (
     <>
-      <SiteWatchCard />
       {/* Medallion + raspagem por fornecedor (XBZ e Só Marcas) + automação do catálogo.
           Os dois últimos cartões existiam prontos e nenhuma tela os montava. */}
       <PipelineHealthCards />

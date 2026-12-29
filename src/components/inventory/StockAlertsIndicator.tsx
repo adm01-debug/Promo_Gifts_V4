@@ -7,7 +7,6 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { getRestockSince, withRestockWindow } from './restockWindow';
 import {
   Package,
   Loader2,
@@ -212,20 +211,24 @@ export function StockAlertsIndicator() {
 
   // `since` é recalculado apenas quando `period` muda
   const since = useMemo(() => getSince(period), [period]);
-  // "Chegou" vale no máximo 7 dias, a mesma semana do painel de reposição.
-  const restockSince = useMemo(() => getRestockSince(since), [since]);
 
   // ── Data ──────────────────────────────────────────────────────
   const countsQuery = useStockNotificationCounts(since);
   const stockoutQuery = useStockoutAlerts(50, since);
   const lowQuery = useLowStockAlerts(50, since);
   const noveltyQuery = useNoveltyAlerts(30, since);
-  const restocksQuery = useRecentRestocks(30, restockSince);
-  const restockCountsQuery = useStockNotificationCounts(restockSince);
+  const restocksQuery = useRecentRestocks(30, since);
 
   const counts = useMemo(
-    () => withRestockWindow(countsQuery.data, restockCountsQuery.data),
-    [countsQuery.data, restockCountsQuery.data],
+    () =>
+      countsQuery.data ?? {
+        stockout: 0,
+        low_stock: 0,
+        novelties: 0,
+        restocks: 0,
+        total: 0,
+      },
+    [countsQuery.data],
   );
   const isLoadingCounts = countsQuery.isLoading;
 
@@ -378,9 +381,6 @@ export function StockAlertsIndicator() {
               {p.label}
             </button>
           ))}
-          {activeTab === 'restocked' && (
-            <span className="ml-auto text-[10px] text-muted-foreground">até 7 dias</span>
-          )}
         </div>
 
         {/* List */}

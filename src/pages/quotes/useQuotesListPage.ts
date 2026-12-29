@@ -9,7 +9,6 @@ import { QUOTE_CHIP_MATCHERS } from '@/components/quotes/QuotesStatusChips';
 import { useListUrlState } from '@/hooks/common/useListUrlState';
 import { parseISO } from 'date-fns';
 import { computeExpiration } from '@/lib/quotes/expiration';
-import { lerEtiquetas } from '@/lib/quotes/quoteTags';
 
 export type SortOption = 'expiring' | 'highest' | 'lowest' | 'newest' | 'oldest';
 
@@ -22,7 +21,7 @@ export const sortOptions: { value: SortOption; label: string }[] = [
 ];
 
 // Chaves e defaults sincronizados com a URL. SSOT: `useListUrlState`.
-const URL_KEYS = { status: 'all', sort: 'newest', q: '', tag: '' } as const;
+const URL_KEYS = { status: 'all', sort: 'newest', q: '' } as const;
 
 export function useQuotesListPage() {
   const navigate = useNavigate();
@@ -49,13 +48,11 @@ export function useQuotesListPage() {
   const statusFilter = values.status;
   const sortBy = values.sort as SortOption;
   const debouncedSearch = values.q;
-  const tagFilter = values.tag;
   const searchTerm = searchInput;
   const setSearchTerm = setSearchInput;
 
   const setStatusFilter = useCallback((v: string) => setValue('status', v), [setValue]);
   const setSortBy = useCallback((v: SortOption) => setValue('sort', v), [setValue]);
-  const setTagFilter = useCallback((v: string) => setValue('tag', v), [setValue]);
 
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -99,10 +96,6 @@ export function useQuotesListPage() {
       }
     }
 
-    if (tagFilter) {
-      results = results.filter((quote) => lerEtiquetas(quote.tags).includes(tagFilter));
-    }
-
     // Sort "Vencimento próximo" implica filtrar fora os já expirados:
     // só faz sentido listar orçamentos que ainda PODEM vencer em breve.
     if (sortBy === 'expiring') {
@@ -140,7 +133,7 @@ export function useQuotesListPage() {
     });
 
     return results;
-  }, [quotes, debouncedSearch, statusFilter, tagFilter, quoteFuse, sortBy]);
+  }, [quotes, debouncedSearch, statusFilter, quoteFuse, sortBy]);
 
   /**
    * Exclusão individual com toast "Desfazer" (mesmo padrão do bulk):
@@ -155,13 +148,6 @@ export function useQuotesListPage() {
     // Guarda de reentrada síncrona (ref) — cliques duplicados no botão de
     // confirmar são ignorados antes mesmo do rerender que flusha `isDeleting`.
     if (isDeletingRef.current) return;
-    const alvo = quotes.find((q) => q.id === id);
-    // O banco recusa excluir estes dois; dizer o motivo vale mais que "tente novamente".
-    if (alvo?.status === 'approved' || alvo?.status === 'converted') {
-      setDeleteConfirmId(null);
-      toast.error('Orçamento aprovado ou convertido não pode ser excluído.');
-      return;
-    }
     isDeletingRef.current = true;
 
     setIsDeleting(true);
@@ -366,7 +352,6 @@ export function useQuotesListPage() {
     const ok = await updateQuoteStatus(id, 'approved');
     if (ok) {
       confetti({
-        disableForReducedMotion: true,
         particleCount: 80,
         spread: 60,
         origin: { y: 0.7 },
@@ -443,8 +428,6 @@ export function useQuotesListPage() {
     setStatusFilter,
     sortBy,
     setSortBy,
-    tagFilter,
-    setTagFilter,
     deleteConfirmId,
     setDeleteConfirmId,
     isDeleting,

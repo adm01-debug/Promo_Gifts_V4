@@ -35,7 +35,7 @@ test.describe('Market Intelligence E2E - Responsive & Scenarios', () => {
   for (const viewport of viewports) {
     test(`Tooltip layout should not overflow on ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.goto('/inteligencia-comercial');
+      await page.goto('/inteligencia');
       
       const infoButtons = page.locator('button[aria-label^="Sobre"]');
       
@@ -56,7 +56,7 @@ test.describe('Market Intelligence E2E - Responsive & Scenarios', () => {
   test('Argumentation rules validation - High Demand & Low Stock', async ({ page }) => {
     // Nota: Em um ambiente real, usaríamos page.route para interceptar a API e injetar SCENARIOS.HIGH_DEMAND_LOW_STOCK
     // Aqui validamos os padrões de texto implementados
-    await page.goto('/inteligencia-comercial');
+    await page.goto('/inteligencia');
     
     const infoButtons = page.locator('button[aria-label^="Sobre"]');
 
@@ -74,7 +74,7 @@ test.describe('Market Intelligence E2E - Responsive & Scenarios', () => {
   });
 
   test('Consolidated argumentation label check', async ({ page }) => {
-    await page.goto('/inteligencia-comercial');
+    await page.goto('/inteligencia');
     const infoButtons = page.locator('button[aria-label^="Sobre"]');
 
     // Card Demanda

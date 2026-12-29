@@ -51,7 +51,7 @@ Este pacote atende à autorização posterior do PO para aplicar as operações 
 
 ## Próxima etapa de rollout
 
-Concluída (conferido em 27/12/2026): `src/services/magazineService.ts` grava só pelas RPCs `_v2` (criar, metadados, itens, duplicar, excluir/restaurar, publicar, arquivar), e `magazines`/`magazine_items` têm apenas policy de leitura. As RPCs `_atomic` acima são a geração anterior.
+Os callers de `magazine_publish_atomic` e `magazine_duplicate_atomic` estão ativos. Os callers RPC-first de itens e metadata permanecem deliberadamente desligados; sua ativação deve ser uma mudança separada, com fallback durante a janela de observação, tratamento explícito de `40001`/conflito, teste autenticado e telemetria. O caminho legado só poderá ser removido depois dessa homologação.
 
 ## Reversão
 

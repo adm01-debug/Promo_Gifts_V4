@@ -223,11 +223,11 @@ export function createSwHarness(sharedCacheStorage?: MockCacheStorage) {
     await waited;
   }
 
-  async function triggerNotificationClick(data?: unknown): Promise<void> {
+  async function triggerNotificationClick(): Promise<void> {
     let waited: Promise<unknown> | undefined;
     let closed = false;
     await trigger('notificationclick', {
-      notification: { close: () => { closed = true; }, data },
+      notification: { close: () => { closed = true; } },
       waitUntil: (p: Promise<unknown>) => { waited = p; },
     });
     await waited;

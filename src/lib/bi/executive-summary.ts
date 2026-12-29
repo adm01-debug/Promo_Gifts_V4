@@ -108,8 +108,6 @@ export function buildCategorySection(
   let insight = 'Sem dados suficientes para mapa de categorias.';
   if (favoriteLabel && topGapLabel) {
     insight = `Cliente tem afinidade forte em "${favoriteLabel}" (${favoriteRevenueSharePct.toFixed(0)}% da receita). Oportunidade clara: introduzir "${topGapLabel}" — categoria que move ${gaps[0].industrySharePct.toFixed(0)}% do setor e ainda não está no mix.`;
-  } else if (favoriteLabel && industryCats.length === 0) {
-    insight = `Cliente concentrado em "${favoriteLabel}" (${favoriteRevenueSharePct.toFixed(0)}% da receita). Sem histórico do setor para comparar.`;
   } else if (favoriteLabel) {
     insight = `Cliente concentrado em "${favoriteLabel}" (${favoriteRevenueSharePct.toFixed(0)}% da receita). Mix do setor sem GAPs relevantes para sugerir agora.`;
   } else if (topGapLabel) {

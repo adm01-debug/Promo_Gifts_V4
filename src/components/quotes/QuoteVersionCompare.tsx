@@ -137,9 +137,6 @@ export function QuoteVersionCompare({
     [],
   );
 
-  // Só a leitura mais recente escreve na tela: trocar de versão rápido mostrava a anterior.
-  const requestRef = useRef(0);
-
   useEffect(() => {
     if (versions.length >= 2) {
       setLeftId(versions[versions.length - 2].id);
@@ -154,7 +151,6 @@ export function QuoteVersionCompare({
   }, [leftId, rightId]);
 
   async function loadDetails() {
-    const request = ++requestRef.current;
     setLoading(true);
     setLoadError(null);
     try {
@@ -168,7 +164,7 @@ export function QuoteVersionCompare({
           return null;
         }),
       ]);
-      if (!mountedRef.current || request !== requestRef.current) return;
+      if (!mountedRef.current) return;
       if (!left || !right) {
         setLoadError('Não foi possível carregar uma das versões para comparação.');
         toast.error('Falha ao carregar versões para comparação');
@@ -177,11 +173,11 @@ export function QuoteVersionCompare({
       setRightDetail(right);
     } catch (err) {
       logger.error('[QuoteVersionCompare] Unexpected error:', err);
-      if (!mountedRef.current || request !== requestRef.current) return;
+      if (!mountedRef.current) return;
       setLoadError('Erro inesperado ao comparar versões.');
       toast.error('Erro ao comparar versões');
     } finally {
-      if (mountedRef.current && request === requestRef.current) setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   }
 

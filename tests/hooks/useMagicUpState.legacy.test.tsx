@@ -224,7 +224,7 @@ vi.mock('@/components/a11y', () => ({
   useAriaLive: () => ({ announceStatus: mocks.announceStatus, announceAlert: mocks.announceAlert }),
 }));
 
-vi.mock('@/hooks/mockup/useMockupTechniques', () => ({
+vi.mock('@/hooks/mockup', () => ({
   useProductCustomizationOptionsForMockup: () => ({ data: null, isLoading: false }),
 }));
 

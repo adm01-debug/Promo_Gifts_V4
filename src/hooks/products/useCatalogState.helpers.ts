@@ -8,7 +8,6 @@ import { SORT_OPTIONS } from '@/constants/filters';
 import type { Product } from '@/types/product-catalog';
 import type { FilterState } from '@/components/filters/FilterPanel';
 import type { NavigateFunction } from 'react-router-dom';
-import { countAttributeFilters } from '@/components/filters/filter-panel/attributeFilters';
 
 export type ViewMode = 'grid' | 'list' | 'table';
 export type SortOption =
@@ -137,7 +136,7 @@ export function countActiveFilters(filters: FilterState): number {
   if (filters.minStock > 0) count += 1;
   // BUG-TECHNIQUES-COUNT FIX: técnicas selecionadas não eram contadas no badge global.
   if (filters.techniques?.length) count += filters.techniques.length;
-  return count + countAttributeFilters(filters);
+  return count;
 }
 
 // ============================================

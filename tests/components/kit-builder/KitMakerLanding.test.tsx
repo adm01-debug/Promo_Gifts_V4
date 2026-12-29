@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dbInvoke } from '@/lib/db/postgrest';
 import { KitMakerLanding } from '@/components/kit-builder/KitMakerLanding';
+import type { KitBox, KitItem } from '@/lib/kit-builder';
 
 vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: vi.fn() }));
 
@@ -173,26 +174,63 @@ describe('KitMakerLanding', () => {
     expect(onStart).toHaveBeenNthCalledWith(2, 'box-first', 'manual');
   });
 
-  it('"Ver todos" dos destaques abre os modelos, não a biblioteca pessoal', async () => {
-    vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });
-    renderLanding();
-
-    expect(await screen.findByRole('link', { name: /ver todos/i })).toHaveAttribute(
-      'href',
-      '/meus-kits?tab=suggested',
-    );
-  });
-
-  it('hides the showcase when there is no active featured kit', async () => {
+  it('has a truthful empty-state when the catalog has no highlighted product', async () => {
     templateState.templates = [];
     vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });
     renderLanding();
 
-    await waitFor(() =>
-      expect(screen.queryByRole('heading', { name: 'Kits em destaque' })).not.toBeInTheDocument(),
+    expect(
+      await screen.findByText('Os destaques ainda não foram definidos no catálogo.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /abrir biblioteca/i })).toHaveAttribute(
+      'href',
+      '/meus-kits',
     );
-    expect(screen.queryByRole('button', { name: /montar este kit/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /começar pelos itens/i })).toBeInTheDocument();
+  });
+
+  it('derives usable catalog compositions when the canonical template table is empty', async () => {
+    templateState.templates = [];
+    vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });
+    const onApplyAISuggestion = vi.fn();
+    const catalogItem = {
+      id: 'item-1',
+      name: 'Caderno corporativo',
+      sku: 'CAD-1',
+      imageUrl: 'https://cdn.example.test/caderno.jpg',
+      price: 30,
+      width: 10,
+      height: 2,
+      depth: 10,
+      volume: 200,
+      dimensionsKnown: true,
+      quantity: 1,
+    } satisfies KitItem;
+    const catalogBox = {
+      id: 'box-1',
+      name: 'Caixa presente',
+      sku: 'CX-1',
+      imageUrl: 'https://cdn.example.test/box.jpg',
+      price: 15,
+      internalWidth: 20,
+      internalHeight: 10,
+      internalDepth: 20,
+      internalVolume: 4_000,
+      dimensionsKnown: true,
+    } satisfies KitBox;
+    renderLanding({
+      aiCatalogItems: [catalogItem],
+      aiCatalogBoxes: [catalogBox],
+      onApplyAISuggestion,
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: /montar este kit/i }));
+    expect(onApplyAISuggestion).toHaveBeenCalledWith(
+      expect.objectContaining({ kit_type: 'montado' }),
+      expect.objectContaining({
+        box: catalogBox,
+        items: [expect.objectContaining({ id: 'item-1' })],
+      }),
+    );
   });
 
   it('keeps both journeys available and offers a retry when featured catalog data cannot be read', async () => {

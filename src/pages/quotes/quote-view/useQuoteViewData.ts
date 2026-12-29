@@ -19,8 +19,6 @@ import {
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { roundMoney } from '@/lib/money';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
-import { useQuoteSeller } from '@/hooks/quotes/useQuoteSeller';
-import { isOnRequest } from '@/lib/sourced-item/item';
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
 
@@ -50,7 +48,7 @@ async function withQuoteLoadTimeout<T>(promise: Promise<T>): Promise<T> {
 
 export function useQuoteViewData(id: string | undefined) {
   const { fetchQuote, logQuoteHistory, duplicateQuote, deleteQuote } = useQuotes();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [isLoadingQuote, setIsLoadingQuote] = useState(true);
@@ -59,7 +57,6 @@ export function useQuoteViewData(id: string | undefined) {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
-  const { name: sellerName, email: sellerEmail } = useQuoteSeller(quote?.seller_id);
   // Dois destinos proprios (o Bitrix24 saiu): CRM Promo e Promo Champions.
   const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
   const isSyncing = syncingTarget !== null;
@@ -162,8 +159,8 @@ export function useQuoteViewData(id: string | undefined) {
         cnpj: clientCnpj,
       },
       seller: {
-        name: sellerName,
-        email: sellerEmail,
+        name: profile?.full_name || user?.email || 'Vendedor',
+        email: user?.email || undefined,
         // Profile has no signature URL field; left undefined until one exists.
         signatureUrl: undefined,
       },
@@ -177,10 +174,8 @@ export function useQuoteViewData(id: string | undefined) {
         colorHex: item.color_hex || undefined,
         quantity: item.quantity,
         unitPrice: item.unit_price,
-        priceOnRequest: isOnRequest(item),
         color: item.color_name || undefined,
         imageUrl: item.product_image_url || undefined,
-        mockupPaths: item.mockup_urls?.length ? item.mockup_urls : undefined,
         bitrix_product_id: item.bitrix_product_id ?? null,
         kit_group_id: item.kit_group_id || null,
         kit_name: item.kit_name || null,
@@ -205,7 +200,6 @@ export function useQuoteViewData(id: string | undefined) {
       shippingType: quote.shipping_type || undefined,
       total: displayTotal,
       notes: quote.notes || undefined,
-      paymentMethod: quote.payment_method || undefined,
       paymentTerms: quote.payment_terms || undefined,
       deliveryTime: quote.delivery_time || undefined,
       freightPlan: quote.freight_plan ? parseStoredFreightPlan(quote.freight_plan) : null,
@@ -213,7 +207,7 @@ export function useQuoteViewData(id: string | undefined) {
       // Sem empresa escolhida = null: o rodapé sai sem CNPJ e sem razão social.
       issuer: issuerCompany.issuer,
     };
-  }, [quote, sellerName, sellerEmail, clientCnpj, issuerCompany.issuer]);
+  }, [quote, user, profile, clientCnpj, issuerCompany.issuer]);
 
   // ── Action Handlers ──
   const handleDownloadPDF = async () => {
@@ -235,22 +229,22 @@ export function useQuoteViewData(id: string | undefined) {
     }
   };
 
-  const internalLink = useMemo(
+  const approvalLink = useMemo(
     () => (quote ? `${window.location.origin}/orcamentos/${quote.id}` : null),
     [quote],
   );
 
   const handleShareLink = () => {
-    if (!internalLink) return;
+    if (!approvalLink) return;
     void navigator.clipboard
-      .writeText(internalLink)
+      .writeText(approvalLink)
       .then(() => toast.success('Link copiado!'))
       .catch(() => toast.error('Não foi possível copiar o link'));
   };
 
   const handleWhatsAppShare = () => {
     if (!quote) return;
-    window.open(buildWhatsAppUrl(quote), '_blank');
+    window.open(buildWhatsAppUrl(quote, approvalLink), '_blank');
     toast.success('WhatsApp aberto!');
   };
 
@@ -341,7 +335,7 @@ export function useQuoteViewData(id: string | undefined) {
     syncingTarget,
     proposalData,
     issuerCompany,
-    internalLink,
+    approvalLink,
     // Actions
     handleDownloadPDF,
     handleWhatsAppShare,

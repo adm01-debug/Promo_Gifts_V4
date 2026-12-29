@@ -112,7 +112,7 @@ vi.mock("../_shared/ai-usage.ts", () => ({
     h.quotaCalls.push({ userId, functionName, model });
     return h.quota;
   },
-  finishAiUsage: async (_logId: string | undefined, params: Record<string, unknown>) => {
+  logAiUsage: async (params: Record<string, unknown>) => {
     h.usage.push(params);
   },
   QuotaExceededError: class QuotaExceededError extends Error {},
@@ -278,11 +278,11 @@ describe("F-08 — index.ts usa os helpers SSOT", () => {
     expect(SRC).toMatch(/return new Response\(rateLimited\.body, \{ status: rateLimited\.status, headers \}\)/);
   });
 
-  it("reserva quota (acquire_ai_quota) e registra consumo (finishAiUsage)", () => {
-    expect(SRC).toContain("import { acquireAiQuota, finishAiUsage } from '../_shared/ai-usage.ts'");
+  it("reserva quota (acquire_ai_quota) e registra consumo (logAiUsage)", () => {
+    expect(SRC).toContain("import { acquireAiQuota, logAiUsage } from '../_shared/ai-usage.ts'");
     expect(SRC).toMatch(/acquireAiQuota\(auth\.userId, AI_FUNCTION_NAME, DEEPSEEK_MODEL\)/);
     expect(SRC).toMatch(/if \(!quota\.allowed\)/);
-    expect(SRC).toMatch(/finishAiUsage\(usageLogId, \{/);
+    expect(SRC).toMatch(/logAiUsage\(\{/);
     expect(SRC).toMatch(/status:\s*'success',/);
   });
 });

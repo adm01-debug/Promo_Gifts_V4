@@ -18,7 +18,7 @@ export function EnhancedSpotlight() {
   const [recentActions, setRecentActions] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  const { isDev, isAdmin, isSupervisorOrAbove } = useAuth();
+  const { isDev, isAdmin } = useAuth();
   const onboarding = useOptionalOnboardingContext();
 
   const handleRestartTour = () => {
@@ -48,9 +48,9 @@ export function EnhancedSpotlight() {
   const items: SpotlightItem[] = useMemo(() => {
     const all = buildSpotlightItems(navigate, handleRestartTour);
     // Esconde itens cujas rotas exigem papel que o usuário não tem.
-    return filterByRoutePermission(all, (i) => i.path, { isDev, isAdmin, isSupervisorOrAbove });
+    return filterByRoutePermission(all, (i) => i.path, { isDev, isAdmin });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigate, isDev, isAdmin, isSupervisorOrAbove]);
+  }, [navigate, isDev, isAdmin]);
 
   // O(1) lookup map — recomputed only when items list changes, not on every keystroke.
   const itemsById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);

@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { KitAIPromptDialog } from '@/components/kit-builder/KitAIPromptDialog';
+import { FavoriteToggleButton } from '@/components/kit-builder/FavoriteToggleButton';
 import { KitOccasionSelector, type Occasion } from '@/components/kit-builder/KitOccasionSelector';
 import { dbInvoke } from '@/lib/db/postgrest';
 import {
@@ -41,8 +42,6 @@ interface KitMakerLandingProps {
     requestedQuantity?: number,
   ) => void;
   onOpenTutorial?: () => void;
-  onRequestCatalog?: () => void;
-  isLoadingCatalog?: boolean;
 }
 
 interface FeaturedProduct {
@@ -189,8 +188,6 @@ export function KitMakerLanding({
   aiCatalogItems,
   aiCatalogBoxes,
   onOpenTutorial,
-  onRequestCatalog,
-  isLoadingCatalog,
 }: KitMakerLandingProps) {
   const navigate = useNavigate();
   const {
@@ -211,8 +208,6 @@ export function KitMakerLanding({
     featuredKits.length === 0 && (Boolean(templatesError) || hasLandingCatalogError);
   const isFeaturedCatalogLoading =
     isLoadingFeatured || (featuredKits.length === 0 && isLoadingLandingCatalog);
-  // Sem kit em destaque ativo a vitrine some; carregando ou com erro, ela aparece.
-  const showFeatured = isFeaturedCatalogLoading || hasFeaturedError || featuredKits.length > 0;
   const catalogCompositions = useMemo(
     () => resolveKitAICompositions(CATALOG_HIGHLIGHT_BRIEF, aiCatalogItems, aiCatalogBoxes),
     [aiCatalogBoxes, aiCatalogItems],
@@ -388,148 +383,156 @@ export function KitMakerLanding({
         ))}
       </section>
 
-      {showFeatured && (
-        <section aria-labelledby="kits-em-destaque">
-          <div className="mb-3 flex items-end justify-between gap-4">
-            <div>
-              <h2 id="kits-em-destaque" className="font-display text-xl font-bold">
-                Kits em destaque
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Inspire-se com combinações do catálogo atual.
-              </p>
-            </div>
-            <Button variant="link" className="px-0" asChild>
-              <Link to="/meus-kits?tab=suggested">
-                Ver todos <ArrowRight className="ml-1 h-4 w-4" />
-              </Link>
-            </Button>
+      <section aria-labelledby="kits-em-destaque">
+        <div className="mb-3 flex items-end justify-between gap-4">
+          <div>
+            <h2 id="kits-em-destaque" className="font-display text-xl font-bold">
+              Kits em destaque
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Inspire-se com combinações do catálogo atual.
+            </p>
           </div>
-          {isFeaturedCatalogLoading ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} className="h-48 rounded-xl" />
-              ))}
-            </div>
-          ) : hasFeaturedError ? (
-            <Card role="alert" className="border-destructive/30 bg-destructive/5">
-              <CardContent className="flex flex-col items-start gap-2 p-5 text-sm">
-                <span className="font-medium">
-                  Não foi possível carregar os destaques do catálogo.
-                </span>
-                <span className="text-muted-foreground">
-                  Verifique seu acesso e tente novamente. Você ainda pode iniciar a montagem pelos
-                  dois fluxos acima.
-                </span>
-                <Button variant="outline" size="sm" onClick={handleRetryFeatured}>
-                  Tentar novamente
-                </Button>
-              </CardContent>
-            </Card>
-          ) : featuredKits.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {featuredKits.slice(0, 5).map((kit) => {
-                const image = kit.cover_image_url;
-                const itemsCount = Array.isArray(kit.items_data) ? kit.items_data.length : 0;
-                return (
-                  <Card key={kit.id} className="group overflow-hidden border-border/60 bg-card">
-                    <div className="relative aspect-[16/9] overflow-hidden bg-muted/50">
-                      {image ? (
-                        <img
-                          src={image}
-                          alt={`Kit ${kit.name}`}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <Boxes className="h-10 w-10 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                    <CardContent className="space-y-3 p-4">
-                      <div>
-                        <p className="line-clamp-1 font-semibold">{kit.name}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {kit.category} · {itemsCount} {itemsCount === 1 ? 'item' : 'itens'}
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-primary">
-                          {formatCurrency(Number(kit.total_price))}
-                        </p>
+          <Button variant="link" className="px-0" asChild>
+            <Link to="/meus-kits">
+              Ver todos <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+        {isFeaturedCatalogLoading ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-48 rounded-xl" />
+            ))}
+          </div>
+        ) : hasFeaturedError ? (
+          <Card role="alert" className="border-destructive/30 bg-destructive/5">
+            <CardContent className="flex flex-col items-start gap-2 p-5 text-sm">
+              <span className="font-medium">
+                Não foi possível carregar os destaques do catálogo.
+              </span>
+              <span className="text-muted-foreground">
+                Verifique seu acesso e tente novamente. Você ainda pode iniciar a montagem pelos
+                dois fluxos acima.
+              </span>
+              <Button variant="outline" size="sm" onClick={handleRetryFeatured}>
+                Tentar novamente
+              </Button>
+            </CardContent>
+          </Card>
+        ) : featuredKits.length > 0 ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {featuredKits.slice(0, 5).map((kit) => {
+              const image = kit.cover_image_url;
+              const itemsCount = Array.isArray(kit.items_data) ? kit.items_data.length : 0;
+              return (
+                <Card key={kit.id} className="group overflow-hidden border-border/60 bg-card">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-muted/50">
+                    {image ? (
+                      <img
+                        src={image}
+                        alt={`Kit ${kit.name}`}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <Boxes className="h-10 w-10 text-muted-foreground" />
                       </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="w-full"
-                        disabled={isCloning}
-                        onClick={() => handleUseTemplate(kit).catch(() => undefined)}
-                      >
-                        Usar template <ArrowRight className="ml-1 h-4 w-4" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : catalogCompositions.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {catalogCompositions.map((composition) => {
-                const image = composition.items.find((item) => item.imageUrl)?.imageUrl;
-                return (
-                  <Card
-                    key={composition.id}
-                    className="group overflow-hidden border-border/60 bg-card"
-                  >
-                    <div className="relative aspect-[16/9] overflow-hidden bg-muted/50">
-                      {image ? (
-                        <img
-                          src={image}
-                          alt={composition.name}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <Boxes className="h-10 w-10 text-muted-foreground" />
-                        </div>
-                      )}
+                    )}
+                    <FavoriteToggleButton
+                      productId={kit.id}
+                      productName={kit.name}
+                      className="absolute right-2 top-2 bg-background/80 backdrop-blur-sm hover:bg-background"
+                    />
+                  </div>
+                  <CardContent className="space-y-3 p-4">
+                    <div>
+                      <p className="line-clamp-1 font-semibold">{kit.name}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {kit.category} · {itemsCount} {itemsCount === 1 ? 'item' : 'itens'}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-primary">
+                        {formatCurrency(Number(kit.total_price))}
+                      </p>
                     </div>
-                    <CardContent className="space-y-3 p-4">
-                      <div>
-                        <p className="line-clamp-1 font-semibold">{composition.name}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Catálogo atual · {composition.items.length}{' '}
-                          {composition.items.length === 1 ? 'item' : 'itens'} + caixa
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-primary">
-                          {formatCurrency(composition.unitPrice)} / kit
-                        </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="w-full"
+                      disabled={isCloning}
+                      onClick={() => handleUseTemplate(kit).catch(() => undefined)}
+                    >
+                      Usar template <ArrowRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        ) : catalogCompositions.length > 0 ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {catalogCompositions.map((composition) => {
+              const image = composition.items.find((item) => item.imageUrl)?.imageUrl;
+              return (
+                <Card
+                  key={composition.id}
+                  className="group overflow-hidden border-border/60 bg-card"
+                >
+                  <div className="relative aspect-[16/9] overflow-hidden bg-muted/50">
+                    {image ? (
+                      <img
+                        src={image}
+                        alt={composition.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <Boxes className="h-10 w-10 text-muted-foreground" />
                       </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="w-full"
-                        onClick={() => onApplyAISuggestion(CATALOG_HIGHLIGHT_BRIEF, composition)}
-                      >
-                        Montar este kit <ArrowRight className="ml-1 h-4 w-4" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-start gap-2 p-5 text-sm text-muted-foreground">
-                <span>Os destaques ainda não foram definidos no catálogo.</span>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/meus-kits">Abrir biblioteca</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-        </section>
-      )}
+                    )}
+                    <FavoriteToggleButton
+                      productId={composition.id}
+                      productName={composition.name}
+                      className="absolute right-2 top-2 bg-background/80 backdrop-blur-sm hover:bg-background"
+                    />
+                  </div>
+                  <CardContent className="space-y-3 p-4">
+                    <div>
+                      <p className="line-clamp-1 font-semibold">{composition.name}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Catálogo atual · {composition.items.length}{' '}
+                        {composition.items.length === 1 ? 'item' : 'itens'} + caixa
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-primary">
+                        {formatCurrency(composition.unitPrice)} / kit
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => onApplyAISuggestion(CATALOG_HIGHLIGHT_BRIEF, composition)}
+                    >
+                      Montar este kit <ArrowRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="border-dashed">
+            <CardContent className="flex flex-col items-start gap-2 p-5 text-sm text-muted-foreground">
+              <span>Os destaques ainda não foram definidos no catálogo.</span>
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/meus-kits">Abrir biblioteca</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </section>
 
       <KitOccasionSelector value={occasion} onChange={onOccasionChange} />
 
@@ -552,8 +555,6 @@ export function KitMakerLanding({
             catalogItems={aiCatalogItems}
             catalogBoxes={aiCatalogBoxes}
             onApply={onApplyAISuggestion}
-            onOpen={onRequestCatalog}
-            catalogLoading={isLoadingCatalog}
           />
         </CardContent>
       </Card>

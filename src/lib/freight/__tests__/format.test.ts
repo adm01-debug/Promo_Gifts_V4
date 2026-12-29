@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { formatPlanForClient, formatWeight } from '../format';
+import { formatPlanForClient } from '../format';
 import { planFreight, type PlanOptions } from '../planFreight';
 import { CAIXAS_PADRAO, CAIXA_G, CAIXA_M, CAIXA_P, SETTINGS_PADRAO } from './fixtures/boxes';
 import { LINHA_BARRA_61, LINHA_CADERNETA, LINHA_SEM_PESO } from './fixtures/items';
@@ -80,15 +80,5 @@ describe('formatPlanForClient', () => {
     const plan = planFreight(inputs, CAIXAS_PADRAO, OPCOES, SETTINGS_PADRAO);
 
     expect(formatPlanForClient(plan)).toBe('');
-  });
-});
-
-describe('formatWeight', () => {
-  it.each([
-    [708, '708 g'],
-    [999.6, '1,0 kg'],
-    [30_000, '30,0 kg'],
-  ])('%s g é escrito como %s', (grams, texto) => {
-    expect(formatWeight(grams)).toBe(texto);
   });
 });

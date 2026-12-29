@@ -31,9 +31,6 @@ export interface SavedMockupProject {
   saveFailure: { url: string; area: PersonalizationArea } | null;
   /** Registra o fim de uma gravação; sem `recordId` ela falhou. */
   recordSave: (url: string, area: PersonalizationArea, recordId: string | null) => void;
-  /** Registro gravado de cada imagem (lote e regeração gravam mais de uma). */
-  recordIds: ReadonlyMap<string, string>;
-  rememberRecord: (url: string, recordId: string) => void;
   projectResetCount: number;
   setProjectResetCount: Dispatch<SetStateAction<number>>;
   /** Abre OUTRO projeto: descarta o registro gravado e o resultado preservado. */
@@ -47,11 +44,6 @@ export function useSavedMockupProject(): SavedMockupProject {
   const [lastSavedArea, setLastSavedArea] = useState<PersonalizationArea | null>(null);
   const [saveFailure, setSaveFailure] = useState<SavedMockupProject['saveFailure']>(null);
   const [projectResetCount, setProjectResetCount] = useState(0);
-  const [recordIds, setRecordIds] = useState<ReadonlyMap<string, string>>(new Map());
-
-  const rememberRecord = useCallback<SavedMockupProject['rememberRecord']>((url, recordId) => {
-    setRecordIds((prev) => new Map(prev).set(url, recordId));
-  }, []);
 
   const recordSave = useCallback<SavedMockupProject['recordSave']>((url, area, recordId) => {
     setSaveFailure(recordId ? null : { url, area });
@@ -83,8 +75,6 @@ export function useSavedMockupProject(): SavedMockupProject {
       setLastSavedArea,
       saveFailure,
       recordSave,
-      recordIds,
-      rememberRecord,
       projectResetCount,
       setProjectResetCount,
       resetProjectIdentity,
@@ -96,8 +86,6 @@ export function useSavedMockupProject(): SavedMockupProject {
       lastSavedArea,
       saveFailure,
       recordSave,
-      recordIds,
-      rememberRecord,
       projectResetCount,
       resetProjectIdentity,
     ],

@@ -50,8 +50,8 @@ vi.mock('@/lib/env/supabase-placeholder', () => ({
   isSupabaseLighthousePlaceholder: () => true,
 }));
 
-vi.mock('@/components/auth/SocialLoginSection', () => ({
-  SocialLoginSection: () => <div data-testid="social-login-stub" />,
+vi.mock('@/components/auth/SocialLoginButtons', () => ({
+  SocialLoginButtons: () => <div data-testid="social-login-stub" />,
 }));
 
 vi.mock('@/components/auth/ForgotPasswordForm', () => ({

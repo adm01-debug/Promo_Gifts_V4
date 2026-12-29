@@ -20,7 +20,7 @@
 
 ## Incidente de segurança
 
-Notificação ANPD/titulares conforme art. 48: avaliação em até 2 dias úteis pelo time de engenharia + PO. Template em `docs/POSTMORTEM_TEMPLATE.md`.
+Notificação ANPD/titulares conforme art. 48: avaliação em até 2 dias úteis pelo time de engenharia + PO. Template em `docs/templates/POST_MORTEM_TEMPLATE.md`.
 
 ## Operadores
 

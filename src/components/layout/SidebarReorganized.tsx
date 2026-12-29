@@ -45,11 +45,7 @@ import {
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
 import { useNavShortcuts } from './sidebar/useNavShortcuts';
-import {
-  isDevOnlyPath,
-  isAdminOnlyPath,
-  isStrictAdminPath,
-} from '@/lib/navigation/restricted-routes';
+import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
 interface SidebarProps {
@@ -84,7 +80,7 @@ const navGroups: NavGroup[] = [
         icon: AlarmClock,
         label: 'Follow-ups',
         href: '/orcamentos/follow-ups',
-        tooltip: 'Veja quais propostas o cliente ainda não respondeu e cobre o retorno.',
+        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
       },
       {
         icon: Briefcase,
@@ -144,7 +140,7 @@ const navGroups: NavGroup[] = [
         icon: FolderOpen,
         label: 'Coleções',
         href: '/colecoes',
-        tooltip: 'Organize seleções de produtos por cliente, campanha ou tema.',
+        tooltip: 'Organize seleções de produtos por cliente, campanha ou tema e compartilhe.',
       },
       {
         icon: CalendarDays,
@@ -281,9 +277,7 @@ export const SidebarReorganized = React.memo(
       });
     }, [location.pathname]);
 
-    // isAdmin = is_admin() (dev/admin/manager); a área admin e o badge de descontos são
-    // de supervisor ou acima (discount_approval_requests libera supervisor).
-    const { isAdmin, isDev, isSupervisorOrAbove, rolesLoaded } = useAuth();
+    const { isAdmin, isDev, rolesLoaded } = useAuth();
     const isMobile = useMediaQuery('(max-width: 1023px)');
 
     // BUG-SIDEBAR-ABORT FIX (2026-06-23):
@@ -295,7 +289,7 @@ export const SidebarReorganized = React.memo(
       queryKey: PENDING_DISCOUNT_APPROVALS_QUERY_KEY,
       queryFn: async () => {
         const { count } = await supabase
-          // rls-allow: admin-only badge query, guarded by `enabled: isSupervisorOrAbove`
+          // rls-allow: admin-only badge query, guarded by `enabled: isAdmin`
           .from('discount_approval_requests')
           // GET em vez de HEAD: evita 503/console noise em proxies/CDNs que
           // tratam HEAD de PostgREST de forma inconsistente.
@@ -304,7 +298,7 @@ export const SidebarReorganized = React.memo(
           .limit(1);
         return count || 0;
       },
-      enabled: rolesLoaded && Boolean(isSupervisorOrAbove), // rolesLoaded garante JWT pronto — FIX 2026-06-18 BUG-DAR-401
+      enabled: rolesLoaded && Boolean(isAdmin), // rolesLoaded garante JWT pronto — FIX 2026-06-18 BUG-DAR-401
       // Etapa 090 / ACH-037: mesma chave e mesmas opcoes do DiscountApprovalHeaderBadge.
       // Antes eram 30 s aqui e 60 s no header — mas com queryKey igual o React Query ja
       // compartilha UM observer, entao o intervalo efetivo passa a ser o do header (60 s).
@@ -317,8 +311,8 @@ export const SidebarReorganized = React.memo(
     });
 
     const enrichedNavGroups = useMemo(
-      () => withPendingApprovalBadge(navGroups, pendingApprovalCount, Boolean(isSupervisorOrAbove)),
-      [isSupervisorOrAbove, pendingApprovalCount],
+      () => withPendingApprovalBadge(navGroups, pendingApprovalCount, Boolean(isAdmin)),
+      [isAdmin, pendingApprovalCount],
     );
 
     const toggleCollapse = () => setIsCollapsed((c) => !c);
@@ -345,13 +339,12 @@ export const SidebarReorganized = React.memo(
       (item: { href?: string; adminOnly?: boolean; devOnly?: boolean }): boolean => {
         const href = item.href ?? '';
         if (item.devOnly && !isDev) return false;
-        if (item.adminOnly && !isSupervisorOrAbove) return false;
+        if (item.adminOnly && !isAdmin) return false;
         if (href && isDevOnlyPath(href) && !isDev) return false;
-        if (href && isStrictAdminPath(href) && !isAdmin && !isDev) return false;
-        if (href && isAdminOnlyPath(href) && !isSupervisorOrAbove) return false;
+        if (href && isAdminOnlyPath(href) && !isAdmin) return false;
         return true;
       },
-      [isDev, isAdmin, isSupervisorOrAbove],
+      [isDev, isAdmin],
     );
 
     const filteredGroups = useMemo(
@@ -360,7 +353,7 @@ export const SidebarReorganized = React.memo(
           .filter((g) => {
             // Se ogropo for de Insights, ele é visível para todos os usuários autenticados
             if (g.id === 'intelligence') return true;
-            return (!g.adminOnly || isSupervisorOrAbove) && (!g.devOnly || isDev);
+            return (!g.adminOnly || isAdmin) && (!g.devOnly || isDev);
           })
           .map((g) => ({
             ...g,
@@ -370,7 +363,7 @@ export const SidebarReorganized = React.memo(
             })),
           }))
           .filter((g) => g.items.length > 0),
-      [isSupervisorOrAbove, isDev, enrichedNavGroups, isItemVisible],
+      [isAdmin, isDev, enrichedNavGroups, isItemVisible],
     );
 
     return (

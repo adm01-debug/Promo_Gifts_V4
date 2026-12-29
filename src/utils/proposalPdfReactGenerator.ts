@@ -13,23 +13,14 @@ const getJsPDF = () => import('jspdf').then((m) => m.jsPDF);
 const getHtml2Canvas = () => import('html2canvas').then((m) => m.default);
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { toast } from 'sonner';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { PropostaComercialTailwind } from '@/components/pdf/PropostaComercialTailwind';
-import { embedProposalMockups } from '@/lib/quotes/proposalMockups';
 
 export async function generateProposalPDFv2(
   data: ProposalTemplateData,
   options?: { isDraft?: boolean },
 ): Promise<Blob> {
-  const [jsPDF, html2canvas, mockups] = await Promise.all([
-    getJsPDF(),
-    getHtml2Canvas(),
-    embedProposalMockups(data),
-  ]);
-  if (mockups.failed > 0) {
-    toast.warning(`${mockups.failed} mockup(s) anexado(s) não abriram e ficaram fora da proposta`);
-  }
+  const [jsPDF, html2canvas] = await Promise.all([getJsPDF(), getHtml2Canvas()]);
 
   const container = document.createElement('div');
   container.style.position = 'fixed';
@@ -48,7 +39,7 @@ export async function generateProposalPDFv2(
 
     root.render(
       React.createElement(PropostaComercialTailwind, {
-        data: mockups.data,
+        data,
         ref: templateRef,
         isDraft: options?.isDraft || false,
       }),

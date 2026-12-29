@@ -9,7 +9,6 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { toast } from 'sonner';
 import { useMockupGenerator } from '../useMockupGenerator';
 
 const mocks = vi.hoisted(() => ({
@@ -302,31 +301,6 @@ describe('Q16 — timeout único e cancelamento da geração de mockup', () => {
       await generation;
     });
 
-    expect(mocks.insertMockup).not.toHaveBeenCalled();
-  });
-
-  it('(5) Cancelar aborta a chamada, libera a tela e não vira erro', async () => {
-    const { result } = await setupReadyToGenerate();
-
-    let generation: Promise<unknown> = Promise.resolve();
-    act(() => {
-      generation = result.current.generateMockup();
-    });
-    await waitFor(() => expect(mocks.invokeEdge).toHaveBeenCalledTimes(1));
-
-    act(() => {
-      result.current.cancelGeneration();
-    });
-    expect(edgeOptions().signal?.aborted).toBe(true);
-
-    await act(async () => {
-      resolveEdge?.(edgeSuccess());
-      await generation;
-    });
-
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.generationError).toBeNull();
-    expect(toast.error).not.toHaveBeenCalled();
     expect(mocks.insertMockup).not.toHaveBeenCalled();
   });
 });

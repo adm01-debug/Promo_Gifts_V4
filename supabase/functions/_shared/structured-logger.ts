@@ -30,7 +30,6 @@
 
 import { REQUEST_ID_HEADER } from "./request-id.ts";
 import { isSensitiveLogKey, maskLogText, safeErrorFields } from "./log-safety.ts";
-import { reportServerError } from "./error-report.ts";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -143,9 +142,6 @@ export function createStructuredLogger(init: StructuredLoggerInit): StructuredLo
     }
   }
 
-  // Último `log.error` do request: é o detalhe que acompanha o 5xx no rastreador.
-  let lastError: { event: string; fields?: Record<string, unknown> } | undefined;
-
   const make = (extraBase: Record<string, unknown>): StructuredLogger => {
     const merged = { ...base, ...extraBase };
     const self: StructuredLogger = {
@@ -155,10 +151,7 @@ export function createStructuredLogger(init: StructuredLoggerInit): StructuredLo
       debug: (event, fields) => emit("debug", init.fn, init.requestId, event, merged, fields, startedAt),
       info: (event, fields) => emit("info", init.fn, init.requestId, event, merged, fields, startedAt),
       warn: (event, fields) => emit("warn", init.fn, init.requestId, event, merged, fields, startedAt),
-      error: (event, fields) => {
-        lastError = { event, fields };
-        emit("error", init.fn, init.requestId, event, merged, fields, startedAt);
-      },
+      error: (event, fields) => emit("error", init.fn, init.requestId, event, merged, fields, startedAt),
       respond: (res: Response) => {
         const headers = new Headers(res.headers);
         if (!headers.has(REQUEST_ID_HEADER)) headers.set(REQUEST_ID_HEADER, init.requestId);
@@ -168,13 +161,6 @@ export function createStructuredLogger(init: StructuredLoggerInit): StructuredLo
           status: res.status,
           duration_ms: Date.now() - startedAt,
         }, startedAt);
-        reportServerError({
-          fn: init.fn,
-          status: res.status,
-          requestId: init.requestId,
-          error: lastError?.fields?.err ?? lastError?.fields?.error,
-          extra: lastError ? { event: lastError.event, ...lastError.fields } : undefined,
-        });
         return wrapped;
       },
       child: (extra) => make({ ...extraBase, ...extra }),

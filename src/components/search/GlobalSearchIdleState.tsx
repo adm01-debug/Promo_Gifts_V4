@@ -11,7 +11,6 @@ import {
   NavCard,
   type QuickAction,
 } from './GlobalSearchHelpers';
-import { CategoryIcon } from '@/components/ui/CategoryIcon';
 
 /* ── Main Idle State Component ── */
 interface GlobalSearchIdleStateProps {
@@ -238,7 +237,7 @@ export function GlobalSearchIdleState({
                 whileTap={{ scale: 0.95 }}
                 className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-all duration-150 [background-color:hsl(var(--command-surface-raised))] [border-color:hsl(var(--command-border))] [color:hsl(var(--command-text-muted))] hover:text-foreground hover:shadow-sm hover:[background-color:hsl(var(--command-surface-soft))] hover:[border-color:hsl(var(--command-border-strong))]"
               >
-                <CategoryIcon value={qs.icon} className="opacity-70" />
+                <span className="text-sm leading-none opacity-70">{qs.icon}</span>
                 <span>{qs.label}</span>
               </motion.button>
             ))}

@@ -60,12 +60,6 @@ const RecurringErrorsCard = lazy(() =>
   })),
 );
 
-const FreightPlanTelemetryCard = lazy(() =>
-  import('@/components/admin/telemetry/FreightPlanTelemetryCard').then((m) => ({
-    default: m.FreightPlanTelemetryCard,
-  })),
-);
-
 export function LiveSurfacesSection() {
   return (
     <>
@@ -119,13 +113,6 @@ export function LiveSurfacesSection() {
       <SectionErrorBoundary section="telemetry.RecurringErrorsCard" label="erros recorrentes">
         <Suspense fallback={<CardSkeleton height={120} label="Carregando erros recorrentes" />}>
           <RecurringErrorsCard />
-        </Suspense>
-      </SectionErrorBoundary>
-
-      {/* Plano de volumes do frete: cobertura por origem e falta de medidas no cadastro */}
-      <SectionErrorBoundary section="telemetry.FreightPlanTelemetryCard" label="plano de frete">
-        <Suspense fallback={<CardSkeleton height={220} label="Carregando plano de frete" />}>
-          <FreightPlanTelemetryCard />
         </Suspense>
       </SectionErrorBoundary>
     </>

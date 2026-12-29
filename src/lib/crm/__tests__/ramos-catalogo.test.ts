@@ -127,13 +127,6 @@ describe('validarRamo', () => {
     });
   });
 
-  it('não trunca ordem fracionada nem passa do teto do banco', () => {
-    for (const ordem of ['2.5', '3000000000']) {
-      const resultado = validarRamo(ramoForm({ ordem }), { slugsOcupados: [] });
-      expect(resultado.ok).toBe(false);
-    }
-  });
-
   it('recusa nome vazio, cor fora do hex e ordem inválida', () => {
     const resultado = validarRamo(ramoForm({ nome: '   ', cor: 'azul', ordem: 'abc' }), {
       slugsOcupados: [],

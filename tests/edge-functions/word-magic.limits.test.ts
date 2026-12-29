@@ -15,5 +15,5 @@ it("word-magic tem limite de uso, quota e registro de consumo (F-08)", () => {
   expect(src).toContain("import { applyRateLimit, rateLimiters } from '../_shared/rate-limiter.ts'");
   expect(src).toMatch(/applyRateLimit\(req, rateLimiters\.ai, \(\) => auth\.userId\)/);
   expect(src).toMatch(/acquireAiQuota\(auth\.userId, AI_FUNCTION_NAME, DEEPSEEK_MODEL\)/);
-  expect(src).toMatch(/finishAiUsage\(usageLogId, \{/);
+  expect(src).toMatch(/logAiUsage\(\{/);
 });

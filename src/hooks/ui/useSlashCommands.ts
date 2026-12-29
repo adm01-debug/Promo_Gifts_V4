@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRBAC } from '@/hooks/auth/useRBAC';
-import { DEV_ACCESS_CONTACT_EMAIL } from '@/lib/access/request-dev-access';
 
 export interface CommandDefinition {
   id: string;
@@ -90,10 +89,10 @@ export function useSlashCommands(onClose: () => void) {
           id: 'support',
           command: '/suporte',
           label: 'Abrir Suporte',
-          description: 'Enviar um e-mail para o responsável pelo sistema',
+          description: 'Falar com nosso time de atendimento',
           icon: 'LifeBuoy',
           action: () => {
-            window.location.href = `mailto:${DEV_ACCESS_CONTACT_EMAIL}?subject=${encodeURIComponent('Suporte Promo Gifts')}`;
+            window.open('https://suporte.lovable.app', '_blank');
             onClose();
           },
           keywords: ['ajuda', 'ticket', 'duvida'],

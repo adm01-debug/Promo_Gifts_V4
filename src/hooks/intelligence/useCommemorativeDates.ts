@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
-import { withMovableDates } from '@/lib/dates/withMovableDates';
 // Tipos baseados nas respostas das RPCs
 export interface CommemorativeDate {
   id: string;
@@ -86,8 +85,7 @@ async function callCommemorativeDatesAPI<T>(
 export function useActiveCommemorativeDates() {
   return useQuery({
     queryKey: ['commemorative-dates', 'active'],
-    queryFn: async () =>
-      withMovableDates(await callCommemorativeDatesAPI<CommemorativeDate[]>('get_active_dates')),
+    queryFn: () => callCommemorativeDatesAPI<CommemorativeDate[]>('get_active_dates'),
     staleTime: 1000 * 60 * 5, // 5 minutos
     gcTime: 1000 * 60 * 30, // 30 minutos
   });
@@ -100,12 +98,10 @@ export function useActiveCommemorativeDates() {
 export function useUpcomingCommemorativeDates(daysAhead = 60) {
   return useQuery({
     queryKey: ['commemorative-dates', 'upcoming', daysAhead],
-    queryFn: async () =>
-      withMovableDates(
-        await callCommemorativeDatesAPI<CommemorativeDate[]>('get_upcoming_dates', {
-          days_ahead: daysAhead,
-        }),
-      ),
+    queryFn: () =>
+      callCommemorativeDatesAPI<CommemorativeDate[]>('get_upcoming_dates', {
+        days_ahead: daysAhead,
+      }),
     staleTime: 1000 * 60 * 10, // 10 minutos
     gcTime: 1000 * 60 * 60, // 1 hora
   });

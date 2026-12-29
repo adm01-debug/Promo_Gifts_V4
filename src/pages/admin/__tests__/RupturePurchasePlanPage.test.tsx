@@ -12,9 +12,6 @@ const itensState = { data: undefined as unknown, isLoading: false, error: null a
 const itensSpy = vi.fn();
 
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
-vi.mock('@/components/admin/stock/IntelligenceActionLists', () => ({
-  IntelligenceActionLists: () => null,
-}));
 
 vi.mock('@/hooks/stock/useRupturePurchasePlan', async (importOriginal) => {
   const actual = await importOriginal<PlanModule>();

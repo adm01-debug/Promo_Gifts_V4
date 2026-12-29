@@ -95,20 +95,4 @@ describe('AIMockupAssistant — texto livre responde pela edge mockup-assistant'
     expect(screen.getByText(/Posicione a logo no centro-alto/)).toBeInTheDocument();
     expect(invokeEdge).not.toHaveBeenCalled();
   });
-
-  it('com logo na tela, o botão entrega a posição central ao editor', async () => {
-    const onApplySuggestion = vi.fn();
-    const user = await openAssistant({ hasLogo: true, onApplySuggestion });
-    await user.click(screen.getByRole('button', { name: /Melhor posição/ }));
-    await user.click(screen.getByRole('button', { name: /Centralizar logo/ }));
-
-    expect(onApplySuggestion).toHaveBeenCalledWith({ position: { x: 50, y: 50 } });
-  });
-
-  it('sem logo não há o que aplicar e o botão não aparece', async () => {
-    const user = await openAssistant({ hasLogo: false, onApplySuggestion: vi.fn() });
-    await user.click(screen.getByRole('button', { name: /Melhor posição/ }));
-
-    expect(screen.queryByRole('button', { name: /Centralizar logo/ })).not.toBeInTheDocument();
-  });
 });

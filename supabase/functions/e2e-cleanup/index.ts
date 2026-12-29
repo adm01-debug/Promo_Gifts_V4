@@ -96,7 +96,6 @@ const RATE_LIMIT_WINDOW = Math.max(
 const MOCKUP_BUCKET = 'mockup-assets';
 const MOCKUP_USER_SUBDIRS = ['logos', 'mockups'] as const;
 const STORAGE_LIST_LIMIT = 1000;
-const STORAGE_MAX_PAGES = 100;
 const CLEANUP_PROTOCOL = 'quotes-prefix-v2';
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -210,13 +209,13 @@ Deno.serve(async (req: Request) => {
     }
 
     // 2. Rate limit
-    const rlResult = await castRpcResult<{ data: E2ERateLimitRow[] | null; error: unknown }>(
+    const rlResult = await castRpcResult<{ data: E2ERateLimitRow | null; error: unknown }>(
       supabase.rpc('e2e_cleanup_check_rate_limit', {
         p_key: clientIp,
         p_max: RATE_LIMIT_MAX,
         p_window_seconds: RATE_LIMIT_WINDOW,
         // deno-lint-ignore no-explicit-any
-      }) as unknown as Promise<{ data: E2ERateLimitRow[] | null; error: unknown }>,
+      }) as unknown as Promise<{ data: E2ERateLimitRow | null; error: unknown }>,
     );
     if (rlResult.error) {
       await writeAudit(supabase, {
@@ -230,9 +229,7 @@ Deno.serve(async (req: Request) => {
       });
       return jsonResponse({ ok: false, error: 'Rate limit unavailable' }, 503);
     }
-    // A RPC devolve TABLE: o PostgREST entrega uma lista de linhas.
-    const rateLimit = Array.isArray(rlResult.data) ? rlResult.data[0] : rlResult.data;
-    if (rateLimit && !rateLimit.allowed) {
+    if (rlResult.data && !rlResult.data.allowed) {
       await writeAudit(supabase, {
         email,
         ip: clientIp,
@@ -246,7 +243,7 @@ Deno.serve(async (req: Request) => {
         {
           ok: false,
           error: 'Rate limit exceeded',
-          reset_in_seconds: rateLimit.reset_in_seconds,
+          reset_in_seconds: rlResult.data.reset_in_seconds,
         },
         429,
       );
@@ -501,25 +498,15 @@ Deno.serve(async (req: Request) => {
       const mockupPaths: string[] = [];
       for (const subdir of MOCKUP_USER_SUBDIRS) {
         const prefix = `${userId}/${subdir}`;
-        const errorKey = `storage:${MOCKUP_BUCKET}/${subdir}`;
-        let offset = 0;
-        for (let page = 1; ; page += 1) {
-          const { data: entries, error } = await supabase.storage
-            .from(MOCKUP_BUCKET)
-            .list(prefix, { limit: STORAGE_LIST_LIMIT, offset });
-          if (error) {
-            errors[errorKey] = error.message;
-            break;
-          }
-          if (!entries?.length) break;
-          for (const entry of entries) {
-            if (entry?.name) mockupPaths.push(`${prefix}/${entry.name}`);
-          }
-          offset += entries.length;
-          if (page >= STORAGE_MAX_PAGES) {
-            errors[errorKey] = `listagem excede o limite seguro de ${STORAGE_MAX_PAGES} páginas`;
-            break;
-          }
+        const { data: entries, error } = await supabase.storage
+          .from(MOCKUP_BUCKET)
+          .list(prefix, { limit: STORAGE_LIST_LIMIT });
+        if (error) {
+          errors[`storage:${MOCKUP_BUCKET}/${subdir}`] = error.message;
+          continue;
+        }
+        for (const entry of entries ?? []) {
+          if (entry?.name) mockupPaths.push(`${prefix}/${entry.name}`);
         }
       }
 
@@ -527,18 +514,9 @@ Deno.serve(async (req: Request) => {
         if (dryRun) {
           deleted[`storage:${MOCKUP_BUCKET}`] = mockupPaths.length;
         } else {
-          // O Storage apaga no máximo 1000 objetos por chamada.
-          let removed = 0;
-          for (let start = 0; start < mockupPaths.length; start += STORAGE_LIST_LIMIT) {
-            const batch = mockupPaths.slice(start, start + STORAGE_LIST_LIMIT);
-            const { error } = await supabase.storage.from(MOCKUP_BUCKET).remove(batch);
-            if (error) {
-              errors[`storage:${MOCKUP_BUCKET}`] = error.message;
-              break;
-            }
-            removed += batch.length;
-          }
-          if (removed > 0) deleted[`storage:${MOCKUP_BUCKET}`] = removed;
+          const { error } = await supabase.storage.from(MOCKUP_BUCKET).remove(mockupPaths);
+          if (error) errors[`storage:${MOCKUP_BUCKET}`] = error.message;
+          else deleted[`storage:${MOCKUP_BUCKET}`] = mockupPaths.length;
         }
       }
     }

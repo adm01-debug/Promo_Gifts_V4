@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  capturesStatus,
   countWraparoundStatus,
   deadTupleRatio,
   deadTupleStatus,
@@ -270,22 +269,5 @@ describe('retenção de dados', () => {
     });
     expect(parsed.dead_tuples.map((r) => r.tabela)).toEqual(['stock_snapshots']);
     expect(parsed.retention).toHaveLength(1);
-  });
-});
-
-describe('TOAST e frescor por série', () => {
-  it('TOAST vale pelo tamanho, não pela razão sobre o heap', () => {
-    expect(wraparoundStatus(wrapRow('toast_pct_of_heap', 21700, 1_777_664))).toBe('ok');
-    expect(wraparoundStatus(wrapRow('toast_pct_of_heap', 10, 6 * 1024 ** 3))).toBe('critical');
-  });
-
-  it('captura semanal de quatro dias atrás continua saudável', () => {
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
-
-    expect(
-      capturesStatus({ pgss: daysAgo(4), table_size: daysAgo(0), wraparound: daysAgo(0) }),
-    ).toBe('ok');
-    expect(capturesStatus({ pgss: daysAgo(4), table_size: daysAgo(5) })).toBe('critical');
-    expect(capturesStatus({})).toBe('unknown');
   });
 });

@@ -110,7 +110,6 @@ export function ColorSwatchPicker({
             }`}
             aria-label={swatch.color_name}
             aria-pressed={isActive}
-            data-color-name={swatch.color_name}
           />
         );
       })}

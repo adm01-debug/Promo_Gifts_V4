@@ -17,7 +17,6 @@ import {
   AdminDiagnosticosPage,
   AdminExternalDbPage,
   AdminFreteSettingsPage,
-  AdminSourcedItemPage,
   AdminInfraOpsPage,
   AdminLoginAttemptsPage,
   AdminSessionsPage,
@@ -110,7 +109,6 @@ export const adminRoutes = (
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
-      <Route path="/admin/item-fora-do-catalogo" element={<AdminSourcedItemPage />} />
       <Route path="/admin/permissoes" element={<PermissionsPage />} />
       <Route path="/admin/roles" element={<RolesPage />} />
       <Route path="/admin/role-permissoes" element={<RolePermissionsPage />} />

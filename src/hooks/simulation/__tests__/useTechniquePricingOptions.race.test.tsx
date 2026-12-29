@@ -81,22 +81,3 @@ describe('corrida na busca de tabela de preço (ACH-042)', () => {
     ]);
   });
 });
-
-describe('limpar a seleção com busca pendente', () => {
-  beforeEach(() => {
-    state.calls.length = 0;
-  });
-
-  it('a resposta atrasada não repõe os preços', async () => {
-    const { result, rerender } = renderHook(
-      ({ code }: { code: string | null }) => useTechniquePricingOptions(code),
-      { initialProps: { code: 'TEC-A' as string | null } },
-    );
-
-    rerender({ code: null });
-    await respond(0, [tableRow('tabela-a', 2)]);
-
-    expect(result.current.colorOptions).toEqual([]);
-    expect(result.current.isLoading).toBe(false);
-  });
-});

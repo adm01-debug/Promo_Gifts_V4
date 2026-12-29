@@ -9,14 +9,7 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { Json } from '@/integrations/supabase/types';
 import { calculateTotalKitPrice } from '@/lib/kit-builder/price-calculator';
-import { readKitTemplateOrder, sortByTemplateOrder } from '@/lib/kit-builder/template-showcase';
 import type { KitBox, KitItem, KitPersonalization } from '@/lib/kit-builder/types';
-import {
-  isKitSnapshotSupported,
-  KIT_SNAPSHOT_UNSUPPORTED_MESSAGE,
-  KitSnapshotError,
-  kitSnapshotRefusal,
-} from '@/lib/kit-builder/snapshot/format';
 import type { CustomKitRow } from './useCustomKitPersistence';
 
 export interface KitTemplateRow {
@@ -67,10 +60,7 @@ export function useKitTemplates() {
         .eq('is_active', true)
         .order('usage_count', { ascending: false });
       if (error) throw error;
-      const rows = (data || []) as unknown as KitTemplateRow[];
-      // Destaque sem caixa nem item ainda está sendo montado: não vai para a vitrine.
-      const ready = rows.filter((row) => row.box_data || row.items_data?.length);
-      return sortByTemplateOrder(ready, await readKitTemplateOrder());
+      return (data || []) as unknown as KitTemplateRow[];
     },
     staleTime: 60_000,
   });
@@ -78,9 +68,6 @@ export function useKitTemplates() {
   const cloneMutation = useMutation({
     mutationFn: async (template: KitTemplateRow) => {
       if (!user?.id) throw new Error('Usuário não autenticado');
-      if (!isKitSnapshotSupported(template.personalization_data)) {
-        throw new KitSnapshotError(KIT_SNAPSHOT_UNSUPPORTED_MESSAGE);
-      }
 
       const templatePersonalization = isJsonObject<Partial<KitPersonalization>>(
         template.personalization_data,
@@ -108,10 +95,7 @@ export function useKitTemplates() {
             ? (structuredClone(template.box_data) as unknown as Json)
             : null,
           items_data: structuredClone(template.items_data) as unknown as Json,
-          personalization_data: {
-            ...(templatePersonalization ?? {}),
-            __draft: { version: 1, origin: 'template' },
-          } as unknown as Json,
+          personalization_data: structuredClone(template.personalization_data) as unknown as Json,
           kit_quantity: 1,
           box_price: price.boxPrice,
           items_price: price.itemsPrice,
@@ -151,10 +135,7 @@ export function useKitTemplates() {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
       toast.success('Template clonado para os seus kits!');
     },
-    onError: (err: Error) =>
-      toast.error('Erro ao clonar', {
-        description: kitSnapshotRefusal(err) ?? sanitizeError(err),
-      }),
+    onError: (err: Error) => toast.error('Erro ao clonar', { description: sanitizeError(err) }),
   });
 
   return {

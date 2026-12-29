@@ -8,11 +8,8 @@
  * sem necessidade de clicar em "Adicionar" — evitando perda de dados.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ProductCustomizationOptions } from '@/components/products/ProductCustomizationOptions';
-import { hasSublimationConflict } from '@/lib/customization/sublimationRule';
-import { notesWithTone, toneFromNotes } from '@/lib/customization/laserTone';
-import { LaserToneSelect } from '@/components/quotes/LaserToneSelect';
 import type { QuoteItemPersonalization } from '@/hooks/quotes';
 import type { PersonalizationItem, CustomizationPriceResponseV6 } from '@/types/customization';
 
@@ -33,7 +30,6 @@ export function QuoteProductCustomization({
 }: QuoteProductCustomizationProps) {
   // Use ref to hold current personalizations to avoid stale closures
   const personalizationsRef = useRef<QuoteItemPersonalization[]>(existingPersonalizations);
-  const [recusada, setRecusada] = useState(false);
 
   // Keep ref in sync if parent changes existingPersonalizations (e.g. on load)
   useEffect(() => {
@@ -44,10 +40,8 @@ export function QuoteProductCustomization({
   const handleSelectionChange = useCallback(
     (items: PersonalizationItem[]) => {
       const emittedCodes = new Set(items.map((i) => i.locationCode));
-      // Gravação sem local (modelo antigo) da mesma técnica é substituída, não somada.
-      const repriced = new Set(items.filter((i) => i.price?.success).map((i) => i.techniqueId));
-      const updated = personalizationsRef.current.filter((p) =>
-        p.location_code ? emittedCodes.has(p.location_code) : !repriced.has(p.technique_id),
+      const updated = personalizationsRef.current.filter(
+        (p) => !p.location_code || emittedCodes.has(p.location_code),
       );
 
       items.forEach((item) => {
@@ -75,34 +69,14 @@ export function QuoteProductCustomization({
         // Replace existing by same locationCode
         const existingIdx = updated.findIndex((m) => m.location_code === newP.location_code);
         if (existingIdx >= 0) {
-          const previous = updated[existingIdx];
-          // Recalcular o preço também não apaga o tom do laser escolhido.
-          if (previous?.technique_id === newP.technique_id) {
-            newP.notes = notesWithTone(newP.notes, toneFromNotes(previous.notes));
-          }
-          // Recalcular o preço não desfaz de quem é a gravação; trocar a técnica, sim.
-          updated[existingIdx] =
-            previous?.technique_id === newP.technique_id && previous.supplier_engraved !== undefined
-              ? { ...newP, supplier_engraved: previous.supplier_engraved }
-              : newP;
+          updated[existingIdx] = newP;
         } else {
           updated.push(newP);
         }
       });
 
-      // Combinação inválida: fica o que já estava; o que entrou agora é recusado.
-      const antes = personalizationsRef.current;
-      const invalida = hasSublimationConflict(updated) && !hasSublimationConflict(antes);
-      const aceitas = invalida
-        ? updated.flatMap((p) => {
-            const anterior = antes.find((q) => q.location_code === p.location_code);
-            return anterior ? [anterior] : [];
-          })
-        : updated;
-      setRecusada(invalida);
-
-      personalizationsRef.current = aceitas;
-      onPersonalizationsChange(aceitas);
+      personalizationsRef.current = updated;
+      onPersonalizationsChange(updated);
     },
     [quantity, onPersonalizationsChange],
   );
@@ -148,24 +122,6 @@ export function QuoteProductCustomization({
           } satisfies CustomizationPriceResponseV6,
         }))}
         onSelectionChange={handleSelectionChange}
-      />
-
-      {recusada && (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/5 p-2 text-xs text-destructive"
-        >
-          Sublimação é exclusiva: não combina com outras técnicas na mesma peça. A última gravação
-          não entrou no orçamento. Remova a outra para trocar.
-        </p>
-      )}
-
-      <LaserToneSelect
-        personalizations={confirmed}
-        onChange={(next) => {
-          personalizationsRef.current = next;
-          onPersonalizationsChange(next);
-        }}
       />
 
       {confirmed.length === 0 && (

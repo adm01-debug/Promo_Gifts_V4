@@ -11,7 +11,6 @@ import {
   Box,
   Info,
 } from 'lucide-react';
-import { Clickable } from '@/components/shared/Clickable';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -58,9 +57,17 @@ export function KitComposition({ items, onViewProduct }: KitCompositionProps) {
   return (
     <>
       {/* Trigger Card */}
-      <Clickable
-        className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:border-primary/40"
+      <div
+        className="group cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:border-primary/40"
         onClick={() => setDialogOpen(true)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setDialogOpen(true);
+          }
+        }}
       >
         <div className="flex items-center justify-between px-5 py-4">
           <div className="flex items-center gap-3">
@@ -105,7 +112,7 @@ export function KitComposition({ items, onViewProduct }: KitCompositionProps) {
             <ChevronDown className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
           </div>
         </div>
-      </Clickable>
+      </div>
 
       {/* Dialog Modal */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

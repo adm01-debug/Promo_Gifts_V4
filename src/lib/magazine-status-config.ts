@@ -5,8 +5,8 @@
  *
  * Autoridade DB: as transições passam pelas RPCs `magazine_publish_v2`,
  * `magazine_unpublish_v2`, `magazine_archive_v2` e `magazine_reactivate_v2`
- * (a publicação congela o conteúdo; na tela ela se chama "Finalizar").
- * Até aqui as fontes válidas por ação viviam em arrays soltos no
+ * (o trigger canônico `tg_magazines_on_publish` gera o link público na
+ * publicação). Até aqui as fontes válidas por ação viviam em arrays soltos no
  * `useMagazineEditor` (`['draft','published']`, `['published']`, …) — esta
  * tabela é a mesma regra, em formato de transição from → to:
  *
@@ -38,7 +38,7 @@ export function isValidMagazineTransition(from: MagazineStatus, to: MagazineStat
 
 const STATUS_LABEL: Record<MagazineStatus, string> = {
   draft: 'Rascunho',
-  published: 'Finalizada',
+  published: 'Publicada',
   archived: 'Arquivada',
 };
 

@@ -296,9 +296,8 @@ export function ProductCustomizationOptions({
 
   if (!locations.length) {
     return (
-      <div role="status" className="py-4 text-center text-sm text-muted-foreground">
-        <p className="font-medium text-warning">Sem área de gravação cadastrada</p>
-        <p>Você pode seguir sem gravação neste produto.</p>
+      <div className="py-4 text-center text-sm text-muted-foreground">
+        Este produto não possui opções de personalização configuradas.
       </div>
     );
   }

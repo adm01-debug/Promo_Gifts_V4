@@ -4,7 +4,7 @@ import { loginAs } from './helpers/auth';
 test.describe('QuoteBuilderPage - Layout Regression E2E', () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page);
-    await page.goto('/orcamentos/novo');
+    await page.goto('/quotes/new');
     // Wait for the main container
     await page.waitForSelector('.lg\\:grid-cols-12', { timeout: 15000 });
   });

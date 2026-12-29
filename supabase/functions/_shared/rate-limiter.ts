@@ -1,16 +1,5 @@
 // supabase/functions/_shared/rate-limiter.ts
 import { createClient } from "npm:@supabase/supabase-js@2.49.4"; // fix_version=2026-07-09-rate-limiter-esm-sh ANTI-REGRESSÃO
-import { reportServerError } from "./error-report.ts";
-
-// Com o banco fora, todo pedido falharia: um aviso a cada 5 min por isolate basta.
-const HEALTH_REPORT_INTERVAL_MS = 5 * 60_000;
-let lastHealthReport = 0;
-
-function reportRateLimitFailure(error: unknown): void {
-  if (Date.now() - lastHealthReport < HEALTH_REPORT_INTERVAL_MS) return;
-  lastHealthReport = Date.now();
-  reportServerError({ fn: "check_edge_rate_limit", status: 503, error });
-}
 
 interface RateLimitConfig {
   maxRequests: number;
@@ -49,7 +38,6 @@ export class RateLimiter {
 
       if (error) {
         console.error(`[rate-limiter] Error checking rate limit for ${key}:`, error);
-        reportRateLimitFailure(error);
         if (this.config.failClosed !== false) {  // E018: default fail-closed; set false explicitly for fail-open
           // Fail-closed: block the request when rate limit DB is unavailable (auth endpoints).
           return { allowed: false, remaining: 0, resetAt: Date.now() + this.config.windowMs };
@@ -76,7 +64,6 @@ export class RateLimiter {
       };
     } catch (err) {
       console.error(`[rate-limiter] Fatal error checking rate limit for ${key}:`, err);
-      reportRateLimitFailure(err);
       if (this.config.failClosed !== false) {  // E018: default fail-closed
         return { allowed: false, remaining: 0, resetAt: Date.now() + this.config.windowMs };
       }

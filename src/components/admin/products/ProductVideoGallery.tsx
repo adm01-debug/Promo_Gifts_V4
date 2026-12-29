@@ -3,7 +3,7 @@
  * Logic extracted to useProductVideoGallery hook.
  * UI decomposed into VideoGrid, VideoUploadArea, VideoMetaEditor sub-components.
  */
-import { Loader2, Filter, Palette, Video, Link2, RefreshCw } from 'lucide-react';
+import { Loader2, Film, Filter, Palette, Video, Link2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -19,7 +19,6 @@ import { getCloudflareEmbedUrl } from '@/utils/cloudflare-stream';
 import { useProductVideoGallery } from './video-gallery/useProductVideoGallery';
 import { VideoGrid } from './video-gallery/VideoGrid';
 import { VideoUploadArea } from './video-gallery/VideoUploadArea';
-import { StoredVideoPreview } from './video-gallery/StoredVideoPreview';
 import { ConfirmDeleteDialog } from './image-gallery/ConfirmDeleteDialog';
 import { formatBytes } from './video-gallery/types';
 import { withLegacyCodes } from '@/hooks/admin/useVideoTypes';
@@ -241,7 +240,9 @@ export function ProductVideoGallery({ productId }: ProductVideoGalleryProps) {
                       sandbox="allow-scripts allow-presentation allow-popups"
                     />
                   ) : (
-                    <StoredVideoPreview video={g.previewVideo} />
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                      <Film className="h-8 w-8 opacity-40" />
+                    </div>
                   );
                 })()}
               </div>

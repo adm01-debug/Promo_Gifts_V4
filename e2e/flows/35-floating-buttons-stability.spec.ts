@@ -16,7 +16,7 @@ test.describe('Floating Buttons Visual Stability', () => {
   for (const vp of viewports) {
     test(`Visual and interaction validation on ${vp.name} (${vp.width}x${vp.height})`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await gotoAndSettle(page, '/');
+      await gotoAndSettle(page, '/catalog');
       await waitForRouteIdle(page);
 
       // Add height to force scroll

@@ -51,19 +51,11 @@ export const cepOptionalSchema = z
     message: 'CEP inválido.',
   });
 
-/** A consulta de CNPJ traz o DDI: "+55 11 …" é o mesmo telefone brasileiro. */
-const phoneDigits = (v: string | null | undefined): string | null => {
-  const digits = digitsOnly(v);
-  return digits && digits.length >= 12 && digits.length <= 13 && digits.startsWith('55')
-    ? digits.slice(2)
-    : digits;
-};
-
 export const phoneBrOptionalSchema = z
   .string()
   .nullable()
   .optional()
-  .transform(phoneDigits)
+  .transform(digitsOnly)
   .refine((v) => v === null || isNormalizedPhoneBr(v), {
     message: 'Telefone deve ter 10 ou 11 dígitos com DDD (sem máscara).',
   })
@@ -94,25 +86,4 @@ export function assertPersistablePhoneBr(value: string | null | undefined): stri
     throw new Error(parsed.error.issues[0]?.message ?? 'Telefone inválido');
   }
   return parsed.data;
-}
-
-export function isBrazil(country: string | null | undefined): boolean {
-  return !country?.trim() || /^bra[sz]il$/i.test(country.trim());
-}
-
-/** Formato BR só para fornecedor do Brasil e só quando o telefone foi alterado. */
-export function assertPersistablePhoneFor(
-  value: string | null | undefined,
-  { country, previous }: { country?: string | null; previous?: string | null },
-): string | null {
-  const next = value?.trim() || null;
-  if (next && (next === previous?.trim() || !isBrazil(country))) return next;
-  return assertPersistablePhoneBr(value);
-}
-
-export function assertPersistableCepFor(
-  value: string | null | undefined,
-  country: string | null | undefined,
-): string | null {
-  return isBrazil(country) ? assertPersistableCep(value) : value?.trim() || null;
 }

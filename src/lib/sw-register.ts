@@ -2,7 +2,6 @@
 
 import { logger } from '@/lib/logger';
 import { swConfirmedStaleUrls, bumpSharedReloadBudget } from '@/lib/chunk-recovery';
-import { toast } from 'sonner';
 
 // ── Reload de recuperação com cap storage-free ────────────────────────────────
 // Mesmo contrato do boot guard inline em index.html: contador de tentativas na
@@ -20,14 +19,6 @@ import { toast } from 'sonner';
 // inline dos mesmos params/constantes por precisar rodar antes do bundle.
 const RELOAD_DELAY_MS = 300;
 let _reloadScheduled = false;
-
-export function avisarNovaVersao() {
-  toast('Nova versão disponível', {
-    id: 'nova-versao',
-    duration: Infinity,
-    action: { label: 'Atualizar', onClick: () => window.location.reload() },
-  });
-}
 
 /**
  * Agenda um reload de recuperação de chunk. Retorna false quando o orçamento
@@ -87,8 +78,9 @@ export async function registerServiceWorker(): Promise<void> {
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               logger.log('🔄 Nova versão do Service Worker disponível');
-              // Sem recarga automática: quem escolhe a hora é a pessoa.
-              avisarNovaVersao();
+              // Reload automático removido para evitar auto-refresh intermitente.
+              // O SW v3.2.0 usa Network First para navegação, garantindo HTML
+              // atualizado sem precisar recarregar a aba atual.
             }
           });
         }

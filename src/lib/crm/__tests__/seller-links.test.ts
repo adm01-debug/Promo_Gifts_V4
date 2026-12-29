@@ -196,11 +196,3 @@ describe('rótulos e mensagens', () => {
     expect(describeCrmLinkError('boom')).toContain('Falha ao salvar o vínculo.');
   });
 });
-
-describe('correção de vínculo de usuário sem e-mail no perfil', () => {
-  it('aceita só o id do CRM quando o usuário já está identificado', () => {
-    expect(validateLinkInput('', '777', true)).toEqual({ ok: true, email: '', sellerId: 777 });
-    expect(validateLinkInput('', '777').ok).toBe(false);
-    expect(validateLinkInput('', 'abc', true).ok).toBe(false);
-  });
-});

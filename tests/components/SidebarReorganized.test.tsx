@@ -78,7 +78,7 @@ describe('SidebarReorganized', () => {
   });
 
   it('deve mostrar o grupo Admin para administradores', () => {
-    renderSidebar({ isOpen: true, onToggle: vi.fn() }, { ...mockAuthValue, isAdmin: true, isSupervisorOrAbove: true });
+    renderSidebar({ isOpen: true, onToggle: vi.fn() }, { ...mockAuthValue, isAdmin: true });
     expect(screen.getByText('Admin')).toBeDefined();
   });
 

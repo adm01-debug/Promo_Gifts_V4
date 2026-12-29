@@ -4,7 +4,7 @@
 // Called by pg_cron job #125 (every 5min) via net.http_post.
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2.49.4'
+import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { authorizeCron } from '../_shared/dispatcher-auth.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!

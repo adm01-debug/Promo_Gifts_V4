@@ -8,11 +8,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useAuth } from '@/contexts/AuthContext';
 import { useRBAC } from '@/hooks/auth';
 import { getPrefetchHandlers } from '@/lib/routePrefetch';
-import {
-  isDevOnlyPath,
-  isAdminOnlyPath,
-  isStrictAdminPath,
-} from '@/lib/navigation/restricted-routes';
+import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
 export interface NavItem {
@@ -58,7 +54,7 @@ interface SidebarNavGroupProps {
 export const SidebarNavGroup = forwardRef<HTMLDivElement, SidebarNavGroupProps>(
   ({ group, isOpen, isCollapsed, onToggle, onMobileClose, isMobileSidebarOpen }, _ref) => {
     const location = useLocation();
-    const { isAdmin, isDev, isSupervisorOrAbove } = useAuth();
+    const { isAdmin, isDev } = useAuth();
     const { hasPermission } = useRBAC();
 
     // Stable active-item checker — only recreated when location changes
@@ -102,10 +98,9 @@ export const SidebarNavGroup = forwardRef<HTMLDivElement, SidebarNavGroupProps>(
 
     const renderNavLink = (item: NavItem, depth = 0): React.ReactNode => {
       if (item.devOnly && !isDev) return null;
-      if (item.adminOnly && !isSupervisorOrAbove) return null;
+      if (item.adminOnly && !isAdmin) return null;
       if (item.href && isDevOnlyPath(item.href) && !isDev) return null;
-      if (item.href && isStrictAdminPath(item.href) && !isAdmin && !isDev) return null;
-      if (item.href && isAdminOnlyPath(item.href) && !isSupervisorOrAbove) return null;
+      if (item.href && isAdminOnlyPath(item.href) && !isAdmin) return null;
       if (
         item.requiredPermission &&
         !hasPermission(item.requiredPermission.action, item.requiredPermission.resource)

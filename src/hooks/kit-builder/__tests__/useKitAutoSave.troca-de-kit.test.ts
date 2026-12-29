@@ -76,6 +76,7 @@ describe('useKitAutoSave ao trocar de kit com gravação em andamento', () => {
 
     await act(async () => resolve({ id: 'ka', revision: 2 }));
 
+
     expect(persist).toHaveBeenCalledTimes(2);
     expect(persist.mock.calls[1]?.[0]).toMatchObject({ kitId: 'kb', expectedRevision: 7 });
   });

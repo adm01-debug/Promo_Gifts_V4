@@ -15,7 +15,6 @@ import { AiQuotaPerUserPanel } from '@/pages/admin/ai-usage/AiQuotaPerUserPanel'
 import { MarketIntelInsightsUsagePanel } from '@/pages/admin/ai-usage/MarketIntelInsightsUsagePanel';
 import { AiRoutingDecisionsPanel } from '@/pages/admin/ai-usage/AiRoutingDecisionsPanel';
 import { AiDescriptionCoveragePanel } from '@/pages/admin/ai-usage/AiDescriptionCoveragePanel';
-import { AiTextosAutomaticosPanel } from '@/pages/admin/ai-usage/AiTextosAutomaticosPanel';
 
 const formatCurrency = (val: number) => `$${val.toFixed(4)}`;
 const formatNumber = (val: number) => val.toLocaleString('pt-BR');
@@ -108,7 +107,6 @@ export default function AdminAiUsagePage() {
         />
         <AiRoutingDecisionsPanel period={period} />
         <AiDescriptionCoveragePanel />
-        <AiTextosAutomaticosPanel />
         <MarketIntelInsightsUsagePanel />
         <AiQuotaManager />
         <AiQuotaPerUserPanel />

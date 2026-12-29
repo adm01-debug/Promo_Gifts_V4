@@ -328,8 +328,7 @@ export async function safeAuthCall<T>(
       });
   }
 
-  // Cancelamento de quem chamou não é falha do servidor: não abre o disjuntor.
-  if (!signal?.aborted) breakerRecordFailure(op, lastKind);
+  breakerRecordFailure(op, lastKind);
   log.error(`${op}_exhausted`, { attempts: maxRetries, error_kind: lastKind });
   return {
     kind: 'err',

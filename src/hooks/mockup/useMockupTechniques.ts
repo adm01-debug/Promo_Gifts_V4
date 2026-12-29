@@ -4,7 +4,7 @@
  * v6.1 Fixes (audit sprint-2, 26/05/2026):
  * BUG-B: During product-data loading, return unfiltered techniques instead of [] to
  *        avoid a flash of empty dropdown.
- * BUG-D: Skip techniques without a code before inserting into the dimensions Map
+ * BUG-D: Skip techniques without a code before inserting into the sessionStorage Map
  *        to prevent orphaned null-key entries.
  */
 
@@ -97,6 +97,20 @@ function useAllTechniqueDimensions(shouldFetch: boolean) {
   return useQuery({
     queryKey: ['all-technique-dimensions-v7'],
     queryFn: async () => {
+      const CACHE_KEY = 'mockup-tech-dims-v7';
+      try {
+        const cached = sessionStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          return new Map(Object.entries(parsed)) as Map<
+            string,
+            { maxWidth: number | null; maxHeight: number | null }
+          >;
+        }
+      } catch {
+        /* ignore */
+      }
+
       // BUG-19 FIX: original code joined personalization_techniques.id against
       // tabela_preco_gravacao_oficial_faixa.tabela_preco_gravacao_id — the two UUID
       // namespaces never overlap, so the Map was always empty.
@@ -166,11 +180,16 @@ function useAllTechniqueDimensions(shouldFetch: boolean) {
         });
       }
 
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(codeMap)));
+      } catch {
+        /* ignore */
+      }
       return codeMap;
     },
     enabled: shouldFetch,
-    // Mudança de cadastro aparece na mesma sessão.
-    staleTime: 10 * 60 * 1000,
+    staleTime: Infinity,
+    gcTime: Infinity,
     placeholderData: keepPreviousData,
   });
 }

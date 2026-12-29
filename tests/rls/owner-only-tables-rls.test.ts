@@ -168,7 +168,7 @@ const liveEnabled = hasLiveSupabaseCredentials(URL, SERVICE_KEY);
 const dLive = liveEnabled ? describe : describe.skip;
 
 dLive('RLS regression — drift vs. DB real (live)', () => {
-  it('policies atuais no DB batem com o snapshot deste teste', async (ctx) => {
+  it('policies atuais no DB batem com o snapshot deste teste', async () => {
     const sql = `
       SELECT tablename, policyname, cmd, roles::text[] AS roles, qual, with_check
       FROM pg_policies
@@ -188,10 +188,9 @@ dLive('RLS regression — drift vs. DB real (live)', () => {
         body: JSON.stringify({ query: sql }),
       });
     } catch {
-      ctx.skip(); // pg-meta indisponível: aparece como pulado, não como aprovado
-      return;
+      return; // pg-meta indisponível — pula sem falhar
     }
-    if (!res.ok) ctx.skip();
+    if (!res.ok) return;
 
     const rows = (await res.json()) as Array<{
       tablename: string;

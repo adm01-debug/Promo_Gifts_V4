@@ -11,7 +11,6 @@ import { AlertTriangle, ChevronDown, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatWeight } from '@/lib/freight/format';
 import { formatPlanSummary, type FreightPlan, type PackVolume } from '@/lib/freight';
 import { cn } from '@/lib/utils';
 import { FreightMissingActions, type FreightProductLabels } from './FreightMissingActions';
@@ -31,6 +30,12 @@ interface FreightPlanPanelProps {
 
 /** Acima disto a lista de volumes nasce recolhida: o resumo e os avisos bastam para decidir. */
 export const VOLUMES_COLLAPSE_THRESHOLD = 5;
+
+const KG = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function kg(grams: number): string {
+  return `${KG.format(grams / 1000)} kg`;
+}
 
 /** Em volume de uma peça só a ocupação pode passar de 100% (ver `PackVolume.fillRatio`); a tela trava em 100%. */
 function occupancy(volume: PackVolume): string {
@@ -62,7 +67,7 @@ function VolumeRow({
           <span className="block text-muted-foreground">{contents(volume, products)}</span>
         </span>
         <span className="flex shrink-0 items-center gap-2">
-          <span className="font-medium">{formatWeight(volume.grossWeightG)}</span>
+          <span className="font-medium">{kg(volume.grossWeightG)}</span>
           <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
         </span>
       </CollapsibleTrigger>
@@ -70,7 +75,7 @@ function VolumeRow({
         <dl className="grid grid-cols-1 gap-1 border-t p-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted-foreground">Peso bruto</dt>
-            <dd>{formatWeight(volume.grossWeightG)}</dd>
+            <dd>{kg(volume.grossWeightG)}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Ocupação da caixa</dt>
@@ -78,11 +83,11 @@ function VolumeRow({
           </div>
           <div>
             <dt className="text-muted-foreground">Peso cubado (Correios)</dt>
-            <dd>{formatWeight(volume.cubicWeightG.correios)}</dd>
+            <dd>{kg(volume.cubicWeightG.correios)}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Peso cubado (rodoviário)</dt>
-            <dd>{formatWeight(volume.cubicWeightG.rodoviario)}</dd>
+            <dd>{kg(volume.cubicWeightG.rodoviario)}</dd>
           </div>
         </dl>
       </CollapsibleContent>

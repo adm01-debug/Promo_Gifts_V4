@@ -10,19 +10,7 @@ export interface LoginErrorCopy {
   waitSeconds?: number;
 }
 
-/** 47 → "47 s"; 298 → "4 min 58 s". */
-export function formatWait(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  if (minutes === 0) return `${seconds} s`;
-  return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`;
-}
-
-export function loginErrorCopy(error: {
-  message: string;
-  status?: number;
-  waitSeconds?: number;
-}): LoginErrorCopy {
+export function loginErrorCopy(error: { message: string; status?: number }): LoginErrorCopy {
   const copy: LoginErrorCopy = {
     title: 'Não foi possível entrar',
     description: 'Ocorreu um erro ao validar seu acesso. Por favor, tente novamente.',
@@ -50,9 +38,9 @@ export function loginErrorCopy(error: {
     copy.description =
       'Detectamos muitas tentativas seguidas. Por segurança, sua conta foi bloqueada por alguns minutos.';
     // Extrai o tempo de espera da mensagem do Supabase (ex: "after 47 seconds")
-    const seconds = /after (\d+) seconds?/i.exec(error.message)?.[1];
-    copy.waitSeconds = error.waitSeconds ?? (seconds ? parseInt(seconds, 10) : 60);
-    copy.hint = `Aguarde ${formatWait(copy.waitSeconds)} antes de tentar novamente.`;
+    const secondsMatch = /after (\d+) seconds?/i.exec(error.message);
+    copy.waitSeconds = secondsMatch ? parseInt(secondsMatch[1], 10) : 60;
+    copy.hint = `Aguarde ${copy.waitSeconds} segundos antes de tentar novamente.`;
   } else if (
     error.status === 0 ||
     error.message.includes('network') ||

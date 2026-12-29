@@ -79,10 +79,6 @@ vi.mock("@/components/kit-builder/KitBuilderTour", () => ({
   KitBuilderTour: () => <div data-testid="kit-builder-tour" />,
 }));
 
-vi.mock("@/hooks/kit-builder/useKitQuantityDiscount", () => ({
-  useKitQuantityDiscount: () => ({ discountFor: () => null, isError: false }),
-}));
-
 vi.mock("@/hooks/kit-builder/useKitWizardShortcuts", () => ({
   useKitWizardShortcuts: vi.fn(),
 }));

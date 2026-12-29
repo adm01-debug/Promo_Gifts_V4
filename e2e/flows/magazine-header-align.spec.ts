@@ -1,5 +1,5 @@
 /**
- * Magazine Editor — alinhamento vertical do cluster "Salvo / PDF / Finalizar"
+ * Magazine Editor — alinhamento vertical do cluster "Salvo / PDF / Publicar"
  * com o botão "Trocar template" (SSOT `EditorHero`).
  *
  * Contexto:
@@ -8,7 +8,7 @@
  *  ao lado do h1 dentro de `EditorHero`).
  *
  * Cobertura:
- *  - lg (1024), xl (1440), 2xl (1920): |Δ center-Y| entre "Finalizar" e
+ *  - lg (1024), xl (1440), 2xl (1920): |Δ center-Y| entre "Publicar" e
  *    "Trocar template" ≤ 8px, mesma banda para "PDF" e "Salvo".
  *  - Resiliência a texto longo: injeta um h1 gigante via DOM e reavalia o
  *    alinhamento (o botão deve continuar na mesma linha do "Trocar template",
@@ -68,7 +68,7 @@ async function centerY(page: Page, locator: ReturnType<Page["locator"]>) {
   return box.y + box.height / 2;
 }
 
-type Btn = "Salvo" | "Salvando" | "PDF" | "Finalizar";
+type Btn = "Salvo" | "Salvando" | "PDF" | "Publicar";
 
 function rightColButton(page: Page, name: Btn) {
   if (name === "Salvo" || name === "Salvando") {
@@ -78,7 +78,7 @@ function rightColButton(page: Page, name: Btn) {
   return page.getByRole("button", { name: new RegExp(`^${name}$`) }).first();
 }
 
-test.describe("@smoke Magazine Editor — alinhamento Salvo/PDF/Finalizar × Trocar template", () => {
+test.describe("@smoke Magazine Editor — alinhamento Salvo/PDF/Publicar × Trocar template", () => {
   for (const vp of [
     { name: "lg", width: 1024, height: 900 },
     { name: "xl", width: 1440, height: 900 },
@@ -93,21 +93,21 @@ test.describe("@smoke Magazine Editor — alinhamento Salvo/PDF/Finalizar × Tro
       test.skip(!opened, "sem revistas cadastradas na conta de teste");
 
       const trigger = page.getByTestId("magazine-template-swap-trigger");
-      const finalizar = rightColButton(page, "Finalizar");
+      const publicar = rightColButton(page, "Publicar");
       const pdf = rightColButton(page, "PDF");
       const savedStatus = rightColButton(page, "Salvo");
 
       await expect(trigger).toBeVisible();
-      await expect(finalizar).toBeVisible();
+      await expect(publicar).toBeVisible();
       await expect(pdf).toBeVisible();
 
       const triggerY = await centerY(page, trigger);
-      const finalizarY = await centerY(page, finalizar);
+      const publicarY = await centerY(page, publicar);
       const pdfY = await centerY(page, pdf);
 
       expect(
-        Math.abs(triggerY - finalizarY),
-        `Finalizar desalinhado do Trocar template em ${vp.name} (${Math.abs(triggerY - finalizarY).toFixed(1)}px)`,
+        Math.abs(triggerY - publicarY),
+        `Publicar desalinhado do Trocar template em ${vp.name} (${Math.abs(triggerY - publicarY).toFixed(1)}px)`,
       ).toBeLessThanOrEqual(CENTER_TOLERANCE_PX);
 
       expect(
@@ -141,16 +141,16 @@ test.describe("@smoke Magazine Editor — alinhamento Salvo/PDF/Finalizar × Tro
     await page.waitForFunction(() => document.readyState === 'complete');
 
     const trigger = page.getByTestId("magazine-template-swap-trigger");
-    const finalizar = rightColButton(page, "Finalizar");
+    const publicar = rightColButton(page, "Publicar");
     const triggerY = await centerY(page, trigger);
-    const finalizarY = await centerY(page, finalizar);
+    const publicarY = await centerY(page, publicar);
 
     // Com wrap do h1 o "Trocar template" pode descer uma linha; o cluster
     // direito continua em sua própria coluna e a diferença NÃO deve crescer
     // além do gap semântico (1 linha ≈ 40px).
     expect(
-      Math.abs(triggerY - finalizarY),
-      `Alinhamento quebra com título longo (${Math.abs(triggerY - finalizarY).toFixed(1)}px)`,
+      Math.abs(triggerY - publicarY),
+      `Alinhamento quebra com título longo (${Math.abs(triggerY - publicarY).toFixed(1)}px)`,
     ).toBeLessThanOrEqual(40);
   });
 
@@ -166,12 +166,12 @@ test.describe("@smoke Magazine Editor — alinhamento Salvo/PDF/Finalizar × Tro
     expect(overflowsX, "scroll horizontal indevido em md").toBe(false);
 
     const trigger = page.getByTestId("magazine-template-swap-trigger");
-    const finalizar = rightColButton(page, "Finalizar");
+    const publicar = rightColButton(page, "Publicar");
     const triggerBox = (await trigger.boundingBox())!;
-    const finalizarBox = (await finalizar.boundingBox())!;
+    const publicarBox = (await publicar.boundingBox())!;
 
-    // Em < lg a coluna direita empilha abaixo do hero → finalizar.y > trigger.y
-    expect(finalizarBox.y).toBeGreaterThan(triggerBox.y);
+    // Em < lg a coluna direita empilha abaixo do hero → publicar.y > trigger.y
+    expect(publicarBox.y).toBeGreaterThan(triggerBox.y);
   });
 
   test.fixme("regressão visual do header em 1440", async ({ page }) => {
