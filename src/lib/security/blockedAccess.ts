@@ -5,6 +5,7 @@
  * pela edge function `check-login`) e pelas edge functions `check-login` e
  * `validate-access`. Os motivos catalogados abaixo vieram do corpo real dessas
  * rotinas, não de suposição: `ip_unknown_blocked`, `ip_not_whitelisted`,
+ * `user_ip_not_allowed`,
  * `city_unknown_blocked`, `city_not_whitelisted`, `too_many_failed_attempts`.
  * Os demais constam no comentário da própria tabela como razões previstas do
  * ecossistema de segurança.
@@ -56,6 +57,12 @@ export const BLOCK_REASON_CATALOG: Record<string, BlockReasonInfo> = {
   ip_not_whitelisted: {
     label: 'IP fora da whitelist',
     description: 'Whitelist de IP ativa e o IP de origem não está em ip_whitelist.',
+    severity: 'critico',
+  },
+  user_ip_not_allowed: {
+    label: 'IP fora da lista pessoal',
+    description:
+      'A conta tem IPs cadastrados em user_ip_allowlist e a requisição veio de um IP fora dessa lista.',
     severity: 'critico',
   },
   ip_blocked: {

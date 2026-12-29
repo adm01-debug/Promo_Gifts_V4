@@ -23,13 +23,124 @@ interface GeoInfo {
   org: string;
 }
 
+/** Casa o IP com uma entrada da lista, aceitando CIDR (`a.b.c.0/24`, `/16`, `/32`). */
+function ipMatchesEntry(clientIp: string, entry: string): boolean {
+  const rule = entry.trim();
+  if (!rule) return false;
+  if (!rule.includes("/")) return rule === clientIp;
+  const [base, rawBits] = rule.split("/");
+  const bits = Number.parseInt(rawBits, 10);
+  if (!Number.isFinite(bits) || bits < 0 || bits > 128) return false;
+  if (base.includes(":") || clientIp.includes(":")) {
+    // IPv6: compara os `bits` primeiros bits.
+    const toBits = (addr: string) => {
+      const full = addr.split("%")[0];
+      const parts = full.split("::");
+      const head = parts[0] ? parts[0].split(":") : [];
+      const tail = parts[1] ? parts[1].split(":") : [];
+      const missing = 8 - head.length - tail.length;
+      const groups = [...head, ...Array(Math.max(missing, 0)).fill("0"), ...tail];
+      return groups.map((g) => Number.parseInt(g || "0", 16).toString(2).padStart(16, "0")).join("");
+    };
+    const a = toBits(base), b = toBits(clientIp);
+    return a.length === b.length && a.slice(0, bits) === b.slice(0, bits);
+  }
+  const baseOctets = base.split(".").map((o) => Number.parseInt(o, 10));
+  const ipOctets = clientIp.split(".").map((o) => Number.parseInt(o, 10));
+  if (baseOctets.length !== 4 || ipOctets.length !== 4) return false;
+  if ([...baseOctets, ...ipOctets].some((n) => !Number.isFinite(n) || n < 0 || n > 255)) return false;
+  const toInt = (o: number[]) => ((o[0] << 24) | (o[1] << 16) | (o[2] << 8) | o[3]) >>> 0;
+  if (bits === 0) return true;
+  const mask = bits >= 32 ? 0xffffffff : (0xffffffff << (32 - bits)) >>> 0;
+  return (toInt(baseOctets) & mask) === (toInt(ipOctets) & mask);
+}
+
+/**
+ * Lista de IPs da própria pessoa (`user_ip_allowlist`). Quando o usuário tem
+ * entradas ativas, só entra dos IPs cadastrados — é a trava mais próxima que
+ * o admin de segurança oferece na tela "Meus IPs permitidos".
+ */
+async function checkOwnIpAllowlist(
+  // deno-lint-ignore no-explicit-any
+  supabaseAdmin: any,
+  userId: string,
+  clientIp: string,
+): Promise<{ blocked: boolean; allowedCount: number }> {
+  const { data, error } = await supabaseAdmin
+    .from("user_ip_allowlist")
+    .select("ip_address")
+    .eq("user_id", userId);
+  if (error) {
+    console.error("[validate-access] user_ip_allowlist read failed:", error.message);
+    return { blocked: false, allowedCount: 0 };
+  }
+  const rows: unknown[] = Array.isArray(data) ? data : [];
+  const entries = rows
+    .map((r) => (r && typeof r === "object" && typeof (r as Record<string, unknown>).ip_address === "string"
+      ? String((r as Record<string, unknown>).ip_address)
+      : null))
+    .filter((v): v is string => !!v);
+  if (entries.length === 0) return { blocked: false, allowedCount: 0 };
+  return { blocked: !entries.some((entry) => ipMatchesEntry(clientIp, entry)), allowedCount: entries.length };
+}
+
+/**
+ * Bloqueio geográfico (`security_settings.setting_key = 'geo_blocking'` +
+ * `geo_allowed_countries`). Sem localização conhecida não barra: derrubar o
+ * login por falha do provedor de geo seria pior que permitir.
+ */
+async function checkCountryAllowlist(
+  // deno-lint-ignore no-explicit-any
+  supabaseAdmin: any,
+  clientIp: string,
+): Promise<{ blocked: boolean; geo: GeoInfo | null }> {
+  const { data: settingRows, error: settingError } = await supabaseAdmin
+    .from("security_settings")
+    .select("setting_value")
+    .eq("setting_key", "geo_blocking");
+  if (settingError) {
+    console.error("[validate-access] security_settings read failed:", settingError.message);
+    return { blocked: false, geo: null };
+  }
+  // A linha de `security_settings` guarda o JSON em `setting_value`; leituras já
+  // desembrulhadas (uma linha crua do JSONB) também são aceitas.
+  const row = Array.isArray(settingRows) ? settingRows[0] : null;
+  const raw: unknown = row && typeof row === "object" && "setting_value" in row ? row.setting_value : row;
+  const value = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : null;
+  if (!value || value.enabled !== true) return { blocked: false, geo: null };
+
+  const { data: countryRows } = await supabaseAdmin
+    .from("geo_allowed_countries")
+    .select("country_code, is_active");
+  const countryList: unknown[] = Array.isArray(countryRows) ? countryRows : [];
+  const codes = countryList
+    .filter((r) => !(r && typeof r === "object" && (r as Record<string, unknown>).is_active === false))
+    .map((r) => (r && typeof r === "object" && typeof (r as Record<string, unknown>).country_code === "string"
+      ? String((r as Record<string, unknown>).country_code).trim().toUpperCase()
+      : ""))
+    .filter((c) => c.length > 0);
+  if (codes.length === 0) return { blocked: false, geo: null };
+
+  const geo = await getGeoInfo(clientIp);
+  const detected = (geo?.country || "").trim().toUpperCase();
+  if (!detected) return { blocked: false, geo };
+
+  const listed = codes.includes(detected);
+  const mode = value.mode === "blacklist" ? "blacklist" : "whitelist";
+  return { blocked: mode === "whitelist" ? !listed : listed, geo };
+}
+
+/**
+ * Localização do IP. Tenta `ip-api.com` (gratuito, 45 req/min) e, se ele não
+ * responder, `ipapi.co` — que é o provedor usado pela tela de bloqueio
+ * geográfico no front. Os dois formatos são normalizados aqui.
+ */
 async function getGeoInfo(ip: string): Promise<GeoInfo | null> {
   try {
-    // Usa ip-api.com (gratuito para uso não-comercial, 45 req/min)
     const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,city,regionName,countryCode,org,query`);
     const data = await response.json();
 
-    if (data.status === "success") {
+    if (data?.status === "success") {
       return {
         ip: data.query || ip,
         city: data.city || "Desconhecida",
@@ -38,9 +149,29 @@ async function getGeoInfo(ip: string): Promise<GeoInfo | null> {
         org: data.org || "",
       };
     }
+    if (data?.error) return await geoFromIpapiCo(ip);
     return null;
   } catch (e) {
     console.error("Erro ao buscar geolocalização:", e);
+    return await geoFromIpapiCo(ip);
+  }
+}
+
+async function geoFromIpapiCo(ip: string): Promise<GeoInfo | null> {
+  try {
+    const response = await fetch(`https://ipapi.co/${ip}/json/`);
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data?.error === true || !data?.country_code) return null;
+    return {
+      ip: data.ip || ip,
+      city: data.city || "Desconhecida",
+      region: data.region || "",
+      country: data.country_code || "",
+      org: data.org || "",
+    };
+  } catch (e) {
+    console.error("Erro ao buscar geolocalização (ipapi.co):", e);
     return null;
   }
 }
@@ -111,6 +242,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const userEmail = user.email || "";
+    const userId = user.id;
 
     // Obter e validar body da request.
     // Forma do body é estrita (JSON objeto, não vazio) — payload malformado vira
@@ -136,6 +268,53 @@ Deno.serve(async (req: Request) => {
     // IP vem SÓ dos headers da conexão — body.ip era forjável (Onda 5).
     const clientIp = getRealClientIp(req) ?? "unknown";
     const userAgent = body.userAgent || req.headers.get("user-agent") || "";
+
+    // ============ TRAVAS DA TELA DE SEGURANÇA (por pessoa e por país) ============
+    const ownIp = await checkOwnIpAllowlist(supabaseAdmin, userId, clientIp);
+    if (ownIp.blocked) {
+      await supabaseAdmin.from("access_blocked_log").insert({
+        email: userEmail,
+        ip_address: clientIp,
+        block_reason: "user_ip_not_allowed",
+        user_agent: userAgent,
+      });
+      return new Response(
+        JSON.stringify({
+          allowed: false,
+          reason: "user_ip_not_allowed",
+          message: "Este IP não está na sua lista de IPs permitidos.",
+          details: { detected_ip: clientIp, allowed_entries: ownIp.allowedCount },
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const country = await checkCountryAllowlist(supabaseAdmin, clientIp);
+    if (country.blocked) {
+      const geo = country.geo;
+      await supabaseAdmin.from("access_blocked_log").insert({
+        email: userEmail,
+        ip_address: clientIp,
+        city: geo?.city || null,
+        state: geo?.region || null,
+        country: geo?.country || null,
+        block_reason: "country_not_allowed",
+        user_agent: userAgent,
+      });
+      return new Response(
+        JSON.stringify({
+          allowed: false,
+          reason: "country_not_allowed",
+          message: "Acesso não permitido a partir deste país.",
+          details: {
+            detected_country: geo?.country || null,
+            detected_city: geo?.city || null,
+            detected_state: geo?.region || null,
+          },
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     // Buscar configurações de segurança
     const { data: settings } = await supabaseAdmin
