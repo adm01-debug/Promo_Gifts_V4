@@ -2942,39 +2942,28 @@
   {
    "nome": "notify-quote-client-response",
    "entrada": "supabase/functions/notify-quote-client-response/index.ts",
-   "arquivos": 1,
-   "linhas": 130,
+   "arquivos": 2,
+   "linhas": 75,
    "verify_jwt": true,
-   "metodos": [
-    "OPTIONS",
-    "POST"
-   ],
-   "tabelas": [
-    "quote_approval_tokens",
-    "quotes"
-   ],
+   "metodos": [],
+   "tabelas": [],
    "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
+   "env": [],
    "buckets": [],
-   "chama_edges": [
-    "receive-quote-sync"
+   "chama_edges": [],
+   "hosts_externos": [
+    "edge.test"
    ],
-   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
-    "credentials.ts",
     "request-id.ts",
-    "structured-logger.ts",
-    "zod-validate.ts"
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 2
+   "testes": 1
   },
   {
    "nome": "ownership-audit",
@@ -3266,17 +3255,14 @@
    "nome": "quotes-lifecycle",
    "entrada": "supabase/functions/quotes-lifecycle/index.ts",
    "arquivos": 1,
-   "linhas": 186,
+   "linhas": 129,
    "verify_jwt": true,
    "metodos": [
     "POST"
    ],
    "tabelas": [],
    "rpcs": [
-    "convert_quote_to_order",
-    "create_quote_approval_link",
-    "sign_quote_response",
-    "submit_quote_response"
+    "convert_quote_to_order"
    ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -3714,7 +3700,7 @@
    "nome": "send-transactional-email",
    "entrada": "supabase/functions/send-transactional-email/index.ts",
    "arquivos": 2,
-   "linhas": 222,
+   "linhas": 193,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3731,7 +3717,7 @@
    "chama_edges": [],
    "hosts_externos": [
     "api.resend.com",
-    "app.promo.com"
+    "exemplo.test"
    ],
    "usa_shared": [
     "auth.ts",
@@ -4260,7 +4246,6 @@
  "chamadas_sem_pasta": [
   "cadencias-para-gifts",
   "quote-sync",
-  "receive-quote-sync",
   "receive-quote-webhook",
   "sync-quote-bitrix"
  ]

@@ -3,17 +3,17 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (153)",
+   "src/pages (151)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1116)",
-   "src/pages (250)",
+   "src/components (1112)",
+   "src/pages (248)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (459)",
+   "src/hooks (456)",
    "recovery/src-legacy (196)",
    "src/components (87)"
   ],
@@ -24,8 +24,8 @@
   ],
   "testes": [
    "tests/ (1173)",
-   "co-localizado (__tests__) (1162)",
-   "e2e/ (644)"
+   "co-localizado (__tests__) (1158)",
+   "e2e/ (643)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 43,
  "extensao_componentes": [
-  ".tsx (1487)"
+  ".tsx (1481)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)",
+   "fix(ci): re-semeia a linha-sentinela da esteira no replay do drift (#6132)",
    "fix(e2e): PR não faz login real nas suítes que faltavam (#6117)",
    "fix(gate): E055 não pode falhar toda PR por token live inválido (#6116)",
-   "fix(db): recibo da migration 20270102145100 sai do pendente (#6104)",
-   "chore(schema): regenera snapshot semanal W53 e restaura allowlist do drift",
-   "chore(deps)(deps-dev): bump vite (#6086)"
+   "fix(db): recibo da migration 20270102145100 sai do pendente (#6104)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -9988,32 +9988,6 @@
    "src/lib/utils.ts",
    "src/stores/oracleVoiceBridge.ts"
   ],
-  "src/components/quotes/QuoteApprovalCard.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/lib/format.ts",
-   "src/lib/quote-status-config.ts"
-  ],
-  "src/components/quotes/QuoteApprovalLinkButton.tsx": [
-   "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/input.tsx",
-   "src/integrations/supabase/client.ts",
-   "src/lib/logger.ts",
-   "src/lib/quotes/champions-ownership.ts"
-  ],
-  "src/components/quotes/QuoteApprovalLinkDialog.tsx": [
-   "src/components/products/share/whatsapp.ts",
-   "src/components/ui/button.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/input.tsx",
-   "src/hooks/common/useTransactionalEmail.ts",
-   "src/lib/quotes/champions-ownership.ts",
-   "src/lib/quotes/quotesLifecycleCall.ts",
-   "src/services/quoteService.ts"
-  ],
   "src/components/quotes/QuoteAutoSave.tsx": [
    "src/components/quotes/QuoteDraftRecovery.tsx",
    "src/components/quotes/quoteAutoSaveStatus.ts",
@@ -10108,7 +10082,6 @@
    "src/lib/utils.ts"
   ],
   "src/components/quotes/QuoteClientInfo.tsx": [
-   "src/components/quotes/QuoteApprovalLinkButton.tsx",
    "src/components/quotes/QuoteIssuerCompanySelect.tsx",
    "src/components/quotes/SectionEyebrow.tsx",
    "src/components/quotes/quote-view-typography.ts"
@@ -10270,12 +10243,6 @@
   "src/components/quotes/QuoteSendToClientButton.tsx": [
    "src/components/ui/button.tsx",
    "src/hooks/quotes/index.ts"
-  ],
-  "src/components/quotes/QuoteSignaturePad.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx"
   ],
   "src/components/quotes/QuoteStalePriceFilter.tsx": [
    "src/components/ui/badge.tsx",
@@ -13469,7 +13436,6 @@
    "src/hooks/quotes/useQuoteHistory.ts",
    "src/hooks/quotes/useQuoteItems.ts",
    "src/hooks/quotes/useQuoteVersions.ts",
-   "src/hooks/quotes/useQuoteViewedMap.ts",
    "src/hooks/quotes/useQuotes.ts",
    "src/hooks/quotes/useSellerDiscountLimits.ts"
   ],
@@ -13530,11 +13496,6 @@
   ],
   "src/hooks/quotes/useProdutoPersonalizacao.ts": [
    "src/integrations/supabase/client.ts"
-  ],
-  "src/hooks/quotes/usePublicQuoteApproval.ts": [
-   "src/lib/quotes/champions-ownership.ts",
-   "src/lib/quotes/quotesLifecycleCall.ts",
-   "src/lib/supabase-untyped.ts"
   ],
   "src/hooks/quotes/useQuoteBuilderCalcs.ts": [
    "src/hooks/quotes/index.ts",
@@ -13598,7 +13559,6 @@
   ],
   "src/hooks/quotes/useQuoteFunnel.ts": [
    "src/hooks/quotes/index.ts",
-   "src/hooks/quotes/useQuoteViewedMap.ts",
    "src/types/quote.ts"
   ],
   "src/hooks/quotes/useQuoteHistory.ts": [
@@ -13629,11 +13589,6 @@
    "src/services/quoteService.ts",
    "src/types/quote.ts"
   ],
-  "src/hooks/quotes/useQuotePublicPortal.ts": [
-   "src/integrations/supabase/client.ts",
-   "src/lib/quotes/champions-ownership.ts",
-   "src/lib/quotes/quotesLifecycleCall.ts"
-  ],
   "src/hooks/quotes/useQuoteTemplates.ts": [
    "src/contexts/AuthContext.tsx",
    "src/hooks/quotes/quoteTemplateItemGuard.ts",
@@ -13651,9 +13606,6 @@
    "src/lib/logger.ts",
    "src/lib/quotes/validity.ts",
    "src/lib/supabase/empty-in-guard.ts"
-  ],
-  "src/hooks/quotes/useQuoteViewedMap.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/quotes/useQuotes.ts": [
    "src/contexts/AuthContext.tsx",
@@ -17564,18 +17516,6 @@
    "src/pages/products/seller-carts/undoCopy.ts",
    "src/utils/undoToast.tsx"
   ],
-  "src/pages/public/QuoteApprovalPage.tsx": [
-   "src/components/quotes/QuoteApprovalCard.tsx",
-   "src/components/quotes/QuoteSignaturePad.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/components/ui/textarea.tsx",
-   "src/hooks/quotes/useQuotePublicPortal.ts",
-   "src/lib/format.ts",
-   "src/lib/logger.ts",
-   "src/lib/quotes/champions-ownership.ts"
-  ],
   "src/pages/quotes/FollowUpsPage.tsx": [
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/badge.tsx",
@@ -17584,17 +17524,6 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/quotes/useFollowUpReminders.ts"
-  ],
-  "src/pages/quotes/PublicQuoteApprovalPage.tsx": [
-   "src/components/quotes/QuoteSignaturePad.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/components/ui/textarea.tsx",
-   "src/hooks/quotes/usePublicQuoteApproval.ts",
-   "src/lib/format.ts",
-   "src/lib/quotes/champions-ownership.ts"
   ],
   "src/pages/quotes/QuoteBuilderPage.tsx": [
    "src/components/common/ConfirmDialog.tsx",
@@ -17647,7 +17576,6 @@
    "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
    "src/components/pdf/ProposalHtmlTemplate.tsx",
    "src/components/quotes/PdfGenerationDialog.tsx",
-   "src/components/quotes/QuoteApprovalLinkDialog.tsx",
    "src/components/quotes/QuoteClientInfo.tsx",
    "src/components/quotes/QuoteCommentsSection.tsx",
    "src/components/quotes/QuoteConvertToOrderButton.tsx",
@@ -18124,9 +18052,7 @@
    "src/pages/products/ProductMatchPage.tsx",
    "src/pages/products/ReplenishmentsPage.tsx",
    "src/pages/products/SellerCartsPage.tsx",
-   "src/pages/public/QuoteApprovalPage.tsx",
    "src/pages/quotes/FollowUpsPage.tsx",
-   "src/pages/quotes/PublicQuoteApprovalPage.tsx",
    "src/pages/quotes/QuoteBuilderPage.tsx",
    "src/pages/quotes/QuoteTemplatesPage.tsx",
    "src/pages/quotes/QuoteViewPage.tsx",
@@ -19174,10 +19100,11 @@
   ],
   "supabase/functions/notify-quote-client-response/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts",
-   "supabase/functions/_shared/zod-validate.ts"
+   "supabase/functions/_shared/structured-logger.ts"
+  ],
+  "supabase/functions/notify-quote-client-response/index_test.ts": [
+   "supabase/functions/notify-quote-client-response/index.ts"
   ],
   "supabase/functions/ownership-audit/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -19338,7 +19265,7 @@
    "supabase/functions/_shared/external-fetch.ts"
   ],
   "supabase/functions/send-transactional-email/index_test.ts": [
-   "supabase/functions/send-transactional-email/index.ts"
+   "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts"
   ],
   "supabase/functions/simulation-orchestrator/handler_characterization_test.ts": [
    "supabase/functions/simulation-orchestrator/index.ts"

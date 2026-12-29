@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f68cdd0430` · branch `main` · 2026-12-29 18:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d946cd6ea6` · branch `main` · 2026-12-29 20:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `mcp_sessions` | Sessoes de portais externos usadas por MCPs (cookie + auto-refresh). | 6 colunas | migration |
 | `medallion_coverage_snapshots` | Snapshots de cobertura de enriquecimento por fornecedor e camada Bronze/Silver/Gold, incluindo percentuais de atributos preenchidos para acompanhar a qualidade do pipeline. | 13 colunas | migration |
 | `mfa_exemptions` | Usuários supervisor+ que ainda não cadastraram MFA e por isso continuam  | 4 colunas | migration |
-| … +742 linhas — lista completa em `context.json` | | | |
+| … +740 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -353,7 +353,7 @@
 | status | valor `method_not_allowed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
 | status | valor `not_configured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
 | status | valor `upstream_error` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
-| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:api/revista-abrir.ts`<br>`compara:src/hooks/quotes/useQuotePublicPortal.ts`<br>`compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts` |
+| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:api/revista-abrir.ts`<br>`compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts`<br>`compara:src/lib/quotes/quote-lifecycle-errors.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`compara:src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`compara:src/hooks/mockup/mockupGenerationService.ts`<br>`compara:src/hooks/mockup/mockupGeneratorModel.ts` |
 | status | valor `step_up_error` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`compara:src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`compara:src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`compara:src/pages/admin/DevChallengeExamplesPage.tsx` |
 | status | valor `APROVADO` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
@@ -648,7 +648,7 @@
 | coluna | coluna `cnpj` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `estado` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `instagram` usada no código não existe no schema de `companies` |  |
-| … +298 linhas — lista completa em `context.json` | | |
+| … +294 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

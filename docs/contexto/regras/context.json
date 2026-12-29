@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f68cdd0430bea6bdde801cf89bf0fe2ec32e55c7",
+  "sha": "d946cd6ea6a1ab029b5552e11074720bc6d8873e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 18:23 UTC",
-  "files_total": 13343,
-  "code_files": 11013,
-  "code_lines": 1577161
+  "generated_at": "2026-12-29 20:04 UTC",
+  "files_total": 13329,
+  "code_files": 10999,
+  "code_lines": 1574754
  },
  "version": "1.3.2",
- "facts_hash": "c219ce4a79b7bacd",
+ "facts_hash": "1f0645d0de6c9d60",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1200,8 +1200,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4289,
-   ".ts": 3754,
-   ".tsx": 2461,
+   ".ts": 3749,
+   ".tsx": 2452,
    ".mjs": 476,
    ".py": 34,
    ".js": 7
@@ -182308,7 +182308,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_comments",
      "quote_history",
      "quote_item_personalizations",
@@ -182340,7 +182339,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 275
+    "deps_count": 270
    },
    {
     "path": "",
@@ -183138,7 +183137,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -183166,7 +183164,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 266
+    "deps_count": 265
    },
    {
     "path": "*",
@@ -183798,7 +183796,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -183837,7 +183834,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 280
+    "deps_count": 279
    },
    {
     "path": "/dropbox",
@@ -184495,7 +184492,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -184526,7 +184522,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 231
+    "deps_count": 230
    },
    {
     "path": "/orcamentos/dashboard",
@@ -184589,7 +184585,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -184619,7 +184614,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 178
+    "deps_count": 177
    },
    {
     "path": "/orcamentos/novo",
@@ -184644,7 +184639,6 @@
      "product_views",
      "products",
      "profiles",
-     "quote_approval_tokens",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -184680,7 +184674,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 322
+    "deps_count": 321
    },
    {
     "path": "/orcamentos/templates",
@@ -186896,21 +186890,14 @@
     "name": "notify-quote-client-response",
     "file": "supabase/functions/notify-quote-client-response/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
-    "tables": [
-     "integration_credentials",
-     "quote_approval_tokens",
-     "quotes"
-    ],
-    "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
+    "tables": [],
+    "env": [],
     "external": [],
     "invokes": [],
-    "doc": "notify-quote-client-response: chamada pela pagina publica de aprovacao DEPOIS de submit_quote_response. Reaproveita o mesmo contrato da quote-sync-promo-champions (HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET, envelope {event, correlation_key, payload}) para o Promo Champions saber que o cliente aprovou/recu …",
+    "doc": "notify-quote-client-response: DESLIGADA, responde 410 a qualquer chamada. Avisava o Promo Champions da resposta dada pelo cliente na página pública de aprovação. O orçamento não tem link público (decisão do dono, 27/12/2026). Não consulta banco, não envia nada ao Champions nem devolve dado.",
     "errors": [],
     "side_effects": [
      "notify"
@@ -188944,27 +188931,6 @@
     "file": "scripts/ai-context/gerar.unit.mjs"
    },
    {
-    "path": "/aprovacao/:token",
-    "component": "PublicQuoteApprovalPage",
-    "guard": "",
-    "roles": [],
-    "file": "src/routes/public-routes.tsx"
-   },
-   {
-    "path": "/aprovar/:token",
-    "component": "QuoteApprovalPage",
-    "guard": "",
-    "roles": [],
-    "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx"
-   },
-   {
-    "path": "/aprovar/:token",
-    "component": "QuoteApprovalPage",
-    "guard": "",
-    "roles": [],
-    "file": "src/routes/public-routes.tsx"
-   },
-   {
     "path": "/auth",
     "component": "div",
     "guard": "",
@@ -190275,7 +190241,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2069,
+  "components_count": 2064,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -194158,22 +194124,6 @@
     "file": "src/hooks/quotes/useProdutoPersonalizacao.ts"
    },
    {
-    "name": "usePublicQuote",
-    "file": "src/hooks/quotes/usePublicQuoteApproval.ts"
-   },
-   {
-    "name": "useMarkQuoteViewed",
-    "file": "src/hooks/quotes/usePublicQuoteApproval.ts"
-   },
-   {
-    "name": "useSignPublicQuote",
-    "file": "src/hooks/quotes/usePublicQuoteApproval.ts"
-   },
-   {
-    "name": "useRespondPublicQuote",
-    "file": "src/hooks/quotes/usePublicQuoteApproval.ts"
-   },
-   {
     "name": "useQuoteBuilderCalcs",
     "file": "src/hooks/quotes/useQuoteBuilderCalcs.ts"
    },
@@ -194234,20 +194184,12 @@
     "file": "src/hooks/quotes/useQuoteLifecycle.ts"
    },
    {
-    "name": "useQuotePublicPortal",
-    "file": "src/hooks/quotes/useQuotePublicPortal.ts"
-   },
-   {
     "name": "useQuoteTemplates",
     "file": "src/hooks/quotes/useQuoteTemplates.ts"
    },
    {
     "name": "useQuoteVersions",
     "file": "src/hooks/quotes/useQuoteVersions.ts"
-   },
-   {
-    "name": "useQuoteViewedMap",
-    "file": "src/hooks/quotes/useQuoteViewedMap.ts"
    },
    {
     "name": "useQuotes",
@@ -195423,8 +195365,8 @@
   },
   {
    "module": "e2e",
-   "files": 645,
-   "lines": 78691,
+   "files": 644,
+   "lines": 78643,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -195908,7 +195850,7 @@
   {
    "module": "scripts",
    "files": 326,
-   "lines": 71785,
+   "lines": 71801,
    "tables": [
     "a",
     "b",
@@ -196146,8 +196088,8 @@
   },
   {
    "module": "src/components",
-   "files": 1782,
-   "lines": 335540,
+   "files": 1777,
+   "lines": 334888,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -196195,7 +196137,6 @@
     "products",
     "profiles",
     "public_token_failures",
-    "quote_approval_tokens",
     "quote_items",
     "quotes",
     "saved_filters",
@@ -196509,8 +196450,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 765,
-   "lines": 123918,
+   "files": 760,
+   "lines": 123424,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -196599,7 +196540,6 @@
     "profiles",
     "property_definitions",
     "qa_image_coverage_log",
-    "quote_approval_tokens",
     "quote_comments",
     "quote_history",
     "quote_items",
@@ -196877,7 +196817,7 @@
   {
    "module": "src/lib",
    "files": 578,
-   "lines": 83446,
+   "lines": 83420,
    "tables": [
     "...",
     "categories",
@@ -197089,8 +197029,8 @@
   },
   {
    "module": "src/pages",
-   "files": 501,
-   "lines": 105956,
+   "files": 498,
+   "lines": 105214,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -197296,7 +197236,7 @@
   {
    "module": "src/routes",
    "files": 19,
-   "lines": 1886,
+   "lines": 1869,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -197576,7 +197516,7 @@
   {
    "module": "src/tests",
    "files": 36,
-   "lines": 5890,
+   "lines": 5866,
    "tables": [
     "products",
     "v_products_public",
@@ -197895,7 +197835,7 @@
   {
    "module": "supabase/functions",
    "files": 352,
-   "lines": 62568,
+   "lines": 62246,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -197957,7 +197897,6 @@
     "products",
     "profiles",
     "query_telemetry",
-    "quote_approval_tokens",
     "quote_items",
     "quotes",
     "request_rate_limits",
@@ -198432,7 +198371,7 @@
   {
    "module": "tests",
    "files": 1250,
-   "lines": 198616,
+   "lines": 198518,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -200681,16 +200620,6 @@
      "supabase/functions/_shared/external-db-telemetry.ts"
     ]
    },
-   "quote_approval_tokens": {
-    "select": [
-     "src/components/quotes/QuoteApprovalLinkButton.tsx",
-     "src/hooks/quotes/useQuoteViewedMap.ts",
-     "supabase/functions/notify-quote-client-response/index.ts"
-    ],
-    "insert": [
-     "src/components/quotes/QuoteApprovalLinkButton.tsx"
-    ]
-   },
    "quote_comments": {
     "select": [
      "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -200830,7 +200759,6 @@
      "supabase/functions/expert-chat/index.ts",
      "supabase/functions/market-intelligence-insights/index.ts",
      "supabase/functions/mcp-server/index.ts",
-     "supabase/functions/notify-quote-client-response/index.ts",
      "supabase/functions/process-scheduled-reports/index.ts",
      "supabase/functions/quote-followup-reminders/index.ts",
      "supabase/functions/quote-sync-promo-champions/index.ts",
@@ -202961,14 +202889,6 @@
     "severity",
     "table_name"
    ],
-   "quote_approval_tokens": [
-    "quote_id",
-    "responded_at",
-    "response",
-    "status",
-    "token",
-    "viewed_at"
-   ],
    "quote_comments": [
     "id",
     "quote_id",
@@ -204759,7 +204679,6 @@
     "supabase/functions/mcp-keys-rotate/index.ts",
     "supabase/functions/mcp-keys-update/index.ts",
     "supabase/functions/mcp-server/index.ts",
-    "supabase/functions/notify-quote-client-response/index.ts",
     "supabase/functions/ownership-audit/index.ts",
     "supabase/functions/process-queue/index.ts",
     "supabase/functions/process-scheduled-reports/index.ts",
@@ -204898,7 +204817,6 @@
     "supabase/functions/mcp-keys-rotate/index.ts",
     "supabase/functions/mcp-keys-update/index.ts",
     "supabase/functions/mcp-server/index.ts",
-    "supabase/functions/notify-quote-client-response/index.ts",
     "supabase/functions/ownership-audit/index.ts",
     "supabase/functions/ownership-repair/index.ts",
     "supabase/functions/process-queue/index.ts",
@@ -205363,9 +205281,6 @@
    "create_kit_quote_transactional": [
     "src/pages/kit-builder/useKitBuilderQuote.ts"
    ],
-   "create_quote_approval_link": [
-    "supabase/functions/quotes-lifecycle/index.ts"
-   ],
    "dashboard_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -205727,9 +205642,6 @@
    "get_promo_sales_ranking": [
     "src/hooks/intelligence/usePromoSalesRanking.ts"
    ],
-   "get_quote_public_portal": [
-    "src/hooks/quotes/useQuotePublicPortal.ts"
-   ],
    "get_step_up_audit": [
     "src/components/admin/security/keys/audit/useStepUpVerifications.ts"
    ],
@@ -205863,9 +205775,6 @@
    "magazine_update_metadata_v2": [
     "src/services/magazineService.ts"
    ],
-   "mark_quote_token_viewed": [
-    "src/hooks/quotes/useQuotePublicPortal.ts"
-   ],
    "mark_step_up_password_verified": [
     "supabase/functions/step-up-verify/index.ts"
    ],
@@ -205975,14 +205884,8 @@
    "set_custom_kit_pinned": [
     "src/hooks/kit-builder/useCustomKitPersistence.ts"
    ],
-   "sign_quote_response": [
-    "supabase/functions/quotes-lifecycle/index.ts"
-   ],
    "soft_delete_quote": [
     "src/services/quoteLifecycleService.ts"
-   ],
-   "submit_quote_response": [
-    "supabase/functions/quotes-lifecycle/index.ts"
    ],
    "tarefas_api_atualizar": [
     "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts"
@@ -207147,6 +207050,7 @@
    "produtos_padronizacao_variantes",
    "produtos_site_padronizacao",
    "push_subscriptions",
+   "quote_approval_tokens",
    "quote_drafts",
    "quote_number_counters",
    "quote_versions",
@@ -209218,7 +209122,7 @@
     "file": "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
     "name": "EmailEvent",
     "kind": "enum",
-    "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. \"step_up_otp\", // quote_approval_link: o cliente recebe o link publico para aprovar o // orcamento sem login. Sem ele o vendedor so podia copiar o link na mao; // a pagina /aprovacao/:token ja existia e nunca era enviada. \"quote_approval_link\", ]",
+    "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. \"step_up_otp\", ]",
     "refines": [],
     "chain": []
    },
@@ -209978,14 +209882,6 @@
     "chain": []
    },
    {
-    "file": "supabase/functions/notify-quote-client-response/index.ts",
-    "name": "Body",
-    "kind": "object",
-    "body": "{ token: z.string().min(8).max(256) }",
-    "refines": [],
-    "chain": []
-   },
-   {
     "file": "supabase/functions/product-visual-search/index.ts",
     "name": "InputSchema",
     "kind": "object",
@@ -210005,7 +209901,7 @@
     "file": "supabase/functions/quotes-lifecycle/index.ts",
     "name": "Body",
     "kind": "discriminatedUnion",
-    "body": "'op', [ z.object({ op: z.literal('convert_quote_to_order'), params: z.object({ p_quote_id: z.string().uuid(), p_seller_id: z.string().uuid(), p_organization_id: z.string().uuid().nullish(), }), }), z.object({ op: z.literal('create_quote_approval_link'), params: z.object({ _quote_id: z.string().uuid() }), }), z.object({ op: z.literal('sign_quote_response'), params: z.object({ _token: z.string().min(8).max(512), _response: z.string().min(1).max(64), _response_notes: z.string().max(4000).nullish(), _signer_name: z.string().max(200).nullish(), _signer_document: z.string().max(64).nullish(), _signature_hash: z.string().max(256).nullish(), }), }), z.object({ op: z.literal('submit_quote_response'), params: z.object({ _token: z.string().min(8).max(512), _response: z.string().min(1).max(64), _respo …",
+    "body": "'op', [ z.object({ op: z.literal('convert_quote_to_order'), params: z.object({ p_quote_id: z.string().uuid(), p_seller_id: z.string().uuid(), p_organization_id: z.string().uuid().nullish(), }), }), ]",
     "refines": [],
     "chain": []
    },
@@ -211793,7 +211689,7 @@
    {
     "file": "src/hooks/common/useTransactionalEmail.ts",
     "name": "EmailEventType",
-    "values": "order_created | quote_approval_link | quote_approved | quote_rejected | quote_sent"
+    "values": "order_created | quote_approved | quote_rejected | quote_sent"
    },
    {
     "file": "src/hooks/gravacao/useEngravingHealthCheck.ts",
@@ -212019,11 +211915,6 @@
     "file": "src/hooks/quotes/useFollowUpReminders.ts",
     "name": "FOLLOW_UP_QUERY_KEY",
     "values": "'follow-up-reminders'"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteViewedMap.ts",
-    "name": "QUOTE_VIEWED_MAP_QUERY_KEY",
-    "values": "'quotes', 'viewed-map'"
    },
    {
     "file": "src/hooks/simulation/useTechniqueRecommendations.ts",
@@ -212539,11 +212430,6 @@
     "file": "src/lib/quotes/expiration.ts",
     "name": "ExpirationTone",
     "values": "text-amber-400 | text-amber-500 | text-destructive | text-muted-foreground/80"
-   },
-   {
-    "file": "src/lib/quotes/quotesLifecycleCall.ts",
-    "name": "QuotesLifecycleOp",
-    "values": "convert_quote_to_order | create_quote_approval_link | sign_quote_response | submit_quote_response"
    },
    {
     "file": "src/lib/rbac/route-matrix.types.ts",
@@ -217174,18 +217060,6 @@
     "msg": "contentWindow indisponível"
    },
    {
-    "file": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-    "msg": "Não foi possível gerar o link."
-   },
-   {
-    "file": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-    "msg": "Sessão expirada. Entre novamente para gerar o link."
-   },
-   {
-    "file": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    "msg": "Não foi possível copiar. Selecione o link e copie manualmente."
-   },
-   {
     "file": "src/components/quotes/QuoteCommentsSection.tsx",
     "msg": "\n            className="
    },
@@ -219590,22 +219464,6 @@
     "msg": "Template sem itens válidos"
    },
    {
-    "file": "src/pages/public/QuoteApprovalPage.tsx",
-    "msg": "Escreva o motivo da recusa (mínimo 5 caracteres)."
-   },
-   {
-    "file": "src/pages/public/QuoteApprovalPage.tsx",
-    "msg": "Este link já foi respondido ou expirou."
-   },
-   {
-    "file": "src/pages/public/QuoteApprovalPage.tsx",
-    "msg": "Não foi possível registrar a aprovação."
-   },
-   {
-    "file": "src/pages/public/QuoteApprovalPage.tsx",
-    "msg": "Não foi possível registrar a recusa."
-   },
-   {
     "file": "src/pages/quotes/QuoteViewPage.tsx",
     "msg": "Não foi possível excluir o orçamento. Tente novamente."
    },
@@ -220272,6 +220130,10 @@
    {
     "file": "supabase/functions/mcp-server/index.ts",
     "msg": "[${err.code}] ${err.message}"
+   },
+   {
+    "file": "supabase/functions/notify-quote-client-response/index_test.ts",
+    "msg": "index.ts não registrou Deno.serve"
    },
    {
     "file": "supabase/functions/process-scheduled-reports/index.ts",
@@ -223471,10 +223333,6 @@
    },
    {
     "file": "src/components/quotes/QuotesConfigurableList.tsx",
-    "text": "── Visualizações pelo cliente (apenas página atual, performance) ──"
-   },
-   {
-    "file": "src/components/quotes/QuotesConfigurableList.tsx",
     "text": "A limpeza acontece apenas após `quotes:bulk-delete-confirmed`."
    },
    {
@@ -225142,14 +225000,6 @@
     "text": "Apenas exibição: o trigger no INSERT é a SSOT do número definitivo."
    },
    {
-    "file": "src/hooks/quotes/usePublicQuoteApproval.ts",
-    "text": "- `status !== 'active'` → proposta já respondida → modo somente leitura;"
-   },
-   {
-    "file": "src/hooks/quotes/usePublicQuoteApproval.ts",
-    "text": "Silencioso de propósito: o cliente não pode ver erro de telemetria."
-   },
-   {
     "file": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
     "text": "totais por item e os indicadores de desconto e margem real. Extraído de"
    },
@@ -226711,7 +226561,7 @@
    },
    {
     "file": "src/lib/quotes/quotesLifecycleCall.ts",
-    "text": "Chamadas de `src/` rodam como `authenticated` e voltavam `permission denied` —"
+    "text": "`permission denied` — a conversão em pedido estava quebrada na interface."
    },
    {
     "file": "src/lib/quotes/templateTotal.ts",
@@ -227608,10 +227458,6 @@
    {
     "file": "src/pages/products/seller-carts/useSellerCartsPage.ts",
     "text": "desativado também não pode virar orçamento (pickInactiveProducts)."
-   },
-   {
-    "file": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-    "text": "mas a regra de negócio exige identificação do aprovador."
    },
    {
     "file": "src/pages/quotes/QuoteBuilderPage.tsx",
@@ -229003,15 +228849,15 @@
    },
    {
     "file": "supabase/functions/quotes-lifecycle/index.ts",
-    "text": "`sign_quote_response` e `submit_quote_response` têm EXECUTE concedido apenas a"
+    "text": "* `convert_quote_to_order` tem EXECUTE concedido apenas a `service_role` (o"
    },
    {
     "file": "supabase/functions/quotes-lifecycle/index.ts",
-    "text": "`authenticated`, então toda chamada daquelas telas morria em `permission denied`"
+    "text": "chamada direta morre em `permission denied`."
    },
    {
     "file": "supabase/functions/quotes-lifecycle/index.ts",
-    "text": "Rate-limit por IP: o portal público é alcançável por anônimo."
+    "text": "Rate-limit por IP, antes de qualquer consulta ao Auth."
    },
    {
     "file": "supabase/functions/receive-crm-callback/index.ts",
@@ -262941,12 +262787,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-    "field": "status",
-    "value": "active",
-    "kind": "filtra"
-   },
-   {
     "file": "src/components/quotes/QuoteAutoSave.tsx",
     "field": "status",
     "value": "offline",
@@ -265233,12 +265073,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/hooks/quotes/usePublicQuoteApproval.ts",
-    "field": "status",
-    "value": "active",
-    "kind": "compara"
-   },
-   {
     "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
     "field": "status",
     "value": "fulfilled",
@@ -265361,12 +265195,6 @@
    {
     "file": "src/hooks/quotes/useQuoteFunnel.ts",
     "field": "status",
-    "value": "viewed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteFunnel.ts",
-    "field": "status",
     "value": "approved",
     "kind": "compara"
    },
@@ -265380,12 +265208,6 @@
     "file": "src/hooks/quotes/useQuoteLifecycle.ts",
     "field": "status",
     "value": "approved",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/quotes/useQuotePublicPortal.ts",
-    "field": "status",
-    "value": "string",
     "kind": "compara"
    },
    {
@@ -267043,18 +266865,6 @@
     "field": "role",
     "value": "admin",
     "kind": "compara"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
    },
    {
     "file": "src/lib/rbac/route-matrix.ts",
@@ -269142,12 +268952,6 @@
     "file": "src/pages/products/seller-carts/useSellerCartsPage.ts",
     "field": "status",
     "value": "ok",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-    "field": "status",
-    "value": "active",
     "kind": "compara"
    },
    {
@@ -274199,12 +274003,6 @@
     "body": "textoDoTotal(template, formatCurrency);"
    },
    {
-    "file": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-    "name": "generateLink",
-    "params": "",
-    "body": "setLoading(true); try { const { data: userData } = await supabase.auth.getUser(); const sellerId = userData.user?.id; if (!sellerId) { toast.error('Sessão expirada. Entre novamente para gerar o link.'); return; } const { data: existing, error: existingError } = await supabase .from('quote_approval_tokens') .select('token') .eq('quote_id', quoteId) .eq('status', 'active') .order('created_at', { ascending: false }) .limit(1) .maybeSingle(); if (existingError) throw existingError; let token = exist …"
-   },
-   {
     "file": "src/components/quotes/QuoteListCellRenderer.tsx",
     "name": "formatCurrency",
     "params": "value: number",
@@ -277577,10 +277375,6 @@
    {
     "file": "src/components/quotes/PdfGenerationDialog.tsx",
     "line": "setTimeout(() => triggerPrint('watchdog'), 3000);"
-   },
-   {
-    "file": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    "line": "setTimeout(() => setCopied(false), 2500);"
    },
    {
     "file": "src/components/quotes/QuoteAutoSave.tsx",
@@ -288655,10 +288449,6 @@
     "name": "crm-db-bridge 503: seletor de empresa cai pra busca local sem travar"
    },
    {
-    "file": "e2e/flows/p0/03-quote-blocked.spec.ts",
-    "name": "aprovação pública: token inválido NÃO expõe outros orçamentos"
-   },
-   {
     "file": "e2e/flows/p0/04-checkout-blocked.spec.ts",
     "name": "P0 — Checkout bloqueado"
    },
@@ -290149,22 +289939,6 @@
    {
     "file": "e2e/routes/app/super-filtro-estoque-section.spec.ts",
     "name": "Seleção "
-   },
-   {
-    "file": "e2e/routes/public/approve.spec.ts",
-    "name": "/aprovacao/:token (portal de aprovação vivo)"
-   },
-   {
-    "file": "e2e/routes/public/approve.spec.ts",
-    "name": "@smoke token inexistente mostra aviso em vez de quebrar"
-   },
-   {
-    "file": "e2e/routes/public/approve.spec.ts",
-    "name": "abre sem login (não redireciona para /auth)"
-   },
-   {
-    "file": "e2e/routes/public/approve.spec.ts",
-    "name": "a rota descartada /approve/:token continua sem página"
    },
    {
     "file": "e2e/routes/public/colecao-publica.spec.ts",
@@ -305439,18 +305213,6 @@
     "name": "a prop explícita vence o id da rota"
    },
    {
-    "file": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
-    "name": "QuoteApprovalLinkButton"
-   },
-   {
-    "file": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
-    "name": "mostra o aviso do Promo Champions no lugar do botão e não gera token"
-   },
-   {
-    "file": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
-    "name": "orçamento já fechado continua sem nada"
-   },
-   {
     "file": "src/components/quotes/__tests__/QuoteAutoSave.failureVisible.test.tsx",
     "name": "QuoteAutoSave — falha de gravação não pode ficar invisível"
    },
@@ -306308,7 +306070,7 @@
    },
    {
     "file": "src/components/quotes/__tests__/QuotesFunnelChart.test.tsx",
-    "name": "renderiza as 5 etapas com rótulo e contagem"
+    "name": "renderiza as 4 etapas com rótulo e contagem"
    },
    {
     "file": "src/components/quotes/__tests__/QuotesFunnelChart.test.tsx",
@@ -318099,14 +317861,6 @@
     "name": "devolve lista vazia quando a RLS não libera nenhuma linha"
    },
    {
-    "file": "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
-    "name": "useRespondPublicQuote — aprovação só por e-mail corporativo"
-   },
-   {
-    "file": "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
-    "name": "recusa %s e não chama submit_quote_response"
-   },
-   {
     "file": "src/hooks/quotes/__tests__/useQuoteBuilderCalcs.test.tsx",
     "name": "useQuoteBuilderCalcs"
    },
@@ -318428,14 +318182,6 @@
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
-    "name": "viewedTotal soma qualifying (com viewedMap) + approved + converted"
-   },
-   {
-    "file": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
-    "name": "viewed = 0 quando viewedMap vazio e nao ha approved/converted"
-   },
-   {
-    "file": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
     "name": "rateFromPrev de sent = (sentTotal / total) * 100"
    },
    {
@@ -318452,7 +318198,7 @@
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
-    "name": "retorna exatamente 5 etapas na ordem correta"
+    "name": "retorna exatamente 4 etapas na ordem correta"
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
@@ -318464,11 +318210,7 @@
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
-    "name": "status viewed conta em enviado e em visualizado mesmo sem token"
-   },
-   {
-    "file": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
-    "name": "aprovado com token de visualizacao conta 1 vez em visualizado"
+    "name": "status viewed conta em enviado"
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuoteIssuerCompany.test.ts",
@@ -318657,14 +318399,6 @@
    {
     "file": "src/hooks/quotes/__tests__/useQuoteLifecycle.test.tsx",
     "name": "erro: toast de falha"
-   },
-   {
-    "file": "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
-    "name": "signQuoteResponse — aprovação só por e-mail corporativo"
-   },
-   {
-    "file": "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
-    "name": "recusa gravar %s e não chama sign_quote_response"
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuoteTemplates.test.ts",
@@ -336663,26 +336397,6 @@
     "name": "cleanup no unmount remove listeners e timer"
    },
    {
-    "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "QuoteApprovalPage — portal público /aprovar/:token"
-   },
-   {
-    "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "mostra o orçamento e os itens, sem as ações de aprovar/recusar"
-   },
-   {
-    "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "orienta o cliente a responder por e-mail ao vendedor"
-   },
-   {
-    "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "mostra comprovante quando o cliente já respondeu (sem ações)"
-   },
-   {
-    "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "mostra link inválido quando o token não existe"
-   },
-   {
     "file": "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
     "name": "QuoteBuilder Full E2E Flow (Logic)"
    },
@@ -340192,19 +339906,7 @@
    },
    {
     "file": "src/tests/orphan-mounts.test.ts",
-    "name": "portal público de aprovação de orçamento continua ligado"
-   },
-   {
-    "file": "src/tests/orphan-mounts.test.ts",
-    "name": "a rota /aprovar/:token existe e é preguiçosa"
-   },
-   {
-    "file": "src/tests/orphan-mounts.test.ts",
-    "name": "a página usa o card de aprovação e o pad de assinatura"
-   },
-   {
-    "file": "src/tests/orphan-mounts.test.ts",
-    "name": "o orçamento emite o link de aprovação ao lado dos dados do cliente"
+    "name": "visualização do orçamento"
    },
    {
     "file": "src/tests/orphan-mounts.test.ts",
@@ -344669,30 +344371,6 @@
    {
     "file": "supabase/functions/mockup-assistant/index.test.ts",
     "name": "está declarada no manifest SSOT de autorização como edge autenticada"
-   },
-   {
-    "file": "supabase/functions/notify-quote-client-response/index.test.ts",
-    "name": "405 em GET"
-   },
-   {
-    "file": "supabase/functions/notify-quote-client-response/index.test.ts",
-    "name": "422 com body invalido"
-   },
-   {
-    "file": "supabase/functions/notify-quote-client-response/index.test.ts",
-    "name": "409 quando o cliente ainda nao respondeu"
-   },
-   {
-    "file": "supabase/functions/notify-quote-client-response/index.test.ts",
-    "name": "aprovado posta quote.approved assinado ao Champions"
-   },
-   {
-    "file": "supabase/functions/notify-quote-client-response/index.test.ts",
-    "name": "recusado posta quote.rejected"
-   },
-   {
-    "file": "supabase/functions/notify-quote-client-response/index.test.ts",
-    "name": "sem segredo configurado responde 200 sem chamar o Champions"
    },
    {
     "file": "supabase/functions/process-scheduled-reports/index.send-failure.test.ts",
@@ -360216,42 +359894,6 @@
    },
    {
     "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "E2E Quotes — Approval Token"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "token is active"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "token has not expired"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "token has not been viewed"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "token has no response"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "client email is valid"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "expired token detected"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "approved response updates token"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
-    "name": "rejected response with notes"
-   },
-   {
-    "file": "tests/e2e/quotes-flow.test.ts",
     "name": "E2E Quotes — Templates"
    },
    {
@@ -368888,11 +368530,11 @@
    },
    {
     "file": "tests/hooks/useQuoteFunnel.test.ts",
-    "name": "retorna 5 estágios"
+    "name": "retorna 4 estágios"
    },
    {
     "file": "tests/hooks/useQuoteFunnel.test.ts",
-    "name": "contagem cumulativa: aprovado conta em sent/viewed"
+    "name": "contagem cumulativa: aprovado conta em sent"
    },
    {
     "file": "tests/hooks/useQuoteFunnel.test.ts",
@@ -368905,10 +368547,6 @@
    {
     "file": "tests/hooks/useQuoteFunnel.test.ts",
     "name": "avgCycleDays calculado para approved/converted"
-   },
-   {
-    "file": "tests/hooks/useQuoteFunnel.test.ts",
-    "name": "viewed conta apenas com viewedMap"
    },
    {
     "file": "tests/hooks/useQuoteFunnel.test.ts",
@@ -388780,22 +388418,6 @@
    },
    {
     "file": "tests/types/quote-types.test.ts",
-    "name": "ApprovalToken shape"
-   },
-   {
-    "file": "tests/types/quote-types.test.ts",
-    "name": "has token field"
-   },
-   {
-    "file": "tests/types/quote-types.test.ts",
-    "name": "status defaults to active"
-   },
-   {
-    "file": "tests/types/quote-types.test.ts",
-    "name": "response fields are nullable"
-   },
-   {
-    "file": "tests/types/quote-types.test.ts",
     "name": "CartTemplateItem shape"
    },
    {
@@ -394251,6 +393873,10 @@
     "call": "notify"
    },
    {
+    "file": "supabase/functions/notify-quote-client-response/index_test.ts",
+    "call": "notify"
+   },
+   {
     "file": "supabase/functions/send-scheduled-reports/index.ts",
     "call": "sendEmail"
    },
@@ -394455,7 +394081,7 @@
     "call": "notify_discount_approval_request"
    },
    {
-    "file": "tests/contracts/webhook-schemas.ts",
+    "file": "tests/edge-functions/live/descriptors.ts",
     "call": "notify"
    },
    {
@@ -436030,10 +435656,6 @@
     "limit": "50"
    },
    {
-    "file": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-    "limit": "1"
-   },
-   {
     "file": "src/components/search/useGlobalSearch.ts",
     "limit": "5"
    },
@@ -438721,7 +438343,6 @@
      ],
      "string": [
       "compara:api/revista-abrir.ts",
-      "compara:src/hooks/quotes/useQuotePublicPortal.ts",
       "compara:src/lib/ops/capacity-forecast.ts",
       "compara:src/lib/products/stock-status.ts",
       "compara:src/lib/quotes/quote-lifecycle-errors.ts",
@@ -439031,9 +438652,7 @@
       "compara:src/components/workflows/WorkflowCanvas.tsx",
       "compara:src/components/workflows/workflowModel.ts",
       "compara:src/hooks/kits/usePublicKit.ts",
-      "compara:src/hooks/quotes/usePublicQuoteApproval.ts",
       "compara:src/pages/admin/AdminConexoesStatusPage.tsx",
-      "compara:src/pages/quotes/PublicQuoteApprovalPage.tsx",
       "compara:supabase/functions/run-workflow/index.ts",
       "escreve:recovery/src-legacy/src/hooks/useNovelties.ts",
       "escreve:src/components/admin/connections/ConnectionStatusBadge.tsx",
@@ -439043,7 +438662,6 @@
       "escreve:src/components/workflows/workflowModel.ts",
       "escreve:src/hooks/products/useNovelties.helpers.ts",
       "filtra:src/components/kit-library/ShareKitDialog.tsx",
-      "filtra:src/components/quotes/QuoteApprovalLinkButton.tsx",
       "filtra:supabase/functions/connections-auto-test/index.ts"
      ],
      "sent": [
@@ -439459,7 +439077,6 @@
      ],
      "viewed": [
       "compara:src/components/quotes/QuotesStatusChips.tsx",
-      "compara:src/hooks/quotes/useQuoteFunnel.ts",
       "compara:supabase/functions/quote-followup-reminders/index.ts"
      ],
      "verified": [
@@ -447863,8 +447480,6 @@
    "supabase/functions/mcp-server/index.ts",
    "supabase/functions/mcp-server/request_scope_test.ts",
    "supabase/functions/migrate-helper/source_contract_test.ts",
-   "supabase/functions/notify-quote-client-response/index.test.ts",
-   "supabase/functions/notify-quote-client-response/index.ts",
    "supabase/functions/ownership-audit/index.ts",
    "supabase/functions/process-queue/index.ts",
    "supabase/functions/process-scheduled-reports/index.send-failure.test.ts",
@@ -520328,9 +519943,9 @@
     "msg": "valor `string` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:api/revista-abrir.ts",
-     "compara:src/hooks/quotes/useQuotePublicPortal.ts",
      "compara:src/lib/ops/capacity-forecast.ts",
-     "compara:src/lib/products/stock-status.ts"
+     "compara:src/lib/products/stock-status.ts",
+     "compara:src/lib/quotes/quote-lifecycle-errors.ts"
     ]
    },
    {
@@ -523220,13 +522835,6 @@
    },
    {
     "kind": "rpc",
-    "msg": "RPC `create_quote_approval_link` chamada mas não definida nas migrations/types",
-    "where": [
-     "supabase/functions/quotes-lifecycle/index.ts"
-    ]
-   },
-   {
-    "kind": "rpc",
     "msg": "RPC `dashboard_rpc` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -523434,13 +523042,6 @@
    },
    {
     "kind": "rpc",
-    "msg": "RPC `get_quote_public_portal` chamada mas não definida nas migrations/types",
-    "where": [
-     "src/hooks/quotes/useQuotePublicPortal.ts"
-    ]
-   },
-   {
-    "kind": "rpc",
     "msg": "RPC `ghost_rpc` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -523465,13 +523066,6 @@
     "msg": "RPC `magazine_recipient_progress` chamada mas não definida nas migrations/types",
     "where": [
      "src/services/magazineRecipientService.ts"
-    ]
-   },
-   {
-    "kind": "rpc",
-    "msg": "RPC `mark_quote_token_viewed` chamada mas não definida nas migrations/types",
-    "where": [
-     "src/hooks/quotes/useQuotePublicPortal.ts"
     ]
    },
    {
@@ -523536,13 +523130,6 @@
     "msg": "RPC `set_custom_kit_favorite` chamada mas não definida nas migrations/types",
     "where": [
      "src/pages/kit-builder/KitLibraryPage.tsx"
-    ]
-   },
-   {
-    "kind": "rpc",
-    "msg": "RPC `sign_quote_response` chamada mas não definida nas migrations/types",
-    "where": [
-     "supabase/functions/quotes-lifecycle/index.ts"
     ]
    },
    {
@@ -533687,19 +533274,18 @@
   },
   "e2e/flows/p0/03-quote-blocked.spec.ts": {
    "path": "e2e/flows/p0/03-quote-blocked.spec.ts",
-   "lines": 41,
+   "lines": 36,
    "is_test": true,
    "rule_comments": [
     "Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid."
    ],
-   "doc": "P0 — Orçamento bloqueado: CRM offline durante criação ou aprovação. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
+   "doc": "P0 — Orçamento bloqueado: CRM offline durante criação. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
    "temporal": [
     ").toBeVisible({ timeout: 15_000 });"
    ],
    "tests": [
     "P0 — Orçamento bloqueado",
-    "crm-db-bridge 503: seletor de empresa cai pra busca local sem travar",
-    "aprovação pública: token inválido NÃO expõe outros orçamentos"
+    "crm-db-bridge 503: seletor de empresa cai pra busca local sem travar"
    ]
   },
   "e2e/flows/p0/04-checkout-blocked.spec.ts": {
@@ -536118,7 +535704,7 @@
   },
   "e2e/routes/_catalog.ts": {
    "path": "e2e/routes/_catalog.ts",
-   "lines": 183,
+   "lines": 181,
    "exports": [
     "const SAMPLE_ID",
     "const SAMPLE_",
@@ -536869,20 +536455,6 @@
    "path": "e2e/routes/app/tendencias.spec.ts",
    "lines": 3,
    "is_test": true
-  },
-  "e2e/routes/public/approve.spec.ts": {
-   "path": "e2e/routes/public/approve.spec.ts",
-   "lines": 41,
-   "is_test": true,
-   "temporal": [
-    "await expect(page.getByText(INVALID_COPY)).toBeVisible({ timeout: 15000 });"
-   ],
-   "tests": [
-    "/aprovacao/:token (portal de aprovação vivo)",
-    "@smoke token inexistente mostra aviso em vez de quebrar",
-    "abre sem login (não redireciona para /auth)",
-    "a rota descartada /approve/:token continua sem página"
-   ]
   },
   "e2e/routes/public/colecao-publica.spec.ts": {
    "path": "e2e/routes/public/colecao-publica.spec.ts",
@@ -550505,7 +550077,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1967,
+   "lines": 1983,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -558199,7 +557771,7 @@
   },
   "src/components/admin/connections/secretImpactMap.ts": {
    "path": "src/components/admin/connections/secretImpactMap.ts",
-   "lines": 208,
+   "lines": 207,
    "exports": [
     "interface SecretImpact",
     "const SECRET_IMPACT_MAP",
@@ -580965,74 +580537,6 @@
     "transition={{ delay: index * 0.05 }}"
    ]
   },
-  "src/components/quotes/QuoteApprovalCard.tsx": {
-   "path": "src/components/quotes/QuoteApprovalCard.tsx",
-   "lines": 76,
-   "exports": [
-    "function QuoteApprovalCard"
-   ],
-   "doc": "QuoteApprovalCard — card de visualização pública do orçamento para o cliente aprovar/recusar."
-  },
-  "src/components/quotes/QuoteApprovalLinkButton.tsx": {
-   "path": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-   "lines": 142,
-   "exports": [
-    "function QuoteApprovalLinkButton"
-   ],
-   "tables": [
-    {
-     "table": "quote_approval_tokens",
-     "op": "select"
-    },
-    {
-     "table": "quote_approval_tokens",
-     "op": "insert,select"
-    }
-   ],
-   "table_cols": {
-    "quote_approval_tokens": [
-     "quote_id",
-     "status",
-     "token"
-    ]
-   },
-   "errors": [
-    "Não foi possível gerar o link.",
-    "Sessão expirada. Entre novamente para gerar o link."
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "filtra"
-    }
-   ],
-   "doc": "QuoteApprovalLinkButton — emite (ou reaproveita) o link público de aprovação do orçamento e entrega ao vendedor para enviar ao cliente. O token vive em `quote_approval_tokens` (RLS `qatokens_insert_scope`: o próprio vendedor pode inserir). O portal que o cliente abre é `/aprovacao/:token`.",
-   "calc_fns": [
-    {
-     "name": "generateLink",
-     "params": "",
-     "body": "setLoading(true); try { const { data: userData } = await supabase.auth.getUser(); const sellerId = userData.user?.id; if (!sellerId) { toast.error('Sessão expirada. Entre novamente para gerar o link.'); return; } const { data: existing, error: existingError } = await supabase .from('quote_approval_tokens') .select('token') .eq('quote_id', quoteId) .eq('status', 'active') .order('created_at', { ascending: false }) .limit(1) .maybeSingle(); if (existingError) throw existingError; let token = exist …"
-    }
-   ],
-   "pagination": [
-    "1"
-   ]
-  },
-  "src/components/quotes/QuoteApprovalLinkDialog.tsx": {
-   "path": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-   "lines": 232,
-   "exports": [
-    "function QuoteApprovalLinkDialog"
-   ],
-   "errors": [
-    "Não foi possível copiar. Selecione o link e copie manualmente."
-   ],
-   "doc": "QuoteApprovalLinkDialog — gera e copia o link publico de aprovacao do orcamento. O cliente abre /aprovacao/:token, ve valor e validade e aprova ou recusa sem login.",
-   "temporal": [
-    "setTimeout(() => setCopied(false), 2500);"
-   ]
-  },
   "src/components/quotes/QuoteAutoSave.tsx": {
    "path": "src/components/quotes/QuoteAutoSave.tsx",
    "lines": 432,
@@ -581255,7 +580759,7 @@
   },
   "src/components/quotes/QuoteClientInfo.tsx": {
    "path": "src/components/quotes/QuoteClientInfo.tsx",
-   "lines": 121,
+   "lines": 102,
    "exports": [
     "function QuoteClientInfo"
    ],
@@ -581560,14 +581064,6 @@
    ],
    "doc": "\"Enviar ao cliente\" fica desligado enquanto o banco não tem onde registrar o envio. O diálogo completo volta com a migration do envio de orçamento (#6023)."
   },
-  "src/components/quotes/QuoteSignaturePad.tsx": {
-   "path": "src/components/quotes/QuoteSignaturePad.tsx",
-   "lines": 147,
-   "exports": [
-    "function QuoteSignaturePad"
-   ],
-   "doc": "QuoteSignaturePad — pad de assinatura eletrônica em canvas para aprovação de orçamentos. Conforme MP 2.200-2/2001 — captura traço, nome, documento."
-  },
   "src/components/quotes/QuoteStalePriceFilter.tsx": {
    "path": "src/components/quotes/QuoteStalePriceFilter.tsx",
    "lines": 65,
@@ -581822,7 +581318,7 @@
   },
   "src/components/quotes/QuotesConfigurableList.tsx": {
    "path": "src/components/quotes/QuotesConfigurableList.tsx",
-   "lines": 619,
+   "lines": 618,
    "exports": [
     "interface ColumnDef",
     "function QuotesConfigurableList"
@@ -581838,7 +581334,6 @@
    ],
    "rule_comments": [
     "pois o browser despacha apenas em mudanças de intersecção).",
-    "── Visualizações pelo cliente (apenas página atual, performance) ──",
     "A limpeza acontece apenas após `quotes:bulk-delete-confirmed`.",
     "Limpa a seleção visual apenas DEPOIS que a página confirma a exclusão.",
     "Dica visível apenas no modo Selecionar quando nenhum item está marcado */}",
@@ -582345,17 +581840,6 @@
     "na rota /produto/:id, ",
     "fora da página de produto, continua abrindo o wizard sem parâmetro",
     "a prop explícita vence o id da rota"
-   ]
-  },
-  "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx": {
-   "path": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
-   "lines": 32,
-   "is_test": true,
-   "doc": "Decisão do dono (13/12/2026): link de aprovação por clique desligado — a aprovação vale só por e-mail corporativo (RN-24) e é registrada no Champions.",
-   "tests": [
-    "QuoteApprovalLinkButton",
-    "mostra o aviso do Promo Champions no lugar do botão e não gera token",
-    "orçamento já fechado continua sem nada"
    ]
   },
   "src/components/quotes/__tests__/QuoteAutoSave.failureVisible.test.tsx": {
@@ -582904,12 +582388,12 @@
   },
   "src/components/quotes/__tests__/QuotesFunnelChart.test.tsx": {
    "path": "src/components/quotes/__tests__/QuotesFunnelChart.test.tsx",
-   "lines": 79,
+   "lines": 77,
    "is_test": true,
-   "doc": "QuotesFunnelChart — render do funil de orçamentos. Cobre: 1) as 5 etapas aparecem com rótulo e contagem; 2) a taxa entre etapas é exibida (e omitida na 1ª etapa, que não tem anterior); 3) estado vazio (total=0) mostra \"Nenhum dado disponível\", não barras zeradas; 4) KPI de ciclo médio só aparece qua …",
+   "doc": "QuotesFunnelChart — render do funil de orçamentos. Cobre: 1) as 4 etapas aparecem com rótulo e contagem; 2) a taxa entre etapas é exibida (e omitida na 1ª etapa, que não tem anterior); 3) estado vazio (total=0) mostra \"Nenhum dado disponível\", não barras zeradas; 4) KPI de ciclo médio só aparece qua …",
    "tests": [
     "QuotesFunnelChart",
-    "renderiza as 5 etapas com rótulo e contagem",
+    "renderiza as 4 etapas com rótulo e contagem",
     "mostra a taxa entre etapas e omite na primeira (sem etapa anterior)",
     "estado vazio: total=0 mostra aviso e nenhuma barra",
     "estado vazio tambem quando ha etapas zeradas (total=0)",
@@ -593071,7 +592555,7 @@
   },
   "src/hooks/common/useTransactionalEmail.ts": {
    "path": "src/hooks/common/useTransactionalEmail.ts",
-   "lines": 34,
+   "lines": 33,
    "exports": [
     "type EmailEventType",
     "function sendTransactionalEmail"
@@ -593079,7 +592563,7 @@
    "enums": [
     {
      "name": "EmailEventType",
-     "values": "order_created | quote_approval_link | quote_approved | quote_rejected | quote_sent"
+     "values": "order_created | quote_approved | quote_rejected | quote_sent"
     }
    ],
    "doc": "useTransactionalEmail — Hook para enviar emails transacionais."
@@ -604568,7 +604052,7 @@
   },
   "src/hooks/quotes/index.ts": {
    "path": "src/hooks/quotes/index.ts",
-   "lines": 16,
+   "lines": 15,
    "doc": "Exporting all hooks from quotes"
   },
   "src/hooks/quotes/quoteCacheInvalidation.ts": {
@@ -605148,40 +604632,6 @@
     "useProdutoPersonalizacao"
    ]
   },
-  "src/hooks/quotes/usePublicQuoteApproval.ts": {
-   "path": "src/hooks/quotes/usePublicQuoteApproval.ts",
-   "lines": 163,
-   "exports": [
-    "interface PublicQuoteItem",
-    "interface PublicQuoteToken",
-    "interface PublicQuote",
-    "interface PublicQuotePayload",
-    "const publicQuoteQueryKey",
-    "function fetchPublicQuote",
-    "function usePublicQuote",
-    "function useMarkQuoteViewed",
-    "function buildSignatureHash",
-    "function useSignPublicQuote",
-    "function useRespondPublicQuote"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "compara"
-    }
-   ],
-   "rule_comments": [
-    "- `status !== 'active'` → proposta já respondida → modo somente leitura;",
-    "Silencioso de propósito: o cliente não pode ver erro de telemetria."
-   ],
-   "hooks": [
-    "usePublicQuote",
-    "useMarkQuoteViewed",
-    "useSignPublicQuote",
-    "useRespondPublicQuote"
-   ]
-  },
   "src/hooks/quotes/useQuoteBuilderCalcs.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
    "lines": 70,
@@ -605481,7 +604931,7 @@
   },
   "src/hooks/quotes/useQuoteFunnel.ts": {
    "path": "src/hooks/quotes/useQuoteFunnel.ts",
-   "lines": 104,
+   "lines": 86,
    "exports": [
     "interface FunnelStage",
     "interface QuoteFunnelData",
@@ -605500,11 +604950,6 @@
     },
     {
      "field": "status",
-     "value": "viewed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
      "value": "approved",
      "kind": "compara"
     },
@@ -605514,7 +604959,7 @@
      "kind": "compara"
     }
    ],
-   "doc": "useQuoteFunnel — calcula contagens por etapa do funil e ciclo médio de venda. Etapas: criados → enviado → visualizado → aprovado → convertido. \"viewed\" é inferido: status 'viewed' OU token de aprovação com viewed_at.",
+   "doc": "useQuoteFunnel — calcula contagens por etapa do funil e ciclo médio de venda. Etapas: criados → enviado → aprovado → convertido.",
    "hooks": [
     "useQuoteFunnel"
    ],
@@ -605676,35 +605121,6 @@
     }
    ]
   },
-  "src/hooks/quotes/useQuotePublicPortal.ts": {
-   "path": "src/hooks/quotes/useQuotePublicPortal.ts",
-   "lines": 163,
-   "exports": [
-    "interface QuotePublicPortalToken",
-    "interface QuotePublicPortalQuote",
-    "interface QuotePublicPortalItem",
-    "interface QuotePublicPortalData",
-    "function useQuotePublicPortal",
-    "interface SignQuoteResponseInput",
-    "function signQuoteResponse",
-    "function sha256Hex"
-   ],
-   "rpc": [
-    "get_quote_public_portal",
-    "mark_quote_token_viewed"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "string",
-     "kind": "compara"
-    }
-   ],
-   "doc": "useQuotePublicPortal — dados do portal público de aprovação (/aprovar/:token). O cliente abre o link sem sessão; a leitura passa pela RPC SECURITY DEFINER `get_quote_public_portal`, única fonte de dados do portal (a tabela `quote_approval_tokens` não tem acesso anon). A resposta/assinatura vai por ` …",
-   "hooks": [
-    "useQuotePublicPortal"
-   ]
-  },
   "src/hooks/quotes/useQuoteTemplates.ts": {
    "path": "src/hooks/quotes/useQuoteTemplates.ts",
    "lines": 485,
@@ -605863,38 +605279,6 @@
    ],
    "pagination": [
     "1"
-   ]
-  },
-  "src/hooks/quotes/useQuoteViewedMap.ts": {
-   "path": "src/hooks/quotes/useQuoteViewedMap.ts",
-   "lines": 55,
-   "exports": [
-    "interface QuoteViewedEntry",
-    "type QuoteViewedMap",
-    "const QUOTE_VIEWED_MAP_QUERY_KEY",
-    "function useQuoteViewedMap"
-   ],
-   "tables": [
-    {
-     "table": "quote_approval_tokens",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "quote_approval_tokens": [
-     "quote_id",
-     "viewed_at"
-    ]
-   },
-   "enums": [
-    {
-     "name": "QUOTE_VIEWED_MAP_QUERY_KEY",
-     "values": "'quotes', 'viewed-map'"
-    }
-   ],
-   "doc": "useQuoteViewedMap — mapa `quote_id` → data da primeira visualização do cliente. Fonte: `quote_approval_tokens.viewed_at`, gravado quando o cliente abre o link público de aprovação. A RLS `qatokens_select_scope` já recorta as linhas por vendedor/escopo, então a consulta não precisa de filtro extra ne …",
-   "hooks": [
-    "useQuoteViewedMap"
    ]
   },
   "src/hooks/quotes/useQuotes.ts": {
@@ -606158,7 +605542,7 @@
   },
   "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts": {
    "path": "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts",
-   "lines": 43,
+   "lines": 39,
    "is_test": true,
    "tests": [
     "invalidateQuoteCaches",
@@ -606458,15 +605842,6 @@
     "devolve lista vazia quando a RLS não libera nenhuma linha"
    ]
   },
-  "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx": {
-   "path": "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
-   "lines": 29,
-   "is_test": true,
-   "tests": [
-    "useRespondPublicQuote — aprovação só por e-mail corporativo",
-    "recusa %s e não chama submit_quote_response"
-   ]
-  },
   "src/hooks/quotes/__tests__/useQuoteBuilderCalcs.test.tsx": {
    "path": "src/hooks/quotes/__tests__/useQuoteBuilderCalcs.test.tsx",
    "lines": 67,
@@ -606605,11 +605980,8 @@
   },
   "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts": {
    "path": "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
-   "lines": 194,
+   "lines": 156,
    "is_test": true,
-   "rule_comments": [
-    "Dupla contagem: aprovado COM token não pode valer 2 na etapa \"Visualizado\""
-   ],
    "tests": [
     "useQuoteFunnel — funil de orçamentos",
     "quotes vazio: todos counts=0, avgCycleDays=null, total=0",
@@ -606618,17 +605990,14 @@
     "sentTotal inclui sent + pending + approved + converted",
     "approvedTotal = approved + converted",
     "converted count = somente converted",
-    "viewedTotal soma qualifying (com viewedMap) + approved + converted",
-    "viewed = 0 quando viewedMap vazio e nao ha approved/converted",
     "rateFromPrev de sent = (sentTotal / total) * 100",
     "rateFromPrev = 0 quando etapa anterior tem 0 items",
     "avgCycleDays: media de dias entre created_at e updated_at para aprovados",
     "avgCycleDays = null quando nao ha quotes aprovadas/convertidas",
-    "retorna exatamente 5 etapas na ordem correta",
+    "retorna exatamente 4 etapas na ordem correta",
     "1a etapa rotula ",
     "expired/cancelled/rejected nao sao contados como rascunho em nenhuma etapa viva",
-    "status viewed conta em enviado e em visualizado mesmo sem token",
-    "aprovado com token de visualizacao conta 1 vez em visualizado"
+    "status viewed conta em enviado"
    ]
   },
   "src/hooks/quotes/__tests__/useQuoteIssuerCompany.test.ts": {
@@ -606701,15 +606070,6 @@
     "useConvertQuoteToOrder",
     "sucesso: toast com o número do pedido",
     "erro: toast de falha"
-   ]
-  },
-  "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts": {
-   "path": "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
-   "lines": 22,
-   "is_test": true,
-   "tests": [
-    "signQuoteResponse — aprovação só por e-mail corporativo",
-    "recusa gravar %s e não chama sign_quote_response"
    ]
   },
   "src/hooks/quotes/__tests__/useQuoteTemplates.test.ts": {
@@ -621110,12 +620470,11 @@
   },
   "src/lib/quotes/champions-ownership.ts": {
    "path": "src/lib/quotes/champions-ownership.ts",
-   "lines": 66,
+   "lines": 62,
    "exports": [
     "const CHAMPIONS_OWNED_QUOTE_STATUSES",
     "const CHAMPIONS_OWNERSHIP_MESSAGE",
     "const CHAMPIONS_OWNERSHIP_DETAIL",
-    "const CHAMPIONS_CLIENT_RESPONSE_MESSAGE",
     "class ChampionsOwnedQuoteActionError",
     "function isChampionsOwnedQuoteStatus",
     "function assertQuoteStatusWritableInGifts",
@@ -621435,23 +620794,18 @@
   },
   "src/lib/quotes/quotesLifecycleCall.ts": {
    "path": "src/lib/quotes/quotesLifecycleCall.ts",
-   "lines": 69,
+   "lines": 63,
    "exports": [
     "type QuotesLifecycleOp",
     "interface QuotesLifecycleError",
     "interface QuotesLifecycleResult",
     "function callQuotesLifecycle"
    ],
-   "enums": [
-    {
-     "name": "QuotesLifecycleOp",
-     "values": "convert_quote_to_order | create_quote_approval_link | sign_quote_response | submit_quote_response"
-    }
-   ],
    "rule_comments": [
     "* Porta para as RPCs de orçamento que o navegador NÃO pode executar direto.",
-    "Chamadas de `src/` rodam como `authenticated` e voltavam `permission denied` —"
+    "`permission denied` — a conversão em pedido estava quebrada na interface."
    ],
+   "doc": "Porta para as RPCs de orçamento que o navegador NÃO pode executar direto. `convert_quote_to_order` tem EXECUTE só para `service_role` no baseline de grants. Chamadas de `src/` rodam como `authenticated` e voltavam `permission denied` — a conversão em pedido estava quebrada na interface. Aqui a chama …",
    "uses_service_role": true
   },
   "src/lib/quotes/status-transition.ts": {
@@ -622012,21 +621366,11 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 1388,
+   "lines": 1372,
    "exports": [
     "const RBAC_ROUTES"
    ],
    "status_values": [
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
     {
      "field": "role",
      "value": "public",
@@ -633953,64 +633297,13 @@
     "cleanup no unmount remove listeners e timer"
    ]
   },
-  "src/pages/public/QuoteApprovalPage.tsx": {
-   "path": "src/pages/public/QuoteApprovalPage.tsx",
-   "lines": 289,
-   "exports": [
-    "function QuoteApprovalPage"
-   ],
-   "errors": [
-    "Escreva o motivo da recusa (mínimo 5 caracteres).",
-    "Este link já foi respondido ou expirou.",
-    "Não foi possível registrar a aprovação.",
-    "Não foi possível registrar a recusa."
-   ],
-   "doc": "QuoteApprovalPage — portal público de aprovação de orçamento (/aprovar/:token). O cliente recebe o link por WhatsApp/e-mail, abre sem login, confere itens e valores, e aprova com assinatura eletrônica (MP 2.200-2/2001: nome, documento e hash do traço) ou recusa com motivo. Toda a escrita passa pelas …"
-  },
-  "src/pages/public/__tests__/QuoteApprovalPage.test.tsx": {
-   "path": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-   "lines": 102,
-   "is_test": true,
-   "routes": [
-    {
-     "path": "/aprovar/:token",
-     "component": "QuoteApprovalPage",
-     "guard": "",
-     "roles": []
-    }
-   ],
-   "tests": [
-    "QuoteApprovalPage — portal público /aprovar/:token",
-    "mostra o orçamento e os itens, sem as ações de aprovar/recusar",
-    "orienta o cliente a responder por e-mail ao vendedor",
-    "mostra comprovante quando o cliente já respondeu (sem ações)",
-    "mostra link inválido quando o token não existe"
-   ]
-  },
   "src/pages/quotes/FollowUpsPage.tsx": {
    "path": "src/pages/quotes/FollowUpsPage.tsx",
-   "lines": 261,
+   "lines": 260,
    "exports": [
     "function FollowUpsPage"
    ],
    "doc": "/orcamentos/follow-ups — fila de follow-up do vendedor. O cron `quote-followup-reminders` grava um lembrete por orçamento enviado há 2+ dias sem abertura ou sem resposta do cliente. Até aqui esses lembretes ficavam só no banco: esta tela é o consumo deles."
-  },
-  "src/pages/quotes/PublicQuoteApprovalPage.tsx": {
-   "path": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-   "lines": 337,
-   "exports": [
-    "function PublicQuoteApprovalPage"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "compara"
-    }
-   ],
-   "rule_comments": [
-    "mas a regra de negócio exige identificação do aprovador."
-   ]
   },
   "src/pages/quotes/QuoteBuilder.e2e.test.tsx": {
    "path": "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
@@ -634064,7 +633357,7 @@
   },
   "src/pages/quotes/QuoteViewPage.tsx": {
    "path": "src/pages/quotes/QuoteViewPage.tsx",
-   "lines": 501,
+   "lines": 490,
    "exports": [
     "function QuoteViewPage"
    ],
@@ -634993,7 +634286,7 @@
   },
   "src/pages/quotes/quote-view/QuoteActionHandlers.ts": {
    "path": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-   "lines": 69,
+   "lines": 68,
    "exports": [
     "function formatCurrency",
     "function calcPersTotal",
@@ -635266,7 +634559,7 @@
   },
   "src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts": {
    "path": "src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts",
-   "lines": 329,
+   "lines": 328,
    "exports": [
     "function formatCurrency",
     "function formatResponseTime",
@@ -636481,7 +635774,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 350,
+   "lines": 345,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -636641,7 +635934,7 @@
   },
   "src/routes/public-routes.tsx": {
    "path": "src/routes/public-routes.tsx",
-   "lines": 103,
+   "lines": 95,
    "exports": [
     "const publicRoutes"
    ],
@@ -636706,18 +635999,6 @@
     {
      "path": "/r/:code",
      "component": "RecipientMagazineView",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/aprovar/:token",
-     "component": "QuoteApprovalPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/aprovacao/:token",
-     "component": "PublicQuoteApprovalPage",
      "guard": "",
      "roles": []
     },
@@ -637046,7 +636327,7 @@
   },
   "src/routes/__tests__/magazine-print-public.integration.test.tsx": {
    "path": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-   "lines": 69,
+   "lines": 65,
    "is_test": true,
    "doc": "Prova que `/magazine/print` é uma rota PÚBLICA (não exige login). ACH-046: o link de impressão gerado em PublicMagazineView abre `/magazine/print?token=…`. Se a rota ficar dentro do ProtectedRoute, o cliente anônimo é redirecionado para /auth e não imprime o catálogo. Este teste trava a rota em `pub …",
    "tests": [
@@ -639702,7 +638983,7 @@
   },
   "src/tests/orphan-mounts.test.ts": {
    "path": "src/tests/orphan-mounts.test.ts",
-   "lines": 558,
+   "lines": 534,
    "is_test": true,
    "rpc": [
     "save_custom_kit_atomic"
@@ -639736,10 +639017,7 @@
     "a flag que promete o painel de ruptura continua ligada",
     "o invalidateQueries de ruptura e o painel moram na mesma página",
     "a visualização do orçamento avisa a validade da proposta (RN-05)",
-    "portal público de aprovação de orçamento continua ligado",
-    "a rota /aprovar/:token existe e é preguiçosa",
-    "a página usa o card de aprovação e o pad de assinatura",
-    "o orçamento emite o link de aprovação ao lado dos dados do cliente",
+    "visualização do orçamento",
     "a visualização do orçamento avisa a validade da proposta (RN-05)",
     "a visualização do orçamento avisa a validade da proposta (RN-05)",
     "a visualização do orçamento avisa a validade da proposta (RN-05)",
@@ -645313,7 +644591,7 @@
   },
   "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts": {
    "path": "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
-   "lines": 56,
+   "lines": 52,
    "exports": [
     "const SendTransactionalEmailV1",
     "const SendTransactionalEmailV2",
@@ -645323,7 +644601,7 @@
     {
      "name": "EmailEvent",
      "kind": "enum",
-     "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. \"step_up_otp\", // quote_approval_link: o cliente recebe o link publico para aprovar o // orcamento sem login. Sem ele o vendedor so podia copiar o link na mao; // a pagina /aprovacao/:token ja existia e nunca era enviada. \"quote_approval_link\", ]",
+     "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. \"step_up_otp\", ]",
      "refines": [],
      "chain": []
     },
@@ -652737,77 +652015,24 @@
    ],
    "doc": "supabase/functions/mockup-assistant/index.ts"
   },
-  "supabase/functions/notify-quote-client-response/index.test.ts": {
-   "path": "supabase/functions/notify-quote-client-response/index.test.ts",
-   "lines": 170,
-   "is_test": true,
-   "doc": "Testes de notify-quote-client-response (ponte anon -> Promo Champions). Cobre: 405 metodo, 422 body invalido, 409 token sem resposta, 200 quando sem segredo (nao trava o cliente), post assinado ao Champions com envelope {event, correlation_key, payload} e header x-webhook-event.",
-   "tests": [
-    "405 em GET",
-    "422 com body invalido",
-    "409 quando o cliente ainda nao respondeu",
-    "aprovado posta quote.approved assinado ao Champions",
-    "recusado posta quote.rejected",
-    "sem segredo configurado responde 200 sem chamar o Champions"
-   ],
-   "side_effects": [
-    "notify"
-   ],
-   "uses_service_role": true
-  },
   "supabase/functions/notify-quote-client-response/index.ts": {
    "path": "supabase/functions/notify-quote-client-response/index.ts",
-   "lines": 130,
-   "exports": [
-    "function handler"
-   ],
-   "tables": [
-    {
-     "table": "quote_approval_tokens",
-     "op": "select"
-    },
-    {
-     "table": "quotes",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "quote_approval_tokens": [
-     "quote_id",
-     "responded_at",
-     "response",
-     "status",
-     "token"
-    ],
-    "quotes": [
-     "client_id",
-     "client_name",
-     "client_response_notes",
-     "id",
-     "quote_number",
-     "status",
-     "total",
-     "updated_at"
-    ]
-   },
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "zod": [
-    {
-     "name": "Body",
-     "kind": "object",
-     "body": "{ token: z.string().min(8).max(256) }",
-     "refines": [],
-     "chain": []
-    }
-   ],
-   "doc": "notify-quote-client-response: chamada pela pagina publica de aprovacao DEPOIS de submit_quote_response. Reaproveita o mesmo contrato da quote-sync-promo-champions (HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET, envelope {event, correlation_key, payload}) para o Promo Champions saber que o cliente aprovou/recu …",
+   "lines": 29,
+   "doc": "notify-quote-client-response: DESLIGADA, responde 410 a qualquer chamada. Avisava o Promo Champions da resposta dada pelo cliente na página pública de aprovação. O orçamento não tem link público (decisão do dono, 27/12/2026). Não consulta banco, não envia nada ao Champions nem devolve dado.",
    "side_effects": [
     "notify"
+   ]
+  },
+  "supabase/functions/notify-quote-client-response/index_test.ts": {
+   "path": "supabase/functions/notify-quote-client-response/index_test.ts",
+   "lines": 46,
+   "errors": [
+    "index.ts não registrou Deno.serve"
    ],
-   "uses_service_role": true
+   "doc": "Função real `notify-quote-client-response`: o link público foi desligado, nada é consultado.",
+   "side_effects": [
+    "notify"
+   ]
   },
   "supabase/functions/ownership-audit/index.ts": {
    "path": "supabase/functions/ownership-audit/index.ts",
@@ -653482,15 +652707,12 @@
   },
   "supabase/functions/quotes-lifecycle/index.ts": {
    "path": "supabase/functions/quotes-lifecycle/index.ts",
-   "lines": 186,
+   "lines": 129,
    "exports": [
     "function criarHandler"
    ],
    "rpc": [
-    "convert_quote_to_order",
-    "create_quote_approval_link",
-    "sign_quote_response",
-    "submit_quote_response"
+    "convert_quote_to_order"
    ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -653500,15 +652722,15 @@
     {
      "name": "Body",
      "kind": "discriminatedUnion",
-     "body": "'op', [ z.object({ op: z.literal('convert_quote_to_order'), params: z.object({ p_quote_id: z.string().uuid(), p_seller_id: z.string().uuid(), p_organization_id: z.string().uuid().nullish(), }), }), z.object({ op: z.literal('create_quote_approval_link'), params: z.object({ _quote_id: z.string().uuid() }), }), z.object({ op: z.literal('sign_quote_response'), params: z.object({ _token: z.string().min(8).max(512), _response: z.string().min(1).max(64), _response_notes: z.string().max(4000).nullish(), _signer_name: z.string().max(200).nullish(), _signer_document: z.string().max(64).nullish(), _signature_hash: z.string().max(256).nullish(), }), }), z.object({ op: z.literal('submit_quote_response'), params: z.object({ _token: z.string().min(8).max(512), _response: z.string().min(1).max(64), _respo …",
+     "body": "'op', [ z.object({ op: z.literal('convert_quote_to_order'), params: z.object({ p_quote_id: z.string().uuid(), p_seller_id: z.string().uuid(), p_organization_id: z.string().uuid().nullish(), }), }), ]",
      "refines": [],
      "chain": []
     }
    ],
    "rule_comments": [
-    "`sign_quote_response` e `submit_quote_response` têm EXECUTE concedido apenas a",
-    "`authenticated`, então toda chamada daquelas telas morria em `permission denied`",
-    "Rate-limit por IP: o portal público é alcançável por anônimo."
+    "* `convert_quote_to_order` tem EXECUTE concedido apenas a `service_role` (o",
+    "chamada direta morre em `permission denied`.",
+    "Rate-limit por IP, antes de qualquer consulta ao Auth."
    ],
    "uses_service_role": true
   },
@@ -654671,7 +653893,7 @@
   },
   "supabase/functions/send-transactional-email/index.ts": {
    "path": "supabase/functions/send-transactional-email/index.ts",
-   "lines": 190,
+   "lines": 178,
    "exports": [
     "function buildEmailContent"
    ],
@@ -654702,7 +653924,7 @@
   },
   "supabase/functions/send-transactional-email/index_test.ts": {
    "path": "supabase/functions/send-transactional-email/index_test.ts",
-   "lines": 32
+   "lines": 15
   },
   "supabase/functions/simulation-orchestrator/handler_characterization_test.ts": {
    "path": "supabase/functions/simulation-orchestrator/handler_characterization_test.ts",
@@ -654951,7 +654173,7 @@
   },
   "supabase/functions/tests/contract-envelope_test.ts": {
    "path": "supabase/functions/tests/contract-envelope_test.ts",
-   "lines": 839,
+   "lines": 832,
    "is_test": true,
    "params": [
     {
@@ -654967,9 +654189,6 @@
    "tests": [
     "toda função que lê corpo tem contrato testado",
     "função fora do formato único ainda valida o corpo com Zod"
-   ],
-   "side_effects": [
-    "notify"
    ],
    "uses_service_role": true
   },
@@ -681048,7 +680267,7 @@
   },
   "tests/contracts/webhook-schemas.ts": {
    "path": "tests/contracts/webhook-schemas.ts",
-   "lines": 1346,
+   "lines": 1317,
    "exports": [
     "const uuidSchema",
     "const nonEmptyString",
@@ -681336,10 +680555,7 @@
     "* V1 must keep working until at least 2026-12-31 (deprecation window).",
     "rate-limit-check"
    ],
-   "doc": "Centralized Zod schemas for webhooks and Edge Functions contracts. These mirror the schemas declared inside each edge function but live in the `tests/` tree so they can be imported by the (Node-based) Vitest contract test suite without needing to load Deno modules. IMPORTANT: When a schema here drif …",
-   "side_effects": [
-    "notify"
-   ]
+   "doc": "Centralized Zod schemas for webhooks and Edge Functions contracts. These mirror the schemas declared inside each edge function but live in the `tests/` tree so they can be imported by the (Node-based) Vitest contract test suite without needing to load Deno modules. IMPORTANT: When a schema here drif …"
   },
   "tests/contracts/webhooks.contract.test.ts": {
    "path": "tests/contracts/webhooks.contract.test.ts",
@@ -682779,7 +681995,7 @@
   },
   "tests/e2e/quotes-flow.test.ts": {
    "path": "tests/e2e/quotes-flow.test.ts",
-   "lines": 243,
+   "lines": 209,
    "is_test": true,
    "transition_maps": [
     {
@@ -682814,9 +682030,6 @@
      "params": "prefix = 'ORC'",
      "body": "const now = new Date(); const year = now.getFullYear(); const month = String(now.getMonth() + 1).padStart(2, '0'); const seq = String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0'); return `${prefix}-${year}${month}-${seq}`;"
     }
-   ],
-   "temporal": [
-    "expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),"
    ],
    "tests": [
     "E2E Quotes — Status Machine",
@@ -682860,15 +682073,6 @@
     "search excludes null client_name",
     "filter by minTotal",
     "combined filters",
-    "E2E Quotes — Approval Token",
-    "token is active",
-    "token has not expired",
-    "token has not been viewed",
-    "token has no response",
-    "client email is valid",
-    "expired token detected",
-    "approved response updates token",
-    "rejected response with notes",
     "E2E Quotes — Templates",
     "has a name",
     "has items data",
@@ -685364,7 +684568,7 @@
   },
   "tests/edge-functions/live/descriptors.ts": {
    "path": "tests/edge-functions/live/descriptors.ts",
-   "lines": 287,
+   "lines": 293,
    "exports": [
     "const DESCRIPTORS",
     "function descriptorFor"
@@ -685417,6 +684621,9 @@
     "+ validação de input (UUID/bool) sem disparar geração real.",
     "validação de input, sem disparar chamada real à IA.",
     "LIVE aqui e CORS, fronteira de auth (JWT valido + rate limit) e o"
+   ],
+   "side_effects": [
+    "notify"
    ],
    "uses_service_role": true
   },
@@ -688315,17 +687522,16 @@
   },
   "tests/hooks/useQuoteFunnel.test.ts": {
    "path": "tests/hooks/useQuoteFunnel.test.ts",
-   "lines": 77,
+   "lines": 68,
    "is_test": true,
    "doc": "useQuoteFunnel — função pura de cálculo do funil.",
    "tests": [
     "useQuoteFunnel",
-    "retorna 5 estágios",
-    "contagem cumulativa: aprovado conta em sent/viewed",
+    "retorna 4 estágios",
+    "contagem cumulativa: aprovado conta em sent",
     "rateFromPrev=null para a 1a etapa, % para demais",
     "avgCycleDays = null sem fechados",
     "avgCycleDays calculado para approved/converted",
-    "viewed conta apenas com viewedMap",
     "1a etapa e "
    ]
   },
@@ -700096,7 +699302,7 @@
   },
   "tests/types/quote-types.test.ts": {
    "path": "tests/types/quote-types.test.ts",
-   "lines": 160,
+   "lines": 128,
    "is_test": true,
    "rule_comments": [
     "* Tests for QuoteHistoryEntry types and QuoteComment types validation.",
@@ -700113,10 +699319,6 @@
     "supports thread replies",
     "parent_id is null for top-level",
     "is_edited defaults to false",
-    "ApprovalToken shape",
-    "has token field",
-    "status defaults to active",
-    "response fields are nullable",
     "CartTemplateItem shape",
     "has required fields",
     "color fields are optional strings",
@@ -702048,10 +701250,87 @@
   }
  },
  "git": {
-  "sha": "f68cdd0430bea6bdde801cf89bf0fe2ec32e55c7",
+  "sha": "d946cd6ea6a1ab029b5552e11074720bc6d8873e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "d946cd6",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)",
+    "files": [
+     ".orphan-labels-baseline.json",
+     "bundle-size-baseline.json",
+     "e2e/flows/p0/03-quote-blocked.spec.ts",
+     "e2e/flows/p0/README.md",
+     "e2e/routes/_catalog.ts",
+     "e2e/routes/public/approve.spec.ts",
+     "src/components/admin/connections/secretImpactMap.ts",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/quotes/QuoteApprovalCard.tsx",
+     "src/components/quotes/QuoteApprovalLinkButton.tsx",
+     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
+     "src/components/quotes/QuoteClientInfo.tsx",
+     "src/components/quotes/QuoteSignaturePad.tsx",
+     "src/components/quotes/QuotesConfigurableList.tsx",
+     "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
+     "src/components/quotes/__tests__/QuotesFunnelChart.test.tsx",
+     "src/hooks/common/useTransactionalEmail.ts",
+     "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts",
+     "src/hooks/quotes/__tests__/useFollowUpReminders.test.ts",
+     "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
+     "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
+     "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
+     "src/hooks/quotes/index.ts",
+     "src/hooks/quotes/useFollowUpReminders.ts",
+     "src/hooks/quotes/usePublicQuoteApproval.ts",
+     "src/hooks/quotes/useQuoteFunnel.ts",
+     "src/hooks/quotes/useQuotePublicPortal.ts",
+     "src/hooks/quotes/useQuoteViewedMap.ts",
+     "src/lib/quotes/champions-ownership.ts",
+     "src/lib/quotes/quotesLifecycleCall.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/lib/webhook-events-catalog.ts",
+     "src/pages/public/QuoteApprovalPage.tsx",
+     "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
+     "src/pages/quotes/FollowUpsPage.tsx",
+     "src/pages/quotes/PublicQuoteApprovalPage.tsx",
+     "src/pages/quotes/QuoteViewPage.tsx",
+     "src/pages/quotes/__tests__/FollowUpsPage.test.tsx",
+     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+     "src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts",
+     "src/routes/__tests__/magazine-print-public.integration.test.tsx",
+     "src/routes/lazy-pages.ts",
+     "src/routes/public-routes.tsx",
+     "src/tests/orphan-mounts.test.ts",
+     "supabase/EDGE_FUNCTIONS_INVENTARIO.json",
+     "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
+     "supabase/functions/_shared/edge-authz-manifest.ts",
+     "supabase/functions/notify-quote-client-response/index.test.ts",
+     "supabase/functions/notify-quote-client-response/index.ts",
+     "supabase/functions/notify-quote-client-response/index_test.ts",
+     "supabase/functions/quote-followup-reminders/index.ts",
+     "supabase/functions/quotes-lifecycle/index.ts",
+     "supabase/functions/send-transactional-email/index.ts",
+     "supabase/functions/send-transactional-email/index_test.ts",
+     "supabase/functions/tests/contract-envelope_test.ts",
+     "tests/contracts/webhook-schemas.ts",
+     "tests/e2e/quotes-flow.test.ts",
+     "tests/edge-functions/live/descriptors.ts",
+     "tests/hooks/useQuoteFunnel.test.ts",
+     "tests/types/quote-types.test.ts"
+    ]
+   },
+   {
+    "sha": "8959224",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(ci): re-semeia a linha-sentinela da esteira no replay do drift (#6132)",
+    "files": [
+     "scripts/drift-baseline.mjs"
+    ]
+   },
    {
     "sha": "f68cdd0",
     "date": "2026-12-29",
@@ -702557,70 +701836,16 @@
      "src/hooks/admin/useWorkflows.ts",
      "src/lib/quotes/quotesLifecycleCall.ts"
     ]
-   },
-   {
-    "sha": "f8d10ee",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)",
-    "files": [
-     ".migration-refs-baseline.json",
-     "docs/agentes/ci-gates.md",
-     "docs/security/ALLOWLISTS_MEMORY.md",
-     "scripts/check-no-db-push.mjs",
-     "scripts/check-orphan-labels.mjs",
-     "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
-     "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
-     "src/components/admin/auto-tag-rules/AutoTagRuleDialog.tsx",
-     "src/components/admin/categories-manager/CategoriesManager.tsx",
-     "src/components/admin/classification-audit/ClassificationAuditManager.tsx",
-     "src/components/admin/faqs/FaqFormDialog.tsx",
-     "src/components/admin/products/CategorySelect.tsx",
-     "src/components/admin/products/kit-components/ComponentForm.tsx",
-     "src/components/admin/telemetry/BridgeAlertsCard.tsx",
-     "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
-     "src/components/collections/ShareCollectionPublicDialog.tsx",
-     "src/components/quotes/QuoteSendToClientButton.tsx",
-     "src/components/quotes/QuoteTemplateForm.tsx",
-     "src/components/quotes/QuoteValidityDaysField.tsx",
-     "src/pages/admin/AdminDatasComemorativasPage.tsx",
-     "src/pages/quotes/QuoteBuilderPage.tsx",
-     "src/pages/quotes/components/QuoteBuilderNotesCard.tsx",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
-     "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
-     "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
-     "supabase/migrations/20261227140000_category_external_aliases.sql",
-     "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
-     "supabase/rollbacks/20261225240000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "41658d4",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)",
-    "files": [
-     "scripts/check-edge-cors-headers.mjs",
-     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-     "src/hooks/quotes/usePublicQuoteApproval.ts",
-     "src/hooks/quotes/useQuotePublicPortal.ts",
-     "src/lib/quotes/issuerCompany.ts",
-     "src/lib/quotes/quotesLifecycleCall.ts",
-     "src/services/quoteLifecycleService.ts",
-     "supabase/functions/_shared/edge-authz-manifest.ts",
-     "supabase/functions/quotes-lifecycle/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
+    "package.json",
     6
    ],
    [
-    "package.json",
-    6
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    5
    ],
    [
     "package-lock.json",
@@ -702631,12 +701856,60 @@
     4
    ],
    [
-    "src/pages/quotes/QuoteBuilderPage.tsx",
+    "src/lib/quotes/quotesLifecycleCall.ts",
     3
    ],
    [
-    "src/lib/quotes/quotesLifecycleCall.ts",
+    "src/lib/rbac/route-matrix.ts",
     3
+   ],
+   [
+    "supabase/functions/notify-quote-client-response/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/tests/contract-envelope_test.ts",
+    3
+   ],
+   [
+    "bundle-size-baseline.json",
+    2
+   ],
+   [
+    "src/components/layout/SidebarReorganized.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
+    2
+   ],
+   [
+    "src/hooks/quotes/usePublicQuoteApproval.ts",
+    2
+   ],
+   [
+    "src/hooks/quotes/useQuotePublicPortal.ts",
+    2
+   ],
+   [
+    "src/pages/quotes/QuoteViewPage.tsx",
+    2
+   ],
+   [
+    "supabase/functions/notify-quote-client-response/index.test.ts",
+    2
+   ],
+   [
+    "supabase/functions/quotes-lifecycle/index.ts",
+    2
+   ],
+   [
+    "tests/contracts/webhook-schemas.ts",
+    2
+   ],
+   [
+    "tests/edge-functions/live/descriptors.ts",
+    2
    ],
    [
     ".github/workflows/deploy-gates.yml",
@@ -702644,54 +701917,6 @@
    ],
    [
     "scripts/automation.config.json",
-    2
-   ],
-   [
-    "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
-    "src/lib/rbac/route-matrix.ts",
-    2
-   ],
-   [
-    "supabase/functions/_shared/cors-snapshot.json",
-    2
-   ],
-   [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
-    2
-   ],
-   [
-    "supabase/functions/freight-quote/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/mockup-assistant/index.test.ts",
-    2
-   ],
-   [
-    "supabase/functions/notify-quote-client-response/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/run-workflow/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/magazine-public-react/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/magazine-public-view/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/magazine-reader-state-read/index.ts",
     2
    ]
   ]

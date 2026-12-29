@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1487,
+ "total": 1481,
  "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -16561,50 +16561,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/quotes/QuoteApprovalCard.tsx",
-   "exports": [
-    "QuoteApprovalCard"
-   ],
-   "export_default": null,
-   "linhas": 76,
-   "dominio": "components/quotes",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-   "exports": [
-    "QuoteApprovalLinkButton"
-   ],
-   "export_default": null,
-   "linhas": 142,
-   "dominio": "components/quotes",
-   "hooks_locais": [],
-   "tabelas": [
-    "quote_approval_tokens"
-   ],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-   "exports": [
-    "QuoteApprovalLinkDialog"
-   ],
-   "export_default": null,
-   "linhas": 232,
-   "dominio": "components/quotes",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/components/quotes/QuoteAutoSave.tsx",
    "exports": [
     "QuoteAutoSave",
@@ -16779,7 +16735,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -16788,7 +16744,7 @@
     "QuoteClientInfo"
    ],
    "export_default": null,
-   "linhas": 121,
+   "linhas": 102,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17089,7 +17045,7 @@
     "QuotesConfigurableList"
    ],
    "export_default": null,
-   "linhas": 619,
+   "linhas": 618,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useBulkSelection",
@@ -17123,20 +17079,6 @@
    ],
    "export_default": null,
    "linhas": 103,
-   "dominio": "components/quotes",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 2,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/quotes/QuoteSignaturePad.tsx",
-   "exports": [
-    "QuoteSignaturePad"
-   ],
-   "export_default": null,
-   "linhas": 147,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -18899,7 +18841,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 603,
+   "usado_por": 601,
    "orfao": false
   },
   {
@@ -18934,7 +18876,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 800,
+   "usado_por": 794,
    "orfao": false
   },
   {
@@ -18968,7 +18910,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 464,
+   "usado_por": 460,
    "orfao": false
   },
   {
@@ -19158,7 +19100,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 168,
+   "usado_por": 166,
    "orfao": false
   },
   {
@@ -19317,7 +19259,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 334,
+   "usado_por": 331,
    "orfao": false
   },
   {
@@ -19345,7 +19287,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 173,
+   "usado_por": 172,
    "orfao": false
   },
   {
@@ -19595,7 +19537,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 310,
+   "usado_por": 308,
    "orfao": false
   },
   {
@@ -19723,7 +19665,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 77,
+   "usado_por": 75,
    "orfao": false
   },
   {
@@ -23554,22 +23496,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/pages/public/QuoteApprovalPage.tsx",
-   "exports": [
-    "QuoteApprovalPage"
-   ],
-   "export_default": "QuoteApprovalPage",
-   "linhas": 289,
-   "dominio": "pages/public",
-   "hooks_locais": [
-    "useQuotePublicPortal"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/pages/QAPage.tsx",
    "exports": [
     "QAPage"
@@ -23663,30 +23589,11 @@
     "FollowUpsPage"
    ],
    "export_default": "FollowUpsPage",
-   "linhas": 261,
+   "linhas": 260,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useFollowUpReminderMutations",
     "useFollowUpReminders"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-   "exports": [
-    "PublicQuoteApprovalPage"
-   ],
-   "export_default": "PublicQuoteApprovalPage",
-   "linhas": 337,
-   "dominio": "pages/quotes",
-   "hooks_locais": [
-    "useMarkQuoteViewed",
-    "usePublicQuote",
-    "useRespondPublicQuote",
-    "useSignPublicQuote"
    ],
    "tabelas": [],
    "edges": [],
@@ -23838,7 +23745,7 @@
     "QuoteViewPage"
    ],
    "export_default": "QuoteViewPage",
-   "linhas": 501,
+   "linhas": 490,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useFreightPlanView",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 810,
+ "total": 807,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -9795,16 +9795,15 @@
   {
    "arquivo": "src/hooks/common/useTransactionalEmail.ts",
    "hooks_exportados": [],
-   "linhas": 34,
+   "linhas": 33,
    "dominio": "hooks/common",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
     "src/hooks/common/index.ts",
     "src/services/quoteService.ts"
    ],
@@ -15647,31 +15646,6 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/hooks/quotes/usePublicQuoteApproval.ts",
-   "hooks_exportados": [
-    "useMarkQuoteViewed",
-    "usePublicQuote",
-    "useRespondPublicQuote",
-    "useSignPublicQuote"
-   ],
-   "linhas": 163,
-   "dominio": "hooks/quotes",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useEffect",
-    "useMutation",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/quotes/PublicQuoteApprovalPage.tsx"
-   ],
-   "coberto_por_testes": 1
-  },
-  {
    "arquivo": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
    "hooks_exportados": [
     "useQuoteBuilderCalcs"
@@ -15849,7 +15823,7 @@
    "hooks_exportados": [
     "useQuoteFunnel"
    ],
-   "linhas": 104,
+   "linhas": 86,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -15980,30 +15954,6 @@
    "coberto_por_testes": 1
   },
   {
-   "arquivo": "src/hooks/quotes/useQuotePublicPortal.ts",
-   "hooks_exportados": [
-    "useQuotePublicPortal"
-   ],
-   "linhas": 163,
-   "dominio": "hooks/quotes",
-   "tabelas": [],
-   "rpcs": [
-    "get_quote_public_portal",
-    "mark_quote_token_viewed"
-   ],
-   "edges": [],
-   "hooks_internos": [
-    "useCallback",
-    "useEffect"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/public/QuoteApprovalPage.tsx"
-   ],
-   "coberto_por_testes": 1
-  },
-  {
    "arquivo": "src/hooks/quotes/useQuotes.ts",
    "hooks_exportados": [
     "useQuotes"
@@ -16094,29 +16044,6 @@
     "src/hooks/quotes/index.ts"
    ],
    "coberto_por_testes": 3
-  },
-  {
-   "arquivo": "src/hooks/quotes/useQuoteViewedMap.ts",
-   "hooks_exportados": [
-    "useQuoteViewedMap"
-   ],
-   "linhas": 55,
-   "dominio": "hooks/quotes",
-   "tabelas": [
-    "quote_approval_tokens"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/hooks/quotes/index.ts",
-    "src/hooks/quotes/useQuoteFunnel.ts"
-   ],
-   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/quotes/useSellerDiscountLimits.ts",
@@ -18964,7 +18891,7 @@
    "hooks_exportados": [
     "useQuotesDashboard"
    ],
-   "linhas": 329,
+   "linhas": 328,
    "dominio": "pages/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -18974,7 +18901,6 @@
     "useEffect",
     "useMemo",
     "useQuoteFunnel",
-    "useQuoteViewedMap",
     "useQuotes",
     "useState"
    ],

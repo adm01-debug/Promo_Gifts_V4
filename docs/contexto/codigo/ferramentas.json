@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6215)",
+   "TypeScript (6201)",
    "SQL (4289)",
    "Markdown (1762)",
    "JavaScript (483)",
@@ -5028,7 +5028,7 @@
    },
    {
     "host": "edge.test",
-    "arquivos": 10
+    "arquivos": 11
    },
    {
     "host": "fixture.invalid",
@@ -5099,7 +5099,7 @@
     "arquivos": 4
    },
    {
-    "host": "fake-project.supabase.co",
+    "host": "exemplo.test",
     "arquivos": 4
    },
    {
@@ -5147,7 +5147,7 @@
     "arquivos": 3
    },
    {
-    "host": "exemplo.test",
+    "host": "fake-project.supabase.co",
     "arquivos": 3
    },
    {
@@ -5243,10 +5243,6 @@
     "arquivos": 2
    },
    {
-    "host": "rapjswienfhkobhlamxb.supabase.co",
-    "arquivos": 2
-   },
-   {
     "host": "spotgifts.com.br",
     "arquivos": 2
    },
@@ -5316,10 +5312,6 @@
    },
    {
     "host": "app.local",
-    "arquivos": 1
-   },
-   {
-    "host": "app.promo.com",
     "arquivos": 1
    },
    {
@@ -6010,10 +6002,6 @@
     "ocorrencias": 3
    },
    {
-    "papel": "note",
-    "ocorrencias": 3
-   },
-   {
     "papel": "presentation",
     "ocorrencias": 3
    },
@@ -6055,6 +6043,10 @@
    },
    {
     "papel": "menuitem",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "note",
     "ocorrencias": 2
    },
    {
@@ -6242,8 +6234,6 @@
    "/admin/status",
    "/admin/storage-test",
    "/admin/validade-precos",
-   "/aprovacao/:token",
-   "/aprovar/:token",
    "/auth/callback",
    "/busca-preco",
    "/calendario-comemorativo",

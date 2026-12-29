@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 181,
+  "urls": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 228,
-  "lazy": 231
+  "itens_menu": 226,
+  "lazy": 229
  },
  "urls": [
   {
@@ -2177,7 +2177,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -2487,7 +2486,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -2610,7 +2608,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -2681,7 +2678,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 536
+   "arquivos_puxados": 535
   },
   {
    "protegida": false,
@@ -12005,7 +12002,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRBAC",
     "useRamoAtividade",
@@ -12338,7 +12334,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRBAC",
     "useRamoAtividade",
@@ -12470,7 +12465,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -12549,7 +12543,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 589
+   "arquivos_puxados": 588
   },
   {
    "protegida": true,
@@ -14283,79 +14277,6 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 0
-  },
-  {
-   "protegida": false,
-   "wrappers": [],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
-   "caminho": "/aprovacao/:token",
-   "componente": "PublicQuoteApprovalPage",
-   "arquivo": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-   "definida_em": "src/routes/public-routes.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useEffect",
-    "useId",
-    "useMarkQuoteViewed",
-    "useMutation",
-    "usePublicQuote",
-    "useQueryClient",
-    "useRespondPublicQuote",
-    "useSignPublicQuote",
-    "useState"
-   ],
-   "hooks_locais": [
-    "useMarkQuoteViewed",
-    "usePublicQuote",
-    "useRespondPublicQuote",
-    "useSignPublicQuote"
-   ],
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 28
-  },
-  {
-   "protegida": false,
-   "wrappers": [],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
-   "caminho": "/aprovar/:token",
-   "componente": "QuoteApprovalPage",
-   "arquivo": "src/pages/public/QuoteApprovalPage.tsx",
-   "definida_em": "src/routes/public-routes.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useCallback",
-    "useEffect",
-    "useId",
-    "useMemo",
-    "useQuotePublicPortal",
-    "useState"
-   ],
-   "hooks_locais": [
-    "useQuotePublicPortal"
-   ],
-   "tabelas": [],
-   "rpcs": [
-    "get_quote_public_portal",
-    "mark_quote_token_viewed"
-   ],
-   "edges": [],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [
-    "note"
-   ],
-   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -20287,7 +20208,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -20598,7 +20518,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -20722,7 +20641,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -20794,7 +20712,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 551
+   "arquivos_puxados": 550
   },
   {
    "protegida": false,
@@ -31809,7 +31727,6 @@
     "useQuoteValidUntil",
     "useQuoteVersions",
     "useQuoteViewData",
-    "useQuoteViewedMap",
     "useQuotes",
     "useQuotesListPage",
     "useRamoAtividade",
@@ -32174,7 +32091,6 @@
     "useQuoteValidUntil",
     "useQuoteVersions",
     "useQuoteViewData",
-    "useQuoteViewedMap",
     "useQuotes",
     "useQuotesListPage",
     "useRamoAtividade",
@@ -32312,7 +32228,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_comments",
     "quote_history",
     "quote_item_personalizations",
@@ -32400,7 +32315,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 718
+   "arquivos_puxados": 713
   },
   {
    "protegida": false,
@@ -32670,7 +32585,6 @@
     "useQuoteValidUntil",
     "useQuoteVersions",
     "useQuoteViewData",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -33000,7 +32914,6 @@
     "useQuoteValidUntil",
     "useQuoteVersions",
     "useQuoteViewData",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -33130,7 +33043,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_comments",
     "quote_history",
     "quote_item_personalizations",
@@ -33207,7 +33119,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 618
+   "arquivos_puxados": 613
   },
   {
    "protegida": false,
@@ -33488,7 +33400,6 @@
     "useQuoteTemplates",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -33837,7 +33748,6 @@
     "useQuoteTemplates",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -33972,7 +33882,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -34054,7 +33963,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 628
+   "arquivos_puxados": 627
   },
   {
    "protegida": false,
@@ -34305,7 +34214,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useQuotesDashboard",
     "useRamoAtividade",
@@ -34614,7 +34522,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useQuotesDashboard",
     "useRamoAtividade",
@@ -34737,7 +34644,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -34806,7 +34712,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 528
+   "arquivos_puxados": 527
   },
   {
    "protegida": false,
@@ -35089,7 +34995,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -35400,7 +35305,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -35522,7 +35426,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -35591,7 +35494,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 525
+   "arquivos_puxados": 524
   },
   {
    "protegida": false,
@@ -35884,7 +35787,6 @@
     "useQuoteValidUntil",
     "useQuoteVersions",
     "useQuoteViewData",
-    "useQuoteViewedMap",
     "useQuotes",
     "useQuotesListPage",
     "useRamoAtividade",
@@ -36249,7 +36151,6 @@
     "useQuoteValidUntil",
     "useQuoteVersions",
     "useQuoteViewData",
-    "useQuoteViewedMap",
     "useQuotes",
     "useQuotesListPage",
     "useRamoAtividade",
@@ -36387,7 +36288,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_comments",
     "quote_history",
     "quote_item_personalizations",
@@ -36475,7 +36375,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 718
+   "arquivos_puxados": 713
   },
   {
    "protegida": false,
@@ -36754,7 +36654,6 @@
     "useQuoteTemplates",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -37103,7 +37002,6 @@
     "useQuoteTemplates",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -37238,7 +37136,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -37320,7 +37217,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 628
+   "arquivos_puxados": 627
   },
   {
    "protegida": false,
@@ -41505,7 +41402,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -41821,7 +41717,6 @@
     "useQuoteItems",
     "useQuoteValidUntil",
     "useQuoteVersions",
-    "useQuoteViewedMap",
     "useQuotes",
     "useRamoAtividade",
     "useRamoAtividadeFilter",
@@ -41948,7 +41843,6 @@
     "product_views",
     "products",
     "profiles",
-    "quote_approval_tokens",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -42019,7 +41913,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 554
+   "arquivos_puxados": 553
   },
   {
    "protegida": false,
@@ -43915,15 +43809,6 @@
    "resolve_para": "src/pages/bi/TrendsPage.tsx"
   },
   {
-   "rotulo": "Aprovação pública de orçamento",
-   "destino": "/aprovar/:token",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/public/QuoteApprovalPage.tsx"
-  },
-  {
    "rotulo": "Aprovacoes Desconto",
    "destino": "/admin/aprovacoes-desconto",
    "grupo": null,
@@ -45238,15 +45123,6 @@
    "resolve_para": "src/pages/admin/RupturePurchasePlanPage.tsx"
   },
   {
-   "rotulo": "Portal público de aprovação de orçamento",
-   "destino": "/aprovacao/:token",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/quotes/PublicQuoteApprovalPage.tsx"
-  },
-  {
    "rotulo": "Portão de publicação",
    "destino": "/admin/portao-publicacao",
    "grupo": null,
@@ -46076,10 +45952,8 @@
   "PublicCollectionPage": "src/pages/collections/PublicCollectionPage.tsx",
   "PublicKitPage": "src/pages/kits/PublicKitPage.tsx",
   "PublicMagazineView": "src/pages/magazine/PublicMagazineView.tsx",
-  "PublicQuoteApprovalPage": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
   "QAPage": "src/pages/QAPage.tsx",
   "QuickQuoteFAB": "src/components/quotes/QuickQuoteFAB.tsx",
-  "QuoteApprovalPage": "src/pages/public/QuoteApprovalPage.tsx",
   "QuoteBuilderHandoffCard": "src/components/admin/telemetry/QuoteBuilderHandoffCard.tsx",
   "QuoteBuilderPage": "src/pages/quotes/QuoteBuilderPage.tsx",
   "QuoteTemplatesPage": "src/pages/quotes/QuoteTemplatesPage.tsx",

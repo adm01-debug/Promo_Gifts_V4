@@ -882,7 +882,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 530,
+   "usado_por": 527,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -4874,7 +4874,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 56,
+   "usado_por": 53,
    "usado_por_modulos": [
     "components/admin",
     "components/bi",
@@ -4897,8 +4897,6 @@
     "pages/kits",
     "pages/orders",
     "pages/products",
-    "pages/public",
-    "pages/quotes",
     "pages/tools"
    ],
    "coberto_por_testes": 5,
@@ -7111,7 +7109,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 345,
+   "usado_por": 343,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -7184,7 +7182,6 @@
     "pages/kit-builder",
     "pages/magazine",
     "pages/products",
-    "pages/public",
     "pages/quotes",
     "pages/tools",
     "services",
@@ -8848,7 +8845,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 17,
+   "usado_por": 16,
    "usado_por_modulos": [
     "components/quotes",
     "hooks/quotes",
@@ -8946,7 +8943,6 @@
    "arquivo": "src/lib/quotes/champions-ownership.ts",
    "camada": "lib",
    "exports": [
-    "CHAMPIONS_CLIENT_RESPONSE_MESSAGE",
     "CHAMPIONS_OWNED_QUOTE_STATUSES",
     "CHAMPIONS_OWNERSHIP_DETAIL",
     "CHAMPIONS_OWNERSHIP_MESSAGE",
@@ -8956,7 +8952,7 @@
     "isChampionsOwnedQuoteStatus"
    ],
    "export_default": null,
-   "linhas": 66,
+   "linhas": 62,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -8965,13 +8961,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 13,
+   "usado_por": 7,
    "usado_por_modulos": [
     "components/quotes",
-    "hooks/quotes",
     "lib/quotes",
-    "pages/public",
-    "pages/quotes",
     "services"
    ],
    "coberto_por_testes": 3,
@@ -9252,7 +9245,7 @@
     "callQuotesLifecycle"
    ],
    "export_default": null,
-   "linhas": 69,
+   "linhas": 63,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9261,10 +9254,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "components/quotes",
-    "hooks/quotes",
     "services"
    ],
    "coberto_por_testes": 1,
@@ -9402,7 +9393,7 @@
     "RBAC_ROUTES"
    ],
    "export_default": null,
-   "linhas": 1388,
+   "linhas": 1372,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -10329,7 +10320,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 104,
+   "usado_por": 103,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10345,7 +10336,6 @@
     "hooks/kits",
     "hooks/mockup",
     "hooks/products",
-    "hooks/quotes",
     "hooks/security",
     "hooks/simulation",
     "hooks/stock",
@@ -12416,9 +12406,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "components/quotes",
     "hooks/quotes"
    ],
    "coberto_por_testes": 5,
