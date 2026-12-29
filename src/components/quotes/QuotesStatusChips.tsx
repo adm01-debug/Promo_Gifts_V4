@@ -76,10 +76,8 @@ export const QUOTE_ROW_BADGE_STYLES = {
   },
   unsynced: {
     label: 'Criado (Não Sincronizado)',
-    className:
-      'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
-    description:
-      'Orçamento pronto, mas ainda não foi sincronizado com o Promo Champions.',
+    className: 'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
+    description: 'Orçamento pronto, mas ainda não foi sincronizado com o Promo Champions.',
   },
   synced: {
     label: 'Criado/Sincronizado',
