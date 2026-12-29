@@ -69,18 +69,20 @@ oficial do ecossistema).
 |---|---|---|---|
 | E1 | Aba de conexão do **Promo Champions** no `/admin/conexoes` | ✅ feito | `src/components/admin/connections/PromoChampionsTab.tsx` existe e está roteada em `AdminConexoesPage.tsx` (montagem da aba + `connections-hub` da página) |
 | E2 | Teste de conexão do Champions no lugar do Bitrix | ✅ feito | `supabase/functions/_shared/connection-test-runner.ts` trata `promo_champions`; `connection-tester/index.ts` repassa o tipo |
-<<<<<<< HEAD
-| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | 🟡 em PR | **#5764** (`feat/consolida-3-duplicatas-261224-0515`, absorveu a #5699 e a #5744) — remove de `connections/secretWhitelist.ts`, `secrets-manager/index.ts` e apaga `Bitrix24Tab.tsx`. Na `main` de hoje `Bitrix24Tab.tsx` **ainda existe e ainda é montada** em `AdminConexoesPage.tsx` |
-| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | 🟡 em PR | **#5764** — mesma PR. Na `main` de hoje `connect-src` ainda tem `https://*.bitrix24.com.br https://*.bitrix24.com` em `public/_headers:24` e `vercel.json:135` |
-=======
 | E3 | Remover `BITRIX24_*` **da UI de configuração** (aba do `/admin/conexoes`) | ✅ feito | #5792 — `TabsTrigger`/`TabsContent` `bitrix24` e `Bitrix24Tab.tsx` (196 linhas, órfão, sem teste) removidos. A **chave** `bitrix24` em `keysValidationGroups.ts`/`secretValidators.ts` foi preservada de propósito: o secret ainda existe no banco e apagar a validação quebraria a tela de conexões |
 | E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | ✅ feito | #5792 — `connect-src` sem os 2 hosts nos dois arquivos (que devem espelhar um ao outro); `grep bitrix24` = 0 em ambos |
->>>>>>> origin/main
+
 | E5 | Remover `sync-quote-bitrix`, `quote-sync`/`testWebhookConnection` e `bitrix-sync` | ✅ feito | as três funções **não existem mais** em `supabase/functions/`; `QuoteCrmSync.ts` registra a troca pelo CRM interno |
 | E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | 🟡 em PR | **#5828** ? `20261227155000_bitrix_tabelas_congeladas.sql` + rollback, **ainda nao na `main`** (conferido em 25/12: `ls supabase/migrations/ | grep bitrix_tabelas_congeladas` devolve 0). A versao `20261227120000` que a #5764 trazia tem o **corpo identico** a da #5828 e nao foi resgatada; vale a numeracao da #5828, que nao colide. A parte de E3/E4 segue na #5764. **Em produção essas tabelas não existem** (`information_schema.tables` com `bitrix%` retornou 0 linhas em 21/12), então a migration é inócua lá e só protege ambientes que ainda as tenham |
 | E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem par no Champions | ✅ feito (leitura em produção, 21/12/2026) | `quotes`: 8 linhas, **0** com `synced_to_bitrix=true`. Nada a migrar |
 | E8 | Webhook de produto resolver categoria **sem** `categories.bitrix_id` | 🟡 em PR | **#5703** — `_shared/resolve-category.ts` + `category_external_aliases`; antes o webhook só sabia achar a categoria pelo id numérico do Bitrix. Gate 1.3 estava vermelho por falso positivo do catálogo de referências; corrigido na **#5766** |
 | E9 | Negócio no CRM **sem** orçamento (o "deal avulso" do Bitrix) | 🟡 em PR | branch `claude/feat-crm-negocio-sem-orcamento-261224-0700` — `crm_deals.quote_id` aceita nulo com `source='manual'`, RPC `fn_create_crm_deal` e botão "Novo negócio" em `/crm/negocios`; apagar o orçamento não apaga mais o negócio (`ON DELETE SET NULL`) |
+
+> **Nota (resolucao do merge #6078).** A linha antiga apontava a #5764 como dona de
+> E3/E4. Conferido no codigo da `main` em 29/12/2026: `Bitrix24Tab.tsx` nao existe
+> mais e `grep bitrix24` em `vercel.json` e `public/_headers` devolve 0, entao o
+> estado real e o registrado acima (#5792). A #5764 deixou de ser o caminho de E3/E4;
+> segue relevante para E6, junto da #5828.
 
 A E9 não existia no plano original: apareceu ao conferir o que o vendedor fazia no Bitrix e não tinha equivalente aqui — abrir negócio de prospecção, indicação ou renovação sem passar por orçamento. Sem ela, o funil próprio só aceitava negócio nascido de proposta.
 
