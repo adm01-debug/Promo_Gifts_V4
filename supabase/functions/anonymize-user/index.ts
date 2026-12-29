@@ -214,8 +214,32 @@ Deno.serve(async (req: Request) => {
       }
     }
     if (attemptsErr) {
-      // Não é fatal: perfil já foi anonimizado; loga e segue.
-      log.warn("login_attempts_wipe_failed", { error: attemptsErr.message });
+      // Fatal e de proposito: login_attempts guarda e-mail e IP do titular.
+      // Seguir adiante baniria a conta com a PII de tentativas ainda legivel,
+      // e o titular perderia o acesso que permitiria repetir o pedido.
+      // O perfil ja anonimizado e o estado final seguro; a resposta permite
+      // reexecutar somente este passo.
+      log.error("login_attempts_wipe_failed", { error: attemptsErr.message });
+      const wipeMeta = extractRequestMeta(req);
+      await writeAuditEntry(supabaseAdmin, {
+        user_id: userId,
+        action: "anonymize_user.login_attempts_wipe_failed",
+        resource_type: "login_attempts",
+        resource_id: userId,
+        ip_address: wipeMeta.ip,
+        user_agent: wipeMeta.ua,
+        status: "failed",
+        details: {
+          error: attemptsErr.message,
+          wiped_rows: attemptsWiped,
+          profile_rows: profileCount ?? 0,
+        },
+      });
+      return jsonRes(
+        corsHeaders,
+        { error: "login_attempts_wipe_failed", wiped: { profile: profileCount ?? 0 } },
+        500,
+      );
     }
     // 2b) Consentimentos (LGPD, art. 18 VI): o direito de eliminacao inclui a base
     //     legal registrada em consent_logs. A tabela e append-only por trigger e so

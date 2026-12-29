@@ -10,11 +10,8 @@ const { handler } = await loadHandler(
     SUPABASE_URL: 'http://supabase.stub',
     SUPABASE_ANON_KEY: 'anon-stub',
     SUPABASE_SERVICE_ROLE_KEY: 'service-stub',
-    WEBHOOK_DISPATCHER_SECRET: 'segredo-stub',
-    LOG_CREDENTIAL_RESOLUTION: 'off',
   },
   ({ url }) => {
-    if (url.hostname === '93.184.216.34') return new Response('ok', { status: 200 });
     if (url.pathname === '/auth/v1/user') {
       return { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated' };
     }
@@ -22,6 +19,14 @@ const { handler } = await loadHandler(
     if (url.pathname === '/rest/v1/outbound_webhooks') {
       return [{ id: HOOK, name: 'teste', url: destino, secret_ref: null }];
     }
+    // Guard do segredo: o dispatcher resolve por getCredential (BD-first, env depois).
+    // Sem a credencial cadastrada o guard nao e aplicavel (cenario de instalacao nova).
+    if (url.pathname === '/rest/v1/integration_credentials') return null;
+    // Só o host do fixture está liberado para webhooks de saída; os demais não.
+    if (url.pathname === '/rest/v1/outbound_webhook_allowed_hosts') {
+      return url.search.includes('93.184.216.34') ? { mode: 'enforce' } : null;
+    }
+    if (url.hostname === '93.184.216.34') return new Response('ok', { status: 200 });
     return [];
   },
 );
@@ -29,24 +34,33 @@ const { handler } = await loadHandler(
 async function testar() {
   const linhas: Record<string, unknown>[] = [];
   const { log, error } = console;
-  const guardar = (linha: unknown) => {
-    if (typeof linha === 'string' && linha.startsWith('{')) linhas.push(JSON.parse(linha));
+  const guardar = (...tudo: unknown[]) => {
+    for (const linha of tudo) if (typeof linha === 'string' && linha.startsWith('{')) linhas.push(JSON.parse(linha));
   };
   console.log = guardar;
   console.error = guardar;
+  console.warn = guardar;
+  console.debug = guardar;
+  console.info = guardar;
   try {
     const res = await handler(
       new Request('http://edge.local/webhook-dispatcher', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', Authorization: 'Bearer h.e.s' },
+        headers: {
+          'content-type': 'application/json',
+          Authorization: 'Bearer h.e.s',
+        },
         body: JSON.stringify({ event: 'quote.created', test_mode: true, test_webhook_id: HOOK }),
       }),
     );
-    await res.body?.cancel();
-    return { status: res.status, linhas: linhas.filter((l) => l.test_mode === true) };
+    const corpo = await res.text();
+    return { status: res.status, corpo, linhas: linhas.filter((l) => l.test_mode === true) };
   } finally {
     console.log = log;
     console.error = error;
+    console.warn = error;
+    console.debug = error;
+    console.info = error;
   }
 }
 
@@ -57,18 +71,20 @@ function it(name: string, fn: () => Promise<void>) {
 it('o teste entregue deixa registro com o webhook e o evento', async () => {
   const r = await testar();
   assertEquals(r.status, 200);
+  // Só o desfecho da entrega conta como registro do teste (o log da allowlist
+  // não diz se o destino recebeu).
   assertEquals(
-    r.linhas.map((l) => [l.webhook_id, l.event, l.success]),
+    r.linhas.filter((l) => l.context === 'webhook_test_result').map((l) => [l.webhook_id, l.event, l.success]),
     [[HOOK, 'quote.created', true]],
   );
 });
 
 it('o destino bloqueado também identifica o webhook e o evento', async () => {
-  destino = 'https://127.0.0.1/entrada';
+  destino = 'https://destino-nao-liberado.example/entrada';
   const r = await testar();
   assertEquals(r.status, 403);
   assertEquals(
-    r.linhas.map((l) => [l.webhook_id, l.event]),
+    r.linhas.filter((l) => l.context === 'webhook_test_blocked').map((l) => [l.webhook_id, l.event]),
     [[HOOK, 'quote.created']],
   );
 });
