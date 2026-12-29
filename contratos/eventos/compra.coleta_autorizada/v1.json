@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/compra.coleta_autorizada/v1",
+  "title": "Compra liberada para coleta no fornecedor",
+  "description": "Evento 18 da matriz de integracoes. Dono: Promo_Supply_V2. O comprador marcou a compra como liberada para coleta no fornecedor: o Loggi planeja a coleta e o Finance libera a parcela cujo gatilho e coleta liberada. So ids, datas, numeros e codigos: nenhum texto livre, dado pessoal ou preco.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "autorizada_em"
+      ],
+      "properties": {
+        "autorizada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "volumes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "peso_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tipo_coleta": {
+          "type": "string",
+          "enum": [
+            "interna",
+            "externa"
+          ]
+        },
+        "disponivel_a_partir_de": {
+          "type": "string",
+          "minLength": 10,
+          "format": "date",
+          "description": "primeiro dia em que o material pode ser coletado no fornecedor, em AAAA-MM-DD"
+        },
+        "compra_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero da compra (OC) como as pessoas falam, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

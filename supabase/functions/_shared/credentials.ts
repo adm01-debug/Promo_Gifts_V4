@@ -444,9 +444,15 @@ export async function resolveCredential(
         .select("secret_value")
         .eq("secret_name", name)
         .eq("is_active", true)
-        .maybeSingle();
-      if (!error && data?.secret_value) {
-        const value = data.secret_value as string;
+        // `.limit(1)` em vez de `.maybeSingle()`: o PostgREST aceita as duas
+        // formas, mas so a lista com limite devolve 200 quando a credencial
+        // nao existe. `.maybeSingle()` responde 406, que viraria erro de
+        // leitura e esconderia uma credencial ausente por tras de uma falha
+        // de transporte.
+        .limit(1);
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!error && row?.secret_value) {
+        const value = row.secret_value as string;
         const now = Date.now();
         CACHE.set(name, { value, source: "db", expires_at: now + TTL_MS, stored_at: now });
         const duration = Date.now() - startedAt;

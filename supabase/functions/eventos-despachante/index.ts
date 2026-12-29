@@ -9,7 +9,7 @@
 // a usada é a de evento_destinos.nome_chave.
 // Deploy com verify_jwt = false (a autenticação é o x-cron-secret).
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { criarFilaSupabase, criarHandlerDespachante } from '../_shared/promo-tarefas/eventos.ts';
 
 // Só nomes com o prefixo do kit podem ser lidos como segredo de destino.

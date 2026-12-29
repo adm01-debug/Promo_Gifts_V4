@@ -2,6 +2,7 @@ import { getRealClientIp } from '../_shared/client-ip.ts';
 import { publicCorsHeaders } from '../_shared/cors.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker } from '../_shared/external-fetch.ts';
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 // E097: validar IPv4 e IPv6 antes de interpolar na URL
 const IPV4_RE = /^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
@@ -59,7 +60,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       { status: 200, headers }
     );
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'Internal error';
-    return new Response(JSON.stringify({ error: msg }), { status: 500, headers });
+    return safeErrorResponse(error, { corsHeaders: headers, logLabel: '[get-visitor-info]' });
   }
 });

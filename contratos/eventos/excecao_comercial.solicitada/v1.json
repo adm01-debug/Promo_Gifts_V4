@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/excecao_comercial.solicitada/v1",
+  "title": "O vendedor pediu excecao a politica de frete ou de prazo num orcamento",
+  "description": "Fora da matriz (acrescimo das politicas de frete e de prazo, 15/12/2026). Dono: Promo_Gifts_V4. O Champions leva o pedido a alcada e responde em excecao_comercial.decidida. So ids, valores e codigos: nenhum texto livre, nenhum valor de politica.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "gifts_orcamento_id",
+        "gifts_excecao_id",
+        "dp_colaborador_id"
+      ],
+      "properties": {
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_excecao_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o pedido de excecao no Gifts; o mesmo id volta em excecao_comercial.decidida"
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "colaboradores.id (DP V3) de quem solicitou"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "tipo",
+        "solicitado_em"
+      ],
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "frete",
+            "prazo",
+            "desconto",
+            "pedido_minimo"
+          ],
+          "description": "desconto acima da alcada do vendedor e orcamento abaixo do pedido minimo entraram na 0.23.0"
+        },
+        "solicitado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valor_solicitado": {
+          "type": "number",
+          "description": "frete: valor em reais que a Promo absorveria; prazo: dias uteis pedidos"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "codigo do motivo do pedido (nunca texto livre)"
+        },
+        "percentual_solicitado": {
+          "type": "number",
+          "minimum": 0,
+          "description": "percentual, quando tipo = desconto"
+        },
+        "orcamento_numero": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/singu.consentimento.alterado/v1",
+  "title": "O contato autorizou ou recusou receber mensagem por um canal",
+  "description": "Evento 41 da matriz. O Singu e o dono da autorizacao; quem envia para de enviar assim que recebe. Recusa de marketing ou de contato comercial nao para o pedido: mensagem do pedido em andamento (transacional) so para com finalidade \"todas\".",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_contato_id"
+      ],
+      "properties": {
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "canal",
+        "situacao",
+        "finalidade",
+        "alterado_em"
+      ],
+      "properties": {
+        "canal": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "sms",
+            "email",
+            "telefone",
+            "todos"
+          ]
+        },
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "autorizado",
+            "recusado"
+          ]
+        },
+        "finalidade": {
+          "type": "string",
+          "enum": [
+            "marketing",
+            "contato_comercial",
+            "todas"
+          ],
+          "description": "marketing = campanha e divulgacao; contato_comercial = isso e tambem o vendedor procurar a pessoa (0.23.2, e o que o formulario do site pede); todas = nem mensagem de pedido em andamento"
+        },
+        "alterado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origem": {
+          "type": "string",
+          "enum": [
+            "cliente",
+            "colaborador",
+            "descadastro"
+          ]
+        },
+        "versao_registro": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

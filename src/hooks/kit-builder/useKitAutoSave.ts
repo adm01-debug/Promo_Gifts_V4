@@ -10,34 +10,22 @@
 
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import type {
-  KitState,
-  KitBox,
-  KitItem,
-  KitPersonalization,
-  KitIdentity,
-  KitType,
-} from '@/lib/kit-builder';
+import type { KitState } from '@/lib/kit-builder';
 import { logger } from '@/lib/logger';
 import {
   buildKitPersistencePayload,
   persistCustomKitAtomically,
   type KitDraftContext,
 } from '@/lib/kit-builder/persistence';
+import {
+  useKitUnloadBackup,
+  type PendingKitOperation,
+  type UnloadBackup,
+} from './useKitUnloadBackup';
+
+export type { BackupFullState } from './useKitUnloadBackup';
 
 const AUTO_SAVE_DELAY_MS = 5000;
-const LS_BACKUP_KEY_PREFIX = 'kit-builder-unload-backup';
-
-export interface BackupFullState {
-  name: string;
-  kitType: KitType;
-  box: KitBox | null;
-  items: KitItem[];
-  personalization: KitPersonalization;
-  identity?: KitIdentity;
-  notes?: string;
-  qty: number;
-}
 
 interface AutoSaveResult {
   lastSavedAt: Date | null;
@@ -51,23 +39,16 @@ interface AutoSaveResult {
   retryLastSave: () => Promise<void>;
   /** Cancels a debounced save before the explicit save action takes ownership. */
   cancelPendingSave: () => void;
+  /** Solta o kit atual ("Novo kit"): o que vier depois grava como kit novo. */
+  detach: () => void;
+  /** Reenvia a criação que ficou sem resposta, em vez de criar um segundo kit. */
+  resumeOperation: (operation: PendingKitOperation) => void;
   /** Supersedes any failed automatic operation after a successful explicit save. */
   acknowledgeManualSave: (kitId: string, revision: number) => void;
   /** Reads and clears the localStorage backup written on beforeunload, if any. */
-  consumeUnloadBackup: () => {
-    kitId: string | null;
-    snapshot: string;
-    savedAt: number;
-    revision?: number | null;
-    fullState?: BackupFullState;
-  } | null;
+  consumeUnloadBackup: () => UnloadBackup | null;
   /** Re-persists a backup to localStorage (use before cross-kit navigation to preserve fullState). */
-  persistUnloadBackup: (backup: {
-    kitId: string | null;
-    snapshot: string;
-    savedAt: number;
-    fullState?: BackupFullState;
-  }) => void;
+  persistUnloadBackup: (backup: UnloadBackup) => void;
 }
 
 export function useKitAutoSave(
@@ -78,6 +59,10 @@ export function useKitAutoSave(
   onKitIdCreated?: (id: string, revision: number) => void,
   enabled = true,
   context: KitDraftContext = {},
+  {
+    awaitingConfirmation = false,
+    manualSaveInFlight = false,
+  }: { awaitingConfirmation?: boolean; manualSaveInFlight?: boolean } = {},
 ): AutoSaveResult {
   const { user } = useAuth();
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
@@ -89,18 +74,16 @@ export function useKitAutoSave(
   const snapshotRef = useRef<string>('');
   const hasUnsavedChangesRef = useRef(false);
   const isFirstRender = useRef(true);
-  const wasEnabledRef = useRef(enabled);
+  const wasActiveRef = useRef(enabled || awaitingConfirmation);
+  // Há edição ou confirmação esperando a quantidade para poder ser gravada.
+  const heldRef = useRef(false);
+  const manualSaveInFlightRef = useRef(manualSaveInFlight);
+  const manualStartVersionRef = useRef(0);
   const saveInFlightRef = useRef(false);
   const saveQueuedRef = useRef(false);
   const editVersionRef = useRef(0);
   const saveToDbRef = useRef<(() => Promise<void>) | null>(null);
-  const pendingOperationRef = useRef<{
-    requestId: string;
-    kitId?: string;
-    expectedRevision: number | null;
-    payload: ReturnType<typeof buildKitPersistencePayload>;
-    editVersion: number;
-  } | null>(null);
+  const pendingOperationRef = useRef<(PendingKitOperation & { editVersion: number }) | null>(null);
 
   /**
    * BUG-11 FIX: usar refs para dependencias instaveis.
@@ -124,9 +107,6 @@ export function useKitAutoSave(
   const revisionRef = useRef<number | null>(currentRevision);
   const enabledRef = useRef(enabled);
   const contextRef = useRef(context);
-  // Set to true by persistUnloadBackup immediately before cross-kit navigation
-  // so the beforeunload handler won't overwrite the just-persisted backup.
-  const suppressNextUnloadBackupRef = useRef(false);
   // Geracao do contexto (dono + kit). Incrementa a cada troca REAL, para que uma
   // operacao em voo saiba que a resposta dela ja nao pertence a esta tela.
   const contextGenerationRef = useRef(0);
@@ -144,7 +124,8 @@ export function useKitAutoSave(
     onKitIdCreatedRef.current = onKitIdCreated;
     enabledRef.current = enabled;
     contextRef.current = context;
-  }, [onKitIdCreated, context, enabled, kitQuantity, kitState]);
+    manualSaveInFlightRef.current = manualSaveInFlight;
+  }, [onKitIdCreated, context, enabled, kitQuantity, kitState, manualSaveInFlight]);
 
   // saveToDb usa apenas deps estaveis -- nao recria a cada mudanca de kitState/onKitIdCreated
   const saveToDb = useCallback(async () => {
@@ -152,7 +133,7 @@ export function useKitAutoSave(
     const currentKitQuantity = kitQuantityRef.current;
     const currentOnKitIdCreated = onKitIdCreatedRef.current;
 
-    if (!user?.id || !enabledRef.current) return;
+    if (!user?.id || !enabledRef.current || manualSaveInFlightRef.current) return;
 
     // A slow network must not allow overlapping autosaves with the same
     // revision. Keep at most one trailing save, which always reads the newest
@@ -200,8 +181,8 @@ export function useKitAutoSave(
       // setCurrentKitId/setCurrentRevision, fazendo os autosaves seguintes mirarem o kit
       // errado com a revisao errada e anulando a trava otimista.
       if (!mountedRef.current || contextGenerationRef.current !== generationAtStart) {
-        pendingOperationRef.current = null;
-        saveQueuedRef.current = false;
+        // A fila, se houver, já é do kit novo: o `finally` a dispara.
+        if (!mountedRef.current) saveQueuedRef.current = false;
         return;
       }
       pendingOperationRef.current = null;
@@ -227,6 +208,8 @@ export function useKitAutoSave(
         setIsConflictError(false);
       }
     } catch (err) {
+      // Falha do kit que já saiu da tela não vira aviso no kit novo.
+      if (contextGenerationRef.current !== generationAtStart) return;
       const isConflict = (err as { code?: string })?.code === '40001';
       logger.warn('[auto-save] Failed:', err);
       setIsConflictError(isConflict);
@@ -251,12 +234,47 @@ export function useKitAutoSave(
     saveToDbRef.current = saveToDb;
   }, [saveToDb]);
 
-  const cancelPendingSave = useCallback(() => {
+  const clearPending = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = undefined;
     }
     saveQueuedRef.current = false;
+  }, []);
+
+  const scheduleSave = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      timerRef.current = undefined;
+      void saveToDbRef.current?.();
+    }, AUTO_SAVE_DELAY_MS);
+  }, []);
+
+  const cancelPendingSave = useCallback(() => {
+    manualStartVersionRef.current = editVersionRef.current;
+    clearPending();
+  }, [clearPending]);
+
+  const invalidateContext = useCallback(() => {
+    contextGenerationRef.current += 1;
+    clearPending();
+    pendingOperationRef.current = null;
+    heldRef.current = false;
+  }, [clearPending]);
+
+  const detach = useCallback(() => {
+    invalidateContext();
+    autoSavedKitIdRef.current = null;
+    revisionRef.current = null;
+    hasUnsavedChangesRef.current = false;
+    setAutoSavedKitId(null);
+    setLastSavedAt(null);
+    setAutoSaveError(null);
+    setIsConflictError(false);
+  }, [invalidateContext]);
+
+  const resumeOperation = useCallback((operation: PendingKitOperation) => {
+    pendingOperationRef.current = { ...operation, editVersion: editVersionRef.current };
   }, []);
 
   // Trocar de dono ou de kit invalida o trabalho pendente DESTA tela. O timer de
@@ -274,31 +292,40 @@ export function useKitAutoSave(
     const adotouProprioId = !!currentKitId && currentKitId === autoSavedKitIdRef.current;
     const trocouKit = anterior.kitId !== currentKitId && !adotouProprioId;
     if (!trocouDono && !trocouKit) return;
-    contextGenerationRef.current += 1;
-    cancelPendingSave();
-    pendingOperationRef.current = null;
-  }, [user?.id, currentKitId, cancelPendingSave]);
+    invalidateContext();
+  }, [user?.id, currentKitId, invalidateContext]);
 
   const retryLastSave = useCallback(async () => {
     setAutoSaveError(null);
     await saveToDbRef.current?.();
   }, []);
 
-  const acknowledgeManualSave = useCallback((kitId: string, revision: number) => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = undefined;
-    }
-    pendingOperationRef.current = null;
-    saveQueuedRef.current = false;
-    hasUnsavedChangesRef.current = false;
-    autoSavedKitIdRef.current = kitId;
-    revisionRef.current = revision;
-    setAutoSavedKitId(kitId);
-    setLastSavedAt(new Date());
-    setAutoSaveError(null);
-    setIsConflictError(false);
-  }, []);
+  const acknowledgeManualSave = useCallback(
+    (kitId: string, revision: number) => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = undefined;
+      }
+      pendingOperationRef.current = null;
+      saveQueuedRef.current = false;
+      autoSavedKitIdRef.current = kitId;
+      revisionRef.current = revision;
+      // O que foi editado enquanto o salvamento manual corria ainda falta gravar.
+      hasUnsavedChangesRef.current = editVersionRef.current > manualStartVersionRef.current;
+      if (hasUnsavedChangesRef.current) scheduleSave();
+      setAutoSavedKitId(kitId);
+      setLastSavedAt(new Date());
+      setAutoSaveError(null);
+      setIsConflictError(false);
+    },
+    [scheduleSave],
+  );
+
+  // Falhou o salvamento manual (ou o timer venceu durante ele): volta a agendar.
+  useEffect(() => {
+    if (manualSaveInFlight || !hasUnsavedChangesRef.current || timerRef.current) return;
+    if (enabledRef.current && !saveInFlightRef.current) scheduleSave();
+  }, [manualSaveInFlight, scheduleSave]);
 
   // Snapshot effect: agenda o timer quando o estado muda de forma relevante
   useEffect(() => {
@@ -318,7 +345,8 @@ export function useKitAutoSave(
       kitType: kitState.kitType,
       identity: kitState.identity ?? null,
       qty: kitQuantity,
-      context,
+      // Só trocar de etapa não é edição: a etapa vai junto no próximo salvamento.
+      context: { ...context, step: undefined },
     });
 
     if (isFirstRender.current) {
@@ -329,26 +357,26 @@ export function useKitAutoSave(
 
     // Hydrating a saved kit is not a user edit. Capture it as the new
     // baseline so an old/default snapshot cannot overwrite the remote draft.
-    if (!enabled || !wasEnabledRef.current) {
-      wasEnabledRef.current = enabled;
+    // Quantidade por confirmar não é hidratação: as edições ficam guardadas.
+    const active = enabled || awaitingConfirmation;
+    if (!active || !wasActiveRef.current) {
+      wasActiveRef.current = active;
+      heldRef.current = awaitingConfirmation;
       snapshotRef.current = nextSnapshot;
       return;
     }
 
-    if (nextSnapshot === snapshotRef.current) return;
+    const confirmed = enabled && heldRef.current;
+    heldRef.current = awaitingConfirmation;
+    if (nextSnapshot === snapshotRef.current && !confirmed) return;
     snapshotRef.current = nextSnapshot;
     editVersionRef.current += 1;
     hasUnsavedChangesRef.current = true;
 
-    // Cancela timer anterior (debounce) e reagenda
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      timerRef.current = undefined;
-      void saveToDb();
-    }, AUTO_SAVE_DELAY_MS);
-
     // NOTA: sem cleanup aqui -- o timer deve sobreviver a re-renders intermedios.
     // O cleanup de unmount e tratado pelo effect dedicado abaixo.
+    if (awaitingConfirmation) clearPending();
+    else scheduleSave();
   }, [
     kitState.box?.id,
     kitState.items,
@@ -360,65 +388,29 @@ export function useKitAutoSave(
     context,
     saveToDb,
     enabled,
+    awaitingConfirmation,
+    clearPending,
+    scheduleSave,
   ]);
+
+  // Voltou a conexão: grava o que ficou pendente sem esperar uma nova edição.
+  useEffect(() => {
+    const resume = () => {
+      if (isConflictError || !hasUnsavedChangesRef.current || timerRef.current) return;
+      saveToDbRef.current?.().catch(() => undefined);
+    };
+    window.addEventListener('online', resume);
+    return () => window.removeEventListener('online', resume);
+  }, [isConflictError]);
 
   // Cleanup dedicado ao unmount -- cancela qualquer timer pendente
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
-
-  // beforeunload backup: persists unsaved snapshot to localStorage so it can
-  // be recovered after an accidental tab close or navigation.
-  useEffect(() => {
-    if (!enabled) return;
-    const handleBeforeUnload = () => {
-      if (!snapshotRef.current || !user?.id) return;
-      // Pending and failed edits remain recoverable even after their timer has
-      // elapsed. A confirmed clean snapshot must not overwrite an old backup.
-      if (
-        !hasUnsavedChangesRef.current &&
-        !timerRef.current &&
-        !saveInFlightRef.current &&
-        !saveQueuedRef.current
-      )
-        return;
-      if (suppressNextUnloadBackupRef.current) {
-        suppressNextUnloadBackupRef.current = false;
-        return;
-      }
-      try {
-        const key = `${LS_BACKUP_KEY_PREFIX}-${user.id}`;
-        const ks = kitStateRef.current;
-        const fullState: BackupFullState = {
-          name: ks.name,
-          kitType: ks.kitType,
-          box: ks.box,
-          items: ks.items,
-          personalization: ks.personalization,
-          identity: ks.identity,
-          notes: ks.notes,
-          qty: kitQuantityRef.current,
-        };
-        localStorage.setItem(
-          key,
-          JSON.stringify({
-            kitId: autoSavedKitIdRef.current,
-            snapshot: snapshotRef.current,
-            savedAt: Date.now(),
-            revision: revisionRef.current,
-            fullState,
-          }),
-        );
-      } catch {
-        // localStorage may be unavailable in private browsing — fail silently.
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [enabled, user?.id]);
 
   // Update autoSavedKitId when currentKitId changes externally
   useEffect(() => {
@@ -433,42 +425,45 @@ export function useKitAutoSave(
     revisionRef.current = currentRevision;
   }, [currentRevision]);
 
-  const consumeUnloadBackup = useCallback(() => {
-    if (!user?.id) return null;
-    try {
-      const key = `${LS_BACKUP_KEY_PREFIX}-${user.id}`;
-      const raw = localStorage.getItem(key);
-      if (!raw) return null;
-      localStorage.removeItem(key);
-      return JSON.parse(raw) as {
-        kitId: string | null;
-        snapshot: string;
-        savedAt: number;
-        revision?: number | null;
-        fullState?: BackupFullState;
+  const { consumeUnloadBackup, persistUnloadBackup } = useKitUnloadBackup(
+    user?.id,
+    enabled || awaitingConfirmation,
+    () => {
+      // Pending and failed edits remain recoverable even after their timer has
+      // elapsed. A confirmed clean snapshot must not overwrite an old backup.
+      if (
+        !snapshotRef.current ||
+        (!hasUnsavedChangesRef.current &&
+          !timerRef.current &&
+          !saveInFlightRef.current &&
+          !saveQueuedRef.current)
+      )
+        return null;
+      const ks = kitStateRef.current;
+      if (!autoSavedKitIdRef.current && !ks.box && ks.items.length === 0) return null;
+      const pending = pendingOperationRef.current;
+      return {
+        kitId: autoSavedKitIdRef.current,
+        snapshot: snapshotRef.current,
+        savedAt: Date.now(),
+        revision: revisionRef.current,
+        fullState: {
+          name: ks.name,
+          kitType: ks.kitType,
+          box: ks.box,
+          items: ks.items,
+          personalization: ks.personalization,
+          identity: ks.identity,
+          notes: ks.notes,
+          qty: kitQuantityRef.current,
+          quantityUnconfirmed: !enabledRef.current,
+          quoteClient: contextRef.current.quoteClient ?? {},
+          aiBriefing: contextRef.current.aiBriefing,
+          // Só a criação corre risco de duplicar; kit existente tem a trava de revisão.
+          pendingOperation: pending && !pending.kitId ? pending : undefined,
+        },
       };
-    } catch {
-      return null;
-    }
-  }, [user?.id]);
-
-  const persistUnloadBackup = useCallback(
-    (backup: {
-      kitId: string | null;
-      snapshot: string;
-      savedAt: number;
-      fullState?: BackupFullState;
-    }) => {
-      if (!user?.id) return;
-      try {
-        const key = `${LS_BACKUP_KEY_PREFIX}-${user.id}`;
-        suppressNextUnloadBackupRef.current = true;
-        localStorage.setItem(key, JSON.stringify(backup));
-      } catch {
-        // localStorage indisponível — falha silenciosa
-      }
     },
-    [user?.id],
   );
 
   return {
@@ -479,6 +474,8 @@ export function useKitAutoSave(
     isConflictError,
     retryLastSave,
     cancelPendingSave,
+    detach,
+    resumeOperation,
     acknowledgeManualSave,
     consumeUnloadBackup,
     persistUnloadBackup,

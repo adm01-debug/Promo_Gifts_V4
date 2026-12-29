@@ -8,6 +8,7 @@
 // - accepted events are persisted in inbound_webhook_events exactly once.
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { getRealClientIp } from "../_shared/client-ip.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { runBotProtection } from "../_shared/bot-protection.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
@@ -282,11 +283,11 @@ Deno.serve(async (req) => {
       }, 404);
     }
 
-    // O gateway anexa o IP real como ÚLTIMO elemento do x-forwarded-for —
-    // o primeiro é forjável pelo cliente e permitiria burlar allowed_ips
-    // (mesmo fix SEC_0001 das outras edges).
-    const sourceIp =
-      req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || null;
+    // IP real por getRealClientIp: cf-connecting-ip primeiro (a Cloudflare
+    // responde 403 a quem tenta forjá-lo). O ÚLTIMO item do x-forwarded-for
+    // é o proxy interno e muda a cada chamada (medido em produção em
+    // 23/12/2026), o que deixava allowed_ips sem efeito prático.
+    const sourceIp = getRealClientIp(req);
     if (
       endpoint.allowed_ips?.length &&
       (!sourceIp || !endpoint.allowed_ips.includes(sourceIp))

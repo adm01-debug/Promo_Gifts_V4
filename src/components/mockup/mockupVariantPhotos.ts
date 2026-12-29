@@ -3,6 +3,10 @@ import { getCdnUrl } from '@/utils/image-utils';
 import type { ExternalVariantStock, Product } from '@/hooks/products';
 
 /** Sufixo de tamanho do Cloudflare Images no fim da URL de uma foto. */
+
+/** O que a tela diz quando a variante s tem miniatura ou placeholder (nao gera mockup). */
+export const NO_REAL_PHOTO_MESSAGE =
+  'Este produto s tem miniatura ou imagem de exemplo. Pe?a a foto original ao fornecedor para gerar o mockup.';
 const CDN_SIZE_SUFFIX = /\/(thumbnail|small|card|medium|large|public)$/;
 
 /**

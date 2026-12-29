@@ -69,8 +69,8 @@ Deno.serve(async (req) => {
       _triggered_by: triggeredBy,
     }));
     if (error) {
-      console.error("[ownership-audit] rpc error", error);
-      return json({ error: error.message }, 500);
+      console.error("[ownership-audit] rpc error", error.message, error.code ?? "", error);
+      return json({ error: "Falha interna na auditoria. Tente novamente." }, 500);
     }
 
     const { data: report, error: fetchErr } = await admin
@@ -107,8 +107,8 @@ Deno.serve(async (req) => {
       rls_coverage: report.rls_coverage ?? [],
     });
   } catch (e) {
-    console.error("[ownership-audit] uncaught", e);
-    return json({ error: (e as Error).message }, 500);
+    console.error("[ownership-audit] uncaught", (e as Error)?.message, e);
+    return json({ error: "Falha interna na auditoria. Tente novamente." }, 500);
   }
 });
 

@@ -105,3 +105,6 @@ __pycache__/
 
 # Saida dos harnesses SQL (device-trust): artefatos de execucao, nunca versionados
 work/
+
+# cache local do hook de design
+.impeccable/hook.cache.json

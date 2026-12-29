@@ -5,15 +5,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [1.30.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.0...gifts-store-v1.30.1) (2026-12-29)
-
-
-### Bug Fixes
-
-* **edge:** retrato de CORS em dia e logger estruturado nas oito funcoes ([#6093](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6093)) ([e39351e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e39351e99c0f7f42729e3dd514e8481ab33f82e3))
-* **revista:** link público da revista deixa de abrir ([#6090](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6090)) ([1aa1a49](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1aa1a499f2636b18b0cc187b07360b029b0e7cc4))
-
-## [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-29)
+## [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-27)
 
 
 ### Features
@@ -37,8 +29,6 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 * **db:** seed da personalizacao por grupo (Vision360) e destrava o gate de soft-delete ([#5433](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5433)) ([d3a6375](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d3a6375cfb6199776ee454c8dc2f146b2ad5c41f))
 * **ecossistema:** telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 ([#5610](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5610)) ([8d63b9b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8d63b9bf4913b2926e802256a3364c5add6ff0da))
 * **edge-fn:** contratos Zod compartilhados nas edges de auth ([#5991](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5991)) ([db201e7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/db201e721d4b6bf8080803667b731c71b0690848))
-* **edge:** envio de imagem recusa arquivo e pasta inválidos no erro único 422 ([#6080](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6080)) ([b574251](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b5742519b6c45f3bbe4b6544e13672764a1148a5))
-* **edge:** erro único 422 em 47 funções e v2 do retorno do CRM ([#6035](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6035)) ([709fcaf](https://github.com/adm01-debug/Promo_Gifts_V4/commit/709fcaf654f1d2a13c809fc5f248e427031a2f59))
 * **eventos:** barramento de eventos com inbox e despachante ([#5790](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5790)) ([#5884](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5884)) ([64f1b98](https://github.com/adm01-debug/Promo_Gifts_V4/commit/64f1b984f313b6e24b4a973bb867421ccf987360))
 * **kit-builder:** liga VolumeIndicator ao preview do kit ([#5526](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5526)) ([173ae0c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/173ae0cbbc1e276bb598babe0c8ccf6d67059910))
 * **kits:** resgata link público do kit por token ([#5599](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5599)/[#5670](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5670)). ([#5879](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5879)) ([ac8acd6](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ac8acd61751446ee817e1a3b18f87c04bd22ee85))
@@ -64,7 +54,6 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 * **catalogo:** bolinha da cor troca a foto do card ([#5499](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5499)) ([0325a8a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0325a8a47bf8755f7421e7ea2088c4455487b814))
 * **catalogo:** exibe Sob consulta quando o produto nao tem preco (5944) ([3886413](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3886413f885ee0f82da978a3311605a255aa0929))
 * **catalogo:** P0 verde de verdade — FAB leva o produto da rota e o toolbar não esconde a busca ([#5665](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5665)) ([3e64348](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3e64348123434f8a6ba21c63f2bb346f55881cc3))
-* **ci:** destrava a main e tira o uptime-monitor do empilhamento da fila ([#6095](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6095)) ([8d13290](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8d132905080ab2c386ee9f054963843ede3378b0))
 * **ci:** destrava Gate 1.3 da main (baseline + catálogo acompanham o código) ([#5938](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5938)) ([7ecbe96](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7ecbe9696ac8d048a86db1426488c489a3ed6b82))
 * **ci:** gate de recibos usa data real de aplicacao, nao o nome do arquivo ([#5781](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5781)) ([#5881](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5881)) ([7dc61e8](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7dc61e8b017e26adf972c576753242aa6dd51067))
 * **ci:** pull do Postgres volta a funcionar no Gate 2.5 ([#5524](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5524)) ([3a3fcc0](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3a3fcc037d0c73684e63941a1d6a97987c5f4744))
@@ -119,7 +108,6 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 * **edge-fn:** vendedor do CRM por vinculo canonico ([#6009](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6009)) ([1f84d8b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1f84d8b319676f8bddcbb803fd746831bbc536c3))
 * **edge:** 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe ([#6042](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6042)) ([2250465](https://github.com/adm01-debug/Promo_Gifts_V4/commit/22504659d630f223ada0dc3fc1093064e6bf0508))
 * **edge:** move o contrato do webhook Champions para fora do pacote publicado ([#5546](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5546)) ([3f416bd](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3f416bd129a66a0fe4994b8a17ab9aad1f0815e7))
-* **front:** recupera correções que ficaram fora da [#6016](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6016) ([#6037](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6037)) ([07b9367](https://github.com/adm01-debug/Promo_Gifts_V4/commit/07b93679cb6a73b795302879e7fc5c227143f801))
 * **gates:** corrige 11 gates estaticos e 35 rotulos de acessibilidade ([#6040](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6040)) ([f8d10ee](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f8d10ee30249b34e7acfca590284b659c03a33a3))
 * **kit:** medida da gravação volta a acompanhar o digitado ao trocar de técnica ([#5536](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5536)) ([0fe2f2d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0fe2f2df278173dda94f6fbca5ba84408d44e680))
 * **legal:** tela de aceite dos termos libera quem já aceitou ([#5457](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5457)) ([cc5d877](https://github.com/adm01-debug/Promo_Gifts_V4/commit/cc5d8772f35fb60332674a0680f16fce8a19144c))
@@ -136,7 +124,6 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 * **stock:** estoque da XBZ volta a usar o número do catálogo diário ([#5464](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5464)) ([6bb4ab7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6bb4ab7e64641788329bd7378ecf71d912bd4fbd))
 * **stock:** rotina de estoque da ASIA volta a concluir pela API ([#5466](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5466)) ([36681a6](https://github.com/adm01-debug/Promo_Gifts_V4/commit/36681a68b5b600cab4b3296d12778b9cb2348c7e))
 * Vercel pula build de produção só de graphify e corrige o diff sem -- ([#5647](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5647)) ([890ed40](https://github.com/adm01-debug/Promo_Gifts_V4/commit/890ed40d70710acb78f80f1e365905342ef1e206))
-* volta a instalar e tira da main o que reprovava o Gate Final ([#6029](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6029)) ([5235461](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5235461a719a41293600208181ff3b22ccc6d1f0))
 
 ## [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 

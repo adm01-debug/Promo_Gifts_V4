@@ -19,13 +19,13 @@ import { authorizeDispatcher } from "../_shared/dispatcher-auth.ts";
 import { assertSwitchEnabled } from "../_shared/kill_switch.ts";
 import { getCredential } from "../_shared/credentials.ts";
 import { getBreaker } from "../_shared/circuit-breaker.ts";
-// QA Etapa 043 (ACH-009): url-allowlist conectada em modo observador.
+// QA Etapa 043/044 (ACH-009): allowlist de destino em outbound_webhook_allowed_hosts.
 // Registra would-block sem bloquear. Etapa 044 liga o bloqueio efetivo.
-import { validateExternalUrl } from "../_shared/url-allowlist.ts";
 // Métrica por tentativa → webhook_delivery_metrics (painel "Saúde da Aplicação").
 import { endpointHost, recordDeliveryMetric } from "../_shared/delivery-metrics.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { compatErrorResponse } from "../_shared/contracts/legacy-compat.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 
@@ -52,6 +52,43 @@ async function payloadHash(payload: string): Promise<string> {
   const data = new TextEncoder().encode(payload);
   const hash = await crypto.subtle.digest("SHA-256", data);
   return encodeHex(new Uint8Array(hash));
+}
+
+/**
+ * ACH-009 / etapa 044 — destino de saída fora da lista liberada.
+ *
+ * Não usa `validateExternalUrl`: aquela allowlist é de CDN de imagem do catálogo
+ * e barra qualquer cliente real. O que vale para webhook de saída está em
+ * `outbound_webhook_allowed_hosts` (hostname, sem curinga), decidido por admin.
+ *
+ * `mode`:
+ *   - `enforce` → recusa a entrega (o admin vê o motivo em webhook_deliveries)
+ *   - `observe` → entrega, mas grava `allowlist_would_block` para calibragem
+ *   - sem linha → bloqueado (falha fechada)
+ * Valor inválido de propósito também bloqueia: a lista é a fonte da verdade.
+ */
+export async function resolveAllowlistMode(
+  supabase: { from: (table: string) => any },
+  host: string,
+): Promise<{ mode: "allow" | "observe" | "block"; reason?: string }> {
+  const { data, error } = await supabase
+    .from("outbound_webhook_allowed_hosts")
+    .select("mode")
+    .eq("host", host.toLowerCase())
+    .maybeSingle();
+  if (error) {
+    // Falha de leitura não pode liberar destino: cai para o comportamento antigo
+    // (sem bloqueio) só se a tabela não existir; qualquer outro erro bloqueia.
+    const msg = String((error as { message?: string }).message ?? "");
+    if (msg.includes("does not exist") || (error as { code?: string }).code === "42P01") {
+      return { mode: "allow", reason: "allowlist_unavailable" };
+    }
+    return { mode: "block", reason: `allowlist_lookup_failed:${msg.slice(0, 120)}` };
+  }
+  const mode = (data as { mode?: string } | null)?.mode;
+  if (mode === "enforce") return { mode: "allow" };
+  if (mode === "observe") return { mode: "observe" };
+  return { mode: "block", reason: "host_not_allowlisted" };
 }
 
 Deno.serve(async (req) => {
@@ -173,31 +210,45 @@ Deno.serve(async (req) => {
       // fix_version=2026-07-09-webhook-header-compat: lê signature_header do registro (x-webhook-signature para Champions V2)
       const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
       if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
-      // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
-      const _allowlistCheckTest = validateExternalUrl(hook.url);
+      // ACH-009 / etapa 044: destino fora da lista liberada é recusado antes do fetch.
+      // Test mode não grava em webhook_deliveries, então a resposta é a única pista
+      // para o admin de que o host precisa ser liberado.
       const _hostTest = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
-      if (!_allowlistCheckTest.ok) {
+      const _allowTest = await resolveAllowlistMode(supabase, _hostTest);
+      if (_allowTest.mode === "block") {
         console.error(JSON.stringify({
-          level: "error", context: "allowlist", mode: "enforce",
+          level: "error", context: "webhook_test_blocked", mode: "enforce",
           verdict: "blocked", host: _hostTest,
-          reason: _allowlistCheckTest.reason, test_mode: true,
+          reason: _allowTest.reason, webhook_id: hook.id, event, test_mode: true,
         }));
         return new Response(JSON.stringify({
           ok: false,
           error: "allowlist_blocked",
           host: _hostTest,
-          reason: _allowlistCheckTest.reason,
-          message: `Destino bloqueado pela allowlist: ${_hostTest}. Adicione o host à allowlist para habilitar entregas.`,
+          reason: _allowTest.reason,
+          message:
+            `Destino bloqueado: o host ${_hostTest} não está liberado para webhooks de saída. ` +
+            `Um admin precisa liberar ${_hostTest} em Webhooks → Destinos permitidos.`,
         }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      if (_allowTest.mode === "observe") {
+        console.log(JSON.stringify({ level: "warn", context: "allowlist", verdict: "would-block",
+          host: _hostTest, webhook_id: hook.id, event, test_mode: true }));
       } else {
         console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
-          host: _hostTest, test_mode: true }));
+          host: _hostTest, webhook_id: hook.id, event, test_mode: true }));
       }
       const start = Date.now();
       try {
         const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
           signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
         const respText = (await res.text()).slice(0, 4000);
+        // O admin precisa saber, no log do teste, qual webhook foi exercitado e se passou:
+        // test mode não grava em webhook_deliveries, então este é o único registro.
+        console.log(JSON.stringify({
+          level: res.ok ? "info" : "warn", context: "webhook_test_result",
+          webhook_id: hook.id, event, success: res.ok, status_code: res.status, test_mode: true,
+        }));
         return new Response(JSON.stringify({
           ok: true,
           test_mode: true,
@@ -208,6 +259,11 @@ Deno.serve(async (req) => {
           success: res.ok,
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       } catch (err) {
+        console.error(JSON.stringify({
+          level: "error", context: "webhook_test_result",
+          webhook_id: hook.id, event, success: false,
+          error: err instanceof Error ? err.message : "Erro de rede", test_mode: true,
+        }));
         return new Response(JSON.stringify({
           ok: true,
           test_mode: true,
@@ -350,23 +406,31 @@ Deno.serve(async (req) => {
           const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
           if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
 
-          // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
-          const _allowlistCheck = validateExternalUrl(hook.url);
+          // ACH-009 / etapa 044: destino fora da lista liberada não recebe o evento.
+          // A recusa fica gravada em webhook_deliveries para o admin ver na tela.
           const _host = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
-          if (!_allowlistCheck.ok) {
+          const _allow = await resolveAllowlistMode(supabase, _host);
+          if (_allow.mode === "block") {
             console.error(JSON.stringify({
               level: "error", context: "allowlist", mode: "enforce",
               verdict: "blocked", host: _host,
-              reason: _allowlistCheck.reason, webhook_id: hook.id, event,
+              reason: _allow.reason, webhook_id: hook.id, event,
             }));
             await supabase.from("webhook_deliveries").insert({
               webhook_id: hook.id, event, payload: payload ?? null, payload_hash: phash,
               status_code: null, response_body_truncated: `allowlist_blocked:${_host}`,
               attempt, success: false,
-              error_message: `allowlist_blocked: host '${_host}' não está na allowlist. Adicione-o para habilitar entregas.`,
+              error_message:
+                `allowlist_blocked: o host ${_host} não está liberado para webhooks de saída. ` +
+                `Libere-o em Webhooks → Destinos permitidos para reativar as entregas.`,
             });
             await track({ success: false, error_class: "AllowlistBlocked", error_message: `allowlist_blocked:${_host}` });
+            results.push({ webhook_id: hook.id, status: "allowlist_blocked", attempt });
             break; // não tenta retry — a URL é a causa, não a rede
+          }
+          if (_allow.mode === "observe") {
+            console.log(JSON.stringify({ level: "warn", context: "allowlist", verdict: "would-block",
+              host: _host, webhook_id: hook.id, event }));
           } else {
             console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
               host: _host, webhook_id: hook.id }));
@@ -484,9 +548,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro desconhecido";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders, logLabel: "[webhook-dispatcher]" });
   }
 });

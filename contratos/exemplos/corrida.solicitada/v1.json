@@ -1,0 +1,63 @@
+{
+  "tipo": "corrida.solicitada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "loggi_corrida_id": "cor-1",
+      "loggi_coleta_id": "00000120-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "tipo": "coleta",
+      "solicitada_em": "2027-01-11T13:00:00Z",
+      "valor_maximo": 150,
+      "volumes": 3,
+      "paradas": [
+        {
+          "ordem": 1,
+          "papel": "coleta",
+          "local_nome": "Fornecedor Exemplo",
+          "logradouro": "Rua A",
+          "numero": "10",
+          "bairro": "Bras",
+          "cidade": "Sao Paulo",
+          "uf": "SP",
+          "cep": "03000000"
+        },
+        {
+          "ordem": 2,
+          "papel": "entrega",
+          "local_nome": "Promo SP",
+          "logradouro": "Rua B",
+          "numero": "20",
+          "bairro": "Cambuci",
+          "cidade": "Sao Paulo",
+          "uf": "SP",
+          "cep": "01500000"
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "loggi_corrida_id": "cor-1"
+    },
+    "dados": {
+      "tipo": "coleta",
+      "solicitada_em": "2027-01-11T13:00:00Z",
+      "paradas": [
+        {
+          "ordem": 1,
+          "papel": "coleta",
+          "local_nome": "Fornecedor Exemplo",
+          "logradouro": "Rua A",
+          "numero": "10",
+          "bairro": "Bras",
+          "cidade": "Sao Paulo",
+          "uf": "SP",
+          "cep": "03000000"
+        }
+      ]
+    }
+  },
+  "por_que_invalido": "dados.paradas: corrida precisa de origem e destino"
+}

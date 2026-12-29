@@ -64,6 +64,10 @@ export interface ProposalItem {
   personalizations?: ProposalItemPersonalization[];
   kit_group_id?: string | null;
   kit_name?: string | null;
+  /** Mockups ja embutidos (base64) quando o documento e montado no servidor. */
+  mockupImages?: string[];
+  /** Caminhos no bucket de mockups: o endereco e assinado na hora de exibir. */
+  mockupPaths?: string[];
 }
 
 export interface ProposalTemplateData {

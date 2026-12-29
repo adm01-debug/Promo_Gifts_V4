@@ -81,6 +81,11 @@ export const ROLE_VISUAL: Record<AppRole, RoleVisual> = {
   },
 };
 
+/** Papel do coordenador comercial: decide desconto e redistribui orçamentos; não é gestão. */
+export function ehCoordenador(roles: readonly string[] | null | undefined): boolean {
+  return roles?.includes('coordenador') ?? false;
+}
+
 /** Retorna o rótulo amigável de uma role (com fallback seguro). */
 export function getRoleLabel(role: string | null | undefined): string {
   if (!role) return 'Agente';

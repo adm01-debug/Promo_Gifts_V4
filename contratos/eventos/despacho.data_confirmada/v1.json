@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/despacho.data_confirmada/v1",
+  "title": "A logistica confirmou ou ajustou a data-limite de despacho do pedido",
+  "description": "Fora da matriz (acrescimo da politica de prazo de entrega, 15/12/2026). Dono: Loggi_Flow_V2. Resposta ao despacho_limite_sugerido de pedido.prazo_iniciado. Sem chave de negocio: o fato se repete a cada ajuste. So ids, datas e codigos: nenhum texto livre.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_entrega_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "despacho_limite",
+        "ajustada",
+        "confirmado_em"
+      ],
+      "properties": {
+        "despacho_limite": {
+          "type": "string",
+          "minLength": 10,
+          "format": "date",
+          "description": "ultimo dia de despacho confirmado pela logistica, em AAAA-MM-DD"
+        },
+        "ajustada": {
+          "type": "boolean",
+          "description": "true quando a data difere da sugerida pelo Champions"
+        },
+        "confirmado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "codigo do motivo do ajuste (nunca texto livre); esperado quando ajustada=true"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

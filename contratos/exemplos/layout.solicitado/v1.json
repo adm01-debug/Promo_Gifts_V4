@@ -1,0 +1,32 @@
+{
+  "tipo": "layout.solicitado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "layout_id": "lay-1",
+      "gifts_orcamento_id": "00000003-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "solicitado_em": "2027-01-11T13:00:00Z",
+      "produto_nome": "Copo termico",
+      "orcamento_numero": "O-88",
+      "personalizacoes": [
+        {
+          "tecnica": "Laser",
+          "local": "Frente"
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "gifts_orcamento_id": "00000003-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "solicitado_em": "2027-01-11T13:00:00Z",
+      "produto_nome": "Copo termico"
+    }
+  },
+  "por_que_invalido": "ids.layout_id: sem ele a entrega nao acha o pedido"
+}

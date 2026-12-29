@@ -6603,7 +6603,8 @@ export type Database = {
           last_synced_at: string
           organization_id: string | null
           pdf_url: string | null
-          quote_id: string
+          quote_deleted_at: string | null
+          quote_id: string | null
           quote_number: string | null
           seller_id: string | null
           source: string
@@ -6657,7 +6658,8 @@ export type Database = {
           last_synced_at?: string
           organization_id?: string | null
           pdf_url?: string | null
-          quote_id?: string
+          quote_deleted_at?: string | null
+          quote_id?: string | null
           quote_number?: string | null
           seller_id?: string | null
           source?: string
@@ -6671,7 +6673,7 @@ export type Database = {
           {
             foreignKeyName: "crm_deals_quote_id_fkey"
             columns: ["quote_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
@@ -35886,6 +35888,7 @@ export type Database = {
           singleton: boolean
           updated_at: string
           updated_by: string | null
+          validity_days: number
         }
         Insert: {
           default_discount_percent?: number
@@ -35895,6 +35898,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Update: {
           default_discount_percent?: number
@@ -35904,6 +35908,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Relationships: [
           {
@@ -45755,6 +45760,336 @@ export type Database = {
         Relationships: []
       }
     }
+      engraving_supply_rules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          group_id: string | null
+          id: string
+          is_active: boolean
+          max_colors: number | null
+          max_engravings: number | null
+          max_height_cm: number | null
+          max_width_cm: number | null
+          min_quantity: number | null
+          mode: string
+          notes: string | null
+          price_source: string
+          product_id: string | null
+          sale_unit_extra: number | null
+          supplier_id: string | null
+          technique_group: string | null
+          updated_at: string
+          updated_by: string | null
+          valid_from: string | null
+          valid_to: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          id?: string
+          is_active?: boolean
+          max_colors?: number | null
+          max_engravings?: number | null
+          max_height_cm?: number | null
+          max_width_cm?: number | null
+          min_quantity?: number | null
+          mode?: string
+          notes?: string | null
+          price_source?: string
+          product_id?: string | null
+          sale_unit_extra?: number | null
+          supplier_id?: string | null
+          technique_group?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          id?: string
+          is_active?: boolean
+          max_colors?: number | null
+          max_engravings?: number | null
+          max_height_cm?: number | null
+          max_width_cm?: number | null
+          min_quantity?: number | null
+          mode?: string
+          notes?: string | null
+          price_source?: string
+          product_id?: string | null
+          sale_unit_extra?: number | null
+          supplier_id?: string | null
+          technique_group?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
+        }
+        Relationships: []
+      }
+      engraving_supply_rules_history: {
+        Row: {
+          action: string
+          changed_at: string
+          changed_by: string | null
+          id: number
+          new_data: Json | null
+          old_data: Json | null
+          rule_id: string
+        }
+        Insert: {
+          action: string
+          changed_at?: string
+          changed_by?: string | null
+          id?: number
+          new_data?: Json | null
+          old_data?: Json | null
+          rule_id: string
+        }
+        Update: {
+          action?: string
+          changed_at?: string
+          changed_by?: string | null
+          id?: number
+          new_data?: Json | null
+          old_data?: Json | null
+          rule_id?: string
+        }
+        Relationships: []
+      }
+      engraving_supply_settings: {
+        Row: {
+          enabled: boolean
+          extra_multiplier: number | null
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          enabled?: boolean
+          extra_multiplier?: number | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          extra_multiplier?: number | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      sourced_item_cost_sellers: {
+        Row: {
+          allowed: boolean
+          created_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          allowed?: boolean
+          created_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          allowed?: boolean
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sourced_item_costs: {
+        Row: {
+          crm_supplier_id: string | null
+          created_at: string
+          engraving_included: boolean
+          entered_cost: number
+          freight_included: boolean
+          id: string
+          informed_at: string
+          informed_by: string | null
+          ipi_included: boolean
+          note: string | null
+          photo_path: string | null
+          pieces_per_unit: number
+          quantity: number | null
+          source: string
+          sourced_item_id: string
+          supplier_name: string | null
+          unit: string
+          unit_cost: number
+          valid_until: string | null
+        }
+        Insert: {
+          crm_supplier_id?: string | null
+          created_at?: string
+          engraving_included?: boolean
+          entered_cost: number
+          freight_included?: boolean
+          id?: string
+          informed_at?: string
+          informed_by?: string | null
+          ipi_included?: boolean
+          note?: string | null
+          photo_path?: string | null
+          pieces_per_unit?: number
+          quantity?: number | null
+          source?: string
+          sourced_item_id: string
+          supplier_name?: string | null
+          unit?: string
+          unit_cost: number
+          valid_until?: string | null
+        }
+        Update: {
+          crm_supplier_id?: string | null
+          created_at?: string
+          engraving_included?: boolean
+          entered_cost?: number
+          freight_included?: boolean
+          id?: string
+          informed_at?: string
+          informed_by?: string | null
+          ipi_included?: boolean
+          note?: string | null
+          photo_path?: string | null
+          pieces_per_unit?: number
+          quantity?: number | null
+          source?: string
+          sourced_item_id?: string
+          supplier_name?: string | null
+          unit?: string
+          unit_cost?: number
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
+      sourced_item_requests: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          quote_item_id: string
+          respond_by: string | null
+          responded_at: string | null
+          responded_by: string | null
+          response_note: string | null
+          revision: number
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          quote_item_id: string
+          respond_by?: string | null
+          responded_at?: string | null
+          responded_by?: string | null
+          response_note?: string | null
+          revision?: number
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          quote_item_id?: string
+          respond_by?: string | null
+          responded_at?: string | null
+          responded_by?: string | null
+          response_note?: string | null
+          revision?: number
+          status?: string
+        }
+        Relationships: []
+      }
+      sourced_item_settings: {
+        Row: {
+          confirm_tolerance_percent: number
+          cost_entry: string
+          cost_valid_days: number
+          floor_discount_percent: number
+          min_similar: number
+          photo_above: number
+          purchase_hours: number
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          confirm_tolerance_percent?: number
+          cost_entry?: string
+          cost_valid_days?: number
+          floor_discount_percent?: number
+          min_similar?: number
+          photo_above?: number
+          purchase_hours?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          confirm_tolerance_percent?: number
+          cost_entry?: string
+          cost_valid_days?: number
+          floor_discount_percent?: number
+          min_similar?: number
+          photo_above?: number
+          purchase_hours?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      sourced_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          normalized_name: string
+          notes: string | null
+          photo_path: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          normalized_name?: string
+          notes?: string | null
+          photo_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          normalized_name?: string
+          notes?: string | null
+          photo_path?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     Views: {
       ai_insights_cache: {
         Row: {
@@ -65224,6 +65559,18 @@ export type Database = {
       purge_old_login_attempts: { Args: never; Returns: number }
       purge_old_rate_limits: { Args: never; Returns: number }
       quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
+      quote_trocar_vendedor: {
+        Args: { p_quote_id: string; p_vendedor: string }
+        Returns: undefined
+      }
+      quote_vendedores: {
+        Args: never
+        Returns: {
+          ativo: boolean
+          nome: string
+          user_id: string
+        }[]
+      }
       rate_limit_check: {
         Args: {
           _endpoint: string

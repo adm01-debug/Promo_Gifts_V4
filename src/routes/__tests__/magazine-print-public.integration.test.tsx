@@ -31,18 +31,18 @@ vi.mock('../lazy-pages', async () => {
     PrivacyPage: () => React.createElement('div', null, 'Privacidade'),
     PublicMagazineView: () => React.createElement('div', null, 'Revista'),
     RecipientMagazineView: () => React.createElement('div', null, 'Revista por cliente'),
-    QuoteApprovalPage: () =>
-      React.createElement('div', { 'data-testid': 'quote-approval' }, 'Aprovacao'),
     // Sem estas entradas o mock fica incompleto e `publicRoutes` monta
     // `React.createElement(undefined)` no import: o arquivo inteiro falhava
     // antes de rodar um único teste.
-    PublicQuoteApprovalPage: () =>
-      React.createElement('div', { 'data-testid': 'public-quote-approval' }, 'Aprovacao publica'),
     PublicKitPage: () => React.createElement('div', { 'data-testid': 'kit-publico' }, 'Kit'),
     PublicCollectionPage: () =>
       React.createElement('div', { 'data-testid': 'public-collection' }, 'Colecao publica'),
     MagazinePrintPage: () =>
       React.createElement('div', { 'data-testid': 'magazine-print' }, 'Impressao'),
+    // Links publicos encerrados (decisao de 27/12/2026): todas as rotas de
+    // leitura por token caem no aviso, sem consultar nada.
+    LinkIndisponivelPage: () =>
+      React.createElement('div', { 'data-testid': 'link-indisponivel' }, 'Link encerrado'),
   };
 });
 

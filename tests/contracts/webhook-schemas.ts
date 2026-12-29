@@ -48,21 +48,22 @@ export const ERROR_CODES = {
 // ===========================================================================
 const ProductPayloadV1 = z.object({
   external_id: z.string().max(255).optional(),
-  sku: z.string().min(1).max(100),
+  sku: z.string().min(1).max(50),
   name: z.string().min(1).max(500),
   description: z.string().max(5000).optional(),
   price: z.number().nonnegative(),
   min_quantity: z.number().int().positive().optional(),
-  category_id: z.number().int().optional(),
+  category_id: z.union([z.number().int(), z.string().max(50)]).optional(),
   category_name: z.string().max(255).optional(),
   subcategory: z.string().max(255).optional(),
-  supplier_id: z.string().max(255).optional(),
+  supplier_id: z.union([z.string().max(255), z.number().int()]).optional(),
   supplier_name: z.string().max(255).optional(),
   stock: z.number().int().nonnegative().optional(),
   stock_status: z.string().max(50).optional(),
   is_kit: z.boolean().optional(),
   is_active: z.boolean().optional(),
   featured: z.boolean().optional(),
+  featured_expires_at: z.string().datetime().nullable().optional(),
   new_arrival: z.boolean().optional(),
   on_sale: z.boolean().optional(),
   images: z.array(z.string().url().max(2000)).max(50).optional(),
@@ -798,13 +799,6 @@ export const DpColaboradoresBridgeSchemaV1 = z.object({
 });
 
 // ===========================================================================
-// notify-quote-client-response (avisa o Promo Champions da resposta do cliente)
-// ===========================================================================
-export const NotifyQuoteClientResponseSchemaV1 = z.object({
-  token: z.string().min(8).max(256),
-});
-
-// ===========================================================================
 // freight-quote (supabase/functions/freight-quote/index.ts)
 // ===========================================================================
 const CEP_BR = /^\d{5}-\d{3}$/;
@@ -830,11 +824,6 @@ export const FreightQuoteSchemaV1 = z.object({
 // ===========================================================================
 // quotes-lifecycle: espelho do Body de supabase/functions/quotes-lifecycle/index.ts
 // ===========================================================================
-const quoteResponseParams = {
-  _token: z.string().min(8).max(512),
-  _response: z.string().min(1).max(64),
-  _response_notes: z.string().max(4000).nullish(),
-};
 export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
   z.object({
     op: z.literal("convert_quote_to_order"),
@@ -844,17 +833,6 @@ export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
       p_organization_id: uuidSchema.nullish(),
     }),
   }),
-  z.object({ op: z.literal("create_quote_approval_link"), params: z.object({ _quote_id: uuidSchema }) }),
-  z.object({
-    op: z.literal("sign_quote_response"),
-    params: z.object({
-      ...quoteResponseParams,
-      _signer_name: z.string().max(200).nullish(),
-      _signer_document: z.string().max(64).nullish(),
-      _signature_hash: z.string().max(256).nullish(),
-    }),
-  }),
-  z.object({ op: z.literal("submit_quote_response"), params: z.object(quoteResponseParams) }),
 ]);
 
 export const CONTRACTS: Record<string, ContractDefinition> = {
@@ -924,12 +902,6 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "freight-quote",
     description: "Cotação de frete do vendedor (CEP origem/destino + volumes) via transportadora",
     versions: { v1: FreightQuoteSchemaV1 },
-    defaultVersion: "v1",
-  },
-  "notify-quote-client-response": {
-    endpoint: "notify-quote-client-response",
-    description: "Avisa o Promo Champions que o cliente aprovou/recusou o orcamento",
-    versions: { v1: NotifyQuoteClientResponseSchemaV1 },
     defaultVersion: "v1",
   },
   "app-vitals-ingest": {

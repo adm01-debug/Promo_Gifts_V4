@@ -1,0 +1,28 @@
+{
+  "tipo": "compra.encerrada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "supply_pedido_compra_id": "5b0f3a52-8c1e-4a57-9d55-2f4f0b7c9a10"
+    },
+    "dados": {
+      "quantidade_total": 100,
+      "quantidade_final": 98,
+      "motivo": "Fornecedor sem estoque para repor",
+      "preco_unitario": 10,
+      "compra_numero": "OC-2026-0001"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "supply_pedido_compra_id": "5b0f3a52-8c1e-4a57-9d55-2f4f0b7c9a10"
+    },
+    "dados": {
+      "quantidade_total": 100,
+      "quantidade_final": 98,
+      "preco_unitario": 10,
+      "compra_numero": "OC-2026-0001"
+    }
+  },
+  "por_que_invalido": "dados.motivo: quem paga precisa saber por que a compra fechou com menos"
+}

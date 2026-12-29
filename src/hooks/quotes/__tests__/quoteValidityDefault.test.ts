@@ -9,6 +9,8 @@ import { useQuoteValidUntil } from '../useQuoteBuilderState.validity';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
 import {
   DEFAULT_QUOTE_VALIDITY_DAYS,
+  quoteValidityOptions,
+  setQuoteValidityDays,
   defaultQuoteValidUntil,
   renewQuoteValidUntil,
 } from '@/lib/quotes/validity';
@@ -71,6 +73,20 @@ describe('validade padrão da proposta (RN-05)', () => {
     expect(renewQuoteValidUntil('2026-12-05')).toBe('2026-12-13');
     expect(renewQuoteValidUntil(null)).toBe('2026-12-13');
     expect(renewQuoteValidUntil('2027-01-05')).toBe('2026-12-13');
+  });
+
+  it('o prazo segue o parâmetro da empresa', () => {
+    setQuoteValidityDays(10);
+    try {
+      expect(defaultQuoteValidUntil()).toBe('2026-12-16');
+      expect(renewQuoteValidUntil('2027-01-05')).toBe('2026-12-16');
+      expect(quoteValidityOptions()).toEqual([1, 3, 7, 10]);
+      expect(quoteValidityOptions(5)).toEqual([1, 3, 5]);
+      setQuoteValidityDays(0);
+      expect(defaultQuoteValidUntil()).toBe('2026-12-16');
+    } finally {
+      setQuoteValidityDays(DEFAULT_QUOTE_VALIDITY_DAYS);
+    }
   });
 
   it('as recusas do banco chegam legíveis ao vendedor', () => {

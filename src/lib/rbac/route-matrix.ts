@@ -775,7 +775,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
   {
     path: '/colecao-publica/:token',
-    label: 'Colecao publica por token',
+    label: 'Cole??o p?blica por token',
     guard: 'public',
     role: 'public',
     mfaAal2: false,

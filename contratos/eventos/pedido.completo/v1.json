@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.completo/v1",
+  "title": "Tudo separado e conferido: pronto para faturar e expedir",
+  "description": "Regra 28: abre \"Faturar e emitir NF\" no Finance (mesmo dia util), que fecha com nf.autorizada. Sem nota a expedicao nao sai. Envio parcial autorizado: um aviso por remessa.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estoki_expedicao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "remessa_id",
+        "completo_em",
+        "entrega_total",
+        "itens"
+      ],
+      "properties": {
+        "remessa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "'1' no envio unico"
+        },
+        "completo_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entrega_total": {
+          "type": "boolean",
+          "description": "false = envio parcial autorizado"
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "volumes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "peso_total_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "quantidade"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

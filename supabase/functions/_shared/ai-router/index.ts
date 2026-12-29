@@ -87,22 +87,26 @@ interface ProviderRow {
 const ROUTING_CACHE = new Map<string, { row: RoutingRow; expires: number }>();
 const PROVIDER_CACHE = new Map<string, { row: ProviderRow; expires: number }>();
 const MODEL_PROVIDER_CACHE = new Map<string, { providerId: string; expires: number }>();
+/**
+ * Família de modelo permitida por função. Vazio = sem restrição.
+ * Entra aqui só política de negócio (modelo pago / família exigida), não
+ * preferência: o roteamento normal já vem de ai_function_routing.
+ */
+const FAMILIA_DO_MODELO_POR_FUNCAO: Record<string, RegExp> = {
+  // Só DeepSeek Flash (nunca Pro) — ver migration 20261115230000.
+  "mockup-assistant": /deepseek.*flash/i,
+};
+
 const CACHE_TTL_MS = 60_000;
 
 let _serviceClient: SupabaseClient | null = null;
 function getServiceClient(): SupabaseClient {
   if (_serviceClient) return _serviceClient;
-  // Routing/providers/models tables live in the canonical external DB.
-  // Fallback to internal SUPABASE_URL if external is not configured.
-  const url =
-    Deno.env.get("EXTERNAL_SUPABASE_URL") ??
-    Deno.env.get("EXTERNAL_PROMOBRIND_URL") ??
-    Deno.env.get("SUPABASE_URL")!;
-  const key =
-    Deno.env.get("EXTERNAL_SUPABASE_SERVICE_ROLE_KEY") ??
-    Deno.env.get("EXTERNAL_SUPABASE_SERVICE_KEY") ??
-    Deno.env.get("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY") ??
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  // As tabelas de roteamento (rotas, provedores, modelos) moram no banco DESTE
+  // projeto. O banco externo antigo (EXTERNAL_*) foi desativado: ler de lá
+  // deixava o roteador apontando para o catálogo velho e sem as rotas novas.
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   _serviceClient = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -220,25 +224,6 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
     );
   }
 
-  // 2) Quota check ? so depois de saber que existe routing.
-  if (!opts.skipQuota) {
-    const quota = await acquireAiQuota(opts.userId, opts.functionName, "router-pending");
-    if (!quota.allowed) {
-      // BUG-A11 FIX: await logDecision only on error paths (ensures log exists before throwing)
-      await logDecision({
-        functionName: opts.functionName,
-        userId: opts.userId,
-        outcomes: [],
-        finalModelId: null,
-        finalProviderId: null,
-        outcome: "quota_blocked",
-        durationMs: Date.now() - t0,
-        requestId: opts.requestId,
-      });
-      throw new QuotaExceededError(quota);
-    }
-  }
-
   // 3) Build candidate list
   const required = routing.required_capabilities ?? {};
   const candidates: Array<{ modelId: string; modelName: string; providerSlug: string }> = [];
@@ -264,6 +249,17 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
     });
   }
 
+  // Família do modelo: função com família declarada só chama modelo dela.
+  // `mockup-assistant` aceita SOMENTE DeepSeek Flash — política do dono
+  // registrada em 20261115230000_ai_function_routing_mockup_assistant.sql
+  // (fallback vazio de propósito: Pro nunca é chamado, porque é pago).
+  const familiaEsperada = FAMILIA_DO_MODELO_POR_FUNCAO[opts.functionName];
+  if (familiaEsperada) {
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      if (!familiaEsperada.test(candidates[i].modelName)) candidates.splice(i, 1);
+    }
+  }
+
   if (candidates.length === 0) {
     throw new AdapterError(
       `Nenhum modelo satisfaz as capabilities necessárias para "${opts.functionName}". ` +
@@ -272,6 +268,28 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
       { retryable: false, errorKind: "client" },
     );
   }
+
+  // 2) Quota check — só depois de saber que existe routing.
+  let reservationId: string | undefined;
+  if (!opts.skipQuota) {
+    const quota = await acquireAiQuota(opts.userId, opts.functionName, "router-pending");
+    if (!quota.allowed) {
+      // BUG-A11 FIX: await logDecision only on error paths (ensures log exists before throwing)
+      await logDecision({
+        functionName: opts.functionName,
+        userId: opts.userId,
+        outcomes: [],
+        finalModelId: null,
+        finalProviderId: null,
+        outcome: "quota_blocked",
+        durationMs: Date.now() - t0,
+        requestId: opts.requestId,
+      });
+      throw new QuotaExceededError(quota);
+    }
+    reservationId = (quota as { log_id?: string }).log_id;
+  }
+
 
   // 4) Apply request overrides
   const finalRequest: UnifiedRequest = { ...opts.request, ...(routing.request_overrides ?? {}) };
@@ -368,6 +386,7 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
             fallback_used: outcomes.length > 1,
             request_id: opts.requestId,
           },
+          usageLogId: reservationId,
         }).catch((e: unknown) => console.error("[ai-router] log usage failed (non-fatal):", e));
       }
 
@@ -432,6 +451,22 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
     durationMs: Date.now() - t0,
     requestId: opts.requestId,
   });
+
+  // Reserva de cota aberta e nenhum modelo entregou: fecha como erro, senão
+  // a linha fica como uso consumido de uma chamada que não gerou resposta.
+  if (reservationId && !opts.skipQuota) {
+    const ultimo = outcomes[outcomes.length - 1];
+    await logAiUsage({
+      userId: opts.userId,
+      functionName: opts.functionName,
+      model: `${ultimo?.provider_slug ?? "desconhecido"}/${ultimo?.model_id ?? "desconhecido"}`,
+      durationMs: 0,
+      status: "error",
+      errorMessage: ultimo?.error_message ?? "nenhum modelo entregou",
+      metadata: { model_id: ultimo?.model_id, request_id: opts.requestId },
+      usageLogId: reservationId,
+    }).catch((e: unknown) => console.error("[ai-router] log usage failed (non-fatal):", e));
+  }
 
   if (fatalError) throw fatalError;
 

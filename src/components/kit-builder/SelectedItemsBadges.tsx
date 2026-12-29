@@ -3,7 +3,7 @@
  * Exibe os itens selecionados como badges compactos com Drag & Drop
  */
 
-import { X, GripVertical } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, GripVertical } from 'lucide-react';
 import {
   DndContext,
   closestCenter,
@@ -75,8 +75,12 @@ function SortableItemBadge({
   stockByProduct,
   stockByVariant,
   kitQuantity,
+  onMoveBefore,
+  onMoveAfter,
 }: {
   item: KitItem;
+  onMoveBefore?: () => void;
+  onMoveAfter?: () => void;
   onRemoveItem: (id: string) => void;
   onUpdateQuantity: (id: string, qty: number) => void;
   onUpdateVariant: (id: string, data: VariantSelectionData) => void;
@@ -89,7 +93,7 @@ function SortableItemBadge({
   });
   // L16 (anexo A, kit-maker linha 16): o `-` com quantidade 1 removia o item e
   // tudo o que estava configurado nele (grava??o, cor, tamanho) sem aviso. A
-  // confirma??o s? aparece quando existe algo a perder al?m da pr?pria linha.
+  // confirmação só aparece quando existe algo a perder além da própria linha.
   const [removeConfirm, setRemoveConfirm] = useState(false);
 
   const style = {
@@ -104,14 +108,15 @@ function SortableItemBadge({
         ref={setNodeRef}
         style={style}
         variant="secondary"
-        className="flex cursor-default items-center gap-1.5 py-1 pl-1 pr-1"
+        className="flex cursor-default flex-wrap items-center gap-1.5 py-1 pl-1 pr-1"
       >
         <span
           {...attributes}
           {...listeners}
-          className="cursor-grab touch-none active:cursor-grabbing"
+          className="cursor-grab touch-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          aria-label={`Reordenar ${item.name}`}
         >
-          <GripVertical className="h-3 w-3 text-muted-foreground" />
+          <GripVertical className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
         </span>
         <input
           data-testid="kit-item-quantity"
@@ -149,15 +154,39 @@ function SortableItemBadge({
             onSelectVariant={onUpdateVariant}
           />
         ) : null}
-        {/* Alvos de toque de 20px com espaçamento de 2px não comportam a expansão de
+        {/* No celular os botões têm 44px. No desktop, alvos de 20px com espaçamento de 2px não comportam a expansão de
           `before:inset-[-12px]`: as áreas ficavam maiores que o botão e se sobrepunham
           (o clique em `-` acertava o `+`, que é renderizado depois). Mantém a área
           limitada a metade do gap em cada lado. */}
         <div className="ml-1 flex items-center gap-0.5">
+          {(onMoveBefore || onMoveAfter) && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 sm:h-5 sm:w-5"
+                aria-label={`Mover ${item.name} para antes`}
+                disabled={!onMoveBefore}
+                onClick={onMoveBefore}
+              >
+                <ChevronLeft className="h-3 w-3" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 sm:h-5 sm:w-5"
+                aria-label={`Mover ${item.name} para depois`}
+                disabled={!onMoveAfter}
+                onClick={onMoveAfter}
+              >
+                <ChevronRight className="h-3 w-3" aria-hidden="true" />
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="icon"
-            className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
+            className="relative h-11 w-11 before:absolute before:inset-[-1px] before:content-[''] sm:h-5 sm:w-5"
             onClick={() =>
               item.quantity <= 1
                 ? setRemoveConfirm(true)
@@ -170,7 +199,7 @@ function SortableItemBadge({
           <Button
             variant="ghost"
             size="icon"
-            className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
+            className="relative h-11 w-11 before:absolute before:inset-[-1px] before:content-[''] sm:h-5 sm:w-5"
             onClick={() => onUpdateQuantity(getKitItemLineId(item), item.quantity + 1)}
             aria-label="Aumentar quantidade"
           >
@@ -181,7 +210,7 @@ function SortableItemBadge({
             size="icon"
             aria-label="Fechar"
             data-testid="remove-kit-item"
-            className="relative h-5 w-5 text-destructive before:absolute before:inset-[-1px] before:content-[''] hover:text-destructive"
+            className="relative h-11 w-11 text-destructive before:absolute before:inset-[-1px] before:content-[''] hover:text-destructive sm:h-5 sm:w-5"
             onClick={() => onRemoveItem(getKitItemLineId(item))}
           >
             <X className="h-3 w-3" />
@@ -192,7 +221,7 @@ function SortableItemBadge({
         open={removeConfirm}
         onOpenChange={setRemoveConfirm}
         title="Remover este item do kit?"
-        description="Ele ? a ?ltima unidade desta linha. Remover apaga tamb?m o que foi configurado nela."
+        description="Ele é a última unidade desta linha. Remover apaga também o que foi configurado nela."
         confirmLabel="Remover item"
         cancelLabel="Manter no kit"
         variant="destructive"
@@ -248,18 +277,42 @@ export function SelectedItemsBadges({
     <div className="space-y-2">
       <h4 className="text-sm font-medium text-muted-foreground">
         Itens no Kit ({items.length}){' '}
-        {onReorder && <span className="text-xs">— arraste para reordenar</span>}
+        {onReorder && <span className="text-xs">— arraste ou use as setas para reordenar</span>}
       </h4>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        accessibility={{
+          screenReaderInstructions: {
+            draggable:
+              'Para reordenar, pressione espaço, mova com as setas e pressione espaço de novo. Esc cancela.',
+          },
+          announcements: {
+            onDragStart: () => 'Item selecionado para mover.',
+            onDragOver: () => 'Item sobre uma nova posição.',
+            onDragEnd: () => 'Item solto na posição.',
+            onDragCancel: () => 'Movimento cancelado.',
+          },
+        }}
+      >
         <SortableContext
           items={items.map((item) => getKitItemLineId(item))}
           strategy={horizontalListSortingStrategy}
         >
           <div className="flex flex-wrap gap-2">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <SortableItemBadge
                 key={getKitItemLineId(item)}
                 item={item}
+                onMoveBefore={
+                  onReorder && index > 0 ? () => onReorder(index, index - 1) : undefined
+                }
+                onMoveAfter={
+                  onReorder && index < items.length - 1
+                    ? () => onReorder(index, index + 1)
+                    : undefined
+                }
                 onRemoveItem={onRemoveItem}
                 onUpdateQuantity={onUpdateQuantity}
                 onUpdateVariant={onUpdateVariant}

@@ -14,14 +14,12 @@ import {
   useKitBuilder,
   useKitUndoRedo,
   useTemplateSnapshot,
-  type BackupFullState,
 } from '@/hooks/kit-builder';
 import { useKitBuilderQuote, type KitQuoteClient } from '@/pages/kit-builder/useKitBuilderQuote';
-import {
-  calculateTotalKitPrice,
-  type KitAISuggestionBrief,
-  type KitAIComposition,
-} from '@/lib/kit-builder';
+import { calculateTotalKitPrice, type KitAISuggestionBrief } from '@/lib/kit-builder';
+import { useKitRestoreBackup } from '@/hooks/kit-builder/useKitRestoreBackup';
+import { useKitAISuggestions } from '@/hooks/kit-builder/useKitAISuggestions';
+import { useKitTemplateMode } from '@/hooks/kit-builder/useKitTemplateMode';
 import type { KitOrigin } from '@/lib/kit-builder/types';
 import { useKitCatalogPriceRefresh } from '@/hooks/kit-builder/useKitCatalogPriceRefresh';
 import { useKitOpenRevalidation } from '@/hooks/kit-builder/useKitOpenRevalidation';
@@ -40,6 +38,7 @@ export function useKitBuilderPageState() {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const kitIdParam = searchParams.get('kit');
+  const templateParam = kitIdParam ? null : searchParams.get('template');
   const productIdParam = searchParams.get('product');
   const originParam = searchParams.get('origin');
   const initialFlow =
@@ -56,9 +55,17 @@ export function useKitBuilderPageState() {
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const [isHydrating, setIsHydrating] = useState(Boolean(kitIdParam));
   const hydratedKitIdRef = useRef<string | null>(null);
+  // Cada "Novo kit" abre outra sessão: resposta da anterior não religa o kit antigo.
+  const draftSessionRef = useRef(0);
+  const keepEditorRef = useRef(false);
+  const backupRestoredRef = useRef(false);
+  const [catalogRequested, setCatalogRequested] = useState(false);
 
   useEffect(() => {
-    setIsLanding(isKitMakerLandingRoute(kitIdParam, productIdParam));
+    // "Novo kit" tira `?kit=` da URL, mas fica no editor.
+    const keepEditor = keepEditorRef.current;
+    keepEditorRef.current = false;
+    if (!keepEditor) setIsLanding(isKitMakerLandingRoute(kitIdParam, productIdParam));
   }, [kitIdParam, productIdParam]);
 
   const {
@@ -105,7 +112,9 @@ export function useKitBuilderPageState() {
     setKitOrigin,
     loadKit,
     startNewFlow,
-  } = useKitBuilder({ initialFlow });
+    switchFlow,
+    setReplaceLineId,
+  } = useKitBuilder({ initialFlow, catalogEnabled: !isLanding || catalogRequested });
 
   const setKitQuantity = useCallback(
     (quantity: Parameters<typeof updateKitQuantity>[0]) => {
@@ -119,6 +128,11 @@ export function useKitBuilderPageState() {
     [updateKitQuantity],
   );
 
+  const { templateId, isLoadingTemplate } = useKitTemplateMode(templateParam, (snapshot) => {
+    loadKit(snapshot);
+    setIsLanding(false);
+  });
+
   const { isSaving, saveKit, savedKits, isLoadingKits } = useCustomKitPersistence();
   useCustomKitsRealtime();
   useTemplateSnapshot();
@@ -131,6 +145,8 @@ export function useKitBuilderPageState() {
     isConflictError,
     retryLastSave,
     cancelPendingSave,
+    detach: detachAutoSave,
+    resumeOperation,
     acknowledgeManualSave,
     consumeUnloadBackup,
     persistUnloadBackup,
@@ -143,11 +159,13 @@ export function useKitBuilderPageState() {
       setCurrentKitId(id);
       setCurrentRevision(revision);
     },
-    !isHydrating &&
+    !templateParam &&
+      !isHydrating &&
       !hydrationError &&
       !quantityNeedsConfirmation &&
       (!kitIdParam || hydratedScope === `${user?.id ?? 'anonymous'}:${kitIdParam}`),
-    { quoteClient, flow: wizardState.flow, aiBriefing },
+    { quoteClient, flow: wizardState.flow, step: wizardState.currentStep, aiBriefing },
+    { awaitingConfirmation: quantityNeedsConfirmation, manualSaveInFlight: isSaving },
   );
   const {
     pushSnapshot,
@@ -155,6 +173,7 @@ export function useKitBuilderPageState() {
     redo: redoSnapshot,
     canUndo,
     canRedo,
+    reset: resetHistory,
     isRestoring,
   } = useKitUndoRedo();
   useDuplicateKitDetector();
@@ -320,7 +339,13 @@ export function useKitBuilderPageState() {
     setQuoteClient,
   ]);
 
-  useKitProductParam(productIdParam, kitIdParam, addItem, setKitName);
+  useKitProductParam(
+    productIdParam,
+    kitIdParam,
+    addItem,
+    setKitName,
+    () => backupRestoredRef.current,
+  );
   useKitValidConfetti(kitState.isValid, kitState.items.length, kitState.identity?.color);
 
   const pricing = calculateTotalKitPrice(
@@ -366,13 +391,16 @@ export function useKitBuilderPageState() {
       return;
     }
     cancelPendingSave();
+    const session = draftSessionRef.current;
     try {
       const kitId = currentKitId || autoSavedKitId || undefined;
       const saved = await saveKit(kitState, kitQuantity, kitId, kitId ? currentRevision : null, {
         quoteClient,
         flow: wizardState.flow,
+        step: wizardState.currentStep,
         aiBriefing,
       });
+      if (session !== draftSessionRef.current) return;
       acknowledgeManualSave(saved.id, saved.revision);
       setCurrentKitId(saved.id);
       setCurrentRevision(saved.revision);
@@ -394,6 +422,7 @@ export function useKitBuilderPageState() {
     kitState,
     quoteClient,
     wizardState.flow,
+    wizardState.currentStep,
     aiBriefing,
     saveKit,
   ]);
@@ -413,66 +442,31 @@ export function useKitBuilderPageState() {
     [createQuote, quantityNeedsConfirmation, isHydrationBlocked, hydrationError],
   );
 
-  const applyAISuggestion = useCallback(
-    (
-      suggestion: KitAISuggestionBrief,
-      composition: KitAIComposition,
-      requestedQuantity?: number,
-    ) => {
-      applyAIComposition(composition, requestedQuantity);
-      if (
-        typeof requestedQuantity === 'number' &&
-        Number.isSafeInteger(requestedQuantity) &&
-        requestedQuantity > 0
-      ) {
-        setQuantityNeedsConfirmation(false);
-      }
-      setAIBriefing(suggestion);
-      toast.success('Composição da IA aplicada', {
-        description: 'Confira variantes, estoque, personalização e valores antes de continuar.',
-      });
-    },
-    [applyAIComposition],
-  );
+  const { applyAISuggestion, appendAISuggestion } = useKitAISuggestions({
+    applyAIComposition,
+    appendAIComposition,
+    setAIBriefing,
+    onQuantityConfirmed: () => setQuantityNeedsConfirmation(false),
+  });
 
-  const appendAISuggestion = useCallback(
-    (suggestion: KitAISuggestionBrief, composition: KitAIComposition) => {
-      const merged = appendAIComposition(composition);
-      setAIBriefing(suggestion);
-
-      const added = merged.applied.length;
-      const skipped = merged.skipped.length;
-
-      if (added === 0) {
-        toast.warning('Nenhum item da sugestão coube no kit atual', {
-          description: skipped
-            ? `${skipped} ${skipped === 1 ? 'item foi descartado' : 'itens foram descartados'} por falta de espaço. Ajuste a caixa ou remova itens.`
-            : 'A sugestão veio vazia.',
-        });
-        return merged;
-      }
-
-      toast.success(
-        `${added} ${added === 1 ? 'item adicionado' : 'itens adicionados'} ao kit atual`,
-        {
-          description: skipped
-            ? `${skipped} ${skipped === 1 ? 'item não coube' : 'itens não couberam'} e ${skipped === 1 ? 'ficou' : 'ficaram'} de fora. Confira estoque e valores.`
-            : 'Confira estoque, personalização e valores antes de continuar.',
-        },
-      );
-      return merged;
-    },
-    [appendAIComposition],
-  );
+  const detachDraft = useCallback(() => {
+    draftSessionRef.current += 1;
+    detachAutoSave();
+    resetHistory();
+    setCurrentKitId(undefined);
+    setCurrentRevision(null);
+  }, [detachAutoSave, resetHistory]);
 
   const startFlow = useCallback(
     (flow: 'box-first' | 'items-first', origin?: KitOrigin) => {
+      // Só há kit a soltar quando já se passou por um; a primeira escolha não tem.
+      if (currentKitId || autoSavedKitId) detachDraft();
       startNewFlow(flow, origin);
       setQuoteClient({});
       setAIBriefing(undefined);
       setIsLanding(false);
     },
-    [startNewFlow],
+    [startNewFlow, currentKitId, autoSavedKitId, detachDraft],
   );
 
   const selectOccasion = useCallback(
@@ -491,32 +485,24 @@ export function useKitBuilderPageState() {
   );
 
   const resetKitAndQuoteClient = useCallback(() => {
+    keepEditorRef.current = Boolean(kitIdParam || productIdParam);
+    detachDraft();
     resetKit();
     setQuoteClient({});
     setAIBriefing(undefined);
     setOccasion(null);
-  }, [resetKit]);
+  }, [resetKit, detachDraft, kitIdParam, productIdParam]);
 
-  const restoreFromBackup = useCallback(
-    // `flowOverride`: quem acabou de chamar startFlow() no mesmo tick passa o fluxo novo,
-    // porque wizardState.flow desta closure ainda é o anterior (evita flow 'box-first' + passo 'items').
-    (fullState: BackupFullState, flowOverride?: 'box-first' | 'items-first') => {
-      restoreKitSnapshot({
-        name: fullState.name,
-        kitType: fullState.kitType,
-        box: fullState.box,
-        items: fullState.items,
-        personalization: fullState.personalization,
-        kitQuantity: fullState.qty,
-        identity: fullState.identity ?? undefined,
-        notes: fullState.notes,
-        flow: flowOverride ?? wizardState.flow,
-        aiBriefing,
-      });
-      setKitQuantity(fullState.qty);
-    },
-    [restoreKitSnapshot, setKitQuantity, wizardState.flow, aiBriefing],
-  );
+  const restoreFromBackup = useKitRestoreBackup({
+    restoreKitSnapshot,
+    setKitQuantity,
+    setQuoteClient,
+    setAIBriefing,
+    resumeOperation,
+    restoredRef: backupRestoredRef,
+    flow: wizardState.flow,
+    aiBriefing,
+  });
 
   return {
     state: {
@@ -536,7 +522,8 @@ export function useKitBuilderPageState() {
       itemError,
       refetchBoxes,
       refetchItems,
-      isHydrating,
+      isHydrating: isHydrating || isLoadingTemplate,
+      templateId,
       hydrationError,
       quantityNeedsConfirmation,
       isLanding,
@@ -581,11 +568,14 @@ export function useKitBuilderPageState() {
       applyAISuggestion,
       appendAISuggestion,
       startFlow,
+      switchFlow,
       setKitOrigin,
       consumeUnloadBackup,
       persistUnloadBackup,
       restoreFromBackup,
       refreshCatalogPrices: priceRefresh.refresh,
+      setReplaceLineId,
+      requestCatalog: () => setCatalogRequested(true),
     },
     meta: {
       isSaving,

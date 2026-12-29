@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/mensagem.status/v1",
+  "title": "O que aconteceu com uma mensagem enviada por e-mail, SMS ou WhatsApp",
+  "description": "Eventos 34 e 37 da matriz (email.aberto e email.clicado do manual sao situacao aberta e clicada). Um contrato para os tres canais: a cadencia e quem pediu o envio tratam todos igual. origem_registro_id devolve o id de quem pediu. descadastro = a pessoa respondeu PARE ou clicou em sair: o Singu grava e publica singu.consentimento.alterado. canal_alternativo = o envio falhou neste canal e saiu por outro. Sem texto, telefone nem e-mail.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "mensagem_id"
+      ],
+      "properties": {
+        "mensagem_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id da mensagem em quem enviou"
+        },
+        "origem_registro_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do pedido de envio (toque da cadencia, comprovante, coleta)"
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_cadencia_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "canal",
+        "situacao",
+        "ocorrida_em",
+        "origem_sistema"
+      ],
+      "properties": {
+        "canal": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "sms",
+            "email"
+          ]
+        },
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "enviada",
+            "entregue",
+            "aberta",
+            "clicada",
+            "respondida",
+            "falhou",
+            "descadastro"
+          ]
+        },
+        "ocorrida_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "champions",
+            "gifts",
+            "supply",
+            "finance",
+            "loggi",
+            "lalamove",
+            "design",
+            "singu",
+            "dp",
+            "estoki",
+            "zapp",
+            "fuxico"
+          ],
+          "description": "quem pediu o envio"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "enum": [
+            "destino_invalido",
+            "caixa_cheia",
+            "bloqueado",
+            "sem_consentimento",
+            "canal_desligado",
+            "erro_do_provedor"
+          ],
+          "description": "so com situacao falhou"
+        },
+        "canal_alternativo": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "sms",
+            "email"
+          ]
+        },
+        "tentativa": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
+import { withRequestLog } from '../_shared/with-request-log.ts';
 import { getCredential } from '../_shared/credentials.ts';
 import { authorizeCron } from '../_shared/dispatcher-auth.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
@@ -7,7 +8,7 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 // CORS headers are now dynamic — use getCorsHeaders(req) inside the handler
 // See _shared/cors.ts for the centralized configuration
 
-Deno.serve(async (req) => {
+Deno.serve(withRequestLog("cleanup-novelties", async (req) => {
   // Cron: exige x-cron-secret para evitar chamadas diretas não autorizadas
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 });
   const cronAuth = await authorizeCron(req, {
@@ -253,4 +254,4 @@ Deno.serve(async (req) => {
       },
     );
   }
-});
+}));

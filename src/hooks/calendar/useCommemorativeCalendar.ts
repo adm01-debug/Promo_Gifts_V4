@@ -78,9 +78,9 @@ export interface DateProduct {
 }
 
 interface CalendarRow {
-  id?: string;
-  name?: string;
-  slug?: string;
+  id?: string | null;
+  name?: string | null;
+  slug?: string | null;
   date_day?: number | null;
   date_month?: number | null;
   is_fixed_date?: boolean | null;

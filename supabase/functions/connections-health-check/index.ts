@@ -1,4 +1,6 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { providerNoCreditSummary } from "./provider-credit.ts";
+import { withRequestLog } from "../_shared/with-request-log.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // connections-health-check: cron-driven (every 15min). Re-tests every active
@@ -58,7 +60,7 @@ async function notifyAdmins(
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withRequestLog("connections-health-check", async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -187,6 +189,24 @@ Deno.serve(async (req) => {
       }
     }
 
+    // 4) IA sem saldo: o provedor responde 402 e a tela de chat/catalogo so
+    //    mostra erro generico. O admin precisa saber para recarregar a conta.
+    const oneHourAgoIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { data: noCredit } = await service
+      .from("ai_usage_logs")
+      .select("function_name")
+      .gte("created_at", oneHourAgoIso)
+      .ilike("error_message", "%HTTP 402%");
+    const noCreditSummary = providerNoCreditSummary(noCredit ?? []);
+    if (noCreditSummary) {
+      incidents.push({
+        key: "ai_provider_no_credit",
+        title: "Provedor de IA sem saldo",
+        message: noCreditSummary,
+        type: "error",
+      });
+    }
+
     let notified = 0;
     for (const inc of incidents) {
       const before = notified;
@@ -207,4 +227,4 @@ Deno.serve(async (req) => {
   } catch (err) {
     return safeErrorResponse(err, { corsHeaders, req, publicMessage: "internal_error", logLabel: "connections-health-check error:" });
   }
-});
+}));

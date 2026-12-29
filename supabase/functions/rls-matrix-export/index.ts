@@ -12,6 +12,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { z } from "npm:zod@3.23.8";
 import { compatErrorResponse } from "../_shared/contracts/legacy-compat.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const QuerySchema = z.object({ format: z.enum(["csv", "pdf"]).default("csv") });
 
@@ -116,8 +117,7 @@ Deno.serve(async (req) => {
       },
     });
   } catch (e) {
-    console.error("[rls-matrix-export] uncaught", e);
-    return json({ error: (e as Error).message }, 500);
+    return safeErrorResponse(e, { corsHeaders, logLabel: "[rls-matrix-export] uncaught" });
   }
 });
 

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/interacao.registrada/v1",
+  "title": "Uma conversa com o cliente ou fornecedor aconteceu: entra no historico do Singu",
+  "description": "Eventos 35 e 37 da matriz. Regra do dono (06/12/2026): toda mensagem, ligacao, e-mail e SMS vira interacao no Singu, para sempre. Ligacao telefonica do Hello segue em ligacao.registrada, que o Singu ja grava: nao publique as duas. O texto da conversa fica no sistema de origem; aqui vai o resumo e o id para abrir. telefone e email so quando singu_contato_id nao e conhecido.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "interacao_origem_id"
+      ],
+      "properties": {
+        "interacao_origem_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id da mensagem, da ligacao ou do e-mail no sistema de origem"
+        },
+        "conversa_origem_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem da Promo conversou"
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "origem_sistema",
+        "canal",
+        "direcao",
+        "ocorrida_em"
+      ],
+      "properties": {
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "zapp",
+            "fuxico",
+            "hello"
+          ]
+        },
+        "canal": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "whatsapp_ligacao",
+            "email",
+            "sms"
+          ]
+        },
+        "direcao": {
+          "type": "string",
+          "enum": [
+            "recebida",
+            "enviada"
+          ]
+        },
+        "ocorrida_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "automatica": {
+          "type": "boolean",
+          "description": "true = robo ou cadencia"
+        },
+        "assunto": {
+          "type": "string",
+          "minLength": 1,
+          "description": "assunto do e-mail"
+        },
+        "resumo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "uma ou duas frases para o historico; sem telefone, documento nem dado de saude"
+        },
+        "duracao_segundos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "com_anexo": {
+          "type": "boolean"
+        },
+        "telefone": {
+          "type": "string",
+          "minLength": 10,
+          "description": "so sem singu_contato_id"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "description": "so sem singu_contato_id"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

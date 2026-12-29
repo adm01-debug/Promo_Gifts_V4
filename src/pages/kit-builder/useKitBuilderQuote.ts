@@ -8,6 +8,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { copyInternalNote } from './copyKitInternalNote';
+import { extractMockupStoragePath } from '@/lib/mockup-storage';
 import {
   calculateTotalKitPrice,
   getKitItemLineId,
@@ -17,6 +19,7 @@ import {
 } from '@/lib/kit-builder';
 import { KIT_UNPRICED_PERSONALIZATION_MESSAGE } from '@/lib/kit-builder/pricing-availability';
 import { roundMoney } from '@/lib/kit-builder/money';
+import { resolveKitQuoteDiscount } from '@/lib/kit-builder/quantity-discount-quote';
 import type { Json } from '@/integrations/supabase/types';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { validateKitStockForQuote } from '@/hooks/kit-builder/useKitStockValidation';
@@ -131,8 +134,16 @@ function itemPersonalizationCost(
   );
 }
 
+/** O orçamento guarda o arquivo do mockup: o endereço assinado vence em 7 dias. */
+function artworkRefs(config: { artworkUrl?: string; generatedMockupUrl?: string }): string[] {
+  const mockup = config.generatedMockupUrl;
+  return [config.artworkUrl, extractMockupStoragePath(mockup) ?? mockup].filter(
+    (ref): ref is string => Boolean(ref),
+  );
+}
+
 export function useKitBuilderQuote() {
-  const { user } = useAuth();
+  const { user, isSupervisorOrAbove } = useAuth();
   const navigate = useNavigate();
   const [isCreatingQuote, setIsCreatingQuote] = useState(false);
   // State changes are asynchronous. This ref closes the interval between a
@@ -164,9 +175,8 @@ export function useKitBuilderQuote() {
       const kitMetadataNote = kitState.identity?.tag
         ? `[${kitState.identity.tag}] ${kitLabel}`
         : kitLabel;
-      const kitObservationNote = kitState.notes?.trim()
-        ? `${kitMetadataNote} — Obs.: ${kitState.notes.trim()}`
-        : kitMetadataNote;
+      // Recado da equipe: nunca vai em `notes`, que sai na proposta do cliente.
+      const internalNote = kitState.notes?.trim();
 
       const boxRef = kitState.box;
       const itemsRef = kitState.items;
@@ -175,6 +185,18 @@ export function useKitBuilderQuote() {
       if (!pricing.personalizationPriced) {
         throw new KitQuoteValidationError(KIT_UNPRICED_PERSONALIZATION_MESSAGE);
       }
+      const discount = await resolveKitQuoteDiscount({
+        kitType: kitState.kitType,
+        kitQuantity,
+        subtotal: pricing.subtotal,
+        userId: user.id,
+        unlimited: isSupervisorOrAbove,
+      }).catch((error: unknown) => {
+        logger.error('[Kit Quote] Quantity discount unavailable:', error);
+        throw new KitQuoteValidationError(
+          'Não foi possível conferir o desconto por quantidade. Nenhum orçamento foi criado.',
+        );
+      });
       const quotePayload = {
         seller_id: user.id,
         status: 'draft',
@@ -187,18 +209,19 @@ export function useKitBuilderQuote() {
         client_phone: client.client_phone?.trim() || null,
         client_cnpj: client.client_cnpj?.trim() || null,
         subtotal: pricing.subtotal,
-        discount_percent: 0,
-        discount_amount: 0,
-        total: pricing.total,
+        discount_percent: discount?.percent ?? 0,
+        discount_amount: discount?.amount ?? 0,
+        total: discount?.total ?? pricing.total,
         negotiation_markup_percent: 0,
-        notes: `Kit: ${kitObservationNote}`,
-        // internal_notes removido: campo descontinuado na UI.
+        notes: `Kit: ${kitMetadataNote}`,
         tags: {
           source: 'kit-builder',
           kit_name: kitLabel,
           kit_quantity: kitQuantity,
+          kit_type: kitState.kitType,
           kit_identity_tag: kitState.identity?.tag ?? null,
           source_custom_kit_id: sourceKitId ?? null,
+          ...(discount ? { kit_tier_discount_percent: discount.tierPercent } : {}),
         },
       };
 
@@ -223,11 +246,7 @@ export function useKitBuilderQuote() {
           color_name: null,
           color_hex: null,
           kit_name: kitLabel,
-          artwork_urls: personRef.box.enabled
-            ? [personRef.box.artworkUrl, personRef.box.generatedMockupUrl].filter(
-                (url): url is string => Boolean(url),
-              )
-            : [],
+          artwork_urls: personRef.box.enabled ? artworkRefs(personRef.box) : [],
           personalization_cost: personRef.box.enabled
             ? (() => {
                 if (
@@ -273,9 +292,7 @@ export function useKitBuilderQuote() {
           artwork_urls: (() => {
             const configured = personRef.items[getKitItemLineId(item)] ?? personRef.items[item.id];
             if (!configured?.enabled) return [];
-            return [configured?.artworkUrl, configured?.generatedMockupUrl].filter(
-              (url): url is string => Boolean(url),
-            );
+            return artworkRefs(configured);
           })(),
           personalization_cost: itemPersonalizationCost(
             personRef.items[getKitItemLineId(item)] ?? personRef.items[item.id],
@@ -431,7 +448,8 @@ export function useKitBuilderQuote() {
         // O servidor recusa (SQLSTATE 23514) quando algum preço enviado não
         // confere com o catálogo; a mensagem já diz qual item mudou, então ela
         // vai para o vendedor em vez do texto genérico.
-        if (quoteError.code === '23514') {
+        // KM2-099 é a revalidação física do kit: a mensagem diz o que o banco recusou.
+        if (quoteError.code === '23514' || quoteError.message?.includes('KM2-099')) {
           throw new KitQuoteValidationError(quoteError.message);
         }
         throw quoteError;
@@ -440,11 +458,12 @@ export function useKitBuilderQuote() {
 
       retryableRequestRef.current = null;
       clearRetryReceipt(operation.fingerprint);
+      if (internalNote) await copyInternalNote(quote.id, user.id, internalNote);
       toast.success(`Orçamento criado com sucesso!`);
       // O payload grava cliente vazio quando nenhum cliente foi escolhido (a
       // lista e o PDF já tratam o vazio). Sem este aviso no momento do
       // salvamento, o vendedor só descobre depois, na lista.
-      if (!client.client_name?.trim()) {
+      if (!client.client_name?.trim() && !client.client_id) {
         toast.warning(
           'Orçamento salvo sem cliente definido. Edite o orçamento para associar um cliente.',
         );

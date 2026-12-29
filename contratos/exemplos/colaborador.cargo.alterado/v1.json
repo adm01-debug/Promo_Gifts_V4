@@ -1,0 +1,48 @@
+{
+  "tipo": "colaborador.cargo.alterado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000",
+      "dp_cargo_id": "00000021-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "colaborador_id": "00000010-0000-4000-8000-000000000000",
+      "cargo_id": "00000021-0000-4000-8000-000000000000",
+      "cargo": "Analista de Compras",
+      "departamento_id": "00000031-0000-4000-8000-000000000000",
+      "departamento": "Compras",
+      "status": "ativo",
+      "ativo": true,
+      "data_admissao": "2024-03-01",
+      "atualizado_em": "2027-01-11T13:00:00Z",
+      "campos_alterados": [
+        "cargo",
+        "cargo_id"
+      ],
+      "cargo_anterior": "Assistente",
+      "cargo_id_anterior": "00000020-0000-4000-8000-000000000000",
+      "departamento_anterior": "Compras",
+      "departamento_id_anterior": "00000031-0000-4000-8000-000000000000"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "colaborador_id": "00000010-0000-4000-8000-000000000000",
+      "cargo_id": "00000021-0000-4000-8000-000000000000",
+      "departamento_id": "00000031-0000-4000-8000-000000000000",
+      "departamento": "Compras",
+      "status": "ativo",
+      "ativo": true,
+      "data_admissao": "2024-03-01",
+      "atualizado_em": "2027-01-11T13:00:00Z",
+      "campos_alterados": [
+        "cargo"
+      ]
+    }
+  },
+  "por_que_invalido": "dados.cargo: mudou de cargo e nao diz qual"
+}

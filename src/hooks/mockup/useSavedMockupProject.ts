@@ -27,6 +27,10 @@ export interface SavedMockupProject {
   /** Área que gerou a imagem gravada: fonte do local e das medidas da ficha. */
   lastSavedArea: PersonalizationArea | null;
   setLastSavedArea: Dispatch<SetStateAction<PersonalizationArea | null>>;
+  /** Imagem gerada que não gravou: é o que "Salvar de novo" repete. */
+  saveFailure: { url: string; area: PersonalizationArea } | null;
+  /** Registra o fim de uma gravação; sem `recordId` ela falhou. */
+  recordSave: (url: string, area: PersonalizationArea, recordId: string | null) => void;
   projectResetCount: number;
   setProjectResetCount: Dispatch<SetStateAction<number>>;
   /** Abre OUTRO projeto: descarta o registro gravado e o resultado preservado. */
@@ -38,13 +42,24 @@ export function useSavedMockupProject(): SavedMockupProject {
   const [lastSavedMockupUrl, setLastSavedMockupUrl] = useState<string | null>(null);
   const [lastSavedLayoutMode, setLastSavedLayoutMode] = useState<'ai' | 'static'>('ai');
   const [lastSavedArea, setLastSavedArea] = useState<PersonalizationArea | null>(null);
+  const [saveFailure, setSaveFailure] = useState<SavedMockupProject['saveFailure']>(null);
   const [projectResetCount, setProjectResetCount] = useState(0);
+
+  const recordSave = useCallback<SavedMockupProject['recordSave']>((url, area, recordId) => {
+    setSaveFailure(recordId ? null : { url, area });
+    if (!recordId) return;
+    setLastSavedMockupUrl(url);
+    setLastSavedLayoutMode('ai');
+    setLastSavedArea(area);
+    setLastSavedRecordId(recordId);
+  }, []);
 
   const resetProjectIdentity = useCallback(() => {
     setLastSavedRecordId(null);
     setLastSavedMockupUrl(null);
     setLastSavedLayoutMode('ai');
     setLastSavedArea(null);
+    setSaveFailure(null);
     setProjectResetCount((n) => n + 1);
   }, []);
 
@@ -58,6 +73,8 @@ export function useSavedMockupProject(): SavedMockupProject {
       setLastSavedLayoutMode,
       lastSavedArea,
       setLastSavedArea,
+      saveFailure,
+      recordSave,
       projectResetCount,
       setProjectResetCount,
       resetProjectIdentity,
@@ -67,6 +84,8 @@ export function useSavedMockupProject(): SavedMockupProject {
       lastSavedMockupUrl,
       lastSavedLayoutMode,
       lastSavedArea,
+      saveFailure,
+      recordSave,
       projectResetCount,
       resetProjectIdentity,
     ],

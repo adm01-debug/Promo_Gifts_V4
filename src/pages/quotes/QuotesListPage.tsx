@@ -316,10 +316,12 @@ export default function QuotesListPage() {
                       : 'Crie seu primeiro orçamento e comece a vender.'
                 }
                 action={
-                  sortBy === 'expiring'
-                    ? { label: 'Ver todos (mais recentes)', onClick: () => setSortBy('newest') }
-                    : hasActiveFilters
-                      ? { label: 'Limpar filtros', onClick: handleClearFilters }
+                  // Sem dados carregados não se oferece criar: o erro seria mascarado.
+                  hasActiveFilters || sortBy === 'expiring'
+                    ? sortBy === 'expiring'
+                      ? { label: 'Ver todos (mais recentes)', onClick: () => setSortBy('newest') }
+                      : { label: 'Limpar filtros', onClick: handleClearFilters }
+                    : error ? undefined
                       : { label: 'Criar Orçamento', onClick: () => navigate('/orcamentos/novo') }
                 }
               />
@@ -405,7 +407,7 @@ export default function QuotesListPage() {
           bulkDeleteProgress={bulkDeleteProgress}
           cancelBulkDelete={cancelBulkDelete}
           handleBulkDelete={handleBulkDelete}
-          filteredQuotes={filteredQuotes}
+          quotes={quotes}
         />
       </TooltipProvider>
     </>

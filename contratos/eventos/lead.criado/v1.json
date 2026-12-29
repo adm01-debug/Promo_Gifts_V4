@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/lead.criado/v1",
+  "title": "O Singu reconheceu ou cadastrou o interessado: ha um lead para distribuir",
+  "description": "Evento 1 da matriz. So ids e codigos: nome e telefone ficam no Singu, o Champions le pelo singu_contato_id. Dispara a tarefa \"Distribuir lead\" (regra 3, 1 hora util).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_lead_id",
+        "singu_contato_id"
+      ],
+      "properties": {
+        "singu_lead_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lead_captado_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o da porta de entrada, para casar com lead.captado"
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor, quando a carteira do Singu ja diz de quem e o cliente"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "criado_em",
+        "origem_sistema",
+        "canal"
+      ],
+      "properties": {
+        "criado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "zapp",
+            "hello",
+            "site",
+            "site_premium",
+            "fuxico",
+            "lux"
+          ]
+        },
+        "canal": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "telefone",
+            "email",
+            "formulario",
+            "rede_social",
+            "indicacao"
+          ]
+        },
+        "cliente_novo": {
+          "type": "boolean",
+          "description": "false = empresa que ja comprou"
+        },
+        "empresa_nome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "nome da empresa, para o titulo da tarefa"
+        },
+        "campanha": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

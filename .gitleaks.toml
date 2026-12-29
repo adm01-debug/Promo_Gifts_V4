@@ -65,6 +65,14 @@ paths = [
   '''analise-branches/.*''',
   # Teste de credenciais da edge function (fixture)
   '''supabase/functions/_shared/credentials\.test\.ts''',
+  # Vetor oficial da RFC 8291 (apendice A) em `web-push_test.ts` — chaves de exemplo
+  # publicas do proprio RFC, nao sao VAPID do projeto. O vetor existe para provar que
+  # a implementacao de cifra do web-push segue o padrao.
+  '''supabase/functions/_shared/web-push_test\.ts''',
+  # `authz_test.ts` usa "Senha-forte-123" como senha fictícia do corpo de uma requisicao
+  # simulada; nao existe usuario com ela. Falso positivo da regra generic-api-key
+  # (campo `password:` no JSON do teste).
+  '''supabase/functions/manage-users/authz_test\.ts''',
   # Migrations 20261022194* — contêm REVOKE ALL ON TABLE ... FROM anon (DDL de
   # remocao de privilegio). REVOKE e SQL padrao, nao segredo. O gitleaks detecta
   # o token "anon" no contexto do REVOKE como falso-positivo (run 39915162290).

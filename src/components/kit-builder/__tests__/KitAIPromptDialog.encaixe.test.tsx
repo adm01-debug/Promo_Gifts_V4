@@ -5,11 +5,23 @@
  * bloqueada at\u00e9 ele assumir a confer\u00eancia explicitamente.
  */
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import * as RTL from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { KitAIPromptDialog } from '../KitAIPromptDialog';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+
+// O host do guia lê `?guia=` via `useSearchParams`; sem Router o componente
+// explode. Envolve cada render num MemoryRouter em vez de mudar cada chamada.
+const render = (ui: ReactNode, opts?: Parameters<typeof RTL.render>[1]) =>
+  RTL.render(ui, {
+    ...opts,
+    wrapper: ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>,
+  });
+
 
 const invokeEdgeMock = vi.fn();
 

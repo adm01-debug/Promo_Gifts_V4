@@ -9,6 +9,7 @@
  * a mensagem específica diretamente — ela é controlada e destinada ao usuário.
  */
 import { getIncomingRequestId, withRequestIdHeader } from "./request-id.ts";
+import { reportServerError } from "./error-report.ts";
 
 export interface SafeErrorOptions {
   /** Headers de CORS já calculados para o request. */
@@ -49,6 +50,11 @@ export function safeErrorResponse(err: unknown, opts: SafeErrorOptions = {}): Re
 
   const body: Record<string, unknown> = { error: publicMessage, ...extra };
   if (requestId) body.request_id = requestId;
+
+  // 5xx vai também para o rastreador de erro (quando SENTRY_DSN_SERVER existe).
+  if (status >= 500) {
+    reportServerError({ fn: logLabel, status, error: err, requestId: requestId ?? undefined, extra });
+  }
 
   const headers: HeadersInit = { ...corsHeaders, "Content-Type": "application/json" };
   return new Response(JSON.stringify(body), {

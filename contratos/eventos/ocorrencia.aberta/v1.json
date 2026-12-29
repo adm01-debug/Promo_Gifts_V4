@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/ocorrencia.aberta/v1",
+  "title": "Divergencia no recebimento: retem o saldo do fornecedor (RN-34)",
+  "description": "Evento 22 da matriz de integracoes. Dono: Estoki_V2.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id",
+        "champions_item_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "ocorrencia_id",
+        "quantidade_divergente",
+        "motivo"
+      ],
+      "properties": {
+        "ocorrencia_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id da ocorrencia no Estoki"
+        },
+        "quantidade_divergente": {
+          "type": "number"
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aberta_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "compra_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero da compra (OC) como as pessoas falam, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

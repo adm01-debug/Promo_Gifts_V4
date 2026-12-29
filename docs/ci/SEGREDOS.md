@@ -43,11 +43,13 @@ São usados em workflows de E2E/integração que **não fazem parte do Gate Fina
 | `E2E_USER_PASSWORD` | DevOps | Repo | Anual | Senha do usuário comprador padrão — 45 refs em workflows de E2E/integração |
 | `E2E_ADMIN_EMAIL` | DevOps | Repo | Anual | Usuário administrador de testes — deploy-gates.yml, e2e-cart-*.yml (13 refs) |
 | `E2E_ADMIN_PASSWORD` | DevOps | Repo | Anual | Senha do admin de testes — 13 refs |
+| `E2E_ADMIN_TOTP_SECRET` | DevOps | Repo | Ao recadastrar o MFA | Segredo base32 do fator TOTP do admin de testes (AdminRoute exige AAL2) — `e2e-prova-orfaos-a.yml` |
 | `E2E_SELLER_EMAIL` | DevOps | Repo | Anual | Opcional: usuário vendedor de testes para `loginAs('seller')` — e2e.yml, e2e-cart.yml (7 refs). Ausente → fallback para `E2E_USER_EMAIL` (papel vendedor) |
 | `E2E_SELLER_PASSWORD` | DevOps | Repo | Anual | Opcional: senha do vendedor de testes — e2e.yml, e2e-cart.yml (7 refs). Ausente → fallback para `E2E_USER_PASSWORD` |
 | `E2E_CLEANUP_TOKEN` | DevOps | Repo + Supabase Edge | Semestral | Token dedicado do cleanup escopado — `e2e-quotes.yml` e função `e2e-cleanup`; o valor do repo deve corresponder ao secret runtime da Edge |
 | `E2E_DEV_EMAIL` | DevOps | Repo | Anual | Usuário developer (edge-integration-all.yml) — 1 ref |
 | `E2E_DEV_PASSWORD` | DevOps | Repo | Anual | Senha do developer de testes — 1 ref |
+| `E2E_DEV_TOTP_SECRET` | DevOps | Repo | Ao recadastrar o MFA | Segredo base32 do fator TOTP do developer de testes (DevRoute exige AAL2) — `e2e-prova-orfaos-a.yml` |
 | `SUPABASE_TEST_BYPASS_TOKEN` | DevOps | Repo | Semestral | Token de bypass de segurança para testes de carga/stress — `ci-freight-quality.yml` (1 ref), `scripts/massive-load-test.mjs`, `scripts/fuzz-testing.mjs`, `scripts/stress-burst.mjs`, `scripts/freight-quest-load-test.mjs`. **Deve ser o segredo mais controlado do repo** — contorna regras RLS em ambiente de teste |
 | `TEST_ADMIN_PASSWORD` | DevOps | Repo | Anual | Senha do usuário admin para testes de integração — `ci.yml` (1 ref); opcional, job pulado se não configurado |
 | `TEST_SELLER_PASSWORD` | DevOps | Repo | Anual | Senha do usuário vendedor para testes de integração — `ci.yml` (1 ref); opcional, job pulado se não configurado |
@@ -201,17 +203,24 @@ Configurados via `supabase secrets set`; obrigatórios para as funções listada
 | `N8N_QUOTE_WEBHOOK_URL` | URL webhook N8N | Semestral | `quote-sync/index.ts` |
 | `PRODUCT_WEBHOOK_ALLOWED_ORIGINS` | Config CORS | — | `product-webhook/index.ts` |
 | `PRODUCT_WEBHOOK_BATCH_SIZE` | Config batch | — | `product-webhook/index.ts` |
-| `PROMO_EVENTOS_ASSINATURA` | Config dialeto HMAC (`estrito` padrão = só HMAC com `x-timestamp`; `transicao` aceita também quem assina só o corpo cru — dialeto de Champions, Gifts, Design e Estoki) | — | `eventos-inbox/index.ts` |
-| `PROMO_EVENTOS_CONTRATO` | Config validação de contrato (`off` padrão; `avisar` só loga; `exigir` responde 422) | — | `eventos-inbox/index.ts` |
-| `PROMO_EVENTOS_ENVELOPE` | Config versão do envelope (`v1` padrão; `v2` exige `correlacao_id`) | — | `eventos-inbox/index.ts` |
-| `PROMO_EVENTOS_WEBHOOK_SECRETS` | Segredo HMAC de entrada (vários valores separados por vírgula = rotação; ou JSON `{"ativa":"...","proxima":"..."}`) | Semestral | `eventos-inbox/index.ts` |
+| `PROMO_CHAMPIONS_CADENCES_URL` | URL da lista de cadências do Promo Champions (opcional; padrão = `cadencias-para-gifts` do projeto `usyxfpqlsspldubptrdl`) | — | `champions-cadencias/index.ts` |
+| `PROMO_EVENTOS_ASSINATURA` | Config dialeto HMAC (`estrito` padrão, só HMAC com `x-timestamp`; `transicao` aceita também quem assina só o corpo cru — dialeto de Champions, Gifts, Design e Estoki) | ? | `eventos-inbox/index.ts` |
+| `PROMO_EVENTOS_CONTRATO` | Config validação de contrato (`off` padrão; `avisar` só loga; `exigir` responde 422) | ? | `eventos-inbox/index.ts` |
+| `PROMO_EVENTOS_ENVELOPE` | Config versão do envelope (`v1` padrão; `v2` exige `correlacao_id`) | ? | `eventos-inbox/index.ts` |
+| `PROMO_EVENTOS_ENVELOPE_SUNSET` | Config data `AAAA-MM-DD` do cabeçalho `Sunset` anunciando o fim do envelope v1 (opcional; vazio = sem cabeçalho) | — | `eventos-inbox/index.ts` |
+| `GITHUB_REPO` | Config `owner/repo` (opcional; `site-watch` cai no repositório padrão) | — | `site-watch/index.ts`, `github-credentials-test/index.ts`, `secrets-manager/index.ts` |
+| `MATERIAL_ARQUIVO_CHAVE_ZAPP` | Segredo HMAC da chave do Zapp para o arquivo de material (vários por vírgula = rotação; sem ele recusa tudo) | Semestral | `material-arquivo/index.ts` |
+| `SENTRY_DSN_SERVER` | DSN do rastreador de erros (opcional; sem ele nada é enviado) | — | `_shared/error-report.ts`, `crm-callback-alerts/index.ts` |
+| `ZAPP_CANAIS_URL` | URL do envio de canais do Zapp | — | `envio-canais/index.ts` |
+| `ZAPP_CANAIS_CHAVE` | Chave própria do Gifts para o envio de canais do Zapp | Semestral | `envio-canais/index.ts` |
+| `PROMO_EVENTOS_WEBHOOK_SECRETS` | Segredo HMAC de entrada (texto com vários valores separados por vírgula = rotação; ou JSON `{"ativa":"...","proxima":"..."}`) | Semestral | `eventos-inbox/index.ts` |
 | `PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL` | URL webhook Promo Champions (opcional; padrão = `receive-quote-webhook` do projeto `usyxfpqlsspldubptrdl`) | — | `quote-sync-promo-champions/index.ts` |
 | `PROMO_EVENTOS_ASSINATURA` | Config dialeto HMAC (`estrito` padrão, só HMAC com `x-timestamp`; `transicao` aceita também quem assina só o corpo cru — dialeto de Champions, Gifts, Design e Estoki) | — | `eventos-inbox/index.ts` |
 | `PROMO_EVENTOS_CONTRATO` | Config validação de contrato (`off` padrão; `avisar` só loga; `exigir` responde 422) | — | `eventos-inbox/index.ts` |
 | `PROMO_EVENTOS_ENVELOPE` | Config versão do envelope (`v1` padrão; `v2` exige `correlacao_id`) | — | `eventos-inbox/index.ts` |
 | `PROMO_EVENTOS_WEBHOOK_SECRETS` | Segredo HMAC de entrada (texto com vários valores separados por vírgula = rotação; ou JSON `{"ativa":"...","proxima":"..."}`) | Semestral | `eventos-inbox/index.ts` |
 | `PROMO_EVENTOS_CRON_SECRET` | Segredo de cron do despachante (`x-cron-secret`); se ausente vale o `promo_eventos_cron_secret` do Vault, conferido pela RPC `eventos_cron_valido` | Semestral | `eventos-despachante/index.ts` |
-| `QUOTE_SYNC_API_KEY` | API Key (`x-api-key`) do `receive-quote-webhook` do Promo Champions — mesmo valor nos dois projetos | Trimestral | `quote-sync-promo-champions/index.ts`, `quote-sync/index.ts` |
+| `QUOTE_SYNC_API_KEY` | API Key (`x-api-key`) do `receive-quote-webhook` do Promo Champions — mesmo valor nos dois projetos | Trimestral | `quote-sync-promo-champions/index.ts`, `quote-sync/index.ts`, `champions-cadencias/index.ts` |
 | `SIMULATION_BYPASS_KEY` | Chave bypass | Trimestral | `cnpj-lookup/index.ts`, `tests/load-resilience.ts` |
 | `TEST_ADMIN_JWT` | JWT de teste | Sob demanda | `secrets-manager/list-contract.test.ts` |
 | `TEST_SELLER_A_JWT` | JWT de teste | Sob demanda | `tests/seller-carts-rls_test.ts` |

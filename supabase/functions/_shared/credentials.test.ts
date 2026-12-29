@@ -26,7 +26,8 @@ import {
 /** Mock mínimo de SupabaseClient — apenas o caminho usado por `resolveCredential`. */
 function mockServiceClient(table: Record<string, string | null>) {
   // deno-lint-ignore no-explicit-any
-  const builder: any = {
+  const novoBuilder = (): any => {
+    const builder: any = {
     _name: null as string | null,
     _active: null as unknown,
     select() { return builder; },
@@ -39,15 +40,19 @@ function mockServiceClient(table: Record<string, string | null>) {
       if (col === "is_active") builder._active = val;
       return builder;
     },
-    async maybeSingle() {
+    // Contrato real: credentials.ts usa `.limit(1)`, e o PostgREST devolve
+    // LISTA (200 com `[]` quando a credencial nao existe). `.maybeSingle()`
+    // responderia 406 nesse caso.
+    limit(_n: number) { return builder; },
+    async then<T>(resolve: (v: { data: unknown; error: null }) => T) {
       const v = builder._active === true ? (table[builder._name ?? ""] ?? null) : null;
-      return v
-        ? { data: { secret_value: v }, error: null }
-        : { data: null, error: null };
+      return resolve({ data: v ? [{ secret_value: v }] : [], error: null });
     },
+    };
+    return builder;
   };
   // deno-lint-ignore no-explicit-any
-  return { from: (_t: string) => builder } as any;
+  return { from: (_t: string) => novoBuilder() } as any;
 }
 
 function clearEnv(...names: string[]) {
@@ -149,9 +154,10 @@ Deno.test("resolveCredential: cache de 60s evita re-leitura do DB", async () => 
   const builder: any = {
     select() { return builder; },
     eq() { return builder; },
-    async maybeSingle() {
+    limit() { return builder; },
+    async then<T>(resolve: (v: { data: unknown; error: null }) => T) {
       dbReads++;
-      return { data: { secret_value: "cached-token" }, error: null };
+      return resolve({ data: [{ secret_value: "cached-token" }], error: null });
     },
   };
   // deno-lint-ignore no-explicit-any
@@ -377,8 +383,10 @@ Deno.test(
     const builder: any = {
       select() { return builder; },
       eq() { return builder; },
-      async maybeSingle() {
-        throw new Error("simulated DB outage");
+      limit() { return builder; },
+      // Outage do PostgREST chega como `error` na resposta, nao como excecao.
+      async then<T>(resolve: (v: { data: unknown; error: { message: string } }) => T) {
+        return resolve({ data: null, error: { message: "simulated DB outage" } });
       },
     };
     // deno-lint-ignore no-explicit-any
@@ -407,9 +415,10 @@ Deno.test(
     const builder: any = {
       select() { return builder; },
       eq() { return builder; },
-      async maybeSingle() {
+      limit() { return builder; },
+      async then<T>(resolve: (v: { data: unknown; error: null }) => T) {
         dbReads++;
-        return { data: { secret_value: dbValue }, error: null };
+        return resolve({ data: [{ secret_value: dbValue }], error: null });
       },
     };
     // deno-lint-ignore no-explicit-any

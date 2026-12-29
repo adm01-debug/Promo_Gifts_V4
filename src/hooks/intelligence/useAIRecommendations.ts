@@ -178,9 +178,11 @@ export function useAIRecommendations() {
 
             if (!response.ok) {
               if (response.status === 429) {
-                throw new Error(
-                  'Limite de requisições excedido. Tente novamente em alguns minutos.',
-                );
+                // A mensagem do servidor (cota mensal etc.) é a que o vendedor precisa ver.
+                const errMsg = await extractErrorMessage(response);
+                const limite = new Error(errMsg);
+                limite.name = 'AILimitError';
+                throw limite;
               }
               if (response.status === 402) {
                 throw new Error('Créditos de IA esgotados. Contate o administrador.');
@@ -198,11 +200,15 @@ export function useAIRecommendations() {
             }
 
             const result: AIRecommendationsResult = await response.json();
-            cacheRef.current.set(key, result);
+            // Resposta sem recomendação não é resultado: pedir de novo precisa ir ao servidor.
+            if (result.recommendations?.length) cacheRef.current.set(key, result);
             setData(result);
             return result;
           } catch (fetchErr) {
             if (fetchErr instanceof DOMException && fetchErr.name === 'AbortError') {
+              throw fetchErr;
+            }
+            if (fetchErr instanceof Error && fetchErr.name === 'AILimitError') {
               throw fetchErr;
             }
             const fetchErrMsg = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);

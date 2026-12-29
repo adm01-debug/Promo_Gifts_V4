@@ -8,11 +8,13 @@
 // BULK-SDK-FIX: Changed from esm.sh URL to npm: direct — removes import_map dependency.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
+import { withRequestLog } from "../_shared/with-request-log.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 const corsHeaders = buildPublicCorsHeaders();
 
-Deno.serve(async (req) => {
+Deno.serve(withRequestLog("quote-followup-reminders", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   // Cron: exige x-cron-secret para evitar chamadas diretas nao autorizadas
@@ -101,10 +103,6 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "unknown";
-    return new Response(JSON.stringify({ ok: false, error: msg }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders, extra: { ok: false }, logLabel: "[quote-followup-reminders]" });
   }
-});
+}));

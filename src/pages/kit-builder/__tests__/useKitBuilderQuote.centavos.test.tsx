@@ -5,6 +5,10 @@ import { supabase } from '@/integrations/supabase/client';
 import type { KitBox, KitItem, KitState } from '@/lib/kit-builder';
 import { useKitBuilderQuote } from '../useKitBuilderQuote';
 
+vi.mock('@/lib/kit-builder/quantity-discount-api', () => ({
+  fetchKitDiscountSettings: vi.fn(() => Promise.resolve({ tiers: [], updatedAt: null })),
+  fetchKitDiscountCap: vi.fn(),
+}));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'seller-1' } }),
@@ -107,5 +111,24 @@ describe('useKitBuilderQuote — centavos por linha (P0 #50)', () => {
     expect(args._items.map((i) => i.personalization_cost)).toEqual([0.34, 1.01, 2.35]);
     expect(serverAssert(args._quote, args._items)).toEqual({ ok: true, server: 1220n });
     expect(args._quote.total).toBe(12.2);
+  });
+});
+
+describe('useKitBuilderQuote — mockup no orçamento', () => {
+  it('grava o caminho do arquivo, não a URL assinada que vence', async () => {
+    const state = kitState();
+    state.personalization.box.artworkUrl = 'seller-1/logo.png';
+    state.personalization.box.generatedMockupUrl =
+      'https://x.supabase.co/storage/v1/object/sign/mockup-assets/seller-1/mockups/a.png?token=t';
+    const { result } = renderHook(() => useKitBuilderQuote());
+
+    await act(async () => {
+      await result.current.handleAddToQuote(state, 1, {});
+    });
+
+    const args = vi.mocked(supabase.rpc).mock.calls[0]?.[1] as {
+      _items: Array<Record<string, unknown>>;
+    };
+    expect(args._items[0]?.artwork_urls).toEqual(['seller-1/logo.png', 'seller-1/mockups/a.png']);
   });
 });

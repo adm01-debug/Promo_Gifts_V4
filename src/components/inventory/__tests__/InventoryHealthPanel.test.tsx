@@ -58,6 +58,15 @@ describe('InventoryHealthPanel', () => {
     expect(screen.getByText(/custo líquido fornecedor/)).toBeInTheDocument();
   });
 
+  it('sem permissao de custo mostra as unidades e nenhum valor em reais', () => {
+    const semCusto = { ...real, inventory: { ...real.inventory, total_value: null, note: null } };
+    mockHealth.mockReturnValue({ data: semCusto, isLoading: false, isError: false });
+    const { container } = render(<InventoryHealthPanel />);
+    expect(screen.getByText('Unidades em estoque')).toBeInTheDocument();
+    expect(screen.queryByText('Valor imobilizado')).not.toBeInTheDocument();
+    expect(container.textContent).not.toContain('R$');
+  });
+
   it('mostra carregando', () => {
     mockHealth.mockReturnValue({ data: undefined, isLoading: true, isError: false });
     const { container } = render(<InventoryHealthPanel />);

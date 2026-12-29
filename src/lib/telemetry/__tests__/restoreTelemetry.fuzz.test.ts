@@ -14,7 +14,7 @@
  *      sem quebrar o fluxo).
  */
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 vi.mock('@/lib/telemetry/structuredLogger', async () => {
   const mod = await import('@/test/mockStructuredLogger');

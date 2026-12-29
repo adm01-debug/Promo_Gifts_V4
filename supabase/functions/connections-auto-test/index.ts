@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { withRequestLog } from "../_shared/with-request-log.ts";
 // connections-auto-test: cron-driven (every 15min). Re-tests every active
 // connection in `external_connections` and updates last_test_* fields +
 // inserts a row in `connection_test_history` with triggered_by='cron'.
@@ -18,6 +19,7 @@ import {
   castSupabaseClient,
 } from "../_shared/supabase-client-adapter.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 
 // ───────────────────────────────────────────────────────────────────────
 // Schema-validated service client (re-exports do adapter compartilhado)
@@ -122,7 +124,7 @@ export async function processBatch<
   }));
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withRequestLog("connections-auto-test", async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -184,11 +186,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro";
-    console.error(JSON.stringify({ evt: "auto-test-fatal", error: msg }));
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders, logLabel: "auto-test-fatal" });
   }
-});
+}));

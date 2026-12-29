@@ -5,6 +5,7 @@ import { useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { useSalesScope } from '@/lib/auth/visibility-scope';
+import { ehCoordenador } from '@/lib/roles';
 import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
@@ -34,11 +35,13 @@ function getErrorMessage(err: unknown): string {
 }
 
 export function useQuotes() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const userId = user?.id ?? null;
   const { currentOrg } = useOrganization();
   const orgId = currentOrg?.id || null;
-  const scope = useSalesScope();
+  const salesScope = useSalesScope();
+  // O coordenador lê os orçamentos da empresa toda; nas demais telas de venda segue só com os dele.
+  const scope = salesScope === 'self' && ehCoordenador(roles) ? 'team' : salesScope;
   const queryClient = useQueryClient();
 
   // BUG-NEW-02: Adiciona assinatura Realtime para orçamentos.
@@ -280,6 +283,8 @@ export function useQuotes() {
           kit_group_id: item.kit_group_id,
           kit_name: item.kit_name,
           bitrix_product_id: item.bitrix_product_id,
+          // Gravação do fornecedor já vem embutida no preço: duplicar precisa manter a origem.
+          engraving_source: item.engraving_source,
           price_updated_at: item.price_updated_at,
           price_freshness_threshold_days: item.price_freshness_threshold_days,
           // price_confirmed_at omitted intentionally: seller must re-confirm for the new quote
@@ -297,6 +302,8 @@ export function useQuotes() {
             setup_cost: p.setup_cost,
             unit_cost: p.unit_cost,
             total_cost: p.total_cost,
+            // Gravação feita pelo fornecedor é parte da combinação com o cliente.
+            supplier_engraved: p.supplier_engraved,
             notes: p.notes,
           })),
         })) ?? [];

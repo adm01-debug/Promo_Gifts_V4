@@ -1,112 +1,91 @@
 /**
- * Kit Templates
- * Quick-start templates for common kit types
+ * Kits em destaque (cadastrados pela administração) no começo do montador.
+ * Escolher um cria um kit novo: nunca grava por cima do que está aberto.
  */
-
-import { type Gift, Star, Heart, Briefcase, PartyPopper, Sparkles } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { getKitTemplateIcon } from '@/components/kit-library/kit-template-icons';
+import { useKitTemplates, type KitTemplateRow } from '@/hooks/kit-builder/useKitTemplates';
 
-interface KitTemplate {
-  id: string;
-  name: string;
-  description: string;
-  icon: typeof Gift;
-  suggestedItems: string[];
-  kitType: 'montado' | 'original' | 'simples';
-  color: string;
+const SHOWN = 4;
+
+export function KitTemplates({ visible }: { visible: boolean }) {
+  return visible ? <FeaturedKits /> : null;
 }
 
-const TEMPLATES: KitTemplate[] = [
-  {
-    id: 'welcome',
-    name: 'Kit Boas-Vindas',
-    description: 'Ideal para onboarding de novos colaboradores',
-    icon: Star,
-    suggestedItems: ['Caderno', 'Caneta', 'Garrafa', 'Necessaire'],
-    kitType: 'montado',
-    color: 'text-primary',
-  },
-  {
-    id: 'end-year',
-    name: 'Kit Fim de Ano',
-    description: 'Presentes corporativos para final de ano',
-    icon: PartyPopper,
-    suggestedItems: ['Caixa Premium', 'Vinho', 'Taça', 'Chocolates'],
-    kitType: 'montado',
-    color: 'text-warning',
-  },
-  {
-    id: 'executive',
-    name: 'Kit Executivo',
-    description: 'Para clientes VIP e parceiros estratégicos',
-    icon: Briefcase,
-    suggestedItems: ['Caneta Metal', 'Caderno Couro', 'Porta-cartão'],
-    kitType: 'montado',
-    color: 'text-primary',
-  },
-  {
-    id: 'wellness',
-    name: 'Kit Bem-Estar',
-    description: 'Saúde e qualidade de vida no trabalho',
-    icon: Heart,
-    suggestedItems: ['Garrafa Térmica', 'Toalha', 'Necessaire', 'Balm'],
-    kitType: 'montado',
-    color: 'text-destructive',
-  },
-];
+function FeaturedKits() {
+  const navigate = useNavigate();
+  const { templates, isLoading, templatesError, refetchTemplates, cloneTemplate, isCloning } =
+    useKitTemplates();
 
-interface KitTemplatesProps {
-  onSelectTemplate: (template: KitTemplate) => void;
-  visible: boolean;
-}
+  const open = async (template: KitTemplateRow) => {
+    const created = await cloneTemplate(template);
+    navigate(`/montar-kit?kit=${created.id}&origin=template`);
+  };
 
-export function KitTemplates({ onSelectTemplate, visible }: KitTemplatesProps) {
-  if (!visible) return null;
+  if (isLoading || (templates.length === 0 && !templatesError)) return null;
 
   return (
-    <Card className="border-dashed border-primary/20 bg-primary/5">
-      <CardHeader className="pb-3">
+    <Card className="mb-4 border-dashed border-primary/20 bg-primary/5">
+      <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
           <Sparkles className="h-4 w-4 text-primary" />
-          Comece com um Template
-          <Badge variant="secondary" className="text-[10px]">
-            Atalho
-          </Badge>
+          Comece por um kit em destaque
         </CardTitle>
+        {templates.length > SHOWN && (
+          <Link
+            to="/meus-kits?tab=suggested"
+            className="text-xs font-medium text-primary underline"
+          >
+            Ver todos
+          </Link>
+        )}
       </CardHeader>
       <CardContent className="pb-4">
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          {TEMPLATES.map((template) => {
-            const Icon = template.icon;
-            return (
-              <button
-                key={template.id}
-                onClick={() => onSelectTemplate(template)}
-                className={cn(
-                  'flex flex-col items-center gap-1.5 rounded-lg border border-border/50 p-3',
-                  'bg-card transition-all hover:border-primary/30 hover:bg-accent',
-                  'group cursor-pointer text-center',
-                )}
-              >
-                <Icon
-                  className={cn(
-                    'h-5 w-5 transition-transform group-hover:scale-110',
-                    template.color,
+        {templates.length === 0 ? (
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+            <span>Não foi possível carregar os destaques.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                refetchTemplates().catch(() => undefined);
+              }}
+            >
+              Tentar novamente
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            {templates.slice(0, SHOWN).map((template) => {
+              const Icon = getKitTemplateIcon(template.icon);
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  disabled={isCloning}
+                  // O erro já vira aviso em `useKitTemplates`.
+                  onClick={() => {
+                    open(template).catch(() => undefined);
+                  }}
+                  className="flex flex-col items-center gap-1.5 rounded-lg border border-border/50 bg-card p-3 text-center transition-all hover:border-primary/30 hover:bg-accent disabled:opacity-60"
+                >
+                  <Icon className="h-5 w-5 text-primary" />
+                  <span className="text-xs font-medium">{template.name}</span>
+                  {template.description && (
+                    <span className="line-clamp-2 text-[10px] leading-tight text-muted-foreground">
+                      {template.description}
+                    </span>
                   )}
-                />
-                <span className="text-xs font-medium">{template.name}</span>
-                <span className="text-[10px] leading-tight text-muted-foreground">
-                  {template.description}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
 }
-
-export type { KitTemplate };

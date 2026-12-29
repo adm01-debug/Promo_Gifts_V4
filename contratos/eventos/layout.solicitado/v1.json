@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/layout.solicitado/v1",
+  "title": "O vendedor pediu um layout",
+  "description": "Evento 5 da matriz. Um aviso por produto. Regra 5: \"Criar layout\", 8 horas uteis, coordenacao de criacao distribui.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "layout_id"
+      ],
+      "properties": {
+        "layout_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do pedido de layout em quem pediu"
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_produto_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_layout_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "solicitado_em",
+        "produto_nome"
+      ],
+      "properties": {
+        "solicitado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "produto_nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orcamento_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantidade": {
+          "type": "number",
+          "minimum": 0
+        },
+        "prioridade": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "prioridade",
+            "urgente"
+          ]
+        },
+        "personalizacoes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tecnica",
+              "local"
+            ],
+            "properties": {
+              "gifts_tecnica_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gifts_area_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "local da gravacao no produto"
+              },
+              "tecnica": {
+                "type": "string",
+                "minLength": 1
+              },
+              "local": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cores": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "numero de cores"
+              },
+              "quantidade": {
+                "type": "number",
+                "minimum": 0,
+                "description": "pecas com esta gravacao"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "instrucoes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o que o cliente quer na arte; sem dado de pessoa"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

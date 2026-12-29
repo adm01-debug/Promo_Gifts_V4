@@ -1,15 +1,13 @@
 /**
  * useQuoteFunnel — calcula contagens por etapa do funil e ciclo médio de venda.
- * Etapas: criados → enviado → visualizado → aprovado → convertido.
- * "viewed" é inferido: status 'viewed' OU token de aprovação com viewed_at.
+ * Etapas: criados → enviado → aprovado → convertido.
  */
 import { useMemo } from 'react';
 import type { Quote } from '@/hooks/quotes';
-import type { QuoteViewedMap } from '@/hooks/quotes/useQuoteViewedMap';
 import type { QuoteStatus } from '@/types/quote';
 
 export interface FunnelStage {
-  id: 'approved' | 'converted' | 'created' | 'sent' | 'viewed';
+  id: 'approved' | 'converted' | 'created' | 'sent';
   label: string;
   count: number;
   /** Taxa relativa à etapa anterior (0–100) */
@@ -26,30 +24,20 @@ export interface QuoteFunnelData {
 
 /**
  * Status em que o orçamento já saiu para o cliente e ainda está vivo no funil.
- * 'viewed' entra aqui porque visualizar pressupõe ter sido enviado (mesmo
- * conjunto usado em useQuotesDashboard.ts para a etapa "Enviados").
+ * 'viewed' é status de registro antigo, já enviado (mesmo conjunto usado em
+ * useQuotesDashboard.ts para a etapa "Enviados").
  */
 const SENT_STATUSES: readonly QuoteStatus[] = ['sent', 'pending', 'pending_approval', 'viewed'];
 
-export function useQuoteFunnel(quotes: Quote[], viewedMap: QuoteViewedMap): QuoteFunnelData {
+export function useQuoteFunnel(quotes: Quote[]): QuoteFunnelData {
   return useMemo(() => {
     const total = quotes.length;
     const sent = quotes.filter((q) => SENT_STATUSES.includes(q.status)).length;
     const approved = quotes.filter((q) => q.status === 'approved').length;
     const converted = quotes.filter((q) => q.status === 'converted').length;
 
-    // viewed = enviado COM evidência de visualização (status 'viewed' ou token).
-    // approved/converted NÃO entram aqui: eles já são somados abaixo, e contá-los
-    // nos dois lugares inflava a etapa (um aprovado com token valia 2).
-    const viewedQualifying = quotes.filter(
-      (q) =>
-        SENT_STATUSES.includes(q.status) &&
-        (q.status === 'viewed' || Boolean(q.id && viewedMap[q.id])),
-    ).length;
-
     // Funil cumulativo (cada etapa inclui as posteriores)
     const sentTotal = sent + approved + converted;
-    const viewedTotal = viewedQualifying + approved + converted;
     const approvedTotal = approved + converted;
 
     const stages: FunnelStage[] = [
@@ -65,16 +53,10 @@ export function useQuoteFunnel(quotes: Quote[], viewedMap: QuoteViewedMap): Quot
         rateFromPrev: total > 0 ? (sentTotal / total) * 100 : 0,
       },
       {
-        id: 'viewed',
-        label: 'Visualizado',
-        count: viewedTotal,
-        rateFromPrev: sentTotal > 0 ? (viewedTotal / sentTotal) * 100 : 0,
-      },
-      {
         id: 'approved',
         label: 'Aprovado',
         count: approvedTotal,
-        rateFromPrev: viewedTotal > 0 ? (approvedTotal / viewedTotal) * 100 : 0,
+        rateFromPrev: sentTotal > 0 ? (approvedTotal / sentTotal) * 100 : 0,
       },
       {
         id: 'converted',
@@ -99,5 +81,5 @@ export function useQuoteFunnel(quotes: Quote[], viewedMap: QuoteViewedMap): Quot
         : null;
 
     return { stages, avgCycleDays, total };
-  }, [quotes, viewedMap]);
+  }, [quotes]);
 }

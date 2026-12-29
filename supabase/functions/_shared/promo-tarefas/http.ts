@@ -13,38 +13,6 @@ export function json(corpo: unknown, status = 200): Response {
   });
 }
 
-/** Registrador de erro que o sistema pode injetar nos handlers (`logErro`). */
-export type LogErro = (...args: unknown[]) => void;
-
-/**
- * O registrador do sistema quando ele passa um; sem ele, `console.error` (como
- * sempre foi). É o único `console.*` das funções de servidor do kit: quem
- * injeta `logErro` não tem nenhuma chamada a `console` no caminho de erro.
- */
-export function registradorDe(logErro?: LogErro): LogErro {
-  return logErro ?? console.error;
-}
-
-const NOME_DE_ERRO = /^[A-Za-z]{1,40}$/;
-const CODIGO_DE_ERRO = /^[A-Z0-9]{3,10}$/;
-const MOTIVO_DE_ERRO = /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/;
-
-/**
- * O que do erro pode ir para o log: nome da classe, código (SQLSTATE, PGRST...)
- * e a mensagem só quando ela é um motivo em snake_case (`coluna_cheia`). Texto
- * livre, `details` e `hint` ficam de fora: o Postgres põe ali o valor da linha
- * ("Key (email)=(...)"), que pode ser dado pessoal ou o corpo do evento.
- */
-export function motivoDoErro(erro: unknown): string {
-  const e = (erro && typeof erro === 'object' ? erro : { message: erro }) as Record<string, unknown>;
-  const partes = [
-    typeof e.name === 'string' && NOME_DE_ERRO.test(e.name) ? e.name : null,
-    typeof e.code === 'string' && CODIGO_DE_ERRO.test(e.code) ? e.code : null,
-    typeof e.message === 'string' && e.message.length <= 80 && MOTIVO_DE_ERRO.test(e.message) ? e.message : null,
-  ].filter((p): p is string => p !== null);
-  return partes.length > 0 ? partes.join(' ') : 'erro_sem_codigo';
-}
-
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -79,4 +47,48 @@ export async function lerPostAssinado(
   } catch {
     return { resposta: json({ erro: 'json_invalido' }, 400) };
   }
+}
+
+export type LogErro = (...args: unknown[]) => void;
+
+/**
+ * O registrador injetado, ou o `console.error` do momento da chamada (não o do
+ * momento em que o módulo carregou): assim um sistema que troca o log antes de
+ * chamar a edge ainda é respeitado, e os testes conseguem espionar.
+ */
+export function registradorDe(injetado?: LogErro): LogErro {
+  return injetado ?? console.error;
+}
+
+// SQLSTATE (23505, 42P01 — sempre 5 caracteres) e PostgREST (PGRST116). Só
+// maiúsculas/dígitos: um CPF solto (12345678909) não passa como se fosse código.
+const CODIGO_DE_BANCO = /^[A-Za-z0-9]{5,8}$/;
+const MOTIVO = /^[a-z][a-z0-9_]{2,39}$/;
+
+/**
+ * O que pode ir para o log de um erro: o nome/código do erro ou o primeiro
+ * motivo em snake_case. O texto livre fica de fora porque carrega valor de
+ * linha ("duplicate key ... (maria@...)"), CPF, e-mail e até o segredo do
+ * próprio pedido — o `details` do Postgres é a linha inteira.
+ */
+export function motivoDoErro(erro: unknown): string {
+  if (erro && typeof erro === 'object') {
+    const code = (erro as { code?: unknown }).code;
+    if (typeof code === 'string' && CODIGO_DE_BANCO.test(code)) return code;
+
+    const message = (erro as { message?: unknown }).message;
+    if (typeof message === 'string') {
+      // Só quando a mensagem INTEIRA é o motivo ("coluna_cheia"). Um `new
+      // TypeError('fetch falhou para maria@...')` devolve só o nome, senão o
+      // e-mail iria para o log.
+      if (MOTIVO.test(message)) {
+        // `new Error('coluna_cheia')` → "Error coluna_cheia"; `new TypeError(...)`
+        // com texto livre → só o tipo, porque o texto pode ter dado pessoal.
+        return erro instanceof Error && erro.name !== 'TypeError' ? `${erro.name} ${message}` : message;
+      }
+    }
+  }
+  if (typeof erro === 'string' && MOTIVO.test(erro)) return erro;
+  if (erro instanceof Error && erro.name && erro.name !== 'Error') return erro.name;
+  return 'erro_sem_codigo';
 }

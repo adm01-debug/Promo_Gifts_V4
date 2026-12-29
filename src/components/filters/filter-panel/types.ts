@@ -59,6 +59,14 @@ export interface FilterState {
   // COMERCIAL — Filtros por vendas (somente Super Filtro) — janela padronizada 90d
   minSupplierSales90d: number; // mín. unidades vendidas pelo fornecedor nos últimos 90 dias
   minPromoSales90d: number; // mín. unidades vendidas em pedidos fechados nos últimos 90 dias
+  // ATRIBUTOS - caracteristicas tecnicas que cruzam com o catalogo
+  capacityMinMl?: number;
+  capacityMaxMl?: number;
+  isThermal?: boolean;
+  notebookMinSheets?: number;
+  notebookPaperColors?: string[];
+  notebookPaperWeights?: string[];
+  notebookRulings?: string[];
 }
 
 export interface FilterPanelProps {

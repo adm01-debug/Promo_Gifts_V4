@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/kit.rota.teste/v1",
+  "title": "Teste de rota do barramento (não é fato de negócio)",
+  "description": "Dono: promo-tarefas (kit; publicado por qualquer sistema da malha). Sai de eventos_rota_testar() para provar que a rota até um destino entrega: percorre outbox, despachante assinado, POST e recebedor como um fato real. O recebedor grava na caixa de entrada já como processado e não aciona nenhum tratador. Sem dado de negócio nem dado pessoal. Chave rota:{destino}:{rota_teste_id}: cada teste é um aviso novo.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "rota_teste_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rota_teste_id": {
+          "type": "string",
+          "description": "Identificador do teste (o mesmo evento_id do aviso).",
+          "format": "uuid"
+        }
+      }
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "destino"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "destino": {
+          "type": "string",
+          "description": "evento_destinos.nome, no sistema que envia, do destino testado.",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

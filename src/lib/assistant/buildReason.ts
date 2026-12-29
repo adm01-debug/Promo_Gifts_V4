@@ -64,6 +64,14 @@ export const ORDEM_DOS_SINAIS: readonly ChaveDeSinal[] = [
 ];
 
 /** Classe de giro ABC, como vem de `mv_product_intelligence.abc_classification`. */
+/** Historico medido de um produto para o cliente (`get_client_top_products`). */
+export interface JaOrcado {
+  /** Quantas vezes o produto entrou em orcamento do cliente. */
+  readonly vezes: number;
+  /** Data do ultimo orcamento com o produto. */
+  readonly ultimaEm: string | null;
+}
+
 export type ClasseDeGiro = 'A' | 'B' | 'C';
 
 /** Dados do produto e do pedido do cliente que entram na frase. */

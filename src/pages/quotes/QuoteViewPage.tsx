@@ -45,7 +45,6 @@ import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
-import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteViewActionsMenu } from '@/components/quotes/QuoteViewActionsMenu';
 import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
@@ -63,7 +62,6 @@ export default function QuoteViewPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [approvalOpen, setApprovalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -92,9 +90,7 @@ export default function QuoteViewPage() {
   // Acesso direto a createQuote para o fluxo de Desfazer da exclusão individual.
   const { createQuote } = useQuotes();
 
-  // Itens com a margem de negociação já aplicada (espelha o PDF). Os componentes
-  // de tabela/totais recalculam a partir dos itens, então recebem os valores já
-  // inflados e permanecem coerentes entre si e com o total persistido.
+  // Itens com a margem de negociação já aplicada (espelha o PDF): é o que o cliente vê.
   const displayItems = useMemo(
     () => applyNegotiationMarkup(quote?.items || [], quote?.negotiation_markup_percent),
     [quote],
@@ -190,9 +186,7 @@ export default function QuoteViewPage() {
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
-                {/* Split button: clique principal envia aos dois CRMs proprios;
-                    o caret escolhe um destino. O Bitrix24 saiu daqui na
-                    substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
+                {/* Clique principal envia aos dois CRMs proprios; o caret escolhe um destino. */}
                 <Button
                   variant="outline"
                   onClick={handleSyncAll}
@@ -289,9 +283,6 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
-              quoteId={quote.id}
-              quoteNumber={quote.quote_number}
-              quoteStatus={quote.status}
               issuerCompany={{
                 companies: issuerCompany.companies,
                 selectedId: issuerCompany.selectedId,
@@ -430,12 +421,6 @@ export default function QuoteViewPage() {
         isGeneratingPDF={isGeneratingPDF}
       />
 
-      <QuoteApprovalLinkDialog
-        quoteId={quote?.id ?? null}
-        open={approvalOpen}
-        onOpenChange={setApprovalOpen}
-      />
-
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={(o) => !isDeleting && setDeleteOpen(o)}
@@ -449,9 +434,7 @@ export default function QuoteViewPage() {
           if (!quote?.id || isDeleting) return;
           setIsDeleting(true);
           try {
-            // Snapshot da tela individual: já temos `quote` (com items) em memória.
-            // Espelha o padrão de `useQuotesListPage.handleDelete` — snapshot ANTES
-            // do DELETE + showUndoToast com contador de 8s. Sem toast.success extra.
+            // Snapshot ANTES do DELETE, como em `useQuotesListPage.handleDelete`.
             const snapshot = quote;
             if (!(await deleteQuote(quote.id))) return; // RLS negou: toast de erro já saiu no onError
             setDeleteOpen(false);

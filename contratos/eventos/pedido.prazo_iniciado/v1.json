@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.prazo_iniciado/v1",
+  "title": "A contagem do prazo prometido ao cliente comecou",
+  "description": "Fora da matriz (acrescimo da politica de prazo de entrega, 15/12/2026). Dono: Promo_Champions_V2.1. Pedido formalizado e condicoes cumpridas: o Champions avisa Loggi, Supply e Gifts da data prometida e do despacho-limite sugerido. So ids, datas e codigos: nenhum texto livre.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "orcamento de onde veio o prazo prometido"
+        },
+        "champions_prazo_avaliacao_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "registro da politica de prazo aplicada, no Champions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "contagem_iniciada_em",
+        "entrega_prometida_ate",
+        "despacho_limite_sugerido",
+        "prioridade"
+      ],
+      "properties": {
+        "contagem_iniciada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entrega_prometida_ate": {
+          "type": "string",
+          "minLength": 10,
+          "format": "date",
+          "description": "ultimo dia da entrega prometida ao cliente, em AAAA-MM-DD"
+        },
+        "despacho_limite_sugerido": {
+          "type": "string",
+          "minLength": 10,
+          "format": "date",
+          "description": "ultimo dia de despacho sugerido pelo Champions; a logistica confirma ou ajusta em despacho.data_confirmada, em AAAA-MM-DD"
+        },
+        "prioridade": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "prioridade",
+            "urgente"
+          ]
+        },
+        "dias_uteis_prometidos": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

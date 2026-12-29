@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/lead.consentimento.retirado/v1",
+  "title": "A pessoa que pediu contato retirou a autorizacao",
+  "description": "Publicado pela porta de entrada onde a pessoa autorizou (o par de lead.captado com aceita_contato). Vale para todos os canais e para o contato comercial, que e o que a pessoa autorizou; mensagem de pedido em andamento continua. Quem recebe acha a pessoa pelo par origem_sistema + lead_captado_id, os mesmos de lead.captado, e para na hora o contato daquele lead. Comportamento esperado do Singu: contato que nasceu do lead vira \"nao contatar\", com data e origem, e os demais sistemas sabem por singu.consentimento.alterado (finalidade contato_comercial); contato que ja existia antes so muda depois que uma pessoa confirma, porque o formulario e publico e qualquer um pode digitar o e-mail de um cliente. Nada se apaga. Retirada que chega antes do lead fica guardada e vale quando ele chegar; nao e erro se ele nunca chegar. Autorizacao mais nova que retirado_em nao cai por aviso atrasado. Quem volta a autorizar gera um lead novo. Sem nome, telefone, e-mail nem motivo em texto: o id basta. Quem pede para APAGAR os dados depois que o lead ja saiu da porta de entrada tambem gera este aviso, ate o dono decidir com o juridico.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "lead_captado_id"
+      ],
+      "properties": {
+        "lead_captado_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o mesmo id que foi em lead.captado"
+        },
+        "singu_lead_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "retirado_em",
+        "origem_sistema"
+      ],
+      "properties": {
+        "retirado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "zapp",
+            "hello",
+            "site",
+            "site_premium",
+            "fuxico",
+            "lux"
+          ],
+          "description": "o mesmo valor que foi em lead.captado; com o lead_captado_id, identifica o lead"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

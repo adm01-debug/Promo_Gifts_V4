@@ -335,7 +335,7 @@ export default function CommercialIntelligencePage() {
           </SectionErrorBoundary>
         </div>
 
-        {/* 8. Oportunidades Perdidas */}
+        {/* 8. Oportunidades perdidas */}
         <div className="animate-fade-in" style={{ animationDelay: '450ms' }}>
           <SectionErrorBoundary section="opportunities" label="as oportunidades perdidas">
             <Opportunities

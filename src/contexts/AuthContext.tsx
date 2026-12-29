@@ -87,7 +87,7 @@ interface AuthContextType {
     error: AuthError | { message: string; status?: number } | null;
     data: { user: User | null; session: Session | null } | null;
   }>;
-  signOut: () => Promise<void>;
+  signOut: (opts?: { allDevices?: boolean }) => Promise<void>;
   refreshProfile: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }
@@ -451,9 +451,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (opts?: { allDevices?: boolean }) => {
     try {
-      await authService.signOut();
+      await authService.signOut(opts);
     } finally {
       setUser(null);
       setSession(null);

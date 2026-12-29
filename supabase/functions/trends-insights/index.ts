@@ -10,6 +10,7 @@ import {
 } from "../_shared/contracts/schemas/trends-insights.ts";
 import { callAiForFunction, AdapterError } from "../_shared/ai-router/index.ts";
 import type { UnifiedRequest } from "../_shared/ai-router/types.ts";
+import { aiRateLimit } from "../_shared/ai-rate-limit.ts";
 
 // ── Fallback response when AI is unavailable ────────────────────────────
 const FALLBACK_INSIGHTS = {
@@ -71,6 +72,9 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const limited = await aiRateLimit(userData.user.id, "trends-insights", corsHeaders);
+    if (limited) return limited;
 
     // ── Contract parsing ──────────────────────────────────────────────
     const contractResult = await parseContract(req, TrendsInsightsSchemas, {

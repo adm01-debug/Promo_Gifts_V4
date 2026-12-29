@@ -21,8 +21,9 @@ export interface QuoteItemPersonalization {
   unit_cost?: number;
   total_cost?: number;
   notes?: string;
+  /** Gravacao feita pelo fornecedor: nao e cobrada do cliente. */
+  supplier_engraved?: boolean;
 }
-
 export interface QuoteItem {
   id?: string;
   quote_id?: string;
@@ -48,6 +49,8 @@ export interface QuoteItem {
   notes?: string;
   sort_order?: number;
   bitrix_product_id?: number | string | null;
+  /** Origem da gravação aplicada ao item (`fornecedor` = fornecida pelo fornecedor). */
+  engraving_source?: string | null;
   kit_group_id?: string | null;
   kit_name?: string | null;
   size_code?: string | null;
@@ -74,6 +77,18 @@ export interface QuoteItem {
   selected_packaging_name?: string | null;
   selected_packaging_unit_cost?: number | null;
   personalizations?: QuoteItemPersonalization[];
+  /** Item fora do catalogo: id da linha e do custo consultado. */
+  sourced_item_id?: string | null;
+  sourced_cost_id?: string | null;
+  /** Preco firme ou ainda em confirmacao com o fornecedor. */
+  price_status?: 'a_confirmar' | 'firme' | null;
+  /** Pedido de cotacao a abrir depois que o orcamento for salvo (so na tela). */
+  quote_request?: {
+    crm_supplier_id?: string | null;
+    note?: string | null;
+    photo_path?: string | null;
+    supplier_name?: string | null;
+  };
 }
 
 export interface Quote {

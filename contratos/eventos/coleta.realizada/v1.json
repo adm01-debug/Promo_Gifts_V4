@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/coleta.realizada/v1",
+  "title": "Coleta no fornecedor realizada; abre o recebimento no Estoki",
+  "description": "Evento 20 da matriz de integracoes. Dono: Loggi_Flow_V2.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "loggi_coleta_id",
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "loggi_coleta_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "coletado_em",
+        "itens"
+      ],
+      "properties": {
+        "coletado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "volumes": {
+          "type": "integer"
+        },
+        "itens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "quantidade",
+              "peso_kg"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number",
+                "description": "quantidade do item nesta remessa/coleta"
+              },
+              "peso_kg": {
+                "type": "number",
+                "description": "peso real em kg, fonte do rateio de frete por peso (RN de rateio)"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "compra_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero da compra (OC) como as pessoas falam, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

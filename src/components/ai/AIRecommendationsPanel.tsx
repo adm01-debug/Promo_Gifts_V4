@@ -38,6 +38,8 @@ export interface AIRecommendationsPanelProps {
   onProductClick?: (productId: string) => void;
   /** Esconde o formulário (modo "auto" — usa initialClient direto). */
   hideClientForm?: boolean;
+  /** Texto do botao de acao do cartao recomendado. */
+  actionLabel?: string;
   className?: string;
 }
 
@@ -51,9 +53,10 @@ interface RecommendationCardProps {
   reason: string;
   rank: number;
   onClick?: () => void;
+  actionLabel?: string;
 }
 
-function RecommendationCard({ product, score, reason, rank, onClick }: RecommendationCardProps) {
+function RecommendationCard({ product, score, reason, rank, onClick, actionLabel }: RecommendationCardProps) {
   const scorePct = Math.round(score * 100);
   const interactive = Boolean(onClick);
 
@@ -106,6 +109,18 @@ function RecommendationCard({ product, score, reason, rank, onClick }: Recommend
       <CardContent className="space-y-2 p-4 pt-2">
         <p className="font-display text-xs text-muted-foreground">{product.category}</p>
         <p className="font-display text-sm leading-relaxed text-foreground/90">{reason}</p>
+        {onClick && actionLabel && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-1 w-full"
+            aria-label={`${actionLabel} ${product.name}`}
+            onClick={onClick}
+          >
+            {actionLabel} {product.name}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
@@ -137,6 +152,7 @@ export function AIRecommendationsPanel({
   products,
   initialClient,
   onProductClick,
+  actionLabel,
   hideClientForm = false,
   className,
 }: AIRecommendationsPanelProps) {
@@ -301,6 +317,7 @@ export function AIRecommendationsPanel({
                   reason={rec.reason}
                   rank={idx + 1}
                   onClick={onProductClick ? () => onProductClick(rec.productId) : undefined}
+                  actionLabel={actionLabel}
                 />
               );
             })}
@@ -322,11 +339,13 @@ export function AIRecommendationsPanel({
         </div>
       )}
 
-      {/* Empty */}
-      {!isLoading && !error && recommendations.length === 0 && data === null && (
-        <div className="flex flex-col items-center justify-center rounded-xl border-[1.5px] border-dashed border-border py-10 text-center text-muted-foreground">
-          <Sparkles className="mb-3 h-10 w-10 opacity-40" aria-hidden="true" />
-          <p className="text-sm">Preencha o perfil e clique em "Gerar Recomendações"</p>
+      {/* Resposta sem nenhuma recomendação: o vendedor tem como pedir de novo. */}
+      {!isLoading && !error && recommendations.length === 0 && data !== null && (
+        <div className="flex flex-col items-center gap-3 rounded-xl border-[1.5px] border-dashed border-border py-8 text-center text-muted-foreground">
+          <p className="text-sm">{insights || 'A IA não encontrou produtos para este cliente.'}</p>
+          <Button type="button" variant="outline" size="sm" onClick={handleGenerate}>
+            Tentar novamente
+          </Button>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 // supabase/functions/_shared/rate-limiter.ts
 import { createClient } from "npm:@supabase/supabase-js@2.49.4"; // fix_version=2026-07-09-rate-limiter-esm-sh ANTI-REGRESSÃO
+import { reportServerError } from "./error-report.ts";
 
 interface RateLimitConfig {
   maxRequests: number;
@@ -38,6 +39,7 @@ export class RateLimiter {
 
       if (error) {
         console.error(`[rate-limiter] Error checking rate limit for ${key}:`, error);
+        reportChecagemFalhou(key, error);
         if (this.config.failClosed !== false) {  // E018: default fail-closed; set false explicitly for fail-open
           // Fail-closed: block the request when rate limit DB is unavailable (auth endpoints).
           return { allowed: false, remaining: 0, resetAt: Date.now() + this.config.windowMs };
@@ -64,12 +66,37 @@ export class RateLimiter {
       };
     } catch (err) {
       console.error(`[rate-limiter] Fatal error checking rate limit for ${key}:`, err);
+      reportChecagemFalhou(`${this.config.keyPrefix ?? "rl"}:rpc-indisponivel`, err);
       if (this.config.failClosed !== false) {  // E018: default fail-closed
         return { allowed: false, remaining: 0, resetAt: Date.now() + this.config.windowMs };
       }
       return { allowed: true, remaining: 1, resetAt: Date.now() + this.config.windowMs };
     }
   }
+}
+
+/**
+ * Falha da RPC de contagem vai ao rastreador **uma vez por minuto**. Sem isso,
+ * banco fora do ar geraria um evento por request e afogaria o próprio alerta.
+ * A chave entra no fingerprint para separar limiter de IA de limiter de busca.
+ */
+const REPORT_INTERVAL_MS = 60_000;
+const lastReport = new Map<string, number>();
+
+function reportChecagemFalhou(key: string, err: unknown): void {
+  const prefix = key.split(":")[0] || "default";
+  const now = Date.now();
+  const last = lastReport.get(prefix) ?? 0;
+  if (now - last < REPORT_INTERVAL_MS) return;
+  lastReport.set(prefix, now);
+  reportServerError({
+    fn: "rate-limiter",
+    status: 503,
+    error: err,
+    tags: { limiter: prefix },
+    extra: { rpc: "check_edge_rate_limit" },
+    fingerprint: ["rate-limiter", prefix, "check_edge_rate_limit"],
+  });
 }
 
 // Rate limiters pre-configured

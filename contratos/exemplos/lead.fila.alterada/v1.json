@@ -1,0 +1,30 @@
+{
+  "tipo": "lead.fila.alterada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "singu_lead_id": "lead-1",
+      "singu_contato_id": "contato-1",
+      "lead_captado_id": "formulario-1"
+    },
+    "dados": {
+      "situacao": "na_fila",
+      "volta": 0,
+      "alterado_em": "2027-01-11T13:00:00Z",
+      "prazo_em": "2027-01-11T14:00:00Z",
+      "empresa_nome": "Empresa Exemplo",
+      "motivo": "sem_vendedor"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "singu_lead_id": "lead-1",
+      "singu_contato_id": "contato-1"
+    },
+    "dados": {
+      "situacao": "na_fila",
+      "alterado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.volta: sem ela, a volta do lead cairia como repetida da primeira vez"
+}

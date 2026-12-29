@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { logger } from '@/lib/logger';
 
 const STORAGE_KEY = 'product-favorites';
+/** Em aparelho compartilhado cada pessoa enxerga a propria lista. */
+const OWNER_KEY = 'product-favorites:owner';
 
 export interface FavoriteVariantInfo {
   color_name?: string | null;
@@ -30,6 +32,8 @@ interface FavoritesActions {
   isFavorite: (productId: string) => boolean;
   clearFavorites: () => void;
   getFavoriteVariant: (productId: string) => FavoriteVariantInfo | undefined;
+  /** Liga a lista atual ? pessoa logada e troca a lista quando outra pessoa entra. */
+  setOwner: (userId: string | null) => void;
 }
 
 interface FavoritesStore extends FavoritesState, FavoritesActions {
@@ -57,6 +61,40 @@ function loadFromStorage(): FavoriteItem[] {
     }
     return [];
   }
+}
+
+type OwnerLists = Record<string, FavoriteItem[]>;
+
+function ownerSlot(userId: string | null) {
+  return userId ?? 'anon';
+}
+
+function loadOwnerLists(): OwnerLists {
+  try {
+    const stored = localStorage.getItem(OWNER_KEY);
+    if (!stored) return {};
+    const parsed = JSON.parse(stored);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveOwnerLists(lists: OwnerLists) {
+  try {
+    localStorage.setItem(OWNER_KEY, JSON.stringify(lists));
+  } catch (err) {
+    logger.warn('[useFavoritesStore] Failed to save owner lists', err);
+  }
+}
+
+function applyItems(items: FavoriteItem[]) {
+  saveToStorage(items);
+  useFavoritesStore.setState({
+    favorites: items,
+    favoriteIds: new Set(items.map((f) => f.productId)),
+    favoriteCount: items.length,
+  });
 }
 
 function saveToStorage(items: FavoriteItem[]) {
@@ -113,6 +151,32 @@ export const useFavoritesStore = create<FavoritesStore>((set, get) => {
     clearFavorites: () => {
       saveToStorage([]);
       set({ favorites: [], favoriteIds: new Set(), favoriteCount: 0 });
+    },
+
+    setOwner: (userId: string | null) => {
+      const slot = ownerSlot(userId);
+      const lists = loadOwnerLists();
+      const previousOwner = localStorage.getItem(OWNER_KEY + ':current');
+
+      if (lists[slot]) {
+        applyItems(lists[slot]);
+      } else {
+        const current = get().favorites;
+        if (previousOwner === null) {
+          // Primeira vez: quem ja usava o aparelho fica com os favoritos atuais.
+          lists[slot] = current;
+        } else {
+          lists[slot] = [];
+        }
+        saveOwnerLists(lists);
+        applyItems(lists[slot]);
+      }
+
+      try {
+        localStorage.setItem(OWNER_KEY + ':current', slot);
+      } catch {
+        /* ignore */
+      }
     },
   };
 });

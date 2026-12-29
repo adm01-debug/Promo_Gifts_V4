@@ -9,6 +9,7 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { toast } from 'sonner';
+import { areaPhoto } from '@/components/mockup/areaPhoto';
 import { needsConversion, ensureSupportedFormat } from '@/lib/image-converter';
 import { getCdnUrl } from '@/utils/image-utils';
 import { useAuth } from '@/contexts/AuthContext';
@@ -461,6 +462,15 @@ export function useMockupGenerator() {
     return selectedProduct?.images?.[0] || null;
   }, [productSelection, selectedProduct]);
 
+  /** Foto-base de cada area: a vista propria escolhida, ou a foto principal do produto. */
+  const areasPhotoBase = useCallback((): Record<string, string> => {
+    const base = getProductImage();
+    if (!base) return {};
+    return Object.fromEntries(
+      personalizationAreas.map((area) => [area.id, areaPhoto(area, base) ?? base]),
+    );
+  }, [getProductImage, personalizationAreas]);
+
   const saveMockupToHistory = useCallback(
     async (
       mockupUrl: string,
@@ -570,12 +580,7 @@ export function useMockupGenerator() {
       if (result.singleUrl && result.batchResults.length === 0) {
         setGeneratedMockup(result.singleUrl);
         const recordId = await saveMockupToHistory(result.singleUrl, areasWithLogos[0]);
-        if (recordId) {
-          savedProject.setLastSavedMockupUrl(result.singleUrl);
-          savedProject.setLastSavedLayoutMode('ai');
-          savedProject.setLastSavedArea(areasWithLogos[0]);
-          savedProject.setLastSavedRecordId(recordId);
-        }
+        savedProject.recordSave(result.singleUrl, areasWithLogos[0], recordId);
         showMockupSuccessToast({
           mockupUrl: result.singleUrl,
           productName: selectedProduct?.name ?? '',
@@ -592,11 +597,11 @@ export function useMockupGenerator() {
         // Áreas que não voltaram no lote ficam com erro próprio + regerar individual.
         const failed = failedAreaErrors(result.batchResults, areasWithLogos);
         if (failed) setAreaErrors(failed);
-        if (savedLast) {
-          savedProject.setLastSavedMockupUrl(savedLast.url);
-          savedProject.setLastSavedLayoutMode('ai');
-          savedProject.setLastSavedArea(savedLast.area);
-          savedProject.setLastSavedRecordId(savedLast.recordId);
+        if (savedLast) savedProject.recordSave(savedLast.url, savedLast.area, savedLast.recordId);
+        const shown = result.batchResults[0];
+        if (shown && savedLast?.url !== shown.url) {
+          const area = areasWithLogos.find((a) => a.id === shown.areaId) ?? areasWithLogos[0];
+          savedProject.recordSave(shown.url, area, null);
         }
         setGeneratedMockup(result.batchResults[0]?.url || result.singleUrl || null);
         setGeneratedBatchMockups(result.batchResults);
@@ -827,6 +832,7 @@ export function useMockupGenerator() {
       setTechniqueColorConfig,
       filteredTechniques,
       getProductImage,
+      areasPhotoBase,
       resetForm,
       saveMockupToHistory,
       fetchHistory,

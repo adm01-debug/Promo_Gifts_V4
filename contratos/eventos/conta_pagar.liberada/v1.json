@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/conta_pagar.liberada/v1",
+  "title": "O gatilho da parcela chegou e a conta a pagar foi liberada",
+  "description": "Evento 46 da matriz (gatilho -> tarefa, DD-88). Dono: Promo_Finance_V2. Sai uma vez por parcela que sai de 'aguardando_gatilho' para 'liberada'. Conferido contra o produtor em producao: Promo_Finance_V2/supabase/migrations/20261214100100_recebe_pagamento_solicitado.sql:258-265 (publish) e :551-580 (tabela pagamento_solicitado_parcelas, que da a nulabilidade de cada campo).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "OC do Supply que pediu o pagamento."
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "conta_pagar_id",
+        "parcela",
+        "gatilho",
+        "empresa_id",
+        "fornecedor_id"
+      ],
+      "properties": {
+        "conta_pagar_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Linha de public.contas_pagar que perdeu a tag aguardando_<gatilho>."
+        },
+        "parcela": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gatilho": {
+          "type": "string",
+          "enum": [
+            "entrada",
+            "triagem_aprovada",
+            "recebimento_conferido",
+            "coleta_liberada"
+          ],
+          "description": "O gatilho que chegou. Mesmo dominio do CHECK da coluna gatilho."
+        },
+        "empresa_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "fornecedor_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

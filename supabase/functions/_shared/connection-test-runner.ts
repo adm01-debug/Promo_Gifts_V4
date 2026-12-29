@@ -161,11 +161,29 @@ export function validateUrlFormat(url: string, type: ConnectionType): string | n
   return null;
 }
 
+/** Tabela lida no ping: existir e responder com RLS fechada prova URL + chave. */
+const PING_TABLE = "companies";
+
+/**
+ * Destino padrão do webhook do Champions (o mesmo que `quote-sync-promo-champions`
+ * usa). Declarado aqui em vez de importado porque aquele módulo chama Deno.serve
+ * no topo — importá-lo subiria um servidor dentro de qualquer função.
+ * Contrato: `supabase/functions/tests/champions-quote-sync-contrato.ts` prova que
+ * os dois apontam para o mesmo lugar.
+ */
+export const CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK =
+  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook";
+
+/** URL efetiva do webhook do Champions (config/cofre > padrão do projeto Champions). */
+export function resolveChampionsWebhookUrl(fromConfig?: string): string {
+  return fromConfig || CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK;
+}
+
 async function pingSupabase(url: string, key: string, timeoutMs: number) {
   const start = Date.now();
   const { signal, cancel } = withTimeout(timeoutMs);
   try {
-    const res = await fetch(`${url}/rest/v1/?apikey=${key}`, {
+    const res = await fetch(`${url}/rest/v1/${PING_TABLE}?select=id&limit=1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       signal,
       redirect: "manual",
@@ -208,6 +226,47 @@ async function pingWebhook(url: string, timeoutMs: number) {
   } finally { cancel(); }
 }
 
+/**
+ * Teste da chave do Champions sem criar nada: envia o corpo mínimo do
+ * `connection.test`, que o `receive-quote-webhook` recusa na validação (422)
+ * depois de conferir a chave. 401/403 = chave errada; 422 = chave aceita.
+ */
+async function pingPromoChampions(url: string, key: string, timeoutMs: number) {
+  const start = Date.now();
+  const { signal, cancel } = withTimeout(timeoutMs);
+  try {
+    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
+    if (!guard.ok) {
+      return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
+    }
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": key },
+      body: JSON.stringify({ event: "connection.test", timestamp: new Date().toISOString() }),
+      signal,
+      redirect: "manual",
+    });
+    await res.text();
+    const status = res.status;
+    const latency_ms = Date.now() - start;
+    if (status === 401 || status === 403) {
+      return { ok: false, status, latency_ms, error: `Chave recusada pelo Promo Champions (HTTP ${status})` };
+    }
+    if (status === 422 || status === 400) {
+      return {
+        ok: true,
+        status,
+        latency_ms,
+        message: "Chave aceita — o Champions recusou o corpo de teste, como esperado",
+      };
+    }
+    if (res.ok) {
+      return { ok: true, status, latency_ms, message: "Chave aceita — serviço respondeu OK" };
+    }
+    return { ok: false, status, latency_ms, error: `Serviço retornou HTTP ${status}` };
+  } finally { cancel(); }
+}
+
 export async function runConnectionTest(opts: RunOptions): Promise<RunResult> {
   const { type, config = {}, env_key, service, created_by } = opts;
   const triggered_by: TriggeredBy = opts.triggered_by ?? "manual";
@@ -238,7 +297,7 @@ export async function runConnectionTest(opts: RunOptions): Promise<RunResult> {
     } else if (type === "promo_champions") {
       const url = config.url ||
         (await getCredential("PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL", service)) ||
-        PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK;
+        resolveChampionsWebhookUrl();
       const key = config.api_key || (await getCredential("QUOTE_SYNC_API_KEY", service)) || "";
       if (!key) throw new Error("QUOTE_SYNC_API_KEY ausente — configure no cofre do projeto (mesmo valor do Promo Champions)");
       const urlErr = validateUrlFormat(url, type);

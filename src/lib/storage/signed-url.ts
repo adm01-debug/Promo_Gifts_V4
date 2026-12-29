@@ -85,6 +85,19 @@ export function invalidateSignedUrl(bucket: string, path: string) {
   cache.delete(`${bucket}/${path}`);
 }
 
+/** URL assinada de qualquer arquivo do Storage; devolve a original se n?o for do Storage. */
+export async function resolveStorageUrl(url: string | null | undefined): Promise<string | null> {
+  if (!url) return null;
+  const location = parseStorageUrl(url);
+  if (!location) return url;
+  return (await signOnce(location)) ?? url;
+}
+
+/** Mesma coisa para v?deo: o hook de imagem serve, mas o nome diz o contexto de uso. */
+export function useSignedStorageUrl(url: string | null | undefined): string | null {
+  return useStorageImageUrl(url);
+}
+
 /**
  * URL que realmente carrega o arquivo.
  *

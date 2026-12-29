@@ -138,7 +138,7 @@ export const authService = {
     });
   },
 
-  async signOut() {
+  async signOut(opts: { allDevices?: boolean } = {}) {
     try {
       await Promise.race([
         supabase.rpc('log_user_logout'),

@@ -10,13 +10,14 @@ import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { parseStoredFreightPlan } from '@/lib/freight';
-import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { quoteValidityDays } from '@/lib/quotes/validity';
 import {
   buildWhatsAppUrl,
   calcPersTotal,
   formatCNPJ,
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
+import { roundMoney } from '@/lib/money';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
@@ -122,7 +123,7 @@ export function useQuoteViewData(id: string | undefined) {
     );
     const fullSubtotal = prodSub + persSub;
     const discountValue = quote.discount_percent
-      ? Math.round(fullSubtotal * (quote.discount_percent / 100) * 100) / 100
+      ? roundMoney(fullSubtotal * (quote.discount_percent / 100))
       : quote.discount_amount || 0;
     // Apenas 'fob_pre' (FOB Pré-negociado) tem custo no total. 'fob' = cliente paga, sem cost.
     const shipValue = quote.shipping_type === 'fob_pre' ? quote.shipping_cost || 0 : 0;
@@ -149,7 +150,7 @@ export function useQuoteViewData(id: string | undefined) {
         : '',
       validUntil: quote.valid_until
         ? format(parseISO(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-        : `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`,
+        : `${quoteValidityDays()} dias`,
       client: {
         name: quote.client_company || quote.client_name || 'Não especificado',
         phone: quote.client_phone || undefined,

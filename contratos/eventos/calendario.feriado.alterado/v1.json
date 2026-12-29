@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/calendario.feriado.alterado/v1",
+  "title": "DP V3 altera um feriado do calendario (RB-005: fonte unica de hora util)",
+  "description": "DD-89 / DEC-02. Dono: Departamento_Pessoal_V3 (tabela `feriados`). Mesmos ids e dados de calendario.feriado.criado, com os valores novos. Quem recebe atualiza a linha do espelho `tarefa_feriados` pelo `dp_feriado_id` e passa a contar hora util com a data nova.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "dp_feriado_id"
+      ],
+      "properties": {
+        "dp_feriado_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "feriados.id no DP V3"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "string",
+          "minLength": 10,
+          "description": "o dia que nao e util, em AAAA-MM-DD (o validador do kit so confere uuid e date-time)"
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "feriados.descricao no DP V3"
+        },
+        "origem": {
+          "type": "string",
+          "enum": [
+            "nacional",
+            "estadual",
+            "municipal"
+          ],
+          "description": "feriados.tipo no DP V3"
+        },
+        "uf": {
+          "type": "string",
+          "minLength": 2
+        },
+        "cidade": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

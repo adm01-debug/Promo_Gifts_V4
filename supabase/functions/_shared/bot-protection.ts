@@ -2,6 +2,7 @@
 // Centralized anti-scraping/bot protection for public Edge Functions.
 // Combines: (1) User-Agent blacklist, (2) DB-backed rate limit, (3) bot logging.
 
+import { getRealClientIp } from './client-ip.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import {
   type SecurityEventClient,
@@ -64,13 +65,32 @@ export function detectBot(userAgent: string | null): BotCheckResult {
   return { isBot: false, isAllowedBot: false };
 }
 
-/** Extract the best-effort client IP from a request. */
-export function getClientIp(req: Request): string {
-  const xff = req.headers.get('x-forwarded-for');
-  if (xff) return xff.split(',').pop()!.trim(); // SEC_0001: último elemento (gateway-appended), não o primeiro (forjável)
-  return req.headers.get('cf-connecting-ip')
-    || req.headers.get('x-real-ip')
-    || 'unknown';
+/**
+ * Endpoints em que todo mundo do escritório sai pelo mesmo IP de saída.
+ * Contá-los pelo IP real faria um funcionário sozinho consumir o limite de
+ * todos os outros; a chave correta é o proxy interno (que é o mesmo para o
+ * escritório inteiro, então o limite segue valendo).
+ */
+const ENDPOINTS_DE_ESCRITORIO = new Set([
+  'get-visitor-info',
+  'image-proxy',
+  'kit-identity-suggest',
+]);
+
+/**
+ * IP de quem chamou, para o limite por IP.
+ * Medido em produção (23/12/2026): o ÚLTIMO item do x-forwarded-for é o proxy
+ * interno e muda a cada chamada — usá-lo como chave fazia o limite nunca
+ * acumular. `cf-connecting-ip` traz o IP real e não é forjável pelo cliente.
+ */
+export function getClientIp(req: Request, endpoint?: string): string {
+  if (endpoint && ENDPOINTS_DE_ESCRITORIO.has(endpoint)) {
+    // Escritório inteiro sai por um IP só: contar pelo IP real faria um único
+    // funcionário consumir o limite de todos. A chave é o proxy interno.
+    const xff = req.headers.get('x-forwarded-for');
+    if (xff) return xff.split(',').pop()!.trim();
+  }
+  return getRealClientIp(req) || req.headers.get('x-real-ip') || 'unknown';
 }
 
 interface BotProtectionOptions {
@@ -115,7 +135,10 @@ export async function runBotProtection(
   opts: BotProtectionOptions,
   corsHeaders: Record<string, string>,
 ): Promise<BotProtectionResult> {
-  const ip = getClientIp(req);
+  const ip = getClientIp(req, opts.endpoint);
+  // Lista manual (allow/block) sempre pelo IP real: é decisão de segurança
+  // sobre a pessoa, não sobre o escritório. O limite de taxa é que usa `ip`.
+  const ipDaLista = getRealClientIp(req) || ip;
   const ua = req.headers.get('user-agent');
   const admin = getBotAdminClient();
 
@@ -136,7 +159,7 @@ export async function runBotProtection(
 
   // 0. Manual allowlist/blocklist check (admin overrides)
   try {
-    const { data: ipAccess } = await admin.rpc('check_ip_access', { _ip: ip });
+    const { data: ipAccess } = await admin.rpc('check_ip_access', { _ip: ipDaLista });
     if (ipAccess === 'block') {
       await logBlock('manual_blocklist', true, { ip });
       return {

@@ -27,12 +27,15 @@ interface MfaEnrollmentDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Quando true, fechar diálogo desloga o usuário (uso em gate de admin) */
   enforce?: boolean;
+  /** Para onde ir depois de ativar (padrao: `/admin`). */
+  redirectTo?: string;
 }
 
 export function MfaEnrollmentDialog({
   open,
   onOpenChange,
   enforce = false,
+  redirectTo = '/admin',
 }: MfaEnrollmentDialogProps) {
   const { refreshAAL, signOut } = useAuth();
   const navigate = useNavigate();
@@ -60,9 +63,11 @@ export function MfaEnrollmentDialog({
       // Limpa fatores não-verificados anteriores para evitar erro "factor already exists".
       // O SDK tipa totp como status:"verified", mas fatores "unverified" aparecem em
       // runtime (enroll interrompido) — cast para detectá-los e limpá-los.
-      const { data: existing } = await supabase.auth.mfa.listFactors();
+      const existing = await safeMfaCall(() => supabase.auth.mfa.listFactors(), {
+        op: 'mfaListFactors',
+      });
       const staleFactors =
-        existing?.all?.filter(
+        (existing.kind === 'ok' ? existing.data?.all : undefined)?.filter(
           (f) => f.factor_type === 'totp' && (f.status as string) === 'unverified',
         ) ?? [];
       // BUG-MFA-UNENROLL-SILENT-FAIL FIX: mfa.unenroll returns { data, error } — not throws.
@@ -143,7 +148,7 @@ export function MfaEnrollmentDialog({
       });
       await refreshAAL();
       onOpenChange(false);
-      navigate('/admin', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch {
       toast.error('Código inválido', {
         description: 'O código informado não confere. Tente novamente.',

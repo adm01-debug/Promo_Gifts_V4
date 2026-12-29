@@ -59,6 +59,8 @@ interface TechniqueColorConfigDialogProps {
   detectedColors: DetectedColor[];
   currentConfig?: TechniqueColorConfig | null;
   onConfirm: (config: TechniqueColorConfig) => void;
+  /** Teto de cores desta tecnica (cadastro do produto); `null` usa o padrao de 3. */
+  maxColors?: number | null;
 }
 
 export function TechniqueColorConfigDialog({
@@ -69,6 +71,7 @@ export function TechniqueColorConfigDialog({
   detectedColors,
   currentConfig,
   onConfirm,
+  maxColors,
 }: TechniqueColorConfigDialogProps) {
   const category = useMemo(
     () => classifyTechnique(techniqueName, techniqueCode),
@@ -222,17 +225,19 @@ export function TechniqueColorConfigDialog({
               <div className="space-y-2">
                 <Label className="text-sm font-medium">Quantidade de Cores</Label>
                 <div className="flex gap-2">
-                  {[1, 2, 3].map((n) => (
-                    <Button
-                      key={n}
-                      variant={colorCount === n ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => setColorCount(n)}
-                      className="flex-1"
-                    >
-                      {n} {n === 1 ? 'cor' : 'cores'}
-                    </Button>
-                  ))}
+                  {[1, 2, 3]
+                    .filter((n) => !maxColors || n <= maxColors)
+                    .map((n) => (
+                      <Button
+                        key={n}
+                        variant={colorCount === n ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setColorCount(n)}
+                        className="flex-1"
+                      >
+                        {n} {n === 1 ? 'cor' : 'cores'}
+                      </Button>
+                    ))}
                 </div>
               </div>
 

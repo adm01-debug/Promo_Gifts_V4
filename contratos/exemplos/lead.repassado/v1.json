@@ -1,0 +1,26 @@
+{
+  "tipo": "lead.repassado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "singu_lead_id": "lead-1",
+      "dp_colaborador_id": "00000011-0000-4000-8000-000000000000",
+      "dp_colaborador_anterior_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "repasse_id": "rep-1",
+      "repassado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "singu_lead_id": "lead-1",
+      "dp_colaborador_id": "00000011-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "repasse_id": "rep-1",
+      "repassado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "ids.dp_colaborador_anterior_id: sem quem passou, o Singu nao sabe se ele ainda era o dono"
+}

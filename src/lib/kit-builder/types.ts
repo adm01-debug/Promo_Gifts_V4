@@ -2,6 +2,7 @@
  * Kit Builder Types
  * Tipos para o sistema de montagem de kits de brindes
  */
+import { mmToCm as freightMmToCm } from '@/lib/freight/units';
 
 // ============================================
 // TIPOS BASE
@@ -40,6 +41,8 @@ export interface KitBox {
   weight?: number;
   // Peso máximo suportado em gramas (para validação)
   maxWeight?: number;
+  /** Estoque do catálogo no momento da carga; ausente = desconhecido. */
+  stock?: number;
 }
 
 export interface KitItem {
@@ -79,6 +82,8 @@ export interface KitItem {
   stock?: number | null;
   // Categoria do item
   category?: string;
+  /** Etiquetas do catálogo, usadas só na busca de itens. */
+  tags?: string[];
   // Material do item
   material?: string;
   // Cor selecionada
@@ -354,6 +359,8 @@ export interface ItemFilters {
   maxPrice?: number;
   maxVolume?: number;
   onlyFitting?: boolean;
+  onlyMeasured?: boolean;
+  onlyPersonalizable?: boolean;
   sort?: 'name' | 'price-asc' | 'price-desc' | 'relevance';
 }
 
@@ -396,6 +403,7 @@ export interface ExternalProductForKit {
     | null;
   category_id?: string | null;
   category_name?: string | null;
+  tags?: string[] | null;
   colors?: ExternalColorEntry[] | null;
   materials?: (ExternalMaterialEntry | string)[] | null;
   // Tipo do produto (product, packaging, etc.)
@@ -408,6 +416,8 @@ export interface ExternalProductForKit {
   length_mm?: number | null;
   width_mm?: number | null;
   height_mm?: number | null;
+  /** Capacidade em ml (squeeze, caneca). Serve só para barrar ml lido como cm. */
+  capacity_ml?: number | null;
   // Dimensões diretas em cm
   length_cm?: number | null;
   width_cm?: number | null;
@@ -416,8 +426,9 @@ export interface ExternalProductForKit {
   box_length_cm?: number | null;
   box_width_cm?: number | null;
   box_height_cm?: number | null;
-  // Carga útil máxima da caixa de brinde em kg (fonte do maxWeight, D1 2026-11-21)
+  // Peso da embalagem vazia em kg. Não é carga útil: não vira `maxWeight`.
   box_weight_kg?: number | null;
+  stock_quantity?: number | null;
   internal_length_cm?: number | null;
   internal_width_cm?: number | null;
   internal_height_cm?: number | null;
@@ -439,6 +450,7 @@ export interface ExternalProductForKit {
 // ============================================
 
 export function mmToCm(mm: number | null | undefined): number | null {
-  if (mm === null || mm === undefined || mm <= 0) return null;
-  return mm / 10;
+  // Conversão única do sistema (`lib/freight/units`); no kit, zero é "sem medida".
+  const cm = freightMmToCm(mm);
+  return cm ? cm : null;
 }

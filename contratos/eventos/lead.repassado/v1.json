@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/lead.repassado/v1",
+  "title": "Quem atendia o lead o passou para outro vendedor",
+  "description": "O SDR passou o lead ao vendedor que fecha. Publicado pelo Champions; e um pedido, nao a entrega: o Singu aceita se quem passou ainda for o dono do lead e responde sempre com lead.atribuido (criterio repasse, repasse_aceito sim ou nao). So o Singu entrega lead a vendedor.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_lead_id",
+        "dp_colaborador_id",
+        "dp_colaborador_anterior_id"
+      ],
+      "properties": {
+        "singu_lead_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem recebe"
+        },
+        "dp_colaborador_anterior_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem passou"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "repasse_id",
+        "repassado_em"
+      ],
+      "properties": {
+        "repasse_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id deste repasse no Champions; a resposta o devolve"
+        },
+        "repassado_em": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

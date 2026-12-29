@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/devolucao.recebida/v1",
+  "title": "A mercadoria devolvida chegou e foi conferida",
+  "description": "Par de devolucao.solicitada. O Champions decide o desfecho com o que voltou de verdade; o Supply reclama com o fornecedor o que e defeito de fabricacao. Volta em partes: um aviso por recebimento, completa = true no ultimo.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_devolucao_id",
+        "champions_pedido_id",
+        "estoki_recebimento_id"
+      ],
+      "properties": {
+        "champions_devolucao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estoki_recebimento_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "recebida_em",
+        "completa",
+        "itens"
+      ],
+      "properties": {
+        "recebida_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completa": {
+          "type": "boolean"
+        },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "quantidade_recebida",
+              "condicao"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade_recebida": {
+                "type": "number",
+                "minimum": 0
+              },
+              "quantidade_aproveitavel": {
+                "type": "number",
+                "minimum": 0
+              },
+              "condicao": {
+                "type": "string",
+                "enum": [
+                  "boa",
+                  "defeito_fabricacao",
+                  "erro_gravacao",
+                  "avaria"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.decisao_tomada/v1",
+  "title": "A decisao sobre o pedido saiu: os setores retomam ou param",
+  "description": "Par de pedido.decisao_solicitada. recusada ou desistida: retomar como estava. aprovada: o que muda chega em seguida por pedido.alterado ou pedido.cancelado; ate la, continuar segurando. Pode chegar antes da solicitada: guarde as duas por champions_decisao_id. Envio parcial aprovado traz em itens o que a Logistica pode despachar; sem a lista, nao despachar.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "champions_decisao_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_decisao_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do pedido de decisao; o mesmo nos dois avisos"
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quando vale para um item so"
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem pediu"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "pedido_numero",
+        "assunto",
+        "decisao",
+        "tomada_em"
+      ],
+      "properties": {
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assunto": {
+          "type": "string",
+          "enum": [
+            "alteracao",
+            "cancelamento",
+            "envio_parcial"
+          ]
+        },
+        "decisao": {
+          "type": "string",
+          "enum": [
+            "aprovada",
+            "recusada",
+            "desistida"
+          ]
+        },
+        "tomada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decisoes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "area",
+              "aprovou",
+              "decidida_em"
+            ],
+            "properties": {
+              "area": {
+                "type": "string",
+                "enum": [
+                  "comercial",
+                  "compras",
+                  "financeiro",
+                  "arte_final",
+                  "cliente",
+                  "direcao"
+                ]
+              },
+              "aprovou": {
+                "type": "boolean"
+              },
+              "decidida_em": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "itens": {
+          "type": "array",
+          "description": "o que pode sair agora, item a item. Vai sempre que assunto = envio_parcial e decisao = aprovada; nos outros casos nao vai (0.23.1)",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "quantidade"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number",
+                "minimum": 0,
+                "description": "quanto deste item pode sair agora"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

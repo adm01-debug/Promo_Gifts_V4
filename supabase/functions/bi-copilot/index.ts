@@ -8,10 +8,12 @@ import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
+import { aiRateLimit } from '../_shared/ai-rate-limit.ts';
 // BUG-009 FIX: import resolveCredential for SSOT credential resolution (DB-first -> env fallback).
 // LOVABLE_API_KEY was previously read at module scope (Deno.env.get at cold-start), which means
 // key rotations via /admin/conexoes had no effect until the isolate was recycled.
 import { resolveCredential } from '../_shared/credentials.ts';
+import { safeErrorResponse } from "../_shared/error-response.ts";
 /**
  * Edge function `bi-copilot` - responde perguntas do vendedor sobre um cliente
  * com base no contexto BI (score, sazonalidade, afinidade, tendencias, benchmarks).
@@ -51,6 +53,9 @@ Deno.serve(async (req) => {
   } catch (authErr) {
     return authErrorResponse(authErr, corsHeaders);
   }
+
+  const limited = await aiRateLimit(userId, 'bi-copilot', corsHeaders);
+  if (limited) return limited;
 
   try {
     // Validação do payload ANTES de tocar credencial/dependência: body malformado
@@ -130,7 +135,6 @@ ${JSON.stringify(body.context, null, 2)}`;
   } catch (e) {
     if (e instanceof CircuitOpenError) return circuitOpenResponse(e, corsHeaders);
     log.error('unhandled_error', safeErrorFields(e));
-    return new Response(JSON.stringify({ error: (e as Error).message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return safeErrorResponse(e, { corsHeaders, logLabel: '[bi-copilot] unhandled error' });
   }
 });

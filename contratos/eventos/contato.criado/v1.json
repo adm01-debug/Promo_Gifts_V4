@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/contato.criado/v1",
+  "title": "Singu cadastrou um contato (evento #3)",
+  "description": "Dono: Singu_V2 (tabela contacts, gatilho AFTER INSERT z_eventos_cadastro_contacts). Sai uma vez por contato novo, com chave contato:<id>:criado. NAO sai para sincronismo do Bitrix (bitrix_contact_id preenchido), carga em massa (app.bulk_import_mode) nem linha que ja nasce apagada. DADO PESSOAL: leva nome e canais do contato (e-mail, telefone, WhatsApp, LinkedIn, Instagram); o consumidor guarda so o que usa e nunca em log. Nao leva CPF, nascimento, notas pessoais nem perfil comportamental. Conferido contra o produtor: Singu_V2/supabase/migrations/20261209190000_barramento_produtor_cadastro.sql — recorte em :127-151 (fn_evento_contato_dados) e publicacao em :278-287. O produtor passa o recorte por jsonb_strip_nulls: campo nulo na tabela NAO vem no evento (chave ausente), por isso so e `required` o que o banco garante nao-nulo. `dados` fica aberto para o Singu acrescentar campo sem subir versao.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_contato_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "contacts.id no Singu."
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "contacts.company_id; ausente quando o contato nao tem empresa."
+        }
+      }
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "responsavel_id",
+        "versao_registro"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "nome_completo": {
+          "type": "string",
+          "description": "contacts.full_name."
+        },
+        "primeiro_nome": {
+          "type": "string",
+          "description": "contacts.first_name."
+        },
+        "ultimo_nome": {
+          "type": "string",
+          "description": "contacts.last_name."
+        },
+        "apelido": {
+          "type": "string",
+          "description": "contacts.apelido."
+        },
+        "nome_tratamento": {
+          "type": "string",
+          "description": "contacts.nome_tratamento."
+        },
+        "cargo": {
+          "type": "string",
+          "description": "contacts.role_title ou, na falta, contacts.cargo."
+        },
+        "departamento": {
+          "type": "string",
+          "description": "contacts.departamento."
+        },
+        "email": {
+          "type": "string",
+          "description": "contacts.email."
+        },
+        "telefone": {
+          "type": "string",
+          "description": "contacts.phone."
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "contacts.whatsapp."
+        },
+        "linkedin": {
+          "type": "string",
+          "description": "contacts.linkedin."
+        },
+        "instagram": {
+          "type": "string",
+          "description": "contacts.instagram."
+        },
+        "responsavel_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "contacts.user_id: usuario do Singu (profiles.id) dono do contato; coluna NOT NULL, sempre presente. NAO e o colaboradores.id do DP."
+        },
+        "criado_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "contacts.created_at."
+        },
+        "atualizado_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "contacts.updated_at."
+        },
+        "removido_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "contacts.deleted_at; presente so quando o contato foi apagado (soft delete)."
+        },
+        "versao_registro": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "contacts.version (NOT NULL, monotonica; sobe de 2 em 2): versao mais velha que chega depois nao desfaz a nova."
+        }
+      }
+    }
+  }
+}

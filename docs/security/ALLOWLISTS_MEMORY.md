@@ -68,6 +68,7 @@ Entradas documentadas (E099 — 2026-10-21):
 ### Allowlist secdef-anon — SECURITY DEFINER exec por `anon`
 
 Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`); hoje são **17 entradas** em `.security/secdef-anon-allowlist.json` (contado em 2027-01-03), todas listadas literalmente
+Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`); hoje são **17 entradas** em `.security/secdef-anon-allowlist.json` (contado em 2026-12-25), todas listadas literalmente
 abaixo com o motivo de exposição. O conjunto cobre pré-autenticação, catálogo
 público e respostas por token opaco; qualquer assinatura fora dessas 17 reprova o gate.
 
@@ -275,6 +276,9 @@ rationale aqui. Razão transcrita da própria allowlist, sem alteração.
 - `public.get_colecao_publica(p_token text)` — Link público `/colecao-publica/:token`: monta a coleção compartilhada a partir de `collections`, `collection_items` e `products`, tabelas que `anon` não lê direto (`collections` guarda cliente e dono). `search_path` fixo (`pg_catalog, pg_temp`), parâmetro único tipado, igualdade no token aleatório; retorna `NULL` para token curto/expirado/não público e projeta sem cliente, dono ou custo. Migration `20270102100000`.
 - `public.get_kit_public_by_token(_token text)` — Link público `/kit/:token`: devolve o kit compartilhado a partir de `kit_share_tokens` e `custom_kits`, sem `SELECT` para `anon`. `search_path` fixo (`public, pg_temp`), parâmetro único tipado, só token ativo e não expirado; projeção fixa sem estoque nem dado do vendedor. Migration `20261227100000`.
 - `public.mark_kit_viewed(_token text)` — Carimba `kit_share_tokens.viewed_at` na primeira abertura do link de kit, coluna que `anon` não atualiza por RLS. `search_path` fixo (`public, pg_temp`), parâmetro único tipado, efeito idempotente (só quando `viewed_at IS NULL`) e devolve apenas boolean. Migration `20261227100000`.
+- `public.get_colecao_publica(p_token text)` — SECDEF necessario: monta a colecao compartilhada em /colecao-publica/:token a partir de collections, collection_items e products, que anon nao le direto (collections guarda cliente e dono). anon precisa de EXECUTE: o cliente abre o link sem login. search_path fixo (pg_catalog, pg_temp), parametro unico tipado, igualdade no token, NULL para token curto/expirado/nao publico, projecao fixa sem cliente, dono ou custo. Migration 20270102100000.
+- `public.get_kit_public_by_token(_token text)` — SECDEF necessario: devolve o kit compartilhado em /kit/:token a partir de kit_share_tokens e custom_kits, sem SELECT para anon. anon precisa de EXECUTE: o cliente abre o link sem login. search_path fixo (public, pg_temp), parametro unico tipado, so token ativo e nao expirado, projecao fixa sem estoque nem dados do vendedor. Migration 20261227100000.
+- `public.mark_kit_viewed(_token text)` — SECDEF necessario: carimba kit_share_tokens.viewed_at na primeira abertura do link, coluna que anon nao atualiza. search_path fixo (public, pg_temp), parametro unico tipado, efeito idempotente (so viewed_at IS NULL), devolve apenas boolean. Migration 20261227100000.
 
 ---
 

@@ -70,7 +70,7 @@ function renderPanel(technique: Technique | null, colors = THREE_COLORS) {
         activeAreaId={null}
         onAreasChange={() => {}}
         onActiveAreaChange={() => {}}
-        onLogoUpload={() => {}}
+        onLogoUpload={() => Promise.resolve(true)}
         productLocations={null}
         logoColorAnalysis={{
           colors,

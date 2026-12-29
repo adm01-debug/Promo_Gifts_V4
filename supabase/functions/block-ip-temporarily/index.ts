@@ -1,6 +1,7 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { authorize } from "../_shared/authorize.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 import {
   BlockIpTemporarilySchemas,
 } from "../_shared/contracts/schemas/block-ip-temporarily.ts";
@@ -75,6 +76,6 @@ Deno.serve(async (req) => {
 
     return jsonRes({ success: true, ip, expires_at: expiresAt, hours });
   } catch (err) {
-    return jsonRes({ error: err instanceof Error ? err.message : "Erro interno" }, 500);
+    return safeErrorResponse(err, { corsHeaders, logLabel: "[block-ip-temporarily]" });
   }
 });

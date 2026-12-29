@@ -13,6 +13,8 @@ import {
   calculateTotalKitPrice,
   type KitState,
 } from '@/lib/kit-builder';
+import { KIT_QUANTITY_PRESETS } from '@/lib/kit-builder/quantity-discount';
+import type { KitDiscountFor } from '@/hooks/kit-builder/useKitQuantityDiscount';
 
 interface KitPricingCardProps {
   kitState: KitState;
@@ -20,6 +22,9 @@ interface KitPricingCardProps {
   onKitQuantityChange: (quantity: number) => void;
   /** Única saída do kit travado por preço desconhecido, sem recarregar a página. */
   priceRefresh?: KitPriceRefresh;
+  /** Desconto por quantidade de kit; ausente = sem faixa cadastrada. */
+  discountFor?: KitDiscountFor;
+  discountError?: boolean;
 }
 
 export function KitPricingCard({
@@ -27,6 +32,8 @@ export function KitPricingCard({
   kitQuantity,
   onKitQuantityChange,
   priceRefresh,
+  discountFor,
+  discountError,
 }: KitPricingCardProps) {
   const { box, items, personalization } = kitState;
   const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
@@ -38,6 +45,9 @@ export function KitPricingCard({
   const personalizationPriced = pricing.personalizationPriced;
   const totalsKnown = pricesKnown && personalizationPriced;
   const totalLabel = pricesKnown ? 'Preço pendente' : 'Não informado';
+  const discount = totalsKnown ? discountFor?.(kitQuantity, pricing.subtotal) : null;
+  const total = discount?.total ?? pricing.total;
+  const unitPrice = discount ? total / (kitQuantity || 1) : pricing.unitPrice;
 
   return (
     <>
@@ -95,9 +105,9 @@ export function KitPricingCard({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className={cn(item.isPersonalization && 'text-sm')}>{item.label}</span>
-                    {item.quantity && item.quantity > 1 && (
+                    {item.quantity && item.quantity / divisor > 1 && (
                       <span className="text-xs text-muted-foreground">
-                        ({item.quantity}x {formatCurrency(item.unitPrice)}
+                        ({item.quantity / divisor}x {formatCurrency(item.unitPrice)}
                         {item.isPersonalization &&
                         Math.abs(item.totalPrice - item.quantity * item.unitPrice) > 0.005
                           ? ' preço-base'
@@ -143,6 +153,23 @@ export function KitPricingCard({
                 Aguarde o preço da gravação: o total só fica firme com a personalização precificada.
               </p>
             )}
+            {discount && discount.percent > 0 && (
+              <div className="flex justify-between text-sm text-success">
+                <span>Desconto por quantidade ({discount.percent}%)</span>
+                <span>- {formatCurrency(discount.amount / divisor)}</span>
+              </div>
+            )}
+            {discount?.limitedBySeller && (
+              <p className="text-xs text-muted-foreground">
+                A faixa dá {discount.tierPercent}%; o seu limite de desconto permite{' '}
+                {discount.percent}%.
+              </p>
+            )}
+            {discountError && (
+              <p role="status" className="text-xs text-muted-foreground">
+                Não foi possível conferir o desconto por quantidade.
+              </p>
+            )}
           </div>
           <Separator className="my-4" />
           <div className="flex items-center justify-between">
@@ -151,18 +178,17 @@ export function KitPricingCard({
                 {basis === 'kit' ? 'Total por kit' : 'Total do lote'}
               </p>
               <p className="text-sm text-muted-foreground">
-                {totalsKnown ? formatCurrency(pricing.unitPrice) : totalLabel}/kit
+                {totalsKnown ? formatCurrency(unitPrice) : totalLabel}/kit
               </p>
             </div>
             <p data-testid="kit-summary-total" className="text-2xl font-bold text-primary">
-              {totalsKnown ? formatCurrency(pricing.total / divisor) : totalLabel}
+              {totalsKnown ? formatCurrency(total / divisor) : totalLabel}
             </p>
           </div>
           <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <p className="text-xs text-muted-foreground">
-              Frete e tributos não estão incluídos neste total. Eles são calculados à parte no
-              orçamento final.
+              Frete e tributos não incluídos neste total.
             </p>
           </div>
         </CardContent>
@@ -177,8 +203,13 @@ export function KitPricingCard({
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-5 gap-2 text-center">
-            {[50, 100, 200, 500, 1000].map((qty) => {
+            {KIT_QUANTITY_PRESETS.map((qty) => {
               const qtyPricing = calculateTotalKitPrice(box, items, personalization, qty);
+              const qtyDiscount =
+                pricesKnown && qtyPricing.personalizationPriced
+                  ? discountFor?.(qty, qtyPricing.subtotal)
+                  : null;
+              const qtyUnitPrice = qtyDiscount ? qtyDiscount.total / qty : qtyPricing.unitPrice;
               const isCurrentQty = qty === kitQuantity;
               return (
                 <button
@@ -194,10 +225,15 @@ export function KitPricingCard({
                   <p className="text-[11px] text-muted-foreground">{qty} kits</p>
                   <p className={cn('text-sm font-bold', isCurrentQty && 'text-primary')}>
                     {pricesKnown && qtyPricing.personalizationPriced
-                      ? formatCurrency(qtyPricing.unitPrice)
+                      ? formatCurrency(qtyUnitPrice)
                       : totalLabel}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">/kit</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    /kit
+                    {qtyDiscount && qtyDiscount.percent > 0 && (
+                      <span className="text-success"> (-{qtyDiscount.percent}%)</span>
+                    )}
+                  </p>
                 </button>
               );
             })}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/responsavel.alterado/v1",
+  "title": "Singu trocou o responsavel por uma empresa (evento #3)",
+  "description": "Dono: Singu_V2 (tabela companies, gatilho AFTER UPDATE, quando companies.user_id muda: ganha, troca ou perde responsavel). Chave empresa:<id>:responsavel:<version>:<epoch de updated_at>; alterado_em decide a ordem. Os ids de responsavel sao usuarios do Singu (profiles.id), NAO colaboradores.id do DP: quem precisa do colaborador casa pelo cadastro de acesso. Diferente de singu.carteira.transferida, que e o contrato do espelho tarefa_carteira e o Singu ainda nao publica. DADO PESSOAL: leva o nome dos dois responsaveis (profiles.full_name). Conferido contra o produtor: Singu_V2/supabase/migrations/20261209190000_barramento_produtor_cadastro.sql — :227-244. O produtor passa o recorte por jsonb_strip_nulls: campo nulo na tabela NAO vem no evento (chave ausente), por isso so e `required` o que o banco garante nao-nulo. `dados` fica aberto para o Singu acrescentar campo sem subir versao.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_empresa_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "companies.id no Singu."
+        }
+      }
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "nome_crm",
+        "alterado_em"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "cnpj": {
+          "type": "string",
+          "description": "companies.cnpj so com digitos (o produtor tira a pontuacao); ausente quando vazio."
+        },
+        "razao_social": {
+          "type": "string",
+          "description": "companies.razao_social."
+        },
+        "nome_crm": {
+          "type": "string",
+          "description": "companies.nome_crm; coluna NOT NULL, sempre presente."
+        },
+        "responsavel_anterior_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "companies.user_id de antes; ausente quando a empresa nao tinha responsavel."
+        },
+        "responsavel_anterior_nome": {
+          "type": "string",
+          "description": "profiles.full_name do responsavel anterior; ausente quando nao havia ou o perfil nao tem nome."
+        },
+        "responsavel_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "companies.user_id novo; ausente quando a empresa ficou sem responsavel."
+        },
+        "responsavel_nome": {
+          "type": "string",
+          "description": "profiles.full_name do responsavel novo; ausente quando nao ha ou o perfil nao tem nome."
+        },
+        "alterado_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "companies.updated_at da troca (now() quando nulo). Sempre presente."
+        }
+      }
+    }
+  }
+}
