@@ -15,7 +15,7 @@ let EMAIL: string | null = "vendedor@promobrindes.com.br";
 // Id numérico do vendedor no CRM (o auth.uid deste app nunca é esse id).
 const CRM_SID = 4242;
 // Sem `email`, a linha devolvida pelo CRM usa o e-mail do chamador (vínculo exato).
-let CRM_USERS: { id: string | number; email?: string }[] = [{ id: CRM_SID }];
+let CRM_USERS: Record<string, unknown>[] = [{ id: CRM_SID }];
 const crmCalls: string[] = [];
 // Quando definido, a próxima consulta de dados ao CRM devolve este erro do PostgREST.
 let CRM_DATA_ERROR: { status: number; body: unknown } | null = null;
@@ -45,7 +45,7 @@ globalThis.fetch = (async (input: Request | URL | string) => {
       // A linha já traz o que o bridge pergunta (email/is_active/is_vendedor/id);
       // sem "default" que reescreva o id de quem passou e-mail diferente de propósito.
       return json(CRM_USERS.slice(0, max).map((r, i) => ({
-        email: EMAIL, is_active: true, is_vendedor: true, id: CRM_SID + i, ...r,
+        ...r, email: EMAIL, is_active: true, is_vendedor: true, id: CRM_SID + i,
       })));
     }
     if (CRM_DATA_ERROR) return json(CRM_DATA_ERROR.body, CRM_DATA_ERROR.status);
