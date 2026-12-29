@@ -18,6 +18,9 @@ const { handler, calls } = await loadHandler(
         headers: { 'Content-Type': 'application/json' },
       });
     }
+    // O PostgREST responde lista (mesmo com `.limit(1)`), nunca objeto solto:
+    // devolver objeto aqui fazia o cliente ver `data[0]` como undefined e
+    // concluir "credencial ausente" com o cofre respondendo normalmente.
     const valor = url.search.includes('URL') ? 'http://externo.stub' : 'chave-stub';
     return [{ secret_value: valor, updated_at: '2026-01-01' }];
   },

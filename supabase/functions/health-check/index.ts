@@ -2,7 +2,7 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.49.1";
 import { handleCorsPreflight, buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
-import { getCredential } from "../_shared/credentials.ts";
+import { resolveCredential } from "../_shared/credentials.ts";
 
 // --- Types ---
 
@@ -21,7 +21,7 @@ interface HealthChecker {
 
 // Absorb observed 2–4s PostgREST cold starts without exceeding the 30s uptime probe budget.
 const PROBE_TIMEOUT_MS = 5000;
-// Vault credential lookup timeout: if getCredential() hangs, bail fast so curl --max-time 30 isn't hit.
+// Vault credential lookup timeout: if the vault hangs, bail fast so curl --max-time 30 isn't hit.
 const CREDENTIAL_TIMEOUT_MS = 5000;
 
 // --- Singletons (hoisted out of handler so warm invocations skip client construction) ---
@@ -53,12 +53,14 @@ let externalClientPromise: Promise<SupabaseClient | null> | null = null;
 function getExternalClient(): Promise<SupabaseClient | null> {
   if (!externalClientPromise) {
     externalClientPromise = (async () => {
+      // Nomes exatos do cofre: um alias de env faria a checagem apontar o
+      // cliente para outro banco e reportar saudavel um servico errado.
       const [url, key] = await Promise.all([
-        getCredential("EXTERNAL_PROMOBRIND_URL"),
-        getCredential("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY"),
+        resolveCredential("EXTERNAL_PROMOBRIND_URL"),
+        resolveCredential("EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY"),
       ]);
-      if (!url || !key) return null;
-      return createClient(url, key, {
+      if (!url.value || !key.value) return null;
+      return createClient(url.value, key.value, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
     })().catch((err) => {
