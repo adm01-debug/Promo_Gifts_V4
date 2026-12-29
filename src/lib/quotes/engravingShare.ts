@@ -2,7 +2,7 @@
  * Peso da gravação no item: acima deste limite o vendedor é avisado (sem bloqueio e nunca
  * na proposta do cliente). 0,5 = a gravação passa da metade do valor dos produtos.
  */
-import { calcPersonalizationTotalCost } from './templateTotal';
+
 import { toCents } from '@/lib/money';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 
@@ -19,15 +19,14 @@ export function engravingShareAboveLimit(item: ItemComGravacao): number | null {
   const gravacao = (item.personalizations ?? [])
     .filter((p) => !p.supplier_engraved)
     .reduce((soma, p) => {
-      if (typeof p.total_cost === 'number' && Number.isFinite(p.total_cost)) {
+      // total_cost 0/negativo é "não veio", não "gravação grátis".
+      if (typeof p.total_cost === 'number' && Number.isFinite(p.total_cost) && p.total_cost > 0) {
         return soma + p.total_cost;
       }
       const setup = p.setup_cost ?? 0;
-      const calculado = calcPersonalizationTotalCost(
-        { unitCost: p.unit_cost, setupCost: p.setup_cost },
-        item.quantity,
-      );
-      return soma + Math.max(calculado, setup);
+      // O "maior entre gravação e setup" é referência de aviso: a regra é contar a
+      // gravação quando ela veio, senão o setup. O unit_cost × qty não entra aqui.
+      return soma + setup;
     }, 0);
 
   if (toCents(gravacao) <= toCents(valorItem) * ENGRAVING_SHARE_WARNING) return null;
