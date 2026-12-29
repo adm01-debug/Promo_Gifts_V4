@@ -13,6 +13,8 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 
+import { createStructuredLogger } from '../_shared/structured-logger.ts';
+import { getOrCreateRequestId } from '../_shared/request-id.ts';
 const CHAMPIONS_CADENCES_URL_FALLBACK =
   'https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/cadencias-para-gifts';
 
@@ -55,6 +57,9 @@ export async function handler(req: Request): Promise<Response> {
     return authErrorResponse(err, cors);
   }
 
+  const requestId = getOrCreateRequestId(req);
+  const log = createStructuredLogger({ fn: 'champions-cadencias', requestId, req });
+
   const { value: apiKey } = await resolveCredential('QUOTE_SYNC_API_KEY');
   if (!apiKey) return json({ error: 'service_misconfigured' }, 503);
   const { value: url } = await resolveCredential('PROMO_CHAMPIONS_CADENCES_URL');
@@ -68,12 +73,13 @@ export async function handler(req: Request): Promise<Response> {
     });
     const cadencias = resp.ok ? normalizeCadencias(await resp.json()) : null;
     if (!cadencias) {
-      console.error('champions_cadencias_failed', { status: resp.status });
+      log.error('champions_cadencias_failed', { upstream_status: resp.status });
       return json({ error: 'champions_unavailable', champions_status: resp.status }, 502);
     }
+    log.info('champions_cadencias_ok', { total: cadencias.length });
     return json({ cadencias });
   } catch (err) {
-    console.error('champions_cadencias_unreachable', { message: (err as Error).message });
+    log.error('champions_cadencias_unreachable', { err });
     return json({ error: 'champions_unavailable' }, 502);
   }
 }

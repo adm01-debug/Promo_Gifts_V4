@@ -22,6 +22,7 @@ import {
 } from "../_shared/external-fetch.ts";
 import { z } from "../_shared/zod-validate.ts";
 import { type FieldIssue, zodErrorToFieldIssues } from "../_shared/contracts/errors.ts";
+import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import {
   classifyUpstreamFailure,
   parseUpstreamQuote,
@@ -96,6 +97,7 @@ Deno.serve(async (req) => {
   const cors = getCorsHeaders(req);
   const requestId = getOrCreateRequestId(req);
   const ctx: Ctx = { cors, requestId };
+  const log = createStructuredLogger({ fn: "freight-quote", requestId, req });
 
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") {
@@ -143,9 +145,7 @@ Deno.serve(async (req) => {
     const url = Deno.env.get("LOGGI_FREIGHT_QUOTE_URL");
     const serviceKey = Deno.env.get("LOGGI_SERVICE_KEY");
     if (!url || !serviceKey) {
-      console.error(
-        JSON.stringify({ evt: "freight_quote_sem_credencial", requestId, request_id: requestId }),
-      );
+      log.error("freight_quote_sem_credencial", { request_id: requestId });
       return erroDoContrato(
         ctx,
         502,
@@ -187,9 +187,7 @@ Deno.serve(async (req) => {
 
     if (!resposta.ok) {
       // 401 é do lado Loggi (chave errada), não do vendedor: para a tela é 502.
-      console.error(
-        JSON.stringify({ evt: "freight_quote_upstream_error", requestId, status: resposta.status }),
-      );
+      log.error("freight_quote_upstream_error", { status: resposta.status });
       return falhaDaTransportadora(
         ctx,
         classifyUpstreamFailure({ status: resposta.status }),
@@ -205,20 +203,14 @@ Deno.serve(async (req) => {
 
     const cota = parseUpstreamQuote(jsonDaResposta);
     if (cota.status === "error") {
-      console.error(
-        JSON.stringify({ evt: "freight_quote_contrato", requestId, motivo: cota.message }),
-      );
+      log.error("freight_quote_contrato", { motivo: cota.message });
       return falhaDaTransportadora(ctx, classifyUpstreamFailure({ status: 502 }));
     }
 
-    console.log(
-      JSON.stringify({
-        evt: "freight_quote_ok",
-        requestId,
+    log.info("freight_quote_ok", {
         opcoes: cota.quote.options.length,
         quote_id: cota.quote.quote_id,
-      }),
-    );
+      });
     return json(ctx, 200, cota.quote);
   } catch (err) {
     return authErrorResponse(err, cors);
