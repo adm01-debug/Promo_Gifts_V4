@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `644a66efa5a0e4d81fb38b42bbe39caa9c8e6891` (2026-12-29T00:48:40-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1aa1a499f2636b18b0cc187b07360b029b0e7cc4` (2026-12-29T04:10:49Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6212), SQL (4289), Markdown (1762), JavaScript (481), JSON (170), YAML (122), Shell (36), Python (34)
+- linguagens: TypeScript (6216), SQL (4289), Markdown (1762), JavaScript (481), JSON (170), YAML (122), Shell (36), Python (34)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13402 |
-| arquivos_codigo | 6722 |
-| linhas_codigo | 1222334 |
+| arquivos_total | 13406 |
+| arquivos_codigo | 6726 |
+| linhas_codigo | 1222004 |
 | rotas | 181 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -449,10 +449,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `load-test` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `log-login-attempt` (verify_jwt=false) — tabelas: login_attempts; chamada por 1 arquivo(s) do front
 - `magazine-import-local` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
-- `magazine-public-react` (verify_jwt=false) — tabelas: magazine_public_reactions, magazines; chamada por 0 arquivo(s) do front
-- `magazine-public-view` (verify_jwt=false) — tabelas: magazine_public_view_events, magazines; chamada por 1 arquivo(s) do front
-- `magazine-reader-state-read` (verify_jwt=false) — tabelas: magazine_reader_state, magazines; chamada por 0 arquivo(s) do front
-- `magazine-reader-state-write` (verify_jwt=false) — tabelas: magazine_reader_state, magazines; chamada por 0 arquivo(s) do front
+- `magazine-public-react` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
+- `magazine-public-view` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
+- `magazine-reader-state-read` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
+- `magazine-reader-state-write` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `magic-up-score` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `manage-users` — tabelas: admin_audit_log, profiles, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `market-intelligence-insights` — tabelas: ai_insights_cache, ai_usage_events, order_items, orders, quotes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -702,7 +702,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: ElevenLabs, Sentry, Supabase, react-query, zod
-- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, fixture.invalid, api.supabase.com, edge.local, example.test, edge-contract.invalid, x.supabase.co, ai.gateway.lovable.dev, api.ipify.org, edge.test
+- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, edge.test, fixture.invalid, api.supabase.com, edge.local, example.test, edge-contract.invalid, x.supabase.co, ai.gateway.lovable.dev, api.ipify.org
 - webhooks recebidos: ai-recommendations, asia-ingestion, backfill-image-dimensions, check-login, ci-vitality-monitor, cleanup-notifications, cleanup-novelties, collections-watcher, comparison-price-watcher, connections-auto-test, connections-health-check, crm-callback-alerts, crm-callback-reprocess, crm-db-bridge, e2e-cleanup, eventos-despachante, eventos-inbox, external-db-inspect, favorites-watcher, get-visitor-info, image-proxy, log-login-attempt, magazine-import-local, magazine-public-react, magazine-public-view, magazine-reader-state-read, magazine-reader-state-write, mcp-server, ownership-audit, process-queue, process-scheduled-reports, quote-followup-reminders, receive-crm-callback, send-digest, send-notification, send-scheduled-reports, sync-external-db, webhook-dispatcher, webhook-inbound
 - env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, PROMO_EVENTOS_CRON_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, QUOTE_SYNC_API_KEY, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, WEBHOOK_DISPATCHER_SECRET
 
@@ -730,8 +730,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59680 nós · 102013 arestas · 3291 comunidades · grafo do commit `644a66ef`
-- comunidades maiores: vitest (1337), ref_components (1034), react (743), @tanstack/react-query (565), ref_integrations (515), ref_lib (490), ref_node_child_process (483), ref_types (460), ref_node_fs (431), sonner (430), react-router-dom (425), ref_utils (345)
+- 59681 nós · 101986 arestas · 3330 comunidades · grafo do commit `1aa1a499`
+- comunidades maiores: vitest (529), ref_node_child_process (511), ref_node_fs (501), ref_hooks (487), @testing-library/react (449), react (427), ref_contexts (389), react-router-dom (388), ref_components (372), gotoAndSettle (347), concludeCheck (337), sonner (332)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-29 `1aa1a499` fix(revista): link público da revista deixa de abrir (#6090)
 - 2026-12-29 `644a66ef` docs(edge-deploy-log): recibo do deploy — run 52158688927 (#6096)
 - 2026-12-29 `8d773553` chore(main): release gifts-store 1.30.0 (#5432)
 - 2026-12-29 `55b20ba7` chore(ci): métricas semanais 2026-W53 (#6082)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-27 `22504659` fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)
 - 2026-12-27 `f8d10ee3` fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)
 - 2026-12-26 `41658d49` fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)
-- 2026-12-26 `140d7868` chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

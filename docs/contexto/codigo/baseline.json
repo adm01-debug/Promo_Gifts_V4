@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "644a66efa5a0e4d81fb38b42bbe39caa9c8e6891",
+  "commit": "1aa1a499f2636b18b0cc187b07360b029b0e7cc4",
   "branch": "main",
-  "data_commit": "2026-12-29T00:48:40-03:00",
+  "data_commit": "2026-12-29T04:10:49Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1aa1a499",
+    "data": "2026-12-29",
+    "assunto": "fix(revista): link público da revista deixa de abrir (#6090)"
+   },
    {
     "sha": "644a66ef",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "66b5b09f",
     "data": "2026-12-26",
     "assunto": "feat(db): fecha custo de produto por coluna e colecao publica por token (#6016)"
-   },
-   {
-    "sha": "5df7f407",
-    "data": "2026-12-26",
-    "assunto": "feat(quotes): regras comerciais do orcamento (#6015)"
    }
   ],
-  "arquivos_mudados_7d": 739,
+  "arquivos_mudados_7d": 750,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -165,11 +165,11 @@
    },
    {
     "pasta": "tests/edge-functions/live",
-    "mudancas": 127
+    "mudancas": 128
    },
    {
     "pasta": "src/pages/magazine",
-    "mudancas": 109
+    "mudancas": 110
    },
    {
     "pasta": "src/hooks/admin",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13402,
-  "arquivos_codigo": 6722,
-  "linhas_codigo": 1222334,
+  "arquivos_total": 13406,
+  "arquivos_codigo": 6726,
+  "linhas_codigo": 1222004,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -568,7 +568,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26350
+   "linhas": 26253
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -2087,8 +2087,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 348,
-   "linhas": 62750
+   "arquivos": 352,
+   "linhas": 62543
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2184,7 +2184,7 @@
   },
   "tests/edge-functions": {
    "arquivos": 188,
-   "linhas": 13956
+   "linhas": 13930
   },
   "tests/factory": {
    "arquivos": 2,

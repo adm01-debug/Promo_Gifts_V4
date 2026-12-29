@@ -19031,32 +19031,35 @@
   ],
   "supabase/functions/magazine-public-react/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts",
-   "supabase/functions/_shared/zod-validate.ts"
+   "supabase/functions/_shared/structured-logger.ts"
+  ],
+  "supabase/functions/magazine-public-react/index_test.ts": [
+   "supabase/functions/magazine-public-react/index.ts"
   ],
   "supabase/functions/magazine-public-view/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts",
-   "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts",
-   "supabase/functions/_shared/zod-validate.ts"
+   "supabase/functions/_shared/structured-logger.ts"
+  ],
+  "supabase/functions/magazine-public-view/index_test.ts": [
+   "supabase/functions/magazine-public-view/index.ts"
   ],
   "supabase/functions/magazine-reader-state-read/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts",
-   "supabase/functions/_shared/zod-validate.ts"
+   "supabase/functions/_shared/structured-logger.ts"
+  ],
+  "supabase/functions/magazine-reader-state-read/index_test.ts": [
+   "supabase/functions/magazine-reader-state-read/index.ts"
   ],
   "supabase/functions/magazine-reader-state-write/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/structured-logger.ts",
-   "supabase/functions/_shared/zod-validate.ts"
+   "supabase/functions/_shared/structured-logger.ts"
+  ],
+  "supabase/functions/magazine-reader-state-write/index_test.ts": [
+   "supabase/functions/magazine-reader-state-write/index.ts"
   ],
   "supabase/functions/magic-up-score/index.ts": [
    "supabase/functions/_shared/ai-credentials.ts",

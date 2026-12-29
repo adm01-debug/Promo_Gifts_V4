@@ -2212,16 +2212,16 @@
   {
    "arquivo": "e2e/flows/magazine-publish-smoke.spec.ts",
    "tipo": "e2e",
-   "linhas": 320,
+   "linhas": 274,
    "testa": [],
    "casos": 1
   },
   {
    "arquivo": "e2e/flows/magazine-smoke.spec.ts",
    "tipo": "e2e",
-   "linhas": 121,
+   "linhas": 70,
    "testa": [],
-   "casos": 3
+   "casos": 1
   },
   {
    "arquivo": "e2e/flows/mfa-challenge-go-back.spec.ts",
@@ -17646,7 +17646,7 @@
   {
    "arquivo": "supabase/functions/tests/contract-envelope_test.ts",
    "tipo": "contrato",
-   "linhas": 863,
+   "linhas": 839,
    "testa": [],
    "casos": 5
   },
@@ -21461,7 +21461,7 @@
   {
    "arquivo": "tests/edge-functions/live/descriptors.ts",
    "tipo": "unit",
-   "linhas": 313,
+   "linhas": 287,
    "testa": [],
    "casos": 0
   },

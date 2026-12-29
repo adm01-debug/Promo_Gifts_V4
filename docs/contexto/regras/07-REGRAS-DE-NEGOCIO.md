@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `644a66efa5` · branch `main` · 2026-12-29 03:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1aa1a499f2` · branch `main` · 2026-12-29 04:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1857,7 +1857,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pending_approval` | compara, escreve | `recovery/src-legacy/src/hooks/useDiscountApproval.ts`<br>`recovery/src-legacy/src/hooks/useQuoteBuilderState.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`src/components/quotes/QuoteKanbanBoard.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +5 |
 | `status` | `processing` | compara, escreve | `src/components/ui/StatusBadge.tsx`<br>`supabase/functions/product-webhook/index.ts`<br>`supabase/functions/word-magic/index.ts`<br>`supabase/migrations/20250103090000_mockup_ai_complete.sql`<br>`supabase/migrations/20261209171000_mockup_job_e_credito_porta_de_entrada.sql` |
 | `status` | `pronto_orcamento` | compara | `recovery/src-legacy/src/components/cart/CartHealthChecklist.tsx`<br>`src/components/cart/CartHealthChecklist.tsx` |
-| `status` | `published` | compara, escreve, filtra | `src/lib/security/magazine-guard.ts`<br>`src/pages/magazine/MagazineEditorPage.tsx`<br>`src/pages/magazine/MagazineListPage.tsx`<br>`src/pages/magazine/PublicMagazineView.tsx`<br>`src/pages/magazine/components/MagazineRecipientActions.tsx`<br>… +8 |
+| `status` | `published` | compara, escreve | `src/lib/security/magazine-guard.ts`<br>`src/pages/magazine/MagazineEditorPage.tsx`<br>`src/pages/magazine/MagazineListPage.tsx`<br>`src/pages/magazine/PublicMagazineView.tsx`<br>`src/pages/magazine/components/MagazineRecipientActions.tsx`<br>… +4 |
 | `status` | `queued` | compara | `supabase/functions/_shared/ci-vitality.ts` |
 | `status` | `quote` | compara | `src/components/dashboard/MyClientsWidget.tsx` |
 | `status` | `rate_limited` | escreve | `supabase/functions/e2e-cleanup/index.ts` |
@@ -2928,22 +2928,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **bodySchema** (`supabase/functions/magazine-import-local/index.ts`, z.object):
   ```ts
   { magazines: z.array(magazineSchema).max(200), // FIX A12: limite de revistas por import }
-  ```
-- **bodySchema** (`supabase/functions/magazine-public-react/index.ts`, z.object):
-  ```ts
-  { token: z.string().min(24).max(64).regex(/^[a-f0-9]+$/i), fingerprint: z.string().min(8).max(128), kind: z.enum(["like", "love", "fire", "idea"]), pageIndex: z.number().int().min(0).max(9999).nullable().optional(), itemId: z.string().uuid().nullable().optional(), }
-  ```
-- **bodySchema** (`supabase/functions/magazine-public-view/index.ts`, z.object):
-  ```ts
-  { token: z.string().min(24).max(64).regex(/^[a-f0-9]+$/i, "token deve ser hexadecimal"), }
-  ```
-- **bodySchema** (`supabase/functions/magazine-reader-state-read/index.ts`, z.object):
-  ```ts
-  { token: z.string().min(24).max(64).regex(/^[a-f0-9]+$/i), // E090: fingerprint mín 32 chars — previne brute-force de fingerprints curtos fingerprint: z.string().min(32).max(128), }
-  ```
-- **bodySchema** (`supabase/functions/magazine-reader-state-write/index.ts`, z.object):
-  ```ts
-  { token: z.string().min(24).max(64).regex(/^[a-f0-9]+$/i), // E090: fingerprint mín 32 chars — previne brute-force de fingerprints curtos fingerprint: z.string().min(32).max(128), lastPageIndex: z.number().int().min(0).max(9999).optional(), bookmarks: z.array(z.number().int().min(0)).max(500).optional(), sessionId: z.string().max(128).optional(), }
   ```
 - **CriterionSchema** (`supabase/functions/magic-up-score/index.ts`, z.object):
   ```ts
@@ -5985,10 +5969,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const p95Latency = sortedLatencies.length > 0 ? sortedLatencies[Math.floor(sortedLatencies.length * 0.95)] : 0;` | `supabase/functions/load-test/index.ts` |
 | `const p99Latency = sortedLatencies.length > 0 ? sortedLatencies[Math.floor(sortedLatencies.length * 0.99)] : 0;` | `supabase/functions/load-test/index.ts` |
 | `// Retenção LGPD (~1% das chamadas): apaga tentativas com mais de` | `supabase/functions/log-login-attempt/index.ts` |
-| `// default e bloqueava 100% do tráfego anônimo no gateway. Corrigido.` | `supabase/functions/magazine-public-react/index.ts` |
-| `// direto — RLS bloqueia anon em 100% das tabelas magazine_*. Esta edge` | `supabase/functions/magazine-public-view/index.ts` |
-| `// esta função e caiu no default verify_jwt=true, bloqueando 100% do tráfego` | `supabase/functions/magazine-public-view/index.ts` |
-| `// default e bloqueava 100% do tráfego anônimo no gateway. Corrigido.` | `supabase/functions/magazine-reader-state-write/index.ts` |
 | `// Add exact hash matches first (100% relevance)` | `supabase/functions/product-visual-search/index.ts` |
 | `// callEdge) + 20% de margem — um valor fixo menor que esse budget corta a` | `tests/edge-functions/live/_live-suite.ts` |
 | `capacidade útil = volume interno * 0.75 e o item precisa caber nas dimensões em alguma` | `tests/sql/kit-fit-parity/run-tests.py` |
@@ -7111,7 +7091,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1625 linhas — lista completa em `context.json` | |
+| … +1616 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7246,7 +7226,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28138 testes em 2879 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28137 testes em 2879 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -8033,4 +8013,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
-| … +1823 linhas — lista completa em `context.json` | |
+| … +1816 linhas — lista completa em `context.json` | |

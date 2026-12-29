@@ -2382,31 +2382,22 @@
   {
    "nome": "magazine-public-react",
    "entrada": "supabase/functions/magazine-public-react/index.ts",
-   "arquivos": 1,
-   "linhas": 132,
+   "arquivos": 2,
+   "linhas": 75,
    "verify_jwt": false,
-   "metodos": [
-    "POST"
-   ],
-   "tabelas": [
-    "magazine_public_reactions",
-    "magazines"
-   ],
+   "metodos": [],
+   "tabelas": [],
    "rpcs": [],
-   "env": [
-    "MAGAZINE_IP_SALT",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "edge.test"
+   ],
    "usa_shared": [
     "cors.ts",
-    "rate-limiter.ts",
     "request-id.ts",
-    "structured-logger.ts",
-    "zod-validate.ts"
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -2417,34 +2408,22 @@
   {
    "nome": "magazine-public-view",
    "entrada": "supabase/functions/magazine-public-view/index.ts",
-   "arquivos": 1,
-   "linhas": 150,
+   "arquivos": 2,
+   "linhas": 75,
    "verify_jwt": false,
-   "metodos": [
-    "GET",
-    "POST"
-   ],
-   "tabelas": [
-    "magazine_public_view_events",
-    "magazines"
-   ],
-   "rpcs": [
-    "record_public_token_failure"
-   ],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
+   "metodos": [],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "edge.test"
+   ],
    "usa_shared": [
     "cors.ts",
-    "credentials.ts",
-    "rate-limiter.ts",
     "request-id.ts",
-    "structured-logger.ts",
-    "zod-validate.ts"
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [
     "src/services/magazinePublicViewClient.ts"
@@ -2457,30 +2436,22 @@
   {
    "nome": "magazine-reader-state-read",
    "entrada": "supabase/functions/magazine-reader-state-read/index.ts",
-   "arquivos": 1,
-   "linhas": 100,
+   "arquivos": 2,
+   "linhas": 75,
    "verify_jwt": false,
-   "metodos": [
-    "POST"
-   ],
-   "tabelas": [
-    "magazine_reader_state",
-    "magazines"
-   ],
+   "metodos": [],
+   "tabelas": [],
    "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "edge.test"
+   ],
    "usa_shared": [
     "cors.ts",
-    "rate-limiter.ts",
     "request-id.ts",
-    "structured-logger.ts",
-    "zod-validate.ts"
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -2491,30 +2462,22 @@
   {
    "nome": "magazine-reader-state-write",
    "entrada": "supabase/functions/magazine-reader-state-write/index.ts",
-   "arquivos": 1,
-   "linhas": 101,
+   "arquivos": 2,
+   "linhas": 75,
    "verify_jwt": false,
-   "metodos": [
-    "POST"
-   ],
-   "tabelas": [
-    "magazine_reader_state",
-    "magazines"
-   ],
+   "metodos": [],
+   "tabelas": [],
    "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "edge.test"
+   ],
    "usa_shared": [
     "cors.ts",
-    "rate-limiter.ts",
     "request-id.ts",
-    "structured-logger.ts",
-    "zod-validate.ts"
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],

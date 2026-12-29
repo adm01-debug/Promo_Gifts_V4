@@ -27165,12 +27165,10 @@
    "fks": [],
    "criada_em": null,
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "magazine-public-react"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "magazine_public_view_events": {
    "colunas": {},
@@ -27193,12 +27191,10 @@
    "fks": [],
    "criada_em": null,
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "magazine-public-view"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "magazine_public_view_events_2026_07": {
    "colunas": {},
@@ -27273,13 +27269,10 @@
    "fks": [],
    "criada_em": null,
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "magazine-reader-state-read",
-    "magazine-reader-state-write"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "magazine_recipient_links": {
    "colunas": {
@@ -27789,12 +27782,7 @@
    "fks": [],
    "criada_em": null,
    "usada_no_front": 1,
-   "usada_em_edges": [
-    "magazine-public-react",
-    "magazine-public-view",
-    "magazine-reader-state-read",
-    "magazine-reader-state-write"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "trg_magazines_guard_and_version_v2"
    ],
@@ -63808,11 +63796,6 @@
    "nome": "record_platform_failure",
    "definida": true,
    "usada_em": 2
-  },
-  {
-   "nome": "record_public_token_failure",
-   "definida": true,
-   "usada_em": 1
   },
   {
    "nome": "register_ai_routing_decision",

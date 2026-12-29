@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6212)",
+   "TypeScript (6216)",
    "SQL (4289)",
    "Markdown (1762)",
    "JavaScript (481)",
@@ -4801,7 +4801,6 @@
    "LOGGI_SERVICE_KEY",
    "LOG_CREDENTIAL_RESOLUTION",
    "LOG_CRM_BRIDGE_VERBOSE",
-   "MAGAZINE_IP_SALT",
    "PRODUCT_WEBHOOK_ALLOWED_ORIGINS",
    "PRODUCT_WEBHOOK_BATCH_SIZE",
    "PROMO_EVENTOS_ASSINATURA",
@@ -4999,6 +4998,10 @@
     "arquivos": 12
    },
    {
+    "host": "edge.test",
+    "arquivos": 10
+   },
+   {
     "host": "fixture.invalid",
     "arquivos": 10
    },
@@ -5028,10 +5031,6 @@
    },
    {
     "host": "api.ipify.org",
-    "arquivos": 6
-   },
-   {
-    "host": "edge.test",
     "arquivos": 6
    },
    {
