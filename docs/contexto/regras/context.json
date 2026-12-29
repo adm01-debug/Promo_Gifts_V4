@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3888bb84e02a0fd8febc28870de2e7712a85336d",
+  "sha": "f68cdd0430bea6bdde801cf89bf0fe2ec32e55c7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 16:32 UTC",
+  "generated_at": "2026-12-29 18:23 UTC",
   "files_total": 13343,
   "code_files": 11013,
   "code_lines": 1577161
@@ -702048,10 +702048,21 @@
   }
  },
  "git": {
-  "sha": "3888bb84e02a0fd8febc28870de2e7712a85336d",
+  "sha": "f68cdd0430bea6bdde801cf89bf0fe2ec32e55c7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f68cdd0",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): PR não faz login real nas suítes que faltavam (#6117)",
+    "files": [
+     ".github/workflows/e2e-color-swatch-grid.yml",
+     ".github/workflows/e2e-critical-flows.yml",
+     ".github/workflows/e2e-discount-approval.yml"
+    ]
+   },
    {
     "sha": "3888bb8",
     "date": "2026-12-29",
@@ -702600,30 +702611,20 @@
      "supabase/functions/_shared/edge-authz-manifest.ts",
      "supabase/functions/quotes-lifecycle/index.ts"
     ]
-   },
-   {
-    "sha": "140d786",
-    "date": "2026-12-26",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "package.json",
-    7
-   ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     6
    ],
    [
-    "package-lock.json",
+    "package.json",
     6
+   ],
+   [
+    "package-lock.json",
+    5
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",

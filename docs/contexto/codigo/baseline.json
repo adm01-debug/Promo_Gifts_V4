@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3888bb84e02a0fd8febc28870de2e7712a85336d",
+  "commit": "f68cdd0430bea6bdde801cf89bf0fe2ec32e55c7",
   "branch": "main",
-  "data_commit": "2026-12-29T15:10:53Z",
+  "data_commit": "2026-12-29T17:33:12Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f68cdd04",
+    "data": "2026-12-29",
+    "assunto": "fix(e2e): PR não faz login real nas suítes que faltavam (#6117)"
+   },
    {
     "sha": "3888bb84",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "709fcaf6",
     "data": "2026-12-27",
     "assunto": "feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)"
-   },
-   {
-    "sha": "07b93679",
-    "data": "2026-12-27",
-    "assunto": "fix(front): recupera correções que ficaram fora da #6016 (#6037)"
    }
   ],
-  "arquivos_mudados_7d": 722,
+  "arquivos_mudados_7d": 725,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "mudancas": 90
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "mudancas": 90
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
@@ -218,11 +218,11 @@
     "mudancas": 12
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 12
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "mudancas": 11
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 11
    },
    {
