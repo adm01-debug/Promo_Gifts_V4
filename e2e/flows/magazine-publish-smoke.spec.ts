@@ -11,9 +11,8 @@
  *   7. Valida:
  *      - Toast de sucesso "Revista publicada com sucesso."
  *      - Clipboard contém uma URL no formato /revista-publica/<32 hex>
- *      - Aberta em uma nova aba pública, a URL renderiza sem redirecionar
- *        para /login e sem enviar header Authorization à edge
- *        magazine-public-view.
+ *      (O link público foi encerrado em 27/12/2026: a leitura por visitante
+ *      responde 410 e é coberta pelos testes de magazine-public-view.)
  *   8. Limpeza (`e2e/helpers/magazine-cleanup.ts`): o `afterEach` exclui a
  *      revista criada (mesmo em falha/timeout) pela RPC de exclusão do app,
  *      e o início do teste varre execuções mortas com o mesmo marcador.
@@ -263,9 +262,6 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
     // 6) Valida clipboard.
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboard, `clipboard vazio: ${clipboard}`).toMatch(PUBLIC_TOKEN_RE);
-    const match = clipboard.match(PUBLIC_TOKEN_RE);
-    const token = match?.[1];
-    expect(token, 'token público não extraído da URL copiada').toBeTruthy();
 
     // 7) Prova que o RPC foi chamado com sucesso.
     const anyPublishedRow = magazineUpdates.find((r) => r.status >= 200 && r.status < 300);
@@ -273,47 +269,5 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
       anyPublishedRow,
       `nenhuma chamada bem-sucedida a magazine_publish_v2 observada. Trace: ${JSON.stringify(magazineUpdates)}`,
     ).toBeTruthy();
-
-    // 8) Abre a URL pública em nova aba e valida ausência de auth.
-    const publicPage = await context.newPage();
-    const edgeCalls: Array<{ status: number; hasAuth: boolean }> = [];
-
-    const edgeResponseReady = publicPage
-      .waitForResponse((res) => res.url().includes('/functions/v1/magazine-public-view'), {
-        timeout: 60_000,
-      })
-      .catch(() => null);
-
-    publicPage.on('request', (req) => {
-      if (req.url().includes('/functions/v1/magazine-public-view')) {
-        edgeCalls.push({
-          status: 0,
-          hasAuth: Boolean(req.headers()['authorization']),
-        });
-      }
-    });
-    publicPage.on('response', (res) => {
-      if (res.url().includes('/functions/v1/magazine-public-view')) {
-        const last = edgeCalls[edgeCalls.length - 1];
-        if (last) last.status = res.status();
-      }
-    });
-
-    await publicPage.goto(clipboard, { waitUntil: 'domcontentloaded' });
-    await expect(publicPage, 'URL pública NÃO deve redirecionar para /login').not.toHaveURL(
-      /\/login/,
-    );
-
-    await edgeResponseReady;
-
-    expect(
-      edgeCalls.length,
-      'edge magazine-public-view não foi chamada pela rota pública',
-    ).toBeGreaterThan(0);
-    const ok = edgeCalls.find((c) => c.status === 200);
-    expect(ok, `edge não respondeu 200. Trace: ${JSON.stringify(edgeCalls)}`).toBeTruthy();
-    expect(ok?.hasAuth, 'edge pública NÃO deve receber Authorization').toBeFalsy();
-
-    await publicPage.close();
   });
 });

@@ -623,7 +623,7 @@ export default function MagazineListPage() {
                       {m.status === 'published' && m.publicToken ? (
                         <Button asChild variant="secondary" className="h-9 min-w-0 flex-1">
                           <a
-                            href={`/revista-publica/${m.publicToken}`}
+                            href={`/magazine/${m.id}/print`}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
