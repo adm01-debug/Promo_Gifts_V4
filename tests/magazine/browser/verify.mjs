@@ -49,7 +49,6 @@ try {
         ...window.__stored(),
         id: 'published-fixture',
         status: 'published',
-        publicToken: 'fixture-token',
       },
     ];
     window.__navigate('/magazine');

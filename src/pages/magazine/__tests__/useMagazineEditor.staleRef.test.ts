@@ -38,8 +38,6 @@ const MOCK_MAGAZINE: Magazine = {
   items: [],
   pageOrder: null,
   status: 'draft',
-  publicToken: null,
-  viewCount: 0,
   publishedAt: null,
   archivedAt: null,
   createdAt: '2026-07-12T00:00:00Z',
@@ -155,7 +153,6 @@ vi.mock('@/services/magazineService', () => ({
       const updated = {
         ...storedMagazine,
         status: 'published' as const,
-        publicToken: 'tok_abc',
         editVersion: storedMagazine.editVersion + 1,
       };
       storedMagazine = updated;
@@ -167,7 +164,6 @@ vi.mock('@/services/magazineService', () => ({
       const updated = {
         ...storedMagazine,
         status: 'draft' as const,
-        publicToken: null,
         editVersion: storedMagazine.editVersion + 1,
       };
       storedMagazine = updated;
@@ -446,7 +442,6 @@ describe('useMagazineEditor — stale ref race condition', () => {
       result.current.publish(); // idempotent call
     });
 
-    expect(result.current.magazine?.publicToken).toBe('tok_abc');
     expect(result.current.magazine?.status).toBe('published');
   });
 

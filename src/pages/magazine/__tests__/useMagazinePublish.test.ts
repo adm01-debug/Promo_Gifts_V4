@@ -29,8 +29,6 @@ const baseMagazine: Magazine = {
   items: [],
   pageOrder: null,
   status: 'published',
-  publicToken: 'abcdef0123456789abcdef0123456789',
-  viewCount: 0,
   publishedAt: '2026-07-15T00:00:00Z',
   archivedAt: null,
   createdAt: '2026-07-01T00:00:00Z',

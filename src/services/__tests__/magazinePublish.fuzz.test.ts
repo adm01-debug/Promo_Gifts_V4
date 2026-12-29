@@ -1,19 +1,19 @@
 /**
  * Fuzz massivo — magazineService.publish()
  *
- * Objetivo: validar o fluxo publish/republish COM a trigger canônica
- * `tg_magazines_on_publish`. Cobre cenários combinatórios de corridas, RLS
- * silenciosa, trigger ausente/parcial e republish. Se a trigger estiver ausente,
- * o contrato atual bloqueia o retorno ao usuário (fail-closed).
+ * Objetivo: validar finalizar/refinalizar contra `magazine_publish_v2`. Cobre
+ * cenários combinatórios de corridas, RLS silenciosa e recusa do banco. A revista
+ * não tem link público: a tela só depende do status; o token que o banco ainda
+ * guarda não é lido nem gerado aqui.
  *
  * Contrato invariante que TODO cenário deve preservar:
- *   INV-1: publish() nunca retorna Magazine com publicToken vazio.
+ *   INV-1: publish() só devolve Magazine com status `published`.
  *   INV-2: uma vez que o BD tem public_token != NULL, publish() subsequente
- *          NUNCA sobrescreve — republicação reutiliza o mesmo link.
+ *          NUNCA sobrescreve.
  *   INV-3: quando o UPDATE de status falha, publish() resolve com null (não
  *          lança) e não persiste token órfão no BD.
  *   INV-4: token emitido pelo banco é sempre 32 hex chars.
- *   INV-5: trigger ausente resulta em `null`, nunca num link fabricado no client.
+ *   INV-5: recusa do banco vira erro explícito, nunca falso sucesso.
  *
  * Cada cenário roda em isolamento (state reset no beforeEach) e o resultado
  * é agregado em um relatório final impresso no console via afterAll.
@@ -344,22 +344,21 @@ describe('magazineService.publish — fuzz massivo (400+ cenários)', () => {
     // Falhas concorrentes/CAS devem ser explícitas e nunca virar falso sucesso.
     const finalToken = state.row?.public_token ?? null;
     const anyOk = outcomes.some(
-      (o) => o && !('_err' in (o as object)) && (o as { publicToken?: string })?.publicToken,
+      (o) => o && !('_err' in (o as object)) && (o as { status?: string })?.status === 'published',
     );
 
     const inv: Record<string, boolean> = {
-      // INV-3: falha explícita é permitida; sucesso exige Magazine com token.
+      // INV-1/3: falha explícita é permitida; sucesso exige Magazine finalizada.
       failuresAreExplicit: outcomes.every(
         (outcome) =>
           Boolean(outcome) &&
           (('_err' in (outcome as object) &&
             typeof (outcome as { _err?: unknown })._err === 'string') ||
-            Boolean((outcome as { publicToken?: string }).publicToken)),
+            (outcome as { status?: string }).status === 'published'),
       ),
       // INV-4: token final é 32 hex ou null (nunca formato inválido)
       tokenFormatValid: finalToken === null || /^[a-f0-9]{32}$/i.test(finalToken),
-      // INV-1/5: trigger ausente é rejeitada pelo cliente; um resultado
-      // publicado nunca pode sair sem token confirmado pelo banco.
+      // INV-5: sem token a função do banco reverte tudo; ninguém recebe sucesso.
       failsClosedWithoutToken:
         !!finalToken ||
         scenario.statusUpdateFails ||
@@ -370,7 +369,7 @@ describe('magazineService.publish — fuzz massivo (400+ cenários)', () => {
         scenario.initialToken === null ||
         scenario.triggerOverwritesExistingToken ||
         finalToken === scenario.initialToken,
-      // INV-5: quando o BD tem token válido, pelo menos uma execução deve retornar Magazine com esse token
+      // Quando o BD confirma, pelo menos uma execução devolve a revista finalizada
       hydratesWhenAvailable:
         !finalToken || scenario.statusUpdateFails || scenario.fetchAfterUpdateReturnsNull || anyOk,
     };
@@ -389,9 +388,10 @@ describe('magazineService.publish — fuzz massivo (400+ cenários)', () => {
     expect(inv.tokenFormatValid, `${scenario.id}: token com formato inválido (${finalToken})`).toBe(
       true,
     );
-    expect(inv.failsClosedWithoutToken, `${scenario.id}: publish aceitou link sem token`).toBe(
-      true,
-    );
+    expect(
+      inv.failsClosedWithoutToken,
+      `${scenario.id}: publish deu sucesso com recusa do banco`,
+    ).toBe(true);
     expect(
       inv.preservesExistingToken,
       `${scenario.id}: token existente foi sobrescrito (antes=${scenario.initialToken}, depois=${finalToken})`,

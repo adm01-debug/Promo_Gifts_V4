@@ -27,8 +27,6 @@ const revista: Magazine = {
   items: [],
   pageOrder: null,
   status: 'published',
-  publicToken: 'a'.repeat(48),
-  viewCount: 7,
   publishedAt: '2027-01-01T00:00:00Z',
   archivedAt: null,
   createdAt: '2027-01-01T00:00:00Z',
