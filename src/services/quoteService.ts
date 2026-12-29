@@ -188,7 +188,7 @@ export const quoteService = {
         const saleById = new Map((prices || []).map((p) => [p.variant_id!, p]));
         const costById = new Map<string, Record<string, unknown>>();
         for (const s of sources || []) {
-          const key = s.variant_id as string;
+          const key = s.variant_id!;
           const current = costById.get(key);
           // Variante com mais de um fornecedor: vale o preferido.
           if (!current || (!current.is_preferred && s.is_preferred)) costById.set(key, s);
