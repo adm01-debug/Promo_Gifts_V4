@@ -80,7 +80,7 @@ const navGroups: NavGroup[] = [
         icon: AlarmClock,
         label: 'Follow-ups',
         href: '/orcamentos/follow-ups',
-        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
+        tooltip: 'Veja quais propostas o cliente ainda não respondeu e cobre o retorno.',
       },
       {
         icon: Briefcase,

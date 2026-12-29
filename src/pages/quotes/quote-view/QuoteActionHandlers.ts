@@ -44,8 +44,7 @@ export async function handleDownloadPDF(
  *
  * `quoteLink` aponta para /orcamentos/:id, rota protegida: o cliente não tem
  * login e cai no /auth. Por isso o texto chama de "link" (uso interno) e não
- * promete aprovação — aprovar exigiria o portal público, descontinuado pelo PO
- * em 07/05 (FT-022).
+ * promete aprovação (FT-022).
  */
 export function buildWhatsAppUrl(quote: Quote, quoteLink: string | null): string {
   const lines = [
