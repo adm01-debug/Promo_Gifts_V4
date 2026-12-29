@@ -16,6 +16,7 @@ import { parseContract } from '../_shared/contracts/index.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { assertSwitchEnabled } from "../_shared/kill_switch.ts";
 
 interface EmailRequest {
   event_type: string;
@@ -118,6 +119,11 @@ const serveHandler = async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Desligamento tem de vir antes de qualquer trabalho (auth, credenciais, envio):
+  // o admin pausa disparos em lote sem que a function consiga nada com a Resend.
+  const killResponse = await assertSwitchEnabled('edge_send_transactional_email', req, corsHeaders);
+  if (killResponse) return killResponse;
 
   let user: { id: string; email?: string };
   try {
