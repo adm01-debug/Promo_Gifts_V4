@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c5af3e35b0f83cdf9326481a82ef85a0f896d083` (2026-12-29T03:39:07-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6fa00bbfb243b36fd2ae029c9645d8b0adf34985` (2026-12-29T04:09:04-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6216), SQL (4289), Markdown (1762), JavaScript (481), JSON (170), YAML (122), Shell (36), Python (34)
+- linguagens: TypeScript (6215), SQL (4289), Markdown (1762), JavaScript (481), JSON (170), YAML (122), Shell (36), Python (34)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13406 |
-| arquivos_codigo | 6726 |
-| linhas_codigo | 1222032 |
+| arquivos_total | 13405 |
+| arquivos_codigo | 6725 |
+| linhas_codigo | 1222053 |
 | rotas | 181 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 660 |
 | migrations | 3484 |
 | cron_jobs | 195 |
-| testes | 3231 |
+| testes | 3230 |
 | workflows | 94 |
 | scripts | 308 |
 | docs_md | 1762 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1116), src/pages (250), recovery/src-legacy (100)
 - hooks: src/hooks (459), recovery/src-legacy (196), src/components (87)
 - servicos_logica: src/lib (351), src/utils (35), src/services (28)
-- testes: tests/ (1174), co-localizado (__tests__) (1162), e2e/ (644)
+- testes: tests/ (1173), co-localizado (__tests__) (1162), e2e/ (644)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/replay-migration-chain (8), scripts/lib (7)
@@ -730,8 +730,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59683 nós · 102017 arestas · 3354 comunidades · grafo do commit `c5af3e35`
-- comunidades maiores: vitest (1386), @tanstack/react-query (1080), ref_components (938), ref_lib (519), react-router-dom (482), ref_node_fs (453), sonner (435), ref_types (411), ref_node_child_process (396), react (383), ref_utils (372), ref_node_url (354)
+- 59683 nós · 102015 arestas · 3243 comunidades · grafo do commit `6fa00bbf`
+- comunidades maiores: vitest (1052), ref_components (968), ref_integrations (756), ref_node_child_process (568), ref_lib (558), react-router-dom (549), @tanstack/react-query (527), ref_hooks (508), ref_types (473), ref_node_fs (455), react (449), sonner (447)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -742,9 +742,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (20)
 - src/integrations/supabase/types.ts (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (11)
-- docs/coordenacao/conflitos-semanticos.md (10)
-- audit/supabase-reference-catalog.temporary.json (9)
-- src/lib/rbac/route-matrix.ts (9)
+- docs/coordenacao/conflitos-semanticos.md (11)
+- audit/supabase-reference-catalog.temporary.json (10)
+- src/lib/rbac/route-matrix.ts (10)
 - supabase/functions/_shared/edge-authz-manifest.ts (8)
 - src/routes/lazy-pages.ts (7)
 - supabase/baseline/20261224231000_cron_jobs.json (7)
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.0...gifts-store-v1.30.1) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-29 `6fa00bbf` fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)
 - 2026-12-29 `c5af3e35` chore(main): release gifts-store 1.30.1 (#6098)
 - 2026-12-29 `7cb61ed1` chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)
 - 2026-12-29 `e39351e9` fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-28 `67d62a36` chore: inventário do estado real 2026-W53 (#6088)
 - 2026-12-28 `8d132905` fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)
 - 2026-12-28 `ba5b3e04` chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)
-- 2026-12-28 `b5742519` feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c5af3e35b0f83cdf9326481a82ef85a0f896d083",
+  "sha": "6fa00bbfb243b36fd2ae029c9645d8b0adf34985",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 06:50 UTC",
-  "files_total": 13339,
-  "code_files": 11012,
-  "code_lines": 1576801
+  "generated_at": "2026-12-29 07:17 UTC",
+  "files_total": 13338,
+  "code_files": 11011,
+  "code_lines": 1576822
  },
  "version": "1.3.2",
- "facts_hash": "ec6718e06b56a62b",
+ "facts_hash": "6b939b3dda65de3a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1191,7 +1191,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4289,
-   ".ts": 3755,
+   ".ts": 3754,
    ".tsx": 2461,
    ".mjs": 474,
    ".py": 34,
@@ -147848,7 +147848,7 @@
   {
    "module": "e2e",
    "files": 645,
-   "lines": 78662,
+   "lines": 78691,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -148571,7 +148571,7 @@
   {
    "module": "src/components",
    "files": 1782,
-   "lines": 335547,
+   "lines": 335540,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -148934,7 +148934,7 @@
   {
    "module": "src/hooks",
    "files": 765,
-   "lines": 123914,
+   "lines": 123918,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -149301,7 +149301,7 @@
   {
    "module": "src/lib",
    "files": 578,
-   "lines": 83442,
+   "lines": 83446,
    "tables": [
     "...",
     "categories",
@@ -149514,7 +149514,7 @@
   {
    "module": "src/pages",
    "files": 501,
-   "lines": 105952,
+   "lines": 105956,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -150319,7 +150319,7 @@
   {
    "module": "supabase/functions",
    "files": 352,
-   "lines": 62571,
+   "lines": 62568,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -150855,8 +150855,8 @@
   },
   {
    "module": "tests",
-   "files": 1251,
-   "lines": 198626,
+   "files": 1250,
+   "lines": 198616,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -161708,7 +161708,7 @@
     "file": "supabase/functions/connection-tester/index.ts",
     "name": "BodySchema",
     "kind": "object",
-    "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"bitrix24\", \"promo_champions\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
+    "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"promo_champions\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -165091,7 +165091,7 @@
    {
     "file": "supabase/functions/_shared/connection-timeouts.ts",
     "name": "ConnectionType",
-    "values": "supabase | bitrix24 | promo_champions | n8n | mcp | webhook_outbound"
+    "values": "supabase | promo_champions | n8n | mcp | webhook_outbound"
    },
    {
     "file": "supabase/functions/_shared/createEdge.ts",
@@ -171366,10 +171366,6 @@
     "msg": ";\nimport { Skeleton } from "
    },
    {
-    "file": "src/pages/crm/CrmDealDetailPage.tsx",
-    "msg": "Não foi possível mover o negócio."
-   },
-   {
     "file": "src/pages/crm/CrmDealsPage.tsx",
     "msg": ";\nimport { Skeleton } from "
    },
@@ -176235,6 +176231,14 @@
    },
    {
     "file": "src/hooks/crm/useCrmDeals.ts",
+    "text": "`result.error` é a mensagem de negócio escrita na RPC (\"Você não tem"
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "text": "permissão para alterar este negócio.\"). RlsDeniedError faz o"
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
     "text": "* Abre um negócio direto no CRM, sem orçamento — o \"negócio avulso\" que antes"
    },
    {
@@ -179420,6 +179424,10 @@
    {
     "file": "src/pages/bi/CommercialIntelligencePage.tsx",
     "text": "após uma ação do usuário no callout. Roda no máximo uma vez por ação"
+   },
+   {
+    "file": "src/pages/crm/CrmDealDetailPage.tsx",
+    "text": "O motivo da recusa (permissão de etapa, negócio fechado) vem do banco"
    },
    {
     "file": "src/pages/dev/AlertDialogHarness.tsx",
@@ -214928,6 +214936,18 @@
    {
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
     "value": "admin",
     "kind": "escreve"
    },
@@ -215127,18 +215147,6 @@
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
     "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.ts",
-    "field": "role",
-    "value": "authenticated",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.ts",
-    "field": "role",
-    "value": "authenticated",
     "kind": "escreve"
    },
    {
@@ -236377,19 +236385,19 @@
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos"
+    "name": "Auditoria Técnica - Fluxos Críticos"
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Fluxo: Login -> CatÃ¡logo -> Filtros -> Estabilidade de Layout"
+    "name": "Fluxo: Login -> Catálogo -> Filtros -> Estabilidade de Layout"
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Estabilidade Visual: FAB de AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas vs Voltar ao Topo"
+    "name": "Estabilidade Visual: FAB de Ações Rápidas vs Voltar ao Topo"
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Fluxo Completo: CatÃƒÂ¡logo -> Detalhe -> Novo OrÃƒÂ§amento"
+    "name": "Fluxo Completo: Catálogo -> Detalhe -> Novo Orçamento"
    },
    {
     "file": "e2e/freight/simulator.spec.ts",
@@ -429467,7 +429475,7 @@
   },
   "e2e/catalog.spec.ts": {
    "path": "e2e/catalog.spec.ts",
-   "lines": 166,
+   "lines": 177,
    "is_test": true,
    "rule_comments": [
     "Open categories section (click only if not already expanded)",
@@ -437656,8 +437664,11 @@
   },
   "e2e/flows/p0/critical-audit-validation.spec.ts": {
    "path": "e2e/flows/p0/critical-audit-validation.spec.ts",
-   "lines": 226,
+   "lines": 244,
    "is_test": true,
+   "rule_comments": [
+    "4. Ao trocar o sort de novo, o viewMode NÃO pode oscilar de volta p/ grid."
+   ],
    "temporal": [
     ".waitFor({ state: \"visible\", timeout: 20_000 })",
     "await expect(fab).toBeVisible({ timeout: 15_000 });",
@@ -437670,10 +437681,10 @@
     "await expect(trigger).toBeVisible({ timeout: 15_000 });"
    ],
    "tests": [
-    "Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos",
-    "Fluxo: Login -> CatÃ¡logo -> Filtros -> Estabilidade de Layout",
-    "Estabilidade Visual: FAB de AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas vs Voltar ao Topo",
-    "Fluxo Completo: CatÃƒÂ¡logo -> Detalhe -> Novo OrÃƒÂ§amento"
+    "Auditoria Técnica - Fluxos Críticos",
+    "Fluxo: Login -> Catálogo -> Filtros -> Estabilidade de Layout",
+    "Estabilidade Visual: FAB de Ações Rápidas vs Voltar ao Topo",
+    "Fluxo Completo: Catálogo -> Detalhe -> Novo Orçamento"
    ]
   },
   "e2e/freight/simulator.spec.ts": {
@@ -484724,7 +484735,7 @@
   },
   "src/components/quotes/QuickQuoteFAB.tsx": {
    "path": "src/components/quotes/QuickQuoteFAB.tsx",
-   "lines": 236,
+   "lines": 246,
    "exports": [
     "function QuickQuoteFAB"
    ],
@@ -485623,7 +485634,7 @@
   },
   "src/components/quotes/QuotesStatusChips.tsx": {
    "path": "src/components/quotes/QuotesStatusChips.tsx",
-   "lines": 442,
+   "lines": 425,
    "exports": [
     "const isSyncedToCrm",
     "const isAwaitingDiscountApproval",
@@ -497377,7 +497388,7 @@
   },
   "src/hooks/crm/useCrmDeals.ts": {
    "path": "src/hooks/crm/useCrmDeals.ts",
-   "lines": 270,
+   "lines": 274,
    "exports": [
     "const crmDealsQueryKey",
     "function crmDealQueryKey",
@@ -497525,6 +497536,8 @@
     "movida pelo funil pela RPC `fn_update_crm_deal_stage` — a permissão de",
     "* Move o negócio para outra etapa do funil. Fechar em `won`/`lost` zera ou",
     "atualiza a lista e o detalhe do negócio.",
+    "`result.error` é a mensagem de negócio escrita na RPC (\"Você não tem",
+    "permissão para alterar este negócio.\"). RlsDeniedError faz o",
     "* Abre um negócio direto no CRM, sem orçamento — o \"negócio avulso\" que antes"
    ],
    "doc": "Hooks dos negócios do CRM interno (`public.crm_deals`). Substituto do Bitrix24: o negócio é criado/atualizado pela RPC `fn_sync_quote_to_crm` (enviado pelo orçamento). A etapa também pode ser movida pelo funil pela RPC `fn_update_crm_deal_stage` — a permissão de quem pode mover vive no banco (vended …",
@@ -525777,7 +525790,7 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 1384,
+   "lines": 1388,
    "exports": [
     "const RBAC_ROUTES"
    ],
@@ -526014,6 +526027,16 @@
     },
     {
      "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
      "value": "admin",
      "kind": "escreve"
     },
@@ -526180,16 +526203,6 @@
     {
      "field": "role",
      "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "authenticated",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "authenticated",
      "kind": "escreve"
     },
     {
@@ -532964,8 +532977,10 @@
     "/orcamentos/"
    ],
    "errors": [
-    ";\nimport { Skeleton } from ",
-    "Não foi possível mover o negócio."
+    ";\nimport { Skeleton } from "
+   ],
+   "rule_comments": [
+    "O motivo da recusa (permissão de etapa, negócio fechado) vem do banco"
    ]
   },
   "src/pages/crm/CrmDealsPage.tsx": {
@@ -532991,7 +533006,7 @@
   },
   "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx": {
    "path": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
-   "lines": 266,
+   "lines": 270,
    "is_test": true,
    "routes": [
     {
@@ -546784,7 +546799,7 @@
   },
   "supabase/functions/_shared/connection-timeouts.ts": {
    "path": "supabase/functions/_shared/connection-timeouts.ts",
-   "lines": 29,
+   "lines": 28,
    "exports": [
     "type ConnectionType",
     "const DEFAULT_TIMEOUTS_MS",
@@ -546795,7 +546810,7 @@
    "enums": [
     {
      "name": "ConnectionType",
-     "values": "supabase | bitrix24 | promo_champions | n8n | mcp | webhook_outbound"
+     "values": "supabase | promo_champions | n8n | mcp | webhook_outbound"
     }
    ],
    "params": [
@@ -551310,7 +551325,7 @@
   },
   "supabase/functions/connection-tester/index.ts": {
    "path": "supabase/functions/connection-tester/index.ts",
-   "lines": 331,
+   "lines": 329,
    "tables": [
     {
      "table": "user_roles",
@@ -551416,7 +551431,7 @@
     {
      "name": "BodySchema",
      "kind": "object",
-     "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"bitrix24\", \"promo_champions\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
+     "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"promo_champions\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
      "refines": [],
      "chain": []
     }
@@ -589541,12 +589556,6 @@
    "is_test": true,
    "doc": "Integração LIVE — quote-sync-promo-champions Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
-  "tests/edge-functions/live/quote-sync.test.ts": {
-   "path": "tests/edge-functions/live/quote-sync.test.ts",
-   "lines": 10,
-   "is_test": true,
-   "doc": "Integração LIVE — quote-sync Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
-  },
   "tests/edge-functions/live/rate-limit-check.test.ts": {
    "path": "tests/edge-functions/live/rate-limit-check.test.ts",
    "lines": 10,
@@ -605817,10 +605826,47 @@
   }
  },
  "git": {
-  "sha": "c5af3e35b0f83cdf9326481a82ef85a0f896d083",
+  "sha": "6fa00bbfb243b36fd2ae029c9645d8b0adf34985",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6fa00bb",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "docs/integracoes/BITRIX24-SUBSTITUICAO.md",
+     "e2e/catalog.spec.ts",
+     "e2e/flows/p0/critical-audit-validation.spec.ts",
+     "scripts/freight-quest-load-test.mjs",
+     "src/components/admin/connections/PromoChampionsTab.tsx",
+     "src/components/admin/connections/__tests__/ConnectionUI.test.tsx",
+     "src/components/admin/connections/__tests__/ConnectionsOverviewTable.test.tsx",
+     "src/components/common/spotlight/SpotlightItems.ts",
+     "src/components/quotes/QuickQuoteFAB.tsx",
+     "src/components/quotes/QuotesStatusChips.tsx",
+     "src/hooks/__tests__/useConnectionsOverviewFilters.test.ts",
+     "src/hooks/crm/useCrmDeals.ts",
+     "src/lib/edge/invokeBottlenecks.ts",
+     "src/lib/mockup-storage.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/pages/crm/CrmDealDetailPage.tsx",
+     "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/functions/_shared/auth.ts",
+     "supabase/functions/_shared/connection-timeouts.ts",
+     "supabase/functions/_shared/cors-snapshot.json",
+     "supabase/functions/_shared/credentials.ts",
+     "supabase/functions/_shared/ssrf-guard.ts",
+     "supabase/functions/connection-tester/index.ts",
+     "supabase/functions/test-inventory-orchestrator/index.ts",
+     "tests/e2e/artifacts/compare/viewer/audit-snapshot.html",
+     "tests/edge-functions/live/quote-sync.test.ts"
+    ]
+   },
    {
     "sha": "c5af3e3",
     "date": "2026-12-29",
@@ -606358,28 +606404,6 @@
      "supabase/migrations/20261227230000_pausa_rotinas_de_expurgo.sql",
      "supabase/rollbacks/20261227230000_rollback.sql"
     ]
-   },
-   {
-    "sha": "b81f134",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(security): tela de pendencias de MFA passa a abrir pela rota (#6018)",
-    "files": [
-     "src/components/layout/sidebar/adminGroup.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/pages/admin/MfaPendenciasPage.tsx",
-     "src/routes/admin-routes.tsx",
-     "src/routes/lazy-pages.ts",
-     "supabase/migrations/20261225163000_restaura_notification_templates_de_archive.sql",
-     "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
-     "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
-     "supabase/migrations/20261227140000_rotinas_que_falham_em_silencio.sql",
-     "supabase/migrations/20261227180000_rotinas_que_falham_em_silencio_itens_vivos.sql",
-     "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
-     "supabase/rollbacks/20261225240000_rollback.sql",
-     "supabase/rollbacks/20261227180000_rollback.sql",
-     "supabase/rollbacks/20270103120000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -606393,7 +606417,11 @@
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    5
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    3
    ],
    [
     "src/pages/quotes/QuoteBuilderPage.tsx",
@@ -606402,6 +606430,18 @@
    [
     "src/lib/quotes/quotesLifecycleCall.ts",
     3
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
+   ],
+   [
+    "src/lib/rbac/route-matrix.ts",
+    2
+   ],
+   [
+    "supabase/functions/_shared/cors-snapshot.json",
+    2
    ],
    [
     ".release-please-manifest.json",
@@ -606445,22 +606485,6 @@
    ],
    [
     "supabase/functions/tests/contract-envelope_test.ts",
-    2
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    2
-   ],
-   [
-    "scripts/migrations-superadas.json",
-    2
-   ],
-   [
-    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    2
-   ],
-   [
-    "src/components/quotes/QuoteSendToClientButton.tsx",
     2
    ]
   ]

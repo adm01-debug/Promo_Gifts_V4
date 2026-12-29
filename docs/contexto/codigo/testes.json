@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 3231,
+ "total": 3230,
  "por_tipo": {
   "contrato": 83,
   "e2e": 686,
   "pytest": 18,
   "qa": 17,
-  "unit": 2427
+  "unit": 2426
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1174
+   "arquivos": 1173
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -663,7 +663,7 @@
   {
    "arquivo": "e2e/catalog.spec.ts",
    "tipo": "e2e",
-   "linhas": 166,
+   "linhas": 177,
    "testa": [],
    "casos": 7
   },
@@ -2352,7 +2352,7 @@
   {
    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
    "tipo": "e2e",
-   "linhas": 226,
+   "linhas": 244,
    "testa": [],
    "casos": 4
   },
@@ -14719,8 +14719,9 @@
   {
    "arquivo": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
    "tipo": "unit",
-   "linhas": 266,
+   "linhas": 270,
    "testa": [
+    "src/lib/security/sanitize-error.ts",
     "src/pages/crm/CrmDealDetailPage.tsx",
     "src/types/crmDeals.ts"
    ],
@@ -21845,13 +21846,6 @@
   },
   {
    "arquivo": "tests/edge-functions/live/quote-sync-promo-champions.test.ts",
-   "tipo": "unit",
-   "linhas": 10,
-   "testa": [],
-   "casos": 0
-  },
-  {
-   "arquivo": "tests/edge-functions/live/quote-sync.test.ts",
    "tipo": "unit",
    "linhas": 10,
    "testa": [],
@@ -29121,7 +29115,7 @@
   "src/lib/security/lastInternalRoute.ts": 1,
   "src/lib/security/magazine-guard.ts": 3,
   "src/lib/security/safeToast.ts": 1,
-  "src/lib/security/sanitize-error.ts": 5,
+  "src/lib/security/sanitize-error.ts": 6,
   "src/lib/security/sanitize-message.ts": 2,
   "src/lib/security/sanitize.ts": 2,
   "src/lib/security/validation.ts": 3,

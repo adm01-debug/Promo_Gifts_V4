@@ -12122,6 +12122,7 @@
   ],
   "src/hooks/crm/useCrmDeals.ts": [
    "src/integrations/supabase/client.ts",
+   "src/lib/security/sanitize-error.ts",
    "src/lib/supabase-untyped.ts",
    "src/types/crmDeals.ts"
   ],

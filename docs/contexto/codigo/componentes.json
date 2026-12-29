@@ -16550,7 +16550,7 @@
     "QuickQuoteFAB"
    ],
    "export_default": null,
-   "linhas": 236,
+   "linhas": 246,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useOracleVoiceBridge"
@@ -17157,7 +17157,7 @@
     "TOOLTIP_FALLBACK_COPY"
    ],
    "export_default": null,
-   "linhas": 442,
+   "linhas": 425,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useHorizontalScroll"

@@ -10054,7 +10054,7 @@
     "useCrmDeals",
     "useUpdateCrmDealStage"
    ],
-   "linhas": 270,
+   "linhas": 274,
    "dominio": "hooks/crm",
    "tabelas": [
     "crm_deal_items",

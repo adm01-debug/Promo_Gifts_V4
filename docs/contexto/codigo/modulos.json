@@ -15421,7 +15421,7 @@
    "modulo": "components/quotes",
    "arquivos": 75,
    "testes": 51,
-   "linhas": 15048,
+   "linhas": 15041,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -21679,7 +21679,7 @@
    "modulo": "hooks/crm",
    "arquivos": 9,
    "testes": 2,
-   "linhas": 1184,
+   "linhas": 1188,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30954,7 +30954,7 @@
    "modulo": "lib/rbac",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 1447,
+   "linhas": 1451,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -35973,8 +35973,8 @@
    "testes": 2,
    "linhas": 780,
    "itens_menu": [
-    "CRM - Negocio",
-    "CRM - Negocios",
+    "CRM — negócio (detalhe)",
+    "CRM — negócios",
     "Negócios"
    ],
    "telas": [

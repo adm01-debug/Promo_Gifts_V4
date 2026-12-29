@@ -977,7 +977,7 @@
    "nome": "connection-tester",
    "entrada": "supabase/functions/connection-tester/index.ts",
    "arquivos": 1,
-   "linhas": 331,
+   "linhas": 329,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

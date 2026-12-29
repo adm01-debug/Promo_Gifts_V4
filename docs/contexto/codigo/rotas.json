@@ -19985,7 +19985,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -44401,7 +44401,7 @@
    "resolve_para": null
   },
   {
-   "rotulo": "CRM - Negocio",
+   "rotulo": "CRM — negócio (detalhe)",
    "destino": "/crm/negocios/:dealId",
    "grupo": null,
    "papeis": [],
@@ -44410,7 +44410,7 @@
    "resolve_para": "src/pages/crm/CrmDealDetailPage.tsx"
   },
   {
-   "rotulo": "CRM - Negocios",
+   "rotulo": "CRM — negócios",
    "destino": "/crm/negocios",
    "grupo": null,
    "papeis": [],
