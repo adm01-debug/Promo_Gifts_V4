@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8d773553b026f3665db7982bd018853fb962a4d0",
+  "sha": "644a66efa5a0e4d81fb38b42bbe39caa9c8e6891",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 03:31 UTC",
+  "generated_at": "2026-12-29 03:55 UTC",
   "files_total": 13335,
   "code_files": 11008,
   "code_lines": 1577103
@@ -606277,10 +606277,19 @@
   }
  },
  "git": {
-  "sha": "8d773553b026f3665db7982bd018853fb962a4d0",
+  "sha": "644a66efa5a0e4d81fb38b42bbe39caa9c8e6891",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "644a66e",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "docs(edge-deploy-log): recibo do deploy — run 52158688927 (#6096)",
+    "files": [
+     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
+    ]
+   },
    {
     "sha": "8d77355",
     "date": "2026-12-29",
@@ -606886,23 +606895,6 @@
      "supabase/rollbacks/20270102130000_rollback.sql",
      "supabase/rollbacks/20270102140000_rollback.sql",
      "supabase/rollbacks/20270102150000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "102ba1a",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(migrations): quatro migrations de pendencias e o gate de linter (#5994)",
-    "files": [
-     "scripts/check-supabase-linter.mjs",
-     "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-     "supabase/migrations/20261226130000_modelos_de_notificacao_voltam_de_archive.sql",
-     "supabase/migrations/20261227090000_linter_views_e_backups.sql",
-     "supabase/migrations/20261227140000_fecha_backups_e_view_do_aviso_supabase.sql",
-     "supabase/rollbacks/20261226120000_rollback.sql",
-     "supabase/rollbacks/20261226130000_rollback.sql",
-     "supabase/rollbacks/20261227090000_rollback.sql",
-     "supabase/rollbacks/20261227140000_rollback.sql"
     ]
    }
   ],

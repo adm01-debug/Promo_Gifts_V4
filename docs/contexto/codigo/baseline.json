@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8d773553b026f3665db7982bd018853fb962a4d0",
+  "commit": "644a66efa5a0e4d81fb38b42bbe39caa9c8e6891",
   "branch": "main",
-  "data_commit": "2026-12-29T03:27:16Z",
+  "data_commit": "2026-12-29T00:48:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "644a66ef",
+    "data": "2026-12-29",
+    "assunto": "docs(edge-deploy-log): recibo do deploy — run 52158688927 (#6096)"
+   },
    {
     "sha": "8d773553",
     "data": "2026-12-29",
@@ -126,18 +131,13 @@
     "sha": "5df7f407",
     "data": "2026-12-26",
     "assunto": "feat(quotes): regras comerciais do orcamento (#6015)"
-   },
-   {
-    "sha": "ddd9c3e1",
-    "data": "2026-12-26",
-    "assunto": "feat(quotes): botao de enviar orcamento ao cliente com cadencia (#6012)"
    }
   ],
   "arquivos_mudados_7d": 739,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 559
+    "mudancas": 556
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 33
+    "mudancas": 32
    },
    {
     "arquivo": "package.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 271
+    "commits": 270
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 15
+    "commits": 16
    },
    {
     "autor": "dependabot[bot]",
