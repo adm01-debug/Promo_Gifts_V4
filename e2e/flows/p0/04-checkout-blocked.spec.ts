@@ -24,7 +24,7 @@ test.describe("P0 — Checkout bloqueado", () => {
       }),
     );
     await page.goto("/carrinhos");
-    const acionavel = page.locator(Sel.app.errorBanner).or(page.locator(Sel.app.toast));
+    const acionavel = page.locator(Sel.app.errorOrDenied).or(page.locator(Sel.app.toast));
     await expect(acionavel.first()).toBeVisible({ timeout: 20_000 });
   });
 });

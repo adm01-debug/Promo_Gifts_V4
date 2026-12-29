@@ -57,7 +57,8 @@ export interface AuthzEntry {
 export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // ---------------- Públicas por design ----------------
   "cors-audit": { category: "dev", rationale: "Auditoria CORS — dev only via shared-authorize" },
-  "contract-check": { category: "dev", rationale: "Verificação de contrato das bridges internas — dev only via shared-authorize" },
+  "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos - assinatura HMAC, recusa POST sem assinatura valida", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-despachante": { category: "public", rationale: "Despachante do barramento de eventos - chamado por cron, autentica por segredo compartilhado", enforcedBy: "custom", skipAnonBypassTest: true },
   "image-proxy": { category: "public", rationale: "Proxy de imagens (anti-hotlink CDN externos)" },
   "cnpj-lookup": { category: "public", rationale: "Lookup CNPJ via API pública" },
   "health-check": { category: "public", rationale: "Health endpoint para uptime monitors" },
@@ -70,17 +71,16 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "materials-api": { category: "public", rationale: "Catálogo de materiais público" },
   "product-webhook": { category: "public", rationale: "Webhook de produto — HMAC inline", enforcedBy: "custom", skipAnonBypassTest: true },
   "webhook-inbound": { category: "public", rationale: "Webhook inbound — assinatura HMAC", enforcedBy: "custom", skipAnonBypassTest: true },
-  "eventos-despachante": { category: "public", rationale: "Despachante da outbox do barramento de eventos ? autenticado por x-cron-secret conferido no banco (eventos_cron_valido); verify_jwt desligado de prop?sito", enforcedBy: "custom", skipAnonBypassTest: true },
   "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos — assinatura HMAC, recusa POST sem assinatura válida", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-despachante": { category: "public", rationale: "Despachante do barramento — chamado só pelo cron com x-cron-secret conferido na RPC eventos_cron_valido; verify_jwt false", enforcedBy: "custom", skipAnonBypassTest: true },
   "semantic-search": { category: "public", rationale: "Busca semântica — rate-limited, sem dados sensíveis", skipAnonBypassTest: true },
   "detect-new-device": { category: "public", rationale: "Detecção de novo dispositivo no login" },
   "dropbox-list": { category: "public", rationale: "Listagem Dropbox — token público" },
   "elevenlabs-scribe-token": { category: "public", rationale: "Token temporário para ElevenLabs scribe" },
   "elevenlabs-tts": { category: "public", rationale: "TTS público via ElevenLabs" },
   "check-login": { category: "public", rationale: "Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn()", skipAnonBypassTest: true },
-  "notify-quote-client-response": { category: "public", rationale: "Portal público de aprovação: recebe só o token de aprovação e só publica se ele já foi respondido; assina o envelope com HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET e não devolve dado sensível", enforcedBy: "custom", skipAnonBypassTest: true },
   // ---------------- Autenticadas (JWT obrigatório) ----------------
-  "quotes-lifecycle": { category: "authenticated", rationale: "Ações do vendedor no orçamento — JWT via helper compartilhado; dono, equipe e papel conferidos no banco em nome da pessoa da sessão", enforcedBy: "custom" },
+  "quotes-lifecycle": { category: "authenticated", rationale: "Porta de servidor da conversão de orçamento em pedido (RPC service_role-only). Exige JWT válido (validado no Auth) e a RPC revalida dono/gestão em cada escrita. Rate-limit por IP", enforcedBy: "custom", skipAnonBypassTest: true },
   "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para o vendedor escolher no envio do orcamento; exige JWT valido via authenticateRequest e repassa a chave entre sistemas (QUOTE_SYNC_API_KEY) ao Champions — nada e gravado aqui" },
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
@@ -154,9 +154,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "intelligence-substitute-applied": { category: "authenticated", rationale: "Telemetria de substituição — JWT obrigatório via helper compartilhado", enforcedBy: "custom" },
   "magazine-import-local": { category: "authenticated", rationale: "Import do próprio usuário com JWT e RLS", enforcedBy: "custom" },
   "product-visual-search": { category: "scoped", rationale: "JWT de usuário (bypass de simulação removido em T38)", enforcedBy: "custom" },
-  "champions-cadencias": { category: "authenticated", rationale: "Lista de cadências para o vendedor logado — JWT via helper compartilhado", enforcedBy: "custom" },
   "quote-sync-promo-champions": { category: "authenticated", rationale: "JWT e ownership do orçamento antes do sync", enforcedBy: "custom" },
-  "champions-cadencias": { category: "authenticated", rationale: "Proxy de cad?ncias do Champions ? exige JWT via authenticateRequest antes de repassar ao servi?o externo", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
   "magazine-public-view": { category: "public", rationale: "Leitura por public_token publicado", enforcedBy: "custom", skipAnonBypassTest: true },
@@ -190,7 +188,6 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "hash-product-images": { category: "service", rationale: "Hash perceptual de imagens — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "audit-suite": { category: "dev", rationale: "Suite de auditoria — authorize(dev) + finally cleanup (E022/E023)" },
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },
-  "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para a tela de envio do orcamento: valida o JWT antes de usar a chave entre sistemas", enforcedBy: "custom" },
   "dp-colaboradores-bridge": { category: "authenticated", rationale: "Lista reduzida de colaboradores do Departamento Pessoal (promo_colaboradores_publicos, sem CPF/salário/banco): exige Bearer e valida com auth.getUser() antes de usar a chave do DP", enforcedBy: "custom" },
 
   // ---------------- Utilitarios de diagnostico (dev/CI, Lovable 2026-06-19; renomeados de test-* em 2026-12-13) ----------------

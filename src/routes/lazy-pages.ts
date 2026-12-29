@@ -246,6 +246,10 @@ export const MagazineEditorPage = lazyWithRetry(
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
 export const QuoteApprovalPage = lazyWithRetry(() => import('@/pages/public/QuoteApprovalPage'));
+// Aviso único dos endereços de link público encerrados (orçamento, kit).
+export const LinkIndisponivelPage = lazyWithRetry(
+  () => import('@/pages/public/LinkIndisponivelPage'),
+);
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
 );

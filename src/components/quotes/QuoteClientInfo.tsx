@@ -7,7 +7,6 @@
 import { Building2, CreditCard, Mail, MapPin, Phone, User, UserPlus } from 'lucide-react';
 import { qvType, qvSpacing } from './quote-view-typography';
 import { SectionEyebrow } from './SectionEyebrow';
-import { QuoteApprovalLinkButton } from './QuoteApprovalLinkButton';
 import {
   QuoteIssuerCompanySelect,
   type QuoteIssuerCompanySelectProps,
@@ -19,10 +18,6 @@ interface QuoteClientInfoProps {
   clientEmail?: string | null;
   clientPhone?: string | null;
   clientCnpj?: string;
-  /** Quando informado, habilita o link público de aprovação para o cliente. */
-  quoteId?: string;
-  quoteNumber?: string | null;
-  quoteStatus?: string | null;
   /** DD-133: escolha da empresa que vai faturar. Ausente = seletor não aparece. */
   issuerCompany?: QuoteIssuerCompanySelectProps;
 }
@@ -33,9 +28,6 @@ export function QuoteClientInfo({
   clientEmail,
   clientPhone,
   clientCnpj,
-  quoteId,
-  quoteNumber,
-  quoteStatus,
   issuerCompany,
 }: QuoteClientInfoProps) {
   return (
@@ -104,16 +96,6 @@ export function QuoteClientInfo({
         )}
       </div>
       {issuerCompany && <QuoteIssuerCompanySelect {...issuerCompany} />}
-      {quoteId && (
-        <div className="md:col-span-2 print:hidden">
-          <QuoteApprovalLinkButton
-            quoteId={quoteId}
-            quoteNumber={quoteNumber}
-            clientName={clientName}
-            status={quoteStatus}
-          />
-        </div>
-      )}
     </section>
   );
 }
