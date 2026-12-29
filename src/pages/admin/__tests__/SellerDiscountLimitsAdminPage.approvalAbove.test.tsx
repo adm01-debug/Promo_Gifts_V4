@@ -73,8 +73,7 @@ vi.mock('@/integrations/supabase/client', () => ({
                 },
                 error: null,
               }),
-          }),
-          update: (patch: unknown) => {
+          }),          update: (patch: unknown) => {
             rulesUpdateMock(patch);
             return {
               eq: () => ({ select: () => Promise.resolve({ data: rulesUpdateRows, error: null }) }),

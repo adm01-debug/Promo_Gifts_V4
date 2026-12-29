@@ -5,7 +5,7 @@
  * Mudou o escopo (pelo formulário, undo/redo ou backup) → volta a pendente. Preço
  * recalculado pela RPC não muda o escopo e não invalida a revisão.
  */
-import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { getKitItemLineId, type KitItem } from '@/lib/kit-builder';
 import type { KitItemPersonalization, KitPersonalization } from '@/lib/kit-builder/types';
 
@@ -46,14 +46,27 @@ interface ReviewState {
   everReviewed: boolean;
 }
 
+/** A paleta nunca passa da quantidade de cores que a técnica aceita. */
+function trimPalette(config: KitItemPersonalization): KitItemPersonalization {
+  const { artworkColors, colors } = config;
+  if (!colors || !artworkColors || artworkColors.length <= colors) return config;
+  return { ...config, artworkColors: artworkColors.slice(0, colors) };
+}
+
 const NOT_REVIEWED: ReviewState = { reviewed: false, everReviewed: false };
 
 export function usePersonalizationReview(
   personalization: KitPersonalization,
   setPersonalization: Dispatch<SetStateAction<KitPersonalization>>,
   selectedItems: KitItem[],
+  /** A etapa está na tela: continua navegável depois de sair dela (ex.: "Trocar item"). */
+  visiting = false,
 ) {
   const [review, setReview] = useState<ReviewState>(NOT_REVIEWED);
+  useEffect(() => {
+    if (!visiting) return;
+    setReview((current) => (current.everReviewed ? current : { ...current, everReviewed: true }));
+  }, [visiting]);
 
   const invalidateIf = useCallback((changed: boolean) => {
     if (!changed) return;
@@ -62,20 +75,8 @@ export function usePersonalizationReview(
   const markReviewed = useCallback(() => setReview({ reviewed: true, everReviewed: true }), []);
   const resetReview = useCallback(() => setReview(NOT_REVIEWED), []);
 
-  /**
-   * Trocar para uma tecnica com menos cores corta a paleta junto: sobrar cor
-   * sem espaco na tecnica faria a arte ser recusada na producao.
-   */
-  const limitArtworkColors = (config: KitItemPersonalization): KitItemPersonalization => {
-    const limite = Number.isFinite(config.colors) ? Number(config.colors) : 0;
-    if (!config.artworkColors || limite <= 0) return config;
-    if (config.artworkColors.length <= limite) return config;
-    return { ...config, artworkColors: config.artworkColors.slice(0, limite) };
-  };
-
   const setItemPersonalization = useCallback(
     (itemId: string, config: KitItemPersonalization) => {
-      config = limitArtworkColors(config);
       const selectedItem =
         selectedItems.find((item) => getKitItemLineId(item) === itemId) ??
         selectedItems.find((item) => item.id === itemId);
@@ -86,7 +87,7 @@ export function usePersonalizationReview(
         ...prev,
         items: {
           ...prev.items,
-          [canonicalLineId]: config,
+          [canonicalLineId]: trimPalette(config),
         },
       }));
     },
@@ -95,9 +96,8 @@ export function usePersonalizationReview(
 
   const setBoxPersonalization = useCallback(
     (config: KitItemPersonalization) => {
-      config = limitArtworkColors(config);
       invalidateIf(personalizationScopeChanged(personalization.box, config));
-      setPersonalization((prev) => ({ ...prev, box: config }));
+      setPersonalization((prev) => ({ ...prev, box: trimPalette(config) }));
     },
     [personalization.box, invalidateIf, setPersonalization],
   );

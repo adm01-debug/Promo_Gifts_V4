@@ -48,10 +48,19 @@ export async function handleDownloadPDF(
  * em 07/05 (FT-022).
  */
 export function buildWhatsAppUrl(quote: Quote, quoteLink: string | null): string {
+  // Item ainda sem preço fechado não entra no total: a mensagem precisa dizer isso ao cliente.
+  const hasPendingItem = (quote.items ?? []).some(
+    (item) => item.price_status === 'a_confirmar' || item.sourced_item_id != null,
+  );
+  const totalLine = hasPendingItem
+    ? quote.total > 0
+      ? `💰 Valor Total: *${formatCurrency(quote.total)}* (sem o item em confirmação)`
+      : '💰 Valor Total: *valor em confirmação*'
+    : `💰 Valor Total: *${formatCurrency(quote.total || 0)}*`;
   const lines = [
     `📋 *Proposta Comercial ${quote.quote_number || ''}*`,
     '',
-    `💰 Valor Total: *${formatCurrency(quote.total || 0)}*`,
+    totalLine,
   ];
   if (quote.valid_until) {
     lines.push(

@@ -83,7 +83,7 @@ export default function MfaPendenciasPage() {
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Não foi possível carregar</AlertTitle>
           <AlertDescription>
-            {error.message}. Se a mensagem citar permissão, a migration 20261226090000 ainda não foi
+            {sanitizeError(error)}. Se a mensagem citar permissão, a migration 20261226090000 ainda não foi
             aplicada neste ambiente.
           </AlertDescription>
         </Alert>

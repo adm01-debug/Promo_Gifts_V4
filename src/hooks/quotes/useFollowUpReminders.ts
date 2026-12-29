@@ -2,8 +2,8 @@
  * Lembretes de follow-up do vendedor, lidos de `public.follow_up_reminders`.
  *
  * O cron `quote-followup-reminders` (job 258, diário às 09:17) grava um lembrete
- * por orçamento enviado há 2+ dias que o cliente não abriu (`no_view`) ou abriu e
- * não respondeu (`no_response`). A tabela já tinha 154 lembretes e nenhuma tela,
+ * por orçamento enviado há 2+ dias sem resposta do cliente (`no_view`) ou, em
+ * registro antigo, visto e sem resposta (`no_response`). A tabela já tinha 154 lembretes e nenhuma tela,
  * hook ou edge function lia — o vendedor nunca viu nada disso.
  *
  * A policy `Users can manage own reminders` é FOR ALL para `authenticated` com
@@ -13,6 +13,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { useAuth } from '@/contexts/AuthContext';
 import { dbInvoke, dbInvokeDelete, dbInvokeSingle } from '@/lib/db/postgrest';
 
 const SELECT =
@@ -127,11 +128,44 @@ export function useFollowUpReminders() {
   });
 }
 
-/** Concluir, reabrir e excluir lembrete. Quem cria é o cron `quote-followup-reminders`. */
-/**
- * `Novo lembrete` dentro de um orcamento: agenda o retorno na data escolhida.
- * O servidor preenche `user_id`; `reminder_date` e o nome real da coluna.
- */
+export interface NewFollowUpReminder {
+  quoteId: string;
+  /** `AAAA-MM-DD`, como sai do campo de data. */
+  date: string;
+  title: string;
+  notes: string;
+}
+
+/** Lembrete agendado à mão pelo vendedor, às 9h do dia escolhido. */
+export function useCreateFollowUpReminder() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({ quoteId, date, title, notes }: NewFollowUpReminder) => {
+      if (!user) throw new Error('Sessão expirada');
+      await dbInvokeSingle({
+        table: 'follow_up_reminders',
+        operation: 'insert',
+        data: {
+          quote_id: quoteId,
+          seller_id: user.id,
+          reminder_type: 'manual',
+          scheduled_for: new Date(`${date}T09:00:00`).toISOString(),
+          title: title.trim(),
+          notes: notes.trim() || null,
+        },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY });
+      toast.success('Lembrete criado');
+    },
+    onError: () => toast.error('Não foi possível criar o lembrete'),
+  });
+}
+
+/** Concluir, reabrir e excluir lembrete. O cron `quote-followup-reminders` cria os automáticos. */
 export function useFollowUpReminderMutations() {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY });
@@ -150,9 +184,9 @@ export function useFollowUpReminderMutations() {
     },
     onSuccess: (_data, { completed }) => {
       invalidate();
-      toast.success(completed ? 'Follow-up concluido' : 'Follow-up reaberto');
+      toast.success(completed ? 'Follow-up concluído' : 'Follow-up reaberto');
     },
-    onError: () => toast.error('Nao foi possivel atualizar o follow-up'),
+    onError: () => toast.error('Não foi possível atualizar o follow-up'),
   });
 
   const remove = useMutation({
@@ -161,42 +195,10 @@ export function useFollowUpReminderMutations() {
     },
     onSuccess: () => {
       invalidate();
-      toast.success('Follow-up excluido');
+      toast.success('Follow-up excluído');
     },
-    onError: () => toast.error('Nao foi possivel excluir o follow-up'),
+    onError: () => toast.error('Não foi possível excluir o follow-up'),
   });
 
   return { setCompleted, remove };
 }
-
-
-export function useCreateFollowUpReminder() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: {
-      quoteId: string;
-      date: string;
-      title: string;
-      notes?: string;
-    }) => {
-      await dbInvokeSingle({
-        table: 'follow_up_reminders',
-        operation: 'insert',
-        data: {
-          quote_id: input.quoteId,
-          reminder_date: input.date,
-          reminder_type: 'quote',
-          title: input.title,
-          description: input.notes?.trim() || null,
-        },
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ['follow-up-reminders-cards'] });
-      toast.success('Retorno agendado');
-    },
-    onError: () => toast.error('Nao foi possivel agendar o retorno'),
-  });
-}
-

@@ -19,7 +19,6 @@ import {
   HelpCircle,
   Sparkles,
   Pencil,
-  MessagesSquare,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -39,6 +38,10 @@ import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import { FavoriteToggleButton } from './FavoriteToggleButton';
 import { BoxAdvancedFilters } from './BoxAdvancedFilters';
+import {
+  buildCommercialInquiryMessage,
+  buildCommercialInquiryUrl,
+} from '@/lib/kit-builder/commercial-inquiry';
 import { useIsMobile } from '@/hooks/ui/use-mobile';
 import {
   formatVolume,
@@ -101,23 +104,6 @@ export function BoxSelector({
   useEffect(() => {
     setSearchValue(filters.search || '');
   }, [filters.search]);
-
-  const handleTalkToSales = () => {
-    const lines: string[] = [];
-    lines.push(`*${kitName?.trim() || 'Kit personalizado'}*`);
-    lines.push('');
-    kitItems.forEach((item) => {
-      lines.push(`\u2022 ${item.quantity}x ${item.name}`);
-    });
-    lines.push('');
-    lines.push(`Total: ${kitItemsQuantity} itens`);
-    if (boxes.length === 0) {
-      lines.push(
-        'Observa\u00e7\u00e3o: nenhuma caixa est\u00e1 dispon\u00edvel com os filtros atuais.',
-      );
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
-  };
 
   const handleSearchChange = (value: string) => {
     setSearchValue(value);
@@ -292,6 +278,20 @@ export function BoxSelector({
     filters.boxType,
     filters.finish,
   ].filter(Boolean).length;
+
+  /**
+   * "Falar com o comercial" sem caixa compatível: abre o WhatsApp com a composição do kit,
+   * em vez de mandar o cliente para uma lista de orçamentos vazia.
+   */
+  const handleTalkToSales = () => {
+    const mensagem = buildCommercialInquiryMessage({
+      kitName,
+      items: kitItems.map((item) => ({ name: item.name, quantity: item.quantity })),
+      // A lista já está filtrada: o que o cliente vê é o que ele não encontrou.
+      reason: 'no-boxes-available',
+    });
+    window.open(buildCommercialInquiryUrl(mensagem), '_blank', 'noopener,noreferrer');
+  };
 
   const clearAdvancedFilters = () => {
     onFiltersChange({
@@ -583,6 +583,10 @@ export function BoxSelector({
                   Limpar filtros
                 </Button>
               )}
+              {/* Sem caixa compatível o cliente não fica sem saída: leva a composição ao comercial. */}
+              <Button variant="outline" size="sm" className="mt-2" onClick={handleTalkToSales}>
+                Falar com o comercial
+              </Button>
             </div>
           ) : (
             <div
@@ -895,15 +899,6 @@ export function BoxSelector({
                   <strong className="text-foreground">{Math.round(kitItemsVolume)} cm³</strong>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full gap-1.5 text-xs"
-                onClick={handleTalkToSales}
-              >
-                <MessagesSquare className="h-3.5 w-3.5" />
-                Falar com o comercial
-              </Button>
             </div>
           )}
 

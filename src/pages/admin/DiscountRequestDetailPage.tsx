@@ -196,6 +196,7 @@ export default function DiscountRequestDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
+              <DiscountMarginAlert quoteId={data.quote_id} />
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Metric label="Vendedor" value={sellerLabel} />
                 <Metric

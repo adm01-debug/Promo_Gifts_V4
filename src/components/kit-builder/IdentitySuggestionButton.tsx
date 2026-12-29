@@ -3,12 +3,9 @@
  * tag+cor+ícone. Usado quando a identidade está vazia ou genérica.
  */
 import { useEffect, useState } from 'react';
-import {
-  Package, Sparkles, Check, X, Loader2,
-  Gift, Heart, Star, Crown, Briefcase, Coffee, Laptop, Leaf, Trophy, Users, Rocket,
-  type LucideIcon,
-} from 'lucide-react';
+import { Sparkles, Check, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getKitIdentitySuggestionIcon } from '@/components/kit-library/kit-template-icons';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useKitIdentitySuggestion } from '@/hooks/kit-builder';
@@ -22,21 +19,11 @@ interface Props {
   onApply: (identity: Partial<KitIdentity>) => void;
 }
 
-/** Lookup estatico dos icones do PRESET_ICONS - evita namespace import. */
-const ICON_MAP: Record<string, LucideIcon | undefined> = {
-  Package, Gift, Heart, Star, Crown, Sparkles,
-  Briefcase, Coffee, Laptop, Leaf, Trophy, Users, Rocket,
-};
-
-function getIcon(name: string): LucideIcon {
-  return ICON_MAP[name] ?? Package;
-}
-
 export function IdentitySuggestionButton({ kitName, items, description, current, onApply }: Props) {
   const { suggest, suggestion, isLoading, clear } = useKitIdentitySuggestion();
   const [dismissed, setDismissed] = useState(false);
 
-  // Kit vazio ("Novo kit"): a sugestao e o "dispensar" do anterior nao valem.
+  // Kit zerado ("Novo kit"): a sugestão e o "dispensar" do anterior não valem.
   const isBlank = !kitName.trim() && items.length === 0;
   useEffect(() => {
     if (!isBlank) return;
@@ -67,7 +54,7 @@ export function IdentitySuggestionButton({ kitName, items, description, current,
     );
   }
 
-  const Icon = getIcon(suggestion.icon);
+  const Icon = getKitIdentitySuggestionIcon(suggestion.icon);
   return (
     <Card className="animate-fade-in border-primary/40 bg-primary/5">
       <CardContent className="space-y-2 p-3">

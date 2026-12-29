@@ -1,12 +1,11 @@
 import { getKitValidationIssues } from '@/lib/kit-builder/validate-composition';
-import { rehydrateKitDimensions } from '@/lib/kit-builder/rehydrate-dimensions';
 /**
  * Kit Builder Hook
  * Gerencia o estado completo do montador de kits
  * Queries are isolated in useKitBuilderQueries to prevent React fiber corruption.
  */
 
-import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import {
   type KitBox,
@@ -35,7 +34,9 @@ import {
   replaceKitItemLine,
   carryPersonalizationToReplacement,
 } from '@/lib/kit-builder/replace-item';
+import { filterAndSortKitItems } from '@/lib/kit-builder/item-filters';
 import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-composition';
+import { withKitCompatibility } from '@/lib/kit-builder/with-compatibility';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
@@ -43,10 +44,13 @@ import {
   canAdvanceFromStep,
   canGoToStep,
   firstStepMissingSelection,
+  getReviewBlockingStep,
   getWizardSteps,
   type StepAdvanceContext,
 } from '@/hooks/kit-builder/wizard-navigation';
 import { usePersonalizationReview } from '@/hooks/kit-builder/personalization-review';
+import { rehydrateKitDimensions } from '@/lib/kit-builder/rehydrate-dimensions';
+import { toLinePersonalization } from '@/lib/kit-builder/line-personalization';
 
 // ============================================
 // HOOK PRINCIPAL
@@ -54,17 +58,18 @@ import { usePersonalizationReview } from '@/hooks/kit-builder/personalization-re
 
 interface UseKitBuilderOptions {
   initialFlow?: KitBuilderFlow;
+  /** Falso na tela inicial: o catálogo inteiro só é baixado quando vai ser usado. */
+  catalogEnabled?: boolean;
 }
 
-export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOptions = {}) {
+export function useKitBuilder({
+  initialFlow = 'box-first',
+  catalogEnabled = true,
+}: UseKitBuilderOptions = {}) {
   // Estado do kit
   const [kitName, setKitName] = useState('');
   const [kitType, setKitType] = useState<KitType>('montado');
   const [selectedBox, setSelectedBox] = useState<KitBox | null>(null);
-  /** Linha que vai sair na troca, para o catalogo avaliar o substituto no lugar dela. */
-  const [replaceLineId, setReplaceLineId] = useState<string | null>(null);
-  /** Ja esteve na personalizacao: a etapa fica alcancavel mesmo sem configuracao preenchida. */
-  const personalizationVisitedRef = useRef(false);
   const [selectedItems, setSelectedItems] = useState<KitItem[]>([]);
   const [personalization, setPersonalization] = useState<KitPersonalization>({
     box: { enabled: false },
@@ -94,7 +99,12 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setItemPersonalization,
     setBoxPersonalization,
     replacePersonalization,
-  } = usePersonalizationReview(personalization, setPersonalization, selectedItems);
+  } = usePersonalizationReview(
+    personalization,
+    setPersonalization,
+    selectedItems,
+    currentStep === 'personalization',
+  );
   const [kitOrigin, setKitOrigin] = useState<KitOrigin | undefined>(undefined);
 
   // Queries isoladas em hook separado
@@ -113,35 +123,42 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     itemFilters,
     setBoxFilters,
     setItemFilters,
-  } = useKitBuilderQueries();
+  } = useKitBuilderQueries(catalogEnabled);
+  /** Linha que está sendo trocada: não ocupa espaço na conta do substituto. */
+  const [replaceLineId, setReplaceLineId] = useState<string | null>(null);
 
   // ============================================
   // CÁLCULOS DERIVADOS
   // ============================================
 
+  // Kit salvo antes da marca de medidas: confere no catálogo atual.
+  const kitItems = useMemo(
+    () => rehydrateKitDimensions(selectedItems, completeItemCatalog),
+    [selectedItems, completeItemCatalog],
+  );
+  const kitBox = useMemo(
+    () => selectedBox && (rehydrateKitDimensions([selectedBox], completeBoxCatalog)[0] ?? null),
+    [selectedBox, completeBoxCatalog],
+  );
+
   const kitState = useMemo((): KitState => {
-    const totalItemsVolume = calculateTotalItemsVolume(selectedItems);
-    const boxVolume = selectedBox?.internalVolume || 0;
-    const usableVolume = selectedBox ? calculateUsableVolume(selectedBox) : 0;
+    const totalItemsVolume = calculateTotalItemsVolume(kitItems);
+    const boxVolume = kitBox?.internalVolume || 0;
+    const usableVolume = kitBox ? calculateUsableVolume(kitBox) : 0;
     const availableVolume = Math.max(0, usableVolume - totalItemsVolume);
     const volumeUsagePercent = calculateVolumeUsagePercent(totalItemsVolume, boxVolume);
 
     const { totalWeightGrams: totalWeight, itemsWeightGrams: itemsWeight } = summarizeKitWeight(
-      selectedItems,
-      selectedBox,
+      kitItems,
+      kitBox,
     );
 
-    const pricing = calculateTotalKitPrice(
-      selectedBox,
-      selectedItems,
-      personalization,
-      kitQuantity,
-    );
+    const pricing = calculateTotalKitPrice(kitBox, kitItems, personalization, kitQuantity);
 
     const validationIssues = getKitValidationIssues({
       name: kitName,
-      box: selectedBox,
-      items: selectedItems,
+      box: kitBox,
+      items: kitItems,
       personalization,
       kitQuantity,
       volumeUsagePercent,
@@ -153,8 +170,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       name: kitName,
       kitType,
       origin: kitOrigin,
-      box: selectedBox,
-      items: selectedItems,
+      box: kitBox,
+      items: kitItems,
       personalization,
       identity,
       notes,
@@ -174,43 +191,21 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     kitName,
     kitType,
     kitOrigin,
-    selectedBox,
-    selectedItems,
+    kitBox,
+    kitItems,
     personalization,
     kitQuantity,
     identity,
     notes,
   ]);
 
-  /**
-   * Revisao do kit: a personalizacao conta como vista assim que qualquer parte
-   * dela tem gravacao ligada. O "visto" por clique em Continuar nao sobrevive a
-   * troca de etapa (volta de "Trocar item") nem a mudanca de percurso, e o
-   * vendedor ficava preso sem chegar ao resumo de um kit que ja estava pronto.
-   * Kit salvo antigo importa a personalizacao sem ter passado pela tela.
-   */
-  const personalizationTouched = useMemo(() => {
-    const items = Object.values(personalization.items ?? {});
-    if (items.some((config) => config?.enabled)) return true;
-    return Boolean(personalization.box?.enabled);
-  }, [personalization]);
-  const personalizationSeen = personalizationReviewed || personalizationTouched;
-  const personalizationSeenRef = useRef(personalizationSeen);
-  useEffect(() => {
-    if (personalizationSeen) personalizationSeenRef.current = true;
-  }, [personalizationSeen]);
-  const resetPersonalizationSeen = useCallback(() => {
-    personalizationSeenRef.current = false;
-    resetReview();
-  }, [resetReview]);
-
   const completedSteps = useMemo((): KitBuilderStep[] => {
     const steps: KitBuilderStep[] = [];
     if (selectedBox) steps.push('box');
     if (selectedItems.length > 0) steps.push('items');
-    if (personalizationSeenRef.current) steps.push('personalization');
+    if (personalizationReviewed) steps.push('personalization');
     return steps;
-  }, [selectedBox, selectedItems.length, personalizationSeen]);
+  }, [selectedBox, selectedItems.length, personalizationReviewed]);
 
   const stepAdvanceContext = useMemo(
     (): StepAdvanceContext => ({
@@ -544,26 +539,14 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   const goToStep = useCallback(
     (step: KitBuilderStep) => {
       // Personalização já revisada segue navegável mesmo pendente (ex.: volta de "Trocar item").
-      // O resumo nao tem edicao propria: abrir para conferir o que foi montado e
-      // possivel assim que a base do kit (caixa e itens) existe; o proprio resumo
-      // mostra o que falta. Sem isso o atalho "Revisar" fica inerte.
-      const basePronta = step === 'summary' && kitState.box != null && kitState.items.length > 0;
-      // Atalhos "Corrigir"/"Revisar" (checklist) precisam alcancar a personalizacao
-      // enquanto ela ainda esta pendente: abrir para ver o que falta e o caminho
-      // normal depois que caixa e itens ja existem.
-      const baseParaPersonalizar = kitState.box != null && kitState.items.length > 0;
       const reachable =
         canGoToStep(step, currentStep, completedSteps, flow) ||
-        (step === 'personalization' && baseParaPersonalizar) ||
-        basePronta;
+        (step === 'personalization' && personalizationEverReviewed) ||
+        (step === 'summary' && !getReviewBlockingStep(flow, stepAdvanceContext));
       if (!reachable) return;
       setCurrentStep(step);
-      // Entrar e sair do passo (ex.: "Trocar item") nao pode prende-lo nas etapas
-      // anteriores: um passo ja alcancado fica alcancavel pelo resto do fluxo.
-      if (step === 'personalization') personalizationVisitedRef.current = true;
-
     },
-    [completedSteps, currentStep, flow, personalizationEverReviewed, kitState, markReviewed],
+    [completedSteps, currentStep, flow, personalizationEverReviewed, stepAdvanceContext],
   );
 
   const nextStep = useCallback(() => {
@@ -603,8 +586,9 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setNotes('');
     setIdentity({ color: '#3B82F6', icon: 'Package', tag: '', description: '', isFavorite: false });
     resetReview();
+    setKitOrigin(undefined);
     setCurrentStep(flow === 'items-first' ? 'items' : 'box');
-  }, [flow, resetPersonalizationSeen]);
+  }, [flow, resetReview]);
 
   const startNewFlow = useCallback(
     (nextFlow: KitBuilderFlow, origin?: KitOrigin) => {
@@ -627,23 +611,17 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       setFlow(nextFlow);
       setCurrentStep(nextFlow === 'items-first' ? 'items' : 'box');
     },
-    [resetPersonalizationSeen],
+    [resetReview],
   );
 
-  /**
-   * Troca a ordem das etapas sem perder caixa nem itens. `startNewFlow` limpa o
-   * kit de proposito (proposta nova), entao nao serve para reordenar um kit em
-   * montagem: aqui so o fluxo e o passo mudam.
-   */
-  const switchFlow = useCallback(
-    (nextFlow: KitBuilderFlow) => {
-      // Trocar o percurso recomeca a sequencia de etapas: preservar a etapa atual
-      // deixaria a tela parada no meio de uma ordem que a pessoa acabou de mudar.
-      setFlow(nextFlow);
-      setCurrentStep(getWizardSteps(nextFlow)[0]);
-    },
-    [],
-  );
+  /** Muda só a ordem das etapas: caixa, itens e personalização ficam no kit. */
+  const switchFlow = useCallback((nextFlow: KitBuilderFlow) => {
+    setFlow(nextFlow);
+    setCurrentStep((step) => {
+      if (step !== 'box' && step !== 'items') return step;
+      return nextFlow === 'items-first' ? 'items' : 'box';
+    });
+  }, []);
 
   /** Load a saved kit (from custom_kits JSONB snapshots) into the wizard */
   const loadKit = useCallback(
@@ -657,35 +635,16 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       identity?: KitIdentity;
       notes?: string;
       flow?: KitBuilderFlow;
+      /** Etapa gravada no rascunho; sem ela o kit abre no resumo. */
+      step?: KitBuilderStep;
+      origin?: KitOrigin;
     }) => {
       setKitName(data.name);
       setKitType(data.kitType);
-      // Kit salvo antes da marca `dimensionsKnown` traz medida estimada: com o
-      // catalogo em maos a linha adota a medida real (e a marca) atual.
-      const catalogItems = completeItemCatalog as KitItem[];
-      const catalogBoxes = completeBoxCatalog as KitBox[];
-      setSelectedBox(
-        data.box ? (rehydrateKitDimensions([data.box], catalogBoxes)[0] ?? data.box) : null,
-      );
-      const normalizedItems = rehydrateKitDimensions(
-        data.items.map(normalizeKitItemLine),
-        catalogItems,
-      );
-      // Gravacao gravada na chave antiga (id sem a variacao) passa para a linha
-      // canonica: manter as duas colocava a mesma gravacao em dobro.
-      const normalizedPersonalizations = {
-        ...(data.personalization || { box: { enabled: false }, items: {} }),
-      };
-      const migrated: Record<string, typeof normalizedPersonalizations.items[string]> = {};
-      normalizedItems.forEach((item) => {
-        const lineId = getKitItemLineId(item);
-        const config =
-          normalizedPersonalizations.items[lineId] ?? normalizedPersonalizations.items[item.id];
-        if (config) migrated[lineId] = config;
-      });
-      normalizedPersonalizations.items = migrated;
+      setSelectedBox(data.box);
+      const normalizedItems = data.items.map(normalizeKitItemLine);
       setSelectedItems(normalizedItems);
-      setPersonalization(normalizedPersonalizations);
+      setPersonalization(toLinePersonalization(data.personalization, normalizedItems));
       setKitQuantityState(
         Number.isSafeInteger(data.kitQuantity) && data.kitQuantity > 0 ? data.kitQuantity : 1,
       );
@@ -703,9 +662,11 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setFlow(data.flow);
       }
       markReviewed();
-      setCurrentStep('summary');
+      // Recarga de preços não traz origem: a que já está no kit fica.
+      if (data.origin) setKitOrigin(data.origin);
+      setCurrentStep(data.step ?? 'summary');
     },
-    [markReviewed, completeItemCatalog, completeBoxCatalog],
+    [markReviewed],
   );
 
   /**
@@ -714,26 +675,22 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
    */
   const restoreKitSnapshot = useCallback(
     (snap: KitSnapshot) => {
-      const nextFlow = snap.flow === 'box-first' || snap.flow === 'items-first' ? snap.flow : flow;
-      // Desfazer/restaurar pode trocar o percurso: se a etapa atual nao existe no
-      // novo percurso ou ficou sem a selecao que a habilita, volta para ela.
-      const steps = getWizardSteps(nextFlow);
-      const alvo = steps.includes(currentStep) ? currentStep : steps[0];
-      const proxima = firstStepMissingSelection(nextFlow, alvo, snap);
       setKitName(snap.name);
       setKitType(snap.kitType);
       setSelectedBox(snap.box);
       setSelectedItems(snap.items.map(normalizeKitItemLine));
-      if (proxima !== currentStep) setCurrentStep(proxima);
       replacePersonalization(snap.personalization ?? { box: { enabled: false }, items: {} });
       setKitQuantityState(
         Number.isSafeInteger(snap.kitQuantity) && snap.kitQuantity > 0 ? snap.kitQuantity : 1,
       );
       setNotes(snap.notes || '');
       if (snap.identity) setIdentity(snap.identity);
-      if (snap.flow === 'box-first' || snap.flow === 'items-first') setFlow(snap.flow);
+      if (snap.flow !== 'box-first' && snap.flow !== 'items-first') return;
+      setFlow(snap.flow);
+      if (snap.flow === flow) return;
+      setCurrentStep((step) => firstStepMissingSelection(snap.flow ?? flow, step, snap));
     },
-    [replacePersonalization, currentStep, flow],
+    [replacePersonalization, flow],
   );
 
   const applyAIComposition = useCallback(
@@ -748,6 +705,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setKitQuantityState(requestedQuantity);
       }
       resetReview();
+      setKitOrigin('ai');
       setFlow('items-first');
       setCurrentStep('items');
     },
@@ -772,7 +730,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       );
 
       setSelectedItems(merged.items);
-      resetPersonalizationSeen();
+      resetReview();
       return merged;
     },
     [resetReview, selectedBox, selectedItems],
@@ -782,72 +740,15 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   // FILTROS COM COMPATIBILIDADE
   // ============================================
 
-  const itemsWithCompatibility = useMemo(() => {
-    if (!selectedBox)
-      return availableItems.map((item) => ({
-        ...item,
-        compatibility: null as CompatibilityResult | null,
-      }));
+  const itemsWithCompatibility = useMemo(
+    () => withKitCompatibility(availableItems, selectedBox, selectedItems, replaceLineId),
+    [availableItems, selectedBox, selectedItems, replaceLineId],
+  );
 
-    // Troca em andamento: a linha que vai sair nao entra na conta do substituto,
-    // senao o catalogo mostra como "nao cabe" justamente o item que substitui.
-    const replaced = selectedItems.find((item) => getKitItemLineId(item) === replaceLineId);
-    const kept = replaced ? selectedItems.filter((item) => item !== replaced) : selectedItems;
-    return availableItems.map((item) => {
-      const compatibility = checkItemFits(item, selectedBox, kept, replaced?.quantity ?? 1);
-      return { ...item, compatibility };
-    });
-  }, [availableItems, selectedBox, selectedItems, replaceLineId]);
-
-  const filteredItems = useMemo(() => {
-    let items = itemsWithCompatibility;
-
-    if (itemFilters.onlyFitting) {
-      items = items.filter((item) => item.compatibility?.fits !== false);
-    }
-
-    if (itemFilters.maxVolume) {
-      items = items.filter((item) => item.volume <= (itemFilters.maxVolume || Infinity));
-    }
-
-    if (itemFilters.category) {
-      const categoryFilter = itemFilters.category.toLowerCase();
-      items = items.filter((item) => item.category?.toLowerCase().includes(categoryFilter));
-    }
-
-    if (itemFilters.material) {
-      const materialFilter = itemFilters.material.toLocaleLowerCase('pt-BR');
-      items = items.filter((item) =>
-        item.material?.toLocaleLowerCase('pt-BR').includes(materialFilter),
-      );
-    }
-
-    if (Number.isFinite(itemFilters.minPrice)) {
-      items = items.filter((item) => item.price >= (itemFilters.minPrice ?? 0));
-    }
-    if (Number.isFinite(itemFilters.maxPrice)) {
-      items = items.filter((item) => item.price <= (itemFilters.maxPrice ?? Infinity));
-    }
-
-    if (itemFilters.sort === 'price-asc') {
-      items = [...items].sort(
-        (a, b) =>
-          a.price - b.price || a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id),
-      );
-    }
-    if (itemFilters.sort === 'price-desc') {
-      items = [...items].sort(
-        (a, b) =>
-          b.price - a.price || a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id),
-      );
-    }
-    if (itemFilters.sort === 'name')
-      items = [...items].sort(
-        (a, b) => a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id),
-      );
-
-    return items;
-  }, [itemsWithCompatibility, itemFilters]);
+  const filteredItems = useMemo(
+    () => filterAndSortKitItems(itemsWithCompatibility, itemFilters),
+    [itemsWithCompatibility, itemFilters],
+  );
 
   // ============================================
   // RETURN
@@ -859,8 +760,6 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     kitQuantity,
     availableBoxes,
     availableItems: filteredItems,
-    replaceLineId,
-    setReplaceLineId,
     allAvailableBoxes: completeBoxCatalog,
     allAvailableItems: completeItemCatalog,
     isLoadingBoxes,
@@ -892,6 +791,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setIdentity,
     setNotes,
     setFlow,
+    setReplaceLineId,
     goToStep,
     nextStep,
     prevStep,

@@ -14,57 +14,45 @@ export function useKitProductParam(
   kitIdParam: string | null,
   addItem: (item: KitItemInput) => void,
   setKitName: (name: string) => void,
-  /** Árvore já ocupada por rascunho recuperado: não injeta o produto da URL. */
-  isDraftRecovered: () => boolean = () => false,
+  /** Um rascunho recuperado já traz a composição: o produto da URL não entra em cima. */
+  draftRestored?: () => boolean,
 ) {
-  // Ref: o efeito só roda quando o produto/kit da URL muda, não a cada callback novo.
-  const actions = useRef({ addItem, setKitName, isDraftRecovered });
-  actions.current = { addItem, setKitName, isDraftRecovered };
+  // Ref: o efeito só deve rodar quando o produto/kit da URL muda, não a cada novo callback.
+  const actions = useRef({ addItem, setKitName, draftRestored });
+  actions.current = { addItem, setKitName, draftRestored };
   useEffect(() => {
-    if (!productIdParam || kitIdParam) return;
-    // Rascunho recuperado tem prioridade: misturar o produto da URL nele
-    // grava em cima do kit que o cliente deixou na tela.
-    let active = true;
-    (async () => {
-      try {
-        const result = await dbInvoke<ExternalProductForKit>({
-          table: 'products',
-          operation: 'select',
-          filters: { id: productIdParam },
-          limit: 1,
-        });
-        if (!active) return;
-        const product = result.records?.[0];
-        if (!product) {
-          toast.error('Produto indisponível', {
-            description: 'Este produto não está mais no catálogo.',
+    if (productIdParam && !kitIdParam) {
+      (async () => {
+        try {
+          const result = await dbInvoke<ExternalProductForKit>({
+            table: 'products',
+            operation: 'select',
+            filters: { id: productIdParam },
+            limit: 1,
           });
-          return;
-        }
-        const kitItem = transformToKitItem(product);
-        if (!kitItem) {
-          // Com rascunho aberto o produto da URL é coadjuvante: não alarma.
-          if (!actions.current.isDraftRecovered()) {
+          if (actions.current.draftRestored?.()) return;
+          const product = result.records?.[0];
+          if (!product) {
             toast.error('Produto indisponível', {
-              description: 'Este produto não possui preço comercial disponível para o kit.',
+              description: 'Ele saiu do catálogo ou o link está incorreto. Escolha outro item.',
             });
+            return;
           }
-          return;
+          const kitItem = transformToKitItem(product);
+          if (!kitItem) {
+            toast.error('Este produto não possui preço comercial disponível para o kit.');
+            return;
+          }
+          actions.current.addItem(kitItem);
+          actions.current.setKitName(product.name || '');
+        } catch (err) {
+          logger.warn('[kit-builder] Failed to load product:', err);
+          toast.error('Não foi possível carregar o produto', {
+            description: 'Verifique sua conexão e adicione o item pelo catálogo.',
+          });
         }
-        // O rascunho pode ter chegado enquanto o produto carregava.
-        if (actions.current.isDraftRecovered()) return;
-        actions.current.addItem(kitItem);
-        actions.current.setKitName(product.name || '');
-      } catch (err) {
-        logger.warn('[kit-builder] Failed to load product:', err);
-        toast.error('Não foi possível carregar o produto', {
-          description: 'Tente novamente em instantes.',
-        });
-      }
-    })();
-    return () => {
-      active = false;
-    };
+      })();
+    }
   }, [productIdParam, kitIdParam]);
 }
 

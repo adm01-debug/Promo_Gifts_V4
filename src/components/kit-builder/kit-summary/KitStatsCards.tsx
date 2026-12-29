@@ -62,9 +62,7 @@ export function KitStatsCards({
           </p>
           {semPeso > 0 && (
             <p className="mt-1 text-xs text-warning" data-testid="kit-peso-parcial">
-              {semPeso === 1
-                ? '1 peça sem peso no cadastro'
-                : `${semPeso} peças sem peso no cadastro`}
+              {semPeso === 1 ? '1 peça sem peso no cadastro' : `${semPeso} peças sem peso no cadastro`}
             </p>
           )}
         </CardContent>

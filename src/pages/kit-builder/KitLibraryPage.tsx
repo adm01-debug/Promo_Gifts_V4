@@ -18,14 +18,17 @@ import { toast } from 'sonner';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { KitCard, type KitCardData } from '@/components/kit-library/KitCard';
 import { KitCardSkeletonGrid } from '@/components/kit-library/KitCardSkeleton';
-import { ShareKitDialog } from '@/components/kit-library/ShareKitDialog';
 import { KitLibraryFilters, type SortOption } from '@/components/kit-library/KitLibraryFilters';
+import { KitLibraryPagination, paginateKits } from '@/components/kit-library/KitLibraryPagination';
+import { KitTemplatesAdminLink } from '@/components/kit-library/KitTemplatesAdminLink';
+import { useKitLibraryParams } from '@/hooks/kit-library/useKitLibraryParams';
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
 import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
 import { KitCompareBar, nextCompareSelection } from '@/components/kit-library/KitCompareBar';
 import { SharedKitsPanel, SharedKitsTab } from '@/components/kit-library/SharedKitsPanel';
+import { SeeTemplatesButton, SuggestedKitsTab } from '@/components/kit-library/SuggestedKitsEntry';
 import { getItemsCount, templateToCard } from '@/lib/kit-library/templateToCard';
 import {
   useCustomKitPersistence,
@@ -34,42 +37,13 @@ import {
   type KitTemplateRow,
 } from '@/hooks/kit-builder';
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
-import { readKitOrigin } from '@/lib/kit-builder/origin';
 import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
+import { customKitCoverImage } from '@/lib/kit-library/cover-image';
+import { readKitOrigin } from '@/lib/kit-builder/origin';
+import { invalidateSavedKitViews } from '@/hooks/kit-builder/invalidate-kit-views';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { cn } from '@/lib/utils';
-
-// 'ready' e não 'published'/'shared': getPersistedKitStatus
-// (src/lib/kit-builder/persistence.ts:31) só grava 'draft' ou 'ready'. O filtro
-// "Publicados" casava com status que nunca existem e vinha sempre vazio, enquanto
-// um kit pronto não aparecia em filtro nenhum. 'archived' fica: persistence.ts:38
-// ainda rotula esse estado e ele é alcançável fora do fluxo de salvar.
-type KitStatusFilter = 'all' | 'archived' | 'draft' | 'ready';
-type LibraryView = 'grid' | 'list';
-
-function snapshotImageUrl(value: unknown): string | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const row = value as Record<string, unknown>;
-  for (const key of ['imageUrl', 'primary_image_url', 'image_url']) {
-    const candidate = row[key];
-    if (typeof candidate === 'string' && candidate.trim()) return candidate;
-  }
-  if (Array.isArray(row.images)) {
-    const image = row.images.find(
-      (candidate): candidate is string =>
-        typeof candidate === 'string' && candidate.trim().length > 0,
-    );
-    if (image) return image;
-  }
-  return null;
-}
-
-function customKitCoverImage(kit: CustomKitRow): string | null {
-  return (
-    snapshotImageUrl(kit.box_data) || kit.items_data.map(snapshotImageUrl).find(Boolean) || null
-  );
-}
 
 /** Reads the quote client saved with the draft, mirroring useKitBuilderPageState's reader. */
 function extractDraftClientName(personalizationData: unknown): string | null {
@@ -80,6 +54,15 @@ function extractDraftClientName(personalizationData: unknown): string | null {
   if (!client || typeof client !== 'object') return null;
   const name = (client as Record<string, unknown>).client_name;
   return typeof name === 'string' && name.trim() ? name.trim() : null;
+}
+
+/** Busca de "Meus kits": nome, etiqueta ou cliente do rascunho (o que o card mostra). */
+export function matchesKitSearch(
+  kit: Pick<CustomKitRow, 'name' | 'personalization_data' | 'tag'>,
+  query: string,
+): boolean {
+  const client = extractDraftClientName(kit.personalization_data);
+  return [kit.name, kit.tag, client].some((value) => value?.toLowerCase().includes(query));
 }
 
 function applySort<
@@ -186,17 +169,27 @@ export default function KitLibraryPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { togglePinned } = useCustomKitPersistence();
-  const [search, setSearch] = useState('');
-  const [tab, setTab] = useState<'favorites' | 'mine' | 'shared' | 'suggested'>('mine');
+  const {
+    search,
+    tab,
+    statusFilter,
+    sort,
+    selectedTag,
+    selectedColor,
+    selectedCategory,
+    view,
+    page,
+    setSearch,
+    setTab,
+    setStatusFilter,
+    setSort,
+    setSelectedTag,
+    setSelectedColor,
+    setSelectedCategory,
+    setView,
+    setPage,
+  } = useKitLibraryParams();
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  // Kit cujo link publico esta aberto no dialogo de compartilhamento.
-  const [shareKit, setShareKit] = useState<CustomKitRow | null>(null);
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [sort, setSort] = useState<SortOption>('recent');
-  const [statusFilter, setStatusFilter] = useState<KitStatusFilter>('all');
-  const [view, setView] = useState<LibraryView>('grid');
   const [previewTemplate, setPreviewTemplate] = useState<KitTemplateRow | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -222,6 +215,8 @@ export default function KitLibraryPage() {
     cloneTemplate,
     isCloning,
   } = useKitTemplates();
+  // Sem destaque ativo a aba "Sugeridos" some (carregando ou com erro, ela fica).
+  const hasSuggested = loadingTemplates || !!templatesError || templates.length > 0;
   const mineError = mineQueryError ? sanitizeError(mineQueryError) : null;
 
   // Mutations
@@ -231,6 +226,7 @@ export default function KitLibraryPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit excluído');
       setDeleteId(null);
     },
@@ -269,6 +265,7 @@ export default function KitLibraryPage() {
     },
     onSuccess: (newId) => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit duplicado. Abrindo a cópia...');
       if (newId) navigate(`/montar-kit?kit=${newId}`);
     },
@@ -312,8 +309,7 @@ export default function KitLibraryPage() {
   // Filters
   const q = search.trim().toLowerCase();
   const matchKit = (k: CustomKitRow) => {
-    if (q && !(k.name.toLowerCase().includes(q) || (k.tag || '').toLowerCase().includes(q)))
-      return false;
+    if (q && !matchesKitSearch(k, q)) return false;
     if (selectedTag && k.tag !== selectedTag) return false;
     if (selectedColor && k.color !== selectedColor) return false;
     if (statusFilter === 'draft' && k.status !== 'draft') return false;
@@ -366,6 +362,11 @@ export default function KitLibraryPage() {
     [templates, q, selectedTag, selectedCategory, sort],
   );
 
+  const minePage = paginateKits(filteredMine, page);
+  const favPage = paginateKits(filteredFavs, page);
+  const tplPage = paginateKits(filteredTpls, page);
+  const activeTab = tab === 'suggested' && !hasSuggested ? 'mine' : tab;
+
   const toCard = (k: CustomKitRow): KitCardData => {
     return {
       id: k.id,
@@ -380,8 +381,8 @@ export default function KitLibraryPage() {
       isPinned: k.is_pinned,
       coverImageUrl: customKitCoverImage(k),
       clientName: extractDraftClientName(k.personalization_data),
-      updatedAt: k.updated_at,
       origin: readKitOrigin(k.personalization_data),
+      updatedAt: k.updated_at,
       isDraft: k.status === 'draft',
       badge: getKitStatusBadge(k.status),
     };
@@ -428,6 +429,10 @@ export default function KitLibraryPage() {
         </Button>
       </div>
 
+      {isAdmin && !loadingTemplates && !templatesError && templates.length === 0 && (
+        <KitTemplatesAdminLink />
+      )}
+
       <KitLibraryStats kits={myKits} />
 
       {compareEnabled && (
@@ -442,7 +447,7 @@ export default function KitLibraryPage() {
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Buscar por nome, etiqueta ou categoria…"
+          placeholder="Buscar por nome, cliente, etiqueta ou categoria…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -516,16 +521,13 @@ export default function KitLibraryPage() {
         />
       )}
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={(v) => setTab(v as typeof tab)} className="space-y-4">
         <TabsList>
           <TabsTrigger value="mine" className="gap-2">
             <Library className="h-4 w-4" /> Meus Kits
             <span className="ml-1 text-[10px] opacity-60">({myKits.length})</span>
           </TabsTrigger>
-          <TabsTrigger value="suggested" className="gap-2">
-            <Sparkles className="h-4 w-4" /> Sugeridos
-            <span className="ml-1 text-[10px] opacity-60">({templates.length})</span>
-          </TabsTrigger>
+          {hasSuggested && <SuggestedKitsTab count={templates.length} />}
           <TabsTrigger value="favorites" className="gap-2">
             <Star className="h-4 w-4" /> Favoritos
             <span className="ml-1 text-[10px] opacity-60">
@@ -559,9 +561,7 @@ export default function KitLibraryPage() {
                   <Button onClick={() => navigate('/montar-kit')} className="gap-2">
                     <Plus className="h-4 w-4" /> Montar kit
                   </Button>
-                  <Button variant="outline" onClick={() => setTab('suggested')} className="gap-2">
-                    <Sparkles className="h-4 w-4" /> Ver templates
-                  </Button>
+                  {hasSuggested && <SeeTemplatesButton onClick={() => setTab('suggested')} />}
                 </div>
               }
             />
@@ -584,7 +584,6 @@ export default function KitLibraryPage() {
                       onDuplicate={() => handleDuplicate(pinnedKit)}
                       isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(pinnedKit.id)}
-                      onShare={() => setShareKit(pinnedKit)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
                       }
@@ -610,7 +609,7 @@ export default function KitLibraryPage() {
                     view === 'grid' && 'sm:grid-cols-2 lg:grid-cols-3',
                   )}
                 >
-                  {filteredMine.map((k) => (
+                  {minePage.items.map((k) => (
                     <KitCard
                       key={k.id}
                       variant="mine"
@@ -619,7 +618,6 @@ export default function KitLibraryPage() {
                       onDuplicate={() => handleDuplicate(k)}
                       isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(k.id)}
-                      onShare={() => setShareKit(k)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                       }
@@ -634,6 +632,11 @@ export default function KitLibraryPage() {
                   ))}
                 </div>
               )}
+              <KitLibraryPagination
+                current={minePage.current}
+                pages={minePage.pages}
+                onChange={setPage}
+              />
             </>
           )}
         </TabsContent>
@@ -655,7 +658,7 @@ export default function KitLibraryPage() {
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredTpls.map((t) => (
+              {tplPage.items.map((t) => (
                 <KitCard
                   key={t.id}
                   variant="template"
@@ -666,6 +669,11 @@ export default function KitLibraryPage() {
               ))}
             </div>
           )}
+          <KitLibraryPagination
+            current={tplPage.current}
+            pages={tplPage.pages}
+            onChange={setPage}
+          />
         </TabsContent>
 
         <TabsContent value="shared">
@@ -703,7 +711,7 @@ export default function KitLibraryPage() {
                 view === 'grid' && 'sm:grid-cols-2 lg:grid-cols-3',
               )}
             >
-              {filteredFavs.map((k) => (
+              {favPage.items.map((k) => (
                 <KitCard
                   key={k.id}
                   variant="mine"
@@ -712,7 +720,6 @@ export default function KitLibraryPage() {
                   onDuplicate={() => handleDuplicate(k)}
                   isBusy={duplicateMutation.isPending}
                   onDelete={() => setDeleteId(k.id)}
-                  onShare={() => setShareKit(k)}
                   onToggleFavorite={() =>
                     favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                   }
@@ -724,6 +731,11 @@ export default function KitLibraryPage() {
               ))}
             </div>
           )}
+          <KitLibraryPagination
+            current={favPage.current}
+            pages={favPage.pages}
+            onChange={setPage}
+          />
         </TabsContent>
       </Tabs>
 
@@ -739,15 +751,6 @@ export default function KitLibraryPage() {
       />
 
       <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
-
-      {/* Link publico do kit */}
-      <ShareKitDialog
-        kitId={shareKit?.id ?? null}
-        kitName={shareKit?.name ?? ''}
-        clientName={shareKit ? extractDraftClientName(shareKit.personalization_data) : null}
-        open={!!shareKit}
-        onOpenChange={(o) => !o && setShareKit(null)}
-      />
 
       {/* Delete dialog */}
       <ConfirmDialog

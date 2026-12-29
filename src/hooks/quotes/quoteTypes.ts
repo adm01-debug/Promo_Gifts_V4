@@ -24,7 +24,6 @@ export interface QuoteItemPersonalization {
   /** Gravacao feita pelo fornecedor: nao e cobrada do cliente. */
   supplier_engraved?: boolean;
 }
-
 export interface QuoteItem {
   id?: string;
   quote_id?: string;
@@ -50,6 +49,8 @@ export interface QuoteItem {
   notes?: string;
   sort_order?: number;
   bitrix_product_id?: number | string | null;
+  /** Origem da gravação aplicada ao item (`fornecedor` = fornecida pelo fornecedor). */
+  engraving_source?: string | null;
   kit_group_id?: string | null;
   kit_name?: string | null;
   size_code?: string | null;

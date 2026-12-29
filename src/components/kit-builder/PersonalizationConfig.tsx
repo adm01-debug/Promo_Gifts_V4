@@ -17,7 +17,6 @@ import {
   ZoomIn,
   ZoomOut,
   Maximize2,
-  Images,
   Sparkles,
   HelpCircle,
 } from 'lucide-react';
@@ -36,10 +35,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
-import {
-  signPersonalizationImageUrl,
-  useSignedPersonalizationImageUrl,
-} from '@/hooks/storage/useSignedPersonalizationImageUrl';
+import { KitArtworkImage, withSignedArtwork } from '@/components/kit-builder/KitArtworkImage';
 import { cn } from '@/lib/utils';
 import { useDimensionDrafts } from '@/components/kit-builder/useDimensionDrafts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -105,7 +101,13 @@ import { generateMockupApi } from '@/hooks/mockup/mockupGenerationService';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
+import { ArtworkColorPicker } from '@/components/kit-builder/ArtworkColorPicker';
+import { KitArtworkLibrary } from '@/components/kit-builder/KitArtworkLibrary';
 import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
+import {
+  artworkRecipients,
+  useApplyArtworkToTargets,
+} from '@/hooks/kit-builder/useApplyArtworkToTargets';
 
 interface PersonalizationConfigProps {
   box: KitBox | null;
@@ -645,33 +647,10 @@ function ItemPersonalizationCard({
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Cores da arte</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {['#ffffff', '#111827', '#2563eb', '#dc2626', '#16a34a', '#f59e0b'].map(
-                      (color) => {
-                        const selected = personalization.artworkColors?.includes(color);
-                        return (
-                          <button
-                            key={color}
-                            type="button"
-                            aria-label={`Cor ${color}`}
-                            aria-pressed={selected}
-                            onClick={() => toggleArtworkColor(color)}
-                            className={cn(
-                              'h-8 w-8 rounded-full border-2 shadow-sm',
-                              selected ? 'border-primary ring-2 ring-primary/30' : 'border-border',
-                            )}
-                            style={{ backgroundColor: color }}
-                          />
-                        );
-                      },
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    A quantidade selecionada alimenta o cálculo; a produção valida as cores finais.
-                  </p>
-                </div>
+                <ArtworkColorPicker
+                  value={personalization.artworkColors ?? []}
+                  onToggle={toggleArtworkColor}
+                />
 
                 {/* Dimensões — somente se técnica usa dimensão */}
                 {currentTech?.usa_dimensao && (
@@ -837,6 +816,8 @@ interface PersonalizationPreviewProps {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   savedArtworkUrls?: string[];
+  otherTargetsCount?: number;
+  onApplyArtworkToOthers?: () => void;
   /** Medidas máximas da área de gravação (cm), quando a técnica as informa. */
   maxWidthCm?: number | null;
   maxHeightCm?: number | null;
@@ -849,6 +830,8 @@ export function PersonalizationPreview({
   personalization,
   onChange,
   savedArtworkUrls = [],
+  otherTargetsCount,
+  onApplyArtworkToOthers,
   maxWidthCm,
   maxHeightCm,
 }: PersonalizationPreviewProps) {
@@ -871,9 +854,6 @@ export function PersonalizationPreview({
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { isBlocked: mockupBlocked } = useMockupKillSwitch();
-  const { signedUrl: artworkPreviewUrl } = useSignedPersonalizationImageUrl(
-    personalization.artworkUrl,
-  );
   const generationRef = useRef(0);
   const personalizationRef = useRef(personalization);
 
@@ -902,13 +882,8 @@ export function PersonalizationPreview({
     generationRef.current = generation;
     setIsGenerating(true);
     try {
-      // A edge só aceita logoUrl http(s); o kit continua guardando o caminho.
-      const logoPreview = await signPersonalizationImageUrl(personalization.artworkUrl);
-      if (!logoPreview) throw new Error('Não foi possível acessar a arte enviada.');
-      const result = await generateMockupApi({
-        ...request,
-        areas: request.areas.map((area) => ({ ...area, logoPreview })),
-      });
+      const signed = await withSignedArtwork(request, personalization.artworkUrl);
+      const result = await generateMockupApi(signed);
       const generatedMockupUrl = result.singleUrl || result.batchResults[0]?.url;
       if (!generatedMockupUrl) throw new Error('O serviço não retornou uma imagem.');
       if (
@@ -966,15 +941,11 @@ export function PersonalizationPreview({
               transform: 'translate(-50%, -50%)',
             }}
           >
-            {/* personalization-images é bucket privado: o upload devolve só o
-                caminho, que precisa ser assinado. */}
-            {artworkPreviewUrl && (
-              <img
-                src={artworkPreviewUrl}
-                alt="Arte enviada para personalização"
-                className="h-full w-full object-contain"
-              />
-            )}
+            <KitArtworkImage
+              value={personalization.artworkUrl}
+              alt="Arte enviada para personalização"
+              className="h-full w-full object-contain"
+            />
           </div>
         ) : !personalization.generatedMockupUrl && side === 'front' ? (
           <div
@@ -994,7 +965,7 @@ export function PersonalizationPreview({
             sem espelhamento e diz explicitamente que a imagem ? ilustrativa. */}
         {!personalization.generatedMockupUrl && imageUrl && side === 'back' ? (
           <div className="absolute inset-x-[8%] bottom-[14%] rounded border border-dashed border-muted-foreground/50 bg-background/85 px-2 py-2 text-center text-[11px] font-medium text-muted-foreground backdrop-blur-sm">
-            Imagem ilustrativa: o cat?logo n?o tem foto do verso deste item
+            Imagem ilustrativa: o catálogo não tem foto do verso deste item
           </div>
         ) : null}
       </div>
@@ -1129,30 +1100,27 @@ export function PersonalizationPreview({
             : 'Gerar personalização'}
       </Button>
 
-      {savedArtworkUrls.length > 0 && (
-        <div className="space-y-2">
-          <p className="flex items-center gap-1 text-xs font-medium">
-            <Images className="h-3.5 w-3.5" /> Artes usadas neste kit
-          </p>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {/* `personalization-images` é bucket privado: o endpoint
-                /object/public/ devolve 404 incondicional
-                (useSignedPersonalizationImageUrl.ts:9-17), então o <img src={url}>
-                cru que havia aqui nunca mostrava a miniatura. O thumbnail assina a
-                URL — é componente próprio porque o hook roda por item do .map(). */}
-            {savedArtworkUrls.map((url) => (
-              <SavedArtworkThumbnail
-                key={url}
-                url={url}
-                selected={personalization.artworkUrl === url}
-                onClick={() =>
-                  onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
-                }
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      <KitArtworkLibrary
+        currentArtworkUrl={personalization.artworkUrl}
+        savedArtworkUrls={savedArtworkUrls}
+        onPick={(artworkUrl) =>
+          onChange({ ...personalization, artworkUrl, generatedMockupUrl: undefined })
+        }
+        otherTargetsCount={otherTargetsCount}
+        onApplyToOthers={onApplyArtworkToOthers}
+      >
+        {/* Bucket privado: a miniatura assina a URL; <img> cru não mostra nada. */}
+        {savedArtworkUrls.map((url) => (
+          <SavedArtworkThumbnail
+            key={url}
+            url={url}
+            selected={personalization.artworkUrl === url}
+            onClick={() =>
+              onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
+            }
+          />
+        ))}
+      </KitArtworkLibrary>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Prévia indicativa. A arte, a área e a técnica serão validadas antes da produção.
@@ -1176,6 +1144,7 @@ interface PersonalizationTarget {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   isBox: boolean;
+  allowsArtwork: boolean;
   quantity: number;
 }
 
@@ -1291,6 +1260,7 @@ export function PersonalizationConfig({
             personalization: boxPersonalization,
             onChange: onBoxPersonalizationChange,
             isBox: true,
+            allowsArtwork: true,
             quantity: kitQuantity,
           },
         ]
@@ -1307,6 +1277,7 @@ export function PersonalizationConfig({
           itemPersonalizations[item.id] ?? { enabled: false },
         onChange: (config: KitItemPersonalization) => onItemPersonalizationChange(lineId, config),
         isBox: false,
+        allowsArtwork: item.allowsPersonalization !== false,
         quantity: item.quantity * kitQuantity,
       };
     }),
@@ -1322,6 +1293,7 @@ export function PersonalizationConfig({
         .filter((url): url is string => Boolean(url)),
     ),
   );
+  const applyArtworkToOthers = useApplyArtworkToTargets(targets);
   const backgroundPriceTargets = targets
     .filter((target) => {
       if (target.key === activeTarget?.key || !target.personalization.enabled) return false;
@@ -1496,6 +1468,8 @@ export function PersonalizationConfig({
               personalization={activeTarget.personalization}
               onChange={activeTarget.onChange}
               savedArtworkUrls={savedArtworkUrls}
+              otherTargetsCount={artworkRecipients(targets, activeTarget.key).length}
+              onApplyArtworkToOthers={() => applyArtworkToOthers(activeTarget.key)}
             />
           </div>
           <PersonalizationSummaryPanel targets={targets} />

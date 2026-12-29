@@ -450,7 +450,7 @@ export interface ExternalProductForKit {
 // ============================================
 
 export function mmToCm(mm: number | null | undefined): number | null {
-  // Conversao unica do sistema (`lib/freight/units`); no kit, zero e "sem medida".
+  // Conversão única do sistema (`lib/freight/units`); no kit, zero é "sem medida".
   const cm = freightMmToCm(mm);
   return cm ? cm : null;
 }

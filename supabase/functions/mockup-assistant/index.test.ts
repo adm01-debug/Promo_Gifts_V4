@@ -378,9 +378,9 @@ describe('mockup-assistant — contrato da edge', () => {
       // devolve, entao essa assercao passaria mesmo com o defeito. O que importa
       // e o id da linha do HANDLER (provider_error), que e o que correlaciona com
       // a decisao de roteamento. Com o defeito, esse e outro UUID.
-      const doHandler = /\[mockup-assistant\] provider_error[\s\S]{0,40}?"request_id":"([^"]+)"/.exec(logado);
+      const doHandler = JSON.parse(logado.split("\n").find((l) => l.includes("\"event\":\"provider_error\"")) as string) as { request_id: string };
       expect(doHandler, 'log provider_error do handler nao encontrado').not.toBeNull();
-      expect(doHandler?.[1]).toBe(String(idDaResposta));
+      expect(doHandler?.request_id).toBe(String(idDaResposta));
     } finally {
       consoleSpy.restore();
       h.aiError = null;

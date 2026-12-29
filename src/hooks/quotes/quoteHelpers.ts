@@ -1,14 +1,32 @@
+import { sourcedPayload } from '@/lib/sourced-item/item';
 /**
  * quoteHelpers — Cálculos e payloads reutilizáveis de orçamentos
  */
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { roundMoney, sumMoney } from '@/lib/money';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
-import { MARKUP_MAX_PERCENT } from '@/hooks/quotes/quoteMarkup';
 
-/** Arredondamento único do dinheiro (roundMoney, igual ao do banco); vazio ou inválido vale 0. */
-export const round2 = (n: number | null | undefined): number =>
-  typeof n === 'number' && Number.isFinite(n) ? roundMoney(n) : 0;
+/**
+ * Hard limit on negotiation markup (%). Attempting to exceed this is a user
+ * error — we throw instead of silently clamping so the UI can show a clear
+ * validation message.
+ * BUG-NEW-03 FIX: previously Math.min(50,...) clamped silently, causing
+ * persisted totals to differ from what the user entered with no error shown.
+ */
+const MARKUP_MAX_PERCENT = 50;
+
+/** Half-up rounding to 2 decimals — SSOT for monetary persistence */
+export const round2 = (n: number | null | undefined): number => {
+  const v = typeof n === 'number' && Number.isFinite(n) ? n : 0;
+  if (v === 0) return 0;
+  // Mesmo comportamento do ROUND do Postgres: meio centavo afasta do zero, nos dois sinais.
+  // A string decimal remove o ruído binário (8.325 chega como 8.3249999…) antes de arredondar.
+  const sinal = v < 0 ? -1 : 1;
+  const texto = String(Math.abs(v));
+  // Valores minúsculos viram notação científica ("1e-7"), que não aceita o sufixo "e2".
+  const centavos = texto.includes('e') ? Math.abs(v) * 100 : Number(`${texto}e2`);
+  return (sinal * Math.round(centavos)) / 100;
+};
 
 /**
  * Markup persistido sempre dentro de [0, MARKUP_MAX_PERCENT].
@@ -245,7 +263,10 @@ export function buildItemsInsertPayload(
     product_description: item.product_description ?? null,
     product_sku: item.product_sku,
     product_image_url: item.product_image_url,
-    has_personalization: item.has_personalization ?? Boolean(item.personalizations?.length),
+    // Com a lista carregada ela manda: a marca antiga não sobrevive a incluir ou tirar gravação.
+    has_personalization: item.personalizations
+      ? item.personalizations.length > 0
+      : Boolean(item.has_personalization),
     personalization_config: item.personalization_config ?? null,
     personalization_cost: round2(
       item.personalization_cost ??
@@ -284,6 +305,7 @@ export function buildItemsInsertPayload(
       item.bitrix_product_id !== null && item.bitrix_product_id !== undefined
         ? String(item.bitrix_product_id)
         : null,
+    ...sourcedPayload(item),
   }));
 }
 

@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import type { Tables } from '@/integrations/supabase/types';
 import type { KitQuoteClient } from '@/pages/kit-builder/useKitBuilderQuote';
-import type { KitAISuggestionBrief, KitBuilderFlow, KitIdentity, KitType } from '../types';
+import type {
+  KitAISuggestionBrief,
+  KitBuilderFlow,
+  KitBuilderStep,
+  KitIdentity,
+  KitType,
+} from '../types';
 import { readKitOrigin } from '../origin';
 import { isKitSnapshotSupported } from './format';
 
@@ -38,6 +44,14 @@ function readDraftFlow(personalizationData: Record<string, unknown>): KitBuilder
   const draft = isRecord(personalizationData.__draft) ? personalizationData.__draft : null;
   const flow = draft?.flow;
   return flow === 'box-first' || flow === 'items-first' ? flow : undefined;
+}
+
+function readDraftStep(personalizationData: Record<string, unknown>): KitBuilderStep | undefined {
+  const draft = isRecord(personalizationData.__draft) ? personalizationData.__draft : null;
+  const step = draft?.step;
+  return step === 'box' || step === 'items' || step === 'personalization' || step === 'summary'
+    ? step
+    : undefined;
 }
 
 function readDraftAIBriefing(
@@ -125,7 +139,9 @@ const boxSnapshotSchema = z
     weight: snapshotNumber.optional(),
     maxWeight: snapshotNumber.optional(),
   })
-  .passthrough();
+  .passthrough()
+  // Rascunho antigo traz `maxWeight` tirado do peso da embalagem: não é carga útil.
+  .transform(({ maxWeight: _unreliable, ...box }) => box);
 const itemSnapshotSchema = z
   .object({
     id: z.string(),
@@ -184,10 +200,12 @@ type SavedKitSource = Omit<
 };
 
 export function toSavedKitSnapshot(row: SavedKitSource) {
+  // Versão mais nova que este código: não abre, para não regravar por cima.
+  if (!isKitSnapshotSupported(row.personalization_data)) return null;
+
   // NULL means the historical draft had no selection, not an operational
   // zero-price product. Parse the complete arrays: a malformed entry is never
   // silently dropped. Passthrough keeps future/partial JSON metadata intact.
-  if (!isKitSnapshotSupported(row.personalization_data)) return null;
   const box = boxSnapshotSchema.nullable().safeParse(row.box_data);
   const items = z.array(itemSnapshotSchema).safeParse(row.items_data ?? []);
   const personalization = personalizationSnapshotSchema.safeParse(
@@ -203,9 +221,10 @@ export function toSavedKitSnapshot(row: SavedKitSource) {
     items: items.data,
     personalization: personalization.data,
     quoteClient: readDraftClient(personalization.data),
-    origin: readKitOrigin(personalization.data),
     notes: readDraftNotes(personalization.data),
     flow: readDraftFlow(personalization.data),
+    step: readDraftStep(personalization.data),
+    origin: readKitOrigin(personalization.data),
     aiBriefing: readDraftAIBriefing(personalization.data),
     kitQuantity:
       typeof row.kit_quantity === 'number' &&
