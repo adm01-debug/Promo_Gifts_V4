@@ -84,7 +84,7 @@ interface AuthContextType {
     password: string,
     opts?: { turnstileToken?: string; getCaptchaToken?: () => Promise<string | null> },
   ) => Promise<{
-    error: AuthError | { message: string; status?: number } | null;
+    error: AuthError | { message: string; status?: number; waitSeconds?: number } | null;
     data: { user: User | null; session: Session | null } | null;
   }>;
   signOut: () => Promise<void>;

@@ -99,5 +99,5 @@ function formatWaitSeconds(total: number): string {
   const seconds = Math.max(0, Math.ceil(total));
   if (seconds < 60) return `${seconds} segundo${seconds === 1 ? '' : 's'}`;
   const minutes = Math.round(seconds / 60);
-  return `${minutes === 1 ? '1 minuto' : `${minutes} minutos`}`;
+  return minutes === 1 ? '1 minuto' : `${minutes} minutos`;
 }
