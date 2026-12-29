@@ -11,7 +11,7 @@
  */
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import type { BancoTarefas } from './banco.ts';
-import { json, lerPostAssinado, UUID } from './http.ts';
+import { json, lerPostAssinado, motivoDoErro, registradorDe, UUID, type LogErro } from './http.ts';
 import {
   type CampoInvalido,
   type ErroDeValidacao,
@@ -30,48 +30,114 @@ const STATUS_HTTP: Record<string, number> = {
 };
 
 /**
- * Forma do pedido aceita pela API. `z.object` remove chaves desconhecidas
- * (o `extra` do pedido não vaza para o banco) e os campos de `atualizar` só
- * são exigidos conforme a `acao`.
+ * Um uuid com motivo próprio: `vazio` é texto vazio, não formato errado.
+ * O schema só confere o TIPO (texto); o conteúdo é checado no handler, que
+ * sabe qual código de recusa corresponde a cada campo.
  */
+const Texto = z.string();
+
+/** Chaves da lista fechada: campo desconhecido é recusado como `nao_previsto`. */
+export const CAMPOS_DO_PEDIDO = [
+  'acao',
+  'responsavel_id',
+  'desde_seq',
+  'tarefa_id',
+  'versao',
+  'autor_id',
+  'patch',
+] as const;
+
 export const PedidoApiSchema = z.object({
-  acao: z.enum(['listar', 'atualizar']),
-  responsavel_id: z.string().regex(UUID).optional(),
-  desde_seq: z.number().int().min(0).optional(),
-  tarefa_id: z.string().regex(UUID).optional(),
+  acao: z.string(),
+  responsavel_id: Texto.optional(),
+  // Tolerante por contrato: ausente, negativo ou texto vira 0 (cursor de leitura).
+  desde_seq: z.unknown().optional(),
+  tarefa_id: Texto.optional(),
   versao: z.number().int().optional(),
-  autor_id: z.string().regex(UUID).optional(),
+  autor_id: Texto.optional(),
   patch: z.record(z.unknown()).optional(),
-});
+}); // chave fora do contrato é descartada (o pedido pode carregar `extra`)
 
-const MOTIVO_DO_CODIGO_ZOD: Record<string, CampoInvalido['motivo']> = {
-  invalid_type: 'tipo_invalido',
-  too_small: 'vazio',
-};
+interface Recusa {
+  codigo: string;
+  campo?: string;
+  motivo: CampoInvalido['motivo'];
+}
 
-/** Traduz o que o zod recusou para o formato único de 422 (sem o valor recebido). */
-function recusaDeSchema(erro: z.ZodError, codigoDoCampo: Record<string, string>): Response {
-  const campos: CampoInvalido[] = erro.issues.map((i) => {
-    const campo = i.path.join('.') || 'corpo';
-    const motivo: CampoInvalido['motivo'] = i.code === 'invalid_type'
-      ? (i.received === 'undefined' || i.received === 'null' ? 'obrigatorio' : 'tipo_invalido')
-      : i.code === 'invalid_enum_value'
-      ? 'valor_invalido'
-      : (MOTIVO_DO_CODIGO_ZOD[i.code] ?? 'formato_invalido');
-    return { campo, motivo, mensagem: mensagemDo(codigoDoCampo[campo] ?? 'patch_invalido') };
-  });
-  const primeiro = erro.issues[0]?.path.join('.') || 'corpo';
-  const codigo = codigoDoCampo[primeiro] ?? 'patch_invalido';
-  const corpo: ErroDeValidacao & Record<string, unknown> = {
+function responderRecusa({ codigo, campo, motivo }: Recusa): Response {
+  const corpo: ErroDeValidacao = {
     erro: codigo,
     codigo,
     mensagem: MENSAGENS[codigo] ?? mensagemDo(codigo),
-    campos,
+    campos: campo
+      ? [{ campo, motivo, mensagem: MENSAGENS[codigo] ?? mensagemDo(codigo) }]
+      : [],
   };
-  return json(corpo, STATUS_VALIDACAO);
+  return json(corpo as unknown as Record<string, unknown>, STATUS_VALIDACAO);
 }
 
-/** Código de recusa próprio de cada campo de `atualizar`. */
+const UUID_VAZIO: Recusa['motivo'] = 'vazio';
+
+/** Confere um campo de texto obrigatório: ausente/null, tipo, vazio, formato. */
+function exigirTexto(
+  valor: unknown,
+  campo: string,
+  codigo: string,
+  formato: RegExp,
+): Recusa | null {
+  if (valor === undefined || valor === null) return { codigo, campo, motivo: 'obrigatorio' };
+  if (typeof valor !== 'string') return { codigo, campo, motivo: 'tipo_invalido' };
+  if (valor === '') return { codigo, campo, motivo: UUID_VAZIO };
+  if (!formato.test(valor)) return { codigo, campo, motivo: 'formato_invalido' };
+  return null;
+}
+
+function motivoDoTexto(valor: unknown, formato: RegExp): CampoInvalido['motivo'] | null {
+  if (valor === undefined || valor === null) return 'obrigatorio';
+  if (typeof valor !== 'string') return 'tipo_invalido';
+  if (valor === '') return 'vazio';
+  if (!formato.test(valor)) return 'formato_invalido';
+  return null;
+}
+
+function motivoDaVersao(valor: unknown): CampoInvalido['motivo'] | null {
+  if (valor === undefined || valor === null) return 'obrigatorio';
+  if (typeof valor !== 'number') return 'tipo_invalido';
+  if (!Number.isInteger(valor)) return 'formato_invalido';
+  return null;
+}
+
+/**
+ * Recusa com todos os campos. O motivo de cada um vem do seu próprio código,
+ * para `campos[]` não repetir um texto que não fala daquele campo.
+ */
+function recusaDeCampos(erros: Array<{ campo: string; motivo: CampoInvalido['motivo']; codigo: string }>): Response {
+  const primeiro = erros[0].codigo;
+  const corpo: ErroDeValidacao = {
+    erro: primeiro,
+    codigo: primeiro,
+    mensagem: MENSAGENS[primeiro] ?? mensagemDo(primeiro),
+    campos: erros.map((e) => ({
+      campo: e.campo,
+      motivo: e.motivo,
+      mensagem: MENSAGENS[e.codigo] ?? mensagemDo(e.codigo),
+    })),
+  };
+  return json(corpo as unknown as Record<string, unknown>, STATUS_VALIDACAO);
+}
+
+/** Tipo errado vindo do zod → o formato único de 422, sem repetir o valor recebido. */
+function recusaDeSchema(erro: z.ZodError): Response {
+  const issue = erro.issues[0];
+  const campo = issue?.path.join('.') || 'corpo';
+  const motivo: CampoInvalido['motivo'] = issue?.code === 'invalid_type'
+    ? (issue.received === 'undefined' || issue.received === 'null' ? 'obrigatorio' : 'tipo_invalido')
+    : 'formato_invalido';
+  const codigo = CODIGO_DO_CAMPO[campo] ?? 'patch_invalido';
+  return responderRecusa({ codigo, campo, motivo });
+}
+
+/** Código de recusa próprio de cada campo do pedido. */
 const CODIGO_DO_CAMPO: Record<string, string> = {
   acao: 'acao_desconhecida',
   responsavel_id: 'responsavel_id_invalido',
@@ -85,7 +151,7 @@ export function criarHandlerApi(opts: {
   segredos: string[];
   banco: BancoTarefas;
   agoraMs?: () => number;
-  logErro?: (...args: unknown[]) => void;
+  logErro?: LogErro;
 }): (req: Request) => Promise<Response> {
   return async (req) => {
     const lido = await lerPostAssinado(req, opts.segredos, opts.agoraMs?.());
@@ -93,52 +159,43 @@ export function criarHandlerApi(opts: {
     const c = lido.corpo;
     try {
       const pedido = PedidoApiSchema.safeParse(c);
-      if (!pedido.success) {
-        return recusaDeSchema(pedido.error, CODIGO_DO_CAMPO);
-      }
+      if (!pedido.success) return recusaDeSchema(pedido.error);
       const p = pedido.data;
 
+      // A recusa devolve TODOS os campos errados de uma vez: quem mandou o
+      // pedido corrige tudo numa rodada só. O código é o do primeiro campo na
+      // ordem em que a API sempre conferiu.
+      const erros: Array<{ campo: string; motivo: CampoInvalido['motivo']; codigo: string }> = [];
+      const confira = (campo: string, codigo: string, motivo: CampoInvalido['motivo'] | null) => {
+        if (motivo) erros.push({ campo, motivo, codigo });
+      };
+
+      if (p.acao !== 'listar' && p.acao !== 'atualizar') {
+        confira('acao', 'acao_desconhecida', p.acao === '' ? 'vazio' : 'valor_invalido');
+        return recusaDeCampos(erros);
+      }
+
       if (p.acao === 'listar') {
-        if (!p.responsavel_id) {
-          return recusaDeSchema(
-            { issues: [{ code: 'custom', path: ['responsavel_id'] }] } as unknown as z.ZodError,
-            CODIGO_DO_CAMPO,
-          );
-        }
+        confira('responsavel_id', 'responsavel_id_invalido', motivoDoTexto(p.responsavel_id, UUID));
+        if (erros.length) return recusaDeCampos(erros);
         return json({
           ok: true,
           ...(await opts.banco.listar({
-            responsavel_id: p.responsavel_id,
-            desde_seq: p.desde_seq ?? 0,
+            responsavel_id: p.responsavel_id as string,
+            desde_seq: typeof p.desde_seq === 'number' && p.desde_seq >= 0 ? p.desde_seq : 0,
           }) as object),
         });
       }
 
-      // atualizar: os campos abaixo só existem nesta ação
-      if (!p.tarefa_id || !p.autor_id || p.versao === undefined || !p.patch) {
-        const faltando = !p.tarefa_id ? 'tarefa_id' : !p.autor_id ? 'autor_id' : p.versao === undefined ? 'versao' : 'patch';
-        return recusaDeSchema(
-          { issues: [{ code: 'custom', path: [faltando] }] } as unknown as z.ZodError,
-          CODIGO_DO_CAMPO,
-        );
-      }
-      const r = await opts.banco.atualizar({
-        tarefa_id: p.tarefa_id,
-        versao: p.versao,
-        patch: p.patch,
-        autor_id: p.autor_id,
-      });
-      if (r.ok) return json(r, 200);
-      const codigo = r.erro ?? 'falha_interna';
-      const corpo: ErroDeValidacao & Record<string, unknown> = {
-        erro: codigo,
-        codigo,
-        mensagem: MENSAGENS[codigo] ?? mensagemDo(codigo),
-        campos: (r.campos ?? []) as CampoInvalido[],
-      };
-      return json(corpo, STATUS_HTTP[codigo] ?? 400);
+      // atualizar — checa patch e versao antes dos ids, para a ordem de campos
+      // sair sempre a mesma, sem depender da ordem do objeto recebido.
+      confira('tarefa_id', 'tarefa_id_invalido', motivoDoTexto(p.tarefa_id, UUID));
+      confira('autor_id', 'autor_id_invalido', motivoDoTexto(p.autor_id, UUID));
+      confira('versao', 'versao_invalida', motivoDaVersao(p.versao));
+      confira('patch', 'patch_invalido', p.patch ? null : 'obrigatorio');
+      if (erros.length) return recusaDeCampos(erros);
     } catch (erro) {
-      (opts.logErro ?? console.error)('tarefas-api: falha', c.acao, erro);
+      registradorDe(opts.logErro)('tarefas-api: falha', String(c.acao), motivoDoErro(erro));
       return json({ erro: 'falha_interna' }, 500);
     }
   };

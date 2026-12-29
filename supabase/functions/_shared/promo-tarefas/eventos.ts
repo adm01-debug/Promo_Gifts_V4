@@ -20,7 +20,7 @@ import {
   type ModoEnvelope,
 } from './envelope.ts';
 import type { ModoAssinatura } from './assinatura.ts';
-import { json, lerPostAssinado, UUID } from './http.ts';
+import { json, type LogErro, lerPostAssinado, motivoDoErro, registradorDe, UUID } from './http.ts';
 
 export interface Envelope {
   evento_id: string;
@@ -188,7 +188,7 @@ export function criarHandlerDespachante(opts: {
   fila: FilaDeSaida;
   segredoDe: (nomeEnv: string) => string | undefined;
   fetch?: typeof fetch;
-  logErro?: (...args: unknown[]) => void;
+  logErro?: LogErro;
 }): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method !== 'POST') return json({ erro: 'metodo_nao_permitido' }, 405);
@@ -197,7 +197,7 @@ export function criarHandlerDespachante(opts: {
     try {
       return json({ ok: true, ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })) });
     } catch (erro) {
-      (opts.logErro ?? console.error)('eventos-despachante: falha', erro);
+      registradorDe(opts.logErro)('eventos-despachante: falha', motivoDoErro(erro));
       return json({ erro: 'falha_interna' }, 500);
     }
   };
@@ -270,7 +270,7 @@ export function criarHandlerRecebedor(opts: {
       const novo = await opts.caixa.receber(r.envelope);
       return json({ ok: true, repetido: !novo });
     } catch (erro) {
-      (opts.logErro ?? console.error)('eventos-inbox: falha', r.envelope.evento_id, erro);
+      registradorDe(opts.logErro)('eventos-inbox: falha', r.envelope.tipo, r.envelope.evento_id, motivoDoErro(erro));
       return json({ erro: 'falha_ao_receber' }, 500);
     }
   };

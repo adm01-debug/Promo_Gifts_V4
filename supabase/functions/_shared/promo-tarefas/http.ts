@@ -48,3 +48,47 @@ export async function lerPostAssinado(
     return { resposta: json({ erro: 'json_invalido' }, 400) };
   }
 }
+
+export type LogErro = (...args: unknown[]) => void;
+
+/**
+ * O registrador injetado, ou o `console.error` do momento da chamada (não o do
+ * momento em que o módulo carregou): assim um sistema que troca o log antes de
+ * chamar a edge ainda é respeitado, e os testes conseguem espionar.
+ */
+export function registradorDe(injetado?: LogErro): LogErro {
+  return injetado ?? console.error;
+}
+
+// SQLSTATE (23505, 42P01) e PostgREST (PGRST116). Só maiúsculas/dígitos:
+// um CPF solto (12345678909) não passa como se fosse código.
+const CODIGO_DE_BANCO = /^[A-Z][A-Z0-9]{4,7}$/;
+const MOTIVO = /^[a-z][a-z0-9_]{2,39}$/;
+
+/**
+ * O que pode ir para o log de um erro: o nome/código do erro ou o primeiro
+ * motivo em snake_case. O texto livre fica de fora porque carrega valor de
+ * linha ("duplicate key ... (maria@...)"), CPF, e-mail e até o segredo do
+ * próprio pedido — o `details` do Postgres é a linha inteira.
+ */
+export function motivoDoErro(erro: unknown): string {
+  if (erro && typeof erro === 'object') {
+    const code = (erro as { code?: unknown }).code;
+    if (typeof code === 'string' && CODIGO_DE_BANCO.test(code)) return code;
+
+    const message = (erro as { message?: unknown }).message;
+    if (typeof message === 'string') {
+      // Só quando a mensagem INTEIRA é o motivo ("coluna_cheia"). Um `new
+      // TypeError('fetch falhou para maria@...')` devolve só o nome, senão o
+      // e-mail iria para o log.
+      if (MOTIVO.test(message)) {
+        // `new Error('coluna_cheia')` → "Error coluna_cheia"; `new TypeError(...)`
+        // com texto livre → só o tipo, porque o texto pode ter dado pessoal.
+        return erro instanceof Error && erro.name !== 'TypeError' ? `${erro.name} ${message}` : message;
+      }
+    }
+  }
+  if (typeof erro === 'string' && MOTIVO.test(erro)) return erro;
+  if (erro instanceof Error && erro.name && erro.name !== 'Error') return erro.name;
+  return 'erro_sem_codigo';
+}
