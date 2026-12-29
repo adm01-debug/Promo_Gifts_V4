@@ -1,13 +1,14 @@
 {
- "gerado_em": "2026-12-21T12:56:18.529Z",
- "total": 115,
+ "gerado_em": "2026-12-28T12:46:46.818Z",
+ "total": 117,
  "sem_chamador": [
   "asia-ingestion",
-  "bitrix-sync",
   "bulk-random-passwords",
   "cart-concurrency",
   "cart-limit",
   "cart-rls",
+  "champions-cadencias",
+  "contract-check",
   "e2e-cleanup",
   "health-check",
   "load-test",
@@ -25,7 +26,7 @@
  ],
  "edge_functions": {
   "ai-recommendations": {
-   "linhas": 129,
+   "linhas": 120,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "ALLOW_HTTP_FETCH",
@@ -52,7 +53,7 @@
    "sem_chamador": false
   },
   "analyze-logo-colors": {
-   "linhas": 239,
+   "linhas": 229,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -78,7 +79,7 @@
    "sem_chamador": false
   },
   "anonymize-user": {
-   "linhas": 454,
+   "linhas": 452,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -95,7 +96,7 @@
    "sem_chamador": false
   },
   "app-vitals-ingest": {
-   "linhas": 105,
+   "linhas": 101,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -196,26 +197,6 @@
    },
    "sem_chamador": false
   },
-  "bitrix-sync": {
-   "linhas": 307,
-   "segredos_lidos": [
-    "ALLOW_HTTP_FETCH",
-    "BITRIX24_WEBHOOK_URL",
-    "LOG_CREDENTIAL_RESOLUTION",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "chamada_em": {
-    "src": 0,
-    "migrations": 0,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 2,
-    "ci_config": 0
-   },
-   "sem_chamador": true
-  },
   "block-ip-temporarily": {
    "linhas": 81,
    "segredos_lidos": [
@@ -234,7 +215,7 @@
    "sem_chamador": false
   },
   "bulk-random-passwords": {
-   "linhas": 239,
+   "linhas": 235,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -302,7 +283,7 @@
    "sem_chamador": true
   },
   "categories-api": {
-   "linhas": 321,
+   "linhas": 315,
    "segredos_lidos": [
     "EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY",
     "EXTERNAL_PROMOBRIND_URL",
@@ -321,11 +302,30 @@
    },
    "sem_chamador": false
   },
+  "champions-cadencias": {
+   "linhas": 82,
+   "segredos_lidos": [
+    "LOG_CREDENTIAL_RESOLUTION",
+    "PROMO_CHAMPIONS_CADENCES_URL",
+    "QUOTE_SYNC_API_KEY",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
+   },
+   "sem_chamador": true
+  },
   "check-login": {
-   "linhas": 195,
+   "linhas": 182,
    "segredos_lidos": [
     "CF_ORIGIN_SECRET",
-    "CSRF_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL",
     "TURNSTILE_SECRET_KEY"
@@ -510,10 +510,11 @@
   "connection-tester": {
    "linhas": 331,
    "segredos_lidos": [
-    "BITRIX24_WEBHOOK_URL",
     "LOG_CREDENTIAL_RESOLUTION",
     "N8N_API_KEY",
     "N8N_BASE_URL",
+    "PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL",
+    "QUOTE_SYNC_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -523,7 +524,7 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 1,
+    "e2e": 0,
     "ci_config": 0
    },
    "sem_chamador": false
@@ -531,10 +532,11 @@
   "connections-auto-test": {
    "linhas": 195,
    "segredos_lidos": [
-    "BITRIX24_WEBHOOK_URL",
     "LOG_CREDENTIAL_RESOLUTION",
     "N8N_API_KEY",
     "N8N_BASE_URL",
+    "PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL",
+    "QUOTE_SYNC_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL",
@@ -573,7 +575,7 @@
    "sem_chamador": false
   },
   "connections-hub-audit": {
-   "linhas": 242,
+   "linhas": 254,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -588,6 +590,25 @@
     "ci_config": 0
    },
    "sem_chamador": false
+  },
+  "contract-check": {
+   "linhas": 123,
+   "segredos_lidos": [
+    "LOG_CREDENTIAL_RESOLUTION",
+    "SIMULATION_BYPASS_KEY",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
+   },
+   "sem_chamador": true
   },
   "cors-audit": {
    "linhas": 152,
@@ -630,7 +651,7 @@
    "sem_chamador": false
   },
   "crm-callback-reprocess": {
-   "linhas": 174,
+   "linhas": 172,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -647,7 +668,7 @@
    "sem_chamador": false
   },
   "crm-db-bridge": {
-   "linhas": 1087,
+   "linhas": 1083,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "ANON_KEY",
@@ -666,13 +687,13 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 6,
+    "e2e": 8,
     "ci_config": 2
    },
    "sem_chamador": false
   },
   "detect-new-device": {
-   "linhas": 152,
+   "linhas": 151,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -709,7 +730,7 @@
    "sem_chamador": false
   },
   "dropbox-list": {
-   "linhas": 131,
+   "linhas": 122,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "DROPBOX_ACCESS_TOKEN",
@@ -729,7 +750,7 @@
    "sem_chamador": false
   },
   "e2e-cleanup": {
-   "linhas": 575,
+   "linhas": 577,
    "segredos_lidos": [
     "E2E_CLEANUP_ALLOWED_EMAILS",
     "E2E_CLEANUP_RATE_LIMIT_MAX",
@@ -771,7 +792,7 @@
    "sem_chamador": false
   },
   "elevenlabs-tts": {
-   "linhas": 149,
+   "linhas": 139,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "CSRF_SECRET",
@@ -808,8 +829,47 @@
    },
    "sem_chamador": false
   },
+  "eventos-despachante": {
+   "linhas": 42,
+   "segredos_lidos": [
+    "PROMO_EVENTOS_CRON_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 1,
+    "outras_edges": 0,
+    "cron": [
+     "promo-eventos-despachante"
+    ],
+    "e2e": 0,
+    "ci_config": 1
+   },
+   "sem_chamador": false
+  },
+  "eventos-inbox": {
+   "linhas": 34,
+   "segredos_lidos": [
+    "PROMO_EVENTOS_ASSINATURA",
+    "PROMO_EVENTOS_CONTRATO",
+    "PROMO_EVENTOS_ENVELOPE",
+    "PROMO_EVENTOS_WEBHOOK_SECRETS",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 1,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 1
+   },
+   "sem_chamador": false
+  },
   "expert-chat": {
-   "linhas": 1482,
+   "linhas": 1506,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "ALLOW_HTTP_FETCH",
@@ -845,15 +905,15 @@
    "chamada_em": {
     "src": 1,
     "migrations": 4,
-    "outras_edges": 0,
+    "outras_edges": 1,
     "cron": [],
-    "e2e": 31,
+    "e2e": 32,
     "ci_config": 1
    },
    "sem_chamador": false
   },
   "external-db-inspect": {
-   "linhas": 200,
+   "linhas": 198,
    "segredos_lidos": [
     "CSRF_SECRET",
     "EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY",
@@ -911,7 +971,7 @@
    "sem_chamador": false
   },
   "freight-quote": {
-   "linhas": 206,
+   "linhas": 226,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "LOGGI_FREIGHT_QUOTE_URL",
@@ -931,7 +991,7 @@
    "sem_chamador": false
   },
   "full-op-diagnostics": {
-   "linhas": 333,
+   "linhas": 332,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -942,13 +1002,13 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 2,
+    "e2e": 0,
     "ci_config": 0
    },
    "sem_chamador": false
   },
   "generate-ad-image": {
-   "linhas": 436,
+   "linhas": 424,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -974,7 +1034,7 @@
    "sem_chamador": false
   },
   "generate-ad-prompt": {
-   "linhas": 247,
+   "linhas": 236,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -1020,7 +1080,7 @@
    "sem_chamador": false
   },
   "generate-mockup": {
-   "linhas": 582,
+   "linhas": 606,
    "segredos_lidos": [
     "ANON_KEY",
     "SUPABASE_ANON_KEY",
@@ -1038,7 +1098,7 @@
    "sem_chamador": false
   },
   "generate-product-seo": {
-   "linhas": 198,
+   "linhas": 183,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -1064,7 +1124,7 @@
    "sem_chamador": false
   },
   "get-visitor-info": {
-   "linhas": 71,
+   "linhas": 66,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "CSRF_SECRET",
@@ -1132,13 +1192,13 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 1,
+    "e2e": 2,
     "ci_config": 5
    },
    "sem_chamador": true
   },
   "image-proxy": {
-   "linhas": 186,
+   "linhas": 188,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "CSRF_SECRET",
@@ -1158,7 +1218,7 @@
    "sem_chamador": false
   },
   "intelligence-substitute-applied": {
-   "linhas": 154,
+   "linhas": 136,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1201,7 +1261,7 @@
    "sem_chamador": false
   },
   "kit-identity-suggest": {
-   "linhas": 154,
+   "linhas": 156,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "CSRF_SECRET",
@@ -1222,7 +1282,7 @@
    "sem_chamador": false
   },
   "load-test": {
-   "linhas": 181,
+   "linhas": 179,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1239,7 +1299,7 @@
    "sem_chamador": true
   },
   "log-login-attempt": {
-   "linhas": 311,
+   "linhas": 283,
    "segredos_lidos": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1249,13 +1309,13 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 2,
+    "e2e": 3,
     "ci_config": 4
    },
    "sem_chamador": false
   },
   "magazine-import-local": {
-   "linhas": 148,
+   "linhas": 139,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
@@ -1271,7 +1331,7 @@
    "sem_chamador": false
   },
   "magazine-public-react": {
-   "linhas": 135,
+   "linhas": 132,
    "segredos_lidos": [
     "MAGAZINE_IP_SALT",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1288,7 +1348,7 @@
    "sem_chamador": true
   },
   "magazine-public-view": {
-   "linhas": 154,
+   "linhas": 150,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "MAGAZINE_IP_SALT",
@@ -1306,7 +1366,7 @@
    "sem_chamador": false
   },
   "magazine-reader-state-read": {
-   "linhas": 103,
+   "linhas": 100,
    "segredos_lidos": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1322,7 +1382,7 @@
    "sem_chamador": false
   },
   "magazine-reader-state-write": {
-   "linhas": 104,
+   "linhas": 101,
    "segredos_lidos": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1338,7 +1398,7 @@
    "sem_chamador": false
   },
   "magic-up-score": {
-   "linhas": 244,
+   "linhas": 233,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -1364,7 +1424,7 @@
    "sem_chamador": false
   },
   "manage-users": {
-   "linhas": 503,
+   "linhas": 506,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1401,7 +1461,7 @@
    "sem_chamador": false
   },
   "materials-api": {
-   "linhas": 286,
+   "linhas": 284,
    "segredos_lidos": [
     "EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY",
     "EXTERNAL_PROMOBRIND_URL",
@@ -1421,7 +1481,7 @@
    "sem_chamador": false
   },
   "mcp-keys-issue": {
-   "linhas": 412,
+   "linhas": 418,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1438,7 +1498,7 @@
    "sem_chamador": false
   },
   "mcp-keys-revoke": {
-   "linhas": 224,
+   "linhas": 232,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1455,7 +1515,7 @@
    "sem_chamador": false
   },
   "mcp-keys-rotate": {
-   "linhas": 347,
+   "linhas": 355,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1472,7 +1532,7 @@
    "sem_chamador": false
   },
   "mcp-keys-update": {
-   "linhas": 349,
+   "linhas": 357,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1559,7 +1619,7 @@
    "sem_chamador": false
   },
   "notify-quote-client-response": {
-   "linhas": 118,
+   "linhas": 121,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "PROMO_CHAMPIONS_WEBHOOK_SECRET",
@@ -1653,7 +1713,7 @@
    "sem_chamador": false
   },
   "product-visual-search": {
-   "linhas": 556,
+   "linhas": 546,
    "segredos_lidos": [
     "CSRF_SECRET",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -1674,7 +1734,7 @@
    "sem_chamador": false
   },
   "product-webhook": {
-   "linhas": 677,
+   "linhas": 709,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "N8N_PRODUCT_WEBHOOK_SECRET",
@@ -1714,31 +1774,6 @@
    },
    "sem_chamador": false
   },
-  "quote-sync": {
-   "linhas": 415,
-   "segredos_lidos": [
-    "ALLOW_HTTP_FETCH",
-    "EXTERNAL_CRM_ANON_KEY",
-    "EXTERNAL_CRM_SERVICE_ROLE_KEY",
-    "EXTERNAL_CRM_URL",
-    "LOG_CREDENTIAL_RESOLUTION",
-    "N8N_QUOTE_WEBHOOK_URL",
-    "QUOTE_SYNC_API_KEY",
-    "SALESPRO_WEBHOOK_URL",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "chamada_em": {
-    "src": 1,
-    "migrations": 0,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 0,
-    "ci_config": 1
-   },
-   "sem_chamador": false
-  },
   "quote-sync-promo-champions": {
    "linhas": 596,
    "segredos_lidos": [
@@ -1759,8 +1794,24 @@
    },
    "sem_chamador": false
   },
+  "quotes-lifecycle": {
+   "linhas": 186,
+   "segredos_lidos": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 1,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
+   },
+   "sem_chamador": false
+  },
   "rate-limit-check": {
-   "linhas": 90,
+   "linhas": 85,
    "segredos_lidos": [
     "CSRF_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1777,7 +1828,7 @@
    "sem_chamador": true
   },
   "receive-crm-callback": {
-   "linhas": 444,
+   "linhas": 451,
    "segredos_lidos": [
     "CRM_CALLBACK_API_KEY",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -1829,7 +1880,7 @@
    "sem_chamador": false
   },
   "rls-matrix-export": {
-   "linhas": 242,
+   "linhas": 257,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1846,7 +1897,7 @@
    "sem_chamador": false
   },
   "run-workflow": {
-   "linhas": 315,
+   "linhas": 323,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "ANON_KEY",
@@ -1872,7 +1923,7 @@
    "sem_chamador": false
   },
   "secrets-manager": {
-   "linhas": 437,
+   "linhas": 436,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "SUPABASE_ANON_KEY",
@@ -1890,7 +1941,7 @@
    "sem_chamador": false
   },
   "secure-upload": {
-   "linhas": 406,
+   "linhas": 408,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "SUPABASE_ANON_KEY",
@@ -1909,7 +1960,7 @@
    "sem_chamador": false
   },
   "semantic-search": {
-   "linhas": 449,
+   "linhas": 439,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -1955,7 +2006,7 @@
    "sem_chamador": false
   },
   "send-notification": {
-   "linhas": 149,
+   "linhas": 148,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -2032,7 +2083,7 @@
    "sem_chamador": false
   },
   "step-up-verify": {
-   "linhas": 420,
+   "linhas": 432,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -2066,26 +2117,6 @@
     "cron": [],
     "e2e": 0,
     "ci_config": 1
-   },
-   "sem_chamador": false
-  },
-  "sync-quote-bitrix": {
-   "linhas": 323,
-   "segredos_lidos": [
-    "ALLOW_HTTP_FETCH",
-    "LOG_CREDENTIAL_RESOLUTION",
-    "N8N_QUOTE_WEBHOOK_URL",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "chamada_em": {
-    "src": 2,
-    "migrations": 0,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 0,
-    "ci_config": 0
    },
    "sem_chamador": false
   },
@@ -2132,7 +2163,7 @@
    "sem_chamador": false
   },
   "validate-access": {
-   "linhas": 289,
+   "linhas": 298,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -2149,7 +2180,7 @@
    "sem_chamador": false
   },
   "verify-2fa-token": {
-   "linhas": 255,
+   "linhas": 253,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -2166,7 +2197,7 @@
    "sem_chamador": false
   },
   "verify-email": {
-   "linhas": 90,
+   "linhas": 80,
    "segredos_lidos": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -2182,7 +2213,7 @@
    "sem_chamador": true
   },
   "visual-search": {
-   "linhas": 599,
+   "linhas": 592,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -2209,7 +2240,7 @@
    "sem_chamador": false
   },
   "voice-agent": {
-   "linhas": 123,
+   "linhas": 113,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -2235,7 +2266,7 @@
    "sem_chamador": false
   },
   "webhook-dispatcher": {
-   "linhas": 490,
+   "linhas": 493,
    "segredos_lidos": [
     "ANON_KEY",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -2264,7 +2295,7 @@
    "chamada_em": {
     "src": 1,
     "migrations": 0,
-    "outras_edges": 0,
+    "outras_edges": 1,
     "cron": [],
     "e2e": 1,
     "ci_config": 2
@@ -2272,7 +2303,7 @@
    "sem_chamador": false
   },
   "word-magic": {
-   "linhas": 439,
+   "linhas": 427,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "ALLOW_HTTP_FETCH",
