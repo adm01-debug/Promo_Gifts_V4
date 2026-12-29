@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: codeql-${{ github.ref }}
-  cancel-in-progress: false
+  # Envio novo na mesma PR cancela a rodada anterior; na main e no agendado nada é cancelado.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 
 defaults:
