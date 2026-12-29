@@ -196,9 +196,9 @@ jobs:
               echo "Nenhuma coluna fechada nesta PR."
             else
               echo "Colunas fechadas pela migration da PR:"
-              echo '\`\`\`'
+              printf '%s\n' "$(printf '\x60\x60\x60')"
               cat /tmp/closed.txt 2>/dev/null || true
-              printf '%s\n' '```'
+              printf '%s\n' "$(printf '\x60\x60\x60')"
               echo "Resultado do job: ${{ job.status }}"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
