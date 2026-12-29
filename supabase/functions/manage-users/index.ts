@@ -9,7 +9,7 @@ import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.t
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
-import { createRoleSchema } from "./authz.ts";
+import { createRoleSchema, decideManageUsersAccess } from "./authz.ts";
 
 const uuidSchema = z.string().uuid();
 const emailSchema = z.string().email().max(255);
@@ -154,11 +154,30 @@ Deno.serve(async (req) => {
     let requiresDev = false;
     if (payload.action === 'create') {
       requiresDev = payload.role === 'dev';
-    } else if (
+    }
+
+    // Decisão por ação (authz.ts): criar conta e trocar papel exigem admin; supervisor
+    // mantém update_*/delete apenas em conta que não seja admin. Antes, a guarda só
+    // olhava `is_supervisor_or_above` e um supervisor criava conta e alterava papéis.
+    const callerRoles = await (async () => {
+      const { data, error } = await supabaseAdmin
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', caller.id);
+      if (error) {
+        log.error('falha ao ler papéis do solicitante', { error: error.message });
+        return null;
+      }
+      return (data ?? []) as Array<{ role: string }>;
+    })();
+
+    let targetRoles: Array<{ role: string }> | undefined;
+    if (
       payload.action === 'update_email' ||
       payload.action === 'update_password' ||
       payload.action === 'update_profile' ||
-      payload.action === 'delete'
+      payload.action === 'delete' ||
+      payload.action === 'promote_role'
     ) {
       const { data: targetRoleRows, error: targetRoleErr } = await supabaseAdmin
         .from('user_roles')
@@ -171,7 +190,28 @@ Deno.serve(async (req) => {
         });
         return jsonRes(corsHeaders, { error: 'Falha ao verificar papel do usuário alvo' }, 500);
       }
-      requiresDev = (targetRoleRows ?? []).some((r: { role: string }) => r.role === 'dev');
+      targetRoles = (targetRoleRows ?? []) as Array<{ role: string }>;
+      requiresDev = requiresDev || targetRoles.some((r) => r.role === 'dev');
+    }
+
+    const acesso = decideManageUsersAccess({
+      action: payload.action,
+      callerRoles: callerRoles?.map((r) => r.role) ?? null,
+      targetRoles: targetRoles?.map((r) => r.role),
+    });
+    if (!acesso.allowed) {
+      if (acesso.reason === 'admin_required') {
+        return jsonRes(
+          corsHeaders,
+          { error: 'Apenas administradores podem criar contas ou alterar papéis' },
+          403,
+        );
+      }
+      return jsonRes(
+        corsHeaders,
+        { error: 'Apenas administradores podem gerenciar contas de administrador' },
+        403,
+      );
     }
     if (requiresDev) {
       const { data: callerIsDev, error: callerDevErr } = await supabaseAdmin.rpc(
@@ -195,11 +235,30 @@ Deno.serve(async (req) => {
         return jsonRes(corsHeaders, { error: createError.message }, 400);
       }
 
+      // O papel inicial vira `vendedor` no trigger de criação; trocar a linha só faz
+      // sentido quando o papel pedido é outro. Se a troca não gravar, a conta já existe
+      // com o papel errado — devolver 200 esconderia isso do operador.
       if (payload.role && payload.role !== 'vendedor' && newUser.user) {
-        await supabaseAdmin
+        const { data: papelRows, error: papelErr } = await supabaseAdmin
           .from('user_roles')
           .update({ role: payload.role })
-          .eq('user_id', newUser.user.id);
+          .eq('user_id', newUser.user.id)
+          .select('user_id');
+        if (papelErr || !papelRows || papelRows.length === 0) {
+          log.error('conta criada mas papel não gravado', {
+            user_id: newUser.user.id,
+            role: payload.role,
+            error: papelErr?.message,
+          });
+          return jsonRes(
+            corsHeaders,
+            {
+              error: `Conta criada como vendedor, mas o papel ${payload.role} não foi gravado. Ajuste o papel pela tela de usuários.`,
+              user_id: newUser.user.id,
+            },
+            502,
+          );
+        }
       }
 
       return jsonRes(corsHeaders, { success: true, user_id: newUser.user?.id });
