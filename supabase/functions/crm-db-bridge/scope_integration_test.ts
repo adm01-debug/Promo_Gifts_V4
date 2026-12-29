@@ -9,10 +9,13 @@ const UID = "11111111-1111-4111-8111-111111111111";
 const APP = "http://app.local";
 const CRM = "http://crm.local";
 let ROLE: string | null = "vendedor";
+// Vínculo canônico criado no CRM (crm_seller_identity_links).
 const CRM_UID = "22222222-2222-4222-8222-222222222222";
 let EMAIL: string | null = "vendedor@promobrindes.com.br";
 // Sem `email`, a linha devolvida pelo CRM usa o e-mail do chamador (vínculo exato).
-let CRM_USERS: { id: string; email?: string }[] = [{ id: CRM_UID }];
+let CRM_USERS: { id: string | number; email?: string }[] = [{ id: CRM_UID }];
+// Id numérico do vendedor no CRM (o auth.uid deste app nunca é esse id).
+const CRM_SID = 4242;
 const crmCalls: string[] = [];
 // Quando definido, a próxima consulta de dados ao CRM devolve este erro do PostgREST.
 let CRM_DATA_ERROR: { status: number; body: unknown } | null = null;
@@ -32,12 +35,23 @@ globalThis.fetch = (async (input: Request | URL | string) => {
   if (url.startsWith(CRM)) {
     const u = decodeURIComponent(url);
     crmCalls.push(u);
-    if (u.includes("/rest/v1/users?select=id")) return json(CRM_USERS.map((r) => ({ email: EMAIL, ...r })));
+    // users(id) devolve id numérico e is_vendedor: o vínculo por e-mail só aceita
+    // vendedor ativo, e o id do CRM não é o auth.uid deste app.
+    if (u.includes("/rest/v1/users?")) {
+      // O bridge limita a 2 linhas para detectar ambiguidade; a rede falsa
+      // precisa respeitar o limit, senão 2+ usuários parecem ambíguos.
+      const lim = /[?&]limit=(\d+)/.exec(u);
+      const max = lim ? Number(lim[1]) : CRM_USERS.length;
+      return json(CRM_USERS.slice(0, max).map((r, i) => ({ email: EMAIL, is_vendedor: true, is_active: true, ...r, id: CRM_SID + i })));
+    }
     if (CRM_DATA_ERROR) return json(CRM_DATA_ERROR.body, CRM_DATA_ERROR.status);
     return json([]);
   }
   if (url.includes("/auth/v1/user")) return json({ id: UID, email: EMAIL, aud: "authenticated", role: "authenticated" });
   if (url.includes("/rest/v1/user_roles")) return json([{ role: ROLE }]);
+  // Vínculo canônico do vendedor: já existe, então o bridge não precisa fazer
+  // bootstrap por e-mail (que é outro caminho, coberto em vinculo_test.ts).
+  if (url.includes("/rest/v1/crm_seller_identity_links")) return json({ crm_seller_id: CRM_SID });
   if (url.includes("/rpc/check_ip_access")) return json("allow");
   if (url.includes("/rpc/check_rate_limit")) return json({ allowed: true });
   return json([]); // kill switch, integration_credentials, etc.
@@ -46,7 +60,7 @@ globalThis.fetch = (async (input: Request | URL | string) => {
 let handler!: (req: Request) => Promise<Response>;
 // deno-lint-ignore no-explicit-any
 (Deno as any).serve = (h: any) => { handler = h; return {} as unknown; };
-const BRIDGE = Deno.env.get("BRIDGE_PATH") ?? new URL("./index.ts", import.meta.url).href;
+const BRIDGE = Deno.env.get("BRIDGE_PATH") ?? new URL("index.ts", import.meta.url).href;
 await import(BRIDGE);
 
 async function call(body: unknown) {
@@ -66,8 +80,8 @@ const reset = () => { ROLE = "vendedor"; EMAIL = "vendedor@promobrindes.com.br";
 
 Deno.test("search companies (vendedor) filtra pelo usuário do CRM vinculado por e-mail", async () => {
   reset();
-  const r = await call({ operation: "search", table: "companies", search: { column: "name", term: "abc" } });
-  assertEquals(r.status, 200);
+  const r = await call({ operation: "search", table: "companies", search: { column: "nome_crm", term: "abc" } });
+  assertEquals(r.status, 200, JSON.stringify(r.body).slice(0, 400));
   assert(lastData(r.calls, "companies").includes(`or=(user_id.eq.${CRM_UID},user_id.is.null)`), lastData(r.calls, "companies"));
   assert(!lastData(r.calls, "companies").includes(UID), "não pode filtrar pelo auth.uid do app");
 });
@@ -102,7 +116,7 @@ Deno.test("vendedor sem usuário no CRM (e-mail sem vínculo) → vê só os reg
 
 Deno.test("supervisor NÃO recebe filtro de dono", async () => {
   reset(); ROLE = "supervisor";
-  const r = await call({ operation: "search", table: "companies", search: { column: "name", term: "abc" } });
+  const r = await call({ operation: "search", table: "companies", search: { column: "nome_crm", term: "abc" } });
   assertEquals(r.status, 200);
   assert(!lastData(r.calls, "companies").includes("user_id."), lastData(r.calls, "companies"));
 });
