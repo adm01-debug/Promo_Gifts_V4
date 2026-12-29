@@ -39,6 +39,10 @@ vi.mock('../lazy-pages', async () => {
       React.createElement('div', { 'data-testid': 'public-collection' }, 'Colecao publica'),
     MagazinePrintPage: () =>
       React.createElement('div', { 'data-testid': 'magazine-print' }, 'Impressao'),
+    // Links publicos encerrados (decisao de 27/12/2026): todas as rotas de
+    // leitura por token caem no aviso, sem consultar nada.
+    LinkIndisponivelPage: () =>
+      React.createElement('div', { 'data-testid': 'link-indisponivel' }, 'Link encerrado'),
   };
 });
 

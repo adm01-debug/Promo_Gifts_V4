@@ -86,10 +86,10 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 });
@@ -102,10 +102,10 @@ describe('visualização do orçamento', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 
@@ -116,10 +116,10 @@ describe('visualização do orçamento', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 
@@ -130,10 +130,10 @@ describe('visualização do orçamento', () => {
     expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
     expect(pagina).toContain('<QuoteValidityBanner');
 
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
+    // O fallback do rótulo não pode voltar a um número solto: o prazo vigente
+    // vem da fonte única em `src/lib/quotes/validity.ts` (parâmetro da empresa).
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toMatch(/quoteValidityDays|DEFAULT_QUOTE_VALIDITY_DAYS/);
     expect(hook).not.toContain("'30 dias'");
   });
 });
