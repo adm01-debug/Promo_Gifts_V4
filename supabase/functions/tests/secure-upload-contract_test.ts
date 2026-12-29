@@ -82,7 +82,10 @@ Deno.test({
   name: "secure-upload: arquivo válido passa pelo contrato",
   ...opcoes,
   fn: async () => {
-    // Sem a chave do antivírus a função recusa com 503, já depois da validação.
-    assertEquals((await enviar({ file: png(PNG), folder: "artwork" })).status, 503);
+    // A conferência é local: sem chave de antivírus o arquivo passivo é guardado.
+    const r = await enviar({ file: png(PNG), folder: "artwork" });
+    assertEquals(r.status, 200);
+    assert(typeof r.json.url === "string" && r.json.url.length > 0);
+    assertEquals((auditoria[0].scan_provider as string), "conferencia-de-arquivo");
   },
 });
