@@ -38,6 +38,10 @@ import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import { FavoriteToggleButton } from './FavoriteToggleButton';
 import { BoxAdvancedFilters } from './BoxAdvancedFilters';
+import {
+  buildCommercialInquiryMessage,
+  buildCommercialInquiryUrl,
+} from '@/lib/kit-builder/commercial-inquiry';
 import { useIsMobile } from '@/hooks/ui/use-mobile';
 import {
   formatVolume,
@@ -59,6 +63,7 @@ export function BoxSelector({
   allBoxes,
   selectedBox,
   kitItems = [],
+  kitName,
   isLoading,
   filters,
   onFiltersChange,
@@ -273,6 +278,19 @@ export function BoxSelector({
     filters.boxType,
     filters.finish,
   ].filter(Boolean).length;
+
+  /**
+   * "Falar com o comercial" sem caixa compatível: abre o WhatsApp com a composição do kit,
+   * em vez de mandar o cliente para uma lista de orçamentos vazia.
+   */
+  const handleTalkToSales = () => {
+    const mensagem = buildCommercialInquiryMessage({
+      kitName,
+      items: kitItems.map((item) => ({ name: item.name, quantity: item.quantity })),
+      reason: hasActiveFilters ? 'no-boxes-available' : 'no-compatible-box',
+    });
+    window.open(buildCommercialInquiryUrl(mensagem), '_blank', 'noopener,noreferrer');
+  };
 
   const clearAdvancedFilters = () => {
     onFiltersChange({
@@ -564,6 +582,10 @@ export function BoxSelector({
                   Limpar filtros
                 </Button>
               )}
+              {/* Sem caixa compatível o cliente não fica sem saída: leva a composição ao comercial. */}
+              <Button variant="outline" size="sm" className="mt-2" onClick={handleTalkToSales}>
+                Falar com o comercial
+              </Button>
             </div>
           ) : (
             <div

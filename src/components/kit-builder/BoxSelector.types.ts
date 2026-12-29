@@ -14,6 +14,8 @@ export interface BoxSelectorProps {
   allBoxes?: KitBox[];
   selectedBox: KitBox | null;
   kitItems?: KitItem[];
+  /** Nome do kit, usado ao falar com o comercial quando nenhuma caixa serve. */
+  kitName?: string | null;
   isLoading: boolean;
   filters: BoxFilters;
   onFiltersChange: (filters: BoxFilters) => void;
