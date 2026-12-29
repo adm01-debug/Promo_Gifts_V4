@@ -27,7 +27,7 @@ export const WEBHOOK_EVENTS_CATALOG: WebhookEventGroup[] = [
         label: 'Atualizado',
         description: 'Itens, descontos ou notas alterados',
       },
-      { key: 'quote.sent', label: 'Enviado', description: 'Link público enviado ao cliente' },
+      { key: 'quote.sent', label: 'Enviado', description: 'Orçamento enviado ao cliente' },
       { key: 'quote.approved', label: 'Aprovado', description: 'Cliente aprovou o orçamento' },
       { key: 'quote.rejected', label: 'Rejeitado', description: 'Cliente rejeitou o orçamento' },
       { key: 'quote.expired', label: 'Expirado', description: 'Prazo de validade venceu' },

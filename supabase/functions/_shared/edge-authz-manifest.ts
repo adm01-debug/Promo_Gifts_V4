@@ -79,9 +79,9 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "elevenlabs-scribe-token": { category: "public", rationale: "Token temporário para ElevenLabs scribe" },
   "elevenlabs-tts": { category: "public", rationale: "TTS público via ElevenLabs" },
   "check-login": { category: "public", rationale: "Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn()", skipAnonBypassTest: true },
-  "notify-quote-client-response": { category: "public", rationale: "Portal público de aprovação: recebe só o token de aprovação e só publica se ele já foi respondido; assina o envelope com HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET e não devolve dado sensível", enforcedBy: "custom", skipAnonBypassTest: true },
+  "notify-quote-client-response": { category: "public", rationale: "Desligada: responde 410 (o orçamento não tem link público)", enforcedBy: "custom", skipAnonBypassTest: true },
   // ---------------- Autenticadas (JWT obrigatório) ----------------
-  "quotes-lifecycle": { category: "public", rationale: "Porta de servidor das RPCs de orçamento service_role-only. Exige JWT válido (validate no Auth) em convert_quote_to_order/create_quote_approval_link; as ações do portal público (sign/submit_quote_response) provam pelo token de aprovação conferido na própria RPC, que também valida dono/gestão em cada escrita. Rate-limit por IP", enforcedBy: "custom", skipAnonBypassTest: true },
+  "quotes-lifecycle": { category: "authenticated", rationale: "Porta de servidor da conversão de orçamento em pedido (RPC service_role-only). Exige JWT válido (validado no Auth) e a RPC revalida dono/gestão em cada escrita. Rate-limit por IP", enforcedBy: "custom", skipAnonBypassTest: true },
   "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para o vendedor escolher no envio do orcamento; exige JWT valido via authenticateRequest e repassa a chave entre sistemas (QUOTE_SYNC_API_KEY) ao Champions — nada e gravado aqui" },
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
@@ -158,10 +158,10 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "quote-sync-promo-champions": { category: "authenticated", rationale: "JWT e ownership do orçamento antes do sync", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
-  "magazine-public-view": { category: "public", rationale: "Leitura por public_token publicado", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-public-react": { category: "public", rationale: "Reação anônima limitada por public_token", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-read": { category: "public", rationale: "Estado anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
-  "magazine-reader-state-write": { category: "public", rationale: "Upsert anônimo pseudonimizado por token+fingerprint", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-view": { category: "public", rationale: "Desligada: responde 410 (link público da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-public-react": { category: "public", rationale: "Desligada: responde 410 (link público da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-read": { category: "public", rationale: "Desligada: responde 410 (link público da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
+  "magazine-reader-state-write": { category: "public", rationale: "Desligada: responde 410 (link público da revista encerrado)", enforcedBy: "custom", skipAnonBypassTest: true },
   "mcp-keys-issue": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
   "mcp-keys-revoke": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
   "mcp-keys-rotate": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },

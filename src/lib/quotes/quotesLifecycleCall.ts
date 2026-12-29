@@ -1,23 +1,17 @@
 /**
  * Porta para as RPCs de orçamento que o navegador NÃO pode executar direto.
  *
- * `convert_quote_to_order`, `create_quote_approval_link`, `sign_quote_response` e
- * `submit_quote_response` têm EXECUTE só para `service_role` no baseline de grants.
- * Chamadas de `src/` rodam como `authenticated` e voltavam `permission denied` —
- * ou seja, conversão em pedido, link de aprovação e resposta do cliente estavam
- * quebradas na interface.
+ * `convert_quote_to_order` tem EXECUTE só para `service_role` no baseline de
+ * grants. Chamadas de `src/` rodam como `authenticated` e voltavam
+ * `permission denied` — a conversão em pedido estava quebrada na interface.
  *
  * Aqui a chamada sai pela edge `quotes-lifecycle`, que guarda a credencial de
- * serviço no servidor e mantém a autorização: JWT obrigatório nas ações do
- * vendedor (as RPCs ainda revalidam dono/gestão) e token de aprovação no portal.
+ * serviço no servidor e mantém a autorização: JWT obrigatório (a RPC ainda
+ * revalida dono/gestão).
  */
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
-export type QuotesLifecycleOp =
-  | 'convert_quote_to_order'
-  | 'create_quote_approval_link'
-  | 'sign_quote_response'
-  | 'submit_quote_response';
+export type QuotesLifecycleOp = 'convert_quote_to_order';
 
 /** Erro no formato que os chamadores já tratam (`{ message, code }`). */
 export interface QuotesLifecycleError {

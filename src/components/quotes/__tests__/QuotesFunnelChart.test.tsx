@@ -2,7 +2,7 @@
  * QuotesFunnelChart — render do funil de orçamentos.
  *
  * Cobre:
- *  1) as 5 etapas aparecem com rótulo e contagem;
+ *  1) as 4 etapas aparecem com rótulo e contagem;
  *  2) a taxa entre etapas é exibida (e omitida na 1ª etapa, que não tem anterior);
  *  3) estado vazio (total=0) mostra "Nenhum dado disponível", não barras zeradas;
  *  4) KPI de ciclo médio só aparece quando há ciclo calculado.
@@ -19,7 +19,6 @@ const fullFunnel: QuoteFunnelData = {
   stages: [
     { id: 'created', label: 'Criados', count: 10, rateFromPrev: null },
     { id: 'sent', label: 'Enviado', count: 8, rateFromPrev: 80 },
-    { id: 'viewed', label: 'Visualizado', count: 4, rateFromPrev: 50 },
     { id: 'approved', label: 'Aprovado', count: 1, rateFromPrev: 25 },
     { id: 'converted', label: 'Convertido', count: 0, rateFromPrev: 0 },
   ],
@@ -34,7 +33,7 @@ function renderChart(data: QuoteFunnelData) {
 }
 
 describe('QuotesFunnelChart', () => {
-  it('renderiza as 5 etapas com rótulo e contagem', () => {
+  it('renderiza as 4 etapas com rótulo e contagem', () => {
     renderChart(fullFunnel);
     for (const stage of fullFunnel.stages) {
       expect(screen.getByTestId(`funnel-stage-${stage.id}`)).toBeInTheDocument();
@@ -47,7 +46,6 @@ describe('QuotesFunnelChart', () => {
     renderChart(fullFunnel);
     expect(screen.queryByTestId('funnel-rate-created')).toBeNull();
     expect(screen.getByTestId('funnel-rate-sent')).toHaveTextContent('80%');
-    expect(screen.getByTestId('funnel-rate-viewed')).toHaveTextContent('50%');
     expect(screen.getByTestId('funnel-rate-approved')).toHaveTextContent('25%');
     expect(screen.getByTestId('funnel-rate-converted')).toHaveTextContent('0%');
   });
