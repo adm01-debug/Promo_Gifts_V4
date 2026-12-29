@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e39351e99c0f7f42729e3dd514e8481ab33f82e3",
+  "sha": "7cb61ed1c61db4d91f7ade3234c47a9b58bb11e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 05:52 UTC",
+  "generated_at": "2026-12-29 06:02 UTC",
   "files_total": 13339,
   "code_files": 11012,
   "code_lines": 1576801
  },
  "version": "1.3.2",
- "facts_hash": "c064d98243f320ae",
+ "facts_hash": "ec6718e06b56a62b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -22,12 +22,12 @@
     "in": "package.json"
    },
    "@supabase/supabase-js": {
-    "version": "^2.120.1",
+    "version": "^2.121.0",
     "role": "Supabase (DB/Auth/Storage/Functions)",
     "in": "package.json"
    },
    "@tanstack/react-query": {
-    "version": "^5.108.8",
+    "version": "^5.108.10",
     "role": "Cache/fetch de dados (TanStack Query)",
     "in": "package.json"
    },
@@ -42,7 +42,7 @@
     "in": "package.json"
    },
    "lucide-react": {
-    "version": "1.94.0",
+    "version": "1.96.0",
     "role": "Ícones Lucide",
     "in": "package.json"
    },
@@ -52,7 +52,7 @@
     "in": "package.json"
    },
    "react-hook-form": {
-    "version": "^7.93.0",
+    "version": "^7.94.0",
     "role": "Forms (react-hook-form)",
     "in": "package.json"
    },
@@ -72,7 +72,7 @@
     "in": "package.json"
    },
    "zustand": {
-    "version": "^5.1.0",
+    "version": "^5.1.1",
     "role": "Estado Zustand",
     "in": "package.json"
    },
@@ -605817,10 +605817,20 @@
   }
  },
  "git": {
-  "sha": "e39351e99c0f7f42729e3dd514e8481ab33f82e3",
+  "sha": "7cb61ed1c61db4d91f7ade3234c47a9b58bb11e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "7cb61ed",
+    "date": "2026-12-29",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "e39351e",
     "date": "2026-12-29",
@@ -606397,53 +606407,16 @@
      "supabase/rollbacks/20270102110000_rollback.sql",
      "supabase/rollbacks/20270102120000_rollback.sql"
     ]
-   },
-   {
-    "sha": "5df7f40",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(quotes): regras comerciais do orcamento (#6015)",
-    "files": [
-     "src/components/admin/CommercialRulesCard.tsx",
-     "src/components/admin/DiscountApprovalQueue.tsx",
-     "src/components/admin/DiscountMarginAlert.tsx",
-     "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
-     "src/components/quotes/MinOrderNotice.tsx",
-     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-     "src/components/quotes/QuoteTemplateForm.tsx",
-     "src/components/quotes/QuoteValidityDaysField.tsx",
-     "src/components/quotes/__tests__/QuoteBuilderDiscount.test.tsx",
-     "src/components/quotes/__tests__/QuoteBuilderDiscountAdvanced.test.tsx",
-     "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
-     "src/hooks/quotes/__tests__/useQuoteBuilderStateValidity.test.ts",
-     "src/hooks/quotes/useCommercialRules.ts",
-     "src/hooks/quotes/useQuoteBuilderState.ts",
-     "src/hooks/quotes/useQuoteBuilderState.validity.ts",
-     "src/hooks/quotes/useQuoteVersions.ts",
-     "src/hooks/quotes/useQuotes.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/quotes/__tests__/applyTemplateToQuote.test.ts",
-     "src/lib/quotes/applyTemplateToQuote.ts",
-     "src/lib/quotes/validity.ts",
-     "src/pages/admin/DiscountRequestDetailPage.tsx",
-     "src/pages/admin/SellerDiscountLimitRow.tsx",
-     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-     "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
-     "supabase/rollbacks/20270103100000_rollback.sql",
-     "tests/sql/quote-commercial-rules/checks.sql",
-     "tests/sql/quote-commercial-rules/fixture.sql",
-     "tests/sql/quote-commercial-rules/run-tests.sh"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    6
+    7
    ],
    [
     "package-lock.json",
-    5
+    6
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -606502,19 +606475,19 @@
     2
    ],
    [
-    "src/components/admin/CommercialRulesCard.tsx",
+    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
     2
    ],
    [
-    "src/components/admin/DiscountApprovalQueue.tsx",
+    "src/components/quotes/QuoteSendToClientButton.tsx",
     2
    ],
    [
-    "src/components/admin/DiscountMarginAlert.tsx",
+    "src/hooks/intelligence/__tests__/productBatchLoader.test.ts",
     2
    ],
    [
-    "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+    "src/hooks/intelligence/productBatchLoader.ts",
     2
    ]
   ]

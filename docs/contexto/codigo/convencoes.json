@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)",
    "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)",
    "ci: rodada de commit já substituído para de ocupar a fila (#6014)",
    "chore(ci)(deps): bump googleapis/release-please-action (#5615)",
-   "chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)",
-   "fix(revista): link público da revista deixa de abrir (#6090)"
+   "chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

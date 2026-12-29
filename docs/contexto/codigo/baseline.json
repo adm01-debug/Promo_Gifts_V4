@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e39351e99c0f7f42729e3dd514e8481ab33f82e3",
+  "commit": "7cb61ed1c61db4d91f7ade3234c47a9b58bb11e1",
   "branch": "main",
-  "data_commit": "2026-12-29T05:51:41Z",
+  "data_commit": "2026-12-29T06:01:11Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "7cb61ed1",
+    "data": "2026-12-29",
+    "assunto": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)"
+   },
    {
     "sha": "e39351e9",
     "data": "2026-12-29",
@@ -126,18 +131,13 @@
     "sha": "bca2f683",
     "data": "2026-12-26",
     "assunto": "feat(ci): guarda que impede funcionalidade muda em producao por edge function nao deployada (#6022)"
-   },
-   {
-    "sha": "2408e2e0",
-    "data": "2026-12-26",
-    "assunto": "fix(db): telemetria grava para usuario comum e RLS avalia auth.uid uma vez por consulta (#6021)"
    }
   ],
   "arquivos_mudados_7d": 755,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 554
+    "mudancas": 553
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 142
+    "mudancas": 141
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -203,15 +203,15 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 268
+    "commits": 267
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 16
+    "commits": 17
    },
    {
     "autor": "github-actions[bot]",
