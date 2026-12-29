@@ -24,15 +24,27 @@ const INFLATE_LIMIT = 20 * 1024 * 1024;
 const refuse = (reason: string): ContentCheck => ({ ok: false, reason });
 
 function checkName(fileName: string, mime: string): ContentCheck {
-  const parts = fileName
-    .toLowerCase()
-    .split('.')
-    .map((part) => part.trim());
+  // Sem trim: "arte.html .png" tem que enxergar ".html" escondido antes
+  // da extensão final, não um "html " inofensivo.
+  const parts = fileName.toLowerCase().split('.');
   if (parts.length < 2) return { ok: true };
-  if (!EXTENSIONS[mime]?.includes(parts.at(-1) ?? '')) {
-    return refuse('A extensão do nome não corresponde ao conteúdo do arquivo');
+  // Extensão própria de programa/script ("arte.exe"): recusa pela causa
+  // evidente — o nome não está tentando se passar por imagem.
+  if (RUNNABLE.test(parts.at(-1) ?? '')) return refuse('Nome com extensão dupla não é aceito');
+  // MIME que nenhum lugar aceita (ex.: application/x-msdownload): a recusa
+  // é de tipo, não de nome — o nome nem chega a ser conferido.
+  if (!EXTENSIONS[mime]) return { ok: true };
+  const ext = parts.at(-1) ?? '';
+  if (!EXTENSIONS[mime].includes(ext)) {
+    // Nome sem extensão (print, captura): o tipo já foi conferido pela
+    // assinatura, então falta de extensão não é divergência.
+    return ['', 'bin'].includes(ext)
+      ? { ok: true }
+      : refuse('A extensão do nome não corresponde ao conteúdo do arquivo');
   }
-  return parts.slice(1, -1).some((part) => RUNNABLE.test(part))
+  // `part.trim()`: "arte.html .png" esconde ".html" atrás do espaço — sem
+  // trim o nome passa e o arquivo é servido como imagem.
+  return parts.slice(1, -1).some((part) => RUNNABLE.test(part.trim()))
     ? refuse('Nome com extensão dupla não é aceito')
     : { ok: true };
 }

@@ -90,15 +90,39 @@ it('imagem e PDF conferidos são guardados e registrados como aprovados', async 
 });
 
 it('tipo não permitido ou diferente do conteúdo é recusado com o motivo', async () => {
-  assert((await recusado(GIF, 'image/png')).includes('diferente do conteúdo'));
-  await recusado(texto('MZ....'), 'application/x-msdownload', 'programa.exe');
+  // GIF declarado como PNG: recusa pelo CONTEXTO do conteúdo.
+  const divergente = await enviar(GIF, 'image/png');
+  const caso = `motivo: ${JSON.stringify(divergente.json?.error)} | log: ${JSON.stringify(divergente.log?.scan_response)}`;
+  assertEquals(divergente.status, 415, caso);
+  assertEquals(divergente.stored, undefined, caso);
+  assertEquals(divergente.log?.scan_result, 'recusado', caso);
+  assert(String(divergente.json?.error).includes('diferente do tipo declarado'), caso);
+  // Executável: recusa pelo TIPO, e o nome "programa.exe" não pode virar o
+  // motivo (a extensão é consequência do tipo, não a causa).
+  const executavel = await enviar(texto('MZ....'), 'application/x-msdownload', 'programa.exe');
+  const casoExe = `programa.exe: ${JSON.stringify(executavel.json)}`;
+  const motivoExe = String(executavel.json?.error);
+  assert(motivoExe.includes('Tipo de arquivo não permitido'), casoExe);
+  assert(!motivoExe.includes('extensão'), casoExe);
 });
 
 it('extensão dupla e nome que não bate com o conteúdo são recusados', async () => {
   for (const name of ['arte.exe.png', 'arte.html .png']) {
-    assert((await recusado(PNG, 'image/png', name)).includes('extensão dupla'), name);
+    const r = await enviar(PNG, 'image/png', name);
+    const caso = `${name}: ${JSON.stringify(r.json)}`;
+    assertEquals(r.status, 415, caso);
+    assertEquals(r.stored, undefined, caso);
+    assertEquals(r.log.scan_result, 'recusado', caso);
+    assert(String(r.json?.error).includes('extensão dupla'), caso);
   }
-  assert((await recusado(PNG, 'image/png', 'arte.exe')).includes('não corresponde'));
+  // "arte.exe" com conteúdo PNG: recusa pela extensão própria de programa
+  // (a causa), nunca pelo nome "não bate com o conteúdo".
+  const executavel = await enviar(PNG, 'image/png', 'arte.exe');
+  const casoExe = `arte.exe: ${JSON.stringify(executavel.json)}`;
+  assertEquals(executavel.status, 415, casoExe);
+  assertEquals(executavel.stored, undefined, casoExe);
+  assertEquals(executavel.log.scan_result, 'recusado', casoExe);
+  assert(String(executavel.json?.error).includes('Nome com extensão dupla'), casoExe);
   assertEquals((await enviar(PNG, 'image/png', 'logo.www.empresa.com.br.png')).status, 200);
 });
 
