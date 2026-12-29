@@ -46,6 +46,24 @@ interface RequestBody {
   cancel_reason?: string;
 }
 
+/** `true` quando o erro da RPC é falta de cota (`rate_limited: ...`), não falha real. */
+function erroDeCota(error: { message?: string } | null): boolean {
+  return /rate_limited/i.test(error?.message ?? "");
+}
+
+/**
+ * Motivo de negócio para falha do `verify_step_up_otp`. O banco levanta
+ * `invalid_or_expired_challenge`, `max_attempts_exceeded`, `invalid_otp` e
+ * `password_not_verified_first`; qualquer outro erro é código recusado.
+ */
+function erroDoOtp(error: { message?: string } | null): Response {
+  const msg = error?.message ?? "";
+  if (/max_attempts/i.test(msg)) return json({ error: "max_attempts" }, 400);
+  if (/invalid_or_expired_challenge/i.test(msg)) return json({ error: "challenge_expired" }, 400);
+  if (/password_not_verified/i.test(msg)) return json({ error: "password_required" }, 400);
+  return json({ error: "otp_invalid" }, 400);
+}
+
 function json(data: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -192,9 +210,14 @@ Deno.serve(async (req) => {
           action_label: actionLabel,
           metadata: { reason: "rpc_error", detail: error.message, step: "request" },
         });
-        // ACH-030: mensagem de negócio — esconde detalhe do banco mas mantém
-        // o motivo para o cliente (rate_limit vs falha interna).
-        return json({ error: "rate_limit_exceeded" }, 429);
+        // ACH-030: mensagem de negócio — esconde detalhe do banco mas mantém o
+        // motivo para o cliente. Só falta de cota vira 429; erro real do banco
+        // (deadlock, timeout, constraint) é 500, senão o front trata bug como
+        // "tente mais tarde" e o incidente nunca aparece.
+        if (erroDeCota(error)) {
+          return json({ error: "rate_limit_exceeded" }, 429);
+        }
+        return json({ error: "challenge_failed" }, 500);
       }
 
       const row = Array.isArray(data) ? data[0] : data;
@@ -381,18 +404,28 @@ Deno.serve(async (req) => {
           challenge_id: body.challenge_id,
           metadata: { reason: "otp_invalid", detail: error.message, step: "verify_otp" },
         });
-        // ACH-030: mensagem de negócio clara para o usuário (código inválido
-        // ou expirado), sem expor detalhe do Postgres.
-        return json({ error: "otp_invalid" }, 400);
+        // ACH-030: mensagem de negócio clara para o usuário, sem expor detalhe
+        // do Postgres. Cada causa tem o seu motivo: o usuário precisa saber se
+        // digitou errado (otp_invalid), se o código venceu (challenge_expired)
+        // ou se esgotou as tentativas (max_attempts).
+        return erroDoOtp(error);
       }
 
       const row = Array.isArray(data) ? data[0] : data;
 
-      if (!row) {
-        // Não deveria acontecer (issue_step_up_token sempre retorna 1 linha
-        // ou lança), mas o typecheck Deno exige guard explícito antes do
-        // acesso a `row.token`/`row.expires_at`.
-        return json({ error: "issue_failed", detail: "no_row_returned" }, 500);
+      if (!row?.token) {
+        // RPC sem linha = código não aceito (a função só devolve linha quando o
+        // OTP é válido). Tratar como código inválido, não como falha interna.
+        await audit({
+          user_id: user.id,
+          event_type: "failed",
+          action,
+          target_ref: targetRef,
+          action_label: actionLabel,
+          challenge_id: body.challenge_id,
+          metadata: { reason: "otp_invalid", detail: "no_row_returned", step: "verify_otp" },
+        });
+        return json({ error: "otp_invalid" }, 400);
       }
 
       await audit({
