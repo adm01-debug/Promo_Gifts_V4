@@ -9,6 +9,17 @@ import { loginAs } from "./helpers/auth";
 test.describe("Catalog & Filters", () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page);
+    // `catalog-view-mode` vive no localStorage e é compartilhado por todo spec
+    // que roda no mesmo storageState/worker. Outro teste (P0) que deixa o
+    // catálogo em lista contamina este, e o `virtualized-product-grid` nunca
+    // monta. Fixa grid antes de navegar.
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("catalog-view-mode", "grid");
+      } catch {
+        /* storage indisponível: segue o fluxo normal */
+      }
+    });
   });
 
   test("should display product list and filters", async ({ page }) => {

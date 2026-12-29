@@ -24,6 +24,7 @@ import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
 import { authorize } from "../_shared/authorize.ts";
 
+import { createStructuredLogger } from "../_shared/structured-logger.ts";
 const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 
 async function hmacSign(payload: string, secret: string): Promise<string> {
@@ -36,6 +37,7 @@ async function hmacSign(payload: string, secret: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  const log = createStructuredLogger({ fn: "contract-check", requestId: crypto.randomUUID(), req });
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   // E026: exigir role dev — sem auth = 401
@@ -108,13 +110,14 @@ Deno.serve(async (req) => {
       results.push({ name: "webhook-inbound", error: String(e) });
     }
 
+    log.info("contract-check_ok", { total: results.length });
     return new Response(JSON.stringify({ results }, null, 2), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
     // CodeQL js/stack-trace-exposure: o detalhe do erro fica no log da function,
     // nao na resposta. Quem chama so precisa saber que a verificacao nao rodou.
-    console.error("contract-check falhou:", err);
+    log.error("contract-check_falhou", { err });
     return new Response(JSON.stringify({ error: "contract-check falhou" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
