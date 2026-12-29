@@ -23,6 +23,7 @@ import {
 } from "../_shared/external-fetch.ts";
 import { z } from "../_shared/zod-validate.ts";
 import { type FieldIssue, zodErrorToFieldIssues } from "../_shared/contracts/errors.ts";
+import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import {
   classifyUpstreamFailure,
   parseUpstreamQuote,
@@ -145,7 +146,11 @@ Deno.serve(async (req) => {
     const url = Deno.env.get("LOGGI_FREIGHT_QUOTE_URL");
     const serviceKey = Deno.env.get("LOGGI_SERVICE_KEY");
     if (!url || !serviceKey) {
+<<<<<<< HEAD
       log.error("freight_quote_sem_credencial");
+=======
+      log.error("freight_quote_sem_credencial", { request_id: requestId });
+>>>>>>> origin/main
       return erroDoContrato(
         ctx,
         502,
@@ -187,7 +192,11 @@ Deno.serve(async (req) => {
 
     if (!resposta.ok) {
       // 401 é do lado Loggi (chave errada), não do vendedor: para a tela é 502.
+<<<<<<< HEAD
       log.warn("freight_quote_upstream_error", { status: resposta.status });
+=======
+      log.error("freight_quote_upstream_error", { status: resposta.status });
+>>>>>>> origin/main
       return falhaDaTransportadora(
         ctx,
         classifyUpstreamFailure({ status: resposta.status }),
@@ -203,14 +212,24 @@ Deno.serve(async (req) => {
 
     const cota = parseUpstreamQuote(jsonDaResposta);
     if (cota.status === "error") {
+<<<<<<< HEAD
       log.warn("freight_quote_contrato", { motivo: cota.message });
+=======
+      log.error("freight_quote_contrato", { motivo: cota.message });
+>>>>>>> origin/main
       return falhaDaTransportadora(ctx, classifyUpstreamFailure({ status: 502 }));
     }
 
     log.info("freight_quote_ok", {
+<<<<<<< HEAD
       opcoes: cota.quote.options.length,
       quote_id: cota.quote.quote_id,
     });
+=======
+        opcoes: cota.quote.options.length,
+        quote_id: cota.quote.quote_id,
+      });
+>>>>>>> origin/main
     return json(ctx, 200, cota.quote);
   } catch (err) {
     return authErrorResponse(err, cors);

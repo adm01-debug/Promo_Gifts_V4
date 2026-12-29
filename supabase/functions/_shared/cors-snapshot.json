@@ -1,8 +1,15 @@
 {
+<<<<<<< HEAD
   "generated_at": "2026-12-26T13:34:20.516Z",
   "total": 116,
   "counts": {
     "shared": 110,
+=======
+  "generated_at": "2026-12-28T21:13:05.545Z",
+  "total": 117,
+  "counts": {
+    "shared": 111,
+>>>>>>> origin/main
     "inline": 0,
     "none": 6
   },
@@ -721,6 +728,14 @@
     },
     {
       "name": "quote-sync-promo-champions",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "quotes-lifecycle",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

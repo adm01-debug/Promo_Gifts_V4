@@ -9,7 +9,12 @@
 // Assinatura: PROMO_EVENTOS_ASSINATURA = estrito (padrão, só HMAC com x-timestamp)
 //   | transicao (aceita também quem assina só o corpo cru, sem carimbo — sem
 //   proteção contra réplica; é o dialeto de Champions, Gifts, Design e Estoki).
+<<<<<<< HEAD
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+=======
+import { createStructuredLogger } from '../_shared/structured-logger.ts';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+>>>>>>> origin/main
 import { lerModoAssinatura } from '../_shared/promo-tarefas/assinatura.ts';
 import { lerChaves, lerModoEnvelope, todasAsChaves } from '../_shared/promo-tarefas/envelope.ts';
 import { criarCaixaSupabase, criarHandlerRecebedor, lerModoContrato } from '../_shared/promo-tarefas/eventos.ts';
@@ -25,6 +30,10 @@ if (import.meta.main) {
   Deno.serve(criarHandlerRecebedor({
     segredos: todasAsChaves(lerChaves(Deno.env.get('PROMO_EVENTOS_WEBHOOK_SECRETS'))),
     caixa: criarCaixaSupabase(supabase),
+    logErro: (...args: unknown[]) => {
+      const [evento, ...resto] = args;
+      createStructuredLogger({ fn: 'eventos-inbox', requestId: crypto.randomUUID() }).error(String(evento), { detalhe: resto });
+    },
     // PROMO_EVENTOS_CONTRATO: off (padrao, nada muda) | avisar (log) | exigir (422).
     modoContrato: lerModoContrato(Deno.env.get('PROMO_EVENTOS_CONTRATO')),
     // PROMO_EVENTOS_ENVELOPE: v1 (padrao, nada muda) | v2 (correlacao obrigatoria)
