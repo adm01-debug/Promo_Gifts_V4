@@ -558,6 +558,13 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["history", "texto"],
     vazio: ["message", "   "],
   },
+  "notify-quote-client-response": {
+    valido: { token: HEX },
+    obrigatorios: ["token"],
+    tipoErrado: ["token", 1],
+    vazio: ["token", ""],
+    semCorpo: true,
+  },
   "product-visual-search": {
     valido: { imageBase64: "data:image/png;base64,AAAA" },
     obrigatorios: ["imageBase64"],
@@ -643,20 +650,6 @@ const CONTRATOS: Record<string, Contrato> = {
     valido: { action: "verify", token: "123456" },
     obrigatorios: ["action"],
     tipoErrado: ["is_admin_bypass", "sim"],
-    vazio: ["action", ""],
-  },
-
-  "site-watch": {
-    valido: { action: "status" },
-    obrigatorios: ["action"],
-    tipoErrado: ["action", 1],
-    vazio: ["action", ""],
-  },
-
-  "web-push": {
-    valido: { action: "config" },
-    obrigatorios: ["action"],
-    tipoErrado: ["action", 1],
     vazio: ["action", ""],
   },
 };
@@ -790,7 +783,6 @@ const FORA_DO_FORMATO: Record<string, string> = {
   "secure-upload": "padronização pendente: recebe multipart e responde 400",
   "quote-sync-promo-champions": "em alteração na PR 6032",
   "quotes-lifecycle": "em alteração nas PRs 6029 e 6032",
-  "voice-transcribe": "recebe áudio em multipart: recusa por tamanho e formato com 413 e 415",
 };
 
 const LE_CORPO =
