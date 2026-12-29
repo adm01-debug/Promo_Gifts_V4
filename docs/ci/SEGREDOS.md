@@ -208,6 +208,11 @@ Configurados via `supabase secrets set`; obrigatórios para as funções listada
 | `PROMO_EVENTOS_CONTRATO` | Config validação de contrato (`off` padrão; `avisar` só loga; `exigir` responde 422) | ? | `eventos-inbox/index.ts` |
 | `PROMO_EVENTOS_ENVELOPE` | Config versão do envelope (`v1` padrão; `v2` exige `correlacao_id`) | ? | `eventos-inbox/index.ts` |
 | `PROMO_EVENTOS_ENVELOPE_SUNSET` | Config data `AAAA-MM-DD` do cabeçalho `Sunset` anunciando o fim do envelope v1 (opcional; vazio = sem cabeçalho) | — | `eventos-inbox/index.ts` |
+| `GITHUB_REPO` | Config `owner/repo` (opcional; `site-watch` cai no repositório padrão) | — | `site-watch/index.ts`, `github-credentials-test/index.ts`, `secrets-manager/index.ts` |
+| `MATERIAL_ARQUIVO_CHAVE_ZAPP` | Segredo HMAC da chave do Zapp para o arquivo de material (vários por vírgula = rotação; sem ele recusa tudo) | Semestral | `material-arquivo/index.ts` |
+| `SENTRY_DSN_SERVER` | DSN do rastreador de erros (opcional; sem ele nada é enviado) | — | `_shared/error-report.ts`, `crm-callback-alerts/index.ts` |
+| `ZAPP_CANAIS_URL` | URL do envio de canais do Zapp | — | `envio-canais/index.ts` |
+| `ZAPP_CANAIS_CHAVE` | Chave própria do Gifts para o envio de canais do Zapp | Semestral | `envio-canais/index.ts` |
 | `PROMO_EVENTOS_WEBHOOK_SECRETS` | Segredo HMAC de entrada (texto com vários valores separados por vírgula = rotação; ou JSON `{"ativa":"...","proxima":"..."}`) | Semestral | `eventos-inbox/index.ts` |
 | `PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL` | URL webhook Promo Champions (opcional; padrão = `receive-quote-webhook` do projeto `usyxfpqlsspldubptrdl`) | — | `quote-sync-promo-champions/index.ts` |
 | `PROMO_EVENTOS_ASSINATURA` | Config dialeto HMAC (`estrito` padrão, só HMAC com `x-timestamp`; `transicao` aceita também quem assina só o corpo cru — dialeto de Champions, Gifts, Design e Estoki) | — | `eventos-inbox/index.ts` |
