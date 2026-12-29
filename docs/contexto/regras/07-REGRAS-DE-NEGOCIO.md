@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f7aaa0401` · branch `main` · 2026-12-29 08:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f2859e7299` · branch `main` · 2026-12-29 10:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -227,23 +227,17 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `ai_usage_logs` | Admins can view all AI usage logs | SELECT | authenticated | permissive | `public.is_admin(auth.uid())` |  |
 | `voice_command_logs` | Admins can view all voice logs | SELECT | authenticated | permissive | `public.is_manager_or_admin()` |  |
 | `inbound_webhook_events` | Admins delete inbound_webhook_events | DELETE | public | permissive | `public.is_admin(auth.uid())` |  |
-| `webhook_deliveries` | Admins delete webhook_deliveries | DELETE | public | permissive | `public.is_admin(auth.uid())` |  |
 | `access_security_settings` | Admins e Devs podem atualizar configurações de segurança | UPDATE | authenticated | permissive | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role))` | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role))` |
 | `access_security_settings` | Admins e Devs podem visualizar configurações de segurança | SELECT | authenticated | permissive | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role))` |  |
 | `audit_logs` | Admins e Devs podem visualizar logs de auditoria | SELECT | authenticated | permissive | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role))` |  |
 | `conversation_audit_logs` | Admins e Managers podem ver todos os logs de conversa | SELECT | authenticated | permissive | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'manager'::public.app_role))` |  |
-| `mockup_prompt_history` | Admins insert prompt history | INSERT | public | permissive |  | `public.is_admin(auth.uid())` |
 | `secret_rotation_log` | Admins insert secret_rotation_log | INSERT | public | permissive |  | `(public.is_admin(auth.uid()) AND (rotated_by = auth.uid()))` |
 | `inbound_webhook_endpoints` | Admins manage inbound_webhook_endpoints | ALL | public | permissive | `public.is_admin(auth.uid())` | `public.is_admin(auth.uid())` |
-| `outbound_webhooks` | Admins manage outbound_webhooks | ALL | public | permissive | `public.is_admin(auth.uid())` | `public.is_admin(auth.uid())` |
-| `mockup_prompt_configs` | Admins manage prompt configs | ALL | public | permissive | `public.is_admin(auth.uid())` | `public.is_admin(auth.uid())` |
 | `favorite_items` | Admins read all favorite items | SELECT | authenticated | permissive | `public.is_admin(auth.uid())` |  |
 | `favorite_lists` | Admins read all favorite lists | SELECT | authenticated | permissive | `public.is_admin(auth.uid())` |  |
 | `inbound_webhook_events` | Admins read inbound_webhook_events | SELECT | public | permissive | `public.is_admin(auth.uid())` |  |
 | `rls_denial_log` | Admins read rls denials | SELECT | authenticated | permissive | `public.is_supervisor_or_above(auth.uid())` |  |
 | `public_token_failures` | Admins read token failures | SELECT | authenticated | permissive | `public.is_admin(auth.uid())` |  |
-| `webhook_deliveries` | Admins read webhook_deliveries | SELECT | public | permissive | `public.is_admin(auth.uid())` |  |
-| `mockup_prompt_history` | Admins view prompt history | SELECT | public | permissive | `public.is_admin(auth.uid())` |  |
 | `ownership_repair_logs` | Admins/devs read repair logs | SELECT | authenticated | permissive | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role))` |  |
 | `category_icons` | Anyone can read category icons | SELECT | public | permissive | `true` |  |
 | `query_telemetry` | Authenticated users can insert own telemetry | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
@@ -267,7 +261,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `request_rate_limits` | Devs can read rate limits | SELECT | authenticated | permissive | `public.is_dev(auth.uid())` |  |
 | `query_telemetry` | Devs can read telemetry | SELECT | authenticated | permissive | `public.is_dev(auth.uid())` |  |
 | `step_up_audit_log` | Devs can view all audit logs | SELECT | public | permissive | `public.is_dev(auth.uid())` |  |
-| `mcp_key_auto_revocations` | Devs can view auto-revocations | SELECT | public | permissive | `public.is_dev(auth.uid())` |  |
 | `connection_test_history` | Devs delete connection_test_history | DELETE | authenticated | permissive | `public.is_dev(auth.uid())` |  |
 | `external_connections` | Devs manage external_connections | ALL | authenticated | permissive | `public.is_dev(auth.uid())` | `public.is_dev(auth.uid())` |
 | `optimization_queue` | Devs manage optimization queue | ALL | authenticated | permissive | `public.is_dev(auth.uid())` | `public.is_dev(auth.uid())` |
@@ -319,13 +312,11 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `saved_filters` | Users can insert own filters | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
 | `profiles` | Users can insert own profile | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
 | `voice_command_logs` | Users can insert own voice logs | INSERT | authenticated | permissive |  | `(auth.uid() = user_id)` |
-| `quote_drafts` | Users can manage own drafts | ALL | public | permissive | `(auth.uid() = user_id)` |  |
 | `custom_kits` | Users can manage own kits | ALL | authenticated | permissive | `((user_id = auth.uid()) OR public.is_admin(auth.uid()))` | `((user_id = auth.uid()) OR public.is_admin(auth.uid()))` |
 | `generated_mockups` | Users can manage own mockups | ALL | authenticated | permissive | `(seller_id = auth.uid())` | `(seller_id = auth.uid())` |
 | `follow_up_reminders` | Users can manage own reminders | ALL | authenticated | permissive | `(seller_id = auth.uid())` | `(seller_id = auth.uid())` |
 | `cart_templates` | Users can manage own templates | ALL | authenticated | permissive | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
 | `favorites` | Users can manage their own favorites | ALL | public | permissive | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
-| `user_search_history` | Users can manage their own search history | ALL | public | permissive | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
 | `magic_up_comments` | Users can update comments on own Magic Up generations | UPDATE | authenticated | permissive | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
 | `magic_up_brand_kits` | Users can update own Magic Up brand kits | UPDATE | authenticated | permissive | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
 | `magic_up_campaigns` | Users can update own Magic Up campaigns | UPDATE | authenticated | permissive | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
@@ -335,34 +326,24 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `saved_filters` | Users can update own filters | UPDATE | authenticated | permissive | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
 | `scheduled_reports` | Users can update own scheduled reports | UPDATE | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `magic_up_reactions` | Users can update reactions on own Magic Up generations | UPDATE | authenticated | permissive | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
-| `geo_allowed_countries` | Users can view allowed countries | SELECT | public | permissive | `true` |  |
 | `magic_up_comments` | Users can view comments on own Magic Up generations | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `ai_usage_logs` | Users can view own AI usage logs | SELECT | authenticated | permissive | `(user_id = auth.uid())` |  |
 | `magic_up_brand_kits` | Users can view own Magic Up brand kits | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `magic_up_campaigns` | Users can view own Magic Up campaigns | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `magic_up_public_shares` | Users can view own Magic Up public shares | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
-| `step_up_audit_log` | Users can view own audit logs | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
-| `step_up_challenges` | Users can view own challenges | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
 | `simulator_wizard_drafts` | Users can view own drafts | SELECT | authenticated | permissive | `(user_id = auth.uid())` |  |
 | `saved_filters` | Users can view own filters | SELECT | authenticated | permissive | `(user_id = auth.uid())` |  |
 | `user_token_revocations` | Users can view own revocation | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `scheduled_reports` | Users can view own scheduled reports | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
-| `step_up_tokens` | Users can view own tokens | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
 | `voice_command_logs` | Users can view own voice logs | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `magic_up_reactions` | Users can view reactions on own Magic Up generations | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
-| `collection_items_trash` | Users delete own collection trash | DELETE | public | permissive | `(auth.uid() = user_id)` |  |
 | `mockup_templates` | Users delete own mockup templates | DELETE | public | permissive | `(auth.uid() = user_id)` |  |
-| `collection_items_trash` | Users insert own collection trash | INSERT | public | permissive |  | `(auth.uid() = user_id)` |
 | `mockup_templates` | Users insert own mockup templates | INSERT | public | permissive |  | `(auth.uid() = user_id)` |
-| `user_preferences` | Users insert own preferences | INSERT | public | permissive |  | `(auth.uid() = user_id)` |
 | `favorite_items` | Users manage own favorite items | ALL | authenticated | permissive | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
 | `favorite_lists` | Users manage own favorite lists | ALL | authenticated | permissive | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
 | `favorite_items_trash` | Users manage own trash | ALL | authenticated | permissive | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
 | `mockup_templates` | Users update own mockup templates | UPDATE | public | permissive | `(auth.uid() = user_id)` |  |
-| `user_preferences` | Users update own preferences | UPDATE | public | permissive | `(auth.uid() = user_id)` |  |
-| `collection_items_trash` | Users view own collection trash | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
 | `mockup_templates` | Users view own mockup templates | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
-| `user_preferences` | Users view own preferences | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
 | `conversation_audit_logs` | Usuários podem criar seus próprios logs de conversa | INSERT | authenticated | permissive |  | `(auth.uid() = user_id)` |
 | `conversation_audit_logs` | Usuários podem ver seus próprios logs de conversa | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `admin_audit_log_old` | admin_audit_log_select_policy | SELECT | authenticated | permissive | `public.is_supervisor_or_above(auth.uid())` |  |
@@ -376,8 +357,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `orders` | orders_manage_v10 | ALL | authenticated | permissive | `(seller_id = auth.uid())` | `(seller_id = auth.uid())` |
 | `orders` | orders_select_scope | SELECT | authenticated | permissive | `(public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT public.get_user_org_ids(auth.uid()) AS get_user_org_ids)))) OR (seller_id = auth.uid()))` |  |
 | `orders` | orders_update_scope | UPDATE | authenticated | permissive | `(public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT public.get_user_org_ids(auth.uid()) AS get_user_org_ids)))) OR (seller_id = auth.uid()))` | `(public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT public.get_user_org_ids(auth.uid()) AS get_user_org_ids)))) OR (seller_id = auth.uid()))` |
-| `ownership_audit_reports` | ownership_audit_reports_admin_delete | DELETE | public | permissive | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role))` |  |
-| `ownership_audit_reports` | ownership_audit_reports_admin_insert | INSERT | public | permissive |  | `(public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role))` |
 | `quote_approval_tokens` | qatokens_delete_scope | DELETE | authenticated | permissive | `(public.can_view_all_sales() OR (seller_id = auth.uid()))` |  |
 | `quote_approval_tokens` | qatokens_insert_scope | INSERT | authenticated | permissive |  | `(public.can_view_all_sales() OR (seller_id = auth.uid()))` |
 | `quote_approval_tokens` | qatokens_select_scope | SELECT | authenticated | permissive | `(public.can_view_all_sales() OR (seller_id = auth.uid()))` |  |
@@ -397,113 +376,134 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `quote_items` | quote_items_update_scope | UPDATE | public | permissive | `(public.can_view_all_sales() OR (EXISTS ( SELECT 1 FROM public.quotes q WHERE ((q.id = quote_items.quote_id) AND ((q.seller_id = auth.uid()) OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((q.organization_id IS NULL) OR (q.organization_id IN ( SELECT public.get_user_org_ids(auth. …` | `(public.can_view_all_sales() OR (EXISTS ( SELECT 1 FROM public.quotes q WHERE ((q.id = quote_items.quote_id) AND ((q.seller_id = auth.uid()) OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((q.organization_id IS NULL) OR (q.organization_id IN ( SELECT public.get_user_org_ids(auth. …` |
 | `quotes` | quotes_delete_scope | DELETE | authenticated | permissive | `(public.can_view_all_sales() OR (seller_id = auth.uid()))` |  |
 | `quotes` | quotes_insert_scope | INSERT | authenticated | permissive |  | `(public.can_view_all_sales() OR (seller_id = auth.uid()))` |
-| `product_groups` | Authenticated users can view groups | SELECT | public | permissive | `true` |  |
-| `product_group_members` | Authenticated users can view group members | SELECT | public | permissive | `true` |  |
-| `product_group_members` | Admins can manage group members | ALL | public | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `product_group_components` | Authenticated users can view group components | SELECT | public | permissive | `true` |  |
-| `product_group_components` | Admins can manage group components | ALL | public | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `product_group_locations` | Authenticated users can view group locations | SELECT | public | permissive | `true` |  |
-| `product_group_locations` | Admins can manage group locations | ALL | public | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `product_group_location_techniques` | Authenticated users can view group location techniques | SELECT | public | permissive | `true` |  |
-| `product_group_location_techniques` | Admins can manage group location techniques | ALL | public | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `storage.objects` | Anyone can view personalization images | SELECT | public | permissive | `bucket_id = 'personalization-images'` |  |
-| `storage.objects` | Admins can upload personalization images | INSERT | public | permissive |  | `bucket_id = 'personalization-images' AND has_role(auth.uid(), 'admin'::app_role)` |
-| `storage.objects` | Admins can update personalization images | UPDATE | public | permissive | `bucket_id = 'personalization-images' AND has_role(auth.uid(), 'admin'::app_role)` |  |
-| `storage.objects` | Admins can delete personalization images | DELETE | public | permissive | `bucket_id = 'personalization-images' AND has_role(auth.uid(), 'admin'::app_role)` |  |
-| `quote_comments` | Users can view comments on accessible quotes | SELECT | public | permissive | `EXISTS ( SELECT 1 FROM quotes WHERE quotes.id = quote_comments.quote_id AND (quotes.seller_id = auth.uid() OR quotes.created_by = auth.uid()) )` |  |
-| `quote_comments` | Users can create comments | INSERT | public | permissive |  | `auth.uid() = user_id` |
-| `sync_jobs` | Users can view own jobs | SELECT | public | permissive | `auth.uid() = created_by` |  |
-| `user_filter_presets` | Users manage own filters | ALL | public | permissive | `auth.uid() = user_id` |  |
-| `analytics_events` | Users can view analytics_events | SELECT | public | permissive | `true` |  |
-| `audit_trail` | Users can view audit_trail | SELECT | public | permissive | `true` |  |
-| `cache_entries` | Users can view cache_entries | SELECT | public | permissive | `true` |  |
-| `feature_flags` | Users can view feature_flags | SELECT | public | permissive | `true` |  |
-| `optimization_logs` | Users can view optimization_logs | SELECT | public | permissive | `true` |  |
-| `rate_limits` | Users can view rate_limits | SELECT | public | permissive | `true` |  |
-| `redis_config` | Users can view redis_config | SELECT | public | permissive | `true` |  |
-| `template_versions` | Users can view template_versions | SELECT | public | permissive | `true` |  |
-| `two_factor_secrets` | Users can view two_factor_secrets | SELECT | public | permissive | `true` |  |
-| `websocket_sessions` | Users can view websocket_sessions | SELECT | public | permissive | `true` |  |
-| `color_groups` | Anyone can view color groups | SELECT | public | permissive | `true` |  |
-| `color_variations` | Anyone can view color variations | SELECT | public | permissive | `true` |  |
-| `color_nuances` | Anyone can view color nuances | SELECT | public | permissive | `true` |  |
-| `color_groups` | Admins can manage color groups | ALL | public | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `color_variations` | Admins can manage color variations | ALL | public | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `color_nuances` | Admins can manage color nuances | ALL | public | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `product_novelties` | Anyone can view novelties | SELECT | public | permissive | `true` |  |
-| `product_novelties` | Admins can manage novelties | ALL | public | permissive | `has_role(auth.uid(), 'admin')` | `has_role(auth.uid(), 'admin')` |
-| `product_novelties` | Service can manage novelties | ALL | public | permissive | `true` | `true` |
-| `cotacoes` | cotacoes_select_authenticated | SELECT | authenticated | permissive | `true` |  |
-| `cotacoes` | cotacoes_insert_self | INSERT | authenticated | permissive |  | `user_id = auth.uid()` |
-| `cotacoes` | cotacoes_update_owner_or_admin | UPDATE | authenticated | permissive | `user_id = auth.uid() or public.current_user_role() = 'admin'` | `user_id = auth.uid() or public.current_user_role() = 'admin'` |
-| `notification_templates` | notification_templates_select | SELECT | authenticated | permissive | `is_supervisor_or_above((SELECT auth.uid()))` |  |
-| `quote_items` | quote_items_select | SELECT | public | permissive | `public.can_access_quote(quote_id)` |  |
-| `quote_items` | quote_items_insert | INSERT | public | permissive |  | `public.can_access_quote(quote_id)` |
-| `quote_items` | quote_items_update | UPDATE | public | permissive | `public.can_access_quote(quote_id)` |  |
-| `quote_comments` | quote_comments_select | SELECT | public | permissive | `public.can_access_quote(quote_id)` |  |
-| `quote_comments` | quote_comments_insert | INSERT | public | permissive |  | `public.can_access_quote(quote_id)` |
-| `quote_comments` | quote_comments_update | UPDATE | public | permissive | `public.can_access_quote(quote_id)` |  |
-| `quote_versions` | quote_versions_select_scope | SELECT | public | permissive | `public.can_access_quote(quote_id)` |  |
-| `password_reset_requests` | Admins can view password reset requests | SELECT | public | permissive | `EXISTS ( SELECT 1 FROM public.user_roles WHERE user_roles.user_id = auth.uid() AND user_roles.role IN ('dev', 'supervisor', 'admin') )` |  |
-| `password_reset_requests` | Admins can update password reset requests | UPDATE | public | permissive | `EXISTS ( SELECT 1 FROM public.user_roles WHERE user_roles.user_id = auth.uid() AND user_roles.role IN ('dev', 'supervisor', 'admin') )` |  |
-| `products` | Products are viewable by all authenticated users | SELECT | public | permissive | `auth.uid() IS NOT NULL` |  |
-| `edge_rate_limits` | Service role can do everything on edge_rate_limits | ALL | public | permissive | `auth.role() = 'service_role'` | `auth.role() = 'service_role'` |
-| `simulation_runs` | Admins can view simulation runs | SELECT | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.profiles WHERE profiles.id = auth.uid() AND profiles.role = 'admin' )` |  |
-| `simulation_logs` | Admins can view simulation logs | SELECT | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.profiles WHERE profiles.id = auth.uid() AND profiles.role = 'admin' )` |  |
-| `frontend_telemetry` | Admins can view telemetry | SELECT | public | permissive | `EXISTS ( SELECT 1 FROM public.profiles WHERE profiles.id = auth.uid() AND profiles.role IN ('admin', 'supervisor') )` |  |
-| `frontend_telemetry` | Admins can cleanup telemetry | DELETE | public | permissive | `EXISTS ( SELECT 1 FROM public.profiles WHERE profiles.id = auth.uid() AND profiles.role IN ('admin', 'supervisor') )` |  |
-| `frontend_telemetry` | frontend_telemetry_insert_anon | INSERT | anon | permissive |  | `user_id IS NULL AND length(coalesce(event_type,'')) BETWEEN 1 AND 64 AND length(coalesce(name,'')) BETWEEN 1 AND 256 AND length(coalesce(url,'')) <= 2048 AND length(coalesce(user_agent,'')) <= 1024 AND length(coalesce(session_id,'')) <= 128 AND length(coalesce(metadata::text,'')) <= 8192` |
-| `frontend_telemetry` | frontend_telemetry_insert_authenticated | INSERT | authenticated | permissive |  | `(user_id IS NULL OR user_id = (select auth.uid())) AND length(coalesce(event_type,'')) BETWEEN 1 AND 64 AND length(coalesce(name,'')) BETWEEN 1 AND 256 AND length(coalesce(url,'')) <= 2048 AND length(coalesce(user_agent,'')) <= 1024 AND length(coalesce(session_id,'')) <= 128 AND length(coalesce(meta …` |
-| `category_icons` | Admins can delete category icons | DELETE | authenticated | permissive | `has_role((SELECT auth.uid()), 'admin'::app_role)` |  |
-| `category_icons` | Admins can insert category icons | INSERT | authenticated | permissive |  | `has_role((SELECT auth.uid()), 'admin'::app_role)` |
-| `category_icons` | Admins can update category icons | UPDATE | authenticated | permissive | `has_role((SELECT auth.uid()), 'admin'::app_role)` | `has_role((SELECT auth.uid()), 'admin'::app_role)` |
-| `product_price_freshness_overrides` | Admins can delete freshness overrides | DELETE | authenticated | permissive | `has_role((SELECT auth.uid()), 'admin'::app_role)` |  |
-| `product_price_freshness_overrides` | Admins can insert freshness overrides | INSERT | authenticated | permissive |  | `has_role((SELECT auth.uid()), 'admin'::app_role)` |
-| `product_price_freshness_overrides` | Admins can update freshness overrides | UPDATE | authenticated | permissive | `has_role((SELECT auth.uid()), 'admin'::app_role)` | `has_role((SELECT auth.uid()), 'admin'::app_role)` |
-| `product_sync_logs` | Admins insert product sync logs | INSERT | authenticated | permissive |  | `has_role((SELECT auth.uid()), 'admin'::app_role)` |
-| `product_sync_logs` | Admins view product sync logs | SELECT | authenticated | permissive | `has_role((SELECT auth.uid()), 'admin'::app_role)` |  |
-| `admin_settings` | Admins can insert admin_settings | INSERT | authenticated | permissive |  | `has_role((SELECT auth.uid()), 'admin'::app_role)` |
-| `admin_settings` | Admins can update admin_settings | UPDATE | authenticated | permissive | `has_role((SELECT auth.uid()), 'admin'::app_role)` | `has_role((SELECT auth.uid()), 'admin'::app_role)` |
-| `admin_settings` | Admins can view admin_settings | SELECT | authenticated | permissive | `has_role((SELECT auth.uid()), 'admin'::app_role)` |  |
-| `dashboard_insights_cache` | Users can delete their own cached insights | DELETE | authenticated | permissive | `((SELECT auth.uid()) = user_id) OR has_role((SELECT auth.uid()), 'admin'::app_role)` |  |
-| `dashboard_insights_cache` | Users can insert their own cached insights | INSERT | authenticated | permissive |  | `(SELECT auth.uid()) = user_id` |
-| `dashboard_insights_cache` | Users can update their own cached insights | UPDATE | authenticated | permissive | `(SELECT auth.uid()) = user_id` | `(SELECT auth.uid()) = user_id` |
-| `ai_usage_events` | Users can insert their own usage events | INSERT | authenticated | permissive |  | `(SELECT auth.uid()) = user_id` |
-| `ai_usage_events` | Users can view their own usage events | SELECT | authenticated | permissive | `((SELECT auth.uid()) = user_id) OR has_role((SELECT auth.uid()), 'admin'::app_role)` |  |
-| `collection_products` | collection_products_delete | DELETE | authenticated | permissive | `EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND c.user_id = (SELECT auth.uid())) OR is_supervisor_or_above((SELECT auth.uid()))` |  |
-| `collection_products` | collection_products_insert | INSERT | authenticated | permissive |  | `EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND c.user_id = (SELECT auth.uid())) OR is_supervisor_or_above((SELECT auth.uid()))` |
-| `collection_products` | collection_products_select | SELECT | authenticated | permissive | `EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND (c.user_id = (SELECT auth.uid()) OR c.is_public = true OR c.share_token IS NOT NULL)) OR is_supervisor_or_above((SELECT auth.uid()))` |  |
-| `collection_products` | collection_products_update | UPDATE | authenticated | permissive | `EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND c.user_id = (SELECT auth.uid())) OR is_supervisor_or_above((SELECT auth.uid()))` |  |
-| `favorite_item_reactions` | Public can insert reactions on shared lists | INSERT | anon, authenticated | permissive |  | `EXISTS (SELECT 1 FROM public.favorite_lists l WHERE l.id=favorite_item_reactions.list_id AND l.shared_token IS NOT NULL AND (l.shared_expires_at IS NULL OR l.shared_expires_at > now()))` |
-| `favorite_item_reactions` | Owners delete own list reactions | DELETE | authenticated | permissive | `EXISTS (SELECT 1 FROM public.favorite_lists l WHERE l.id=favorite_item_reactions.list_id AND l.user_id=auth.uid())` |  |
-| `custom_kits` | ck_insert_self | INSERT | authenticated | permissive |  | `user_id = (SELECT auth.uid())` |
-| `schema_drift_log` | Admins read schema_drift_log | SELECT | authenticated | permissive | `is_admin(auth.uid())` |  |
-| `schema_drift_allowlist` | Admins manage drift allowlist | ALL | authenticated | permissive | `EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = auth.uid() AND role = 'admin')` | `EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = auth.uid() AND role = 'admin')` |
-| `component_media` | Admins insert component media | INSERT | authenticated | permissive |  | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `component_media` | Admins update component media | UPDATE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `component_media` | Admins delete component media | DELETE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` |  |
-| `product_component_locations` | Admins insert component locations | INSERT | authenticated | permissive |  | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_component_locations` | Admins update component locations | UPDATE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_component_locations` | Admins delete component locations | DELETE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` |  |
-| `product_components` | Admins insert components | INSERT | authenticated | permissive |  | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_components` | Admins update components | UPDATE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_components` | Admins delete components | DELETE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` |  |
-| `product_group_members` | Admins insert group members | INSERT | authenticated | permissive |  | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_group_members` | Admins update group members | UPDATE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_group_members` | Admins delete group members | DELETE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` |  |
-| `product_groups` | Admins insert groups | INSERT | authenticated | permissive |  | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_groups` | Admins update groups | UPDATE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` | `has_role((select auth.uid()), 'admin'::app_role)` |
-| `product_groups` | Admins delete groups | DELETE | authenticated | permissive | `has_role((select auth.uid()), 'admin'::app_role)` |  |
-| `favorite_item_reactions` | Read reactions: admin, owner or shared list | SELECT | anon, authenticated | permissive | `is_admin((select auth.uid())) OR EXISTS ( SELECT 1 FROM favorite_lists l WHERE ((l.id = favorite_item_reactions.list_id) AND (l.user_id = (select auth.uid())))) OR EXISTS ( SELECT 1 FROM favorite_lists l WHERE ((l.id = favorite_item_reactions.list_id) AND (l.shared_token IS NOT NULL) AND ((l.shared_ …` |  |
-| `organization_members` | Insert org members: org admin/owner, bootstrap or sys admin | INSERT | public | permissive |  | `has_org_role((select auth.uid()), organization_id, 'owner'::org_role) OR has_org_role((select auth.uid()), organization_id, 'admin'::org_role) OR ((NOT org_has_any_members(organization_id)) AND (user_id = (select auth.uid())) AND (role = 'owner'::org_role)) OR is_admin((select auth.uid()))` |
-| `user_organizations` | uo_select_members | SELECT | public | permissive | `public.user_is_org_member(organization_id)` |  |
-| `webhook_request_nonces` | service_role_manage_webhook_request_nonces | ALL | service_role | permissive | `true` | `true` |
-| `password_reset_requests` | Anyone can request a password reset (validated) | INSERT | anon, authenticated | permissive |  | `email ~* '^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$' AND length(email) BETWEEN 5 AND 254 AND status = 'pending' AND reviewed_at IS NULL AND reviewed_by IS NULL AND reviewer_notes IS NULL AND user_id IS NULL` |
-| `system_kill_switches` | kill_switches_insert_admin | INSERT | authenticated | permissive |  | `public.is_admin_or_above((SELECT auth.uid()))` |
-| `system_kill_switches` | kill_switches_update_admin | UPDATE | authenticated | permissive | `public.is_admin_or_above((SELECT auth.uid()))` | `public.is_admin_or_above((SELECT auth.uid()))` |
-| `system_kill_switches` | kill_switches_delete_admin | DELETE | authenticated | permissive | `public.is_admin_or_above((SELECT auth.uid()))` |  |
-| `kill_switch_hits` | kill_switch_hits_read_admin | SELECT | authenticated | permissive | `is_admin_or_above((SELECT auth.uid()))` |  |
-| … +556 linhas — lista completa em `context.json` | | | | | | |
+| `archive.collection_item_reactions` | Public can view reactions for public collections | SELECT | public | permissive | `((EXISTS ( SELECT 1 FROM "public"."collections" "c" WHERE (("c"."id" = "collection_item_reactions"."collection_id") AND ("c"."is_public" = true) AND ("c"."share_token" IS NOT NULL) AND (("c"."share_expires_at" IS NULL) OR ("c"."share_expires_at" > "now"()))))) OR (EXISTS ( SELECT 1 FROM "public"."co …` |  |
+| `archive.collection_item_reactions` | Service role inserts reactions | INSERT | public | permissive |  | `false` |
+| `archive.comparison_reactions` | anyone_read_comparison_reactions | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."user_comparisons" "uc" WHERE (("uc"."id" = "comparison_reactions"."comparison_id") AND ("uc"."is_public" = true) AND (("uc"."share_expires_at" IS NULL) OR ("uc"."share_expires_at" > "now"())))))` |  |
+| `archive.category_relationships` | category_relationships_select_org | SELECT | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
+| `archive.comparison_reactions` | no_direct_insert_reactions | INSERT | public | permissive |  | `false` |
+| `archive.order_item_personalizations` | order_item_p_select_scope | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM ("public"."order_items" "oi" JOIN "public"."orders" "o" ON (("o"."id" = "oi"."order_id"))) WHERE (("oi"."id" = "order_item_personalizations"."order_item_id") AND (("o"."seller_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."can_view_all_sales"()))))` |  |
+| `archive.user_filter_presets` | user_filter_presets_delete | DELETE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `archive.user_filter_presets` | user_filter_presets_insert | INSERT | public | permissive |  | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `archive.user_filter_presets` | user_filter_presets_select | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `archive.user_filter_presets` | user_filter_presets_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `frontend_telemetry` | Admins can read telemetry | SELECT | public | permissive | `"public"."is_admin"("auth"."uid"())` |  |
+| `webhook_deliveries` | Admins delete webhook_deliveries | DELETE | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `mockup_prompt_history` | Admins insert prompt history | INSERT | public | permissive |  | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `outbound_webhooks` | Admins manage outbound_webhooks | ALL | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `mockup_prompt_configs` | Admins manage prompt configs | ALL | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `webhook_deliveries` | Admins read webhook_deliveries | SELECT | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `mockup_prompt_history` | Admins view prompt history | SELECT | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `commemorative_dates` | Anyone can view active commemorative dates | SELECT | public | permissive | `("is_active" = true)` |  |
+| `variant_commemorative_dates` | Anyone can view variant commemorative dates | SELECT | public | permissive | `true` |  |
+| `mcp_key_auto_revocations` | Devs can view auto-revocations | SELECT | public | permissive | `"public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `system_error_logs` | Users can insert their own error logs | INSERT | public | permissive |  | `(("auth"."uid"() = "user_id") OR ("user_id" IS NULL))` |
+| `quote_drafts` | Users can manage own drafts | ALL | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `user_known_devices` | Users can manage their own devices | ALL | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `user_search_history` | Users can manage their own search history | ALL | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `geo_allowed_countries` | Users can view allowed countries | SELECT | public | permissive | `true` |  |
+| `step_up_audit_log` | Users can view own audit logs | SELECT | public | permissive | `("public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"))` |  |
+| `step_up_challenges` | Users can view own challenges | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `step_up_tokens` | Users can view own tokens | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `system_error_logs` | Users can view their own error logs | SELECT | public | permissive | `("auth"."uid"() = "user_id")` |  |
+| `collection_items_trash` | Users delete own collection trash | DELETE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `collection_items_trash` | Users insert own collection trash | INSERT | public | permissive |  | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `user_preferences` | Users insert own preferences | INSERT | public | permissive |  | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `user_preferences` | Users update own preferences | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `collection_items_trash` | Users view own collection trash | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `user_preferences` | Users view own preferences | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `ai_function_routing` | ai_function_routing_dev_all | ALL | public | permissive | `"public"."is_dev"()` | `"public"."is_dev"()` |
+| `ai_models` | ai_models_dev_all | ALL | public | permissive | `"public"."is_dev"()` | `"public"."is_dev"()` |
+| `ai_providers` | ai_providers_dev_all | ALL | public | permissive | `"public"."is_dev"()` | `"public"."is_dev"()` |
+| `ai_routing_decisions` | ai_routing_decisions_dev_read | SELECT | public | permissive | `("public"."is_dev"() OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role"))` |  |
+| `ai_usage_logs` | ai_usage_logs_user_own | SELECT | public | permissive | `("public"."is_dev"() OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") OR ("user_id" = ( SELECT "auth"."uid"() AS "uid")))` |  |
+| `categories` | categories_delete | DELETE | public | permissive | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |  |
+| `categories` | categories_insert | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
+| `categories` | categories_update | UPDATE | public | permissive | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
+| `category_attributes` | category_attributes_follows_category | ALL | public | permissive | `("category_id" IN ( SELECT "categories"."id" FROM "public"."categories" WHERE ("categories"."organization_id" IN ( SELECT "user_organizations"."organization_id" FROM "public"."user_organizations" WHERE ("user_organizations"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))))` |  |
+| `commemorative_date_colors` | cdc_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `commemorative_date_colors` | cdc_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `commemorative_date_colors` | cdc_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `commemorative_date_colors` | cdc_select | SELECT | public | permissive | `true` |  |
+| `commemorative_date_exclusions` | cde_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `commemorative_date_exclusions` | cde_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `commemorative_date_exclusions` | cde_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `commemorative_date_exclusions` | cde_select | SELECT | public | permissive | `true` |  |
+| `collection_items` | collection_items_select | SELECT | public | permissive | `((EXISTS ( SELECT 1 FROM "public"."collections" WHERE (("collections"."id" = "collection_items"."collection_id") AND ("collections"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))) OR (EXISTS ( SELECT 1 FROM "public"."collections" "c" WHERE (("c"."id" = "collection_items"."collec …` |  |
+| `color_equivalences` | color_equivalences_select_org | SELECT | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
+| `color_groups` | color_groups_delete_own_org | DELETE | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
+| `color_groups` | color_groups_insert_own_org | INSERT | public | permissive |  | `"public"."user_belongs_to_org"("organization_id")` |
+| `color_groups` | color_groups_update_own_org | UPDATE | public | permissive | `"public"."user_belongs_to_org"("organization_id")` | `"public"."user_belongs_to_org"("organization_id")` |
+| `color_nuances` | color_nuances_own_org | ALL | public | permissive | `"public"."user_belongs_to_org"("organization_id")` | `"public"."user_belongs_to_org"("organization_id")` |
+| `color_variations` | color_variations_own_org | ALL | public | permissive | `"public"."user_belongs_to_org"("organization_id")` | `"public"."user_belongs_to_org"("organization_id")` |
+| `commemorative_dates` | commemorative_dates_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `commemorative_dates` | commemorative_dates_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `commemorative_dates` | commemorative_dates_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `material_groups` | material_groups_delete_own_org | DELETE | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
+| `material_groups` | material_groups_insert_own_org | INSERT | public | permissive |  | `"public"."user_belongs_to_org"("organization_id")` |
+| `material_groups` | material_groups_select_own_org | SELECT | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
+| `material_groups` | material_groups_update_own_org | UPDATE | public | permissive | `"public"."user_belongs_to_org"("organization_id")` | `"public"."user_belongs_to_org"("organization_id")` |
+| `mockup_credits` | mc_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `mockup_credits` | mc_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `mockup_credits` | mc_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `mcp_full_grantors` | mcp_full_grantors_admin_delete | DELETE | public | permissive | `"public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `mcp_full_grantors` | mcp_full_grantors_admin_update | UPDATE | public | permissive | `"public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `mcp_full_grantors` | mcp_full_grantors_admin_write | INSERT | public | permissive |  | `"public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `mockup_templates` | mt_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `mockup_templates` | mt_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `mockup_templates` | mt_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `notification_templates` | notification_templates_delete | DELETE | public | permissive | `false` |  |
+| `notification_templates` | notification_templates_insert | INSERT | public | permissive |  | `false` |
+| `notification_templates` | notification_templates_update | UPDATE | public | permissive | `false` |  |
+| `order_items` | order_items_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."orders" "o" WHERE (("o"."id" = "order_items"."order_id") AND "public"."is_org_owner_or_admin"("o"."organization_id"))))` |  |
+| `organization_members` | org_members_admin_delete | DELETE | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `organization_members` | org_members_admin_update | UPDATE | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `organizations` | org_select_members | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."user_organizations" "uo" WHERE (("uo"."organization_id" = "organizations"."id") AND ("uo"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))))` |  |
+| `ownership_audit_reports` | ownership_audit_reports_admin_delete | DELETE | public | permissive | `("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'dev'::"public"."app_role"))` |  |
+| `ownership_audit_reports` | ownership_audit_reports_admin_insert | INSERT | public | permissive |  | `("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'dev'::"public"."app_role"))` |
+| `permissions` | permissions_dev_delete | DELETE | public | permissive | `"public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `permissions` | permissions_dev_insert | INSERT | public | permissive |  | `"public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `permissions` | permissions_dev_update | UPDATE | public | permissive | `"public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `product_category_assignments` | product_category_assignments_select_org | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."products" "p" WHERE (("p"."id" = "product_category_assignments"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE ("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))))` |  |
+| `product_customization_prices` | product_customization_prices_read_all | SELECT | public | permissive | `true` |  |
+| `product_faqs` | product_faqs_public_read | SELECT | public | permissive | `("is_active" = true)` |  |
+| `product_images` | product_images_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."products" "p" WHERE (("p"."id" = "product_images"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::" …` |  |
+| `product_included_packagings` | product_included_packagings_public_read | SELECT | public | permissive | `true` |  |
+| `product_kit_components` | product_kit_components_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."products" "p" WHERE (("p"."id" = "product_kit_components"."kit_product_id") AND "public"."is_org_owner_or_admin"("p"."organization_id"))))` |  |
+| `product_packaging_compatibility` | product_packaging_compatibility_public_read | SELECT | public | permissive | `true` |  |
+| `product_packaging` | product_packaging_read_all | SELECT | public | permissive | `true` |  |
+| `product_print_positions` | product_print_positions_read_all | SELECT | public | permissive | `true` |  |
+| `product_relationships` | product_relationships_public_read | SELECT | public | permissive | `true` |  |
+| `product_variants` | product_variants_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."products" "p" WHERE (("p"."id" = "product_variants"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner': …` |  |
+| `product_videos` | product_videos_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."products" "p" WHERE (("p"."id" = "product_videos"."product_id") AND "public"."is_org_owner_or_admin"("p"."organization_id"))))` |  |
+| `product_videos` | product_videos_select | SELECT | public | permissive | `(("is_active" = true) OR (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") IS NOT NULL))` |  |
+| `products` | products_insert | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
+| `products` | products_update | UPDATE | public | permissive | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
+| `product_similarity_groups` | psg_public_read | SELECT | public | permissive | `true` |  |
+| `product_similarity_group_members` | psgm_public_read | SELECT | public | permissive | `true` |  |
+| `personalization_techniques` | pt_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `personalization_techniques` | pt_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `personalization_techniques` | pt_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `ramo_atividade` | ra_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `ramo_atividade` | ra_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `ramo_atividade` | ra_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `ramo_atividade_filho` | raf_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `ramo_atividade_filho` | raf_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `ramo_atividade_filho` | raf_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `binding_colors` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `binding_types` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `cover_finishes` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `cover_materials` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `cover_types` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `notebook_features` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `paper_colors` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `paper_formats` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `paper_rulings` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `paper_weights` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `product_notebook_features` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `product_notebook_specs` | ref_select_public | SELECT | public | permissive | `true` |  |
+| `user_token_revocations` | revocations_supervisor_delete | DELETE | public | permissive | `"public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `user_token_revocations` | revocations_supervisor_insert | INSERT | public | permissive |  | `"public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| … +704 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -550,7 +550,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive._cleanup_manifest` | `from_schema` | default 'public' |
 | `archive._cleanup_manifest` | `to_schema` | default 'archive' |
 | `archive.attribute_equivalences` | `id` | default "gen_random_uuid"() |
-| `archive.attribute_equivalences` | `supplier_id` | obrigatório |
+| `archive.attribute_equivalences` | `supplier_id` | obrigatório; FK → suppliers.id |
 | `archive.attribute_equivalences` | `source` | obrigatório |
 | `archive.attribute_equivalences` | `supplier_attr_key` | obrigatório |
 | `archive.attribute_equivalences` | `supplier_attr_value` | obrigatório |
@@ -560,11 +560,16 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.attribute_equivalences` | `confidence` | default 1.00 |
 | `archive.attribute_equivalences` | `match_quality` | default 'manual'::"text" |
 | `archive.attribute_equivalences` | `verified` | default false |
+| `archive.attribute_equivalences` | `verified_by` | FK → users.id ON DELETE SET NULL |
 | `archive.attribute_equivalences` | `is_active` | default true |
 | `archive.attribute_equivalences` | `created_at` | default "now"() |
 | `archive.attribute_equivalences` | `updated_at` | default "now"() |
 | `archive.attribute_equivalences` | `(tabela)` | CONSTRAINT "attribute_equivalences_confidence_check" CHECK ((("confidence" >= (0)::numeric) AND ("confidence" <= (1)::numeric))) |
 | `archive.attribute_equivalences` | `(tabela)` | CONSTRAINT "attribute_equivalences_match_quality_check" CHECK (("match_quality" = ANY (ARRAY['exact'::"text", 'partial'::"text", 'manual'::"text", 'ai_suggested'::"text"]))) |
+| `archive.attribute_equivalences` | `(tabela)` | constraint attribute_equivalences_pkey PRIMARY KEY ("id") |
+| `archive.attribute_equivalences` | `(tabela)` | constraint attribute_equivalences_supplier_id_supplier_attr_key_suppli_key UNIQUE ("supplier_id", "supplier_attr_key", "supplier_attr_value", "promo_attr_key") |
+| `archive.attribute_equivalences` | `(tabela)` | constraint attribute_equivalences_supplier_id_fkey FOREIGN KEY ("supplier_id") REFERENCES "public"."suppliers"("id") |
+| `archive.attribute_equivalences` | `(tabela)` | constraint attribute_equivalences_verified_by_fkey FOREIGN KEY ("verified_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL |
 | `archive.category_relationships` | `id` | default "extensions"."uuid_generate_v4"() |
 | `archive.category_relationships` | `organization_id` | obrigatório |
 | `archive.category_relationships` | `parent_id` | obrigatório |
@@ -576,29 +581,38 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.category_relationships` | `depth` | obrigatório |
 | `archive.category_relationships` | `created_at` | default "now"() |
 | `archive.category_relationships` | `(tabela)` | CONSTRAINT "category_relationships_depth_check" CHECK (("depth" >= 1)) |
+| `archive.category_relationships` | `(tabela)` | constraint category_relationships_parent_id_child_id_depth_key UNIQUE ("parent_id", "child_id", "depth") |
+| `archive.category_relationships` | `(tabela)` | constraint category_relationships_pkey PRIMARY KEY ("id") |
 | `archive.collection_item_reactions` | `id` | default "gen_random_uuid"() |
 | `archive.collection_item_reactions` | `collection_id` | obrigatório |
 | `archive.collection_item_reactions` | `item_id` | obrigatório |
 | `archive.collection_item_reactions` | `anon_id` | obrigatório |
 | `archive.collection_item_reactions` | `emoji` | obrigatório |
 | `archive.collection_item_reactions` | `created_at` | default "now"() |
+| `archive.collection_item_reactions` | `(tabela)` | constraint collection_item_reactions_pkey PRIMARY KEY ("id") |
 | `archive.comparison_reactions` | `id` | default "gen_random_uuid"() |
 | `archive.comparison_reactions` | `comparison_id` | obrigatório |
 | `archive.comparison_reactions` | `item_index` | default 0 |
 | `archive.comparison_reactions` | `emoji` | obrigatório |
 | `archive.comparison_reactions` | `anon_id` | obrigatório |
 | `archive.comparison_reactions` | `created_at` | default "now"() |
+| `archive.comparison_reactions` | `(tabela)` | constraint comparison_reactions_pkey PRIMARY KEY ("id") |
 | `archive.conversation_delivery_status` | `id` | default "gen_random_uuid"() |
 | `archive.conversation_delivery_status` | `event_id` | obrigatório |
 | `archive.conversation_delivery_status` | `status` | default 'sent'::"text" |
 | `archive.conversation_delivery_status` | `updated_at` | default "now"() |
+| `archive.conversation_delivery_status` | `(tabela)` | constraint conversation_delivery_status_pkey PRIMARY KEY ("id") |
 | `archive.favorite_item_reactions` | `id` | default "gen_random_uuid"() |
-| `archive.favorite_item_reactions` | `item_id` | obrigatório |
-| `archive.favorite_item_reactions` | `list_id` | obrigatório |
+| `archive.favorite_item_reactions` | `item_id` | obrigatório; FK → favorite_items.id ON DELETE CASCADE |
+| `archive.favorite_item_reactions` | `list_id` | obrigatório; FK → favorite_lists.id ON DELETE CASCADE |
 | `archive.favorite_item_reactions` | `anon_id` | obrigatório |
 | `archive.favorite_item_reactions` | `emoji` | obrigatório |
 | `archive.favorite_item_reactions` | `created_at` | default "now"() |
 | `archive.favorite_item_reactions` | `(tabela)` | CONSTRAINT "favorite_item_reactions_emoji_check" CHECK (("emoji" = ANY (ARRAY['👍'::"text", '❤️'::"text", '🔥'::"text", '💡'::"text"]))) |
+| `archive.favorite_item_reactions` | `(tabela)` | constraint favorite_item_reactions_item_id_anon_id_emoji_key UNIQUE ("item_id", "anon_id", "emoji") |
+| `archive.favorite_item_reactions` | `(tabela)` | constraint favorite_item_reactions_pkey PRIMARY KEY ("id") |
+| `archive.favorite_item_reactions` | `(tabela)` | constraint favorite_item_reactions_item_id_fkey FOREIGN KEY ("item_id") REFERENCES "public"."favorite_items"("id") ON DELETE CASCADE |
+| `archive.favorite_item_reactions` | `(tabela)` | constraint favorite_item_reactions_list_id_fkey FOREIGN KEY ("list_id") REFERENCES "public"."favorite_lists"("id") ON DELETE CASCADE |
 | `archive.magic_up_comments` | `id` | default "gen_random_uuid"() |
 | `archive.magic_up_comments` | `user_id` | obrigatório |
 | `archive.magic_up_comments` | `generation_id` | obrigatório |
@@ -606,6 +620,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.magic_up_comments` | `comment` | obrigatório |
 | `archive.magic_up_comments` | `is_public` | default true |
 | `archive.magic_up_comments` | `created_at` | default "now"() |
+| `archive.magic_up_comments` | `(tabela)` | constraint magic_up_comments_pkey PRIMARY KEY ("id") |
 | `archive.magic_up_public_shares` | `id` | default "gen_random_uuid"() |
 | `archive.magic_up_public_shares` | `user_id` | obrigatório |
 | `archive.magic_up_public_shares` | `share_token` | default "encode"("extensions"."gen_random_bytes"(24) |
@@ -616,24 +631,19 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.magic_up_public_shares` | `created_at` | default "now"() |
 | `archive.magic_up_public_shares` | `updated_at` | default "now"() |
 | `archive.magic_up_public_shares` | `(tabela)` | CONSTRAINT "magic_up_public_shares_target_check" CHECK ((("generation_id" IS NOT NULL) OR ("campaign_id" IS NOT NULL))) |
-| `archive.notification_templates` | `id` | default "gen_random_uuid"() |
-| `archive.notification_templates` | `code` | obrigatório |
-| `archive.notification_templates` | `name` | obrigatório |
-| `archive.notification_templates` | `body_template` | obrigatório |
-| `archive.notification_templates` | `variables` | default '[]'::"jsonb" |
-| `archive.notification_templates` | `is_active` | default true |
-| `archive.notification_templates` | `created_at` | default "now"() |
-| `archive.notification_templates` | `updated_at` | default "now"() |
+| `archive.magic_up_public_shares` | `(tabela)` | constraint magic_up_public_shares_pkey PRIMARY KEY ("id") |
 | `archive.order_item_personalizations` | `id` | default "gen_random_uuid"() |
 | `archive.order_item_personalizations` | `order_item_id` | obrigatório |
 | `archive.order_item_personalizations` | `price_adjustment` | default 0 |
 | `archive.order_item_personalizations` | `created_at` | default "now"() |
 | `archive.order_item_personalizations` | `updated_at` | default "now"() |
+| `archive.order_item_personalizations` | `(tabela)` | constraint order_item_personalizations_pkey PRIMARY KEY ("id") |
 | `archive.product_search_logs` | `id` | default "gen_random_uuid"() |
 | `archive.product_search_logs` | `query` | obrigatório |
 | `archive.product_search_logs` | `filters` | default '{}'::"jsonb" |
 | `archive.product_search_logs` | `results_count` | default 0 |
 | `archive.product_search_logs` | `created_at` | default "now"() |
+| `archive.product_search_logs` | `(tabela)` | constraint product_search_logs_pkey PRIMARY KEY ("id") |
 | `archive.push_subscriptions` | `id` | default "gen_random_uuid"() |
 | `archive.push_subscriptions` | `user_id` | obrigatório |
 | `archive.push_subscriptions` | `endpoint` | obrigatório |
@@ -641,9 +651,13 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.push_subscriptions` | `is_active` | default true |
 | `archive.push_subscriptions` | `created_at` | default "now"() |
 | `archive.push_subscriptions` | `updated_at` | default "now"() |
+| `archive.push_subscriptions` | `(tabela)` | constraint push_subscriptions_pkey PRIMARY KEY ("id") |
 | `archive.search_queries` | `id` | default "gen_random_uuid"() |
 | `archive.search_queries` | `query` | obrigatório |
+| `archive.search_queries` | `clicked_product_id` | FK → products.id ON DELETE SET NULL |
 | `archive.search_queries` | `created_at` | default "now"() |
+| `archive.search_queries` | `(tabela)` | constraint search_queries_pkey PRIMARY KEY ("id") |
+| `archive.search_queries` | `(tabela)` | constraint search_queries_clicked_product_id_fkey FOREIGN KEY ("clicked_product_id") REFERENCES "public"."products"("id") ON DELETE SET NULL |
 | `archive.seo_audit_log` | `id` | default "gen_random_uuid"() |
 | `archive.seo_audit_log` | `entity_type` | obrigatório |
 | `archive.seo_audit_log` | `entity_id` | obrigatório |
@@ -656,7 +670,8 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.seo_audit_log` | `audit_trigger` | default 'manual'::"text" |
 | `archive.seo_audit_log` | `(tabela)` | CONSTRAINT "seo_audit_log_audit_trigger_check" CHECK (("audit_trigger" = ANY (ARRAY['manual'::"text", 'insert'::"text", 'update'::"text", 'scheduled'::"text"]))) |
 | `archive.seo_audit_log` | `(tabela)` | CONSTRAINT "seo_audit_log_entity_type_check" CHECK (("entity_type" = ANY (ARRAY['product'::"text", 'category'::"text", 'article'::"text", 'page'::"text"]))) |
-| `archive.sm_worker_partitions` | `id` | obrigatório |
+| `archive.seo_audit_log` | `(tabela)` | constraint seo_audit_log_pkey PRIMARY KEY ("id") |
+| `archive.sm_worker_partitions` | `id` | default "nextval"('"archive"."sm_worker_partitions_id_seq"'::"regclass") |
 | `archive.sm_worker_partitions` | `worker_id` | obrigatório |
 | `archive.sm_worker_partitions` | `total_skus` | default 0 |
 | `archive.sm_worker_partitions` | `total_images` | default 0 |
@@ -665,13 +680,18 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.sm_worker_partitions` | `status` | default 'pending'::"text" |
 | `archive.sm_worker_partitions` | `invocation_count` | default 0 |
 | `archive.sm_worker_partitions` | `created_at` | default "now"() |
+| `archive.sm_worker_partitions` | `(tabela)` | constraint sm_worker_partitions_pkey PRIMARY KEY ("id") |
+| `archive.sm_worker_partitions` | `(tabela)` | constraint sm_worker_partitions_worker_id_key UNIQUE ("worker_id") |
 | `archive.supplier_field_priority` | `id` | default "gen_random_uuid"() |
 | `archive.supplier_field_priority` | `target_table` | obrigatório |
 | `archive.supplier_field_priority` | `target_field` | obrigatório |
-| `archive.supplier_field_priority` | `supplier_id` | obrigatório |
+| `archive.supplier_field_priority` | `supplier_id` | obrigatório; FK → suppliers.id |
 | `archive.supplier_field_priority` | `priority` | obrigatório |
 | `archive.supplier_field_priority` | `is_active` | default true |
 | `archive.supplier_field_priority` | `created_at` | default "now"() |
+| `archive.supplier_field_priority` | `(tabela)` | constraint supplier_field_priority_pkey PRIMARY KEY ("id") |
+| `archive.supplier_field_priority` | `(tabela)` | constraint uq_field_priority UNIQUE ("target_table", "target_field", "supplier_id") |
+| `archive.supplier_field_priority` | `(tabela)` | constraint supplier_field_priority_supplier_id_fkey FOREIGN KEY ("supplier_id") REFERENCES "public"."suppliers"("id") |
 | `archive.system_changelog` | `id` | default "gen_random_uuid"() |
 | `archive.system_changelog` | `executed_at` | default "now"() |
 | `archive.system_changelog` | `step_number` | obrigatório |
@@ -679,11 +699,17 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.system_changelog` | `title` | obrigatório |
 | `archive.system_changelog` | `executed_by` | default 'ai_audit_2026_04_23'::"text" |
 | `archive.system_changelog` | `metadata` | default '{}'::"jsonb" |
+| `archive.system_changelog` | `(tabela)` | constraint system_changelog_pkey PRIMARY KEY ("id") |
 | `archive.user_allowed_ips` | `id` | default "gen_random_uuid"() |
-| `archive.user_allowed_ips` | `user_id` | obrigatório |
+| `archive.user_allowed_ips` | `user_id` | obrigatório; FK → users.id ON DELETE CASCADE |
 | `archive.user_allowed_ips` | `ip_address` | obrigatório |
 | `archive.user_allowed_ips` | `is_active` | default true |
+| `archive.user_allowed_ips` | `created_by` | FK → users.id ON DELETE SET NULL |
 | `archive.user_allowed_ips` | `created_at` | default "now"() |
+| `archive.user_allowed_ips` | `(tabela)` | constraint user_allowed_ips_pkey PRIMARY KEY ("id") |
+| `archive.user_allowed_ips` | `(tabela)` | constraint user_allowed_ips_user_ip_unique UNIQUE ("user_id", "ip_address") |
+| `archive.user_allowed_ips` | `(tabela)` | constraint user_allowed_ips_created_by_fkey FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL |
+| `archive.user_allowed_ips` | `(tabela)` | constraint user_allowed_ips_user_id_fkey FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE |
 | `archive.user_filter_presets` | `id` | default "gen_random_uuid"() |
 | `archive.user_filter_presets` | `user_id` | obrigatório |
 | `archive.user_filter_presets` | `preset_name` | obrigatório |
@@ -692,6 +718,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `archive.user_filter_presets` | `usage_count` | default 0 |
 | `archive.user_filter_presets` | `created_at` | default "now"() |
 | `archive.user_filter_presets` | `updated_at` | default "now"() |
+| `archive.user_filter_presets` | `(tabela)` | constraint user_filter_presets_pkey PRIMARY KEY ("id") |
 | `cf_recon.action_log` | `id` | PK |
 | `cf_recon.action_log` | `acted_at` | default now() |
 | `cf_recon.action_log` | `actor` | default 'claude' |
@@ -718,7 +745,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `cf_recon.remediation` | `created_at` | default now() |
 | `cf_recon.remediation` | `kind` | obrigatório |
 | `cf_recon.remediation` | `status` | default 'open'; CHECK status in ('open','in_progress','done','wontfix') |
-| `classification_audit.category_suggestions` | `id` | obrigatório |
+| `classification_audit.category_suggestions` | `id` | default "nextval"('"classification_audit"."category_suggestions_id_seq"'::"regclass") |
 | `classification_audit.category_suggestions` | `product_id` | obrigatório |
 | `classification_audit.category_suggestions` | `category_id` | obrigatório |
 | `classification_audit.category_suggestions` | `score` | obrigatório |
@@ -727,28 +754,36 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `classification_audit.category_suggestions` | `is_primary_now` | obrigatório |
 | `classification_audit.category_suggestions` | `category_level` | obrigatório |
 | `classification_audit.category_suggestions` | `computed_at` | default "now"() |
+| `classification_audit.category_suggestions` | `(tabela)` | constraint category_suggestions_pkey PRIMARY KEY ("id") |
+| `classification_audit.category_suggestions` | `(tabela)` | constraint category_suggestions_product_id_category_id_key UNIQUE ("product_id", "category_id") |
 | `prod_audit.category_keywords` | `category_id` | obrigatório |
 | `prod_audit.category_keywords` | `is_client_segment` | default false |
 | `prod_audit.category_keywords` | `is_material_segment` | default false |
 | `prod_audit.category_keywords` | `is_eco_segment` | default false |
 | `prod_audit.category_keywords` | `is_kit_segment` | default false |
 | `prod_audit.category_keywords` | `refreshed_at` | default "now"() |
-| `prod_audit.category_suggestions` | `id` | obrigatório |
+| `prod_audit.category_keywords` | `(tabela)` | constraint category_keywords_pkey PRIMARY KEY ("category_id") |
+| `prod_audit.category_suggestions` | `id` | default "nextval"('"prod_audit"."category_suggestions_id_seq"'::"regclass") |
 | `prod_audit.category_suggestions` | `product_id` | obrigatório |
 | `prod_audit.category_suggestions` | `rule_name` | obrigatório |
 | `prod_audit.category_suggestions` | `created_at` | default "now"() |
 | `prod_audit.category_suggestions` | `reviewed` | default false |
-| `prod_audit.classification_rules` | `id` | obrigatório |
+| `prod_audit.category_suggestions` | `(tabela)` | constraint category_suggestions_pkey PRIMARY KEY ("id") |
+| `prod_audit.category_suggestions` | `(tabela)` | constraint category_suggestions_product_id_suggested_category_id_rule__key UNIQUE ("product_id", "suggested_category_id", "rule_name") |
+| `prod_audit.classification_rules` | `id` | default "nextval"('"prod_audit"."classification_rules_id_seq"'::"regclass") |
 | `prod_audit.classification_rules` | `active` | default true |
 | `prod_audit.classification_rules` | `created_at` | default "now"() |
 | `prod_audit.classification_rules` | `(tabela)` | CONSTRAINT "classification_rules_confidence_check" CHECK (("confidence" = ANY (ARRAY['high'::"text", 'medium'::"text"]))) |
+| `prod_audit.classification_rules` | `(tabela)` | constraint classification_rules_pkey PRIMARY KEY ("id") |
+| `prod_audit.classification_rules` | `(tabela)` | constraint classification_rules_rule_name_key UNIQUE ("rule_name") |
 | `prod_audit.product_features` | `product_id` | obrigatório |
 | `prod_audit.product_features` | `has_eco_keyword` | default false |
 | `prod_audit.product_features` | `has_kit_keyword` | default false |
 | `prod_audit.product_features` | `has_thermal_flag` | default false |
 | `prod_audit.product_features` | `has_textil_flag` | default false |
 | `prod_audit.product_features` | `refreshed_at` | default "now"() |
-| `prod_audit.test_results` | `id` | obrigatório |
+| `prod_audit.product_features` | `(tabela)` | constraint product_features_pkey PRIMARY KEY ("product_id") |
+| `prod_audit.test_results` | `id` | default "nextval"('"prod_audit"."test_results_id_seq"'::"regclass") |
 | `prod_audit.test_results` | `batch` | obrigatório |
 | `prod_audit.test_results` | `test_name` | obrigatório |
 | `prod_audit.test_results` | `category` | obrigatório |
@@ -758,6 +793,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `prod_audit.test_results` | `executed_at` | default "now"() |
 | `prod_audit.test_results` | `(tabela)` | CONSTRAINT "test_results_result_check" CHECK (("result" = ANY (ARRAY['pass'::"text", 'fail'::"text", 'warning'::"text", 'skip'::"text"]))) |
 | `prod_audit.test_results` | `(tabela)` | CONSTRAINT "test_results_severity_check" CHECK (("severity" = ANY (ARRAY['critical'::"text", 'high'::"text", 'medium'::"text", 'low'::"text", 'info'::"text"]))) |
+| `prod_audit.test_results` | `(tabela)` | constraint test_results_pkey PRIMARY KEY ("id") |
 | `_bkp_f24_backfill_prata_20261211` | `id` | PK |
 | `_bkp_f24_backfill_prata_20261211` | `lote` | obrigatório |
 | `_bkp_f24_backfill_prata_20261211` | `tabela` | obrigatório; CHECK tabela IN ('produtos_padronizacao', 'produtos_padronizacao_variantes') |
@@ -773,43 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_f3c_locked_fields` | `acao` | default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz') |
 | `_bkp_f4a_pca_criadas_20261209190000` | `id` | PK |
 | `_bkp_f4a_pca_criadas_20261209190000` | `product_id` | obrigatório |
-| `_bkp_f4a_pca_criadas_20261209190000` | `criado_em` | default now() |
-| `_bkp_f4b_pm_criadas_20261209200000` | `id` | PK |
-| `_bkp_f4b_pm_criadas_20261209200000` | `product_id` | obrigatório |
-| `_bkp_f4b_pm_criadas_20261209200000` | `criado_em` | default now() |
-| `_bkp_f4b_prod_mat_20261209200000` | `product_id` | PK |
-| `_bkp_f4b_prod_mat_20261209200000` | `copiado_em` | default now() |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `id` | PK |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `acao` | obrigatório; CHECK acao IN ('criada', 'corrigida') |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `supplier_id` | obrigatório |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `source_value` | obrigatório |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `target_value` | obrigatório |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `n_produtos` | obrigatório |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `parte` | obrigatório |
-| `_bkp_f4b_svm_mudancas_20261209200000` | `criado_em` | default now() |
-| `_bkp_locked_fields_20261209` | `product_id` | PK |
-| `_bkp_locked_fields_20261209` | `locked_fields_antigo` | obrigatório |
-| `_bkp_locked_fields_20261209` | `locked_fields_novo` | obrigatório |
-| `_bkp_locked_fields_20261209` | `liberados` | obrigatório |
-| `_bkp_locked_fields_20261209` | `mantidos_duvidosos` | obrigatório |
-| `_bkp_locked_fields_20261209` | `saved_at` | default now() |
-| `_bkp_ppv_cor_requeue_20261220` | `ppv_id` | PK |
-| `_bkp_ppv_cor_requeue_20261220` | `raw_id` | obrigatório |
-| `_bkp_ppv_cor_requeue_20261220` | `supplier_id` | obrigatório |
-| `_bkp_ppv_cor_requeue_20261220` | `variant_reference` | obrigatório |
-| `_bkp_ppv_cor_requeue_20261220` | `snapshot` | obrigatório |
-| `_bkp_ppv_cor_requeue_20261220` | `saved_at` | default now() |
-| `_bkp_products_padronizacao_id_20261209150000` | `product_id` | PK |
-| `_bkp_products_padronizacao_id_20261209150000` | `copiado_em` | default now() |
-| `_bkp_profiles_org_20261206` | `id` | obrigatório |
-| `_bkp_pvp_products_20261213` | `id` | PK |
-| `_bkp_pvp_products_20261213` | `bkp_at` | default now() |
-| `_bkp_pvp_pv_20261213` | `id` | PK |
-| `_bkp_pvp_pv_20261213` | `product_id` | obrigatório |
-| `_bkp_pvp_pv_20261213` | `bkp_at` | default now() |
-| `_bkp_pvp_vss_20261213` | `bkp_op` | obrigatório |
-| `_bkp_pvp_vss_20261213` | `bkp_at` | default now() |
-| … +3479 linhas — lista completa em `context.json` | | |
+| … +4390 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -817,45 +817,243 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 |---|---|---|---|---|
 | quotes_inbound_updated_at | BEFORE UPDATE | `quotes_inbound` | `set_updated_at` |  |
 | magazine_reader_state_touch | BEFORE UPDATE | `magazine_reader_state` | `tg_magazine_reader_state_touch` |  |
-| trg_magazine_templates_updated_at | BEFORE UPDATE | `magazine_templates` | `update_updated_at_column` |  |
 | trg_magazine_public_token | BEFORE INSERT OR UPDATE OF STATUS | `magazines` | `fn_magazine_public_token` |  |
 | collections_updated_at | BEFORE UPDATE | `collections` | `set_updated_at` |  |
 | favorites_updated_at | BEFORE UPDATE | `favorites` | `set_updated_at` |  |
-| limit_user_search_history | AFTER INSERT | `user_search_history` | `cleanup_user_search_history` |  |
 | tr_generate_order_number | BEFORE INSERT | `orders` | `generate_order_number_v5` |  |
 | trg_owner__ai_insights_cache__user_id | BEFORE INSERT | `ai_insights_cache` | `enforce_user_id_owner` |  |
 | trg_owner__art_file_attachments__user_id | BEFORE INSERT | `art_file_attachments` | `enforce_user_id_owner` |  |
-| trg_owner__cart_templates__user_id | BEFORE INSERT | `cart_templates` | `enforce_user_id_owner` |  |
 | trg_owner__collections__user_id | BEFORE INSERT | `collections` | `enforce_user_id_owner` |  |
 | trg_owner__custom_kits__user_id | BEFORE INSERT | `custom_kits` | `enforce_user_id_owner` |  |
 | trg_owner__discount_approval_requests__seller_id | BEFORE INSERT | `discount_approval_requests` | `enforce_seller_id_owner` |  |
-| trg_owner__expert_conversations__seller_id | BEFORE INSERT | `expert_conversations` | `enforce_seller_id_owner` |  |
 | trg_owner__favorite_items__user_id | BEFORE INSERT | `favorite_items` | `enforce_user_id_owner` |  |
 | trg_owner__favorite_lists__user_id | BEFORE INSERT | `favorite_lists` | `enforce_user_id_owner` |  |
-| trg_owner__follow_up_reminders__seller_id | BEFORE INSERT | `follow_up_reminders` | `enforce_seller_id_owner` |  |
 | trg_owner__generated_mockups__seller_id | BEFORE INSERT | `generated_mockups` | `enforce_seller_id_owner` |  |
-| trg_owner__kit_share_tokens__seller_id | BEFORE INSERT | `kit_share_tokens` | `enforce_seller_id_owner` |  |
 | trg_owner__magic_up_brand_kits__user_id | BEFORE INSERT | `magic_up_brand_kits` | `enforce_user_id_owner` |  |
 | trg_owner__magic_up_campaigns__user_id | BEFORE INSERT | `magic_up_campaigns` | `enforce_user_id_owner` |  |
 | trg_owner__magic_up_comments__user_id | BEFORE INSERT | `magic_up_comments` | `enforce_user_id_owner` |  |
 | trg_owner__magic_up_generations__user_id | BEFORE INSERT | `magic_up_generations` | `enforce_user_id_owner` |  |
 | trg_owner__magic_up_public_shares__user_id | BEFORE INSERT | `magic_up_public_shares` | `enforce_user_id_owner` |  |
 | trg_owner__magic_up_reactions__user_id | BEFORE INSERT | `magic_up_reactions` | `enforce_user_id_owner` |  |
-| trg_owner__mockup_drafts__user_id | BEFORE INSERT | `mockup_drafts` | `enforce_user_id_owner` |  |
 | trg_owner__mockup_templates__user_id | BEFORE INSERT | `mockup_templates` | `enforce_user_id_owner` |  |
 | trg_owner__orders__seller_id | BEFORE INSERT | `orders` | `enforce_seller_id_owner` |  |
-| trg_owner__quote_approval_tokens__seller_id | BEFORE INSERT | `quote_approval_tokens` | `enforce_seller_id_owner` |  |
 | trg_owner__quote_comments__user_id | BEFORE INSERT | `quote_comments` | `enforce_user_id_owner` |  |
 | trg_owner__quote_templates__seller_id | BEFORE INSERT | `quote_templates` | `enforce_seller_id_owner` |  |
 | trg_owner__quotes__seller_id | BEFORE INSERT | `quotes` | `enforce_seller_id_owner` |  |
 | trg_owner__saved_filters__user_id | BEFORE INSERT | `saved_filters` | `enforce_user_id_owner` |  |
+| trigger_limit_recently_viewed_products | AFTER INSERT | `recently_viewed_products` | `limit_recently_viewed_products` |  |
+| update_delivery_status_updated_at | BEFORE UPDATE | `conversation_delivery_status` | `update_updated_at_column` |  |
+| set_magic_up_public_shares_updated_at | BEFORE UPDATE | `archive.magic_up_public_shares` | `set_magic_up_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `archive.push_subscriptions` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `archive.user_filter_presets` | `set_updated_at` |  |
+| trg_aeq_updated_at | BEFORE UPDATE | `archive.attribute_equivalences` | `fn_set_updated_at_aeq` |  |
+| update_delivery_status_updated_at | BEFORE UPDATE | `archive.conversation_delivery_status` | `update_updated_at_column` |  |
+| ai_function_routing_updated_at | BEFORE UPDATE | `ai_function_routing` | `tg_ai_providers_set_updated_at` |  |
+| ai_models_updated_at | BEFORE UPDATE | `ai_models` | `tg_ai_providers_set_updated_at` |  |
+| ai_providers_updated_at | BEFORE UPDATE | `ai_providers` | `tg_ai_providers_set_updated_at` |  |
+| handle_updated_at | BEFORE UPDATE | `attribute_definitions` | `moddatetime` |  |
+| handle_updated_at | BEFORE UPDATE | `attribute_groups` | `moddatetime` |  |
+| handle_updated_at | BEFORE UPDATE | `supplier_attribute_definitions` | `moddatetime` |  |
+| limit_user_search_history | AFTER INSERT | `user_search_history` | `cleanup_user_search_history` |  |
+| material_groups_updated_at | BEFORE UPDATE | `material_groups` | `update_updated_at_column` |  |
+| order_items_recalc_total | AFTER INSERT OR DELETE OR UPDATE | `order_items` | `recalc_order_total` |  |
+| product_materials_updated_at | BEFORE UPDATE | `product_materials` | `update_updated_at_column` |  |
+| set_audit_fields_material_groups | BEFORE INSERT OR UPDATE | `material_groups` | `set_audit_user_fields` |  |
+| set_audit_fields_product_materials | BEFORE INSERT OR UPDATE | `product_materials` | `set_audit_user_fields` |  |
+| set_updated_at_product_videos | BEFORE UPDATE | `product_videos` | `trg_video_queue_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `auto_tag_rules` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `b2b_collections` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `categories` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `category_attributes` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `category_colors` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `category_variation_types` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `color_equivalences` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `color_groups` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `color_nuances` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `color_variations` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `commemorative_dates` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `custom_kits` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `included_packaging_print_areas` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `kit_component_print_areas` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `markup_configurations` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `ncm_codes` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `notification_preferences` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `notification_templates` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `order_items` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `orders` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `packaging_types` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `packagings` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `print_area_techniques` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `product_included_packagings` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `product_packaging_compatibility` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `product_packagings` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `product_properties` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `product_target_audiences` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `product_variants` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `products` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `profiles` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `property_definitions` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `quote_items` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `quote_templates` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `quotes` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `saved_filters` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `supplier_branches` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `supplier_colors` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `supplier_field_mappings` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `supplier_packagings` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `supplier_property_mappings` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `supplier_value_mappings` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `supplier_video_requirements` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `suppliers` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `tabela_preco_gravacao_oficial_faixa` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `tags` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `target_audiences` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `tecnicas_gravacao` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `variation_types` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `variation_values` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `video_types` | `set_updated_at` |  |
+| set_updated_at_trigger | BEFORE UPDATE | `xbz_gallery_staging` | `set_updated_at` |  |
+| set_updated_at_video_import_queue | BEFORE UPDATE | `video_import_queue` | `trg_video_queue_updated_at` |  |
+| tg_integration_credentials_derive_biu | BEFORE INSERT OR UPDATE | `integration_credentials` | `tg_integration_credentials_derive` |  |
+| trg_aa_block_product_deactivation | BEFORE INSERT OR UPDATE | `products` | `fn_block_unauthorized_product_deactivation` |  |
+| trg_ai_usage_quotas_updated_at | BEFORE UPDATE | `ai_usage_quotas` | `fn_set_updated_at` |  |
+| trg_audit_discount_approval_requests | AFTER INSERT OR DELETE OR UPDATE | `discount_approval_requests` | `fn_audit_row_change` |  |
+| trg_audit_gravacao | AFTER INSERT OR DELETE OR UPDATE | `tabela_preco_gravacao_oficial` | `fn_audit_gravacao_changes` |  |
+| trg_audit_gravacao_faixa | AFTER INSERT OR DELETE OR UPDATE | `tabela_preco_gravacao_oficial_faixa` | `fn_audit_gravacao_changes` |  |
+| trg_audit_orders | AFTER INSERT OR DELETE OR UPDATE | `orders` | `fn_audit_row_change` |  |
+| trg_audit_profiles | AFTER INSERT OR DELETE OR UPDATE | `profiles` | `fn_audit_row_change` |  |
+| trg_audit_quotes | AFTER INSERT OR DELETE OR UPDATE | `quotes` | `fn_audit_row_change` |  |
+| trg_audit_seller_carts | AFTER INSERT OR DELETE OR UPDATE | `seller_carts` | `fn_audit_row_change` |  |
+| trg_audit_suppliers | AFTER INSERT OR DELETE OR UPDATE | `suppliers` | `fn_audit_row_change` |  |
+| trg_auto_classify_image | BEFORE INSERT | `product_images` | `fn_auto_classify_product_image` |  |
+| trg_auto_criar_equivalencia_spot | AFTER INSERT | `supplier_colors` | `fn_auto_criar_equivalencia_spot` |  |
+| trg_auto_resolve_variant_color | BEFORE INSERT OR UPDATE | `product_variants` | `fn_auto_vincular_cor_variante` |  |
+| trg_auto_same_supplier | BEFORE INSERT OR UPDATE | `product_packaging_compatibility` | `fn_auto_set_same_supplier` |  |
+| trg_binding_colors_updated_at | BEFORE UPDATE | `binding_colors` | `fn_update_updated_at` |  |
+| trg_binding_types_updated_at | BEFORE UPDATE | `binding_types` | `fn_update_updated_at` |  |
+| trg_capture_stock_snapshot | AFTER UPDATE | `variant_supplier_sources` | `fn_capture_stock_snapshot` |  |
+| trg_cat_acc_updated | BEFORE UPDATE | `category_accessory_categories` | `fn_update_cat_acc_timestamp` |  |
+| trg_cat_comm_updated | BEFORE UPDATE | `category_commemorative_dates` | `fn_update_cat_comm_timestamp` |  |
+| trg_cat_tgt_updated | BEFORE UPDATE | `category_target_audiences` | `fn_update_target_aud_timestamp` |  |
+| trg_categories_seo_autofill | BEFORE INSERT OR UPDATE | `categories` | `trg_categories_seo_autofill` |  |
+| trg_category_copywriting_updated | BEFORE UPDATE | `category_copywriting_config` | `fn_category_copywriting_updated` |  |
+| trg_cep_updated_at | BEFORE UPDATE | `company_email_patterns` | `li_update_updated_at` |  |
+| trg_classify_registry_updated_at | BEFORE UPDATE | `classify_functions_registry` | `update_classify_registry_updated_at` |  |
+| trg_cover_finishes_updated_at | BEFORE UPDATE | `cover_finishes` | `fn_update_updated_at` |  |
+| trg_cover_materials_updated_at | BEFORE UPDATE | `cover_materials` | `fn_update_updated_at` |  |
+| trg_cover_types_updated_at | BEFORE UPDATE | `cover_types` | `fn_update_updated_at` |  |
+| trg_custom_kits_sync_user_id | BEFORE INSERT OR UPDATE | `custom_kits` | `fn_custom_kits_sync_user_id` |  |
+| trg_dar_enforce_seller_id | BEFORE INSERT | `discount_approval_requests` | `fn_dar_enforce_seller_id` |  |
+| trg_dar_set_snapshot_hash | BEFORE INSERT | `discount_approval_requests` | `fn_dar_set_snapshot_hash` |  |
+| trg_dar_updated_at | BEFORE UPDATE | `discount_approval_requests` | `fn_set_updated_at` |  |
+| trg_derive_similarity_on_member_insert | AFTER INSERT | `product_similarity_group_members` | `fn_derive_similarity_pairs_on_insert` |  |
+| trg_ec_updated_at | BEFORE UPDATE | `enriched_contacts` | `li_update_updated_at` |  |
+| trg_fi_soft_delete | BEFORE DELETE | `favorite_items` | `fn_favorite_items_soft_delete` |  |
+| trg_fi_updated_at | BEFORE UPDATE | `favorite_items` | `fn_set_updated_at` |  |
+| trg_fl_updated_at | BEFORE UPDATE | `favorite_lists` | `fn_set_updated_at` |  |
+| trg_gerar_nome_variante | BEFORE INSERT | `product_variants` | `gerar_nome_variante` |  |
+| trg_gm_update_job_progress | AFTER INSERT | `generated_mockups` | `update_mockup_job_progress` |  |
+| trg_gm_updated_at | BEFORE UPDATE | `generated_mockups` | `fn_set_updated_at` |  |
+| trg_grant_default_role | AFTER INSERT | `profiles` | `fn_grant_default_role_on_profile` |  |
+| trg_image_types_updated_at | BEFORE UPDATE | `image_types` | `update_timestamp_column` |  |
+| trg_inbound_webhook_endpoints_updated_at | BEFORE UPDATE | `inbound_webhook_endpoints` | `fn_set_updated_at` |  |
+| trg_integration_credentials_updated_at | BEFORE UPDATE | `integration_credentials` | `fn_set_updated_at` |  |
+| trg_kcer_updated_at | BEFORE UPDATE | `kit_component_enrichment_raw` | `set_updated_at` |  |
+| trg_kcpad_updated_at | BEFORE UPDATE | `kit_component_padronizacao` | `set_updated_at` |  |
+| trg_kct_updated_at | BEFORE UPDATE | `kit_component_types` | `fn_update_timestamp` |  |
+| trg_kit_component_inherit_personalization | BEFORE INSERT | `product_kit_components` | `fn_kit_component_inherit_personalization` |  |
+| trg_magazine_templates_updated_at | BEFORE UPDATE | `magazine_templates` | `update_updated_at_column` |  |
+| trg_mal_set_token | BEFORE INSERT | `mockup_approval_links` | `set_mockup_approval_token` |  |
+| trg_mal_updated_at | BEFORE UPDATE | `mockup_approval_links` | `fn_set_updated_at` |  |
+| trg_mc_updated_at | BEFORE UPDATE | `mockup_credits` | `fn_set_updated_at` |  |
+| trg_mgj_increment_template_usage | AFTER INSERT | `mockup_generation_jobs` | `increment_mockup_template_usage` |  |
+| trg_mgj_updated_at | BEFORE UPDATE | `mockup_generation_jobs` | `fn_set_updated_at` |  |
+| trg_mt_updated_at | BEFORE UPDATE | `mockup_templates` | `fn_set_updated_at` |  |
+| trg_notebook_features_updated_at | BEFORE UPDATE | `notebook_features` | `fn_update_updated_at` |  |
+| trg_order_items_calc_subtotal | BEFORE INSERT OR UPDATE | `order_items` | `fn_order_items_calc_subtotal` |  |
+| trg_orders_gen_number | BEFORE INSERT | `orders` | `generate_order_number_v5` |  |
+| trg_orders_sync_seller | BEFORE INSERT OR UPDATE | `orders` | `fn_orders_sync_seller` |  |
+| trg_orders_version | BEFORE UPDATE | `orders` | `increment_row_version` |  |
+| trg_owner__cart_templates__user_id | BEFORE INSERT | `cart_templates` | `enforce_user_id_owner` |  |
+| trg_owner__expert_conversations__seller_id | BEFORE INSERT | `expert_conversations` | `enforce_seller_id_owner` |  |
+| trg_owner__follow_up_reminders__seller_id | BEFORE INSERT | `follow_up_reminders` | `enforce_seller_id_owner` |  |
+| trg_owner__kit_share_tokens__seller_id | BEFORE INSERT | `kit_share_tokens` | `enforce_seller_id_owner` |  |
+| trg_owner__mockup_drafts__user_id | BEFORE INSERT | `mockup_drafts` | `enforce_user_id_owner` |  |
+| trg_owner__quote_approval_tokens__seller_id | BEFORE INSERT | `quote_approval_tokens` | `enforce_seller_id_owner` |  |
 | trg_owner__saved_trends_views__user_id | BEFORE INSERT | `saved_trends_views` | `enforce_user_id_owner` |  |
 | trg_owner__scheduled_reports__user_id | BEFORE INSERT | `scheduled_reports` | `enforce_user_id_owner` |  |
 | trg_owner__seller_carts__seller_id | BEFORE INSERT | `seller_carts` | `enforce_seller_id_owner` |  |
+| trg_paper_colors_updated_at | BEFORE UPDATE | `paper_colors` | `fn_update_updated_at` |  |
+| trg_paper_formats_updated_at | BEFORE UPDATE | `paper_formats` | `fn_update_updated_at` |  |
+| trg_paper_rulings_updated_at | BEFORE UPDATE | `paper_rulings` | `fn_update_updated_at` |  |
+| trg_paper_weights_updated_at | BEFORE UPDATE | `paper_weights` | `fn_update_updated_at` |  |
+| trg_pca_sync_products_count | AFTER INSERT OR DELETE OR UPDATE | `product_category_assignments` | `fn_trigger_sync_pca_products_count` |  |
+| trg_pipeline_steps_updated_at | BEFORE UPDATE | `import_pipeline_steps` | `fn_pipeline_steps_updated_at` |  |
+| trg_pkc_auto_enrich_status | BEFORE INSERT OR UPDATE | `product_kit_components` | `fn_pkc_auto_enrich_status` |  |
+| trg_prod_comm_updated | BEFORE UPDATE | `product_commemorative_dates` | `fn_update_prod_comm_timestamp` |  |
+| trg_prod_tgt_updated | BEFORE UPDATE | `product_target_audiences` | `fn_update_target_aud_timestamp` |  |
+| trg_product_faqs_updated | BEFORE UPDATE | `product_faqs` | `trg_product_faqs_updated_at` |  |
+| trg_product_images_seo_autofill | BEFORE INSERT OR UPDATE | `product_images` | `trg_product_images_seo_autofill` |  |
+| trg_product_images_updated | BEFORE UPDATE | `product_images` | `fn_update_timestamp` |  |
+| trg_product_status_sync_category_count | AFTER UPDATE | `products` | `fn_trigger_product_status_sync_category_count` |  |
+| trg_product_views_delete | AFTER DELETE | `product_views` | `fn_sync_product_view_count` |  |
+| trg_product_views_insert | AFTER INSERT | `product_views` | `fn_sync_product_view_count` |  |
+| trg_pt_updated_at | BEFORE UPDATE | `personalization_techniques` | `fn_set_updated_at` |  |
+| trg_qa_alert_activate_without_image | BEFORE UPDATE | `products` | `fn_qa_alert_on_activate_without_image` |  |
+| trg_qip_parent_immutable | BEFORE INSERT OR DELETE OR UPDATE | `quote_item_personalizations` | `fn_quote_children_enforce_parent_immutability` |  |
+| trg_qip_propagate | AFTER INSERT OR DELETE OR UPDATE | `quote_item_personalizations` | `fn_qip_propagate_to_quote_items` |  |
+| trg_qip_updated_at | BEFORE UPDATE | `quote_item_personalizations` | `fn_set_updated_at` |  |
+| trg_quote_items_parent_immutable | BEFORE INSERT OR DELETE OR UPDATE | `quote_items` | `fn_quote_children_enforce_parent_immutability` |  |
+| trg_quotes_immutability | BEFORE UPDATE | `quotes` | `fn_quotes_enforce_immutability` |  |
+| trg_quotes_recalc_from_items | AFTER INSERT OR DELETE OR UPDATE | `quote_items` | `fn_quotes_recalc_subtotal_from_items` |  |
+| trg_quotes_sync_seller | BEFORE INSERT OR UPDATE | `quotes` | `fn_quotes_sync_seller` |  |
+| trg_quotes_validate_discount | BEFORE INSERT OR UPDATE | `quotes` | `fn_quotes_validate_discount` |  |
+| trg_reader_state_updated_at | BEFORE UPDATE | `magazine_reader_state` | `update_updated_at_column` |  |
+| trg_reader_state_validate | BEFORE INSERT OR UPDATE | `magazine_reader_state` | `tg_reader_state_validate` |  |
+| trg_remove_similarity_on_member_delete | AFTER DELETE | `product_similarity_group_members` | `fn_remove_similarity_pairs_on_delete` |  |
+| trg_sdl_updated_at | BEFORE UPDATE | `seller_discount_limits` | `fn_set_updated_at` |  |
+| trg_seller_cart_items_updated_at | BEFORE UPDATE | `seller_cart_items` | `update_updated_at_column` |  |
+| trg_seller_carts_updated_at | BEFORE UPDATE | `seller_carts` | `update_updated_at_column` |  |
+| trg_set_product_defaults | BEFORE INSERT OR UPDATE | `products` | `set_product_defaults_from_supplier` |  |
+| trg_single_primary_video | BEFORE INSERT OR UPDATE | `product_videos` | `ensure_single_primary_video` | `("new"."is_primary" = true)` |
+| trg_supplier_settings_updated_at | BEFORE UPDATE | `supplier_settings` | `update_supplier_settings_timestamp` |  |
+| trg_sync_category_assignment | AFTER UPDATE | `products` | `fn_trg_sync_category_assignment` |  |
+| trg_sync_dimensions_display | BEFORE INSERT OR UPDATE | `produtos_padronizacao` | `fn_sync_dimensions_display` |  |
+| trg_sync_dimensions_display_gold | BEFORE INSERT OR UPDATE | `products` | `fn_sync_dimensions_display` |  |
+| trg_sync_product_deactivation_to_similarity | AFTER UPDATE | `products` | `fn_sync_product_deactivation_to_similarity` |  |
+| trg_sync_product_images | AFTER INSERT OR DELETE | `product_images` | `fn_sync_product_images_to_products` |  |
+| trg_sync_product_images_update | AFTER UPDATE | `product_images` | `fn_sync_product_images_to_products` |  |
+| trg_sync_product_status_fields | BEFORE UPDATE | `products` | `fn_trigger_sync_product_status_fields` |  |
+| trg_tabela_preco_gravacao_updated_at | BEFORE UPDATE | `tabela_preco_gravacao_oficial` | `update_updated_at_column` |  |
+| trg_target_aud_updated | BEFORE UPDATE | `target_audiences` | `fn_update_target_aud_timestamp` |  |
+| trg_track_price_updated_products | BEFORE UPDATE | `products` | `fn_trigger_track_price_updated_products` |  |
+| trg_track_price_updated_vss | BEFORE UPDATE | `variant_supplier_sources` | `fn_trigger_track_price_updated_vss` |  |
+| trg_update_tag_usage_count | AFTER INSERT OR DELETE | `product_tags` | `trg_fn_update_tag_usage_count` |  |
+| trg_user_orgs_owner_guard | BEFORE DELETE OR UPDATE | `user_organizations` | `prevent_removing_last_owner` |  |
+| trg_user_orgs_updated_at | BEFORE UPDATE | `user_organizations` | `set_updated_at` |  |
+| trg_validate_member_supplier | BEFORE INSERT OR UPDATE | `product_similarity_group_members` | `fn_validate_member_supplier` |  |
+| trg_validate_packaging_type | BEFORE INSERT OR UPDATE | `product_packaging_compatibility` | `fn_validate_packaging_type_on_compat` |  |
+| trg_validate_video_on_insert | AFTER INSERT | `product_videos` | `fn_validate_video_on_change` |  |
+| trg_variant_automation | AFTER INSERT | `product_variants` | `fn_trigger_variant_automation` |  |
+| trg_vss_updated_at | BEFORE UPDATE | `variant_supplier_sources` | `trg_fn_set_updated_at` |  |
+| trigger_auto_increment_display_order | BEFORE INSERT | `product_kit_components` | `auto_increment_display_order` |  |
 | trigger_limit_recently_viewed | AFTER INSERT OR UPDATE | `recently_viewed_products` | `limit_recently_viewed_items` |  |
-| trigger_limit_recently_viewed_products | AFTER INSERT | `recently_viewed_products` | `limit_recently_viewed_products` |  |
-| update_delivery_status_updated_at | BEFORE UPDATE | `conversation_delivery_status` | `update_updated_at_column` |  |
+| trigger_update_children_count | AFTER INSERT OR DELETE OR UPDATE | `categories` | `update_parent_children_count` |  |
+| update_material_equivalences_updated_at | BEFORE UPDATE | `material_equivalences` | `update_updated_at_column` |  |
+| update_material_types_updated_at | BEFORE UPDATE | `material_types` | `update_updated_at_column` |  |
+| update_material_variations_updated_at | BEFORE UPDATE | `material_variations` | `update_updated_at_column` |  |
+| update_product_kit_components_updated_at | BEFORE UPDATE | `product_kit_components` | `update_updated_at_column` |  |
+| update_ramo_atividade_filho_updated_at | BEFORE UPDATE | `ramo_atividade_filho` | `update_updated_at_column` |  |
+| update_ramo_atividade_updated_at | BEFORE UPDATE | `ramo_atividade` | `update_updated_at_column` |  |
+| update_supplier_materials_updated_at | BEFORE UPDATE | `supplier_materials` | `update_updated_at_column` |  |
 | update_user_search_history_updated_at | BEFORE UPDATE | `user_search_history` | `update_updated_at_column` |  |
+| validate_percentages_before_insert | BEFORE INSERT | `product_materials` | `validate_material_percentages` |  |
+| validate_percentages_before_update | BEFORE UPDATE | `product_materials` | `validate_material_percentages` |  |
+| trg_customization_options_updated | BEFORE UPDATE | `supplier_stricker.customization_options` | `update_timestamp` |  |
+| trg_customization_tables_updated | BEFORE UPDATE | `supplier_stricker.customization_tables` | `update_timestamp` |  |
+| trg_optionals_updated | BEFORE UPDATE | `supplier_stricker.optionals` | `update_timestamp` |  |
+| trg_products_updated | BEFORE UPDATE | `supplier_stricker.products` | `update_timestamp` |  |
+| trg_stocks_updated | BEFORE UPDATE | `supplier_stricker.stocks` | `update_timestamp` |  |
 | trigger_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_saved_filters_updated_at` |  |
 | trigger_single_default_filter | BEFORE INSERT OR UPDATE OF IS_DEFAULT | `saved_filters` | `ensure_single_default_filter` | `NEW.is_default = true` |
 | trigger_create_credit_account | AFTER INSERT | `auth.users` | `create_mockup_credit_account` |  |
@@ -917,205 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_discount_approval_requests_updated_at | BEFORE UPDATE | `discount_approval_requests` | `update_updated_at_column` |  |
 | validate_discount_approval_status_trigger | BEFORE INSERT OR UPDATE | `discount_approval_requests` | `validate_discount_approval_status` |  |
 | notify_discount_approval_trigger | AFTER INSERT OR UPDATE | `discount_approval_requests` | `notify_discount_approval_request` |  |
-| trg_validate_commission_status | BEFORE INSERT OR UPDATE | `commission_entries` | `validate_commission_status` |  |
-| update_commission_rules_updated_at | BEFORE UPDATE | `commission_rules` | `update_updated_at_column` |  |
-| update_commission_entries_updated_at | BEFORE UPDATE | `commission_entries` | `update_updated_at_column` |  |
-| trg_validate_ip_access_control | BEFORE INSERT OR UPDATE | `ip_access_control` | `validate_ip_access_control` |  |
-| trg_ip_access_control_updated_at | BEFORE UPDATE | `ip_access_control` | `update_updated_at_column` |  |
-| update_mockup_templates_updated_at | BEFORE UPDATE | `mockup_templates` | `update_updated_at_column` |  |
-| update_art_files_updated_at | BEFORE UPDATE | `art_file_attachments` | `update_updated_at_column` |  |
-| update_mockup_prompt_configs_updated_at | BEFORE UPDATE | `mockup_prompt_configs` | `update_updated_at_column` |  |
-| trg_log_mockup_prompt_change | BEFORE UPDATE | `mockup_prompt_configs` | `log_mockup_prompt_change` |  |
-| update_product_comp_loc_updated_at | BEFORE UPDATE | `product_component_locations` | `update_updated_at_column` |  |
-| update_saved_trends_views_updated_at | BEFORE UPDATE | `saved_trends_views` | `update_updated_at_column` |  |
-| trg_orders_increment_version | BEFORE UPDATE | `orders` | `increment_row_version` |  |
-| trg_quotes_increment_version | BEFORE UPDATE | `quotes` | `increment_row_version` |  |
-| update_kit_variants_updated_at | BEFORE UPDATE | `kit_variants` | `update_updated_at_column` |  |
-| update_kit_collab_updated_at | BEFORE UPDATE | `kit_collaborators` | `update_updated_at_column` |  |
-| update_kit_comments_updated_at | BEFORE UPDATE | `kit_comments` | `update_updated_at_column` |  |
-| trg_kit_templates_updated_at | BEFORE UPDATE | `kit_templates` | `update_updated_at_column` |  |
-| trg_external_connections_updated_at | BEFORE UPDATE | `external_connections` | `update_updated_at_column` |  |
-| trg_outbound_webhooks_updated_at | BEFORE UPDATE | `outbound_webhooks` | `update_updated_at_column` |  |
-| trg_inbound_endpoints_updated_at | BEFORE UPDATE | `inbound_webhook_endpoints` | `update_updated_at_column` |  |
-| trg_mcp_api_keys_updated_at | BEFORE UPDATE | `mcp_api_keys` | `update_updated_at_column` |  |
-| trg_dispatch_webhook_quotes | AFTER INSERT OR UPDATE | `quotes` | `dispatch_quote_webhook_event` |  |
-| trg_dispatch_webhook_orders | AFTER INSERT | `orders` | `dispatch_quote_webhook_event` |  |
-| trg_dispatch_webhook_discount | AFTER INSERT OR UPDATE | `discount_approval_requests` | `dispatch_quote_webhook_event` |  |
-| trg_dispatch_webhook_kit_share | AFTER INSERT | `kit_share_tokens` | `dispatch_quote_webhook_event` |  |
-| set_favorite_lists_updated_at | BEFORE UPDATE | `favorite_lists` | `update_updated_at_column` |  |
-| set_favorite_items_updated_at | BEFORE UPDATE | `favorite_items` | `update_updated_at_column` |  |
-| trg_favorite_items_to_trash | BEFORE DELETE | `favorite_items` | `move_favorite_to_trash` |  |
-| trg_move_collection_item_to_trash | BEFORE DELETE | `collection_items` | `move_collection_item_to_trash` |  |
-| trg_user_comparisons_updated_at | BEFORE UPDATE | `user_comparisons` | `update_updated_at_column` |  |
-| update_user_preferences_updated_at | BEFORE UPDATE | `user_preferences` | `update_updated_at_column` |  |
-| set_magic_up_campaigns_updated_at | BEFORE UPDATE | `magic_up_campaigns` | `set_magic_up_updated_at` |  |
-| set_magic_up_brand_kits_updated_at | BEFORE UPDATE | `magic_up_brand_kits` | `set_magic_up_updated_at` |  |
-| set_magic_up_public_shares_updated_at | BEFORE UPDATE | `magic_up_public_shares` | `set_magic_up_updated_at` |  |
-| trg_fill_integration_credential_metadata | BEFORE INSERT OR UPDATE | `integration_credentials` | `fill_integration_credential_metadata` |  |
-| trg_validate_secret_rotation_action_type | BEFORE INSERT OR UPDATE | `secret_rotation_log` | `validate_secret_rotation_action_type` |  |
-| trg_pfo_set_updated_at | BEFORE UPDATE | `product_price_freshness_overrides` | `update_updated_at_column` |  |
-| trg_log_mcp_key_changes | AFTER UPDATE | `mcp_api_keys` | `log_mcp_key_changes` |  |
-| trg_audit_mcp_key_insert | AFTER INSERT | `mcp_api_keys` | `audit_mcp_key_insert` |  |
-| trg_audit_mcp_key_revoke | AFTER UPDATE OF REVOKED_AT | `mcp_api_keys` | `audit_mcp_key_revoke` |  |
-| trg_audit_mcp_api_keys | AFTER INSERT OR UPDATE OR DELETE | `mcp_api_keys` | `audit_mcp_api_keys_changes` |  |
-| trg_guard_mcp_api_keys | BEFORE INSERT OR UPDATE OR DELETE | `mcp_api_keys` | `guard_mcp_api_keys_writes` |  |
-| trg_set_seller_id_default_quotes | BEFORE INSERT | `quotes` | `set_seller_id_default` |  |
-| trg_set_seller_id_default_orders | BEFORE INSERT | `orders` | `set_seller_id_default` |  |
-| trg_set_seller_id_default_qtemplates | BEFORE INSERT | `quote_templates` | `set_seller_id_default` |  |
-| trg_set_seller_id_default_qatokens | BEFORE INSERT | `quote_approval_tokens` | `set_seller_id_default` |  |
-| trg_set_seller_id_default_dar | BEFORE INSERT | `discount_approval_requests` | `set_seller_id_default` |  |
-| trg_cotacoes_updated_at | BEFORE UPDATE | `cotacoes` | `tg_set_updated_at` |  |
-| trigger_cleanup_telemetry | AFTER INSERT | `frontend_telemetry` | `cleanup_old_telemetry` |  |
-| set_updated_at | BEFORE UPDATE | `ip_access_control` | `tg_ip_access_control_set_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `order_items` | `tg_order_items_set_updated_at` |  |
-| trg_password_reset_rate_limit | BEFORE INSERT | `password_reset_requests` | `enforce_password_reset_rate_limit` |  |
-| trg_sales_goals_updated_at | BEFORE UPDATE | `sales_goals` | `update_updated_at_column` |  |
-| trg_pgcomp_updated_at | BEFORE UPDATE | `product_group_components` | `update_updated_at_column` |  |
-| trg_pgloc_updated_at | BEFORE UPDATE | `product_group_locations` | `update_updated_at_column` |  |
-| trg_pgloctech_updated_at | BEFORE UPDATE | `product_group_location_techniques` | `update_updated_at_column` |  |
-| trg_pcloctech_updated_at | BEFORE UPDATE | `product_component_location_techniques` | `update_updated_at_column` |  |
-| set_quote_number | BEFORE INSERT | `quotes` | `generate_quote_number` | `NEW.quote_number IS NULL OR NEW.quote_number = ''` |
-| trg_sync_user_org_to_org_members | AFTER INSERT OR UPDATE OR DELETE | `user_organizations` | `sync_user_org_to_org_members` |  |
-| trg_auto_assign_promo_brindes | AFTER INSERT | `profiles` | `auto_assign_user_to_promo_brindes` |  |
-| tr_system_kill_switches_updated_at | BEFORE UPDATE | `system_kill_switches` | `update_updated_at_column` |  |
-| update_user_notification_preferences_updated_at | BEFORE UPDATE | `user_notification_preferences` | `update_updated_at_column` |  |
-| trg_products_seo_autofill | BEFORE UPDATE | `products` | `trg_products_seo_autofill` |  |
-| trg_aa_capture_manual_edits | BEFORE UPDATE | `products` | `fn_products_capture_manual_edits` |  |
-| set_updated_at_trigger | BEFORE UPDATE | `produtos_padronizacao` | `set_updated_at` |  |
-| set_updated_at_trigger | BEFORE UPDATE | `produtos_padronizacao_variantes` | `set_updated_at` |  |
-| trg_supplier_price_tiers_updated_at | BEFORE UPDATE | `supplier_price_tiers` | `moddatetime` |  |
-| trg_product_physical_updated_at | BEFORE UPDATE | `product_physical` | `moddatetime` |  |
-| trg_spr_before_write | BEFORE INSERT OR UPDATE | `supplier_products_raw` | `fn_spr_before_write` |  |
-| trg_spr_history | AFTER UPDATE | `supplier_products_raw` | `fn_spr_history` |  |
-| trg_aa_pad_sync_status | BEFORE INSERT OR UPDATE | `produtos_padronizacao` | `fn_pad_sync_status` |  |
-| trg_aa_padvar_sync | BEFORE INSERT OR UPDATE | `produtos_padronizacao_variantes` | `fn_padvar_sync` |  |
-| trg_spr_normalize_keys | BEFORE INSERT OR UPDATE | `supplier_products_raw` | `fn_spr_normalize_keys` |  |
-| trg_sm_site_url_map_updated | BEFORE UPDATE | `sm_site_url_map` | `fn_sm_url_map_set_updated` |  |
-| trg_sm_category_updated | BEFORE UPDATE | `sm_category_pages` | `fn_sm_category_set_updated` |  |
-| trg_unp_updated_at | BEFORE UPDATE | `user_notification_preferences` | `update_updated_at_column` |  |
-| trg_pn_updated_at | BEFORE UPDATE | `product_novelties` | `fn_pn_set_updated_at` |  |
-| trg_pn_sync_products | AFTER INSERT OR UPDATE OR DELETE | `product_novelties` | `fn_pn_sync_products_is_new` |  |
-| trg_products_search_vector | BEFORE INSERT OR UPDATE | `products` | `fn_update_product_search_vector` |  |
-| tr_handle_password_reset_request | BEFORE INSERT | `password_reset_requests` | `handle_password_reset_request` |  |
-| trg_aeq_updated_at | BEFORE UPDATE | `attribute_equivalences` | `fn_set_updated_at_aeq` |  |
-| trg_pa_updated_at | BEFORE UPDATE | `product_attributes` | `fn_set_updated_at_pa` |  |
-| trg_pns_updated_at | BEFORE UPDATE | `product_notebook_specs` | `fn_update_updated_at` |  |
-| trg_pnf_updated_at | BEFORE UPDATE | `product_notebook_features` | `fn_update_updated_at` |  |
-| trg_access_security_settings_updated_at | BEFORE UPDATE | `access_security_settings` | `fn_set_updated_at` |  |
-| trg_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `fn_set_updated_at` |  |
-| trg_city_whitelist_updated_at | BEFORE UPDATE | `city_whitelist` | `fn_set_updated_at` |  |
-| trg_admin_settings_set_updated_at | BEFORE UPDATE | `admin_settings` | `set_updated_at` |  |
-| trg_normalize_image_format | BEFORE INSERT OR UPDATE OF FORMAT | `product_images` | `fn_normalize_image_format` |  |
-| trg_assign_cart_item_sort_order | BEFORE INSERT OR UPDATE OF CART_ID | `seller_cart_items` | `assign_cart_item_sort_order` |  |
-| trg_touch_seller_cart_on_item_change | AFTER INSERT OR UPDATE OR DELETE | `seller_cart_items` | `touch_seller_cart_on_item_change` |  |
-| trg_zz_sanitize_restock_dates | BEFORE INSERT OR UPDATE | `variant_supplier_sources` | `trg_fn_sanitize_restock_dates` |  |
-| trg_zz_sanitize_restock_dates | BEFORE INSERT OR UPDATE | `product_variants` | `trg_fn_sanitize_restock_dates` |  |
-| trg_quotes_version | BEFORE UPDATE | `quotes` | `increment_quote_version` |  |
-| trg_vss_sync_warehouse_from_qty | BEFORE INSERT OR UPDATE OF QUANTITY | `variant_supplier_sources` | `fn_vss_sync_warehouse_from_qty` |  |
-| trg_enforce_inactive_variant_zero_stock | BEFORE INSERT OR UPDATE | `product_variants` | `fn_enforce_inactive_variant_zero_stock` |  |
-| trg_sync_product_images_on_product_deactivate | AFTER UPDATE OF IS_ACTIVE | `products` | `fn_sync_product_images_on_product_deactivate` | `OLD.is_active IS DISTINCT FROM NEW.is_active` |
-| trg_sync_backfill_queue | AFTER UPDATE | `product_images` | `fn_sync_backfill_queue_on_pi_fill` | `(OLD.blurhash IS NULL AND NEW.blurhash IS NOT NULL) OR (OLD.content_hash IS NULL AND NEW.content_hash IS NOT NULL)` |
-| trg_reset_is_shared_on_canonical_null | BEFORE UPDATE OF CANONICAL_IMAGE_ID | `product_images` | `fn_reset_is_shared_on_canonical_null` | `NEW.canonical_image_id IS NULL AND OLD.canonical_image_id IS NOT NULL` |
-| trg_handle_root_soft_delete | AFTER UPDATE OF DELETED_AT | `product_images` | `fn_handle_canonical_root_soft_delete` | `NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL AND NEW.canonical_image_id IS NULL` |
-| trg_handle_image_restoration | BEFORE UPDATE OF DELETED_AT | `product_images` | `fn_handle_image_restoration` | `NEW.deleted_at IS NULL AND OLD.deleted_at IS NOT NULL AND NEW.canonical_image_id IS NOT NULL` |
-| trg_prevent_canonical_chain | BEFORE UPDATE OF CANONICAL_IMAGE_ID | `product_images` | `fn_prevent_canonical_chain` | `NEW.canonical_image_id IS NOT NULL AND NEW.canonical_image_id IS DISTINCT FROM OLD.canonical_image_id AND NEW.canonical_image_id <> NEW.id` |
-| trg_autolink_canonical_on_content_hash | BEFORE UPDATE OF CONTENT_HASH | `product_images` | `fn_autolink_canonical_on_content_hash` | `NEW.content_hash IS NOT NULL AND (OLD.content_hash IS NULL OR OLD.content_hash <> NEW.content_hash)` |
-| trg_prevent_canonical_chain_insert | BEFORE INSERT | `product_images` | `fn_prevent_canonical_chain` | `NEW.canonical_image_id IS NOT NULL` |
-| trg_set_product_as_new | BEFORE INSERT OR UPDATE OF IS_NEW | `products` | `fn_set_product_as_new` |  |
-| trg_fi_no_archived_list | BEFORE INSERT OR UPDATE OF LIST_ID | `favorite_items` | `fn_favorite_items_no_archived_list` |  |
-| trg_fi_assign_position | BEFORE INSERT | `favorite_items` | `fn_favorite_items_assign_position` |  |
-| trg_sre_updated_at | BEFORE UPDATE | `supplier_replenishment_events` | `fn_sre_set_updated_at` |  |
-| trg_csp_insert | AFTER INSERT | `variant_supplier_sources` | `fn_capture_supplier_promise` |  |
-| trg_csp_update | AFTER UPDATE | `variant_supplier_sources` | `fn_capture_supplier_promise` | `OLD.next_date_1 IS DISTINCT FROM NEW.next_date_1 OR OLD.next_quantity_1 IS DISTINCT FROM NEW.next_quantity_1 OR OLD.next_date_2 IS DISTINCT FROM NEW.next_date_2 OR OLD.next_quantity_2 IS DISTINCT FROM NEW.next_quantity_2 OR OLD.next_date_3 IS DISTINCT FROM NEW.next_date_3 OR OLD.next_quantity_3 IS DISTINCT FROM NEW.next_quantity_3 OR OLD.next_date_4 IS DISTINCT FROM NEW.next_date_4 OR OLD.next_quantity_4 IS DISTINCT FROM NEW.next_quantity_4 OR OLD.next_date_5 IS DISTINCT FROM NEW.next_date_5 OR OLD.next_quantity_5 IS DISTINCT FROM NEW.next_quantity_5 OR OLD.next_date_6 IS DISTINCT FROM NEW.next_date_6 OR OLD.next_quantity_6 IS DISTINCT FROM NEW.next_quantity_6` |
-| trg_resolve_supplier_arrivals | AFTER INSERT | `stock_snapshots` | `fn_resolve_supplier_arrivals` |  |
-| trg_notify_quote_status_change | AFTER UPDATE | `quotes` | `notify_quote_status_change` |  |
-| trg_notify_discount_approval | AFTER INSERT OR UPDATE | `discount_approval_requests` | `notify_discount_approval_request` |  |
-| trg_sync_image_url_on_slug_update | BEFORE UPDATE OF SLUG | `categories` | `fn_sync_category_image_url_on_slug_change` | `OLD.slug IS DISTINCT FROM NEW.slug` |
-| trg_categories_default_organization | BEFORE INSERT | `categories` | `fn_categories_default_organization` |  |
-| trg_sync_category_ancestors | AFTER INSERT OR DELETE OR UPDATE OF PARENT_ID | `categories` | `fn_trigger_sync_category_ancestors` |  |
-| trg_sync_pat_on_product_deactivate | AFTER UPDATE OF IS_ACTIVE | `products` | `fn_sync_pat_on_product_status_change` |  |
-| trg_pkc_freeze_slot | BEFORE UPDATE OF SLOT_CODE | `product_kit_components` | `fn_pkc_freeze_slot` |  |
-| trg_kcvs_guard | BEFORE INSERT OR UPDATE OF COMPONENT_SKU | `kit_component_variant_skus` | `fn_kcvs_guard_not_sellable` |  |
-| trg_notify_discount_approval_requested | AFTER INSERT | `discount_approval_requests` | `fn_notify_discount_approval_requested` |  |
-| trg_sync_product_category_name | BEFORE INSERT OR UPDATE OF CATEGORY_ID | `products` | `fn_sync_product_category_name` |  |
-| trg_audit_discount_approval | AFTER INSERT OR UPDATE | `discount_approval_requests` | `fn_audit_discount_approval` |  |
-| trg_dar_enforce_initial_status | BEFORE INSERT | `discount_approval_requests` | `fn_dar_enforce_initial_status` |  |
-| trg_dar_check_valid_until_future | BEFORE UPDATE | `discount_approval_requests` | `fn_dar_check_valid_until_future` |  |
-| trg_dar_forbid_reopen | BEFORE UPDATE | `discount_approval_requests` | `fn_dar_forbid_reopen` |  |
-| trg_compat_sync_optional | AFTER INSERT OR UPDATE OR DELETE | `product_packaging_compatibility` | `fn_trg_compat_sync_optional` |  |
-| set_updated_at_trigger | BEFORE UPDATE | `included_packaging_techniques` | `set_updated_at` |  |
-| trg_validate_config_hierarchy | AFTER INSERT OR UPDATE OR DELETE | `packaging_compatibility_config` | `fn_validate_packaging_config_hierarchy` |  |
-| trg_validate_selected_packaging | BEFORE INSERT OR UPDATE OF SELECTED_PACKAGING_ID | `quote_items` | `fn_validate_selected_packaging` |  |
-| trg_product_automation | AFTER INSERT OR UPDATE | `products` | `fn_trigger_product_automation` |  |
-| trg_auto_classify_product | BEFORE UPDATE | `products` | `fn_trigger_auto_classify_product` |  |
-| trg_extract_materials_from_name | AFTER INSERT OR UPDATE | `products` | `fn_trigger_extract_materials_from_name` |  |
-| trg_products_auto_materials | AFTER UPDATE | `products` | `trg_auto_process_product_materials` |  |
-| user_roles_sync_profile_role | AFTER INSERT OR UPDATE OR DELETE | `user_roles` | `trg_user_roles_sync_profile_role` |  |
-| trg_normalize_source_supplier_videos | BEFORE INSERT OR UPDATE | `product_videos` | `fn_normalize_source_supplier_videos` |  |
-| trg_content_articles_set_updated_at | BEFORE UPDATE | `content_articles` | `trg_content_articles_updated_at` |  |
-| trg_pbd_before_write | BEFORE INSERT OR UPDATE | `product_badge_definitions` | `fn_pbd_before_write` |  |
-| trg_pbd_block_system_delete | BEFORE DELETE | `product_badge_definitions` | `fn_pbd_block_system_delete` |  |
-| trg_pbd_project_intelligence | AFTER INSERT OR UPDATE OR DELETE | `product_badge_definitions` | `fn_pbd_project_intelligence_settings` |  |
-| trg_update_price_last_verified | BEFORE UPDATE | `products` | `fn_trigger_update_price_last_verified` |  |
-| trg_cascade_product_deactivation | AFTER UPDATE OF IS_ACTIVE | `products` | `fn_cascade_product_deactivation` |  |
-| trg_quotes_notify_champions | AFTER UPDATE OF STATUS | `quotes` | `fn_notify_champions_on_quote_status` |  |
-| trg_enforce_seller_cart_ready_requires_items | BEFORE UPDATE OF STATUS | `seller_carts` | `enforce_seller_cart_ready_requires_items` |  |
-| trg_seller_carts_version | BEFORE UPDATE | `seller_carts` | `increment_seller_cart_version` |  |
-| trg_anon_rate_guard | BEFORE INSERT | `analytics_events` | `fn_anon_insert_rate_guard` |  |
-| trg_anon_rate_guard | BEFORE INSERT | `catalog_analytics` | `fn_anon_insert_rate_guard` |  |
-| trg_anon_rate_guard | BEFORE INSERT | `frontend_telemetry` | `fn_anon_insert_rate_guard` |  |
-| trg_anon_rate_guard | BEFORE INSERT | `product_views` | `fn_anon_insert_rate_guard` |  |
-| trg_anon_rate_guard | BEFORE INSERT | `search_analytics` | `fn_anon_insert_rate_guard` |  |
-| trg_anon_rate_guard | BEFORE INSERT | `password_reset_requests` | `fn_anon_insert_rate_guard` |  |
-| trg_magazines_guard_and_version_v2 | BEFORE INSERT OR UPDATE | `magazines` | `magazine_guard_and_version_v2` |  |
-| trg_magazine_items_guard_v2 | BEFORE INSERT OR UPDATE OR DELETE | `magazine_items` | `magazine_items_guard_v2` |  |
-| trg_discount_approval_version | BEFORE UPDATE | `discount_approval_requests` | `increment_discount_approval_version` |  |
-| set_updated_at_trigger | BEFORE UPDATE | `endomarketing_themes` | `set_updated_at` |  |
-| set_updated_at_trigger | BEFORE UPDATE | `product_endomarketing` | `set_updated_at` |  |
-| set_shipping_boxes_updated_at | BEFORE UPDATE | `shipping_boxes` | `update_updated_at_column` |  |
-| set_freight_settings_updated_at | BEFORE UPDATE | `freight_settings` | `update_updated_at_column` |  |
-| guard_freight_settings_row | BEFORE UPDATE | `freight_settings` | `guard_freight_settings_row` |  |
-| guard_shipping_boxes_row | BEFORE INSERT OR UPDATE | `shipping_boxes` | `guard_shipping_boxes_row` |  |
-| quote_comments_enforce_mutation | BEFORE INSERT OR UPDATE | `quote_comments` | `enforce_quote_comment_mutation` |  |
-| set_saved_stock_views_updated_at | BEFORE UPDATE | `saved_stock_views` | `handle_updated_at` |  |
-| trg_category_print_areas_updated_at | BEFORE UPDATE | `category_print_areas` | `update_updated_at_column` |  |
-| trg_category_area_techniques_updated_at | BEFORE UPDATE | `category_area_techniques` | `update_updated_at_column` |  |
-| set_ai_workflows_updated_at | BEFORE UPDATE | `ai_workflows` | `update_updated_at_column` |  |
-| trg_kit_print_library_updated_at | BEFORE UPDATE | `kit_component_print_library` | `update_updated_at_column` |  |
-| trg_product_print_attributes_updated_at | BEFORE UPDATE | `product_print_attributes` | `update_updated_at_column` |  |
-| trg_product_data_archive_imutavel | BEFORE UPDATE OR DELETE | `product_data_archive` | `fn_product_data_archive_imutavel` |  |
-| trg_product_data_archive_imutavel_truncate | BEFORE TRUNCATE | `product_data_archive` | `fn_product_data_archive_imutavel` |  |
-| trg_pea_so_insercao | BEFORE UPDATE OR DELETE | `product_edit_audit` | `fn_product_edit_audit_somente_insercao` |  |
-| trg_pea_sem_truncate | BEFORE TRUNCATE | `product_edit_audit` | `fn_product_edit_audit_somente_insercao` |  |
-| trg_gm_ensure_job | BEFORE INSERT | `generated_mockups` | `fn_generated_mockups_ensure_job` |  |
-| trg_bkp_f3c_so_insercao | BEFORE UPDATE OR DELETE | `_bkp_f3c_locked_fields` | `fn_f3c_bkp_somente_insercao` |  |
-| trg_bkp_f3c_sem_truncate | BEFORE TRUNCATE | `_bkp_f3c_locked_fields` | `fn_f3c_bkp_somente_insercao` |  |
-| trg_fl_assign_position | BEFORE INSERT | `favorite_lists` | `fn_favorite_lists_assign_position` |  |
-| trg_product_code_aliases_so_inclusao | BEFORE UPDATE OR DELETE | `product_code_aliases` | `fn_promo_code_append_only` |  |
-| trg_product_code_aliases_sem_truncate | BEFORE TRUNCATE | `product_code_aliases` | `fn_promo_code_append_only` |  |
-| trg_product_code_correction_log_so_inclusao | BEFORE UPDATE OR DELETE | `product_code_correction_log` | `fn_promo_code_append_only` |  |
-| trg_product_code_correction_log_sem_truncate | BEFORE TRUNCATE | `product_code_correction_log` | `fn_promo_code_append_only` |  |
-| trg_product_code_registry_guard | BEFORE INSERT OR UPDATE OR DELETE | `product_code_registry` | `fn_product_code_registry_guard` |  |
-| trg_product_code_registry_sem_truncate | BEFORE TRUNCATE | `product_code_registry` | `fn_product_code_registry_guard` |  |
-| trg_product_code_counters_antes | BEFORE UPDATE OR DELETE | `product_code_counters` | `fn_product_code_counter_guard` |  |
-| trg_product_code_counters_sem_truncate | BEFORE TRUNCATE | `product_code_counters` | `fn_product_code_counter_guard` |  |
-| trg_product_code_counters_depois | AFTER INSERT OR UPDATE | `product_code_counters` | `fn_product_code_counter_guard` |  |
-| trg_product_families_guard | BEFORE UPDATE OR DELETE | `product_families` | `fn_product_families_guard` |  |
-| trg_product_families_sem_truncate | BEFORE TRUNCATE | `product_families` | `fn_product_families_guard` |  |
-| trg_issuer_companies_updated_at | BEFORE UPDATE | `issuer_companies` | `update_updated_at_column` |  |
-| trg_evento_inbox_processar | AFTER INSERT | `evento_inbox` | `evento_inbox_ao_receber` |  |
-| trg_quote_commercial_rules_stamp | BEFORE UPDATE | `quote_commercial_rules` | `fn_quote_commercial_rules_stamp` |  |
-| trg_audit_quote_commercial_rules | AFTER INSERT OR UPDATE OR DELETE | `quote_commercial_rules` | `fn_audit_row_change` |  |
-| trg_propagate_default_discount | AFTER UPDATE OF DEFAULT_DISCOUNT_PERCENT | `quote_commercial_rules` | `fn_propagate_default_discount` | `old.default_discount_percent is distinct from new.default_discount_percent` |
-| category_external_aliases_set_updated_at | BEFORE UPDATE | `category_external_aliases` | `set_category_external_aliases_updated_at` |  |
-| tarefas_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_antes_de_gravar` |  |
-| tarefas_registrar_evento | AFTER INSERT OR UPDATE | `tarefas` | `tarefas_registrar_evento` |  |
-| tarefas_conferir_checklist | BEFORE UPDATE | `tarefas` | `tarefas_conferir_checklist` |  |
-| tarefas_conferir_fechamento | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_conferir_fechamento` |  |
-| tarefas_conferir_coluna | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_conferir_coluna` |  |
-| tarefas_robo_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefa_robos` | `tarefas_robo_antes_de_gravar` |  |
-| tarefas_robo_guardar_versao | AFTER INSERT OR UPDATE | `tarefa_robos` | `tarefas_robo_guardar_versao` |  |
-| … +15 linhas — lista completa em `context.json` | | | | |
+| … +213 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1434,6 +1434,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `quotes` | `status` | **livre (sem enum/CHECK)** | `draft` |
 | `archive.conversation_delivery_status` | `status` | **livre (sem enum/CHECK)** | `sent` |
 | `archive.magic_up_public_shares` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `archive.sm_site_402_20261216` | `site_status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` |  |
 | `archive.sm_worker_partitions` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `archive.system_changelog` | `step_number` | **livre (sem enum/CHECK)** |  |
 | `cf_recon.action_log` | `old_status` | **livre (sem enum/CHECK)** |  |
@@ -1443,6 +1444,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `cf_recon.remediation` | `status` | `done`, `in_progress`, `open`, `wontfix` | `open` |
 | `_bkp_spr_cor_requeue_20261220` | `status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` |  |
 | `access_blocked_log` | `state` | **livre (sem enum/CHECK)** |  |
+| `acesso_usuario` | `situacao` | **livre (sem enum/CHECK)** |  |
 | `ai_enrichment_queue` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `ai_usage_logs` | `status` | **livre (sem enum/CHECK)** | `success` |
 | `asia_image_import_queue` | `status` | `done`, `error`, `pending`, `quarantine`, `skipped`, `uploading` | `pending` |
@@ -1488,9 +1490,31 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supplier_products_raw` | `images_status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | `pending` |
 | `supplier_products_raw` | `stock_status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | `pending` |
 | `supplier_products_raw` | `site_status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | `pending` |
+| `video_validation_log` | `validation_status` | **livre (sem enum/CHECK)** |  |
+| `webhook_dispatcher_log` | `quote_status` | **livre (sem enum/CHECK)** |  |
+| `webhook_dispatcher_log` | `http_status` | **livre (sem enum/CHECK)** |  |
+| `webhook_dispatcher_log` | `delivery_status` | `delivered`, `failed`, `pending`, `timeout` | `pending` |
+| `video_import_queue` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `video_sim_results` | `queue_status` | **livre (sem enum/CHECK)** |  |
+| `webhook_delivery_metrics` | `http_status` | **livre (sem enum/CHECK)** |  |
+| `webhook_outbox` | `status` | `dead_letter`, `failed`, `pending`, `processing`, `sent` | `pending` |
+| `xbz_upload_mapping` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `supplier_stricker.sync_log` | `status` | **livre (sem enum/CHECK)** | `running` |
+| `custom_kits` | `status` | **livre (sem enum/CHECK)** | `draft` |
+| `discount_approval_requests` | `status` | **livre (sem enum/CHECK)** |  |
+| `magazines` | `status` | **livre (sem enum/CHECK)** | `draft` |
+| `product_images` | `cf_sync_status` | **livre (sem enum/CHECK)** | `pending` |
+| `produtos_padronizacao` | `status` | `pending`, `standardized`, `rejected`, `promoted` | `pending` |
+| `supplier_customization_raw` | `status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | `pending` |
+| `supplier_freshness_alert_log` | `situacao` | **livre (sem enum/CHECK)** |  |
+| `tarefa_colunas` | `status` | `backlog`, `cancelled`, `doing`, `done`, `todo`, `waiting` |  |
+| `tarefa_robo_execucoes` | `status` | `erro`, `ignorada`, `morta`, `ok`, `pendente` | `pendente` |
+| `tarefa_robo_passos` | `status` | `desfeito`, `erro`, `ok`, `pulado`, `sem_destino` |  |
+| `tarefas` | `status` | `backlog`, `cancelled`, `doing`, `done`, `todo`, `waiting` | `todo` |
+| `tarefas` | `status_mudou_em` | **livre (sem enum/CHECK)** | `now` |
+| `user_onboarding` | `current_step` | **livre (sem enum/CHECK)** | `0` |
 | `quotes_inbound` | `status` | **livre (sem enum/CHECK)** |  |
 | `webhook_inbound_log` | `http_status` | **livre (sem enum/CHECK)** |  |
-| `magazines` | `status` | **livre (sem enum/CHECK)** | `draft` |
 | `admin_audit_log_y2025m12` | `status` | **livre (sem enum/CHECK)** |  |
 | `admin_audit_log_y2026m01` | `status` | **livre (sem enum/CHECK)** |  |
 | `admin_audit_log_y2026m02` | `status` | **livre (sem enum/CHECK)** |  |
@@ -1499,11 +1523,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_audit_log_y2026m05` | `status` | **livre (sem enum/CHECK)** |  |
 | `admin_audit_log_y2026m06` | `status` | **livre (sem enum/CHECK)** |  |
 | `conversation_delivery_status` | `status` | **livre (sem enum/CHECK)** | `sent` |
-| `custom_kits` | `status` | **livre (sem enum/CHECK)** | `draft` |
-| `discount_approval_requests` | `status` | **livre (sem enum/CHECK)** |  |
 | `magic_up_public_shares` | `status` | **livre (sem enum/CHECK)** | `active` |
-| `user_onboarding` | `current_step` | **livre (sem enum/CHECK)** | `0` |
-| `webhook_delivery_metrics` | `http_status` | **livre (sem enum/CHECK)** |  |
 | `webhook_delivery_metrics_y2026m05` | `http_status` | **livre (sem enum/CHECK)** |  |
 | `webhook_delivery_metrics_y2026m06` | `http_status` | **livre (sem enum/CHECK)** |  |
 | `auth.mfa_factors` | `status` | **livre (sem enum/CHECK)** |  |
@@ -1518,23 +1538,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `simulation_runs` | `status` | **livre (sem enum/CHECK)** | `running` |
 | `quote_approval_tokens` | `status` | **livre (sem enum/CHECK)** | `active` |
 | `kit_share_tokens` | `status` | **livre (sem enum/CHECK)** | `active` |
-| `produtos_padronizacao` | `status` | `pending`, `standardized`, `rejected`, `promoted` | `pending` |
-| `supplier_customization_raw` | `status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | `pending` |
 | `_deprecated_silver_products_20260606` | `norm_status` | `raw`, `normalizing`, `normalized`, `validated`, `rejected`, `promoted` | `raw` |
 | `_deprecated_silver_variants_20260606` | `norm_status` | `raw`, `normalizing`, `normalized`, `validated`, `rejected`, `promoted` | `raw` |
 | `_deprecated_silver_print_areas_20260606` | `norm_status` | `raw`, `normalizing`, `normalized`, `validated`, `rejected`, `promoted` | `raw` |
 | `_deprecated_silver_images_queue_20260606` | `img_status` | **livre (sem enum/CHECK)** | `pending` |
 | `asia_legacy_upload_queue` | `status` | `done`, `error`, `pending`, `skip_404`, `uploading` | `pending` |
-| `video_sim_results` | `queue_status` | **livre (sem enum/CHECK)** |  |
-| `product_images` | `cf_sync_status` | **livre (sem enum/CHECK)** | `pending` |
-| `webhook_outbox` | `status` | `dead_letter`, `failed`, `pending`, `processing`, `sent` | `pending` |
-| `supplier_freshness_alert_log` | `situacao` | **livre (sem enum/CHECK)** |  |
-| `acesso_usuario` | `situacao` | **livre (sem enum/CHECK)** |  |
-| `tarefa_colunas` | `status` | `backlog`, `cancelled`, `doing`, `done`, `todo`, `waiting` |  |
-| `tarefas` | `status` | `backlog`, `cancelled`, `doing`, `done`, `todo`, `waiting` | `todo` |
-| `tarefas` | `status_mudou_em` | **livre (sem enum/CHECK)** | `now` |
-| `tarefa_robo_execucoes` | `status` | `erro`, `ignorada`, `morta`, `ok`, `pendente` | `pendente` |
-| `tarefa_robo_passos` | `status` | `desfeito`, `erro`, `ok`, `pulado`, `sem_destino` |  |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -3405,6 +3413,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `bi_quotes_summary` | `SELECT "q"."seller_id", "p"."full_name" AS "seller_name", "q"."organization_id", ("date_trunc"('month'::"text", "q"."created_at"))::"date" AS "month", "q"."status", "count"(*) AS "quote_count", "round"("sum"("q"."total"), 2) AS "total_revenue", "round"("avg"("q"."total"), 2) AS "avg_ticket", "round" …` |
 | `categories_tree_visual` | `SELECT "id", "bitrix_id", "name", "level", "parent_id", "tree_structure", "sort_path" FROM "analytics"."categories_tree_visual"` |
 | `category_icons` | `SELECT id, name AS category_name, icon, NULL::text AS description, is_active FROM categories c WHERE icon IS NOT NULL` |
+| `evento_fila_motivos` | `select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxi …` |
+| `evento_fila_saude` | `select d.nome as destino, d.ativo, count(*) filter (where e.status = 'pendente') as pendentes, count(*) filter (where e.status in ('erro', 'enviando') and e.ultimo_erro is not null) as com_erro, count(*) filter (where e.status = 'morto') as mortos, (select count(*) from public.evento_publicacao_falh …` |
+| `evento_rota_entrada` | `select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem` |
+| `evento_rota_saude` | `select d.nome as destino, d.ativo, case when not d.ativo then 'desligado' when t.status is null then 'sem_teste' when t.status = 'entregue' then 'ok' when t.status in ('pendente', 'enviando') and t.ultimo_erro is null then 'aguardando' else 'falhando' end as situacao, t.pedido_em as ultimo_teste_em, …` |
 | `materials_complete` | `SELECT "mt"."id" AS "material_id", "mt"."organization_id", "mt"."name" AS "material_name", "mt"."slug" AS "material_slug", "mt"."description", "mg"."id" AS "group_id", "mg"."name" AS "group_name", "mg"."slug" AS "group_slug", "mt"."is_active", "count"(DISTINCT "pm"."product_id") AS "products_count", …` |
 | `mv_ema_kpi_by_level` | `SELECT "nivel_alerta", "prioridade", "count"(DISTINCT "variant_id") AS "total_variantes", "count"(*) AS "total_vss", "round"("avg"("cobertura_dias"), 1) AS "avg_cobertura", "round"("min"("cobertura_dias"), 1) AS "min_cobertura", "round"("max"("score_composto"), 2) AS "max_score", "round"("avg"("scor …` |
 | `mv_material_group_stats` | `SELECT "group_id", "organization_id", "group_name", "group_slug", "total_materials", "active_materials", "products_using" FROM "analytics"."mv_material_group_stats"` |
@@ -3453,6 +3465,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_kit_with_components` | `SELECT "p"."id" AS "kit_id", "p"."name" AS "kit_name", "p"."sku" AS "kit_sku", "p"."description" AS "kit_description", "p"."primary_image_url" AS "kit_image", "pkc"."id" AS "component_id", "pkc"."component_code", COALESCE("pkc"."component_name", ("cp"."name")::character varying) AS "component_name", …` |
 | `v_media_statistics` | `WITH "image_stats" AS ( SELECT COALESCE("it"."code", "pi"."image_type", 'unknown'::character varying) AS "tipo_code", COALESCE("it"."name", "pi"."image_type", 'Desconhecido'::character varying) AS "tipo_nome", COALESCE("it"."category", 'other'::character varying) AS "categoria", "count"(*) AS "quant …` |
 | `v_media_stats` | `SELECT 'images'::"text" AS "media_type", "count"(*) AS "total_count", "count"(DISTINCT "pi"."product_id") AS "products_with_media", "sum"(COALESCE("pi"."file_size_bytes", (0)::bigint)) AS "total_bytes", "pg_size_pretty"(COALESCE("sum"("pi"."file_size_bytes"), (0)::numeric)) AS "total_size_formatted" …` |
+| `v_mfa_pendencias` | `SELECT ur.user_id, array_agg(DISTINCT ur.role::text) AS roles, (ex.user_id IS NOT NULL) AS tem_excecao, ex.granted_at, ex.reason FROM public.user_roles ur LEFT JOIN public.mfa_exemptions ex ON ex.user_id = ur.user_id WHERE ur.role IN ('supervisor','admin','manager') AND NOT EXISTS ( SELECT 1 FROM au …` |
 | `v_monthly_costs` | `SELECT "provider_name", "to_char"("created_at", 'YYYY-MM'::"text") AS "month", "count"(*) AS "total_calls", "count"( CASE WHEN "success" THEN 1 ELSE NULL::integer END) AS "successful_calls", "sum"("cost_usd") AS "total_cost", "round"("avg"("response_time_ms"), 0) AS "avg_response_ms" FROM "public"." …` |
 | `v_my_markup_config` | `SELECT "mc"."id", "mc"."organization_id", "mc"."supplier_id", "mc"."category_id", "mc"."product_id", "mc"."variant_id", "mc"."description", "mc"."is_active", "mc"."priority", "mc"."created_at", "mc"."updated_at" FROM ("public"."markup_configurations" "mc" JOIN "public"."user_organizations" "uo" ON ( …` |
 | `v_needs_enrichment` | `SELECT "id", "first_name", "last_name", "current_company", "company_domain", "enrichment_status", "last_enriched_at" FROM "public"."enriched_contacts" WHERE ((("work_email" IS NULL) AND ("phone_mobile" IS NULL)) OR ("enrichment_status" = ANY (ARRAY['pending'::"text", 'failed'::"text"])) OR ("last_en …` |
@@ -3493,40 +3506,127 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_r1_variante_sufixo` | `SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_s …` |
 | `v_r1_variantes_sem_codigo` | `SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'` |
 | `v_site_price_bands` | `WITH preco_no_balcao AS ( SELECT vp.sku, MIN(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 100) AS p100, MIN(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 100) AS p100b, MIN(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 100) AS p100c, MIN(vp.sale_price_4) FILTER (WHERE vp.min_qty_4 <= 100) AS p10 …` |
-| `evento_fila_saude` | `select d.nome as destino, d.ativo, count(*) filter (where e.status = 'pendente') as pendentes, count(*) filter (where e.status in ('erro', 'enviando') and e.ultimo_erro is not null) as com_erro, count(*) filter (where e.status = 'morto') as mortos, (select count(*) from public.evento_publicacao_falh …` |
-| `v_mfa_pendencias` | `SELECT ur.user_id, array_agg(DISTINCT ur.role::text) AS roles, (ex.user_id IS NOT NULL) AS tem_excecao, ex.granted_at, ex.reason FROM public.user_roles ur LEFT JOIN public.mfa_exemptions ex ON ex.user_id = ur.user_id WHERE ur.role IN ('supervisor','admin','manager') AND NOT EXISTS ( SELECT 1 FROM au …` |
+| `v_site_product_techniques` | `SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_ …` |
+| `v_site_products_public` | `select p.id, p.name, p.sku, p.slug, p.primary_image_url, p.primary_image_fallback_url, p.set_image_url, p.og_image_url, p.images, p.category_id, p.main_category_id, p.short_description, p.description, p.ai_title, p.ai_summary, p.ai_description, p.brand, p.min_quantity, p.is_new, p.is_featured, p.is_ …` |
+| `v_slow_queries_analysis` | `SELECT "round"(("total_exec_time")::numeric, 0) AS "total_ms_acumulado", "calls", "round"(("mean_exec_time")::numeric, 2) AS "mean_ms", "round"(("stddev_exec_time")::numeric, 2) AS "stddev_ms", "round"(((((100.0)::double precision * "total_exec_time") / NULLIF("sum"("total_exec_time") OVER (), (0):: …` |
+| `v_smoke_tests_latest_run` | `SELECT ran_at, test_name, test_category, result, details, duration_ms FROM public.smoke_test_runs WHERE ran_at = (SELECT max(ran_at) FROM public.smoke_test_runs) ORDER BY CASE WHEN result LIKE '%FAIL%' THEN 0 WHEN result LIKE '%WARN%' THEN 1 ELSE 2 END, test_name` |
+| `v_smoke_tests_trend` | `SELECT ran_at, count(*)::integer AS total, count(*) FILTER (WHERE result LIKE '%PASS%')::integer AS passed, count(*) FILTER (WHERE result LIKE '%FAIL%')::integer AS failed, count(*) FILTER (WHERE result LIKE '%WARN%')::integer AS warned, avg(duration_ms) AS avg_duration_ms FROM public.smoke_test_run …` |
+| `v_stock_velocity_safe` | `WITH p99_caps AS ( SELECT PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY avg_daily_depletion_7d) FILTER (WHERE avg_daily_depletion_7d > 0) AS cap_7d, PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY avg_daily_depletion_30d) FILTER (WHERE avg_daily_depletion_30d > 0) AS cap_30d, PERCENTILE_CONT(0.99) WITHI …` |
+| `v_super_filtro_options` | `SELECT 'cor'::"text" AS "filtro_tipo", "cg"."name" AS "valor", "cg"."slug" AS "slug_ou_codigo", "cg"."hex_code" AS "hex", ("count"(DISTINCT "pv"."product_id"))::integer AS "total_produtos", "cg"."sort_order" AS "ordem" FROM ((("public"."color_groups" "cg" JOIN "public"."color_variations" "cv" ON ((( …` |
+| `v_supplier_freshness` | `WITH sup AS ( SELECT s.id, s.code, s.name FROM public.suppliers s WHERE s.sync_enabled = true ), spr AS ( SELECT supplier_id, max(updated_at) FILTER (WHERE updated_at > COALESCE(GREATEST(site_enqueued_at, site_scraped_at, site_processed_at, stock_synced_at, stock_processed_at), '-infinity'::timestam …` |
+| `v_system_alerts` | `WITH cron_alerts AS ( SELECT 'CRON_FAIL_RECENT'::text AS codigo, 'critical'::text AS severidade, 'Job ' \|\| j.jobid \|\| ' (' \|\| j.jobname \|\| ') com falhas na ultima hora' AS mensagem, COUNT(CASE WHEN d.status='failed' THEN 1 END)::text AS detalhe FROM cron.job_run_details d JOIN cron.job j ON j.jobid …` |
+| `v_system_health_dashboard` | `WITH metrics AS ( SELECT 'database'::text AS categoria, 'total_tables_public'::text AS metrica, (( SELECT count(*) AS count FROM (pg_class c JOIN pg_namespace n ON ((n.oid = c.relnamespace))) WHERE ((n.nspname = 'public'::name) AND (c.relkind = 'r'::"char"))))::text AS valor, 'count'::text AS unit U …` |
+| `v_tabela_preco_gravacao_oficial_public` | `SELECT id, codigo_tabela, codigo, codigo_curto, nome, nome_grupo, descricao, grupo_tecnica, cobra_por_cor, max_cores, desconto_segunda_cor, desconto_terceira_cor, desconto_quarta_cor_mais, preco_minimo_unitario, preco_maximo_unitario, cobra_por_area, area_maxima_cm2, area_maxima_texto, cobra_por_pon …` |
+| `v_tags_public` | `SELECT t.id, t.name, t.slug, t.color_hex, t.description, t.usage_count FROM public.tags t WHERE t.is_active = true` |
+| `v_top_patterns` | `SELECT "pattern_format", "count"(*) AS "usage_count", "avg"("pattern_confidence") AS "avg_confidence", "array_agg"(DISTINCT "company_domain" ORDER BY "company_domain") AS "example_domains" FROM "public"."company_email_patterns" GROUP BY "pattern_format" ORDER BY ("count"(*)) DESC` |
+| `v_unmapped_images` | `SELECT "image_type" AS "tipo_detectado", "supplier_code", "count"(*) AS "quantidade", "array_agg"(DISTINCT "filename" ORDER BY "filename") FILTER (WHERE ("filename" IS NOT NULL)) AS "exemplos_arquivos" FROM "public"."product_images" "pi" WHERE (("is_active" = true) AND (("image_type_id" IS NULL) OR …` |
+| `v_variants_with_commemorative_dates` | `SELECT "pv"."id" AS "variant_id", "pv"."name" AS "variant_name", "pv"."sku" AS "variant_sku", "pv"."color_name", "pv"."color_hex", "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku" AS "product_sku", "cd"."id" AS "commemorative_date_id", "cd"."name" AS "commemorative_date_name", "cd". …` |
+| `v_video_dashboard` | `SELECT COALESCE("video_type", 'sem_tipo'::character varying) AS "tipo", "cloudflare_status" AS "status", "count"(*) AS "quantidade", "count"(DISTINCT "product_id") AS "produtos", "sum"("duration_seconds") AS "duracao_total_seg", "round"("avg"("duration_seconds"), 0) AS "duracao_media_seg", "count"(* …` |
+| `v_video_validation_recent` | `SELECT "vvl"."validated_at", "vvl"."action_type", "vvl"."validation_status", "vvl"."cloudflare_video_id", "vvl"."supplier_code", (("vvl"."width_px" \|\| 'x'::"text") \|\| "vvl"."height_px") AS "resolucao", ("vvl"."duration_seconds" \|\| 's'::"text") AS "duracao", "vvl"."issues", "vvl"."recommendations", " …` |
+| `v_videos_pending` | `SELECT "pv"."id", "pv"."cloudflare_video_id", "p"."name" AS "product_name", "p"."sku", "pv"."cloudflare_status", "pv"."cloudflare_error", "pv"."created_at" FROM ("public"."product_videos" "pv" LEFT JOIN "public"."products" "p" ON (("pv"."product_id" = "p"."id"))) WHERE (("pv"."is_active" = true) AND …` |
+| `v_videos_with_urls` | `SELECT "pv"."id", "pv"."product_id", "p"."name" AS "product_name", "p"."sku", "pv"."cloudflare_video_id", "pv"."video_type", "pv"."title", "pv"."duration_seconds", (("lpad"((("pv"."duration_seconds" / 60))::"text", 2, '0'::"text") \|\| ':'::"text") \|\| "lpad"((("pv"."duration_seconds" % 60))::"text", 2 …` |
+| `v_webhook_delivery_stats` | `SELECT "date_trunc"('hour'::"text", "fired_at") AS "hora", "count"(*) AS "total_deliveries", "count"(*) FILTER (WHERE ("delivery_status" = 'delivered'::"text")) AS "delivered", "count"(*) FILTER (WHERE ("delivery_status" = 'failed'::"text")) AS "failed", "count"(*) FILTER (WHERE ("delivery_status" = …` |
+| `vw_active_products_missing_gold_images` | `SELECT p.id AS product_id, p.name, p.supplier_id, p.sku, p.supplier_reference, p.primary_image_url, count(r.id) AS bronze_rows, count(*) FILTER (WHERE r.images_status::text = 'pending') AS bronze_imgs_pending, count(*) FILTER (WHERE r.images_processed = true) AS bronze_imgs_processadas, max(r.update …` |
+| `vw_ai_enrichment_status` | `WITH queue_stats AS ( SELECT ai_enrichment_queue.enrichment_type, count(*) FILTER (WHERE ai_enrichment_queue.status = 'pending'::text) AS pending, count(*) FILTER (WHERE ai_enrichment_queue.status = 'processing'::text) AS processing, count(*) FILTER (WHERE ai_enrichment_queue.status = 'done'::text) …` |
+| `vw_ai_history_stats` | `SELECT model, ai_provider, COUNT(*) AS total_geracoes, COUNT(DISTINCT product_id) AS produtos_unicos, SUM(total_tokens) AS total_tokens, ROUND(AVG(total_tokens), 0) AS media_tokens, SUM(generation_time_ms) AS total_ms, ROUND(AVG(generation_time_ms), 0) AS media_ms, ROUND( SUM(COALESCE(prompt_tokens, …` |
+| `vw_asia_products_by_category` | `SELECT cat.value ->> 'id_asia'::text AS id_categoria_asia, cat.value ->> 'nome'::text AS nome_categoria, count(*) AS total_produtos, round(avg(pv.cost_price), 2) AS preco_medio, round(min(pv.cost_price), 2) AS preco_minimo, round(max(pv.cost_price), 2) AS preco_maximo, sum(pv.stock_quantity) AS esto …` |
+| `vw_asia_products_by_color` | `SELECT lower(regexp_replace(pv.color_name, '\s+', '-', 'g')) AS slug_cor, pv.color_name AS nome_cor, pv.color_hex AS hex_cor, count(DISTINCT pv.variant_reference) AS total_produtos, round(avg(pv.cost_price), 2) AS preco_medio, sum(pv.stock_quantity) AS estoque_total FROM produtos_padronizacao_varian …` |
+| `vw_asia_products_by_tag` | `SELECT tag.value ->> 'id_asia'::text AS id_tag_asia, tag.value ->> 'nome'::text AS nome_tag, count(*) AS total_produtos, round(avg(pv.cost_price), 2) AS preco_medio, sum(pv.stock_quantity) AS estoque_total FROM supplier_products_raw spr LEFT JOIN produtos_padronizacao_variantes pv ON pv.raw_id = spr …` |
+| `vw_asia_products_errors` | `SELECT supplier_reference, raw_data ->> 'nome'::text AS nome_produto, process_errors, (status = 'processed'::supplier_raw_status) AS processed, processed_at, created_at FROM supplier_products_raw spr WHERE supplier_id = 'd2734e23-d633-4819-bb15-e51aa44e2118'::uuid AND process_errors IS NOT NULL ORDE …` |
+| `vw_asia_products_low_stock` | `SELECT spr.supplier_reference, spr.raw_data ->> 'nome'::text AS nome_produto, pv.cost_price AS preco, pv.stock_quantity AS estoque_atual, parse_asia_categories(spr.raw_data) AS categorias, spr.updated_at FROM supplier_products_raw spr LEFT JOIN produtos_padronizacao_variantes pv ON pv.raw_id = spr.i …` |
+| `vw_asia_products_pending` | `SELECT spr.supplier_reference, spr.raw_data ->> 'nome'::text AS nome_produto, pv.cost_price AS preco, pv.stock_quantity AS estoque, parse_asia_categories(spr.raw_data) AS categorias, spr.imported_at, spr.created_at, EXTRACT(epoch FROM now() - spr.imported_at) / 3600::numeric AS horas_desde_import FR …` |
+| `vw_asia_products_promo` | `SELECT spr.supplier_reference, spr.raw_data ->> 'nome'::text AS nome_produto, pv.cost_price AS preco, pv.stock_quantity AS estoque, parse_asia_categories(spr.raw_data) AS categorias, spr.updated_at FROM supplier_products_raw spr LEFT JOIN produtos_padronizacao_variantes pv ON pv.raw_id = spr.id WHER …` |
+| `vw_asia_products_stats` | `SELECT count(*) AS total_produtos, count(CASE WHEN spr.status = 'processed'::supplier_raw_status THEN 1 ELSE NULL::integer END) AS produtos_processados, count(CASE WHEN spr.status <> 'processed'::supplier_raw_status THEN 1 ELSE NULL::integer END) AS produtos_pendentes, round(count(CASE WHEN spr.stat …` |
+| `vw_category_accessories` | `SELECT "c_prod"."id" AS "product_category_id", "c_prod"."name" AS "product_category_name", "cac"."relationship_type", "cac"."display_label", "cac"."is_required", "c_acc"."id" AS "accessory_category_id", "c_acc"."name" AS "accessory_category_name", "c_acc"."full_path_readable" AS "accessory_path", "c …` |
+| `vw_category_commemorative_dates` | `SELECT "c"."id" AS "category_id", "c"."name" AS "category_name", "cd"."id" AS "date_id", "cd"."name" AS "date_name", "cd"."date_day", "cd"."date_month", "cd"."target_audience", "ccd"."is_primary", "ccd"."relevance_score", "ccd"."custom_message" FROM (("public"."category_commemorative_dates" "ccd" JO …` |
+| `vw_category_completeness` | `SELECT c.id, c.name, c.slug, c.level, c.is_active, c.is_visible, c.products_count, COUNT(DISTINCT p.id) FILTER (WHERE p.is_active = true) AS produtos_ativos_main, COUNT(DISTINCT pca.product_id) AS produtos_via_pca, EXISTS ( SELECT 1 FROM public.category_copywriting_config cfg WHERE cfg.category_id = …` |
+| `vw_category_mapping_gaps` | `SELECT "s"."id" AS "supplier_id", "s"."name" AS "supplier_name", "sc"."id" AS "supplier_category_id", "sc"."supplier_code", "sc"."supplier_name" AS "supplier_category_name", "sc"."level" AS "supplier_level", ( SELECT "c"."name" FROM "public"."categories" "c" WHERE ("c"."is_active" = true) ORDER BY ( …` |
+| `vw_category_target_audiences` | `SELECT "cta"."id", "cta"."category_id", "c"."name" AS "category_name", "cta"."target_audience_id", "ta"."name" AS "audience_name", "ta"."category" AS "audience_type", "ta"."slug" AS "audience_slug", "cta"."relevance_score", "cta"."is_primary", "cta"."display_order", "cta"."is_active", "cta"."created …` |
+| `vw_category_variation_types` | `WITH RECURSIVE "category_tree" AS ( SELECT "c"."id" AS "category_id", "c"."name" AS "category_name", "c"."level" AS "category_level", "c"."parent_id", "cvt"."variation_type_id", "vt"."code" AS "variation_code", "vt"."name" AS "variation_name", "cvt"."is_required", "cvt"."display_order", false AS "is …` |
+| `vw_chaves_sem_dono` | `select tabela, entidade, coluna, dono, sem_chave, total, case when total = 0 then 0::numeric else round(100.0 * sem_chave / total, 2) end as pct_sem_chave from public.chaves_sem_dono()` |
+| `vw_classify_functions_status` | `SELECT "function_name", "is_field", "priority", CASE WHEN "is_active" THEN '✅ Ativa'::"text" ELSE '❌ Inativa'::"text" END AS "status", "description", "updated_at" FROM "public"."classify_functions_registry" ORDER BY "priority"` |
+| `vw_color_coverage` | `WITH "variant_stats" AS ( SELECT "s"."id" AS "supplier_id", "s"."name" AS "supplier_name", "s"."code" AS "supplier_code", "count"("pv"."id") AS "total_variants", "count"("pv"."color_id") AS "com_color_id", ("count"(*) - "count"("pv"."color_id")) AS "sem_color_id", "round"(((("count"("pv"."color_id") …` |
+| `vw_color_mapping` | `SELECT "ce"."id" AS "equivalence_id", "sc"."supplier_id", "s"."name" AS "supplier_name", "s"."code" AS "supplier_code_name", "sc"."id" AS "supplier_color_id", "sc"."code" AS "supplier_code", "sc"."name" AS "supplier_color_name", "sc"."hex_code" AS "supplier_hex", "cv"."id" AS "color_variation_id", " …` |
+| `vw_component_types_usage` | `SELECT "kct"."code", "kct"."name", "kct"."category", "kct"."icon", "mt1"."name" AS "default_material", "mt2"."name" AS "secondary_material", (((("kct"."typical_length_mm" \|\| 'x'::"text") \|\| "kct"."typical_width_mm") \|\| 'x'::"text") \|\| "kct"."typical_height_mm") AS "typical_dimensions", "kct"."typica …` |
+| `vw_duplicate_images` | `SELECT "cloudflare_image_id", "count"(*) AS "duplicatas", "array_agg"("id") AS "image_ids", "array_agg"(DISTINCT "product_id") AS "product_ids" FROM "public"."product_images" WHERE (("is_active" = true) AND ("cloudflare_image_id" IS NOT NULL)) GROUP BY "cloudflare_image_id" HAVING ("count"(*) > 1) O …` |
+| `vw_image_type_coherence` | `SELECT 'image_type_vs_id'::"text" AS "metrica", "count"(*) FILTER (WHERE (("pi"."image_type")::"text" <> ("it"."code")::"text")) AS "divergentes", "count"(*) FILTER (WHERE ("pi"."image_type_id" IS NULL)) AS "fk_null", "count"(*) FILTER (WHERE ("pi"."image_type" IS NULL)) AS "varchar_null", "count"(* …` |
+| `vw_image_type_dropblockers` | `WITH fn_refs AS ( SELECT p.proname AS object_name, 'function' AS object_type, n.nspname AS schema_name, 'Referencia image_type no corpo da função' AS blocker_reason FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.prosrc ILIKE '%image_type%' ), trg_refs A …` |
+| `vw_images_pending_dimensions` | `SELECT "id", "cloudflare_image_id", "url_cdn", "url_original", "source_supplier", "supplier_code", "image_type", "product_id", "created_at" FROM "public"."product_images" "pi" WHERE (("width_px" IS NULL) AND ("is_active" = true) AND ("cloudflare_image_id" IS NOT NULL) AND (("cloudflare_image_id")::" …` |
+| `vw_material_health` | `SELECT "s"."name" AS "fornecedor", "count"(DISTINCT "p"."id") AS "produtos_ativos", "count"(DISTINCT "pm"."product_id") AS "com_material_pm", "round"(((100.0 * ("count"(DISTINCT "pm"."product_id"))::numeric) / (NULLIF("count"(DISTINCT "p"."id"), 0))::numeric), 2) AS "cobertura_pm_pct", "count"(DISTI …` |
+| `vw_medallion_coverage` | `SELECT s.name AS fornecedor, 'silver'::text AS camada, count(*) AS produtos, round(((100.0 * (sum( CASE WHEN (NULLIF(TRIM(BOTH FROM pp.ncm_code), ''::text) IS NOT NULL) THEN 1 ELSE 0 END))::numeric) / (count(*))::numeric), 1) AS ncm_pct, round(((100.0 * (sum( CASE WHEN (jsonb_array_length(COALESCE(p …` |
+| `vw_media_stats_by_type` | `SELECT "it"."code" AS "tipo", "it"."name" AS "tipo_nome", "it"."category" AS "categoria", "count"("pi"."id") AS "total", "count"(DISTINCT "pi"."product_id") AS "produtos_distintos", "count"("pi"."variant_id") AS "com_variant", "count"("pi"."color_id") AS "com_color", "count"( CASE WHEN (("pi"."alt_t …` |
+| `vw_product_novelties_active` | `SELECT pn.id AS novelty_id, pn.product_id, pn.supplier_id, pn.supplier_code, pn.supplier_product_code, pn.source, pn.detected_at, pn.expires_at, pn.is_active, pn.is_highlighted, pn.notes, pn.created_at AS novelty_created_at, pn.updated_at AS novelty_updated_at, p.name AS product_name, p.sku AS produ …` |
+| `vw_novelties_home_highlights` | `SELECT novelty_id, product_id, product_name, product_sku, supplier_reference, primary_image_url, sale_price, detected_at, expires_at, days_remaining, expiring_soon, supplier_code, source, is_highlighted FROM public.vw_product_novelties_active WHERE is_highlighted = true ORDER BY detected_at DESC LIM …` |
+| `vw_novelty_health` | `WITH "window_30d" AS ( SELECT "count"(*) AS "total_raw", "count"(*) FILTER (WHERE (("products"."is_stockout" = false) AND ("products"."sale_price" > (0)::numeric) AND ("products"."primary_image_url" IS NOT NULL))) AS "quality_ok", "count"(*) FILTER (WHERE ("products"."is_stockout" = true)) AS "stock …` |
+| `vw_orphan_active_variants` | `select v.id as variant_id, v.sku as variant_sku, v.color_name, v.product_id, p.sku as product_sku, p.name as product_name, p.is_deleted as product_is_deleted, p.is_active as product_is_active, coalesce(v.stock_quantity,0) as variant_stock, case when p.is_deleted is true then 'under_deleted_product' …` |
+| `vw_packaging_health` | `WITH stats AS ( SELECT (SELECT COUNT(*) FROM product_included_packagings WHERE active = true) AS pip_total, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND material IS NOT NULL) AS pip_com_material, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND i …` |
+| `vw_packaging_suppliers` | `SELECT "pkg"."id" AS "packaging_id", "pkg"."code" AS "packaging_code", "pkg"."name" AS "packaging_name", "pt"."name" AS "packaging_type", "s"."id" AS "supplier_id", "s"."name" AS "supplier_name", "sp"."supplier_code", "sp"."unit_price", "sp"."currency", "sp"."min_order_quantity", "sp"."lead_time_day …` |
+| `vw_packagings_catalog` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, CASE WHEN auth.role() = ANY (ARRAY[ …` |
+| `vw_product_all_packaging_options` | `SELECT p.id AS product_id, p.sku AS product_sku, p.name AS product_name, 'INCLUSA'::text AS tipo_embalagem, pip.id AS embalagem_id, NULL::character varying(50) AS embalagem_sku, pip.name AS embalagem_nome, pip.material AS embalagem_material, pip.color AS embalagem_cor, pip.has_inner_cradle AS tem_be …` |
+| `vw_product_availability` | `SELECT pv.id AS variant_id, pv.product_id, pv.sku, pv.stock_quantity, pv.next_quantity_1, pv.next_date_1, pv.next_quantity_2, pv.next_date_2, pv.next_quantity_3, pv.next_date_3, CASE WHEN pv.stock_quantity > 0 THEN 'in_stock'::text WHEN pv.stock_quantity = 0 AND ( (pv.next_date_1 IS NOT NULL AND pv. …` |
+| `vw_product_color_category_links` | `SELECT "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku", "pv"."id" AS "variant_id", "pv"."sku" AS "variant_sku", "pv"."color_name", "pv"."color_hex", "cv"."group_id" AS "color_group_id", "cg"."name" AS "color_group_name", "c"."name" AS "linked_category", "c"."slug" AS "category_slug …` |
+| `vw_product_commemorative_dates` | `SELECT "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku", "cd"."id" AS "date_id", "cd"."name" AS "date_name", "cd"."date_day", "cd"."date_month", "cd"."target_audience", "pcd"."source", "pcd"."is_featured", "pcd"."relevance_score" FROM (("public"."product_commemorative_dates" "pcd" J …` |
+| `vw_product_images_health` | `WITH base AS ( SELECT COUNT(*) AS total_images, COUNT(*) FILTER (WHERE is_active = true) AS active_images, COUNT(*) FILTER (WHERE is_active = false) AS inactive_images, COUNT(DISTINCT product_id) AS products_with_images, COUNT(*) FILTER (WHERE is_primary = true AND is_active = true) AS primary_image …` |
+| `vw_product_images_variant_gap` | `SELECT "pi"."id" AS "image_id", "pi"."product_id", "p"."supplier_id", "pi"."source_supplier", "pi"."image_type", "pi"."applies_to_color", "pi"."cloudflare_image_id", "pi"."color_id", "cv"."name" AS "color_name", "cv"."hex_code", ( SELECT "count"(*) AS "count" FROM "public"."product_variants" "pv2" W …` |
+| `vw_product_notebook_complete` | `SELECT p.id AS product_id, p.name AS product_name, p.sku, CASE WHEN can_view_all_sales() THEN p.cost_price ELSE NULL::numeric(10,2) END AS cost_price, p.is_active, s.name AS supplier_name, pf.code AS format_code, pf.name AS format_name, pf.width_cm, pf.height_cm, pr.code AS ruling_code, pr.name AS r …` |
+| `vw_product_packaging_options` | `SELECT "p"."id" AS "product_id", "p"."supplier_reference" AS "product_ref", "p"."name" AS "product_name", "pkg"."id" AS "packaging_id", "pkg"."name" AS "packaging_name", "pt"."name" AS "packaging_type", "pp"."relationship_type", CASE "pp"."relationship_type" WHEN 'included'::"text" THEN '✅ Inclusa': …` |
+| `vw_products_ai_status` | `SELECT "p"."id", "p"."sku", "p"."name", "c"."name" AS "category_name", "p"."ai_version", "p"."ai_generated_at", "p"."ai_model", CASE WHEN ("p"."ai_generated_at" IS NULL) THEN 'PENDENTE'::"text" WHEN ("p"."ai_version" = 1) THEN 'GERADO_V1'::"text" WHEN ("p"."ai_version" > 1) THEN ('ATUALIZADO_V'::"te …` |
+| `vw_products_by_date` | `SELECT "cd"."id" AS "date_id", "cd"."name" AS "date_name", "cd"."date_day", "cd"."date_month", "cd"."target_audience", "cd"."campaign_start_days", "cd"."campaign_end_days", "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku", "c"."name" AS "category_name", "pcd"."is_featured", "pcd"."r …` |
+| `vw_products_by_property_category` | `SELECT "pd"."category", "count"(DISTINCT "pp"."product_id") AS "product_count", "count"("pp"."id") AS "property_count", "array_agg"(DISTINCT "pd"."name_pt" ORDER BY "pd"."name_pt") AS "properties_in_category" FROM ("public"."property_definitions" "pd" JOIN "public"."product_properties" "pp" ON (("pd …` |
+| `vw_products_commercial_packing` | `SELECT p.id, p.sku, p.name, p.slug, p.packing_type, p.packing_classification, p.has_gift_box, p.sale_price, CASE WHEN can_view_all_sales() THEN p.cost_price ELSE NULL::numeric(10,2) END AS cost_price, p.category_id, c.name AS category_name, c.slug AS category_slug, p.supplier_id, s.name AS supplier_ …` |
+| `vw_products_min_quantity` | `SELECT p.id, p.sku, p.name, p.category_id, c.name AS category_name, c.min_order_quantity AS category_min, p.min_order_quantity AS product_override, COALESCE(p.min_order_quantity, c.min_order_quantity, 1) AS effective_min_quantity, CASE WHEN p.min_order_quantity IS NOT NULL THEN 'product_override'::t …` |
+| `vw_products_packaging_info` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.product_type, p.shape_type, p.height_cm, p.width_cm, p.length_cm, p.diameter_cm, p.weight_g, CASE p.shape_type WHEN 'cylindrical'::text THEN ((('ø'::text \|\| COALESCE(p.diameter_cm::text, '?'::text)) \|\| 'x'::text) \|\| COALESCE(p.height_cm::text, '?': …` |
+| `vw_products_pending_variants` | `SELECT "s"."name" AS "fornecedor", "s"."code" AS "supplier_code", "p"."id" AS "product_id", "p"."supplier_reference", "p"."name" AS "product_name", "p"."is_active", ("p"."created_at")::"date" AS "criado_em", ("p"."updated_at")::"date" AS "atualizado_em", ( SELECT "spr"."status" FROM "public"."suppli …` |
+| `vw_products_seo_status` | `SELECT p.id, p.name, p.sku, p.supplier_reference, p.slug, s.name AS supplier_name, CASE WHEN p.slug IS NOT NULL AND LENGTH(TRIM(p.slug)) > 0 THEN '✅' ELSE '❌' END AS has_slug, CASE WHEN p.meta_title IS NOT NULL AND LENGTH(TRIM(p.meta_title)) > 0 THEN '✅' ELSE '❌' END AS has_meta_title, CASE WHEN p.m …` |
+| `vw_products_thermal_status` | `SELECT "id", "sku", "name", "is_thermal" AS "is_thermal_stored", "public"."fn_is_thermal_product"("id") AS "is_thermal_calculated" FROM "public"."products" "p"` |
+| `vw_products_with_properties` | `SELECT "p"."id", "p"."sku", "p"."supplier_reference", "p"."name", "p"."is_thermal", "array_agg"(DISTINCT "pd"."name_pt" ORDER BY "pd"."name_pt") FILTER (WHERE ("pd"."name_pt" IS NOT NULL)) AS "properties", "array_agg"(DISTINCT "pd"."code" ORDER BY "pd"."code") FILTER (WHERE ("pd"."code" IS NOT NULL) …` |
+| `vw_produtos_sem_ncm` | `WITH "base" AS ( SELECT "p"."id" AS "product_id", "p"."sku", "p"."supplier_reference", "p"."name", "p"."stock_quantity", "p"."is_active", "s"."name" AS "supplier", ( SELECT COALESCE(("spr"."raw_data" ->> 'Ncm'::"text"), ("spr"."raw_data" ->> 'ncm'::"text"), ("spr"."raw_data" ->> 'Taric'::"text"), (" …` |
+| `vw_property_statistics` | `SELECT "pd"."code", "pd"."name_pt", "pd"."category", "pd"."is_thermal_indicator", "pd"."icon_code", "count"("pp"."id") AS "product_count", "pd"."display_order" FROM ("public"."property_definitions" "pd" LEFT JOIN "public"."product_properties" "pp" ON (("pd"."code" = "pp"."property_code"))) GROUP BY …` |
+| `vw_qa_products_missing_images` | `SELECT "id", COALESCE("sku_promo", ("sku")::character varying) AS "sku", "name", "supplier_id", "created_at", CASE WHEN ((COALESCE("primary_image_url", ''::"text") = ''::"text") AND (NOT (("jsonb_typeof"("images") = 'array'::"text") AND ("jsonb_array_length"("images") > 0)))) THEN 'CRITICO'::"text" …` |
+| `vw_rupture_confidence_audit` | `SELECT supplier_name, nivel_alerta, confidence_level, count(*) AS total_vss, count(*) FILTER (WHERE confidence_level = 'INSUFICIENTE'::text) AS insuficiente, count(*) FILTER (WHERE confidence_level = 'BAIXA'::text) AS baixa, count(*) FILTER (WHERE confidence_level = 'MÉDIA'::text) AS media, count(*) …` |
+| `vw_rupture_gap_purchase` | `SELECT m.supplier_id, m.supplier_name, m.nivel_alerta, count(*) AS total_skus, sum(m.gap_unidades) AS total_gap_unidades, round(sum(m.gap_unidades::numeric * COALESCE(vss.cost_price, 0::numeric)), 2) AS valor_compra_estimado_r, min(m.cobertura_dias) AS pior_cobertura_dias, max(m.ema_diaria) AS maior …` |
+| `vw_rupture_live_divergence` | `WITH ls AS ( SELECT vss.id AS vss_id, COALESCE(vss.stock_main_warehouse, 0) + COALESCE(vss.stock_other_warehouses, 0) AS stock_live, vss.last_synced_at FROM variant_supplier_sources vss WHERE vss.is_active = true AND vss.removed_from_api IS DISTINCT FROM true ) SELECT m.vss_id, m.supplier_name, m.su …` |
+| `vw_seo_dashboard` | `WITH product_stats AS ( SELECT COUNT(*) AS total_products, COUNT(*) FILTER (WHERE slug IS NOT NULL AND LENGTH(TRIM(slug)) > 0) AS with_slug, COUNT(*) FILTER (WHERE meta_title IS NOT NULL AND LENGTH(TRIM(meta_title)) > 0) AS with_meta_title, COUNT(*) FILTER (WHERE meta_description IS NOT NULL AND LEN …` |
+| `vw_sitemap_categories` | `SELECT 'category'::text AS url_type, '/categoria/' \|\| slug AS url_path, slug AS identifier, name AS title, updated_at AS lastmod, COALESCE(seo_priority, CASE WHEN level = 1 THEN 0.9 WHEN level = 2 THEN 0.8 ELSE 0.7 END ) AS priority, 'weekly'::text AS changefreq, image_url, COALESCE(meta_title, name …` |
+| `vw_sitemap_products` | `SELECT 'product'::text AS url_type, '/produto/' \|\| COALESCE(slug, id::text) AS url_path, COALESCE(slug, id::text) AS identifier, name AS title, supplier_reference, updated_at AS lastmod, CASE WHEN is_featured = true THEN 1.0 WHEN is_bestseller = true THEN 0.9 WHEN is_new = true THEN 0.8 ELSE 0.7 END …` |
+| `vw_sitemap_all` | `SELECT url_type, url_path, identifier, title, lastmod, priority, changefreq, image_url FROM public.vw_sitemap_products UNION ALL SELECT url_type, url_path, identifier, title, lastmod, priority, changefreq, image_url FROM public.vw_sitemap_categories ORDER BY priority DESC, lastmod DESC` |
+| `vw_somarcas_materials` | `SELECT mt.name::text AS material, mg.name AS grupo_material, count(DISTINCT p.id) AS total_produtos, sum( CASE WHEN pv.stock_quantity > 0 THEN 1 ELSE 0 END) AS produtos_com_estoque, COALESCE(sum(pv.stock_quantity), 0::bigint) AS estoque_total, round(avg(pm.percentage), 1) AS percentual_medio, min(p. …` |
+| `vw_somarcas_pending` | `SELECT "id", "supplier_reference" AS "sku", ("raw_data" ->> 'titulo'::"text") AS "titulo", (("raw_data" ->> 'estoque'::"text"))::integer AS "estoque", (("raw_data" ->> 'preco_com_gravacao_com_impostos'::"text"))::numeric AS "preco", "imported_at" FROM "public"."supplier_products_raw" WHERE (("suppli …` |
+| `vw_somarcas_stats` | `SELECT "count"(*) AS "total_produtos", "count"(*) FILTER (WHERE ((("raw_data" ->> 'estoque'::"text"))::integer > 0)) AS "com_estoque", "count"(*) FILTER (WHERE ((("raw_data" ->> 'estoque'::"text"))::integer = 0)) AS "sem_estoque", "count"(*) FILTER (WHERE (("raw_data" ->> 'produto_ativo'::"text") = …` |
+| `vw_somarcas_sync_status` | `SELECT ( SELECT "count"(*) AS "count" FROM "public"."supplier_products_raw" WHERE ("supplier_products_raw"."supplier_id" = '841cd690-210a-422a-908c-7676828db272'::"uuid")) AS "total_raw", ( SELECT "count"(*) AS "count" FROM "public"."supplier_products_raw" WHERE (("supplier_products_raw"."supplier_i …` |
+| `vw_source_channel_coverage` | `SELECT "s"."name" AS "fornecedor", "spr"."source_channel", "spr"."source_endpoint", "count"(*) AS "total_linhas", "count"(DISTINCT ("spr"."raw_data" ->> 'CodigoAmigavel'::"text")) FILTER (WHERE ("spr"."supplier_id" = 'd6718a29-e954-4c1b-bd84-03ea24884900'::"uuid")) AS "produtos_unicos_xbz", "sum"( C …` |
+| `vw_spot_cf_health` | `WITH "image_stats" AS ( SELECT "count"(*) AS "total_images", "count"( CASE WHEN (("pi"."image_type")::"text" = 'main'::"text") THEN 1 ELSE NULL::integer END) AS "main_images", "count"( CASE WHEN (("pi"."created_at")::"date" = ANY (ARRAY['2026-02-04'::"date", '2026-02-06'::"date"])) THEN 1 ELSE NULL: …` |
+| `vw_spot_color_health` | `SELECT "code", "api_color_id", "name", "hex_code", "is_active", "notes", CASE WHEN (("hex_code" IS NULL) OR (("hex_code")::"text" = ''::"text")) THEN '⚠️ SEM HEX'::"text" WHEN (("hex_code")::"text" !~ '^#[0-9A-Fa-f]{6}$'::"text") THEN '⚠️ HEX INVÁLIDO'::"text" ELSE '✅ OK'::"text" END AS "hex_status" …` |
+| `vw_spot_color_separator_reference` | `SELECT "sistema", "contexto", "padrao", "exemplo", "separador", "observacao" FROM ( VALUES ('SPOT API SKU'::"text",'Webservice OptionalsComplete'::"text",'{ProdReference}-{ColorCode}'::"text",'11103-103'::"text",'hyphen'::"text",'Chave natural do Bronze'::"text"), ('supplier_sku Silver'::"text",'pro …` |
+| `vw_spot_image_coverage` | `SELECT "p"."sku", "p"."name", "count"(DISTINCT "pv"."id") AS "total_variants", "count"(DISTINCT "pv"."color_code") AS "total_colors", "count"(DISTINCT "pi_main"."id") AS "main_images", "count"(DISTINCT CASE WHEN ("pi_any"."color_id" IS NOT NULL) THEN "pi_any"."color_id" ELSE NULL::"uuid" END) AS "co …` |
+| `vw_spot_price_alerts` | `SELECT spr.supplier_sku, spr.raw_data ->> 'Name'::text AS name, spr.raw_data ->> 'Price1'::text AS price1_raw, spr.raw_data ->> '_price_alert'::text AS price_alert, p.cost_price AS gold_cost_price, p.sale_price AS gold_sale_price, p.is_active, spr.updated_at FROM supplier_products_raw spr JOIN suppl …` |
+| `vw_stock_quantity_outliers` | `select vss.id as source_id, vss.variant_id, pv.product_id, p.sku as product_sku, p.name as product_name, vss.supplier_id, vsp.name as supplier_name, vss.quantity as current_quantity, greatest(coalesce(vss.next_quantity_1,0), coalesce(vss.next_quantity_2,0), coalesce(vss.next_quantity_3,0), coalesce( …` |
+| `vw_super_filtro_health` | `SELECT 'gold_products'::"text" AS "metrica", ("count"(*))::"text" AS "valor", CASE WHEN ("count"(*) >= 7000) THEN '✅'::"text" ELSE '⚠️'::"text" END AS "status" FROM "public"."products" WHERE (("products"."is_active" = true) AND ("products"."is_deleted" = false)) UNION ALL SELECT 'gender_filled'::"te …` |
+| `vw_supplier_category_coverage` | `SELECT "s"."id" AS "supplier_id", "s"."name" AS "supplier_name", "count"("sc"."id") AS "total_supplier_cats", "count"("scm"."id") AS "mapped_cats", ("count"("sc"."id") - "count"("scm"."id")) AS "unmapped_cats", "round"(((("count"("scm"."id"))::numeric * 100.0) / (NULLIF("count"("sc"."id"), 0))::nume …` |
+| `vw_supplier_color_mappings` | `SELECT "s"."id" AS "supplier_id", "s"."name" AS "supplier_name", "s"."code" AS "supplier_code", "sc"."id" AS "supplier_color_id", "sc"."code" AS "supplier_color_code", "sc"."name" AS "supplier_color_name", "sc"."hex_code" AS "supplier_hex", "cv"."id" AS "promo_variation_id", "cv"."name" AS "promo_na …` |
+| `vw_supplier_field_mappings_summary` | `SELECT "s"."code" AS "supplier_code", "s"."name" AS "supplier_name", "m"."target_table", "m"."source_field", "m"."source_path", "m"."target_field", "m"."transform_type", "m"."source_unit", "m"."target_unit", "m"."priority", "m"."is_active" FROM ("public"."supplier_field_mappings" "m" JOIN "public"." …` |
+| `vw_supplier_mapping_statistics` | `SELECT "spm"."supplier_code", "count"(*) AS "total_mappings", "count"(DISTINCT "spm"."property_code") AS "unique_properties", "sum"( CASE WHEN "pd"."is_thermal_indicator" THEN 1 ELSE 0 END) AS "thermal_mappings", "array_agg"(DISTINCT "pd"."category" ORDER BY "pd"."category") FILTER (WHERE ("pd"."cat …` |
+| `vw_supplier_products_raw_errors` | `SELECT "s"."name" AS "supplier_name", "spr"."supplier_reference", "spr"."process_errors", "spr"."imported_at", "spr"."updated_at" FROM ("public"."supplier_products_raw" "spr" JOIN "public"."suppliers" "s" ON (("s"."id" = "spr"."supplier_id"))) WHERE ("spr"."process_errors" IS NOT NULL) ORDER BY "spr …` |
+| `vw_supplier_products_raw_status` | `SELECT s.id AS supplier_id, s.name AS supplier_name, count(*) AS total_produtos, count(*) FILTER (WHERE spr.status = 'processed'::supplier_raw_status) AS processados, count(*) FILTER (WHERE spr.status <> 'processed'::supplier_raw_status) AS pendentes, count(*) FILTER (WHERE spr.process_errors IS NOT …` |
+| `vw_system_health_quick` | `SELECT 'generated_columns_product_variants'::text AS check_name, CASE WHEN (( SELECT count(*) AS count FROM information_schema.columns WHERE columns.table_schema::name = 'public'::name AND columns.table_name::name = 'product_variants'::name AND (columns.column_name::name = ANY (ARRAY['next_entry_dat …` |
+| `vw_thermal_products` | `SELECT "p"."id", "p"."sku", "p"."supplier_reference", "p"."name", "p"."is_thermal", "string_agg"(DISTINCT "pd"."name_pt", ', '::"text" ORDER BY "pd"."name_pt") AS "thermal_properties", "array_agg"(DISTINCT "pd"."code" ORDER BY "pd"."code") AS "thermal_codes" FROM (("public"."products" "p" JOIN "publ …` |
+| `vw_xbz_products_by_category` | `SELECT ("raw_data" ->> 'web_tipo'::"text") AS "categoria", ("raw_data" ->> 'web_sub_tipo'::"text") AS "subcategoria", "count"(*) AS "total_produtos", "round"("avg"((("raw_data" ->> 'preco_venda'::"text"))::numeric), 2) AS "preco_medio" FROM "public"."supplier_products_raw" WHERE ("supplier_id" = 'd2 …` |
+| `vw_xbz_products_by_color` | `SELECT ("raw_data" ->> 'cor_web_principal'::"text") AS "cor", "count"(*) AS "total_produtos", "round"("avg"((("raw_data" ->> 'preco_venda'::"text"))::numeric), 2) AS "preco_medio" FROM "public"."supplier_products_raw" WHERE (("supplier_id" = 'd2734e23-d633-4819-bb15-e51aa44e2118'::"uuid") AND (("raw …` |
+| `vw_xbz_products_stats` | `SELECT "count"(*) AS "total_produtos", "count"( CASE WHEN ("status" = 'processed'::"public"."supplier_raw_status") THEN 1 ELSE NULL::integer END) AS "processados", "count"( CASE WHEN ("status" <> 'processed'::"public"."supplier_raw_status") THEN 1 ELSE NULL::integer END) AS "pendentes", "count"( CAS …` |
+| `vw_xbz_produtos_sem_imagem` | `SELECT p.id AS product_id, p.supplier_reference, p.sku, p.name, p.stock_quantity, p.cost_price, p.sale_price, p.is_active, p.created_at::date AS criado_em, p.updated_at::date AS atualizado_em, COALESCE(spr.raw_data ->> 'ImageLink'::text, '(sem Bronze)'::text) AS image_link_bronze, COALESCE(spr.site_ …` |
+| `vw_xbz_scraping_status` | `WITH "base" AS ( SELECT ("supplier_products_raw"."raw_data" ->> 'CodigoAmigavel'::"text") AS "codigo_pai", "supplier_products_raw"."site_status", "supplier_products_raw"."site_scraped_at", "supplier_products_raw"."site_attempts", "supplier_products_raw"."site_last_error", "supplier_products_raw"."si …` |
+| `supplier_stricker.v_customization_by_technique` | `SELECT "technique_code", "technique_name", "count"(DISTINCT "prod_reference") AS "products_count", "count"(*) AS "options_count", "avg"(("area_width_cm" * "area_height_cm")) AS "avg_area_cm2", "min"("price") AS "min_price", "max"("price") AS "max_price" FROM "supplier_stricker"."customization_option …` |
+| `supplier_stricker.v_images_by_product` | `SELECT "p"."prod_reference", "p"."name", "p"."main_image", "p"."optional_image_1", "p"."optional_image_2", "o"."sku", "o"."color_name", "o"."image_1", "o"."image_2", "o"."image_3", "o"."image_4", "o"."image_5", "o"."image_6", "o"."image_7" FROM ("supplier_stricker"."products" "p" LEFT JOIN "supplier …` |
+| `supplier_stricker.v_products_complete` | `SELECT "p"."id", "p"."prod_reference", "p"."name", "p"."description", "p"."brand", "p"."type_name", "p"."subtype_name", "p"."is_stockout", "p"."main_image", "count"("o"."id") AS "total_variants", "count"(DISTINCT "o"."color_code") AS "total_colors", "min"("o"."price_1") AS "min_price", "max"("o"."pr …` |
+| `supplier_stricker.v_stock_by_product` | `SELECT "p"."prod_reference", "p"."name", "count"(DISTINCT "o"."sku") AS "total_skus", "sum"("s"."stock_quantity") AS "total_stock", "min"("s"."stock_quantity") AS "min_stock_sku", "max"("s"."stock_quantity") AS "max_stock_sku", "bool_or"(("s"."stock_quantity" > 0)) AS "has_stock", "min"("s"."next_da …` |
 | `v_full_scope_grants` | `SELECT sual.id AS audit_id, sual.created_at AS granted_at, sual.user_id AS granted_to_user_id, p.full_name AS granted_to_name, u.email AS granted_to_email, sual.action AS step_up_action, (sual.metadata->>'operation') AS operation, (sual.metadata->>'key_id')::uuid AS key_id, (sual.metadata->>'key_pre …` |
 | `vault.decrypted_secrets` | `select id, name, secret as decrypted_secret, description, created_at from vault.secrets` |
 | `v_color_hierarchy` | `SELECT cg.id AS group_id, cg.name AS group_name, cg.slug AS group_slug, cg.hex_code AS group_hex, cg.sort_order AS group_sort, cv.id AS variation_id, cv.name AS variation_name, cv.slug AS variation_slug, cv.hex_code AS variation_hex, cv.sort_order AS variation_sort FROM color_groups cg LEFT JOIN col …` |
 | `v_product_novelties` | `SELECT n.id AS novelty_id, n.product_id, p.name AS product_name, p.sku AS product_sku, p.description AS product_description, p.price AS base_price, p.images[1] AS product_image, n.supplier_id, n.supplier_code, n.supplier_product_code, p.supplier_name, p.category_id, p.category_name, n.detected_at, n …` |
 | `slow_queries_view` | `SELECT pg_stat_statements.userid::regrole::text AS "user", pg_stat_statements.dbid, pg_stat_statements.queryid, left(pg_stat_statements.query, 200) AS query_snippet, pg_stat_statements.calls, round((pg_stat_statements.total_exec_time / pg_stat_statements.calls)::numeric, 2) AS avg_ms, round(pg_stat_ …` |
-| `v_smoke_tests_latest_run` | `SELECT ran_at, test_name, test_category, result, details, duration_ms FROM public.smoke_test_runs WHERE ran_at = (SELECT max(ran_at) FROM public.smoke_test_runs) ORDER BY CASE WHEN result LIKE '%FAIL%' THEN 0 WHEN result LIKE '%WARN%' THEN 1 ELSE 2 END, test_name` |
-| `v_smoke_tests_trend` | `SELECT ran_at, count(*)::integer AS total, count(*) FILTER (WHERE result LIKE '%PASS%')::integer AS passed, count(*) FILTER (WHERE result LIKE '%FAIL%')::integer AS failed, count(*) FILTER (WHERE result LIKE '%WARN%')::integer AS warned, avg(duration_ms) AS avg_duration_ms FROM public.smoke_test_run …` |
 | `v_products_public` | `SELECT p.id, p.name, p.description, p.sku, p.category_id, p.supplier_id, NULL::numeric AS cost_price, p.sale_price, p.stock_quantity, p.is_active AS active, p.created_at, p.updated_at, NULL::numeric AS suggested_price, CASE WHEN ((p.length_cm IS NOT NULL) OR (p.width_cm IS NOT NULL) OR (p.height_cm …` |
-| `vw_asia_products_errors` | `SELECT supplier_reference, raw_data ->> 'nome'::text AS nome_produto, process_errors, (status = 'processed'::supplier_raw_status) AS processed, processed_at, created_at FROM supplier_products_raw spr WHERE supplier_id = 'd2734e23-d633-4819-bb15-e51aa44e2118'::uuid AND process_errors IS NOT NULL ORDE …` |
-| `vw_supplier_products_raw_status` | `SELECT s.id AS supplier_id, s.name AS supplier_name, count(*) AS total_produtos, count(*) FILTER (WHERE spr.status = 'processed'::supplier_raw_status) AS processados, count(*) FILTER (WHERE spr.status <> 'processed'::supplier_raw_status) AS pendentes, count(*) FILTER (WHERE spr.process_errors IS NOT …` |
 | `somarcas_catalogo_publico` | `SELECT id, raw_data ->> 'codigo' AS codigo, raw_data ->> 'titulo' AS titulo, raw_data ->> 'descricao' AS descricao, raw_data ->> 'url_foto' AS url_foto, raw_data -> 'matriz_de_fotos_adicionais' AS fotos_adicionais, raw_data -> 'matriz_de_categorias' AS categorias, raw_data -> 'produtos_similares' AS …` |
-| `vw_asia_products_by_category` | `SELECT cat.value ->> 'id_asia'::text AS id_categoria_asia, cat.value ->> 'nome'::text AS nome_categoria, count(*) AS total_produtos, round(avg(pv.cost_price), 2) AS preco_medio, round(min(pv.cost_price), 2) AS preco_minimo, round(max(pv.cost_price), 2) AS preco_maximo, sum(pv.stock_quantity) AS esto …` |
-| `vw_asia_products_by_color` | `SELECT lower(regexp_replace(pv.color_name, '\s+', '-', 'g')) AS slug_cor, pv.color_name AS nome_cor, pv.color_hex AS hex_cor, count(DISTINCT pv.variant_reference) AS total_produtos, round(avg(pv.cost_price), 2) AS preco_medio, sum(pv.stock_quantity) AS estoque_total FROM produtos_padronizacao_varian …` |
-| `vw_asia_products_by_tag` | `SELECT tag.value ->> 'id_asia'::text AS id_tag_asia, tag.value ->> 'nome'::text AS nome_tag, count(*) AS total_produtos, round(avg(pv.cost_price), 2) AS preco_medio, sum(pv.stock_quantity) AS estoque_total FROM supplier_products_raw spr LEFT JOIN produtos_padronizacao_variantes pv ON pv.raw_id = spr …` |
-| `vw_asia_products_low_stock` | `SELECT spr.supplier_reference, spr.raw_data ->> 'nome'::text AS nome_produto, pv.cost_price AS preco, pv.stock_quantity AS estoque_atual, parse_asia_categories(spr.raw_data) AS categorias, spr.updated_at FROM supplier_products_raw spr LEFT JOIN produtos_padronizacao_variantes pv ON pv.raw_id = spr.i …` |
-| `vw_asia_products_pending` | `SELECT spr.supplier_reference, spr.raw_data ->> 'nome'::text AS nome_produto, pv.cost_price AS preco, pv.stock_quantity AS estoque, parse_asia_categories(spr.raw_data) AS categorias, spr.imported_at, spr.created_at, EXTRACT(epoch FROM now() - spr.imported_at) / 3600::numeric AS horas_desde_import FR …` |
-| `vw_asia_products_promo` | `SELECT spr.supplier_reference, spr.raw_data ->> 'nome'::text AS nome_produto, pv.cost_price AS preco, pv.stock_quantity AS estoque, parse_asia_categories(spr.raw_data) AS categorias, spr.updated_at FROM supplier_products_raw spr LEFT JOIN produtos_padronizacao_variantes pv ON pv.raw_id = spr.id WHER …` |
-| `vw_asia_products_stats` | `SELECT count(*) AS total_produtos, count(CASE WHEN spr.status = 'processed'::supplier_raw_status THEN 1 ELSE NULL::integer END) AS produtos_processados, count(CASE WHEN spr.status <> 'processed'::supplier_raw_status THEN 1 ELSE NULL::integer END) AS produtos_pendentes, round(count(CASE WHEN spr.stat …` |
-| `vw_medallion_coverage` | `SELECT s.name AS fornecedor, 'silver'::text AS camada, count(*) AS produtos, round(((100.0 * (sum( CASE WHEN (NULLIF(TRIM(BOTH FROM pp.ncm_code), ''::text) IS NOT NULL) THEN 1 ELSE 0 END))::numeric) / (count(*))::numeric), 1) AS ncm_pct, round(((100.0 * (sum( CASE WHEN (jsonb_array_length(COALESCE(p …` |
-| `vw_sitemap_products` | `SELECT 'product'::text AS url_type, '/produto/' \|\| COALESCE(slug, id::text) AS url_path, COALESCE(slug, id::text) AS identifier, name AS title, supplier_reference, updated_at AS lastmod, CASE WHEN is_featured = true THEN 1.0 WHEN is_bestseller = true THEN 0.9 WHEN is_new = true THEN 0.8 ELSE 0.7 END …` |
-| `vw_sitemap_categories` | `SELECT 'category'::text AS url_type, '/categoria/' \|\| slug AS url_path, slug AS identifier, name AS title, updated_at AS lastmod, COALESCE(seo_priority, CASE WHEN level = 1 THEN 0.9 WHEN level = 2 THEN 0.8 ELSE 0.7 END ) AS priority, 'weekly'::text AS changefreq, image_url, COALESCE(meta_title, name …` |
-| `vw_sitemap_all` | `SELECT url_type, url_path, identifier, title, lastmod, priority, changefreq, image_url FROM public.vw_sitemap_products UNION ALL SELECT url_type, url_path, identifier, title, lastmod, priority, changefreq, image_url FROM public.vw_sitemap_categories ORDER BY priority DESC, lastmod DESC` |
-| `vw_products_seo_status` | `SELECT p.id, p.name, p.sku, p.supplier_reference, p.slug, s.name AS supplier_name, CASE WHEN p.slug IS NOT NULL AND LENGTH(TRIM(p.slug)) > 0 THEN '✅' ELSE '❌' END AS has_slug, CASE WHEN p.meta_title IS NOT NULL AND LENGTH(TRIM(p.meta_title)) > 0 THEN '✅' ELSE '❌' END AS has_meta_title, CASE WHEN p.m …` |
-| `vw_seo_dashboard` | `WITH product_stats AS ( SELECT COUNT(*) AS total_products, COUNT(*) FILTER (WHERE slug IS NOT NULL AND LENGTH(TRIM(slug)) > 0) AS with_slug, COUNT(*) FILTER (WHERE meta_title IS NOT NULL AND LENGTH(TRIM(meta_title)) > 0) AS with_meta_title, COUNT(*) FILTER (WHERE meta_description IS NOT NULL AND LEN …` |
-| `vw_product_novelties_active` | `SELECT pn.id AS novelty_id, pn.product_id, pn.supplier_id, pn.supplier_code, pn.supplier_product_code, pn.source, pn.detected_at, pn.expires_at, pn.is_active, pn.is_highlighted, pn.notes, pn.created_at AS novelty_created_at, pn.updated_at AS novelty_updated_at, p.name AS product_name, p.sku AS produ …` |
-| `vw_novelties_home_highlights` | `SELECT novelty_id, product_id, product_name, product_sku, supplier_reference, primary_image_url, sale_price, detected_at, expires_at, days_remaining, expiring_soon, supplier_code, source, is_highlighted FROM public.vw_product_novelties_active WHERE is_highlighted = true ORDER BY detected_at DESC LIM …` |
-| `vw_ai_enrichment_status` | `WITH queue_stats AS ( SELECT ai_enrichment_queue.enrichment_type, count(*) FILTER (WHERE ai_enrichment_queue.status = 'pending'::text) AS pending, count(*) FILTER (WHERE ai_enrichment_queue.status = 'processing'::text) AS processing, count(*) FILTER (WHERE ai_enrichment_queue.status = 'done'::text) …` |
-| `vw_ai_history_stats` | `SELECT model, ai_provider, COUNT(*) AS total_geracoes, COUNT(DISTINCT product_id) AS produtos_unicos, SUM(total_tokens) AS total_tokens, ROUND(AVG(total_tokens), 0) AS media_tokens, SUM(generation_time_ms) AS total_ms, ROUND(AVG(generation_time_ms), 0) AS media_ms, ROUND( SUM(COALESCE(prompt_tokens, …` |
-| `vw_product_notebook_complete` | `SELECT p.id AS product_id, p.name AS product_name, p.sku, CASE WHEN can_view_all_sales() THEN p.cost_price ELSE NULL::numeric(10,2) END AS cost_price, p.is_active, s.name AS supplier_name, pf.code AS format_code, pf.name AS format_name, pf.width_cm, pf.height_cm, pr.code AS ruling_code, pr.name AS r …` |
-| `vw_packaging_health` | `WITH stats AS ( SELECT (SELECT COUNT(*) FROM product_included_packagings WHERE active = true) AS pip_total, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND material IS NOT NULL) AS pip_com_material, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND i …` |
 | `analytics.mv_stock_velocity` | `WITH latest_per_vss AS ( SELECT DISTINCT ON (sd.variant_supplier_source_id) sd.variant_supplier_source_id, sd.supplier_id, sd.supplier_branch_id, sd.variant_id, sd.product_id, sd.stock_close AS current_stock, sd.cost_price_close AS current_price, sd.summary_date AS last_update_date FROM stock_daily_ …` |
-| `v_tags_public` | `SELECT t.id, t.name, t.slug, t.color_hex, t.description, t.usage_count FROM public.tags t WHERE t.is_active = true` |
 | `color_analysis_staging` | `SELECT * FROM archive.color_analysis_staging` |
 | `import_staging_images` | `SELECT * FROM archive.import_staging_images` |
 | `scraper_images_staging` | `SELECT * FROM archive.scraper_images_staging` |
@@ -3537,42 +3637,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_n8n_sync_errors` | `SELECT id, sync_type, media_type, product_id, source_url, error_message, retry_count, created_at FROM archive.media_sync_log WHERE ((status)::text = 'error'::text) ORDER BY created_at DESC LIMIT 100` |
 | `v_n8n_sync_success_recent` | `SELECT id, sync_type, media_type, product_id, cloudflare_id, destination_url, file_size_bytes, processing_time_ms, created_at FROM archive.media_sync_log WHERE ((status)::text = 'success'::text) ORDER BY created_at DESC LIMIT 100` |
 | `v_n8n_sync_summary` | `SELECT 'products_total'::text AS metric, (count(*))::text AS value FROM products WHERE is_active = true UNION ALL SELECT 'products_with_images'::text, (count(DISTINCT product_images.product_id))::text FROM product_images WHERE is_active = true UNION ALL SELECT 'products_without_images'::text, ((SELE …` |
-| `vw_image_type_dropblockers` | `WITH fn_refs AS ( SELECT p.proname AS object_name, 'function' AS object_type, n.nspname AS schema_name, 'Referencia image_type no corpo da função' AS blocker_reason FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.prosrc ILIKE '%image_type%' ), trg_refs A …` |
-| `vw_product_images_health` | `WITH base AS ( SELECT COUNT(*) AS total_images, COUNT(*) FILTER (WHERE is_active = true) AS active_images, COUNT(*) FILTER (WHERE is_active = false) AS inactive_images, COUNT(DISTINCT product_id) AS products_with_images, COUNT(*) FILTER (WHERE is_primary = true AND is_active = true) AS primary_image …` |
-| `vw_active_products_missing_gold_images` | `SELECT p.id AS product_id, p.name, p.supplier_id, p.sku, p.supplier_reference, p.primary_image_url, count(r.id) AS bronze_rows, count(*) FILTER (WHERE r.images_status::text = 'pending') AS bronze_imgs_pending, count(*) FILTER (WHERE r.images_processed = true) AS bronze_imgs_processadas, max(r.update …` |
-| `vw_stock_quantity_outliers` | `select vss.id as source_id, vss.variant_id, pv.product_id, p.sku as product_sku, p.name as product_name, vss.supplier_id, vsp.name as supplier_name, vss.quantity as current_quantity, greatest(coalesce(vss.next_quantity_1,0), coalesce(vss.next_quantity_2,0), coalesce(vss.next_quantity_3,0), coalesce( …` |
-| `vw_orphan_active_variants` | `select v.id as variant_id, v.sku as variant_sku, v.color_name, v.product_id, p.sku as product_sku, p.name as product_name, p.is_deleted as product_is_deleted, p.is_active as product_is_active, coalesce(v.stock_quantity,0) as variant_stock, case when p.is_deleted is true then 'under_deleted_product' …` |
-| `vw_product_availability` | `SELECT pv.id AS variant_id, pv.product_id, pv.sku, pv.stock_quantity, pv.next_quantity_1, pv.next_date_1, pv.next_quantity_2, pv.next_date_2, pv.next_quantity_3, pv.next_date_3, CASE WHEN pv.stock_quantity > 0 THEN 'in_stock'::text WHEN pv.stock_quantity = 0 AND ( (pv.next_date_1 IS NOT NULL AND pv. …` |
 | `mv_product_leaf_category` | `SELECT DISTINCT ON (pca.product_id) pca.product_id, c.id AS leaf_category_id, c.name AS leaf_category_name, c.level AS leaf_category_level, c.parent_id AS leaf_category_parent_id, c.slug AS leaf_category_slug, CASE WHEN p.main_category_id IS NULL THEN c.id WHEN c.id = p.main_category_id THEN c.id WH …` |
 | `v_ai_function_routing_effective` | `SELECT r.id AS routing_id, r.function_name, r.is_active, r.required_capabilities, r.request_overrides, r.primary_model_id, pm.model_id AS primary_model, pm.capabilities AS primary_capabilities, pm.provider_id AS primary_provider_id, pp.slug AS primary_provider_slug, pm.is_active AS primary_active, p …` |
 | `mv_stock_rupture_alert` | `WITH ema_calc AS ( SELECT sv.variant_supplier_source_id AS vss_id, sv.variant_id, sv.supplier_id, sv.current_stock, sv.current_price, sv.velocity_trend, sv.active_days_30d, sv.days_to_stockout, CASE WHEN sv.current_stock <= 10 AND GREATEST( 0.01, CASE WHEN sv.avg_daily_depletion_7d > 0 AND sv.avg_da …` |
-| `vw_system_health_quick` | `SELECT 'generated_columns_product_variants'::text AS check_name, CASE WHEN (( SELECT count(*) AS count FROM information_schema.columns WHERE columns.table_schema::name = 'public'::name AND columns.table_name::name = 'product_variants'::name AND (columns.column_name::name = ANY (ARRAY['next_entry_dat …` |
 | `mv_supplier_reliability` | `WITH events_base AS ( SELECT supplier_id, resolution, promised_date, delay_days, fulfillment_ratio, GREATEST(0::numeric, 1.0 - GREATEST(0::numeric, COALESCE(delay_days,0)::numeric) / 14.0) AS pontuality_score, LEAST(1.0::numeric, COALESCE(fulfillment_ratio, 0)) AS fulfillment_score FROM public.suppl …` |
-| `vw_packagings_catalog` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, CASE WHEN auth.role() = ANY (ARRAY[ …` |
-| `vw_product_all_packaging_options` | `SELECT p.id AS product_id, p.sku AS product_sku, p.name AS product_name, 'INCLUSA'::text AS tipo_embalagem, pip.id AS embalagem_id, NULL::character varying(50) AS embalagem_sku, pip.name AS embalagem_nome, pip.material AS embalagem_material, pip.color AS embalagem_cor, pip.has_inner_cradle AS tem_be …` |
-| `v_system_alerts` | `WITH cron_alerts AS ( SELECT 'CRON_FAIL_RECENT'::text AS codigo, 'critical'::text AS severidade, 'Job ' \|\| j.jobid \|\| ' (' \|\| j.jobname \|\| ') com falhas na ultima hora' AS mensagem, COUNT(CASE WHEN d.status='failed' THEN 1 END)::text AS detalhe FROM cron.job_run_details d JOIN cron.job j ON j.jobid …` |
-| `vw_category_completeness` | `SELECT c.id, c.name, c.slug, c.level, c.is_active, c.is_visible, c.products_count, COUNT(DISTINCT p.id) FILTER (WHERE p.is_active = true) AS produtos_ativos_main, COUNT(DISTINCT pca.product_id) AS produtos_via_pca, EXISTS ( SELECT 1 FROM public.category_copywriting_config cfg WHERE cfg.category_id = …` |
-| `v_stock_velocity_safe` | `WITH p99_caps AS ( SELECT PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY avg_daily_depletion_7d) FILTER (WHERE avg_daily_depletion_7d > 0) AS cap_7d, PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY avg_daily_depletion_30d) FILTER (WHERE avg_daily_depletion_30d > 0) AS cap_30d, PERCENTILE_CONT(0.99) WITHI …` |
 | `v_health_gravacao` | `WITH tecnicas AS ( SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE ativo) AS ativas, COUNT(*) FILTER (WHERE NOT ativo) AS inativas, COUNT(*) FILTER (WHERE ativo AND NOT EXISTS ( SELECT 1 FROM tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = t.id )) AS ativas_sem_faixa FROM t …` |
 | `v_audit_paradoxos_gravacao` | `WITH p1 AS ( SELECT 'P1'::text AS codigo_paradoxo, 'Técnica ativa sem faixas de preço'::text AS descricao, t.codigo_tabela, t.nome, t.grupo_tecnica, NULL::text AS produto_sku, NULL::text AS location_code, NULL::text AS detalhe, 'ALTO'::text AS severidade FROM tabela_preco_gravacao_oficial t WHERE t. …` |
-| `vw_products_packaging_info` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.product_type, p.shape_type, p.height_cm, p.width_cm, p.length_cm, p.diameter_cm, p.weight_g, CASE p.shape_type WHEN 'cylindrical'::text THEN ((('ø'::text \|\| COALESCE(p.diameter_cm::text, '?'::text)) \|\| 'x'::text) \|\| COALESCE(p.height_cm::text, '?': …` |
-| `v_tabela_preco_gravacao_oficial_public` | `SELECT id, codigo_tabela, codigo, codigo_curto, nome, nome_grupo, descricao, grupo_tecnica, cobra_por_cor, max_cores, desconto_segunda_cor, desconto_terceira_cor, desconto_quarta_cor_mais, preco_minimo_unitario, preco_maximo_unitario, cobra_por_area, area_maxima_cm2, area_maxima_texto, cobra_por_pon …` |
-| `v_site_products_public` | `select p.id, p.name, p.sku, p.slug, p.primary_image_url, p.primary_image_fallback_url, p.set_image_url, p.og_image_url, p.images, p.category_id, p.main_category_id, p.short_description, p.description, p.ai_title, p.ai_summary, p.ai_description, p.brand, p.min_quantity, p.is_new, p.is_featured, p.is_ …` |
-| `v_system_health_dashboard` | `WITH metrics AS ( SELECT 'database'::text AS categoria, 'total_tables_public'::text AS metrica, (( SELECT count(*) AS count FROM (pg_class c JOIN pg_namespace n ON ((n.oid = c.relnamespace))) WHERE ((n.nspname = 'public'::name) AND (c.relkind = 'r'::"char"))))::text AS valor, 'count'::text AS unit U …` |
-| `vw_products_min_quantity` | `SELECT p.id, p.sku, p.name, p.category_id, c.name AS category_name, c.min_order_quantity AS category_min, p.min_order_quantity AS product_override, COALESCE(p.min_order_quantity, c.min_order_quantity, 1) AS effective_min_quantity, CASE WHEN p.min_order_quantity IS NOT NULL THEN 'product_override'::t …` |
-| `vw_products_commercial_packing` | `SELECT p.id, p.sku, p.name, p.slug, p.packing_type, p.packing_classification, p.has_gift_box, p.sale_price, CASE WHEN can_view_all_sales() THEN p.cost_price ELSE NULL::numeric(10,2) END AS cost_price, p.category_id, c.name AS category_name, c.slug AS category_slug, p.supplier_id, s.name AS supplier_ …` |
-| `vw_rupture_confidence_audit` | `SELECT supplier_name, nivel_alerta, confidence_level, count(*) AS total_vss, count(*) FILTER (WHERE confidence_level = 'INSUFICIENTE'::text) AS insuficiente, count(*) FILTER (WHERE confidence_level = 'BAIXA'::text) AS baixa, count(*) FILTER (WHERE confidence_level = 'MÉDIA'::text) AS media, count(*) …` |
-| `vw_rupture_gap_purchase` | `SELECT m.supplier_id, m.supplier_name, m.nivel_alerta, count(*) AS total_skus, sum(m.gap_unidades) AS total_gap_unidades, round(sum(m.gap_unidades::numeric * COALESCE(vss.cost_price, 0::numeric)), 2) AS valor_compra_estimado_r, min(m.cobertura_dias) AS pior_cobertura_dias, max(m.ema_diaria) AS maior …` |
-| `vw_rupture_live_divergence` | `WITH ls AS ( SELECT vss.id AS vss_id, COALESCE(vss.stock_main_warehouse, 0) + COALESCE(vss.stock_other_warehouses, 0) AS stock_live, vss.last_synced_at FROM variant_supplier_sources vss WHERE vss.is_active = true AND vss.removed_from_api IS DISTINCT FROM true ) SELECT m.vss_id, m.supplier_name, m.su …` |
-| `v_supplier_freshness` | `WITH sup AS ( SELECT s.id, s.code, s.name FROM public.suppliers s WHERE s.sync_enabled = true ), spr AS ( SELECT supplier_id, max(updated_at) FILTER (WHERE updated_at > COALESCE(GREATEST(site_enqueued_at, site_scraped_at, site_processed_at, stock_synced_at, stock_processed_at), '-infinity'::timestam …` |
-| `v_site_product_techniques` | `SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_ …` |
-| `evento_fila_motivos` | `select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxi …` |
-| `evento_rota_saude` | `select d.nome as destino, d.ativo, case when not d.ativo then 'desligado' when t.status is null then 'sem_teste' when t.status = 'entregue' then 'ok' when t.status in ('pendente', 'enviando') and t.ultimo_erro is null then 'aguardando' else 'falhando' end as situacao, t.pedido_em as ultimo_teste_em, …` |
-| `evento_rota_entrada` | `select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem` |
-| `vw_chaves_sem_dono` | `select tabela, entidade, coluna, dono, sem_chave, total, case when total = 0 then 0::numeric else round(100.0 * sem_chave / total, 2) end as pct_sem_chave from public.chaves_sem_dono()` |
-| `vw_somarcas_materials` | `SELECT mt.name::text AS material, mg.name AS grupo_material, count(DISTINCT p.id) AS total_produtos, sum( CASE WHEN pv.stock_quantity > 0 THEN 1 ELSE 0 END) AS produtos_com_estoque, COALESCE(sum(pv.stock_quantity), 0::bigint) AS estoque_total, round(avg(pm.percentage), 1) AS percentual_medio, min(p. …` |
-| `vw_spot_price_alerts` | `SELECT spr.supplier_sku, spr.raw_data ->> 'Name'::text AS name, spr.raw_data ->> 'Price1'::text AS price1_raw, spr.raw_data ->> '_price_alert'::text AS price_alert, p.cost_price AS gold_cost_price, p.sale_price AS gold_sale_price, p.is_active, spr.updated_at FROM supplier_products_raw spr JOIN suppl …` |
-| `vw_xbz_produtos_sem_imagem` | `SELECT p.id AS product_id, p.supplier_reference, p.sku, p.name, p.stock_quantity, p.cost_price, p.sale_price, p.is_active, p.created_at::date AS criado_em, p.updated_at::date AS atualizado_em, COALESCE(spr.raw_data ->> 'ImageLink'::text, '(sem Bronze)'::text) AS image_link_bronze, COALESCE(spr.site_ …` |
 
 ### G.3 Funções de cálculo/decisão no código
 

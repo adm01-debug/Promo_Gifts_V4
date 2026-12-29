@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f7aaa0401` · branch `main` · 2026-12-29 08:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f2859e7299` · branch `main` · 2026-12-29 10:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -93,15 +93,20 @@
 | `archive.collection_item_reactions` | Reações anônimas a itens de coleções compartilhadas, identificadas por collection_id/item_id e anon_id; hashes reduzem a exposição de IP. | 8 colunas | migration |
 | `archive.comparison_reactions` | Reações anônimas a itens de uma comparação compartilhada, identificados pelo comparison_id e item_index. | 8 colunas | migration |
 | `archive.conversation_delivery_status` | Estado de entrega de eventos de conversa, com erro e timestamp da última atualização. | 5 colunas | migration |
+| `archive.cores_regra_20261216` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `archive.cores_unificadas_20261216` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `archive.favorite_item_reactions` | Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas. | 8 colunas | migration |
+| `archive.foto_area_cor_20261216` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `archive.foto_area_tamanho_20261216` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `archive.magic_up_comments` | Comentários de usuários sobre gerações Magic Up, com autoria de exibição e opção de visibilidade pública. | 7 colunas | migration |
 | `archive.magic_up_public_shares` | Compartilhamentos públicos tokenizados de gerações ou campanhas Magic Up, com validade, permissões e estado. | 12 colunas | migration |
-| `archive.notification_templates` | Modelos reutilizáveis de notificações, identificados por code, com assunto, corpo e lista JSON de variáveis esperadas. is_active controla disponibilidade para envio. | 9 colunas | migration |
 | `archive.order_item_personalizations` | Detalhes de personalização associados a uma linha de pedido: técnica, local, imagem/texto e ajuste de preço. order_item_id identifica a linha comercial. | 11 colunas | migration |
+| `archive.pesos_medidas_20261216` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `archive.product_search_logs` | Telemetria agregada de buscas de produtos: consulta, filtros, número de resultados e latência. Não guarda o conjunto completo de produtos retornados. | 6 colunas | migration |
 | `archive.push_subscriptions` | Inscrições de usuários para receber notificações push. | 7 colunas | migration |
 | `archive.search_queries` | Histórico de consultas de busca, filtros aplicados, quantidade de resultados e eventual produto clicado. Uso analítico/UX; não é fonte de eventos de busca do catálogo em tempo real. | 7 colunas | migration |
 | `archive.seo_audit_log` | Histórico de auditorias SEO para tracking de melhorias ao longo do tempo. | 12 colunas | migration |
+| `archive.sm_site_402_20261216` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `archive.sm_worker_partitions` | Controle de partições de trabalho dos workers Só Marcas. Registra contagens de SKUs/imagens, erros, estado e timestamps de execução por worker_id. | 12 colunas | migration |
 | `archive.supplier_field_priority` | Define qual fornecedor prevalece para cada campo quando há múltiplos | 8 colunas | migration |
 | `archive.system_changelog` | Changelog histórico de otimizações aplicadas ao sistema. Auditoria perene de mudanças estruturais. | 9 colunas | migration |
@@ -302,12 +307,7 @@
 | `mcp_sessions` | Sessoes de portais externos usadas por MCPs (cookie + auto-refresh). | 6 colunas | migration |
 | `medallion_coverage_snapshots` | Snapshots de cobertura de enriquecimento por fornecedor e camada Bronze/Silver/Gold, incluindo percentuais de atributos preenchidos para acompanhar a qualidade do pipeline. | 13 colunas | migration |
 | `mfa_exemptions` | Usuários supervisor+ que ainda não cadastraram MFA e por isso continuam  | 4 colunas | migration |
-| `mockup_approval_links` | Links tokenizados para revisão/aprovação de um job de mockup por cliente, com validade, limites de uso, acessos e decisão. | 11 colunas | migration |
-| `mockup_credit_transactions` | MANTIDO (catalogado 2026-12-09): Livro-razão dos créditos de mockup (bônus, cobrança, estorno, compra) com saldo antes e \| Uso: Só a função de gatilho charge_mockup_credits_for_job (baseline:2429-2435), que depende de mockup_generation_jobs, vazia e nunca inserida pelo app. Sem .from em… \|\| Anterior: Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup. | 12 colunas | migration |
-| `mockup_credits` | MANTIDO (catalogado 2026-12-09): Conta de créditos (em R) por usuário para pagar geração de mockup por IA, com saldo e limites diário e \| Uso: Só o gatilho trg_mgj_charge_credits (baseline:106740, função charge_mockup_credits_for_job :2399) e a RPC reset_mockup_credit_limits (:70831), nenhuma com… \|\| Anterior: Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período. | 13 colunas | migration |
-| `mockup_drafts` | Estado salvo de um rascunho de mockup por usuário e draft_key, incluindo produto, cliente, técnica, áreas e dados de logo. | 13 colunas | migration |
-| `mockup_generation_jobs` | MANTIDO (catalogado 2026-12-09): Pedido em lote de geração de mockups por IA (produto, técnica, cores, áreas, estado, contagens e custo estimado em \| Uso: Só gatilhos do próprio banco: trg_mgj_calculate_cost, trg_mgj_charge_credits, trg_mgj_increment_template_usage (baseline:106736-106744) e… \|\| Anterior: Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job. | 27 colunas | migration |
-| … +684 linhas — lista completa em `context.json` | | | |
+| … +742 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -557,6 +557,9 @@
 | coluna | coluna `name` usada no código não existe no schema de `inbound_webhook_endpoints` |  |
 | coluna | coluna `auto_disabled_at` usada no código não existe no schema de `outbound_webhooks` |  |
 | coluna | coluna `auto_disabled_reason` usada no código não existe no schema de `outbound_webhooks` |  |
+| coluna | coluna `id` usada no código não existe no schema de `target_audiences` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `target_audiences` |  |
+| coluna | coluna `name` usada no código não existe no schema de `target_audiences` |  |
 | coluna | coluna `duration_ms` usada no código não existe no schema de `admin_audit_log` |  |
 | coluna | coluna `finished_at` usada no código não existe no schema de `admin_audit_log` |  |
 | coluna | coluna `payload_summary` usada no código não existe no schema de `admin_audit_log` |  |
@@ -567,9 +570,23 @@
 | coluna | coluna `changed_at` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `new_values` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `category` usada no código não existe no schema de `saved_filters` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `tags` |  |
+| coluna | coluna `name` usada no código não existe no schema de `tags` |  |
+| coluna | coluna `slug` usada no código não existe no schema de `tags` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `mockup_templates` |  |
 | coluna | coluna `is_featured` usada no código não existe no schema de `mockup_templates` |  |
 | coluna | coluna `active` usada no código não existe no schema de `suppliers` |  |
+| coluna | coluna `active_products` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `check_at` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `downloading_stuck` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `error_videos` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `health_score_pct` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `missing_cf_id` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `notes` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `products_with_main` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `active` usada no código não existe no schema de `supplier_property_mappings` |  |
+| coluna | coluna `id` usada no código não existe no schema de `supplier_property_mappings` |  |
+| coluna | coluna `supplier_code` usada no código não existe no schema de `supplier_property_mappings` |  |
 | coluna | coluna `received_at` usada no código não existe no schema de `crm_callback_events` |  |
 | coluna | coluna `status` usada no código não existe no schema de `xbz_gallery_staging` |  |
 | coluna | coluna `amount` usada no código não existe no schema de `crm_deals` |  |
@@ -631,24 +648,7 @@
 | coluna | coluna `cnpj` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `estado` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `instagram` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `is_customer` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `is_supplier` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `logo_url` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `nome_fantasia` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `ramo_atividade` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `razao_social` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `title` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `website` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `cache_hit` usada no código não existe no schema de `query_telemetry` |  |
-| coluna | coluna `is_active` usada no código não existe no schema de `users` |  |
-| coluna | coluna `is_vendedor` usada no código não existe no schema de `users` |  |
-| coluna | coluna `body_template` usada no código não existe no schema de `notification_templates` |  |
-| coluna | coluna `code` usada no código não existe no schema de `notification_templates` |  |
-| coluna | coluna `is_active` usada no código não existe no schema de `notification_templates` |  |
-| coluna | coluna `subject` usada no código não existe no schema de `notification_templates` |  |
-| tabela | tabela `...` usada no código não existe nas migrations/types do repo | `src/lib/supabase-untyped.ts`<br>`supabase/migrations/20260621235500_faxina_restore_18_frontend_referenced_tables_APLICADO.sql` |
-| tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/check-select-columns.mjs` |
-| … +297 linhas — lista completa em `context.json` | | |
+| … +298 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
@@ -661,6 +661,7 @@
 - `cf_recon.action_log.old_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `cf_recon.action_log.new_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `access_blocked_log.state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `ai_enrichment_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `ai_usage_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `asia_upload_mapping.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -684,9 +685,23 @@
 - `product_videos.cloudflare_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `simulator_wizard_drafts.wizard_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sm_site_url_map.search_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `video_validation_log.validation_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `webhook_dispatcher_log.quote_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `webhook_dispatcher_log.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `video_import_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `video_sim_results.queue_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `webhook_delivery_metrics.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `xbz_upload_mapping.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `supplier_stricker.sync_log.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `custom_kits.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `discount_approval_requests.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `magazines.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `product_images.cf_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `user_onboarding.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `quotes_inbound.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `webhook_inbound_log.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `magazines.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2025m12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2026m01.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2026m02.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -695,11 +710,7 @@
 - `admin_audit_log_y2026m05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2026m06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `conversation_delivery_status.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `custom_kits.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `discount_approval_requests.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `magic_up_public_shares.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `user_onboarding.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `webhook_delivery_metrics.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `webhook_delivery_metrics_y2026m05.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `webhook_delivery_metrics_y2026m06.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `auth.mfa_factors.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -713,12 +724,7 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `video_sim_results.queue_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `product_images.cf_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 154/554 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
+- 160/612 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

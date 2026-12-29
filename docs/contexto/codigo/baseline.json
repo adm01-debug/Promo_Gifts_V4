@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9f7aaa0401c3ae7649712fc6b605bc4fb413f258",
+  "commit": "f2859e72996023c78516eda8dec4dff6d7ac84a5",
   "branch": "main",
-  "data_commit": "2026-12-29T08:31:04Z",
+  "data_commit": "2026-12-29T06:33:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f2859e72",
+    "data": "2026-12-29",
+    "assunto": "chore(schema): regenera snapshot semanal W53 e restaura allowlist do drift"
+   },
    {
     "sha": "9f7aaa04",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "22504659",
     "data": "2026-12-27",
     "assunto": "fix(edge): 9 chamadas diretas a functions.invoke passam pelo invokeEdgeSafe (#6042)"
-   },
-   {
-    "sha": "f8d10ee3",
-    "data": "2026-12-27",
-    "assunto": "fix(gates): corrige 11 gates estaticos e 35 rotulos de acessibilidade (#6040)"
    }
   ],
-  "arquivos_mudados_7d": 769,
+  "arquivos_mudados_7d": 780,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 92
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 92
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 265
+    "commits": 264
    },
    {
     "autor": "dependabot[bot]",
@@ -309,12 +309,12 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 17
+    "commits": 18
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 13408,
+  "arquivos_total": 13410,
   "arquivos_codigo": 6727,
   "linhas_codigo": 1222335,
   "rotas": 181,
