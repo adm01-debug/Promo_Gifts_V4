@@ -25,8 +25,6 @@ import { resolveCredential } from '../_shared/credentials.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { applyRateLimit, rateLimiters } from '../_shared/rate-limiter.ts';
 import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
-import { createStructuredLogger } from '../_shared/structured-logger.ts';
-import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { callAiWithTracking } from '../_shared/ai-usage.ts';
 
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
@@ -114,7 +112,6 @@ function applyContext(prompt: string, context: string): string {
 Deno.serve(async (req) => {
   const log = createStructuredLogger({ fn: 'run-workflow', requestId: getOrCreateRequestId(req), req });
   const corsHeaders = getCorsHeaders(req);
-  const log = createStructuredLogger({ fn: 'run-workflow', requestId: getOrCreateRequestId(req), req });
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const killResponse = await assertSwitchEnabled('edge_run_workflow', req, corsHeaders);
@@ -147,11 +144,7 @@ Deno.serve(async (req) => {
     .maybeSingle<WorkflowRow>();
 
   if (wfError) {
-<<<<<<< HEAD
-    log.error('workflow_load_failed', { error: safeErrorFields(wfError) });
-=======
     log.error('run_workflow_load_failed', safeErrorFields(wfError));
->>>>>>> origin/main
     return json({ error: 'Não foi possível carregar o workflow' }, 500, corsHeaders);
   }
   if (!workflow) return json({ error: 'Workflow não encontrado' }, 404, corsHeaders);
@@ -210,11 +203,7 @@ Deno.serve(async (req) => {
     .single<{ id: string }>();
 
   if (runError || !run) {
-<<<<<<< HEAD
-    log.error('run_insert_failed', { error: safeErrorFields(runError) });
-=======
     log.error('run_workflow_insert_failed', safeErrorFields(runError));
->>>>>>> origin/main
     return json({ error: 'Não foi possível registrar a execução' }, 500, corsHeaders);
   }
 
@@ -295,11 +284,7 @@ Deno.serve(async (req) => {
       }
     } catch (stepErr) {
       const message = stepErr instanceof Error ? stepErr.message : String(stepErr);
-<<<<<<< HEAD
-      log.error('step_failed', { step_id: step.id, type: step.type, error: safeErrorFields(stepErr) });
-=======
       log.error('run_workflow_step_failed', safeErrorFields(stepErr));
->>>>>>> origin/main
       stepResults.push({
         step_id: step.id, name: step.name, type: step.type, status: 'failed',
         model: step.type === 'agent' || step.type === 'condition' ? model : undefined,
@@ -324,11 +309,7 @@ Deno.serve(async (req) => {
     })
     .eq('id', run.id);
 
-<<<<<<< HEAD
-  if (updateError) log.error('run_update_failed', { error: safeErrorFields(updateError) });
-=======
   if (updateError) log.error('run_workflow_update_failed', safeErrorFields(updateError));
->>>>>>> origin/main
 
   return json(
     {

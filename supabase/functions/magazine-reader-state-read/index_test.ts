@@ -31,11 +31,7 @@ for (const method of ["GET", "POST"]) {
     }));
     assertEquals(res.status, 410);
     const corpo = await res.json();
-<<<<<<< HEAD
-    assertEquals(Object.keys(corpo).sort(), ["error", "request_id"]);
-=======
     assertEquals(Object.keys(corpo).sort(), ["error", "message", "request_id"]);
->>>>>>> origin/main
     assertEquals(corpo.error, "link_unavailable");
     assertEquals(chamadas, 0);
   });

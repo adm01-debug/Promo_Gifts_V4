@@ -23,8 +23,6 @@ import { encodeHex } from "https://deno.land/std@0.224.0/encoding/hex.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
 import { authorize } from "../_shared/authorize.ts";
-import { createStructuredLogger } from "../_shared/structured-logger.ts";
-import { getOrCreateRequestId } from "../_shared/request-id.ts";
 
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
@@ -39,13 +37,8 @@ async function hmacSign(payload: string, secret: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
-<<<<<<< HEAD
-  const log = createStructuredLogger({ fn: "contract-check", requestId: getOrCreateRequestId(req), req });
-  if (req.method === "OPTIONS") return log.respond(new Response(null, { headers: corsHeaders }));
-=======
   const log = createStructuredLogger({ fn: "contract-check", requestId: crypto.randomUUID(), req });
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
->>>>>>> origin/main
 
   // E026: exigir role dev — sem auth = 401
   const authResult = await authorize(req, { requireRole: 'dev' });
@@ -117,25 +110,16 @@ Deno.serve(async (req) => {
       results.push({ name: "webhook-inbound", error: String(e) });
     }
 
-<<<<<<< HEAD
-    return log.respond(new Response(JSON.stringify({ results }, null, 2), {
-=======
     log.info("contract-check_ok", { total: results.length });
     return new Response(JSON.stringify({ results }, null, 2), {
->>>>>>> origin/main
       headers: { ...corsHeaders, "Content-Type": "application/json" },
-    }));
+    });
   } catch (err) {
     // CodeQL js/stack-trace-exposure: o detalhe do erro fica no log da function,
     // nao na resposta. Quem chama so precisa saber que a verificacao nao rodou.
-<<<<<<< HEAD
-    log.error("contract_check_failed", { error: err instanceof Error ? err.message : String(err) });
-    return log.respond(new Response(JSON.stringify({ error: "contract-check falhou" }), {
-=======
     log.error("contract-check_falhou", { err });
     return new Response(JSON.stringify({ error: "contract-check falhou" }), {
->>>>>>> origin/main
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    }));
+    });
   }
 });

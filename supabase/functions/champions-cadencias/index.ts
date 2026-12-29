@@ -12,8 +12,6 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
-import { createStructuredLogger } from '../_shared/structured-logger.ts';
-import { getOrCreateRequestId } from '../_shared/request-id.ts';
 
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
@@ -45,7 +43,6 @@ export function normalizeCadencias(body: unknown): Cadencia[] | null {
 
 export async function handler(req: Request): Promise<Response> {
   const cors = getCorsHeaders(req);
-  const log = createStructuredLogger({ fn: 'champions-cadencias', requestId: getOrCreateRequestId(req), req });
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {
       status,
@@ -76,16 +73,6 @@ export async function handler(req: Request): Promise<Response> {
     });
     const cadencias = resp.ok ? normalizeCadencias(await resp.json()) : null;
     if (!cadencias) {
-<<<<<<< HEAD
-      log.warn('champions_cadencias_failed', { status: resp.status });
-      return log.respond(json({ error: 'champions_unavailable', champions_status: resp.status }, 502));
-    }
-    log.info('champions_cadencias_ok', { cadencias: cadencias.length });
-    return log.respond(json({ cadencias }));
-  } catch (err) {
-    log.error('champions_cadencias_unreachable', { message: (err as Error).message });
-    return log.respond(json({ error: 'champions_unavailable' }, 502));
-=======
       log.error('champions_cadencias_failed', { upstream_status: resp.status });
       return json({ error: 'champions_unavailable', champions_status: resp.status }, 502);
     }
@@ -94,7 +81,6 @@ export async function handler(req: Request): Promise<Response> {
   } catch (err) {
     log.error('champions_cadencias_unreachable', { err });
     return json({ error: 'champions_unavailable' }, 502);
->>>>>>> origin/main
   }
 }
 
