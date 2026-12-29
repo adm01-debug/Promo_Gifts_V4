@@ -68,8 +68,8 @@ export function useCommercialRules() {
         min_order_value: next.minOrderValue,
         min_order_mode: next.minOrderMode,
       };
-      // o teto só vai quando a coluna existe no banco; antes disso ele vale pelo padrão
-      if (query.data?.validityDays !== undefined) patch.validity_days = next.validityDays;
+      // o teto só vai quando a linha do banco já tem a coluna; antes disso ele vale pelo padrão
+      if (query.data) patch.validity_days = next.validityDays;
       const { data, error } = await supabase
         .from('quote_commercial_rules')
         .update(patch as never)

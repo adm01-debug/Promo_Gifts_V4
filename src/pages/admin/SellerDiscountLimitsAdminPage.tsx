@@ -32,7 +32,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { CommercialRulesCard } from '@/components/admin/CommercialRulesCard';
-import { DEFAULT_COMMERCIAL_RULES } from '@/hooks/quotes/useCommercialRules';
+import { DEFAULT_COMMERCIAL_RULES, useCommercialRules } from '@/hooks/quotes/useCommercialRules';
 
 const DEFAULT_LIMIT = DEFAULT_COMMERCIAL_RULES.defaultDiscountPercent;
 
@@ -49,6 +49,7 @@ interface ExceededRequest {
 export default function SellerDiscountLimitsAdminPage() {
   const qc = useQueryClient();
   const { isAdmin, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
+  const { rules } = useCommercialRules();
   const [edits, setEdits] = useState<
     Record<
       string,
@@ -398,6 +399,16 @@ export default function SellerDiscountLimitsAdminPage() {
                           notes: e.notes ?? row.notes ?? '',
                         });
                       }}
+                      onUseDefault={() =>
+                        save.mutate({
+                          userId: row.user_id,
+                          percent: rules.defaultDiscountPercent,
+                          usesDefault: true,
+                          approvalAbove: row.approval_required_above,
+                          approvalAboveAmount: row.approval_required_above_amount,
+                          notes: row.notes ?? '',
+                        })
+                      }
                     />
                   ))}
                 </div>
