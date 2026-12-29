@@ -98,6 +98,7 @@ export function ClientHealthHero({ clientId, ramoAtividade, clientName }: Props)
 
   const styles = TIER_STYLES[health.tier];
   const Icon = styles.icon;
+  const hasMockData = Boolean(affinity.data?.isMock || clientCats.isMock);
 
   // Monta sugestões: top 3 afinidade + top 2 tendência setor
   const suggestions = useMemo<SuggestionItem[]>(() => {
@@ -166,6 +167,13 @@ export function ClientHealthHero({ clientId, ramoAtividade, clientName }: Props)
         )}
       >
         <CardContent className="p-5 sm:p-6">
+          {hasMockData && (
+            <div className="mb-4 flex justify-end">
+              <Badge variant="secondary" className="text-[10px]" data-testid="bi-dados-simulados">
+                Dados simulados (cliente sem histórico)
+              </Badge>
+            </div>
+          )}
           <div className="flex flex-col items-start gap-5 lg:flex-row lg:gap-6">
             {/* Score circular */}
             <div className="flex shrink-0 items-center gap-4 lg:flex-col lg:items-center lg:gap-2">
