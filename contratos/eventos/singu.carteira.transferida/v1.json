@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/singu.carteira.transferida/v1",
+  "title": "Singu mudou o vendedor dono da carteira de uma empresa (plano 200, A-10)",
+  "description": "Dono: Singu_V2 (carteira por vendedor, decisao 06/12). Sai quando a empresa ganha, troca ou perde o vendedor dono da carteira. Quem consome guarda o espelho local (promo-tarefas: tarefa_carteira) e manda as tarefas do cliente (follow-up, cobranca, pos-venda) para esse vendedor; nenhuma regra nem robo do consumidor troca o vendedor (trava-K2). Ordem: transferida_em decide; transferencia mais velha que chega depois nao desfaz a nova. LIMITE CONHECIDO: na data deste contrato o Singu ainda NAO publica este evento (contrato do consumidor, para o Singu implementar); ate la o espelho fica vazio e as tarefas de carteira vao para a fila do time.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_empresa_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "companies.id no Singu (chave do dono da empresa)."
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "colaboradores.id (DP V3) do vendedor novo. Ausente quando a empresa ficou sem dono."
+        }
+      }
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "transferencia_id",
+        "transferida_em"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "transferencia_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Id da transferencia no Singu (cada transferencia e um fato novo)."
+        },
+        "vendedor_colaborador_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "colaboradores.id (DP V3) do vendedor dono; nulo = empresa sem dono (volta para a fila)."
+        },
+        "vendedor_anterior_colaborador_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Vendedor que deixou a carteira; nulo quando a empresa nao tinha dono."
+        },
+        "transferida_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Quando a transferencia passou a valer no Singu. Decide a ordem."
+        },
+        "motivo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Por que mudou (rodizio, desligamento, pedido do vendedor, decisao do coordenador)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "tipo": "pedido.decisao_solicitada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_decisao_id": "dec-1"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "assunto": "alteracao",
+      "solicitada_em": "2027-01-11T13:00:00Z",
+      "suspende": true,
+      "aprovadores": [
+        "comercial",
+        "compras",
+        "financeiro",
+        "arte_final",
+        "cliente"
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_decisao_id": "dec-1"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "assunto": "alteracao",
+      "solicitada_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.suspende: o setor precisa saber se segura ou segue"
+}

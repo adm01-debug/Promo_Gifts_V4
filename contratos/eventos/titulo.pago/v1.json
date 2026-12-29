@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/titulo.pago/v1",
+  "title": "O cliente pagou um titulo",
+  "description": "Evento 31 da matriz. natureza = sinal libera a producao no Champions. Fecha \"Cobrar boleto\" (regra 31). Pagamento em partes: um aviso por pagamento, quitado = true no ultimo.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "finance_titulo_id"
+      ],
+      "properties": {
+        "finance_titulo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_nf_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "pagamento_id",
+        "natureza",
+        "valor",
+        "pago_em",
+        "quitado"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pagamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "natureza": {
+          "type": "string",
+          "enum": [
+            "sinal",
+            "saldo",
+            "parcela",
+            "a_vista"
+          ]
+        },
+        "valor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pago_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "quitado": {
+          "type": "boolean"
+        },
+        "parcela_numero": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_parcelas": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

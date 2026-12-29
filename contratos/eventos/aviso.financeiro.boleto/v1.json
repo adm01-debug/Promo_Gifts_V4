@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/aviso.financeiro.boleto/v1",
+  "title": "Boleto do cliente vence amanha, vence hoje ou esta atrasado",
+  "description": "Evento 45 da matriz (DD-42): vespera, no dia e a cada dia de atraso. Regra 31: a primeira vez abre \"Cobrar boleto\"; as seguintes nao duplicam. O Zapp avisa o cliente e o vendedor pelos ids; sem telefone nem e-mail aqui.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "finance_titulo_id"
+      ],
+      "properties": {
+        "finance_titulo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "contato financeiro do cliente"
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor da carteira"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "valor",
+        "vencimento",
+        "momento",
+        "dia"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "vencimento": {
+          "type": "string",
+          "format": "date"
+        },
+        "momento": {
+          "type": "string",
+          "enum": [
+            "vespera",
+            "no_dia",
+            "atrasado"
+          ]
+        },
+        "dias_atraso": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dia": {
+          "type": "string",
+          "format": "date",
+          "description": "dia deste aviso"
+        },
+        "parcela_numero": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cliente_nome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "razao social"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

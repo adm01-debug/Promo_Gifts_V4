@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/orcamento.criado/v1",
+  "title": "Orcamento montado no Gifts chega ao Champions com itens",
+  "description": "Evento 4 da matriz de integracoes. Dono: Promo_Gifts_V4.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "gifts_orcamento_id",
+        "singu_empresa_id"
+      ],
+      "properties": {
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "validade",
+        "itens"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ORC-..."
+        },
+        "validade": {
+          "type": "string",
+          "format": "date-time",
+          "description": "fim da validade do orcamento"
+        },
+        "valor_total": {
+          "type": "number"
+        },
+        "itens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "gifts_produto_id",
+              "quantidade"
+            ],
+            "properties": {
+              "gifts_produto_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gifts_variante_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gifts_tecnica_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gifts_area_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantidade": {
+                "type": "number"
+              },
+              "valor_unitario": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

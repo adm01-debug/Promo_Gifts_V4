@@ -1,0 +1,30 @@
+{
+  "tipo": "lead.dados.corrigidos",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "lead_captado_id": "formulario-1"
+    },
+    "dados": {
+      "correcao_id": "cor-1",
+      "corrigido_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "site",
+      "campo": "telefone",
+      "valor_novo": "11900000000"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "lead_captado_id": "formulario-1"
+    },
+    "dados": {
+      "correcao_id": "cor-1",
+      "corrigido_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "site",
+      "campo": "telefone",
+      "valor_novo": "11900000000",
+      "email": "pessoa@exemplo.invalid"
+    }
+  },
+  "por_que_invalido": "dados.email: vai so o campo que mudou"
+}

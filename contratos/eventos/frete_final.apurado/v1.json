@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/frete_final.apurado/v1",
+  "title": "Frete final do pedido apurado com o peso real: estimado no orcamento x real",
+  "description": "Fora da matriz (acrescimo da politica de frete ao cliente, 14/12/2026). Dono: Loggi_Flow_V2. O Loggi recota com o peso real do romaneio e avisa o Champions e o Financeiro (Promo_Finance_V2, decisao do dono em 15/12/2026: o Financeiro recebe o frete que a empresa assumiu em cada pedido); a diferenca fica registrada por pedido.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_entrega_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_endereco_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "destino da apuracao quando o pedido tem mais de um destino"
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "orcamento de onde veio o frete estimado"
+        },
+        "singu_transportadora_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "transportadora do frete real, no cadastro do Singu; corrida urbana sem transportadora cadastrada fica sem o campo"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "frete_estimado",
+        "frete_real",
+        "diferenca",
+        "apurado_em"
+      ],
+      "properties": {
+        "frete_estimado": {
+          "type": "number",
+          "minimum": 0,
+          "description": "custo de frete estimado no orcamento, em reais"
+        },
+        "frete_real": {
+          "type": "number",
+          "minimum": 0,
+          "description": "custo de frete recotado com peso e volumes reais do romaneio, em reais"
+        },
+        "diferenca": {
+          "type": "number",
+          "description": "frete_real - frete_estimado; negativa quando o real saiu menor"
+        },
+        "apurado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "frete_cobrado": {
+          "type": "number",
+          "minimum": 0,
+          "description": "parte do frete cobrada do cliente no orcamento, em reais (espelha orcamento.enviado.dados.frete.cobrado)"
+        },
+        "frete_assumido_previsto": {
+          "type": "number",
+          "minimum": 0,
+          "description": "parte do frete que a Promo ja tinha assumido no orcamento, em reais (espelha orcamento.enviado.dados.frete.assumido)"
+        },
+        "frete_assumido_final": {
+          "type": "number",
+          "minimum": 0,
+          "description": "parte do frete que a Promo assume de fato, em reais: frete_real - frete_cobrado, com piso zero"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

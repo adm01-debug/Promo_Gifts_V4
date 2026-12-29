@@ -1,0 +1,555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.formalizado/v2",
+  "title": "Venda fechada, completa: itens, entrega, prazo e vendedor",
+  "description": "Evento 9 da matriz, versao 2 (0.23.0). Regra do dono (14/12/2026, DD-20): venda fechada e sempre por e-mail. Leva tudo de que Financeiro, Compras, Arte, Logistica e Estoque precisam para abrir o registro sem consultar outro sistema nem redigitar. Todos os campos da v1 continuam com o mesmo nome e tipo: consumidor da v1 le a v2 sem mudanca. Substitui tambem pedido.criado (um aviso por item). A chave de negocio e a mesma da v1: o pedido sai uma vez so, na versao mais completa que o Champions conseguir. Sem dado de pessoa: contato pelo singu_contato_id, vendedor pelo dp_colaborador_id. dados e fechado: nome de contato, telefone ou e-mail reprovam.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "singu_empresa_id",
+        "singu_contato_id",
+        "dp_colaborador_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem deu o aceite"
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor (closer), colaboradores.id do DP V3"
+        },
+        "dp_sdr_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SDR que originou a venda; ausente quando nao houve"
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_prazo_avaliacao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_frete_avaliacao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_analise_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "analise de credito aprovada"
+        },
+        "champions_pedido_origem_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "reposicao ou amostra: o pedido que originou"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "formalizado_em",
+        "meio",
+        "tipo",
+        "valor_total",
+        "cliente",
+        "prazo",
+        "entregas",
+        "itens"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formalizado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "meio": {
+          "type": "string",
+          "enum": [
+            "email_link",
+            "email_resposta",
+            "email_anexado"
+          ],
+          "description": "WhatsApp nao formaliza"
+        },
+        "email_corporativo": {
+          "type": "boolean",
+          "description": "false exige liberacao do coordenador comercial (DD-20)"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "padrao",
+            "evento",
+            "urgente",
+            "amostra",
+            "reposicao"
+          ]
+        },
+        "valor_total": {
+          "type": "number",
+          "minimum": 0,
+          "description": "produtos + gravacao + frete cobrado - desconto; 0 vale em amostra"
+        },
+        "valor_produtos": {
+          "type": "number",
+          "minimum": 0
+        },
+        "valor_frete": {
+          "type": "number",
+          "minimum": 0,
+          "description": "frete cobrado do cliente"
+        },
+        "valor_desconto": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "igual ao de ids; mantido porque a v1 em uso manda aqui"
+        },
+        "cliente": {
+          "type": "object",
+          "required": [
+            "razao_social",
+            "cnpj"
+          ],
+          "properties": {
+            "razao_social": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cnpj": {
+              "type": "string",
+              "minLength": 14,
+              "description": "de faturamento"
+            },
+            "inscricao_estadual": {
+              "type": "string",
+              "minLength": 1,
+              "description": "'ISENTO' quando for o caso"
+            },
+            "nome_fantasia": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cobranca": {
+              "type": "object",
+              "required": [
+                "logradouro",
+                "numero",
+                "bairro",
+                "cidade",
+                "uf",
+                "cep"
+              ],
+              "properties": {
+                "logradouro": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "numero": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "'S/N' quando nao ha"
+                },
+                "complemento": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bairro": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cidade": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uf": {
+                  "type": "string",
+                  "minLength": 2,
+                  "description": "sigla do estado"
+                },
+                "cep": {
+                  "type": "string",
+                  "minLength": 8,
+                  "description": "so digitos"
+                },
+                "municipio_ibge": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "description": "ausente = o mesmo da entrega"
+            }
+          },
+          "additionalProperties": false,
+          "description": "empresa que compra e recebe a nota"
+        },
+        "pagamento": {
+          "type": "object",
+          "required": [
+            "condicao"
+          ],
+          "properties": {
+            "condicao": {
+              "type": "string",
+              "minLength": 1,
+              "description": "como esta no aceite; ex.: 50% no pedido e saldo em 28 dias"
+            },
+            "forma": {
+              "type": "string",
+              "enum": [
+                "boleto",
+                "pix",
+                "transferencia",
+                "cartao"
+              ]
+            },
+            "sinal_percentual": {
+              "type": "number",
+              "minimum": 0,
+              "description": "0 a 100, definido pelo Financeiro"
+            },
+            "parcelas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "numero",
+                  "valor"
+                ],
+                "properties": {
+                  "numero": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "valor": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "vencimento": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "dias_apos_formalizacao": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "modo_fiscal": {
+          "type": "string",
+          "minLength": 1,
+          "description": "definido pelo Financeiro com o vendedor na analise do pedido"
+        },
+        "prazo": {
+          "type": "object",
+          "required": [
+            "entrega_prometida_ate",
+            "prioridade"
+          ],
+          "properties": {
+            "entrega_prometida_ate": {
+              "type": "string",
+              "format": "date",
+              "description": "a contagem real comeca em pedido.prazo_iniciado, que confirma ou corrige esta data"
+            },
+            "dias_uteis_prometidos": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "despacho_limite_sugerido": {
+              "type": "string",
+              "format": "date"
+            },
+            "data_evento": {
+              "type": "string",
+              "format": "date",
+              "description": "evento do cliente; obrigatoria no tipo evento (quem cobra e o Champions; o validador nao cruza campos)"
+            },
+            "prioridade": {
+              "type": "string",
+              "enum": [
+                "normal",
+                "prioridade",
+                "urgente"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "entregas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "entrega_ref",
+              "logradouro",
+              "numero",
+              "bairro",
+              "cidade",
+              "uf",
+              "cep"
+            ],
+            "properties": {
+              "entrega_ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "1, 2, 3... dentro do pedido"
+              },
+              "singu_endereco_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "razao_social": {
+                "type": "string",
+                "minLength": 1,
+                "description": "destinatario, quando nao e a propria empresa compradora"
+              },
+              "cnpj": {
+                "type": "string",
+                "minLength": 14,
+                "description": "do destinatario"
+              },
+              "itens": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "champions_item_id",
+                    "quantidade"
+                  ],
+                  "properties": {
+                    "champions_item_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quantidade": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "description": "so quando o pedido tem mais de um endereco; ausente = tudo aqui"
+              },
+              "logradouro": {
+                "type": "string",
+                "minLength": 1
+              },
+              "numero": {
+                "type": "string",
+                "minLength": 1,
+                "description": "'S/N' quando nao ha"
+              },
+              "complemento": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bairro": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cidade": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uf": {
+                "type": "string",
+                "minLength": 2,
+                "description": "sigla do estado"
+              },
+              "cep": {
+                "type": "string",
+                "minLength": 8,
+                "description": "so digitos"
+              },
+              "municipio_ibge": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "champions_item_id",
+              "gifts_produto_id",
+              "nome",
+              "fornecimento",
+              "quantidade",
+              "valor_unitario"
+            ],
+            "properties": {
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "id do item; volta em toda devolucao de compra, gravacao e entrega"
+              },
+              "gifts_produto_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "produto no Gifts, dono do cadastro"
+              },
+              "gifts_variante_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gifts_item_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "linha do orcamento no Gifts"
+              },
+              "nome": {
+                "type": "string",
+                "minLength": 1,
+                "description": "nome do produto como foi vendido"
+              },
+              "sku": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tamanho": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ncm": {
+                "type": "string",
+                "minLength": 8
+              },
+              "fornecimento": {
+                "type": "string",
+                "enum": [
+                  "liso",
+                  "fabricado"
+                ],
+                "description": "liso compra ja; fabricado espera a O.S. fechada"
+              },
+              "gravacao_externa": {
+                "type": "boolean",
+                "description": "true = gravada pelo fornecedor"
+              },
+              "quantidade": {
+                "type": "number",
+                "minimum": 0,
+                "description": "vendida; a sobra de perda (2 ou 3%) e conta do Supply"
+              },
+              "valor_unitario": {
+                "type": "number",
+                "minimum": 0,
+                "description": "0 vale: brinde e amostra"
+              },
+              "valor_total": {
+                "type": "number",
+                "minimum": 0
+              },
+              "personalizacoes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tecnica",
+                    "local"
+                  ],
+                  "properties": {
+                    "gifts_tecnica_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "gifts_area_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "local da gravacao no produto"
+                    },
+                    "tecnica": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "local": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "cores": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "numero de cores"
+                    },
+                    "quantidade": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "pecas com esta gravacao"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "description": "uma linha por gravacao; ausente = item sem gravacao"
+              },
+              "design_layout_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "layout aprovado"
+              },
+              "cliente_aprova_primeira_peca": {
+                "type": "boolean"
+              },
+              "singu_fornecedor_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "fornecedor previsto no orcamento"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

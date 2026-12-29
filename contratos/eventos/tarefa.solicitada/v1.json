@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/tarefa.solicitada/v1",
+  "title": "Um sistema pede para outro criar uma tarefa (plano 200, A-20)",
+  "description": "Dono: promo-tarefas do sistema que PEDE (robo de coluna, acao 'criar_tarefa' com 'sistema' diferente do dono). Destino: o tarefas-inbox do sistema_destino, que cria a tarefa (tarefas_processar_evento) com tarefa_mae_sistema/tarefa_mae_id apontando para a tarefa que pediu e resolve o responsavel LA (fixo, campo, papel, chefe imediato, rodizio, carteira ou fila; responsavel invalido vai para a fila). Idempotencia: o mesmo pedido (sistema_dono + solicitacao_id) vira uma tarefa so, mesmo reenviado com outro evento_id. Chave robo:{execucao_id}:{ordem} = solicitacao_id.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "tarefa_mae_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tarefa_mae_id": {
+          "type": "string",
+          "description": "tarefas.id, no sistema que pede, da tarefa que originou o pedido.",
+          "format": "uuid"
+        },
+        "pedido_id": {
+          "type": "string",
+          "description": "Pedido ligado a tarefa, quando houver.",
+          "format": "uuid"
+        }
+      }
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "sistema_destino",
+        "sistema_dono",
+        "solicitacao_id",
+        "titulo"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "sistema_destino": {
+          "type": "string",
+          "description": "Sistema que deve criar a tarefa (ex.: finance).",
+          "minLength": 1
+        },
+        "sistema_dono": {
+          "type": "string",
+          "description": "Sistema que pede (dono da tarefa mae).",
+          "minLength": 1
+        },
+        "solicitacao_id": {
+          "type": "string",
+          "description": "Id do pedido (robo:{execucao_id}:{ordem}); com sistema_dono, decide a idempotencia.",
+          "minLength": 1
+        },
+        "titulo": {
+          "type": "string",
+          "description": "Titulo da tarefa a criar, ja preenchido.",
+          "minLength": 1
+        },
+        "descricao": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Descricao, ja preenchida."
+        },
+        "tipo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Tipo da tarefa no destino (padrao 'solicitada')."
+        },
+        "time_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Time/departamento do destino que recebe a fila."
+        },
+        "responsavel": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Regra de responsavel no formato de regras_tarefa.responsavel (resolvida no destino)."
+        },
+        "prioridade": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "urgent",
+            null
+          ]
+        },
+        "prazo_horas_uteis": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Prazo em horas uteis contado no destino (calendario do DP)."
+        },
+        "robo_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "tarefa_robos.id que pediu."
+        }
+      }
+    }
+  }
+}

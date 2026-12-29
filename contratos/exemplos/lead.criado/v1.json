@@ -1,0 +1,30 @@
+{
+  "tipo": "lead.criado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "singu_lead_id": "lead-1",
+      "singu_contato_id": "00000001-0000-4000-8000-000000000000",
+      "lead_captado_id": "conversa-901"
+    },
+    "dados": {
+      "criado_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "zapp",
+      "canal": "whatsapp",
+      "cliente_novo": true
+    }
+  },
+  "invalido": {
+    "ids": {
+      "singu_lead_id": "lead-1",
+      "singu_contato_id": "00000001-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "criado_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "zapp",
+      "canal": "whatsapp",
+      "telefone": "11900000000"
+    }
+  },
+  "por_que_invalido": "dados.telefone: o telefone fica no Singu"
+}

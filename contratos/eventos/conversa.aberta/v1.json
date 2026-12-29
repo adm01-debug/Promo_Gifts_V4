@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/conversa.aberta/v1",
+  "title": "O Zapp abriu uma conversa de WhatsApp pedida por outro sistema",
+  "description": "Fora da matriz (evento_matriz 0). Dono: Zapp_Web_V2. Espelho de ligacao.registrada para o canal WhatsApp: nasce quando a conversa que chegou pelo deep link (?view=inbox&telefone=&origem=&ref=) vira contato atendido no Zapp, e devolve ao sistema de origem que o contato foi procurado, para o historico ficar onde o usuario trabalha.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "zapp_contato_id"
+      ],
+      "properties": {
+        "zapp_contato_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "linha de public.contacts no Zapp: e ela que agrupa a conversa (public.messages.contact_id)"
+        },
+        "origem_registro_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o `ref` do deep link: id do registro no sistema de origem (contato, O.S., pedido)"
+        },
+        "zapp_mensagem_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "primeira mensagem enviada nessa abertura, quando houve"
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "telefone",
+        "origem_sistema"
+      ],
+      "properties": {
+        "telefone": {
+          "type": "string",
+          "minLength": 8,
+          "description": "numero da conversa, so digitos"
+        },
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "singu",
+            "champions",
+            "supply",
+            "finance",
+            "dp",
+            "loggi",
+            "lalamove",
+            "estoki",
+            "hello",
+            "gifts"
+          ],
+          "description": "mesma lista do whitelist do receptor do Zapp; `hello` no lugar de `zapp` porque aqui o Zapp e o dono, nao a origem"
+        },
+        "canal": {
+          "type": "string",
+          "enum": [
+            "whatsapp"
+          ],
+          "description": "public.messages.channel_type; hoje so whatsapp, o enum cresce com os canais novos"
+        },
+        "com_texto_pronto": {
+          "type": "boolean",
+          "description": "true quando o deep link trouxe `texto` e a conversa abriu com a mensagem ja escrita"
+        },
+        "mensagem_enviada": {
+          "type": "boolean",
+          "description": "true quando o operador chegou a enviar a primeira mensagem; false e so abertura de tela"
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "nome que o deep link trouxe, usado quando o contato ainda nao existia no Zapp"
+        },
+        "agente": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem abriu a conversa no Zapp"
+        },
+        "aberta_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "primeira_mensagem_em": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

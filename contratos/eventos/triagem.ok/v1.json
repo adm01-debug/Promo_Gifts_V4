@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/triagem.ok/v1",
+  "title": "Triagem aprova o material: libera gravacao e a parcela do fornecedor (RN-21)",
+  "description": "Evento 22 da matriz de integracoes. Dono: Estoki_V2.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id",
+        "champions_pedido_id",
+        "champions_item_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "aprovado_em",
+        "quantidade_aprovada"
+      ],
+      "properties": {
+        "aprovado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "quantidade_aprovada": {
+          "type": "number"
+        },
+        "quantidade_recebida": {
+          "type": "number"
+        },
+        "lote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero do pedido como as pessoas falam, para o titulo da tarefa"
+        },
+        "compra_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero da compra (OC) como as pessoas falam, para o titulo da tarefa"
+        },
+        "item_nome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "nome do item, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

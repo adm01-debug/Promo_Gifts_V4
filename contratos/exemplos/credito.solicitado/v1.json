@@ -1,0 +1,33 @@
+{
+  "tipo": "credito.solicitado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_credito_id": "cred-1",
+      "singu_empresa_id": "00000002-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "valor_total": 12500.5,
+      "solicitado_em": "2027-01-11T13:00:00Z",
+      "cnpj": "00000000000000",
+      "razao_social": "Empresa Exemplo Ltda",
+      "primeira_compra": true
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_credito_id": "cred-1",
+      "singu_empresa_id": "00000002-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "valor_total": "12500,50",
+      "solicitado_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.valor_total: valor tem de ser numero"
+}

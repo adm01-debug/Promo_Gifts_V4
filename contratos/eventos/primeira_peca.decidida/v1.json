@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/primeira_peca.decidida/v1",
+  "title": "Alguem aprovou ou reprovou a primeira peca",
+  "description": "Evento 23 da matriz. Um aviso por aprovador; o dono da peca (Fast ou Supply) so libera o lote com todos os exigidos e publica aprovador = lote com o resultado final.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "primeira_peca_id",
+        "champions_pedido_id",
+        "champions_item_id"
+      ],
+      "properties": {
+        "primeira_peca_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "peca reprovada gera outra, com id novo"
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_os_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fast_ordem_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "na registrada, o vendedor do pedido; na decidida, quem decidiu"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "aprovador",
+        "decisao",
+        "decidida_em"
+      ],
+      "properties": {
+        "aprovador": {
+          "type": "string",
+          "enum": [
+            "vendedor",
+            "design",
+            "cliente",
+            "lote"
+          ]
+        },
+        "decisao": {
+          "type": "string",
+          "enum": [
+            "aprovada",
+            "reprovada"
+          ]
+        },
+        "decidida_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o que corrigir na peca"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

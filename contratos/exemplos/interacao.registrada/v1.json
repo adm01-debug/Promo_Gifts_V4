@@ -1,0 +1,30 @@
+{
+  "tipo": "interacao.registrada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "interacao_origem_id": "msg-1",
+      "singu_contato_id": "00000001-0000-4000-8000-000000000000",
+      "gifts_orcamento_id": "00000003-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "origem_sistema": "fuxico",
+      "canal": "email",
+      "direcao": "recebida",
+      "ocorrida_em": "2027-01-11T13:00:00Z",
+      "resumo": "Pediu ajuste na cor do copo."
+    }
+  },
+  "invalido": {
+    "ids": {
+      "interacao_origem_id": "msg-1"
+    },
+    "dados": {
+      "origem_sistema": "hello",
+      "canal": "telefone",
+      "direcao": "recebida",
+      "ocorrida_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.canal: ligacao telefonica vai por ligacao.registrada"
+}

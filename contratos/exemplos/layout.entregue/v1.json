@@ -1,0 +1,28 @@
+{
+  "tipo": "layout.entregue",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "layout_id": "lay-1",
+      "gifts_orcamento_id": "00000003-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "situacao": "revisado",
+      "entregue_em": "2027-01-11T13:00:00Z",
+      "ciclo": 1,
+      "orcamento_numero": "O-88"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "layout_id": "lay-1"
+    },
+    "dados": {
+      "situacao": "revisado",
+      "entregue_em": "2027-01-11T13:00:00Z",
+      "ciclo": 0
+    }
+  },
+  "por_que_invalido": "dados.ciclo: a primeira entrega e o ciclo 1"
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.dados_incompletos/v1",
+  "title": "Falta dado para formalizar o pedido",
+  "description": "Regra 12: abre \"Completar dados de faturamento e entrega\" (4 horas uteis). Diz por que pedido.formalizado@2 ainda nao saiu, em vez de o pedido parar calado. Fecha com pedido.formalizado.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor"
+        },
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "pedido_numero",
+        "verificado_em",
+        "faltas"
+      ],
+      "properties": {
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verificado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "faltas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cnpj",
+              "inscricao_estadual",
+              "endereco_entrega",
+              "endereco_cobranca",
+              "contato",
+              "vendedor",
+              "prazo",
+              "item_sem_produto",
+              "modo_fiscal",
+              "prova_do_aceite"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

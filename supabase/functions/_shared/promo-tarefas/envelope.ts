@@ -96,6 +96,14 @@ export const APELIDOS_DE_ID: Readonly<Record<string, string>> = {
  * Troca o nome curto pelo universal. Se o universal já veio no corpo, ele
  * manda e o curto é descartado (não há como gravar dois valores no mesmo id).
  */
+/**
+ * Os mesmos ids com os apelidos preservados ao lado do universal: é o que a
+ * regra recebe, para quem publicou como `pedido_id` continuar funcionando.
+ */
+export function idsParaAsRegras(ids: Record<string, string>): Record<string, string> {
+  return { ...normalizarIds(ids), ...ids };
+}
+
 export function normalizarIds(ids: Record<string, string>): Record<string, string> {
   const saida: Record<string, string> = {};
   for (const [nome, valor] of Object.entries(ids)) {

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/acesso.revogar/v1",
+  "title": "Central de Acessos manda revogar acesso (RB-161: em menos de 5 min)",
+  "description": "Evento 47 da matriz de integracoes. Dono: Departamento_Pessoal_V3.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "dp_colaborador_id"
+      ],
+      "properties": {
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_cargo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_departamento_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "sistema",
+        "vigencia"
+      ],
+      "properties": {
+        "sistema": {
+          "type": "string",
+          "minLength": 1,
+          "description": "qual sistema do ecossistema"
+        },
+        "perfil": {
+          "type": "string",
+          "minLength": 1,
+          "description": "papel dentro do sistema"
+        },
+        "vigencia": {
+          "type": "object",
+          "required": [
+            "inicio"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "inicio": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "fim": {
+              "type": "string",
+              "format": "date-time",
+              "description": "nulo = sem prazo"
+            }
+          }
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

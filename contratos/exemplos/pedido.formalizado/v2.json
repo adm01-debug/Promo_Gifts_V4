@@ -1,0 +1,122 @@
+{
+  "tipo": "pedido.formalizado",
+  "versao": 2,
+  "valido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "singu_empresa_id": "00000002-0000-4000-8000-000000000000",
+      "singu_contato_id": "00000001-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000",
+      "gifts_orcamento_id": "00000003-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "numero": "C1-597",
+      "formalizado_em": "2027-01-11T13:00:00Z",
+      "meio": "email_resposta",
+      "email_corporativo": true,
+      "tipo": "padrao",
+      "valor_total": 12500.5,
+      "valor_frete": 350,
+      "cliente": {
+        "razao_social": "Empresa Exemplo Ltda",
+        "cnpj": "00000000000000",
+        "inscricao_estadual": "ISENTO"
+      },
+      "pagamento": {
+        "condicao": "50% no pedido e saldo em 28 dias",
+        "forma": "boleto",
+        "sinal_percentual": 50
+      },
+      "prazo": {
+        "entrega_prometida_ate": "2027-02-05",
+        "dias_uteis_prometidos": 18,
+        "despacho_limite_sugerido": "2027-02-01",
+        "prioridade": "normal"
+      },
+      "entregas": [
+        {
+          "entrega_ref": "1",
+          "logradouro": "Rua Exemplo",
+          "numero": "100",
+          "bairro": "Centro",
+          "cidade": "Sao Paulo",
+          "uf": "SP",
+          "cep": "01000000"
+        }
+      ],
+      "itens": [
+        {
+          "champions_item_id": "00000051-0000-4000-8000-000000000000",
+          "gifts_produto_id": "00000061-0000-4000-8000-000000000000",
+          "nome": "Copo termico 473 ml",
+          "sku": "CT-473",
+          "cor": "Preto",
+          "fornecimento": "liso",
+          "quantidade": 300,
+          "valor_unitario": 32.5,
+          "personalizacoes": [
+            {
+              "tecnica": "Laser",
+              "local": "Frente",
+              "quantidade": 300
+            }
+          ]
+        },
+        {
+          "champions_item_id": "00000052-0000-4000-8000-000000000000",
+          "gifts_produto_id": "00000062-0000-4000-8000-000000000000",
+          "nome": "Caderno sob medida",
+          "fornecimento": "fabricado",
+          "quantidade": 100,
+          "valor_unitario": 24
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "singu_empresa_id": "00000002-0000-4000-8000-000000000000",
+      "singu_contato_id": "00000001-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000",
+      "gifts_orcamento_id": "00000003-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "numero": "C1-597",
+      "formalizado_em": "2027-01-11T13:00:00Z",
+      "meio": "email_resposta",
+      "email_corporativo": true,
+      "tipo": "padrao",
+      "valor_total": 12500.5,
+      "valor_frete": 350,
+      "cliente": {
+        "razao_social": "Empresa Exemplo Ltda",
+        "cnpj": "00000000000000",
+        "inscricao_estadual": "ISENTO"
+      },
+      "pagamento": {
+        "condicao": "50% no pedido e saldo em 28 dias",
+        "forma": "boleto",
+        "sinal_percentual": 50
+      },
+      "prazo": {
+        "entrega_prometida_ate": "2027-02-05",
+        "dias_uteis_prometidos": 18,
+        "despacho_limite_sugerido": "2027-02-01",
+        "prioridade": "normal"
+      },
+      "entregas": [
+        {
+          "entrega_ref": "1",
+          "logradouro": "Rua Exemplo",
+          "numero": "100",
+          "bairro": "Centro",
+          "cidade": "Sao Paulo",
+          "uf": "SP",
+          "cep": "01000000"
+        }
+      ]
+    }
+  },
+  "por_que_invalido": "dados.itens: pedido sem item obriga cada setor a redigitar"
+}

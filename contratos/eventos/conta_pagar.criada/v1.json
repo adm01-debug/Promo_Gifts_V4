@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/conta_pagar.criada/v1",
+  "title": "O Finance abriu a conta a pagar da parcela (gancho da tarefa \"Pagar fornecedor\")",
+  "description": "Evento 46 da matriz (gatilho -> tarefa, DD-88). Dono: Promo_Finance_V2. Sai uma vez por parcela quando `pagamento.solicitado` do Supply vira conta a pagar. Conferido contra o produtor em producao: Promo_Finance_V2/supabase/migrations/20261214100100_recebe_pagamento_solicitado.sql:570-580 (publish) e :551-580 (tabela pagamento_solicitado_parcelas, que da a nulabilidade de cada campo).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "OC do Supply que pediu o pagamento; e por ele que o Supply reencontra a conta."
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "conta_pagar_id",
+        "parcela",
+        "total_parcelas",
+        "gatilho",
+        "liberada",
+        "valor",
+        "credito_abatido",
+        "empresa_id",
+        "fornecedor_id",
+        "pendencias"
+      ],
+      "properties": {
+        "conta_pagar_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Linha de public.contas_pagar no Finance."
+        },
+        "parcela": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_parcelas": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gatilho": {
+          "type": "string",
+          "enum": [
+            "entrada",
+            "triagem_aprovada",
+            "recebimento_conferido",
+            "coleta_liberada"
+          ],
+          "description": "O que destrava o pagamento desta parcela. Mesmo dominio do CHECK da coluna gatilho."
+        },
+        "liberada": {
+          "type": "boolean",
+          "description": "true quando ja pode pagar (entrada, ou o evento do gatilho ja tinha chegado)."
+        },
+        "valor": {
+          "type": "number",
+          "minimum": 0,
+          "description": "O que sobra a pagar depois do credito do fornecedor; 0 quando o credito quitou a parcela."
+        },
+        "credito_abatido": {
+          "type": "number",
+          "minimum": 0
+        },
+        "empresa_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Empresa pagadora no Finance, resolvida pelo CNPJ do evento."
+        },
+        "fornecedor_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Fornecedor no Finance; o produtor cadastra na hora quando o CNPJ ainda nao existe."
+        },
+        "pendencias": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "O que falta para pagar com seguranca (ex.: chave_pix_validada_ausente, banco_pagador_ausente). Lista vazia quando nao falta nada."
+        },
+        "prioridade": {
+          "type": "string",
+          "enum": [
+            "urgente",
+            "diaria"
+          ],
+          "description": "Ausente quando o pedido do Supply nao trouxe."
+        },
+        "solicitante_supply_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Usuario do Supply que pediu. Quem pede nao aprova. Ausente quando o pedido nao trouxe."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

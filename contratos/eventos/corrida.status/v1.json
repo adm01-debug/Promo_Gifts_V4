@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/corrida.status/v1",
+  "title": "A corrida andou",
+  "description": "Evento 19 da matriz, volta. Formato do produtor que ja existe no Lalamove (supabase/functions/_shared/corridaEventos.ts), com o que faltava: ids do Loggi, custo e placa para a portaria. Cancelada, recusada ou expirada = corrida devolvida: o Loggi pede de novo com outro loggi_corrida_id. pedido_id em ids vira champions_pedido_id na entrada.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "lalamove_corrida_id"
+      ],
+      "properties": {
+        "loggi_corrida_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do pedido de corrida no Loggi"
+        },
+        "lalamove_corrida_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_coleta_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loggi_entrega_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_devolucao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lalamove_order_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero da corrida no aplicativo"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "corrida_id",
+        "status",
+        "atualizado_em"
+      ],
+      "properties": {
+        "corrida_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ASSIGNING_DRIVER",
+            "ON_GOING",
+            "PICKED_UP",
+            "COMPLETED",
+            "CANCELED",
+            "CANCELLED",
+            "REJECTED",
+            "EXPIRED"
+          ],
+          "description": "status do aplicativo, sem traduzir"
+        },
+        "atualizado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status_anterior": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "lalamove_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "motorista_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "motivo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "pedido_origem_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "custo": {
+          "type": "number",
+          "minimum": 0,
+          "description": "valor cobrado; presente a partir de COMPLETED"
+        },
+        "motorista_primeiro_nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "veiculo_placa": {
+          "type": "string",
+          "minLength": 1,
+          "description": "para a portaria liberar a entrada"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

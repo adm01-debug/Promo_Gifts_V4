@@ -1,0 +1,40 @@
+{
+  "tipo": "pedido.completo",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "estoki_expedicao_id": "exp-1"
+    },
+    "dados": {
+      "remessa_id": "1",
+      "completo_em": "2027-01-11T13:00:00Z",
+      "entrega_total": true,
+      "pedido_numero": "C1-597",
+      "volumes": 6,
+      "peso_total_kg": 84.2,
+      "itens": [
+        {
+          "champions_item_id": "00000051-0000-4000-8000-000000000000",
+          "quantidade": 300
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "remessa_id": "1",
+      "completo_em": "2027-01-11T13:00:00Z",
+      "entrega_total": true,
+      "itens": [
+        {
+          "champions_item_id": "00000051-0000-4000-8000-000000000000"
+        }
+      ]
+    }
+  },
+  "por_que_invalido": "dados.itens[0].quantidade: a nota sai pela quantidade separada"
+}

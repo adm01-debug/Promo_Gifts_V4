@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pagamento.solicitado/v1",
+  "title": "Compras pede o pagamento do fornecedor ao Finance (o Supply pede, o Finance paga)",
+  "description": "Evento 16 da matriz de integracoes. Dono: Promo_Supply_V2. Conferido contra o produtor em producao: Promo_Supply_V2/supabase/migrations/20261207010000_supply_pede_pagamento_ao_finance.sql:323-363.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "compra",
+        "favorecido",
+        "empresa_pagadora",
+        "prioridade",
+        "solicitante_id",
+        "parcelas"
+      ],
+      "properties": {
+        "compra": {
+          "type": "object",
+          "required": [
+            "id",
+            "numero",
+            "valor_total",
+            "moeda"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "numero": {
+              "type": "string",
+              "minLength": 1
+            },
+            "valor_total": {
+              "type": "number"
+            },
+            "moeda": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quantidade_total": {
+              "type": "number",
+              "minimum": 0,
+              "description": "0.23.3: pecas da compra, maior que zero; sem ela o Finance retem o saldo (nao sabe se a compra esta completa)"
+            }
+          },
+          "additionalProperties": true
+        },
+        "favorecido": {
+          "type": "object",
+          "required": [
+            "tipo",
+            "fornecedor_id"
+          ],
+          "properties": {
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "fornecedor"
+              ]
+            },
+            "fornecedor_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "cnpj": {
+              "type": "string",
+              "minLength": 1
+            },
+            "razao_social": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true,
+          "description": "Por referencia ao cadastro: chave PIX e conta saem do cadastro validado do Singu, nunca deste evento (A10/DD-43)."
+        },
+        "empresa_pagadora": {
+          "type": "object",
+          "required": [
+            "tenant_id"
+          ],
+          "properties": {
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "cnpj": {
+              "type": "string",
+              "minLength": 1
+            },
+            "razao_social": {
+              "type": "string",
+              "minLength": 1
+            },
+            "empresa_codigo": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true
+        },
+        "prioridade": {
+          "type": "string",
+          "enum": [
+            "urgente",
+            "diaria"
+          ]
+        },
+        "solicitante_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Quem pede nao aprova: o Finance recusa a aprovacao deste usuario."
+        },
+        "parcelas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "parcela",
+              "idempotency_key",
+              "pagamento_id",
+              "numero",
+              "percentual",
+              "valor",
+              "gatilho",
+              "vencimento"
+            ],
+            "properties": {
+              "parcela": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "description": "<pedido_id>:<parcela>; e a trava contra pagar a mesma parcela 2x"
+              },
+              "pagamento_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "id da linha de pagamentos no Supply"
+              },
+              "numero": {
+                "type": "string",
+                "minLength": 1
+              },
+              "percentual": {
+                "type": "number"
+              },
+              "valor": {
+                "type": "number"
+              },
+              "gatilho": {
+                "type": "string",
+                "enum": [
+                  "entrada",
+                  "triagem_aprovada",
+                  "recebimento_conferido",
+                  "coleta_liberada"
+                ]
+              },
+              "vencimento": {
+                "type": "string",
+                "minLength": 1,
+                "description": "data (AAAA-MM-DD); o produtor preenche quando o pedido nao traz"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "banco_pagador": {
+          "type": "string",
+          "minLength": 1
+        },
+        "centro_custo": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "forma_pagamento": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

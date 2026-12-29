@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/credito.solicitado/v1",
+  "title": "O pedido precisa da analise de credito antes de formalizar",
+  "description": "Evento 10 da matriz. Regra do dono (15/12/2026): todo pedido passa pelo credito antes da formalizacao. Hoje sai por porta propria (credito-solicitacao); este e o formato para trazer ao kit. Cada nova analise do mesmo pedido tem champions_credito_id novo. Regra 9: \"Analisar credito\", 2 horas uteis.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "champions_credito_id",
+        "singu_empresa_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_credito_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id desta solicitacao"
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "vendedor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "pedido_numero",
+        "valor_total",
+        "solicitado_em"
+      ],
+      "properties": {
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valor_total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "solicitado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cnpj": {
+          "type": "string",
+          "minLength": 14
+        },
+        "razao_social": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primeira_compra": {
+          "type": "boolean"
+        },
+        "condicao_pretendida": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ex.: 50% no pedido e saldo em 28 dias"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -72,6 +72,19 @@ export function avisoDoEnvelopeV1(falta: string, remover_apos?: string): AvisoDe
   return { alvo: 'envelope@1', substituto: 2, motivo: falta, ...(remover_apos ? { remover_apos } : {}) };
 }
 
+/**
+ * No modo `transicao`, o envelope v1 é aceito mas avisado. `correlacao_id`
+ * ausente é o que distingue um v1 de um v2 completo. Null em `v1`/`v2`: ali a
+ * regra já é outra (aceita calada ou recusa).
+ */
+export function avisoDoEnvelopeSeTransicao(
+  opts: { modoEnvelope?: string; sunsetEnvelopeV1?: string },
+  correlacao_id: string | undefined,
+): AvisoDeDescontinuacao | null {
+  if (opts.modoEnvelope !== 'transicao' || correlacao_id) return null;
+  return avisoDoEnvelopeV1('correlacao_ausente', opts.sunsetEnvelopeV1);
+}
+
 function epoch(data: string): number {
   return Math.floor(Date.parse(`${data}T00:00:00Z`) / 1000);
 }
@@ -100,4 +113,31 @@ export function comAvisos(res: Response, avisos: AvisoDeDescontinuacao[]): Respo
   if (avisos.length === 0) return res;
   for (const [k, v] of Object.entries(cabecalhosDeDescontinuacao(avisos))) res.headers.set(k, v);
   return res;
+}
+
+/**
+ * Aplica na resposta, de uma vez, o que a malha cobra por uma versão que está
+ * saindo: registra no log da edge (é como o dono vê quem ainda não migrou) e
+ * põe `x-promo-descontinuado`/`Deprecation`/`Sunset`. O status e o corpo não
+ * mudam — é a compatibilidade retroativa.
+ *
+ * Vale também fora do modo `exigir`: o aviso não é cobrança de contrato, é
+ * recado para o remetente migrar antes da data.
+ */
+export function avisarDescontinuacao(opts: {
+  res: Response;
+  tipo: string;
+  versao: number;
+  registro?: Registro;
+  logErro?: (...args: unknown[]) => void;
+  /** Prefixo da linha de log; padrão `eventos-inbox`. */
+  edge?: string;
+  /** Outros avisos que valem na mesma resposta (ex.: envelope v1 em transição). */
+  avisosExtras?: AvisoDeDescontinuacao[];
+}): Response {
+  const aviso = avisoDoContrato(opts.tipo, opts.versao, opts.registro ?? REGISTRO);
+  const extras = opts.avisosExtras ?? [];
+  if (!aviso) return comAvisos(opts.res, extras);
+  (opts.logErro ?? console.error)(`${opts.edge ?? 'eventos-inbox'}: descontinuado ${aviso.alvo}`, opts.tipo, opts.versao);
+  return comAvisos(opts.res, [aviso, ...extras]);
 }

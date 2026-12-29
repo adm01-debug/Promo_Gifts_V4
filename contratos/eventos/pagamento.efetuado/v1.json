@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pagamento.efetuado/v1",
+  "title": "Parcela do fornecedor paga: o Supply para de cobrar e a compra anda",
+  "description": "Evento 16 da matriz de integracoes. Dono: Promo_Finance_V2.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_fornecedor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finance_titulo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "parcela_numero",
+        "pagamento_id",
+        "valor",
+        "comprovante"
+      ],
+      "properties": {
+        "parcela_numero": {
+          "type": "integer"
+        },
+        "pagamento_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "id do pagamento no Finance"
+        },
+        "valor": {
+          "type": "number"
+        },
+        "comprovante": {
+          "type": "string",
+          "minLength": 1,
+          "description": "link do comprovante no armazenamento do Finance"
+        },
+        "pago_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "chave_pix_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "qual chave validada do Singu foi usada (DD-43)"
+        },
+        "compra_numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "numero da compra (OC) como as pessoas falam, para o titulo da tarefa"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

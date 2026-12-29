@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/pedido.formalizado/v1",
+  "title": "Venda fechada: o cliente deu o de acordo por e-mail",
+  "description": "Evento 9 da matriz. Dono: Promo_Champions_V2.1. Regra do dono (14/12/2026) e DD-20: venda fechada e sempre por e-mail.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_pedido_id",
+        "singu_empresa_id",
+        "singu_contato_id"
+      ],
+      "properties": {
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_sdr_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "colaboradores.id (DP V3) do SDR que originou a venda; ausente quando nao houve SDR. O Fator X credita tokens de IA tambem a ele (dp_colaborador_id segue sendo o vendedor)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "formalizado_em",
+        "meio"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formalizado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "meio": {
+          "type": "string",
+          "enum": [
+            "email_link",
+            "email_resposta",
+            "email_anexado"
+          ],
+          "description": "regra do dono (14/12/2026) e DD-20: venda fechada e sempre por e-mail; WhatsApp nao formaliza"
+        },
+        "email_corporativo": {
+          "type": "boolean",
+          "description": "false exige liberacao do coordenador comercial (DD-20)"
+        },
+        "valor_total": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

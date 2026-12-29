@@ -1,0 +1,43 @@
+{
+  "tipo": "devolucao.solicitada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "champions_devolucao_id": "dev-1",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "solicitada_em": "2027-01-11T13:00:00Z",
+      "total": false,
+      "motivo_codigo": "erro_gravacao",
+      "desfecho_pedido": "reposicao",
+      "coletar": true,
+      "itens": [
+        {
+          "champions_item_id": "00000051-0000-4000-8000-000000000000",
+          "quantidade": 20
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "champions_devolucao_id": "dev-1",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "pedido_numero": "C1-597",
+      "solicitada_em": "2027-01-11T13:00:00Z",
+      "total": false,
+      "motivo_codigo": "nao gostou",
+      "itens": [
+        {
+          "champions_item_id": "00000051-0000-4000-8000-000000000000",
+          "quantidade": 20
+        }
+      ]
+    }
+  },
+  "por_que_invalido": "dados.motivo_codigo: motivo so da lista, para medir a causa"
+}

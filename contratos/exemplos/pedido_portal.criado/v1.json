@@ -1,0 +1,49 @@
+{
+  "tipo": "pedido_portal.criado",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "portal_pedido_id": "00000070-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "portal": "sicoob",
+      "numero": "SIC-120",
+      "criado_em": "2027-01-11T13:00:00Z",
+      "valor_total": 3900,
+      "cooperativa": {
+        "razao_social": "Cooperativa Exemplo",
+        "cnpj": "00000000000000"
+      },
+      "itens": [
+        {
+          "portal_item_id": "1",
+          "sku": "CT-473",
+          "nome": "Copo termico",
+          "quantidade": 120,
+          "valor_unitario": 32.5
+        }
+      ]
+    }
+  },
+  "invalido": {
+    "ids": {
+      "portal_pedido_id": "00000070-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "portal": "sicoob",
+      "numero": "SIC-120",
+      "criado_em": "2027-01-11T13:00:00Z",
+      "valor_total": 3900,
+      "itens": [
+        {
+          "portal_item_id": "1",
+          "sku": "CT-473",
+          "nome": "Copo termico",
+          "quantidade": 120,
+          "valor_unitario": 32.5
+        }
+      ]
+    }
+  },
+  "por_que_invalido": "dados.cooperativa: sem ela o Champions nao sabe para quem e o pedido"
+}

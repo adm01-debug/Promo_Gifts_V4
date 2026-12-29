@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/orcamento.enviado/v1",
+  "title": "Orcamento enviado ao cliente pelo Gifts (WhatsApp, e-mail ou os dois) e espelhado no Champions",
+  "description": "Evento 7 da matriz. Dono: Promo_Gifts_V4 (decisao do dono em 14/12/2026: o envio e feito no Gifts; o Champions espelha para follow-up, cadencia e conversao em venda; o Singu registra no historico).",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "gifts_orcamento_id",
+        "singu_empresa_id"
+      ],
+      "properties": {
+        "gifts_orcamento_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_cadencia_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "cadencia de follow-up escolhida pelo vendedor entre as pre-configuradas no Champions (decisao do dono, 14/12/2026); ausente = Champions aplica a padrao e abre tarefa para o vendedor escolher"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "numero",
+        "canais",
+        "enviado_em"
+      ],
+      "properties": {
+        "numero": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ORC-..."
+        },
+        "canais": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "email"
+            ]
+          },
+          "description": "regra do dono (14/12/2026): orcamento sai por WhatsApp, e-mail ou os dois"
+        },
+        "enviado_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validade": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valor_total": {
+          "type": "number"
+        },
+        "frete": {
+          "type": "object",
+          "description": "frete do orcamento conforme a politica de frete ao cliente (15/12/2026), em reais; opcional",
+          "properties": {
+            "estimado": {
+              "type": "number",
+              "minimum": 0,
+              "description": "custo de frete estimado no orcamento"
+            },
+            "cobrado": {
+              "type": "number",
+              "minimum": 0,
+              "description": "parte do frete cobrada do cliente"
+            },
+            "assumido": {
+              "type": "number",
+              "minimum": 0,
+              "description": "parte do frete que a Promo absorve"
+            },
+            "champions_frete_avaliacao_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "registro da politica de frete aplicada, no Champions"
+            }
+          },
+          "additionalProperties": false
+        },
+        "prazo": {
+          "type": "object",
+          "description": "prazo de entrega prometido no orcamento conforme a politica de prazo (15/12/2026), em dias uteis; opcional",
+          "properties": {
+            "dias_uteis_min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dias_uteis_max": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "champions_prazo_avaliacao_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "registro da politica de prazo aplicada, no Champions"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

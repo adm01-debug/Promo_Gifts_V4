@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/compra.encerrada/v1",
+  "title": "Compras fechou a compra com menos pecas do que comprou, ou cancelou",
+  "description": "Do Supply, um por compra. O Finance libera o saldo pelas pecas aceitas, em vez de reter para sempre a parcela de uma compra que nao vai completar; o Estoki e o Loggi param de esperar o que nao vem. Compra cancelada usa este mesmo aviso, com quantidade_final zero: nao existe compra.cancelada. Quando a causa foi o cliente cancelar o pedido, leva ids.champions_cancelamento_id (o do pedido.cancelado). Nao sai quando a resposta de Compras foi nao_deu_para_parar, porque a mercadoria ainda vem. quantidade_final vai de 0 ate quantidade_total. Preco: preco_unitario quando todas as pecas custam o mesmo, itens quando ha precos diferentes (as somas fecham com o total e o final). itens[].champions_item_id e obrigatorio quando a compra tem mais de um item: sem ele o Estoki nao sabe qual lote deixou de esperar. O kit confere so os tipos: as contas, o item e o segundo encerramento da mesma compra sao conferidos por quem recebe.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "supply_pedido_compra_id"
+      ],
+      "properties": {
+        "supply_pedido_compra_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "champions_cancelamento_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "so quando a causa foi o cancelamento do pedido pelo cliente"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "quantidade_total",
+        "quantidade_final",
+        "motivo"
+      ],
+      "properties": {
+        "quantidade_total": {
+          "type": "number",
+          "minimum": 0,
+          "description": "pecas compradas; maior que zero, na mesma unidade do Estoki"
+        },
+        "quantidade_final": {
+          "type": "number",
+          "minimum": 0,
+          "description": "pecas aceitas"
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "por que fechou com menos; sem dado de pessoa"
+        },
+        "preco_unitario": {
+          "type": "number",
+          "minimum": 0
+        },
+        "compra_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "quantidade_comprada",
+              "quantidade_aceita",
+              "preco_unitario"
+            ],
+            "properties": {
+              "quantidade_comprada": {
+                "type": "number",
+                "minimum": 0
+              },
+              "quantidade_aceita": {
+                "type": "number",
+                "minimum": 0
+              },
+              "preco_unitario": {
+                "type": "number",
+                "minimum": 0
+              },
+              "champions_item_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "o mesmo de compra.emitida"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

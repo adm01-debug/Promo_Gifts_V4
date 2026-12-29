@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/ligacao.registrada/v1",
+  "title": "O Hello encerrou uma ligacao",
+  "description": "Fora da matriz (evento_matriz 0). Dono: Hello_V3. Nasce no fim de toda ligacao: feita ou recebida, atendida ou perdida. O Singu guarda no historico do contato (DD-45); o sistema que pediu a ligacao por deep link (/calls?tel=&origem=&ref=) recebe o que aconteceu com o registro dele.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "hello_call_session_id"
+      ],
+      "properties": {
+        "hello_call_session_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "linha de public.call_sessions no Hello"
+        },
+        "origem_registro_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "o `ref` do deep link: id do registro no sistema de origem (contato, O.S., pedido)"
+        },
+        "singu_contato_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hello_contact_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "telefone",
+        "origem_sistema",
+        "status"
+      ],
+      "properties": {
+        "telefone": {
+          "type": "string",
+          "minLength": 8,
+          "description": "numero discado, so digitos"
+        },
+        "origem_sistema": {
+          "type": "string",
+          "enum": [
+            "singu",
+            "champions",
+            "supply",
+            "finance",
+            "dp",
+            "loggi",
+            "lalamove",
+            "estoki",
+            "zapp",
+            "gifts",
+            "hello"
+          ],
+          "description": "quem pediu a ligacao: a lista ORIGENS do receptor do Hello, ou `hello` quando a ligacao foi discada ou recebida direto no Hello"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "missed",
+            "abandoned"
+          ],
+          "description": "desfecho gravado em call_sessions.status"
+        },
+        "direcao": {
+          "type": "string",
+          "enum": [
+            "inbound",
+            "outbound"
+          ]
+        },
+        "duracao_segundos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "agente": {
+          "type": "string",
+          "minLength": 1,
+          "description": "nome de quem atendeu no Hello"
+        },
+        "iniciada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "encerrada_em": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

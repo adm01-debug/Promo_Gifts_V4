@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/comissao.apurada/v1",
+  "title": "Comissao de um pedido calculada, firmada ou estornada",
+  "description": "Evento 32 da matriz. Regras do dono (14 e 15/12/2026): nasce provisoria na formalizacao, firma 15 dias depois do pedido, e estornada no cancelamento ou devolucao total; paga pela folha. O DP so lanca situacao = firme. Um aviso por pessoa: closer e SDR nunca somados no mesmo. O percentual vem do DP. Valor de remuneracao: nao ecoar em log nem em tela de outra pessoa.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "champions_comissao_id",
+        "champions_pedido_id",
+        "dp_colaborador_id"
+      ],
+      "properties": {
+        "champions_comissao_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "champions_pedido_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "quem recebe"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "papel",
+        "situacao",
+        "percentual",
+        "base_calculo",
+        "valor",
+        "apurada_em"
+      ],
+      "properties": {
+        "papel": {
+          "type": "string",
+          "enum": [
+            "closer",
+            "sdr"
+          ]
+        },
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "provisoria",
+            "firme",
+            "estornada"
+          ]
+        },
+        "percentual": {
+          "type": "number",
+          "minimum": 0
+        },
+        "base_calculo": {
+          "type": "number",
+          "minimum": 0
+        },
+        "valor": {
+          "type": "number",
+          "minimum": 0,
+          "description": "sempre positivo; estornada = valor a retirar"
+        },
+        "apurada_em": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "firme_em": {
+          "type": "string",
+          "format": "date"
+        },
+        "primeira_compra": {
+          "type": "boolean"
+        },
+        "pedido_numero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motivo_codigo": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

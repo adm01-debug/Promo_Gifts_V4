@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/ferias.solicitada/v1",
+  "title": "O colaborador pediu ferias",
+  "description": "Dono: Departamento_Pessoal_V3 (gatilho em ferias, 20261220180000). Ainda nao vale: o kit nao muda a disponibilidade. dados traz tambem o recorte de colaborador.atualizado, com status SENDO o das ferias: nunca aplicar este status ao cadastro da pessoa. motivo e texto livre do RH: nao mostrar nem guardar fora do DP.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "dp_ferias_id",
+        "dp_colaborador_id"
+      ],
+      "properties": {
+        "dp_ferias_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_periodo_aquisitivo_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "ferias_id",
+        "colaborador_id",
+        "data_inicio",
+        "data_fim",
+        "ocorrido_em"
+      ],
+      "properties": {
+        "ferias_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "colaborador_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "data_inicio": {
+          "type": "string",
+          "format": "date"
+        },
+        "data_fim": {
+          "type": "string",
+          "format": "date"
+        },
+        "dias_gozo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "solicitada",
+            "em_analise",
+            "pendente_aprovacao",
+            "aprovada",
+            "rejeitada",
+            "cancelada",
+            "agendada",
+            "em_gozo",
+            "em_andamento",
+            "concluida",
+            "vencida"
+          ],
+          "description": "situacao das FERIAS, nao da pessoa"
+        },
+        "cancelado": {
+          "type": "boolean"
+        },
+        "ocorrido_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ordena dois avisos das mesmas ferias"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/fornecedor.cadastro.alterado/v1",
+  "title": "O cadastro de quem a empresa paga mudou",
+  "description": "Do Singu, dono do cadastro, para o Finance: so fornecedor, prestador e transportadora, e so o que quem paga precisa. empresa.criada e empresa.atualizada saem para todas as empresas, clientes inclusive, e nao servem para isto. Versao mais velha que chega depois nao desfaz a nova. A carga inicial usa este mesmo aviso. CPF e e-mail nao vao; CNPJ incompleto tambem nao.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_empresa_id"
+      ],
+      "properties": {
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "nome",
+        "papeis",
+        "situacao",
+        "versao_registro",
+        "alterado_em"
+      ],
+      "properties": {
+        "nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "razao_social": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cnpj": {
+          "type": "string",
+          "minLength": 14,
+          "description": "14 caracteres sem pontuacao; aceita o CNPJ com letras. Ausente quando a empresa nao tem um completo"
+        },
+        "papeis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fornecedor",
+              "prestador",
+              "transportadora"
+            ]
+          },
+          "description": "sem repetir; lista vazia quando deixou de ser"
+        },
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "ativo",
+            "inativo",
+            "suspenso",
+            "arquivado",
+            "deixou_de_ser_fornecedor"
+          ]
+        },
+        "substituida_por": {
+          "type": "string",
+          "minLength": 1,
+          "description": "singu_empresa_id que ficou, quando duas empresas foram juntadas"
+        },
+        "versao_registro": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "conta os avisos desta empresa; nao e a versao da tabela de empresas"
+        },
+        "alterado_em": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

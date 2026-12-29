@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/comissao.percentual.definido/v1",
+  "title": "Percentual de comissao que vale para um colaborador, com vigencia",
+  "description": "Fora da matriz (acrescimo de 26/12/2026). Dono: Departamento_Pessoal_V3, que resolve a ordem pessoa > cargo > padrao e manda o resultado pronto. Publicar quando uma regra nasce, encerra ou e cancelada, quando o padrao muda, na troca de cargo e na admissao; e uma vez por colaborador ativo na carga inicial. Vale o de definido_em mais novo, para vendas a partir de vigencia_inicio. Comissao ja aprovada ou paga nao muda. Remuneracao: nao ecoar em log nem em tela de outra pessoa.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "dp_colaborador_id"
+      ],
+      "properties": {
+        "dp_colaborador_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "colaboradores.id (DP V3) de quem recebe"
+        },
+        "dp_empresa_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dp_comissao_regra_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a regra que venceu; ausente quando vale o padrao"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "percentual",
+        "vigencia_inicio",
+        "origem",
+        "definido_em"
+      ],
+      "properties": {
+        "percentual": {
+          "type": "number",
+          "minimum": 0,
+          "description": "4 = 4%"
+        },
+        "vigencia_inicio": {
+          "type": "string",
+          "format": "date"
+        },
+        "vigencia_fim": {
+          "type": "string",
+          "format": "date",
+          "description": "ultimo dia, inclusive; ausente = sem fim"
+        },
+        "origem": {
+          "type": "string",
+          "enum": [
+            "pessoa",
+            "cargo",
+            "padrao_empresa",
+            "padrao_sistema"
+          ]
+        },
+        "definido_em": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

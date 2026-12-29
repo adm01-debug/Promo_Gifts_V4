@@ -1,0 +1,29 @@
+{
+  "tipo": "primeira_peca.decidida",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "primeira_peca_id": "00000080-0000-4000-8000-000000000000",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_item_id": "00000051-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "aprovador": "design",
+      "decisao": "reprovada",
+      "decidida_em": "2027-01-11T13:00:00Z",
+      "motivo": "Gravacao fora do centro."
+    }
+  },
+  "invalido": {
+    "ids": {
+      "primeira_peca_id": "00000080-0000-4000-8000-000000000000",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_item_id": "00000051-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "decisao": "aprovada",
+      "decidida_em": "2027-01-11T13:00:00Z"
+    }
+  },
+  "por_que_invalido": "dados.aprovador: sem ele nao da para saber quem ainda falta"
+}

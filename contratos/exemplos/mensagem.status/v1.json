@@ -1,0 +1,29 @@
+{
+  "tipo": "mensagem.status",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "mensagem_id": "env-1",
+      "origem_registro_id": "toque-3",
+      "champions_cadencia_id": "cad-1"
+    },
+    "dados": {
+      "canal": "email",
+      "situacao": "aberta",
+      "ocorrida_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "champions"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "mensagem_id": "env-1"
+    },
+    "dados": {
+      "canal": "sms",
+      "situacao": "lida",
+      "ocorrida_em": "2027-01-11T13:00:00Z",
+      "origem_sistema": "champions"
+    }
+  },
+  "por_que_invalido": "dados.situacao: \"lida\" nao existe; use aberta"
+}

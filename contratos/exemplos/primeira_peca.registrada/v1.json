@@ -1,0 +1,33 @@
+{
+  "tipo": "primeira_peca.registrada",
+  "versao": 1,
+  "valido": {
+    "ids": {
+      "primeira_peca_id": "00000080-0000-4000-8000-000000000000",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_item_id": "00000051-0000-4000-8000-000000000000",
+      "dp_colaborador_id": "00000010-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "origem": "gravacao",
+      "registrada_em": "2027-01-11T13:00:00Z",
+      "fotos": [
+        "primeira-peca/80/1.jpg"
+      ],
+      "item_nome": "Copo termico"
+    }
+  },
+  "invalido": {
+    "ids": {
+      "primeira_peca_id": "00000080-0000-4000-8000-000000000000",
+      "champions_pedido_id": "00000005-0000-4000-8000-000000000000",
+      "champions_item_id": "00000051-0000-4000-8000-000000000000"
+    },
+    "dados": {
+      "origem": "gravacao",
+      "registrada_em": "2027-01-11T13:00:00Z",
+      "fotos": []
+    }
+  },
+  "por_que_invalido": "dados.fotos: ninguem aprova peca sem foto"
+}

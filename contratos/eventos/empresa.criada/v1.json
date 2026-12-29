@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promo-tarefas/contratos/eventos/empresa.criada/v1",
+  "title": "Singu cadastrou uma empresa (evento #3)",
+  "description": "Dono: Singu_V2 (tabela companies, gatilho AFTER INSERT z_eventos_cadastro_companies). Sai uma vez por empresa nova, com chave empresa:<id>:criada. NAO sai para carga em massa (importacao_bitrix preenchida ou app.bulk_import_mode ligado) nem para linha que ja nasce apagada. Conferido contra o produtor: Singu_V2/supabase/migrations/20261209190000_barramento_produtor_cadastro.sql — recorte em :86-119 (fn_evento_empresa_dados) e publicacao em :199-205. Nao leva inteligencia interna (DISC/VAK, lead_score, notas). O produtor passa o recorte por jsonb_strip_nulls: campo nulo na tabela NAO vem no evento (chave ausente), por isso so e `required` o que o banco garante nao-nulo. `dados` fica aberto para o Singu acrescentar campo sem subir versao.",
+  "type": "object",
+  "required": [
+    "ids",
+    "dados"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ids": {
+      "type": "object",
+      "required": [
+        "singu_empresa_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "singu_empresa_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "companies.id no Singu."
+        }
+      }
+    },
+    "dados": {
+      "type": "object",
+      "required": [
+        "nome_crm",
+        "versao_registro"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "cnpj": {
+          "type": "string",
+          "description": "companies.cnpj so com digitos (o produtor tira a pontuacao); ausente quando vazio."
+        },
+        "cnpj_base": {
+          "type": "string",
+          "description": "companies.cnpj_base (raiz do CNPJ)."
+        },
+        "razao_social": {
+          "type": "string",
+          "description": "companies.razao_social."
+        },
+        "nome_fantasia": {
+          "type": "string",
+          "description": "companies.nome_fantasia."
+        },
+        "nome_crm": {
+          "type": "string",
+          "description": "companies.nome_crm; coluna NOT NULL, sempre presente."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ativo",
+            "inativo",
+            "suspenso"
+          ],
+          "description": "companies.status; mesmo dominio do enum company_status."
+        },
+        "ramo_atividade": {
+          "type": "string",
+          "description": "companies.ramo_atividade."
+        },
+        "grupo_economico": {
+          "type": "string",
+          "description": "companies.grupo_economico (nome)."
+        },
+        "grupo_economico_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "companies.grupo_economico_id."
+        },
+        "is_matriz": {
+          "type": "boolean",
+          "description": "companies.is_matriz."
+        },
+        "matriz_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "companies.matriz_id: companies.id da matriz."
+        },
+        "e_cliente": {
+          "type": "boolean",
+          "description": "companies.is_customer."
+        },
+        "e_fornecedor": {
+          "type": "boolean",
+          "description": "companies.is_supplier."
+        },
+        "e_transportadora": {
+          "type": "boolean",
+          "description": "companies.is_carrier."
+        },
+        "website": {
+          "type": "string",
+          "description": "companies.website."
+        },
+        "inscricao_estadual": {
+          "type": "string",
+          "description": "companies.inscricao_estadual."
+        },
+        "inscricao_municipal": {
+          "type": "string",
+          "description": "companies.inscricao_municipal."
+        },
+        "natureza_juridica": {
+          "type": "string",
+          "description": "companies.natureza_juridica (Receita Federal)."
+        },
+        "porte_rf": {
+          "type": "string",
+          "description": "companies.porte_rf (Receita Federal)."
+        },
+        "situacao_rf": {
+          "type": "string",
+          "description": "companies.situacao_rf (Receita Federal)."
+        },
+        "regime_tributario": {
+          "type": "string",
+          "description": "companies.regime_tributario."
+        },
+        "responsavel_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "companies.user_id: usuario do Singu (profiles.id) que responde pela empresa; ausente quando a empresa esta sem responsavel. NAO e o colaboradores.id do DP."
+        },
+        "criada_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "companies.created_at."
+        },
+        "atualizada_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "companies.updated_at."
+        },
+        "removida_em": {
+          "type": "string",
+          "format": "date-time",
+          "description": "companies.deleted_at; presente so quando a empresa foi apagada (soft delete)."
+        },
+        "versao_registro": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "companies.version (NOT NULL, monotonica): versao mais velha que chega depois nao desfaz a nova."
+        }
+      }
+    }
+  }
+}
