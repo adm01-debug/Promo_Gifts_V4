@@ -36,10 +36,18 @@ describe('ClientOverview360', () => {
     expect(screen.queryByText('Nunca comprou')).toBeNull();
   });
 
-  it('cliente sem pedidos mostra "Sem pedidos registrados"', () => {
+  it('cliente sem pedidos aponta o Promo Champions como fonte (E066)', () => {
     biMock.mockReturnValue(baseBI);
     render(<ClientOverview360 clientId="cli-1" />);
-    expect(screen.getByText('Sem pedidos registrados')).toBeInTheDocument();
+    // Selo do topo e legenda do LTV apontam a mesma fonte.
+    expect(screen.getAllByText(/Pedidos ficam no Promo Champions/)).toHaveLength(2);
     expect(screen.queryByText('Erro ao carregar pedidos')).toBeNull();
+  });
+
+  it('cliente sem pedidos não exibe R$ 0,00 como se fosse valor medido (E066)', () => {
+    biMock.mockReturnValue(baseBI);
+    render(<ClientOverview360 clientId="cli-1" />);
+    expect(screen.queryByText(/R\$\s*0,00/)).toBeNull();
+    expect(screen.getByText('Sem fonte de pedidos')).toBeInTheDocument();
   });
 });
