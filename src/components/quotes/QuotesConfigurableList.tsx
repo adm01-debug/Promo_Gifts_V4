@@ -175,7 +175,6 @@ export function QuotesConfigurableList({
     return () => io.disconnect();
   }, [uniqueQuotes.length, hasMore]);
 
-  // ── Visualizações pelo cliente (apenas página atual, performance) ──
   const selectablePaginatedQuotes = useMemo(
     () => paginatedQuotes.filter((q): q is Quote & { id: string } => Boolean(q.id)),
     [paginatedQuotes],
