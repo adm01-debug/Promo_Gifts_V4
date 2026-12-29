@@ -5,7 +5,6 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCredential } from "./credentials.ts";
 import { resolveTimeout, type ConnectionType } from "./connection-timeouts.ts";
 import { allowHttpFromEnv, assertSafeFetchTarget } from "./ssrf-guard.ts";
-import { CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK } from "../quote-sync-promo-champions/index.ts";
 
 export type { ConnectionType };
 export type TriggeredBy = "manual" | "cron" | "webhook";
@@ -165,7 +164,17 @@ export function validateUrlFormat(url: string, type: ConnectionType): string | n
 /** Tabela lida no ping: existir e responder com RLS fechada prova URL + chave. */
 const PING_TABLE = "companies";
 
-/** URL efetiva do webhook do Champions (cofre > padrão do projeto Champions). */
+/**
+ * Destino padrão do webhook do Champions (o mesmo que `quote-sync-promo-champions`
+ * usa). Declarado aqui em vez de importado porque aquele módulo chama Deno.serve
+ * no topo — importá-lo subiria um servidor dentro de qualquer função.
+ * Contrato: `supabase/functions/tests/champions-quote-sync-contrato.ts` prova que
+ * os dois apontam para o mesmo lugar.
+ */
+export const CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK =
+  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook";
+
+/** URL efetiva do webhook do Champions (config/cofre > padrão do projeto Champions). */
 export function resolveChampionsWebhookUrl(fromConfig?: string): string {
   return fromConfig || CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK;
 }
