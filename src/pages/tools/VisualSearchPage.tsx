@@ -30,7 +30,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { formatCurrency, formatCurrencyOrUnavailable } from '@/lib/format';
+import { formatCurrencyOrUnavailable } from '@/lib/format';
 import { validarImagem } from '@/lib/security/file-validation';
 import { cn } from '@/lib/utils';
 import { ExternalCategoryFilter } from '@/components/filters/ExternalCategoryFilter';

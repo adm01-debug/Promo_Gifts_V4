@@ -445,7 +445,7 @@ export function useGlobalSearch() {
       if (intent.type === 'quote' || intent.type === 'mixed') {
         try {
           // Orcamentos ficam no banco do app (nao no CRM externo); a RLS limita o escopo.
-          const safe = (v: string) => v.replace(/[%_\(),*"]/g, '').trim();
+          const safe = (v: string) => v.replace(/[%_(),*"]/g, '').trim();
           // ilike isolado so precisa remover curingas; virgula e parenteses fazem parte de nomes.
           const clientName = String(intent.filters.clientName ?? '')
             .replace(/[%_\\*]/g, '')
