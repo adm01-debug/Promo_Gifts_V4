@@ -28,10 +28,10 @@ Categorias: **public** = chamável sem JWT · **authenticated** = JWT válido ·
 | `elevenlabs-scribe-token` | Token temporário para ElevenLabs scribe |
 | `elevenlabs-tts` | TTS público via ElevenLabs |
 | `check-login` | Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn() |
-| `magazine-public-view` | Leitura por public_token publicado |
-| `magazine-public-react` | Reação anônima limitada por public_token |
-| `magazine-reader-state-read` | Estado anônimo pseudonimizado por token+fingerprint |
-| `magazine-reader-state-write` | Upsert anônimo pseudonimizado por token+fingerprint |
+| `magazine-public-view` | Desligada: responde 410 (link público da revista encerrado) |
+| `magazine-public-react` | Desligada: responde 410 (link público da revista encerrado) |
+| `magazine-reader-state-read` | Desligada: responde 410 (link público da revista encerrado) |
+| `magazine-reader-state-write` | Desligada: responde 410 (link público da revista encerrado) |
 
 ## Autenticadas (JWT válido, qualquer role) — 45
 
