@@ -17,6 +17,14 @@ export async function loadHandler(
   route: (call: Call) => unknown,
 ): Promise<{ handler: Handler; calls: Call[] }> {
   for (const [name, value] of Object.entries(env)) Deno.env.set(name, value);
+  // Mesmo escape do `fetch`: o SSRF guard resolve DNS com `Deno.resolveDns`, que
+  // também sai pela rede. Sem isto qualquer chamada externa mockada morre em
+  // "Host nao resolve" e o handler cai no 500 genérico.
+  Object.defineProperty(Deno, 'resolveDns', {
+    configurable: true,
+    writable: true,
+    value: () => Promise.resolve(['93.184.216.34']),
+  });
   const calls: Call[] = [];
   let handler: Handler | undefined;
   Object.defineProperty(Deno, 'serve', {

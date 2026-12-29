@@ -53,6 +53,11 @@ Deno.serve(async (req: Request) => {
   // dentro do try) para ficar acessível também no catch, que precisa
   // distinguir AbortError (timeout) de qualquer outra exceção.
   const aiTimeoutMs = 20_000;
+  // Reserva de cota (acquire_ai_quota) abre a linha em ai_usage_logs como
+  // router-pending. Sem passá-la adiante, logAiUsage insere OUTRA linha e o
+  // custo entra duas vezes no relatório, enquanto a reserva fica órfã contando
+  // contra o teto do usuário. Mesmo conserto de word-magic (2026-12-29).
+  let reservaDaCota: string | undefined;
   const logCall = (params: {
     status: 'success' | 'error';
     inputTokens?: number;
@@ -64,6 +69,7 @@ Deno.serve(async (req: Request) => {
       functionName: 'kit-ai-builder',
       model: MODEL,
       durationMs: Date.now() - startMs,
+      usageLogId: reservaDaCota,
       ...params,
     });
 
@@ -100,6 +106,7 @@ Deno.serve(async (req: Request) => {
         { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
+    reservaDaCota = quota.log_id;
 
     const systemPrompt = `Você é especialista em montagem de kits corporativos de brindes promocionais brasileiros.
 Receba a descrição do cliente e devolva sugestões objetivas de:
@@ -164,7 +171,11 @@ Use português do Brasil. Seja conciso e prático.`;
                     maxLength: 160,
                     description: 'Descrição comercial do kit, até 160 caracteres.',
                   },
-                  style_tag: { type: 'string', description: 'Estilo do kit em 1 palavra/expressão curta.' },
+                  style_tag: {
+                    type: 'string',
+                    maxLength: 40,
+                    description: 'Estilo do kit em 1 palavra/expressão curta.',
+                  },
                 },
                 required: [
                   'kit_type',
@@ -211,10 +222,19 @@ Use português do Brasil. Seja conciso e prático.`;
     }
 
     const aiJson = await aiRes.json();
+    // Resposta 200 do gateway já foi cobrada. Qualquer saída de erro daqui em diante
+    // precisa levar os tokens na mesma linha da reserva — senão o custo real do
+    // provedor some do painel e a reserva fecha sem número.
+    const tokens = extractTokensFromResponse(aiJson);
     const toolCall = aiJson?.choices?.[0]?.message?.tool_calls?.[0];
     const argsStr = toolCall?.function?.arguments;
     if (!argsStr) {
-      await logCall({ status: 'error', errorMessage: 'empty_tool_call' });
+      await logCall({
+        status: 'error',
+        errorMessage: 'empty_tool_call',
+        inputTokens: tokens.input,
+        outputTokens: tokens.output,
+      });
       return new Response(JSON.stringify({ error: 'Resposta vazia da IA' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -224,7 +244,12 @@ Use português do Brasil. Seja conciso e prático.`;
     try {
       rawSuggestion = JSON.parse(argsStr);
     } catch {
-      await logCall({ status: 'error', errorMessage: 'invalid_json_arguments' });
+      await logCall({
+        status: 'error',
+        errorMessage: 'invalid_json_arguments',
+        inputTokens: tokens.input,
+        outputTokens: tokens.output,
+      });
       return new Response(JSON.stringify({ error: 'Resposta da IA em formato inválido' }), {
         status: 502,
         headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
@@ -241,14 +266,18 @@ Use português do Brasil. Seja conciso e prático.`;
       console.warn('kit-ai-builder invalid model output', {
         issues: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')),
       });
-      await logCall({ status: 'error', errorMessage: 'schema_validation_failed' });
+      await logCall({
+        status: 'error',
+        errorMessage: 'schema_validation_failed',
+        inputTokens: tokens.input,
+        outputTokens: tokens.output,
+      });
       return new Response(JSON.stringify({ error: 'Resposta da IA não pôde ser validada' }), {
         status: 502,
         headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const tokens = extractTokensFromResponse(aiJson);
     await logCall({ status: 'success', inputTokens: tokens.input, outputTokens: tokens.output });
     return new Response(JSON.stringify({ suggestion: parsedSuggestion.data }), {
       status: 200,

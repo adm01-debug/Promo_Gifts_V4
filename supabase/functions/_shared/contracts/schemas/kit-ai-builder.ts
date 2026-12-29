@@ -58,6 +58,12 @@ export function truncateKitAiBuilderPresentationFields(raw: unknown): unknown {
   if (typeof draft.description === "string" && draft.description.length > 160) {
     draft.description = draft.description.slice(0, 160).trim();
   }
+  // style_tag é apresentação igual a title/description (mesmo argumento da etapa 2),
+  // mas ficou fora do truncamento — o modelo ignorava maxLength:40 e a sugestão
+  // inteira caía em 502 por causa de um rótulo de estilo.
+  if (typeof draft.style_tag === "string" && draft.style_tag.length > 40) {
+    draft.style_tag = draft.style_tag.slice(0, 40).trim();
+  }
   return draft;
 }
 
