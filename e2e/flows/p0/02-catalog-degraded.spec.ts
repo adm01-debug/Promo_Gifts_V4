@@ -19,6 +19,12 @@ import { test, expect } from "../../fixtures/test-base";
 import { Sel } from "../../fixtures/selectors";
 
 test.describe("P0 — Catálogo degradado", () => {
+  // O projeto `chromium-public` não carrega storageState, mas /produtos é rota
+  // protegida: sem sessão o guard redireciona para /login e o banner de
+  // degradação nunca é exercitado. Este describe passa a usar a sessão gravada
+  // pelo auth.setup (mesmo arquivo do projeto `chromium-authed`).
+  test.use({ storageState: "e2e/.auth/storageState.json" });
+
   test("REST do Supabase 503: catálogo mostra banner de degradação (não tela branca)", async ({
     page,
   }) => {
@@ -30,6 +36,12 @@ test.describe("P0 — Catálogo degradado", () => {
       }),
     );
     await page.goto("/produtos");
+    // Rota protegida: sem sessão o guard manda para /login e o catálogo nunca
+    // quebra. O cenário só tem sentido com o catálogo montado.
+    test.skip(
+      /\/login/.test(new URL(page.url()).pathname),
+      "sessão E2E ausente — /produtos redirecionou para /login",
+    );
     await expect(page.locator(Sel.app.errorBanner).first()).toBeVisible({ timeout: 20_000 });
   });
 
