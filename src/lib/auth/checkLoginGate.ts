@@ -77,6 +77,21 @@ export interface LoginGateLogger {
 export interface LoginGateBlock {
   message: string;
   status: number;
+  /** Segundos restantes do lockout, quando o servidor devolveu `blocked_until`. */
+  waitSeconds?: number;
+}
+
+/**
+ * Segundos que faltam até `blocked_until` (o servidor devolve o instante em
+ * que o lockout termina). undefined quando o instante é inválido/ausente —
+ * aí o cliente mantém o próprio relógio como reserva.
+ */
+export function gateWaitSeconds(
+  gate: CheckLoginGateResponse | null | undefined,
+): number | undefined {
+  const until = gate?.blocked_until ? Date.parse(gate.blocked_until) : NaN;
+  if (Number.isNaN(until)) return undefined;
+  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
 }
 
 /**
@@ -110,7 +125,7 @@ export async function evaluateLoginGate(
         reason: gate?.reason ?? 'login_blocked',
         requestId: log.requestId,
       });
-      return { message: gateBlockMessage(gate), status: 403 };
+      return { message: gateBlockMessage(gate), status: 403, waitSeconds: gateWaitSeconds(gate) };
     }
     if (gateErr || operationalBlock || gate?.allowed === false) {
       log.warn('check_login_unavailable', {

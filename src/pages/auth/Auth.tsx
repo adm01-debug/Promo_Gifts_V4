@@ -279,11 +279,9 @@ export default function Auth() {
 
       if (error) {
         logger.warn('[AUTH_FAILED] Authentication failed', { status: error.status ?? 'unknown' });
-        // log-login-attempt já é escrito em AuthContext.signIn (fonte única,
-        // com IP real) — escrever aqui de novo dobrava a linha de falha e
-        // fazia a RPC de lockout atingir o limite na metade das tentativas.
-
-        const { title, description, hint, waitSeconds } = loginErrorCopy(error);
+        // log-login-attempt é escrito só em AuthContext.signIn (IP real).
+        const { title, description, hint, waitSeconds } =
+          loginErrorCopy(error, { waitSeconds: 'waitSeconds' in error ? error.waitSeconds : undefined });
         if (waitSeconds !== undefined) {
           // Iniciar countdown visual
           if (rateLimitTimerRef.current) clearInterval(rateLimitTimerRef.current);
