@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "4217ecb6fa21e2790805de508a99301244aa79b3",
+  "sha": "b50ef5754c49da4c90bc656ab14dc6a6465a0324",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 07:38 UTC",
+  "generated_at": "2026-12-29 08:10 UTC",
   "files_total": 13341,
   "code_files": 11013,
   "code_lines": 1577104
@@ -605882,10 +605882,26 @@
   }
  },
  "git": {
-  "sha": "4217ecb6fa21e2790805de508a99301244aa79b3",
+  "sha": "b50ef5754c49da4c90bc656ab14dc6a6465a0324",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b50ef57",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "chore(schema): allowlist cobre ruido de round-trip de tarefa_anexos_arquivo_check (#6100)",
+    "files": [
+     "supabase/baseline/drift-allowlist.txt"
+    ]
+   },
+   {
+    "sha": "b52c1a7",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "ci(fila): limita testes de PRs que so receberam a main (#5986)",
+    "files": []
+   },
    {
     "sha": "4217ecb",
     "date": "2026-12-29",
@@ -606425,41 +606441,6 @@
      "e2e/helpers/totp.ts",
      "src/tests/edge-functions-orfas.test.ts",
      "supabase/EDGE_FUNCTIONS_INVENTARIO.json"
-    ]
-   },
-   {
-    "sha": "2408e2e",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(db): telemetria grava para usuario comum e RLS avalia auth.uid uma vez por consulta (#6021)",
-    "files": [
-     "docs/auditoria/orfaos-banco-2026-12-18.md",
-     "docs/auditoria/triagem-achados-integridade-2026-12-18.md",
-     "docs/plano-execucao-2026-12-25/resultados/E013_E046_2026-12-25.md",
-     "docs/plano-execucao-2026-12-25/resultados/E023_E024_2026-12-25.md",
-     "docs/plano-execucao-2026-12-25/resultados/E032_2026-12-25.md",
-     "docs/plano-execucao-2026-12-25/resultados/E040_E041_2026-12-25.md",
-     "docs/plano-execucao-2026-12-25/resultados/E041_2026-12-25.md",
-     "docs/plano-execucao-2026-12-25/resultados/E043_E044_2026-12-25.md",
-     "docs/plano-execucao-2026-12-25/resultados/E046_2026-12-25.md",
-     "docs/plans/PLANO_VISAO_ESTOQUE_PRECO_EQUIVALENTES_ASSISTENTE_100_ETAPAS_2026-12-25.md",
-     "docs/runbooks/CHAVES_API_FORMATO_NOVO.md",
-     "supabase/migrations/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql",
-     "supabase/migrations/20270102160000_record_platform_failure_sem_returning.sql",
-     "supabase/rollbacks/20261227151000_rollback.sql",
-     "supabase/rollbacks/20270102160000_rollback.sql",
-     "tests/sql/quote-client-sends/fixture.sql",
-     "tests/sql/quote-client-sends/run-tests.py",
-     "tests/sql/quote-client-sends/test.sql"
-    ]
-   },
-   {
-    "sha": "85b61db",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(db): lista de colaboradores do DP volta a responder (#6020)",
-    "files": [
-     "supabase/migrations/20261227160000_dp_colaboradores_schema_real.sql"
     ]
    }
   ],

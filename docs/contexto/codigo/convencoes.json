@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(schema): allowlist cobre ruido de round-trip de tarefa_anexos_arquivo_check (#6100)",
+   "ci(fila): limita testes de PRs que so receberam a main (#5986)",
    "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)",
    "fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)",
-   "chore(main): release gifts-store 1.30.1 (#6098)",
-   "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)",
-   "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)"
+   "chore(main): release gifts-store 1.30.1 (#6098)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
