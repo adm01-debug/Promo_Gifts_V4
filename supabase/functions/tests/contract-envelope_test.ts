@@ -790,6 +790,7 @@ const FORA_DO_FORMATO: Record<string, string> = {
   "secure-upload": "padronização pendente: recebe multipart e responde 400",
   "quote-sync-promo-champions": "em alteração na PR 6032",
   "quotes-lifecycle": "em alteração nas PRs 6029 e 6032",
+  "voice-transcribe": "recebe áudio em multipart: recusa por tamanho e formato com 413 e 415",
 };
 
 const LE_CORPO =
