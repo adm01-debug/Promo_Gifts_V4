@@ -60,6 +60,7 @@ export interface ServerError {
   requestId?: string;
   userId?: string;
   extra?: Record<string, unknown>;
+  tags?: Record<string, string>;
 }
 
 async function send(dsn: string, ev: TrackedError): Promise<void> {
@@ -105,6 +106,7 @@ export function reportServerError(input: ServerError): void {
         function: input.fn,
         status: String(input.status),
         ...(input.requestId ? { request_id: input.requestId } : {}),
+        ...input.tags,
       },
       extra: {
         ...input.extra,
