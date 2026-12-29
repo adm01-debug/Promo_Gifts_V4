@@ -17,6 +17,7 @@ on:
       - 'supabase/migrations/**.sql'
       - 'supabase/baseline/**.sql'
       - '.security/anon-tables-baseline.json'
+      - '.github/workflows/anon-column-grant-replay.yml'
 
 permissions:
   contents: read
