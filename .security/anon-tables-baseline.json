@@ -1,7 +1,7 @@
 {
   "$comment": "Tabelas de public que o role anon consegue ler (relkind r/p). Complementa .security/anon-select-allowlist.json, que cobre view/matview. O gate scripts/check-public-views-drift.mjs compara esta lista com o banco: tabela legivel por anon fora da lista falha o gate (grant novo, feito fora do repo, nao passa despercebido) e entrada sem efeito tambem falha (revogacao concluida exige remover a linha). Nao e permissao para criar nada novo. Etapa 008 do QA concluida em 2026-11-25: as 13 entradas `interno-grant-herdado` sairam desta baseline porque a migration 20261125120000 revogou o SELECT de anon nelas em producao (db-apply-migration.yml run 45609989922).",
   "schema": "public",
-  "measured_at": "2026-11-25",
+  "measured_at": "2026-12-30",
   "source": "medicao live via PostgREST com a chave publicavel do bundle (Prefer: count=exact, Range: 0-0) sobre os 61 objetos que o dump de 23/11 concedia SELECT a anon; 12 responderam 401 depois das migrations 20261124140000/20261124163000 e ficaram fora. Segunda passada pelo SQL do gate (has_table_privilege + has_column_privilege) revelou 6 tabelas com grant POR COLUNA que o PostgREST recusa em select=* (401): entraram com as colunas medidas em 2026-11-24",
   "table_count": 30,
   "tables": [
@@ -143,7 +143,17 @@
       "table": "product_novelties",
       "exposure": "catalogo-publico",
       "observed_rows": "231",
-      "reason": "Catalogo/vitrine lido pelo site sem login (grant antigo, RLS libera as linhas). Tabela nova legivel por anon fora desta lista falha o gate."
+      "reason": "Catalogo/vitrine lido pelo site sem login (grant antigo, RLS libera as linhas). Tabela nova legivel por anon fora desta lista falha o gate.",
+      "columns": [
+        "supplier_id",
+        "supplier_code",
+        "supplier_product_code",
+        "source",
+        "notes",
+        "created_by"
+      ],
+      "columns_measured_at": "2026-12-30",
+      "columns_reason": "Colunas que a tabela ganhou depois da medicao (2026-12-30). A tela de catalogo nao as usa: sao de fornecedor (supplier_id, supplier_code, supplier_product_code, source, notes) e de auditoria (created_by, id de usuario, sem nome, e-mail nem telefone). Nenhum preco de compra. O que o visitante le e o cadastro da vitrine, ja coberto pela entrada desta tabela."
     },
     {
       "table": "product_physical",
@@ -167,7 +177,37 @@
       "table": "product_variants",
       "exposure": "catalogo-publico",
       "observed_rows": "20767",
-      "reason": "Catalogo/vitrine lido pelo site sem login (grant antigo, RLS libera as linhas). Tabela nova legivel por anon fora desta lista falha o gate."
+      "reason": "Catalogo/vitrine lido pelo site sem login (grant antigo, RLS libera as linhas). Tabela nova legivel por anon fora desta lista falha o gate.",
+      "columns": [
+        "attributes",
+        "created_at",
+        "updated_at",
+        "sku_promo",
+        "supplier_sku",
+        "last_sync_at",
+        "last_sync_supplier_id",
+        "bitrix_product_id",
+        "CodigoXbz",
+        "size_length_cm",
+        "size_width_cm",
+        "next_quantity_1",
+        "next_date_1",
+        "next_quantity_2",
+        "next_date_2",
+        "next_quantity_3",
+        "next_date_3",
+        "next_quantity_4",
+        "next_date_4",
+        "next_quantity_5",
+        "next_date_5",
+        "next_quantity_6",
+        "next_date_6",
+        "next_entry_date",
+        "next_entry_quantity",
+        "supplier_external_id"
+      ],
+      "columns_measured_at": "2026-12-30",
+      "columns_reason": "Colunas que a tabela ganhou depois da medicao (2026-12-30): identificadores de fornecedor e de sistema (supplier_sku, supplier_external_id, last_sync_supplier_id, bitrix_product_id, CodigoXbz, sku_promo), medidas fisicas (size_*), reposicao (next_* e next_entry_*) e datas de sync. Medidas e datas nao sao sensiveis; os identificadores de fornecedor ja aparecem em v_compras_catalogo para quem tem login, e aqui servem ao repositorio que o fornecedor atualiza. Nenhum valor de custo."
     },
     {
       "table": "products",
