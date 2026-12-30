@@ -1,5 +1,6 @@
 import { dbInvoke } from '@/lib/db/postgrest';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
 import type { Json } from '@/integrations/supabase/types';
 import {
   type Quote,
@@ -390,7 +391,8 @@ export const quoteService = {
     status: Quote['status'],
     canal: 'email' | 'whatsapp',
   ): Promise<string> {
-    const { data: envioId, error } = await supabase.rpc('registrar_envio_orcamento', {
+    // RPC fora de types.ts ate o deploy de 20270101000400 (evita o ParserError derrubar o tipo).
+    const { data: envioId, error } = await untypedRpc('registrar_envio_orcamento', {
       p_quote_id: quoteId,
       p_canal: canal,
     });
