@@ -4,7 +4,9 @@
 > sem hash) para **contrato de recibo tabular** — uma linha por aplicação real
 > de migration, com hash verificável. Nada abaixo desta seção foi apagado: todo
 > o conteúdo anterior (narrativa, incluindo as seções de E11 e E46) foi movido,
-> **sem alteração**, para `## Legado — não verificado` no final deste arquivo.
+> **sem alteração**, para `| `20261227100000` | — | `03f5f82915fdd0e791dcebca49d7df1b3e32ed4a2a113799dec82e3bf147fdd2` | ARQUIVADA em 2026-12-30 | migrou de `supabase/migrations/` para `docs/arquivo/20261227100000_kit_publico_por_token.sql` (rollback em `docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql`) | — | **estado atual:** as duas funcoes JA estao no banco e seguem valendo; reaplicar a migration nao e necessario | motivo: os `GRANT EXECUTE ... TO anon` das linhas 172-173 religariam o link publico anonimo que o dono proibiu (`#6131`, recado do coordenador 30/12). Fora de `supabase/migrations/`, a integracao nao reaplica as concessoes. O desenho (SECURITY DEFINER, payload chave a chave) fica preservado no arquivo |
+
+## Legado — não verificado` no final deste arquivo.
 > Nenhuma escrita foi feita no banco por esta etapa — é reformatação de
 > documento (`[GIT]`) + um gate novo de CI (`scripts/check-migrations-sync-log-gate.mjs`).
 ## Contrato (vigente a partir de 2026-09-16)
