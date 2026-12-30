@@ -10241,7 +10241,9 @@
   ],
   "src/components/quotes/QuoteSendToClientButton.tsx": [
    "src/components/ui/button.tsx",
-   "src/hooks/quotes/index.ts"
+   "src/lib/security/sanitize-error.ts",
+   "src/services/quoteService.ts",
+   "src/types/quote.ts"
   ],
   "src/components/quotes/QuoteStalePriceFilter.tsx": [
    "src/components/ui/badge.tsx",
@@ -18210,6 +18212,7 @@
    "src/lib/quotes/champions-ownership.ts",
    "src/lib/quotes/status-transition.ts",
    "src/lib/security/sanitize-message.ts",
+   "src/lib/supabase-untyped.ts",
    "src/lib/telemetry/quoteStatusTelemetry.ts",
    "src/lib/telemetry/structuredLogger.ts",
    "src/services/quote-items-insert.ts",

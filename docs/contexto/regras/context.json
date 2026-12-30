@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4c1f089c2f7c6c711632e8c3051a4abfe5b3551f",
+  "sha": "9849ccdb8ff3bab5264fcad75293031590b33d3a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 17:13 UTC",
+  "generated_at": "2026-12-30 17:40 UTC",
   "files_total": 13331,
   "code_files": 11000,
-  "code_lines": 1574912
+  "code_lines": 1575043
  },
  "version": "1.3.2",
- "facts_hash": "a41dd23558c4eaa2",
+ "facts_hash": "97d35854817adcb2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -196098,7 +196098,7 @@
   {
    "module": "src/components",
    "files": 1777,
-   "lines": 334888,
+   "lines": 334981,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -197039,7 +197039,7 @@
   {
    "module": "src/pages",
    "files": 498,
-   "lines": 105272,
+   "lines": 105280,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -197308,7 +197308,7 @@
   {
    "module": "src/services",
    "files": 58,
-   "lines": 9088,
+   "lines": 9118,
    "tables": [
     "business_calendar",
     "consent_logs",
@@ -217100,6 +217100,10 @@
    {
     "file": "src/components/quotes/QuoteKanbanBoard.tsx",
     "msg": "Transição inválida"
+   },
+   {
+    "file": "src/components/quotes/QuoteSendToClientButton.tsx",
+    "msg": "Não foi possível registrar o envio."
    },
    {
     "file": "src/components/quotes/QuoteTemplateSelector.tsx",
@@ -269393,6 +269397,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/services/quoteService.ts",
+    "field": "status",
+    "value": "sent",
+    "kind": "compara"
+   },
+   {
     "file": "src/types/canvas-confetti.d.ts",
     "field": "type",
     "value": "bitmap",
@@ -305908,15 +305918,23 @@
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-    "name": "QuoteSendToClientButton — envio desligado até o banco registrar o envio"
+    "name": "QuoteSendToClientButton — registra o envio ao cliente"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-    "name": "mostra o botão desligado em %s"
+    "name": "oferece WhatsApp e e-mail em %s"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
     "name": "não aparece em rascunho"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    "name": "registra o envio pelo WhatsApp e avisa o sucesso"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    "name": "mostra o erro e não avisa sucesso quando o banco recusa"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteStatusTimeline.states.test.tsx",
@@ -438711,6 +438729,7 @@
       "compara:src/components/dashboard/QuickActionsPanel.tsx",
       "compara:src/components/quotes/QuoteViewActionsMenu.tsx",
       "compara:src/components/quotes/QuotesStatusChips.tsx",
+      "compara:src/services/quoteService.ts",
       "compara:supabase/functions/expert-chat/index.ts",
       "compara:supabase/functions/quote-sync-promo-champions/index.ts",
       "escreve:recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts",
@@ -581100,11 +581119,14 @@
   },
   "src/components/quotes/QuoteSendToClientButton.tsx": {
    "path": "src/components/quotes/QuoteSendToClientButton.tsx",
-   "lines": 25,
+   "lines": 72,
    "exports": [
     "function QuoteSendToClientButton"
    ],
-   "doc": "\"Enviar ao cliente\" fica desligado enquanto o banco não tem onde registrar o envio. O diálogo completo volta com a migration do envio de orçamento (#6023)."
+   "errors": [
+    "Não foi possível registrar o envio."
+   ],
+   "doc": "\"Enviar ao cliente\": registra o envio do orçamento (WhatsApp ou e-mail) pela RPC registrar_envio_orcamento e leva o status para \"sent\". Não gera link público — o anexo e a mensagem vão pelo canal escolhido. O aviso orcamento.enviado@1 só sai quando Champions e Singu publicarem a URL e ligarem o dest …"
   },
   "src/components/quotes/QuoteStalePriceFilter.tsx": {
    "path": "src/components/quotes/QuoteStalePriceFilter.tsx",
@@ -582330,12 +582352,14 @@
   },
   "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-   "lines": 16,
+   "lines": 62,
    "is_test": true,
    "tests": [
-    "QuoteSendToClientButton — envio desligado até o banco registrar o envio",
-    "mostra o botão desligado em %s",
-    "não aparece em rascunho"
+    "QuoteSendToClientButton — registra o envio ao cliente",
+    "oferece WhatsApp e e-mail em %s",
+    "não aparece em rascunho",
+    "registra o envio pelo WhatsApp e avisa o sucesso",
+    "mostra o erro e não avisa sucesso quando o banco recusa"
    ]
   },
   "src/components/quotes/__tests__/QuoteStatusTimeline.states.test.tsx": {
@@ -633405,7 +633429,7 @@
   },
   "src/pages/quotes/QuoteViewPage.tsx": {
    "path": "src/pages/quotes/QuoteViewPage.tsx",
-   "lines": 490,
+   "lines": 498,
    "exports": [
     "function QuoteViewPage"
    ],
@@ -637355,7 +637379,7 @@
   },
   "src/services/quoteService.ts": {
    "path": "src/services/quoteService.ts",
-   "lines": 527,
+   "lines": 557,
    "exports": [
     "const quoteService"
    ],
@@ -637546,6 +637570,11 @@
     {
      "field": "status",
      "value": "pending_approval",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "sent",
      "kind": "compara"
     }
    ],
@@ -701310,10 +701339,23 @@
   }
  },
  "git": {
-  "sha": "4c1f089c2f7c6c711632e8c3051a4abfe5b3551f",
+  "sha": "9849ccdb8ff3bab5264fcad75293031590b33d3a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9849ccd",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(orcamentos): Enviar ao cliente ligado ao registro do envio (#6146)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/quotes/QuoteSendToClientButton.tsx",
+     "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+     "src/pages/quotes/QuoteViewPage.tsx",
+     "src/services/quoteService.ts"
+    ]
+   },
    {
     "sha": "4c1f089",
     "date": "2026-12-30",
@@ -701736,17 +701778,6 @@
      "inventario/estado/edges.json",
      "inventario/estado/rotas.json"
     ]
-   },
-   {
-    "sha": "8d13290",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "fix(ci): destrava a main e tira o uptime-monitor do empilhamento da fila (#6095)",
-    "files": [
-     ".github/workflows/uptime-monitor.yml",
-     "scripts/automation.config.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
@@ -701771,8 +701802,12 @@
     3
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    3
+    "audit/supabase-reference-catalog.temporary.json",
+    2
+   ],
+   [
+    "src/pages/quotes/QuoteViewPage.tsx",
+    2
    ],
    [
     "bundle-size-baseline.json",
@@ -701795,11 +701830,11 @@
     2
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    "supabase/MIGRATIONS_SYNC_LOG.md",
     2
    ],
    [
-    "scripts/automation.config.json",
+    "docs/coordenacao/conflitos-semanticos.md",
     2
    ],
    [
@@ -701807,27 +701842,23 @@
     2
    ],
    [
+    "src/components/quotes/QuoteSendToClientButton.tsx",
+    1
+   ],
+   [
+    "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    1
+   ],
+   [
+    "src/services/quoteService.ts",
+    1
+   ],
+   [
     ".file-size-baseline.json",
     1
    ],
    [
     ".security/anon-tables-baseline.json",
-    1
-   ],
-   [
-    "src/components/filters/FilterPresets.ts",
-    1
-   ],
-   [
-    "src/components/kit-library/ShareKitDialog.tsx",
-    1
-   ],
-   [
-    "src/hooks/admin/useIntelligenceBadgeSettings.ts",
-    1
-   ],
-   [
-    "src/hooks/comparison/useComparisonSync.ts",
     1
    ]
   ]

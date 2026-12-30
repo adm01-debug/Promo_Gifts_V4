@@ -9810,7 +9810,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 78,
+   "usado_por": 79,
    "usado_por_modulos": [
     "components/admin",
     "components/audit",
@@ -9819,6 +9819,7 @@
     "components/favorites",
     "components/kit-builder",
     "components/magic-up",
+    "components/quotes",
     "contexts",
     "hooks/admin",
     "hooks/auth",
@@ -10318,7 +10319,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 103,
+   "usado_por": 104,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10343,7 +10344,8 @@
     "pages/admin",
     "pages/bi",
     "pages/mockups",
-    "pages/quotes"
+    "pages/quotes",
+    "services"
    ],
    "coberto_por_testes": 3,
    "orfao": false
@@ -12388,7 +12390,7 @@
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 527,
+   "linhas": 557,
    "tabelas": [
     "product_variants",
     "products",
@@ -12404,8 +12406,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "components/quotes",
     "hooks/quotes"
    ],
    "coberto_por_testes": 5,

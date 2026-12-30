@@ -17064,7 +17064,7 @@
     "QuoteSendToClientButton"
    ],
    "export_default": null,
-   "linhas": 25,
+   "linhas": 72,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -23745,7 +23745,7 @@
     "QuoteViewPage"
    ],
    "export_default": "QuoteViewPage",
-   "linhas": 490,
+   "linhas": 498,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useFreightPlanView",

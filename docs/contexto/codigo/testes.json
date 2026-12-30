@@ -8995,11 +8995,11 @@
   {
    "arquivo": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
    "tipo": "unit",
-   "linhas": 16,
+   "linhas": 62,
    "testa": [
     "src/components/quotes/QuoteSendToClientButton.tsx"
    ],
-   "casos": 2
+   "casos": 4
   },
   {
    "arquivo": "src/components/quotes/__tests__/QuotesFunnelChart.test.tsx",
