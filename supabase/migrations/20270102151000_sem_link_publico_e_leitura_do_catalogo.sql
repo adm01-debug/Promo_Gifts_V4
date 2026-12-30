@@ -6,8 +6,10 @@
 -- 27, 28 e 29/12/2026 (orcamento, kit, revista e colecao chegam ao cliente por Champions, Zapp e e-mail, sem link).
 -- Nao muda tela, nao apaga dado: links antigos ficam nas tabelas, so para leitura. Reaplicavel.
 --
--- 1) Orcamento e kit: as rotinas e as tabelas do link deixam de ser usadas por qualquer credencial da API.
--- 2) Revista, colecao, favoritos e comparacao: o mesmo; a leitura passa a ser so de quem entra no sistema.
+-- 1) Orcamento e kit: as tabelas do link ficam so para leitura e as rotinas que nao tem uso saem de qualquer
+--    credencial da API; das que a visitante executa hoje, ela perde e quem entrou e o servidor continuam.
+-- 2) Revista, colecao, favoritos e comparacao: a leitura passa a ser so de quem entra no sistema; das rotinas
+--    de token publico, a visitante sem login perde e quem entrou e o servidor continuam (as de link saem de todos).
 -- 3) Variantes e novidades: sem login, so as colunas de vitrine (mesmo desenho da 20261220150000). Coluna nova nasce fechada.
 -- 4) Preparacao do catalogo: leitura de supervisor ou acima, como o custo. As esteiras usam o servidor e nao mudam.
 
@@ -47,13 +49,11 @@ DO $rotinas$
 DECLARE
   v_rotina text;
 BEGIN
-  -- do link de orcamento e de kit: nem o servidor usa mais. As duas do kit podem nao existir.
+  -- 1) do link de orcamento e de kit: nem o servidor usa mais. As duas do kit podem nao existir.
   FOREACH v_rotina IN ARRAY ARRAY[
     'public.create_quote_approval_link(uuid,text,text,integer)', 'public.get_quote_approval_summary(text)',
-    'public.get_quote_public_by_token(text)', 'public.get_quote_public_portal(text)',
     'public.get_quote_token_by_value(text)', 'public.get_quote_token_public(text)',
-    'public.mark_quote_approval_viewed(text)', 'public.mark_quote_token_viewed(text)', 'public.mark_quote_viewed(text)',
-    'public.sign_quote_public(text,text,text,text,text)', 'public.sign_quote_response(text,text,text,text,text,text)',
+    'public.mark_quote_approval_viewed(text)', 'public.sign_quote_response(text,text,text,text,text,text)',
     'public.submit_quote_response(text,text,text)', 'public.get_kit_public_by_token(text)', 'public.mark_kit_viewed(text)']
   LOOP
     IF to_regprocedure(v_rotina) IS NOT NULL THEN
@@ -62,15 +62,20 @@ BEGIN
       VALUES (v_rotina, 'link publico retirado (20270102151000)') ON CONFLICT (assinatura) DO NOTHING;
     END IF;
   END LOOP;
-  -- da revista por cliente e da colecao compartilhada: so o servidor, que ja responde "encerrado"
+  -- 2) das rotinas de token publico, da revista por cliente e da colecao compartilhada: so a visitante sem login
+  --    perde (medido 29/12: as duas do kit nao existem, as demais a producao ja da a quem entrou e ao servidor).
   FOREACH v_rotina IN ARRAY ARRAY[
+    'public.get_quote_public_by_token(text)', 'public.get_quote_public_portal(text)',
+    'public.mark_quote_token_viewed(text)', 'public.mark_quote_viewed(text)',
+    'public.sign_quote_public(text,text,text,text,text)',
     'public.magazine_recipient_open(text,text,text,text,text,text,text,text,text,text,text,text)',
     'public.magazine_recipient_progress(text,uuid,integer)',
     'public.magazine_recipient_link_create(uuid,text,text,text,text,text,text)',
     'public.magazine_recipient_link_revoke(uuid)', 'public.get_colecao_publica(text)']
   LOOP
     IF to_regprocedure(v_rotina) IS NOT NULL THEN
-      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', to_regprocedure(v_rotina));
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', to_regprocedure(v_rotina));
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', to_regprocedure(v_rotina));
       INSERT INTO public.esteira_rpcs_protegidas (assinatura, motivo)
       VALUES (v_rotina, 'link publico retirado (20270102151000)') ON CONFLICT (assinatura) DO NOTHING;
     END IF;
