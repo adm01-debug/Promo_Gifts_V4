@@ -1,24 +1,70 @@
 /**
- * "Enviar ao cliente" fica desligado enquanto o banco não tem onde registrar o envio.
- * O diálogo completo volta com a migration do envio de orçamento (#6023).
+ * "Enviar ao cliente": registra o envio do orçamento (WhatsApp ou e-mail) pela RPC
+ * registrar_envio_orcamento e leva o status para "sent". Não gera link público — o
+ * anexo e a mensagem vão pelo canal escolhido. O aviso orcamento.enviado@1 só sai
+ * quando Champions e Singu publicarem a URL e ligarem o destino.
  */
-import { Send } from 'lucide-react';
+import { useState } from 'react';
+import { Loader2, Send } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { quoteService } from '@/services/quoteService';
 import type { Quote } from '@/hooks/quotes';
 
 const SENDABLE = ['pending', 'sent', 'viewed'];
+const CANAIS = [
+  { valor: 'email', rotulo: 'E-mail' },
+  { valor: 'whatsapp', rotulo: 'WhatsApp' },
+] as const;
 
-export function QuoteSendToClientButton({ status }: { status: Quote['status'] }) {
+export function QuoteSendToClientButton({
+  quoteId,
+  status,
+  onSent,
+}: {
+  quoteId: string;
+  status: Quote['status'];
+  onSent?: () => void;
+}) {
+  const [enviando, setEnviando] = useState(false);
   if (!SENDABLE.includes(status)) return null;
 
+  const enviar = async (canal: 'email' | 'whatsapp') => {
+    setEnviando(true);
+    try {
+      await quoteService.registrarEnvioAoCliente(quoteId, status, canal);
+      toast.success(
+        canal === 'whatsapp' ? 'Envio ao cliente registrado (WhatsApp).' : 'Envio ao cliente registrado (e-mail).',
+      );
+      onSent?.();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não foi possível registrar o envio.');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
   return (
-    <Button
-      disabled
-      data-testid="quote-send-client"
-      className="h-6 gap-1.5 rounded-full px-2.5 text-[11px]"
-    >
-      <Send className="h-3 w-3" aria-hidden="true" />
-      Envio em preparação
-    </Button>
+    <span className="inline-flex items-center gap-1">
+      {CANAIS.map(({ valor, rotulo }) => (
+        <Button
+          key={valor}
+          onClick={() => {
+            enviar(valor).catch(() => undefined);
+          }}
+          disabled={enviando}
+          data-testid={`quote-send-client-${valor}`}
+          aria-label={`Registrar envio ao cliente por ${rotulo}`}
+          className="h-6 gap-1.5 rounded-full px-2.5 text-[11px]"
+        >
+          {enviando ? (
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+          ) : (
+            <Send className="h-3 w-3" aria-hidden="true" />
+          )}
+          {rotulo}
+        </Button>
+      ))}
+    </span>
   );
 }
