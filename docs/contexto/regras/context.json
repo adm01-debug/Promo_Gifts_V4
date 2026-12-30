@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "7cb55275b20a0f2b8fc7aa6721c09105f7f5fcfc",
+  "sha": "4c1f089c2f7c6c711632e8c3051a4abfe5b3551f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 13:43 UTC",
+  "generated_at": "2026-12-30 17:13 UTC",
   "files_total": 13331,
   "code_files": 11000,
   "code_lines": 1574912
@@ -701310,10 +701310,20 @@
   }
  },
  "git": {
-  "sha": "7cb55275b20a0f2b8fc7aa6721c09105f7f5fcfc",
+  "sha": "4c1f089c2f7c6c711632e8c3051a4abfe5b3551f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4c1f089",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(security+ci): baselines de anon e de tamanho rebaseados na main (#6145)",
+    "files": [
+     ".file-size-baseline.json",
+     ".security/anon-tables-baseline.json"
+    ]
+   },
    {
     "sha": "7cb5527",
     "date": "2026-12-30",
@@ -701737,39 +701747,16 @@
      "scripts/automation.config.json",
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "ba5b3e0",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "chore(db): alinha permissões de rotinas ao que as migrations declaram (#6089)",
-    "files": [
-     "package.json",
-     "scripts/check-internal-functions-closed.mjs",
-     "scripts/check-rls-no-policy-drift.mjs",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
-     "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
-     "supabase/rollbacks/20270102145000_rollback.sql",
-     "supabase/rollbacks/20270102145100_rollback.sql",
-     "tests/scripts/check-internal-functions-closed.test.mjs",
-     "tests/scripts/check-rls-no-policy-drift.test.mjs",
-     "tests/scripts/live-gates-credentials.test.mjs"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "package.json",
-    7
-   ],
    [
     "package-lock.json",
     6
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    "package.json",
+    6
    ],
    [
     ".github/workflows/deploy-gates.yml",
@@ -701781,6 +701768,10 @@
    ],
    [
     "CHANGELOG.md",
+    3
+   ],
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
     3
    ],
    [
@@ -701816,6 +701807,14 @@
     2
    ],
    [
+    ".file-size-baseline.json",
+    1
+   ],
+   [
+    ".security/anon-tables-baseline.json",
+    1
+   ],
+   [
     "src/components/filters/FilterPresets.ts",
     1
    ],
@@ -701829,14 +701828,6 @@
    ],
    [
     "src/hooks/comparison/useComparisonSync.ts",
-    1
-   ],
-   [
-    "src/hooks/comparison/useComparisonWeights.ts",
-    1
-   ],
-   [
-    "src/hooks/kit-builder/useKitVariants.ts",
     1
    ]
   ]
