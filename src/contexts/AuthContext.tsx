@@ -84,7 +84,7 @@ interface AuthContextType {
     password: string,
     opts?: { turnstileToken?: string; getCaptchaToken?: () => Promise<string | null> },
   ) => Promise<{
-    error: AuthError | { message: string; status?: number } | null;
+    error: AuthError | { message: string; status?: number; waitSeconds?: number } | null;
     data: { user: User | null; session: Session | null } | null;
   }>;
   signOut: () => Promise<void>;
@@ -398,10 +398,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Sem escrita em login_attempts: recusas por rate-limit/bloqueio não
         // podem virar "última falha" e renovar o próprio bloqueio.
         return {
-          error: {
-            message: `Bloqueado. Tente em ${Math.ceil(remainingSeconds / 60)} min.`,
-            status: 429,
-          },
+          error: { message: `Bloqueado. Tente em ${remainingSeconds}s.`, status: 429 },
           data: null,
         };
       }
@@ -416,7 +413,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // moveria "última falha" pra frente e adiaria o desbloqueio a cada tentativa.
       if (gateBlock) {
         return {
-          error: { message: gateBlock.message, status: gateBlock.status },
+          error: { message: gateBlock.message, status: gateBlock.status, waitSeconds: gateBlock.waitSeconds },
           data: null,
         };
       }
