@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0fb8e1cb63823617fee9c0e580c91274c7d6fa4f",
+  "commit": "7cb55275b20a0f2b8fc7aa6721c09105f7f5fcfc",
   "branch": "main",
-  "data_commit": "2026-12-30T10:24:26-03:00",
+  "data_commit": "2026-12-30T10:42:23-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "7cb55275",
+    "data": "2026-12-30",
+    "assunto": "fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)"
+   },
    {
     "sha": "0fb8e1cb",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "8d773553",
     "data": "2026-12-29",
     "assunto": "chore(main): release gifts-store 1.30.0 (#5432)"
-   },
-   {
-    "sha": "55b20ba7",
-    "data": "2026-12-29",
-    "assunto": "chore(ci): métricas semanais 2026-W53 (#6082)"
    }
   ],
-  "arquivos_mudados_7d": 701,
+  "arquivos_mudados_7d": 709,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 209
+    "mudancas": 211
    },
    {
     "pasta": "src/components/products",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "pasta": "src/pages/magazine",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/hooks/admin",
-    "mudancas": 106
+    "mudancas": 107
    },
    {
     "pasta": "src/pages/quotes",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -228,10 +228,6 @@
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 10
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 8
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
@@ -243,6 +239,10 @@
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
     "mudancas": 7
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13398,
   "arquivos_codigo": 6714,
-  "linhas_codigo": 1220082,
+  "linhas_codigo": 1219646,
   "rotas": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2040,11 +2040,11 @@
   },
   "src/hooks": {
    "arquivos": 760,
-   "linhas": 123424
+   "linhas": 123428
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 67805
+   "linhas": 67365
   },
   "src/lib": {
    "arquivos": 577,
@@ -2398,7 +2398,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 66462
+   "linhas": 66022
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

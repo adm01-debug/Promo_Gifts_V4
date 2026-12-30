@@ -5772,7 +5772,7 @@
    "hooks_exportados": [
     "useFilterPresets"
    ],
-   "linhas": 236,
+   "linhas": 235,
    "dominio": "components/filters",
    "tabelas": [
     "saved_filters"
@@ -9948,7 +9948,7 @@
    "hooks_exportados": [
     "useComparisonSync"
    ],
-   "linhas": 164,
+   "linhas": 163,
    "dominio": "hooks/comparison",
    "tabelas": [
     "user_comparisons"
@@ -9972,7 +9972,7 @@
    "hooks_exportados": [
     "useComparisonWeights"
    ],
-   "linhas": 124,
+   "linhas": 123,
    "dominio": "hooks/comparison",
    "tabelas": [
     "user_preferences"
@@ -12385,7 +12385,7 @@
    "hooks_exportados": [
     "useKitVariants"
    ],
-   "linhas": 96,
+   "linhas": 104,
    "dominio": "hooks/kit-builder",
    "tabelas": [
     "kit_variants"
@@ -12830,7 +12830,7 @@
    "hooks_exportados": [
     "useCartTemplates"
    ],
-   "linhas": 133,
+   "linhas": 132,
    "dominio": "hooks/products",
    "tabelas": [
     "cart_templates"
@@ -16645,7 +16645,7 @@
    "hooks_exportados": [
     "useWizardDrafts"
    ],
-   "linhas": 113,
+   "linhas": 112,
    "dominio": "hooks/simulator",
    "tabelas": [
     "simulator_wizard_drafts"

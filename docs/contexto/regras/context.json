@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0fb8e1cb63823617fee9c0e580c91274c7d6fa4f",
+  "sha": "7cb55275b20a0f2b8fc7aa6721c09105f7f5fcfc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 13:25 UTC",
+  "generated_at": "2026-12-30 13:43 UTC",
   "files_total": 13331,
   "code_files": 11000,
-  "code_lines": 1574908
+  "code_lines": 1574912
  },
  "version": "1.3.2",
- "facts_hash": "c0b84ad6697a6033",
+ "facts_hash": "a41dd23558c4eaa2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -196460,7 +196460,7 @@
   {
    "module": "src/hooks",
    "files": 760,
-   "lines": 123424,
+   "lines": 123428,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -199735,7 +199735,7 @@
     "select": [
      "src/components/kit-library/ShareKitDialog.tsx"
     ],
-    "insert": [
+    "ref": [
      "src/components/kit-library/ShareKitDialog.tsx"
     ]
    },
@@ -568745,7 +568745,7 @@
   },
   "src/components/filters/FilterPresets.ts": {
    "path": "src/components/filters/FilterPresets.ts",
-   "lines": 236,
+   "lines": 235,
    "exports": [
     "interface FilterPreset",
     "function useFilterPresets"
@@ -572851,7 +572851,7 @@
   },
   "src/components/kit-library/ShareKitDialog.tsx": {
    "path": "src/components/kit-library/ShareKitDialog.tsx",
-   "lines": 193,
+   "lines": 194,
    "exports": [
     "function buildPublicKitUrl",
     "function ShareKitDialog"
@@ -572863,7 +572863,7 @@
     },
     {
      "table": "kit_share_tokens",
-     "op": "insert,select"
+     "op": "ref"
     }
    ],
    "table_cols": {
@@ -592983,7 +592983,7 @@
   },
   "src/hooks/comparison/useComparisonSync.ts": {
    "path": "src/hooks/comparison/useComparisonSync.ts",
-   "lines": 164,
+   "lines": 163,
    "exports": [
     "function useComparisonSync"
    ],
@@ -593029,7 +593029,7 @@
   },
   "src/hooks/comparison/useComparisonWeights.ts": {
    "path": "src/hooks/comparison/useComparisonWeights.ts",
-   "lines": 124,
+   "lines": 123,
    "exports": [
     "interface ComparisonWeights",
     "const DEFAULT_WEIGHTS",
@@ -597329,7 +597329,7 @@
   },
   "src/hooks/kit-builder/useKitVariants.ts": {
    "path": "src/hooks/kit-builder/useKitVariants.ts",
-   "lines": 96,
+   "lines": 104,
    "exports": [
     "interface KitVariantRow",
     "function useKitVariants"
@@ -598672,7 +598672,7 @@
   },
   "src/hooks/products/useCartTemplates.ts": {
    "path": "src/hooks/products/useCartTemplates.ts",
-   "lines": 133,
+   "lines": 132,
    "exports": [
     "interface CartTemplateItem",
     "interface CartTemplate",
@@ -607016,7 +607016,7 @@
   },
   "src/hooks/simulator/useWizardDrafts.ts": {
    "path": "src/hooks/simulator/useWizardDrafts.ts",
-   "lines": 113,
+   "lines": 112,
    "exports": [
     "interface WizardDraft",
     "function useWizardDrafts"
@@ -701310,10 +701310,29 @@
   }
  },
  "git": {
-  "sha": "0fb8e1cb63823617fee9c0e580c91274c7d6fa4f",
+  "sha": "7cb55275b20a0f2b8fc7aa6721c09105f7f5fcfc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "7cb5527",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)",
+    "files": [
+     "src/components/filters/FilterPresets.ts",
+     "src/components/kit-library/ShareKitDialog.tsx",
+     "src/hooks/admin/useIntelligenceBadgeSettings.ts",
+     "src/hooks/comparison/useComparisonSync.ts",
+     "src/hooks/comparison/useComparisonWeights.ts",
+     "src/hooks/kit-builder/useKitVariants.ts",
+     "src/hooks/products/useCartTemplates.ts",
+     "src/hooks/products/useSeoAuditSnapshot.ts",
+     "src/hooks/quotes/useQuoteTemplates.ts",
+     "src/hooks/simulator/useWizardDrafts.ts",
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "0fb8e1c",
     "date": "2026-12-30",
@@ -701737,16 +701756,6 @@
      "tests/scripts/check-rls-no-policy-drift.test.mjs",
      "tests/scripts/live-gates-credentials.test.mjs"
     ]
-   },
-   {
-    "sha": "b574251",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(edge): envio de imagem recusa arquivo e pasta inválidos no erro único 422 (#6080)",
-    "files": [
-     "supabase/functions/secure-upload/index.ts",
-     "supabase/functions/tests/secure-upload-contract_test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -701807,27 +701816,27 @@
     2
    ],
    [
-    "src/contexts/AuthContext.tsx",
+    "src/components/filters/FilterPresets.ts",
     1
    ],
    [
-    "src/lib/auth/__tests__/checkLoginGate.test.ts",
+    "src/components/kit-library/ShareKitDialog.tsx",
     1
    ],
    [
-    "src/lib/auth/checkLoginGate.ts",
+    "src/hooks/admin/useIntelligenceBadgeSettings.ts",
     1
    ],
    [
-    "src/pages/auth/Auth.tsx",
+    "src/hooks/comparison/useComparisonSync.ts",
     1
    ],
    [
-    "src/pages/auth/__tests__/loginErrorCopy.test.ts",
+    "src/hooks/comparison/useComparisonWeights.ts",
     1
    ],
    [
-    "src/pages/auth/loginErrorCopy.ts",
+    "src/hooks/kit-builder/useKitVariants.ts",
     1
    ]
   ]

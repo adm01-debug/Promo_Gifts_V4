@@ -6671,7 +6671,6 @@
    "src/components/filters/FilterPanel.tsx",
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
   ],
   "src/components/filters/FilterSection.tsx": [
@@ -12056,14 +12055,12 @@
   ],
   "src/hooks/comparison/useComparisonSync.ts": [
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
    "src/lib/logger.ts",
    "src/stores/useComparisonStore.ts"
   ],
   "src/hooks/comparison/useComparisonWeights.ts": [
    "src/hooks/comparison/useComparisonScore.ts",
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
   ],
   "src/hooks/crm/index.ts": [
@@ -12910,7 +12907,6 @@
   "src/hooks/products/useCartTemplates.ts": [
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
    "src/lib/security/sanitize-error.ts"
   ],
   "src/hooks/products/useCatalogFavoriteHandlers.ts": [
@@ -13766,7 +13762,6 @@
   ],
   "src/hooks/simulator/useWizardDrafts.ts": [
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
    "src/types/domain/simulator-wizard.ts"
   ],
   "src/hooks/simulator/useWizardPersistence.ts": [
