@@ -5,34 +5,11 @@ SET LOCAL lock_timeout = '5s';
 
 DELETE FROM public.esteira_rpcs_protegidas WHERE motivo = 'link publico retirado (20270102151000)';
 
--- 0) gatilho de fornecedor preferido: volta ao corpo que a producao tinha (texto da 20260513000000; no ar ele tem
---    fim de linha do Windows). Poder de dono e caminho de busca continuam os da 20270102145100, que e o estado em
---    que este gatilho fica: sem eles o desfazer devolveria uma funcao mais exposta do que a producao ja tem.
-REVOKE ALL ON FUNCTION public.trg_fn_update_preferred_on_stock_change() FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.trg_fn_update_preferred_on_stock_change() TO postgres, service_role;
-
--- o corpo volta ao texto de producao; poder de dono e caminho de busca sao repostos no fim deste arquivo
-CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    -- Só atualiza se quantidade, is_active ou removed_from_api mudaram
-    IF TG_OP = 'UPDATE' AND (
-        OLD.quantity IS DISTINCT FROM NEW.quantity OR
-        OLD.is_active IS DISTINCT FROM NEW.is_active OR
-        COALESCE(OLD.removed_from_api, FALSE) IS DISTINCT FROM COALESCE(NEW.removed_from_api, FALSE)
-    ) THEN
-        PERFORM update_preferred_suppliers(NEW.variant_id);
-    END IF;
-    
-    IF TG_OP = 'INSERT' THEN
-        PERFORM update_preferred_suppliers(NEW.variant_id);
-    END IF;
-    
-    RETURN NEW;
-END;
-$function$;
+-- 0) gatilho de fornecedor preferido: o corpo continua exatamente o do ar (nao e reescrito). Voltam so os tres
+--    atributos que a 20270102145100 descreve, que sao o que a producao ja tinha antes dela.
+alter function public.trg_fn_update_preferred_on_stock_change() reset all;
+alter function public.trg_fn_update_preferred_on_stock_change() security definer;
+alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;
 
 GRANT EXECUTE ON FUNCTION public.trg_fn_update_preferred_on_stock_change() TO postgres, service_role;
 
@@ -239,7 +216,3 @@ NOTIFY pgrst, 'reload schema';
 -- os rotulos dos links publicos voltam ao texto de antes (os donos sao os definidos na tabela)
 COMMIT;
 
--- por ultimo, na ordem em que a 20270102145100 poe o gatilho: o CREATE OR REPLACE acima zera estes tres,
--- e os valores do texto que a 20270102145100 descreve dao exatamente o que a producao ja tinha antes dela.
-alter function public.trg_fn_update_preferred_on_stock_change() security definer;
-alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;
