@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `57a3b2e22e` · branch `main` · 2026-12-30 18:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2f92e5879b` · branch `main` · 2026-12-30 19:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -428,7 +428,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `commemorative_date_exclusions` | cde_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
 | `commemorative_date_exclusions` | cde_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
 | `commemorative_date_exclusions` | cde_select | SELECT | public | permissive | `true` |  |
-| `collection_items` | collection_items_select | SELECT | public | permissive | `((EXISTS ( SELECT 1 FROM "public"."collections" WHERE (("collections"."id" = "collection_items"."collection_id") AND ("collections"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))) OR (EXISTS ( SELECT 1 FROM "public"."collections" "c" WHERE (("c"."id" = "collection_items"."collec …` |  |
 | `color_equivalences` | color_equivalences_select_org | SELECT | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
 | `color_groups` | color_groups_delete_own_org | DELETE | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
 | `color_groups` | color_groups_insert_own_org | INSERT | public | permissive |  | `"public"."user_belongs_to_org"("organization_id")` |
@@ -503,6 +502,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `product_notebook_specs` | ref_select_public | SELECT | public | permissive | `true` |  |
 | `user_token_revocations` | revocations_supervisor_delete | DELETE | public | permissive | `"public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
 | `user_token_revocations` | revocations_supervisor_insert | INSERT | public | permissive |  | `"public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `saved_filters` | saved_filters_delete | DELETE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
 | … +704 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
@@ -7287,7 +7287,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28105 testes em 2874 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28117 testes em 2875 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7591,7 +7591,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/cart/__tests__/PopoverQtyInput.exhaustive.test.tsx` | 20 | normalizeQty — property-based (1000 amostras) · resultado sempre em [MIN_QTY, MAX_QTY] ou null · idempotência: normalize(String(normalize(x))) === normalize(x) · respeita a extração de dígitos por regex /[^0-9]/g … |
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
-| … +2574 linhas — lista completa em `context.json` | | |
+| … +2575 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "57a3b2e22ea2b1dde9f9670dcb1fba5e0836b0cf",
+  "sha": "2f92e5879b88ea868700f4b4804c7bb9ee39fe27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 18:31 UTC",
-  "files_total": 13331,
-  "code_files": 11000,
-  "code_lines": 1575121
+  "generated_at": "2026-12-30 19:39 UTC",
+  "files_total": 13337,
+  "code_files": 11005,
+  "code_lines": 1575992
  },
  "version": "1.3.2",
- "facts_hash": "85067706279ee360",
+ "facts_hash": "395f5dbd553a57bd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -453,6 +453,13 @@
     "file": ".github/workflows/_secrets-check.yml",
     "name": "_secrets-check (reusable)",
     "triggers": []
+   },
+   {
+    "file": ".github/workflows/anon-column-grant-replay.yml",
+    "name": "E118i — replay do fechamento de coluna ao visitante",
+    "triggers": [
+     "pull_request"
+    ]
    },
    {
     "file": ".github/workflows/auth-fuzz-weekly.yml",
@@ -1208,10 +1215,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4289,
+   ".sql": 4292,
    ".ts": 3750,
    ".tsx": 2452,
-   ".mjs": 476,
+   ".mjs": 478,
    ".py": 34,
    ".js": 7
   },
@@ -51943,16 +51950,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "collection_items_select",
-    "table": "collection_items",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "((EXISTS ( SELECT 1 FROM \"public\".\"collections\" WHERE ((\"collections\".\"id\" = \"collection_items\".\"collection_id\") AND (\"collections\".\"user_id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))) OR (EXISTS ( SELECT 1 FROM \"public\".\"collections\" \"c\" WHERE ((\"c\".\"id\" = \"collection_items\".\"collec …",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "color_equivalences_select_org",
     "table": "color_equivalences",
     "cmd": "SELECT",
@@ -53863,16 +53860,6 @@
     "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
    },
    {
-    "name": "collection_products_select",
-    "table": "collection_products",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND (c.user_id = (SELECT auth.uid()) OR c.is_public = true OR c.share_token IS NOT NULL)) OR is_supervisor_or_above((SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
-   },
-   {
     "name": "collection_products_update",
     "table": "collection_products",
     "cmd": "UPDATE",
@@ -54643,26 +54630,6 @@
     "src": "supabase/migrations/20260605100708_harden_rls_mcp_sessions_silver_pricetiers_physical_and_dryrun_acl.sql"
    },
    {
-    "name": "pad_authenticated_read",
-    "table": "produtos_padronizacao",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260605100708_harden_rls_mcp_sessions_silver_pricetiers_physical_and_dryrun_acl.sql"
-   },
-   {
-    "name": "pad_var_authenticated_read",
-    "table": "produtos_padronizacao_variantes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260605161000_fix_security_rls_and_search_paths.sql"
-   },
-   {
     "name": "pad_var_service_all",
     "table": "produtos_padronizacao_variantes",
     "cmd": "ALL",
@@ -55109,16 +55076,6 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "EXISTS ( SELECT 1 FROM user_roles WHERE user_roles.user_id = (SELECT auth.uid()) AND user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role]) )",
-    "check": "",
-    "src": "supabase/migrations/20260605163000_fix_remaining_rls_initplan_and_permissive_policies.sql"
-   },
-   {
-    "name": "collections_anon_shared_view",
-    "table": "collections",
-    "cmd": "SELECT",
-    "roles": "anon",
-    "mode": "permissive",
-    "using": "(is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))",
     "check": "",
     "src": "supabase/migrations/20260605163000_fix_remaining_rls_initplan_and_permissive_policies.sql"
    },
@@ -59511,6 +59468,56 @@
     "using": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE is_admin_or_above((SELECT auth.uid())) END",
     "check": "",
     "src": "supabase/rollbacks/20261224230000_rollback.sql"
+   },
+   {
+    "name": "collection_items_select",
+    "table": "collection_items",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(EXISTS (SELECT 1 FROM public.collections WHERE ((collections.id = collection_items.collection_id) AND (collections.user_id = (SELECT (SELECT auth.uid())))))) OR (EXISTS (SELECT 1 FROM public.collections c WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_token IS …",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "collection_products_select",
+    "table": "collection_products",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(EXISTS (SELECT 1 FROM public.collections c WHERE ((c.id = collection_products.collection_id) AND ((c.user_id = (SELECT (SELECT auth.uid()))) OR (c.is_public = true) OR (c.share_token IS NOT NULL))))) OR public.is_supervisor_or_above((SELECT (SELECT auth.uid())))",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "users_select_own_comparisons",
+    "table": "user_comparisons",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))) OR ((SELECT (SELECT auth.uid())) = user_id)",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "pad_authenticated_read",
+    "table": "produtos_padronizacao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "pad_var_authenticated_read",
+    "table": "produtos_padronizacao_variantes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -82499,7 +82506,7 @@
     "args": "",
     "returns": "TABLE(object_name text, object_kind text, issue text)",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261125131000_rollback.sql",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN RETURN QUERY WITH req(sch, nm) AS (VALUES ('public','v_products_public'),('public','v_suppliers_public'), ('public','v_variant_sale_prices_public'), ('public','v_tabela_preco_gravacao_oficial_public'), ('public','v_color_nuances_public'),('public','v_kit_component_media_public'), ('public','v_kit_component_print_areas_public'), ('public','v_personalization_techniques_public'), ('public','v_print_area_techniques_public'),('public','v_product_compositions_public'), ('public','v_product_properties_public'),('public','v_product_tags_public'), ('public','v_tags_public'), ('public','mv_product_compositions'), ('internal','mv_product_leaf_category'),('analytics','mv_product_compositions'), (' …",
@@ -107905,6 +107912,7 @@
    "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
    "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
    "supabase/migrations/20270102150000_suppliers_leitura_por_coluna.sql",
+   "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
    "supabase/migrations/20270102160000_record_platform_failure_sem_returning.sql",
    "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
@@ -108393,6 +108401,7 @@
    "supabase/rollbacks/20270102145000_rollback.sql",
    "supabase/rollbacks/20270102145100_rollback.sql",
    "supabase/rollbacks/20270102150000_rollback.sql",
+   "supabase/rollbacks/20270102151000_rollback.sql",
    "supabase/rollbacks/20270102160000_rollback.sql",
    "supabase/rollbacks/20270103100000_rollback.sql",
    "supabase/rollbacks/20270103110000_rollback.sql",
@@ -172317,6 +172326,62 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "quote_approval_tokens",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "kit_share_tokens",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_product_variants_with_prices",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "product_variants",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "product_novelties",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_product_variants_with_prices",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "record_platform_failure",
     "objkind": "function",
     "roles": "PUBLIC, anon",
@@ -176185,6 +176250,174 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20270102145100_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "postgres, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update, delete",
+    "object": "quote_approval_tokens",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update, delete",
+    "object": "kit_share_tokens",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_approval_summary",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_portal",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_token_by_value",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_token_public",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_approval_viewed",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_token_viewed",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_viewed",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_open",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_progress",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_link_create",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_link_revoke",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_colecao_publica",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_product_variants_with_prices",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -195870,8 +196103,8 @@
   },
   {
    "module": "scripts",
-   "files": 326,
-   "lines": 71801,
+   "files": 327,
+   "lines": 72010,
    "tables": [
     "a",
     "b",
@@ -198103,8 +198336,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3481,
-   "lines": 302103,
+   "files": 3482,
+   "lines": 302313,
    "tables": [
     "...",
     "admin_audit_log",
@@ -198218,8 +198451,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 486,
-   "lines": 39431,
+   "files": 487,
+   "lines": 39650,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -198394,8 +198627,8 @@
   },
   {
    "module": "tests",
-   "files": 1250,
-   "lines": 198518,
+   "files": 1252,
+   "lines": 198751,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -203667,6 +203900,9 @@
    ],
    "CI_VITALITY_REPO": [
     "supabase/functions/ci-vitality-monitor/index.ts"
+   ],
+   "CLOSED_ANON_COLUMN_GRANTS_FILE": [
+    "scripts/check-public-views-drift.mjs"
    ],
    "CODE_SCAN_DIRS": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -385152,6 +385388,54 @@
     "name": "não regride o caso simples (uso só como valor de propriedade nomeada)"
    },
    {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "leitura dos GRANT de coluna da migration"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "lê a coluna revogada e ignora o comentário"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "REVOKE de tabela inteira fecha tudo o que o GRANT de coluna nao devolveu"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "GRANT depois do REVOKE reabre a coluna"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "só o papel do visitante fecha; revogar de authenticated não conta"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "stripSqlComments preserva o SQL entre aspas"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "a migration real da PR fecha as colunas que o relato de produção lista"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "diffAnonTables com a regra de PR"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "sem a lista de fechamento (main) a coluna nova legível por anon reprova"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "no PR, coluna nova que a migration fecha é aceita"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "no PR, coluna nova que a migration NÃO fecha continua reprovando"
+   },
+   {
+    "file": "tests/scripts/migration-grants.test.mjs",
+    "name": "coluna do contrato some do banco continua reprovando"
+   },
+   {
     "file": "tests/scripts/missing-prerequisite-contract.test.mjs",
     "name": "isStrictRun"
    },
@@ -396496,16 +396780,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "collection_items_select",
-    "table": "collection_items",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "((EXISTS ( SELECT 1 FROM \"public\".\"collections\" WHERE ((\"collections\".\"id\" = \"collection_items\".\"collection_id\") AND (\"collections\".\"user_id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))) OR (EXISTS ( SELECT 1 FROM \"public\".\"collections\" \"c\" WHERE ((\"c\".\"id\" = \"collection_items\".\"collec …",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "color_equivalences_select_org",
     "table": "color_equivalences",
     "cmd": "SELECT",
@@ -398416,16 +398690,6 @@
     "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
    },
    {
-    "name": "collection_products_select",
-    "table": "collection_products",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND (c.user_id = (SELECT auth.uid()) OR c.is_public = true OR c.share_token IS NOT NULL)) OR is_supervisor_or_above((SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
-   },
-   {
     "name": "collection_products_update",
     "table": "collection_products",
     "cmd": "UPDATE",
@@ -399196,26 +399460,6 @@
     "src": "supabase/migrations/20260605100708_harden_rls_mcp_sessions_silver_pricetiers_physical_and_dryrun_acl.sql"
    },
    {
-    "name": "pad_authenticated_read",
-    "table": "produtos_padronizacao",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260605100708_harden_rls_mcp_sessions_silver_pricetiers_physical_and_dryrun_acl.sql"
-   },
-   {
-    "name": "pad_var_authenticated_read",
-    "table": "produtos_padronizacao_variantes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260605161000_fix_security_rls_and_search_paths.sql"
-   },
-   {
     "name": "pad_var_service_all",
     "table": "produtos_padronizacao_variantes",
     "cmd": "ALL",
@@ -399662,16 +399906,6 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "EXISTS ( SELECT 1 FROM user_roles WHERE user_roles.user_id = (SELECT auth.uid()) AND user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role]) )",
-    "check": "",
-    "src": "supabase/migrations/20260605163000_fix_remaining_rls_initplan_and_permissive_policies.sql"
-   },
-   {
-    "name": "collections_anon_shared_view",
-    "table": "collections",
-    "cmd": "SELECT",
-    "roles": "anon",
-    "mode": "permissive",
-    "using": "(is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))",
     "check": "",
     "src": "supabase/migrations/20260605163000_fix_remaining_rls_initplan_and_permissive_policies.sql"
    },
@@ -404064,6 +404298,56 @@
     "using": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE is_admin_or_above((SELECT auth.uid())) END",
     "check": "",
     "src": "supabase/rollbacks/20261224230000_rollback.sql"
+   },
+   {
+    "name": "collection_items_select",
+    "table": "collection_items",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(EXISTS (SELECT 1 FROM public.collections WHERE ((collections.id = collection_items.collection_id) AND (collections.user_id = (SELECT (SELECT auth.uid())))))) OR (EXISTS (SELECT 1 FROM public.collections c WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_token IS …",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "collection_products_select",
+    "table": "collection_products",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(EXISTS (SELECT 1 FROM public.collections c WHERE ((c.id = collection_products.collection_id) AND ((c.user_id = (SELECT (SELECT auth.uid()))) OR (c.is_public = true) OR (c.share_token IS NOT NULL))))) OR public.is_supervisor_or_above((SELECT (SELECT auth.uid())))",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "users_select_own_comparisons",
+    "table": "user_comparisons",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))) OR ((SELECT (SELECT auth.uid())) = user_id)",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "pad_authenticated_read",
+    "table": "produtos_padronizacao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "pad_var_authenticated_read",
+    "table": "produtos_padronizacao_variantes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -427052,7 +427336,7 @@
     "args": "",
     "returns": "TABLE(object_name text, object_kind text, issue text)",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261125131000_rollback.sql",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN RETURN QUERY WITH req(sch, nm) AS (VALUES ('public','v_products_public'),('public','v_suppliers_public'), ('public','v_variant_sale_prices_public'), ('public','v_tabela_preco_gravacao_oficial_public'), ('public','v_color_nuances_public'),('public','v_kit_component_media_public'), ('public','v_kit_component_print_areas_public'), ('public','v_personalization_techniques_public'), ('public','v_print_area_techniques_public'),('public','v_product_compositions_public'), ('public','v_product_properties_public'),('public','v_product_tags_public'), ('public','v_tags_public'), ('public','mv_product_compositions'), ('internal','mv_product_leaf_category'),('analytics','mv_product_compositions'), (' …",
@@ -441756,7 +442040,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: (EXISTS ( SELECT 1 FROM public.collections c WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_to",
-     "public: ((EXISTS ( SELECT 1 FROM \"public\".\"collections\" WHERE ((\"collections\".\"id\" = \"collection_items\".\"collection_id\") AND (\"collections\"."
+     "public: (EXISTS (SELECT 1 FROM public.collections WHERE ((collections.id = collection_items.collection_id) AND (collections.user_id = (SELEC"
     ],
     "INSERT": [],
     "UPDATE": [],
@@ -441778,7 +442062,7 @@
    "collection_products": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND (c.user_id = (SELECT auth.uid()) OR c."
+     "authenticated: (EXISTS (SELECT 1 FROM public.collections c WHERE ((c.id = collection_products.collection_id) AND ((c.user_id = (SELECT (SELE"
     ],
     "INSERT": [
      "authenticated: EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND c.user_id = (SELECT auth.uid())) OR is"
@@ -441792,9 +442076,7 @@
    },
    "collections": {
     "rls": "enabled",
-    "SELECT": [
-     "anon: (is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))"
-    ],
+    "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
@@ -444522,8 +444804,8 @@
    "produtos_padronizacao_variantes": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: true",
-     "service_role: true"
+     "service_role: true",
+     "authenticated: true"
     ],
     "INSERT": [
      "service_role: true"
@@ -446432,7 +446714,9 @@
    },
    "user_comparisons": {
     "rls": "enabled",
-    "SELECT": [],
+    "SELECT": [
+     "public: ((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))) OR ((SELECT (SELEC"
+    ],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
@@ -447016,25 +447300,9 @@
    },
    {
     "table": "collections",
-    "issue": "front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
-    "files": [
-     "recovery/src-legacy/src/hooks/useCollections.ts",
-     "src/hooks/collections/useCollections.ts"
-    ]
-   },
-   {
-    "table": "collections",
-    "issue": "front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
+    "issue": "RLS ligado sem nenhuma política → só service_role acessa",
     "files": [
      "recovery/src-legacy/src/components/collections/ShareCollectionDialog.tsx",
-     "recovery/src-legacy/src/hooks/useCollections.ts",
-     "src/hooks/collections/useCollections.ts"
-    ]
-   },
-   {
-    "table": "collections",
-    "issue": "front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
-    "files": [
      "recovery/src-legacy/src/hooks/useCollections.ts",
      "src/hooks/collections/useCollections.ts"
     ]
@@ -447377,10 +447645,22 @@
    },
    {
     "table": "user_comparisons",
-    "issue": "RLS ligado sem nenhuma política → só service_role acessa",
+    "issue": "front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
     "files": [
-     "recovery/src-legacy/src/components/compare/ShareComparisonDialog.tsx",
-     "recovery/src-legacy/src/hooks/useComparisonSync.ts",
+     "src/hooks/comparison/useComparisonSync.ts"
+    ]
+   },
+   {
+    "table": "user_comparisons",
+    "issue": "front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
+    "files": [
+     "src/hooks/comparison/useComparisonSync.ts"
+    ]
+   },
+   {
+    "table": "user_comparisons",
+    "issue": "front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
+    "files": [
      "src/hooks/comparison/useComparisonSync.ts"
     ]
    },
@@ -448438,6 +448718,7 @@
    "supabase/migrations/20270102110000_fecha_custo_variant_supplier_sources.sql",
    "supabase/migrations/20270102120000_fecha_custo_products.sql",
    "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+   "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
    "supabase/migrations/20270102160000_record_platform_failure_sem_returning.sql",
    "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
@@ -448505,6 +448786,7 @@
    "supabase/rollbacks/20270102120000_rollback.sql",
    "supabase/rollbacks/20270102145000_rollback.sql",
    "supabase/rollbacks/20270102145100_rollback.sql",
+   "supabase/rollbacks/20270102151000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
@@ -448519,6 +448801,7 @@
    "tests/components/admin/connections/connectionStatus.test.ts",
    "tests/contracts/consent-logs-migration.test.ts",
    "tests/contracts/production-lead-time-calendar-migration.test.ts",
+   "tests/database/20270102151000_volta_sem_visitante.sql",
    "tests/db/ci-vitality-monitor.test.ts",
    "tests/db/orfaos-fornecedores-pipeline-1.test.ts",
    "tests/db/revoke-sessions-twins.test.ts",
@@ -512550,6 +512833,62 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "quote_approval_tokens",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "kit_share_tokens",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_product_variants_with_prices",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "product_variants",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "product_novelties",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_product_variants_with_prices",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "record_platform_failure",
     "objkind": "function",
     "roles": "PUBLIC, anon",
@@ -516418,6 +516757,174 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20270102145100_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "trg_fn_update_preferred_on_stock_change",
+    "objkind": "function",
+    "roles": "postgres, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update, delete",
+    "object": "quote_approval_tokens",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update, delete",
+    "object": "kit_share_tokens",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_approval_summary",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_portal",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_token_by_value",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_token_public",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_approval_viewed",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_token_viewed",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_viewed",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_open",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_progress",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_link_create",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_recipient_link_revoke",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_colecao_publica",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_product_variants_with_prices",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270102151000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -522377,25 +522884,9 @@
    },
    {
     "kind": "rls",
-    "msg": "`collections`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
-    "where": [
-     "recovery/src-legacy/src/hooks/useCollections.ts",
-     "src/hooks/collections/useCollections.ts"
-    ]
-   },
-   {
-    "kind": "rls",
-    "msg": "`collections`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
+    "msg": "`collections`: RLS ligado sem nenhuma política → só service_role acessa",
     "where": [
      "recovery/src-legacy/src/components/collections/ShareCollectionDialog.tsx",
-     "recovery/src-legacy/src/hooks/useCollections.ts",
-     "src/hooks/collections/useCollections.ts"
-    ]
-   },
-   {
-    "kind": "rls",
-    "msg": "`collections`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
-    "where": [
      "recovery/src-legacy/src/hooks/useCollections.ts",
      "src/hooks/collections/useCollections.ts"
     ]
@@ -522737,10 +523228,22 @@
    },
    {
     "kind": "rls",
-    "msg": "`user_comparisons`: RLS ligado sem nenhuma política → só service_role acessa",
+    "msg": "`user_comparisons`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
     "where": [
-     "recovery/src-legacy/src/components/compare/ShareComparisonDialog.tsx",
-     "recovery/src-legacy/src/hooks/useComparisonSync.ts",
+     "src/hooks/comparison/useComparisonSync.ts"
+    ]
+   },
+   {
+    "kind": "rls",
+    "msg": "`user_comparisons`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários",
+    "where": [
+     "src/hooks/comparison/useComparisonSync.ts"
+    ]
+   },
+   {
+    "kind": "rls",
+    "msg": "`user_comparisons`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
+    "where": [
      "src/hooks/comparison/useComparisonSync.ts"
     ]
    },
@@ -549187,7 +549690,7 @@
   },
   "scripts/check-public-views-drift.mjs": {
    "path": "scripts/check-public-views-drift.mjs",
-   "lines": 600,
+   "lines": 626,
    "exports": [
     "const PUBLIC_VIEWS",
     "const SENSITIVE_PATTERNS",
@@ -549202,6 +549705,9 @@
     "function validateAnonTablesBaseline",
     "function diffAnonTables",
     "function main"
+   ],
+   "env": [
+    "CLOSED_ANON_COLUMN_GRANTS_FILE"
    ],
    "rule_comments": [
     "`forbidden` de cada view, que já existia mas é uma lista fixa por view,",
@@ -553451,6 +553957,32 @@
     }
    ],
    "doc": "Busca de string literal em árvores de arquivos para os gates de \"frase banida\". Antes: `rg … 2>/dev/null || true` — sem ripgrep no PATH a saída era vazia e o gate dava ✅ sem varrer nada (fail-open). Aqui: usa `rg` quando existe (sem shell) e, se não existir, varre com fs nativo. Qualquer erro real d …"
+  },
+  "scripts/lib/migration-grants.mjs": {
+   "path": "scripts/lib/migration-grants.mjs",
+   "lines": 183,
+   "exports": [
+    "function stripSqlComments",
+    "function parseColumnGrants",
+    "function closedAnonColumns",
+    "function anonGrantedColumns",
+    "function closedAnonColumnsFromMigrations",
+    "function closedAnonAllowlistFromMigrations"
+   ],
+   "params": [
+    {
+     "name": "IDENT",
+     "value": "'[A-Za-z_][A-Za-z0-9_$]*'"
+    }
+   ],
+   "role_checks": [
+    "anon"
+   ],
+   "rule_comments": [
+    "fazem em `public` (E118i, regra de PR).",
+    "nunca junta. A regra de PR aceita APENAS a coluna que a migration da própria",
+    "e conferir que o visitante não lê). Na main a regra de PR não vale: o gate"
+   ]
   },
   "scripts/lib/missing-prerequisite.mjs": {
    "path": "scripts/lib/missing-prerequisite.mjs",
@@ -671713,6 +672245,11 @@
    "path": "supabase/migrations/20270102150000_suppliers_leitura_por_coluna.sql",
    "lines": 25
   },
+  "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql": {
+   "path": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+   "lines": 210,
+   "uses_service_role": true
+  },
   "supabase/migrations/20270102160000_record_platform_failure_sem_returning.sql": {
    "path": "supabase/migrations/20270102160000_record_platform_failure_sem_returning.sql",
    "lines": 43,
@@ -673848,6 +674385,11 @@
   "supabase/rollbacks/20270102150000_rollback.sql": {
    "path": "supabase/rollbacks/20270102150000_rollback.sql",
    "lines": 10
+  },
+  "supabase/rollbacks/20270102151000_rollback.sql": {
+   "path": "supabase/rollbacks/20270102151000_rollback.sql",
+   "lines": 219,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20270102160000_rollback.sql": {
    "path": "supabase/rollbacks/20270102160000_rollback.sql",
@@ -680870,6 +681412,11 @@
     "mode inválido → 422",
     "v2 não aceita payload extra fora do schema (strict)"
    ]
+  },
+  "tests/database/20270102151000_volta_sem_visitante.sql": {
+   "path": "tests/database/20270102151000_volta_sem_visitante.sql",
+   "lines": 106,
+   "uses_service_role": true
   },
   "tests/db/ci-vitality-monitor.test.ts": {
    "path": "tests/db/ci-vitality-monitor.test.ts",
@@ -696618,6 +697165,29 @@
     "não regride o caso simples (uso só como valor de propriedade nomeada)"
    ]
   },
+  "tests/scripts/migration-grants.test.mjs": {
+   "path": "tests/scripts/migration-grants.test.mjs",
+   "lines": 127,
+   "is_test": true,
+   "rule_comments": [
+    "* Regra de PR do `public-views-drift` (E118i): coluna que a migration da"
+   ],
+   "doc": "Regra de PR do `public-views-drift` (E118i): coluna que a migration da própria PR fecha para o visitante é aceita no PR, desde que a CI prove o fechamento no banco descartável. Na main/de fora de PR nada é aceito.",
+   "tests": [
+    "leitura dos GRANT de coluna da migration",
+    "lê a coluna revogada e ignora o comentário",
+    "REVOKE de tabela inteira fecha tudo o que o GRANT de coluna nao devolveu",
+    "GRANT depois do REVOKE reabre a coluna",
+    "só o papel do visitante fecha; revogar de authenticated não conta",
+    "stripSqlComments preserva o SQL entre aspas",
+    "a migration real da PR fecha as colunas que o relato de produção lista",
+    "diffAnonTables com a regra de PR",
+    "sem a lista de fechamento (main) a coluna nova legível por anon reprova",
+    "no PR, coluna nova que a migration fecha é aceita",
+    "no PR, coluna nova que a migration NÃO fecha continua reprovando",
+    "coluna do contrato some do banco continua reprovando"
+   ]
+  },
   "tests/scripts/missing-prerequisite-contract.test.mjs": {
    "path": "tests/scripts/missing-prerequisite-contract.test.mjs",
    "lines": 172,
@@ -701532,10 +702102,31 @@
   }
  },
  "git": {
-  "sha": "57a3b2e22ea2b1dde9f9670dcb1fba5e0836b0cf",
+  "sha": "2f92e5879b88ea868700f4b4804c7bb9ee39fe27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "2f92e58",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(catalogo): retira o link publico e mantem a vitrine so para quem entra (#6131)",
+    "files": [
+     ".github/workflows/anon-column-grant-replay.yml",
+     ".github/workflows/deploy-gates.yml",
+     ".security/anon-tables-baseline.json",
+     ".security/policies-baseline.json",
+     ".security/secdef-anon-allowlist.json",
+     "scripts/automation.config.json",
+     "scripts/check-public-views-drift.mjs",
+     "scripts/lib/migration-grants.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+     "supabase/rollbacks/20270102151000_rollback.sql",
+     "tests/database/20270102151000_volta_sem_visitante.sql",
+     "tests/scripts/migration-grants.test.mjs"
+    ]
+   },
    {
     "sha": "57a3b2e",
     "date": "2026-12-30",
@@ -701964,15 +702555,6 @@
     "files": [
      "docs/ci/METRICAS_SEMANAIS.md"
     ]
-   },
-   {
-    "sha": "0dc4499",
-    "date": "2026-12-28",
-    "author": "github-actions[bot]",
-    "subject": "chore: ratchet semanal — baselines melhoradas (#6083)",
-    "files": [
-     "bundle-size-baseline.json"
-    ]
    }
   ],
   "hot_files": [
@@ -701986,6 +702568,10 @@
    ],
    [
     ".github/workflows/deploy-gates.yml",
+    4
+   ],
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
     3
    ],
    [
@@ -701995,6 +702581,14 @@
    [
     "CHANGELOG.md",
     3
+   ],
+   [
+    ".security/anon-tables-baseline.json",
+    2
+   ],
+   [
+    "scripts/automation.config.json",
+    2
    ],
    [
     ".file-size-baseline.json",
@@ -702010,10 +702604,6 @@
    ],
    [
     "src/pages/quotes/QuoteViewPage.tsx",
-    2
-   ],
-   [
-    "bundle-size-baseline.json",
     2
    ],
    [
@@ -702033,10 +702623,6 @@
     2
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    2
-   ],
-   [
     "docs/coordenacao/conflitos-semanticos.md",
     2
    ],
@@ -702045,15 +702631,11 @@
     2
    ],
    [
-    ".as-assertions-baseline.json",
+    ".github/workflows/anon-column-grant-replay.yml",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/resultados/E046_2026-12-25.md",
+    ".security/policies-baseline.json",
     1
    ]
   ]

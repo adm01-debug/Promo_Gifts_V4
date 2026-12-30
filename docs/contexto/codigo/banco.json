@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3484,
+ "migrations": 3485,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
  "avisos": [
-  "376 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "377 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -15696,7 +15696,7 @@
     {
      "nome": "collection_items_select",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -16111,12 +16111,6 @@
    },
    "rls": true,
    "policies": [
-    {
-     "nome": "collections_anon_shared_view",
-     "comando": "select",
-     "para": "anon",
-     "tipo": "permissive"
-    },
     {
      "nome": "collections_own_delete",
      "comando": "delete",
@@ -59894,7 +59888,7 @@
     {
      "nome": "users_select_own_comparisons",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {

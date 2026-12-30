@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 309,
+ "total": 310,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -1290,8 +1290,10 @@
   {
    "arquivo": "scripts/check-public-views-drift.mjs",
    "descricao": "* check-public-views-drift.mjs",
-   "linhas": 600,
-   "env": [],
+   "linhas": 626,
+   "env": [
+    "CLOSED_ANON_COLUMN_GRANTS_FILE"
+   ],
    "npm_scripts": [
     "check:public-views-drift"
    ],
@@ -2668,6 +2670,15 @@
    "arquivo": "scripts/lib/fixed-string-search.mjs",
    "descricao": "* Busca de string literal em árvores de arquivos para os gates de \"frase banida\".",
    "linhas": 71,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/lib/migration-grants.mjs",
+   "descricao": "* Leitura das mudanças de GRANT de coluna que as migrations de uma branch",
+   "linhas": 183,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

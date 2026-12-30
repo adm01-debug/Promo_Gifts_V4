@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "57a3b2e22ea2b1dde9f9670dcb1fba5e0836b0cf",
+  "commit": "2f92e5879b88ea868700f4b4804c7bb9ee39fe27",
   "branch": "main",
-  "data_commit": "2026-12-30T15:29:40-03:00",
+  "data_commit": "2026-12-30T16:37:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "2f92e587",
+    "data": "2026-12-30",
+    "assunto": "feat(catalogo): retira o link publico e mantem a vitrine so para quem entra (#6131)"
+   },
    {
     "sha": "57a3b2e2",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "f58ab6aa",
     "data": "2026-12-29",
     "assunto": "chore(ci)(deps): bump googleapis/release-please-action (#5615)"
-   },
-   {
-    "sha": "56c4501c",
-    "data": "2026-12-29",
-    "assunto": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)"
    }
   ],
-  "arquivos_mudados_7d": 709,
+  "arquivos_mudados_7d": 716,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 88
+    "mudancas": 89
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 88
+    "mudancas": 89
    },
    {
     "arquivo": "package.json",
@@ -230,6 +230,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/routes/lazy-pages.ts",
     "mudancas": 8
    },
@@ -242,16 +246,16 @@
     "mudancas": 7
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
     "mudancas": 7
    },
    {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/deploy-gates.yml",
+    "mudancas": 6
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
@@ -264,10 +268,6 @@
    {
     "arquivo": "src/services/quoteService.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": ".github/workflows/deploy-gates.yml",
-    "mudancas": 5
    },
    {
     "arquivo": "bundle-size-baseline.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13398,
-  "arquivos_codigo": 6714,
-  "linhas_codigo": 1219855,
+  "arquivos_total": 13404,
+  "arquivos_codigo": 6716,
+  "linhas_codigo": 1220191,
   "rotas": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,11 +326,11 @@
   "hooks": 807,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3484,
+  "migrations": 3485,
   "cron_jobs": 195,
-  "testes": 3226,
-  "workflows": 96,
-  "scripts": 309,
+  "testes": 3227,
+  "workflows": 97,
+  "scripts": 310,
   "docs_md": 1762
  },
  "por_pasta": {
@@ -1376,7 +1376,7 @@
   },
   "scripts/check-public-views-drift.mjs": {
    "arquivos": 1,
-   "linhas": 600
+   "linhas": 626
   },
   "scripts/check-quote-rpc-canonical-readiness.mjs": {
    "arquivos": 1,
@@ -1731,8 +1731,8 @@
    "linhas": 389
   },
   "scripts/lib": {
-   "arquivos": 6,
-   "linhas": 493
+   "arquivos": 7,
+   "linhas": 676
   },
   "scripts/list-cron-schedules.mjs": {
    "arquivos": 1,
@@ -2271,8 +2271,8 @@
    "linhas": 89
   },
   "tests/scripts": {
-   "arquivos": 189,
-   "linhas": 31645
+   "arquivos": 190,
+   "linhas": 31772
   },
   "tests/search": {
    "arquivos": 1,
@@ -2688,13 +2688,13 @@
   },
   {
    "arquivo": "scripts/check-public-views-drift.mjs",
-   "linha": 290,
+   "linha": 296,
    "tipo": "TODO",
    "texto": "|PENDENTE|FALTA|PLACEHOLDER/i.test(entry.reason)) {"
   },
   {
    "arquivo": "scripts/check-public-views-drift.mjs",
-   "linha": 407,
+   "linha": 413,
    "tipo": "TODO",
    "texto": "|FIXME|WIP)\\b/.test(entry.reason)) {"
   },

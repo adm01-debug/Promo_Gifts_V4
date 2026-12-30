@@ -4,11 +4,11 @@
  "stack": {
   "linguagens": [
    "TypeScript (6202)",
-   "SQL (4289)",
+   "SQL (4292)",
    "Markdown (1762)",
-   "JavaScript (483)",
+   "JavaScript (485)",
    "JSON (172)",
-   "YAML (124)",
+   "YAML (125)",
    "Shell (36)",
    "Python (34)"
   ],
@@ -482,6 +482,31 @@
     "E2E_USER_PASSWORD"
    ],
    "actions": []
+  },
+  {
+   "arquivo": ".github/workflows/anon-column-grant-replay.yml",
+   "nome": "E118i — replay do fechamento de coluna ao visitante",
+   "gatilhos": [
+    "pull_request"
+   ],
+   "crons": [],
+   "branches": [],
+   "jobs": [
+    "replay"
+   ],
+   "permissoes": [
+    "contents: read",
+    "statuses: write # publica o resultado como status do commit"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "GITHUB_TOKEN"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node"
+   ]
   },
   {
    "arquivo": ".github/workflows/auth-fuzz-weekly.yml",
@@ -1333,6 +1358,7 @@
     "E2E_ADMIN_PASSWORD",
     "E2E_USER_EMAIL",
     "E2E_USER_PASSWORD",
+    "GITHUB_TOKEN",
     "NAME",
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -5931,7 +5957,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 15
+    "ocorrencias": 16
    },
    {
     "papel": "option",
@@ -5942,16 +5968,16 @@
     "ocorrencias": 12
    },
    {
+    "papel": "anon",
+    "ocorrencias": 11
+   },
+   {
     "papel": "combobox",
     "ocorrencias": 11
    },
    {
     "papel": "region",
     "ocorrencias": 11
-   },
-   {
-    "papel": "anon",
-    "ocorrencias": 10
    },
    {
     "papel": "tablist",

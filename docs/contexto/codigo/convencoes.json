@@ -23,7 +23,7 @@
    "src/services (28)"
   ],
   "testes": [
-   "tests/ (1173)",
+   "tests/ (1174)",
    "co-localizado (__tests__) (1159)",
    "e2e/ (643)"
   ],
@@ -31,8 +31,8 @@
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/ci-local (11)",
-   "scripts/replay-migration-chain (8)",
-   "scripts/lib (7)"
+   "scripts/lib (8)",
+   "scripts/replay-migration-chain (8)"
   ],
   "docs": [
    "docs (154)",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(catalogo): retira o link publico e mantem a vitrine so para quem entra (#6131)",
    "chore(lote3): resgata E045 (docs) e E046 (margem real por faixa) de PRs fechadas (#6150)",
    "feat(orcamentos): Enviar ao cliente ligado ao registro do envio (#6146)",
    "fix(security+ci): baselines de anon e de tamanho rebaseados na main (#6145)",
-   "fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)",
-   "fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)"
+   "fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

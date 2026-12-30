@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 3226,
+ "total": 3227,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 18,
   "qa": 17,
-  "unit": 2423
+  "unit": 2424
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1173
+   "arquivos": 1174
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -26359,6 +26359,16 @@
    "casos": 4
   },
   {
+   "arquivo": "tests/scripts/migration-grants.test.mjs",
+   "tipo": "unit",
+   "linhas": 127,
+   "testa": [
+    "scripts/check-public-views-drift.mjs",
+    "scripts/lib/migration-grants.mjs"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "tests/scripts/missing-prerequisite-contract.test.mjs",
    "tipo": "contrato",
    "linhas": 172,
@@ -27995,7 +28005,7 @@
   "scripts/check-package-duplicate-scripts.mjs": 1,
   "scripts/check-pptx-image-parser-exposure.mjs": 1,
   "scripts/check-production-harnesses.mjs": 1,
-  "scripts/check-public-views-drift.mjs": 2,
+  "scripts/check-public-views-drift.mjs": 3,
   "scripts/check-rbac-route-matrix.mjs": 1,
   "scripts/check-result-contract.mjs": 2,
   "scripts/check-runtime-contract.mjs": 1,
@@ -28031,6 +28041,7 @@
   "scripts/inventario/gerar-banco.mjs": 1,
   "scripts/lib/canonical-pg-connection.mjs": 1,
   "scripts/lib/fixed-string-search.mjs": 2,
+  "scripts/lib/migration-grants.mjs": 1,
   "scripts/lib/missing-prerequisite.mjs": 2,
   "scripts/lib/sql-transaction-guard.mjs": 1,
   "scripts/lib/tsc-run.mjs": 1,

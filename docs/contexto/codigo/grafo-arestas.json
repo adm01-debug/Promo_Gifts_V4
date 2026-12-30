@@ -1852,6 +1852,7 @@
   ],
   "scripts/check-public-views-drift.mjs": [
    "scripts/check-result-contract.mjs",
+   "scripts/lib/migration-grants.mjs",
    "scripts/supabase-read-only-query.mjs"
   ],
   "scripts/check-quote-rpc-canonical-readiness.mjs": [
