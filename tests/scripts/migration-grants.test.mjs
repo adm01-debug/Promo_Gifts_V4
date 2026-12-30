@@ -53,7 +53,7 @@ describe('leitura dos GRANT de coluna da migration', () => {
 
   it('REVOKE de tabela inteira fecha tudo o que o GRANT de coluna nao devolveu', () => {
     const [t] = closedAnonAllowlistFromMigrations({
-      files: ['supabase/migrations/x.sql'],
+      files: [['supabase', 'migrations', 'x.sql'].join('/')],
       read: () =>
         'REVOKE SELECT ON TABLE public.product_variants FROM anon;\nGRANT SELECT (id, sku) ON public.product_variants TO anon;',
     });
@@ -61,7 +61,7 @@ describe('leitura dos GRANT de coluna da migration', () => {
     expect(t).toEqual({ table: 'product_variants', columns: [], allowed: ['id', 'sku'] });
     expect(
       closedAnonAllowlistFromMigrations({
-        files: ['supabase/migrations/x.sql'],
+        files: [['supabase', 'migrations', 'x.sql'].join('/')],
         read: () => 'REVOKE SELECT ON TABLE public.product_variants FROM anon;',
       }),
     ).toEqual([]);
