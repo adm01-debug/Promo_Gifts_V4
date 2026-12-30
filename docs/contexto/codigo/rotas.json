@@ -2621,6 +2621,8 @@
     "system_settings",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -2678,7 +2680,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 535
+   "arquivos_puxados": 536
   },
   {
    "protegida": false,
@@ -12481,6 +12483,8 @@
     "system_kill_switches",
     "system_settings",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -12543,7 +12547,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 588
+   "arquivos_puxados": 589
   },
   {
    "protegida": true,
@@ -20653,6 +20657,8 @@
     "system_kill_switches",
     "system_settings",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -20712,7 +20718,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 550
+   "arquivos_puxados": 551
   },
   {
    "protegida": false,
@@ -32247,6 +32253,8 @@
     "user_onboarding",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -32315,7 +32323,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 713
+   "arquivos_puxados": 714
   },
   {
    "protegida": false,
@@ -33059,6 +33067,8 @@
     "system_settings",
     "tabela_preco_gravacao_oficial_faixa",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -33119,7 +33129,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 613
+   "arquivos_puxados": 614
   },
   {
    "protegida": false,
@@ -33900,6 +33910,8 @@
     "user_onboarding",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -33963,7 +33975,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 627
+   "arquivos_puxados": 628
   },
   {
    "protegida": false,
@@ -34656,6 +34668,8 @@
     "system_kill_switches",
     "system_settings",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -34712,7 +34726,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 527
+   "arquivos_puxados": 528
   },
   {
    "protegida": false,
@@ -35438,6 +35452,8 @@
     "system_kill_switches",
     "system_settings",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -35494,7 +35510,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 524
+   "arquivos_puxados": 525
   },
   {
    "protegida": false,
@@ -36307,6 +36323,8 @@
     "user_onboarding",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -36375,7 +36393,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 713
+   "arquivos_puxados": 714
   },
   {
    "protegida": false,
@@ -37154,6 +37172,8 @@
     "user_onboarding",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -37217,7 +37237,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 627
+   "arquivos_puxados": 628
   },
   {
    "protegida": false,
@@ -41856,6 +41876,8 @@
     "system_kill_switches",
     "system_settings",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -41913,7 +41935,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 553
+   "arquivos_puxados": 554
   },
   {
    "protegida": false,

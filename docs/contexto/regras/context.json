@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9849ccdb8ff3bab5264fcad75293031590b33d3a",
+  "sha": "57a3b2e22ea2b1dde9f9670dcb1fba5e0836b0cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 17:40 UTC",
+  "generated_at": "2026-12-30 18:31 UTC",
   "files_total": 13331,
   "code_files": 11000,
-  "code_lines": 1575043
+  "code_lines": 1575121
  },
  "version": "1.3.2",
- "facts_hash": "97d35854817adcb2",
+ "facts_hash": "85067706279ee360",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -182327,6 +182327,8 @@
      "t",
      "user_onboarding",
      "user_roles",
+     "v_variant_sale_prices_public",
+     "variant_supplier_sources",
      "video_variant_links",
      "workspace_notifications"
     ],
@@ -183156,6 +183158,8 @@
      "seller_discount_limits",
      "shipping_boxes",
      "t",
+     "v_variant_sale_prices_public",
+     "variant_supplier_sources",
      "video_variant_links"
     ],
     "invokes_transitive": [
@@ -183816,6 +183820,8 @@
      "system_kill_switches",
      "t",
      "user_roles",
+     "v_variant_sale_prices_public",
+     "variant_supplier_sources",
      "video_variant_links",
      "voice_command_logs"
     ],
@@ -184511,6 +184517,8 @@
      "t",
      "user_onboarding",
      "user_roles",
+     "v_variant_sale_prices_public",
+     "variant_supplier_sources",
      "video_variant_links",
      "workspace_notifications"
     ],
@@ -184604,6 +184612,8 @@
      "t",
      "user_onboarding",
      "user_roles",
+     "v_variant_sale_prices_public",
+     "variant_supplier_sources",
      "video_variant_links",
      "workspace_notifications"
     ],
@@ -184659,6 +184669,8 @@
      "t",
      "user_onboarding",
      "user_roles",
+     "v_variant_sale_prices_public",
+     "variant_supplier_sources",
      "video_variant_links",
      "workspace_notifications"
     ],
@@ -197308,7 +197320,7 @@
   {
    "module": "src/services",
    "files": 58,
-   "lines": 9118,
+   "lines": 9196,
    "tables": [
     "business_calendar",
     "consent_logs",
@@ -197336,7 +197348,9 @@
     "tabela_preco_gravacao_oficial_faixa",
     "user_notification_preferences",
     "user_roles",
-    "v_suppliers_public"
+    "v_suppliers_public",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources"
    ],
    "exports": [
     "authService.ts: authService",
@@ -201488,10 +201502,16 @@
      "src/hooks/products/useCatalogTags.ts"
     ]
    },
+   "v_variant_sale_prices_public": {
+    "select": [
+     "src/services/quoteService.ts"
+    ]
+   },
    "variant_supplier_sources": {
     "select": [
      "src/hooks/products/useSupplierPromises.ts",
-     "src/hooks/products/useVariantSaleMultiplier.ts"
+     "src/hooks/products/useVariantSaleMultiplier.ts",
+     "src/services/quoteService.ts"
     ]
    },
    "variation_types": {
@@ -203328,11 +203348,34 @@
     "id",
     "name"
    ],
+   "v_variant_sale_prices_public": [
+    "min_qty_1",
+    "min_qty_2",
+    "min_qty_3",
+    "min_qty_4",
+    "min_qty_5",
+    "sale_price_1",
+    "sale_price_2",
+    "sale_price_3",
+    "sale_price_4",
+    "sale_price_5",
+    "variant_id"
+   ],
    "variant_supplier_sources": [
+    "cost_price_1",
+    "cost_price_2",
+    "cost_price_3",
+    "cost_price_4",
+    "cost_price_5",
     "id",
     "is_active",
     "is_preferred",
     "last_synced_at",
+    "min_qty_1",
+    "min_qty_2",
+    "min_qty_3",
+    "min_qty_4",
+    "min_qty_5",
     "quantity",
     "sale_multiplier",
     "variant_id"
@@ -207985,6 +208028,26 @@
    },
    {
     "table": "variant_supplier_sources",
+    "column": "cost_price_1"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "cost_price_2"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "cost_price_3"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "cost_price_4"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "cost_price_5"
+   },
+   {
+    "table": "variant_supplier_sources",
     "column": "id"
    },
    {
@@ -207998,6 +208061,26 @@
    {
     "table": "variant_supplier_sources",
     "column": "last_synced_at"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "min_qty_1"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "min_qty_2"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "min_qty_3"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "min_qty_4"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "min_qty_5"
    },
    {
     "table": "variant_supplier_sources",
@@ -269382,6 +269465,18 @@
     "file": "src/services/magazineService.ts",
     "field": "status",
     "value": "published",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/quoteService.ts",
+    "field": "status",
+    "value": "found",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/quoteService.ts",
+    "field": "status",
+    "value": "found",
     "kind": "compara"
    },
    {
@@ -439227,6 +439322,7 @@
       "compara:src/lib/ops/infra-diagnostics.ts"
      ],
      "found": [
+      "compara:src/services/quoteService.ts",
       "escreve:src/lib/pricing/supplierCostTier.ts"
      ],
      "published": [
@@ -520244,6 +520340,7 @@
     "kind": "status",
     "msg": "valor `found` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
+     "compara:src/services/quoteService.ts",
      "escreve:src/lib/pricing/supplierCostTier.ts"
     ]
    },
@@ -521608,6 +521705,31 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `cost_price_1` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `cost_price_2` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `cost_price_3` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `cost_price_4` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `cost_price_5` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `id` usada no código não existe no schema de `variant_supplier_sources`",
     "where": []
    },
@@ -521624,6 +521746,31 @@
    {
     "kind": "coluna",
     "msg": "coluna `last_synced_at` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `min_qty_1` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `min_qty_2` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `min_qty_3` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `min_qty_4` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `min_qty_5` usada no código não existe no schema de `variant_supplier_sources`",
     "where": []
    },
    {
@@ -637379,7 +637526,7 @@
   },
   "src/services/quoteService.ts": {
    "path": "src/services/quoteService.ts",
-   "lines": 557,
+   "lines": 635,
    "exports": [
     "const quoteService"
    ],
@@ -637402,6 +637549,14 @@
     },
     {
      "table": "products",
+     "op": "select"
+    },
+    {
+     "table": "v_variant_sale_prices_public",
+     "op": "select"
+    },
+    {
+     "table": "variant_supplier_sources",
      "op": "select"
     },
     {
@@ -637543,6 +637698,34 @@
      "category_name",
      "id"
     ],
+    "v_variant_sale_prices_public": [
+     "min_qty_1",
+     "min_qty_2",
+     "min_qty_3",
+     "min_qty_4",
+     "min_qty_5",
+     "sale_price_1",
+     "sale_price_2",
+     "sale_price_3",
+     "sale_price_4",
+     "sale_price_5",
+     "variant_id"
+    ],
+    "variant_supplier_sources": [
+     "cost_price_1",
+     "cost_price_2",
+     "cost_price_3",
+     "cost_price_4",
+     "cost_price_5",
+     "is_active",
+     "is_preferred",
+     "min_qty_1",
+     "min_qty_2",
+     "min_qty_3",
+     "min_qty_4",
+     "min_qty_5",
+     "variant_id"
+    ],
     "product_variants": [
      "color_name",
      "id",
@@ -637562,6 +637745,16 @@
     "Versão do orçamento ausente ou inválida. Recarregue antes de salvar para evitar sobrescrever alterações de outro usuário."
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "found",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "found",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "pending_approval",
@@ -701339,10 +701532,23 @@
   }
  },
  "git": {
-  "sha": "9849ccdb8ff3bab5264fcad75293031590b33d3a",
+  "sha": "57a3b2e22ea2b1dde9f9670dcb1fba5e0836b0cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "57a3b2e",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(lote3): resgata E045 (docs) e E046 (margem real por faixa) de PRs fechadas (#6150)",
+    "files": [
+     ".as-assertions-baseline.json",
+     ".file-size-baseline.json",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/resultados/E046_2026-12-25.md",
+     "src/services/quoteService.ts"
+    ]
+   },
    {
     "sha": "9849ccd",
     "date": "2026-12-30",
@@ -701767,17 +701973,6 @@
     "files": [
      "bundle-size-baseline.json"
     ]
-   },
-   {
-    "sha": "67d62a3",
-    "date": "2026-12-28",
-    "author": "github-actions[bot]",
-    "subject": "chore: inventário do estado real 2026-W53 (#6088)",
-    "files": [
-     "inventario/estado/banco.json",
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
    }
   ],
   "hot_files": [
@@ -701800,6 +701995,14 @@
    [
     "CHANGELOG.md",
     3
+   ],
+   [
+    ".file-size-baseline.json",
+    2
+   ],
+   [
+    "src/services/quoteService.ts",
+    2
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -701842,23 +702045,15 @@
     2
    ],
    [
-    "src/components/quotes/QuoteSendToClientButton.tsx",
+    ".as-assertions-baseline.json",
     1
    ],
    [
-    "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     1
    ],
    [
-    "src/services/quoteService.ts",
-    1
-   ],
-   [
-    ".file-size-baseline.json",
-    1
-   ],
-   [
-    ".security/anon-tables-baseline.json",
+    "docs/plano-execucao-2026-12-25/resultados/E046_2026-12-25.md",
     1
    ]
   ]

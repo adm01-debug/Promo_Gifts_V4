@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9849ccdb8ff3bab5264fcad75293031590b33d3a",
+  "commit": "57a3b2e22ea2b1dde9f9670dcb1fba5e0836b0cf",
   "branch": "main",
-  "data_commit": "2026-12-30T14:38:12-03:00",
+  "data_commit": "2026-12-30T15:29:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "57a3b2e2",
+    "data": "2026-12-30",
+    "assunto": "chore(lote3): resgata E045 (docs) e E046 (margem real por faixa) de PRs fechadas (#6150)"
+   },
    {
     "sha": "9849ccdb",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "56c4501c",
     "data": "2026-12-29",
     "assunto": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#6084)"
-   },
-   {
-    "sha": "1aa1a499",
-    "data": "2026-12-29",
-    "assunto": "fix(revista): link público da revista deixa de abrir (#6090)"
    }
   ],
   "arquivos_mudados_7d": 709,
@@ -262,6 +262,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/services/quoteService.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 5
    },
@@ -275,10 +279,6 @@
    },
    {
     "arquivo": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/services/quoteService.ts",
     "mudancas": 5
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13398,
   "arquivos_codigo": 6714,
-  "linhas_codigo": 1219777,
+  "linhas_codigo": 1219855,
   "rotas": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2068,7 +2068,7 @@
   },
   "src/services": {
    "arquivos": 58,
-   "linhas": 9118
+   "linhas": 9196
   },
   "src/stores": {
    "arquivos": 13,

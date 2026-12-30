@@ -18208,6 +18208,7 @@
    "src/integrations/supabase/types.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts",
+   "src/lib/pricing/supplierCostTier.ts",
    "src/lib/quote-status-config.ts",
    "src/lib/quotes/champions-ownership.ts",
    "src/lib/quotes/status-transition.ts",

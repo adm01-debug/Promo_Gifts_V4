@@ -8526,9 +8526,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "components/products"
+    "components/products",
+    "services"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -12390,14 +12391,16 @@
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 557,
+   "linhas": 635,
    "tabelas": [
     "product_variants",
     "products",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
-    "quotes"
+    "quotes",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources"
    ],
    "rpcs": [],
    "edges": [],

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9849ccdb8f` · branch `main` · 2026-12-30 17:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `57a3b2e22e` · branch `main` · 2026-12-30 18:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -383,7 +383,7 @@
 | status | valor `violations` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitFitsValidation.ts`<br>`escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts` |
 | status | valor `changed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/kit-builder/revalidation-messages.ts`<br>`compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitPriceValidation.ts` |
 | status | valor `volumes_demais` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/freight/planFreight.ts`<br>`escreve:src/lib/freight/packSingleProduct.ts` |
-| status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/pricing/supplierCostTier.ts` |
+| status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/quoteService.ts`<br>`escreve:src/lib/pricing/supplierCostTier.ts` |
 | status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `confirming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/auth/SSOCallbackPage.tsx` |
 | status | valor `queued` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/ci-vitality.ts` |
@@ -631,24 +631,24 @@
 | coluna | coluna `size_code` usada no código não existe no schema de `product_variants` |  |
 | coluna | coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `supplier_id` usada no código não existe no schema de `supplier_settings` |  |
+| coluna | coluna `cost_price_1` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `cost_price_2` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `cost_price_3` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `cost_price_4` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `cost_price_5` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `id` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `is_preferred` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `last_synced_at` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `min_qty_1` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `min_qty_2` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `min_qty_3` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `min_qty_4` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `min_qty_5` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `quantity` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `sale_multiplier` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources` |  |
-| coluna | coluna `area_maxima_texto` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `ativo` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `cobra_por_cor` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `codigo_tabela` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `id` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `max_cores` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `cidade` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `cnpj` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `estado` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `instagram` usada no código não existe no schema de `companies` |  |
-| … +294 linhas — lista completa em `context.json` | | |
+| … +304 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

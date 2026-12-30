@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3488,
- "arestas": 13757,
+ "arestas": 13758,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -694,14 +694,14 @@
    "importado_por": 6
   },
   {
+   "modulo": "services",
+   "depende_de": 16,
+   "importado_por": 22
+  },
+  {
    "modulo": "hooks/common",
    "depende_de": 11,
    "importado_por": 26
-  },
-  {
-   "modulo": "services",
-   "depende_de": 15,
-   "importado_por": 22
   },
   {
    "modulo": "lib/edge",

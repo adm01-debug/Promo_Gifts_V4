@@ -961,6 +961,8 @@
     "v_products_dimensions_audit",
     "v_suppliers_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "variation_types",
     "video_types",
     "video_validation_log",
@@ -5798,6 +5800,8 @@
     "system_kill_switches",
     "system_settings",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -10729,6 +10733,8 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "variation_types",
     "video_variant_links",
     "voice_command_logs",
@@ -12309,6 +12315,8 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "variation_types",
     "video_variant_links",
     "voice_command_logs",
@@ -15846,6 +15854,8 @@
     "user_onboarding",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -25352,6 +25362,8 @@
     "system_settings",
     "user_onboarding",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -27454,6 +27466,8 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "variation_types",
     "video_variant_links",
     "voice_command_logs",
@@ -30357,7 +30371,8 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "components/products"
+    "components/products",
+    "services"
    ],
    "depende_de_modulos": [],
    "pacotes_externos": []
@@ -30805,6 +30820,8 @@
     "system_settings",
     "user_onboarding",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -31954,6 +31971,8 @@
     "system_settings",
     "user_onboarding",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -32495,6 +32514,8 @@
     "system_settings",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -33598,6 +33619,7 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
     "variant_supplier_sources",
     "variation_types",
     "video_types",
@@ -36886,6 +36908,8 @@
     "system_kill_switches",
     "system_settings",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs"
    ],
@@ -39908,6 +39932,8 @@
     "user_onboarding",
     "user_preferences",
     "user_roles",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources",
     "video_variant_links",
     "voice_command_logs",
     "workspace_notifications"
@@ -42118,6 +42144,7 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
     "variant_supplier_sources",
     "variation_types",
     "video_types",
@@ -42473,7 +42500,7 @@
    "modulo": "services",
    "arquivos": 28,
    "testes": 0,
-   "linhas": 4454,
+   "linhas": 4532,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -42563,7 +42590,9 @@
     "tabela_preco_gravacao_oficial_faixa",
     "user_notification_preferences",
     "user_roles",
-    "v_suppliers_public"
+    "v_suppliers_public",
+    "v_variant_sale_prices_public",
+    "variant_supplier_sources"
    ],
    "rpcs": [
     "fn_should_apply_kill_switch",
@@ -42644,7 +42673,9 @@
      "tabela_preco_gravacao_oficial_faixa",
      "user_notification_preferences",
      "user_roles",
-     "v_suppliers_public"
+     "v_suppliers_public",
+     "v_variant_sale_prices_public",
+     "variant_supplier_sources"
     ],
     "rpcs": [
      "get_profile_and_roles",
@@ -42704,6 +42735,7 @@
     "lib/external-db",
     "lib/freight",
     "lib/lead-time",
+    "lib/pricing",
     "lib/quotes",
     "lib/security",
     "lib/telemetry",

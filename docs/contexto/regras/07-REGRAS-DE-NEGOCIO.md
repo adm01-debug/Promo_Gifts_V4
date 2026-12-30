@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9849ccdb8f` · branch `main` · 2026-12-30 17:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `57a3b2e22e` · branch `main` · 2026-12-30 18:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1821,7 +1821,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `fail` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`src/components/admin/connections/ConnectionTestHistoryPanel.tsx`<br>`src/hooks/intelligence/useConnectionsOverviewFilters.ts`<br>`supabase/functions/full-op-diagnostics/index.ts` |
 | `status` | `failed` | compara, escreve | `recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/WebhookOutboxPanel.tsx`<br>`src/components/magic-up/MagicUpBatchGenerationPanel.tsx`<br>`src/components/workflows/WorkflowCanvas.tsx`<br>… +10 |
 | `status` | `forbidden` | escreve | `supabase/functions/e2e-cleanup/handler_characterization_test.ts`<br>`supabase/functions/e2e-cleanup/index.ts` |
-| `status` | `found` | escreve | `src/lib/pricing/supplierCostTier.ts` |
+| `status` | `found` | compara, escreve | `src/lib/pricing/supplierCostTier.ts`<br>`src/services/quoteService.ts` |
 | `status` | `fresh` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/stock-freshness.ts` |
 | `status` | `fulfilled` | compara, escreve | `src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`src/hooks/mockup/mockupGenerationService.ts`<br>`src/hooks/mockup/mockupGeneratorModel.ts`<br>`src/hooks/quotes/useQuoteBuilderState.helpers.ts`<br>… +7 |
 | `status` | `gap` | compara, escreve | `src/components/bi/ClientCategoryRadar.tsx` |
