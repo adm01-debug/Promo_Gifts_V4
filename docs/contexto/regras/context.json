@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "de76ec7502b6b60f910b9fcda8a75e1db7e40c7f",
+  "sha": "0fb8e1cb63823617fee9c0e580c91274c7d6fa4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-29 20:53 UTC",
+  "generated_at": "2026-12-30 13:25 UTC",
   "files_total": 13331,
   "code_files": 11000,
   "code_lines": 1574908
@@ -701310,10 +701310,20 @@
   }
  },
  "git": {
-  "sha": "de76ec7502b6b60f910b9fcda8a75e1db7e40c7f",
+  "sha": "0fb8e1cb63823617fee9c0e580c91274c7d6fa4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0fb8e1c",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "de76ec7",
     "date": "2026-12-29",
@@ -701737,89 +701747,16 @@
      "supabase/functions/secure-upload/index.ts",
      "supabase/functions/tests/secure-upload-contract_test.ts"
     ]
-   },
-   {
-    "sha": "709fcaf",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(edge): erro único 422 em 47 funções e v2 do retorno do CRM (#6035)",
-    "files": [
-     ".security/edge-zod-ratchet.json",
-     "docs/contracts/MIGRATION_GUIDE.md",
-     "docs/contracts/README.md",
-     "src/lib/crm-db.ts",
-     "supabase/functions/_shared/contracts/errors.ts",
-     "supabase/functions/_shared/contracts/index.ts",
-     "supabase/functions/_shared/contracts/parse.ts",
-     "supabase/functions/_shared/zod-validate.ts",
-     "supabase/functions/ai-recommendations/index.ts",
-     "supabase/functions/analyze-logo-colors/index.ts",
-     "supabase/functions/anonymize-user/index.ts",
-     "supabase/functions/app-vitals-ingest/index.ts",
-     "supabase/functions/bulk-random-passwords/index.ts",
-     "supabase/functions/categories-api/index.ts",
-     "supabase/functions/cnpj-lookup/index.ts",
-     "supabase/functions/comparison-ai-advisor/index.ts",
-     "supabase/functions/connections-hub-audit/index.ts",
-     "supabase/functions/crm-callback-reprocess/index.ts",
-     "supabase/functions/crm-db-bridge/index.ts",
-     "supabase/functions/detect-new-device/index.ts",
-     "supabase/functions/dropbox-list/index.ts",
-     "supabase/functions/elevenlabs-tts/index.ts",
-     "supabase/functions/external-db-inspect/index.ts",
-     "supabase/functions/freight-quote/index.ts",
-     "supabase/functions/full-op-diagnostics/index.ts",
-     "supabase/functions/generate-ad-image/index.ts",
-     "supabase/functions/generate-ad-prompt/index.ts",
-     "supabase/functions/generate-mockup/index.ts",
-     "supabase/functions/generate-product-seo/index.ts",
-     "supabase/functions/image-proxy/index.ts",
-     "supabase/functions/intelligence-substitute-applied/index.ts",
-     "supabase/functions/kit-identity-suggest/index.ts",
-     "supabase/functions/load-test/index.ts",
-     "supabase/functions/magazine-import-local/index.ts",
-     "supabase/functions/magazine-public-react/index.ts",
-     "supabase/functions/magazine-public-view/index.ts",
-     "supabase/functions/magazine-reader-state-read/index.ts",
-     "supabase/functions/magazine-reader-state-write/index.ts",
-     "supabase/functions/magic-up-score/index.limits.test.ts",
-     "supabase/functions/magic-up-score/index.ts",
-     "supabase/functions/materials-api/index.ts",
-     "supabase/functions/mcp-keys-issue/index.ts",
-     "supabase/functions/mcp-keys-revoke/index.ts",
-     "supabase/functions/mcp-keys-rotate/index.ts",
-     "supabase/functions/mcp-keys-update/index.ts",
-     "supabase/functions/mockup-assistant/index.test.ts",
-     "supabase/functions/notify-quote-client-response/index.test.ts",
-     "supabase/functions/notify-quote-client-response/index.ts",
-     "supabase/functions/product-visual-search/index.ts",
-     "supabase/functions/rate-limit-check/index.ts",
-     "supabase/functions/receive-crm-callback/index.ts",
-     "supabase/functions/run-workflow/index.ts",
-     "supabase/functions/semantic-search/index.ts",
-     "supabase/functions/send-notification/index.ts",
-     "supabase/functions/tests/contract-envelope_test.ts",
-     "supabase/functions/verify-email/index.ts",
-     "supabase/functions/visual-search/index.ts",
-     "supabase/functions/voice-agent/index.ts",
-     "supabase/functions/word-magic/index.ts",
-     "tests/contracts/parse-body-with-schema.test.ts",
-     "tests/edge-functions/integration/magic-up-score.test.ts",
-     "tests/edge-functions/integration/mockup-assistant.test.ts",
-     "tests/edge-functions/integration/receive-crm-callback.fuzz.test.ts",
-     "tests/p0/detect-new-device.test.ts",
-     "tests/p0/edge-functions-failing.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    6
+    7
    ],
    [
     "package-lock.json",
-    5
+    6
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -701838,14 +701775,6 @@
     3
    ],
    [
-    "supabase/functions/notify-quote-client-response/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/tests/contract-envelope_test.ts",
-    3
-   ],
-   [
     "bundle-size-baseline.json",
     2
    ],
@@ -701854,7 +701783,11 @@
     2
    ],
    [
-    "supabase/functions/notify-quote-client-response/index.test.ts",
+    "supabase/functions/notify-quote-client-response/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/tests/contract-envelope_test.ts",
     2
    ],
    [
@@ -701874,24 +701807,28 @@
     2
    ],
    [
-    "supabase/functions/freight-quote/index.ts",
-    2
+    "src/contexts/AuthContext.tsx",
+    1
    ],
    [
-    "supabase/functions/mockup-assistant/index.test.ts",
-    2
+    "src/lib/auth/__tests__/checkLoginGate.test.ts",
+    1
    ],
    [
-    "supabase/functions/run-workflow/index.ts",
-    2
+    "src/lib/auth/checkLoginGate.ts",
+    1
    ],
    [
-    "supabase/functions/magazine-public-react/index.ts",
-    2
+    "src/pages/auth/Auth.tsx",
+    1
    ],
    [
-    "supabase/functions/magazine-public-view/index.ts",
-    2
+    "src/pages/auth/__tests__/loginErrorCopy.test.ts",
+    1
+   ],
+   [
+    "src/pages/auth/loginErrorCopy.ts",
+    1
    ]
   ]
  }

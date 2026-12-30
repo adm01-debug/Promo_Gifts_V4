@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `de76ec7502b6b60f910b9fcda8a75e1db7e40c7f` (2026-12-29T20:50:24Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0fb8e1cb63823617fee9c0e580c91274c7d6fa4f` (2026-12-30T10:24:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -727,21 +727,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59621 nós · 101882 arestas · 3203 comunidades · grafo do commit `de76ec75`
+- 59621 nós · 101882 arestas · 3203 comunidades · grafo do commit `0fb8e1cb`
 - comunidades maiores: vitest (824), ref_components (771), @testing-library/react (582), ref_node_child_process (578), ref_hooks (532), sonner (502), react (451), ref_node_fs (451), ref_utils (381), gotoAndSettle (345), scripts (331), getCorsHeaders (317)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (89)
-- package.json (25)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (23)
-- package-lock.json (22)
+- package.json (26)
+- package-lock.json (23)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (22)
 - docs/coordenacao/conflitos-semanticos.md (12)
 - src/integrations/supabase/types.ts (11)
 - src/lib/rbac/route-matrix.ts (11)
 - audit/supabase-reference-catalog.temporary.json (10)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (9)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (8)
 - src/routes/lazy-pages.ts (8)
 - supabase/functions/_shared/edge-authz-manifest.ts (8)
 - CHANGELOG.md (7)
@@ -1356,6 +1356,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.2](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.1...gifts-store-v1.30.2) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-30 `0fb8e1cb` fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)
 - 2026-12-29 `de76ec75` fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)
 - 2026-12-29 `ef8d5284` fix(ci): Gate Final para de ficar orfao e Lighthouse sai do run dos gates (#6128)
 - 2026-12-29 `8160008c` chore(main): release gifts-store 1.30.2 (#6102)
@@ -1370,7 +1371,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-29 `b52c1a7d` ci(fila): limita testes de PRs que so receberam a main (#5986)
 - 2026-12-29 `4217ecb6` ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)
 - 2026-12-29 `6fa00bbf` fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)
-- 2026-12-29 `c5af3e35` chore(main): release gifts-store 1.30.1 (#6098)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

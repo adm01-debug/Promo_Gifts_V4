@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)",
    "fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)",
    "fix(ci): Gate Final para de ficar orfao e Lighthouse sai do run dos gates (#6128)",
    "chore(main): release gifts-store 1.30.2 (#6102)",
-   "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)",
-   "fix(ci): re-semeia a linha-sentinela da esteira no replay do drift (#6132)"
+   "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

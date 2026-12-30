@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "de76ec7502b6b60f910b9fcda8a75e1db7e40c7f",
+  "commit": "0fb8e1cb63823617fee9c0e580c91274c7d6fa4f",
   "branch": "main",
-  "data_commit": "2026-12-29T20:50:24Z",
+  "data_commit": "2026-12-30T10:24:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0fb8e1cb",
+    "data": "2026-12-30",
+    "assunto": "fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)"
+   },
    {
     "sha": "de76ec75",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "55b20ba7",
     "data": "2026-12-29",
     "assunto": "chore(ci): métricas semanais 2026-W53 (#6082)"
-   },
-   {
-    "sha": "0dc44998",
-    "data": "2026-12-28",
-    "assunto": "chore: ratchet semanal — baselines melhoradas (#6083)"
    }
   ],
-  "arquivos_mudados_7d": 717,
+  "arquivos_mudados_7d": 701,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,14 +203,14 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 23
+    "mudancas": 26
    },
    {
     "arquivo": "package-lock.json",
+    "mudancas": 23
+   },
+   {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
     "mudancas": 22
    },
    {
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
