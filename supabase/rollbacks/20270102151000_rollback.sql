@@ -75,12 +75,13 @@ CREATE POLICY users_select_own_comparisons ON public.user_comparisons FOR SELECT
 
 -- 3) variantes e novidades
 REVOKE SELECT ON TABLE public.product_variants FROM anon;
-GRANT SELECT ON TABLE public.product_variants TO anon;
+GRANT SELECT (id, product_id, sku, name, color_id, color_code, color_name, color_hex, size_id, size_code, capacity_ml,
+              stock_quantity, images, selected_thumbnail, is_active, promo_code) ON TABLE public.product_variants TO anon;
 -- so a vitrine: em producao o visitante le por coluna (medido 29/12 22h), nao a tabela inteira
 REVOKE SELECT (supplier_sku, "CodigoXbz", supplier_external_id, last_sync_supplier_id, attributes, sku_promo)
   ON TABLE public.product_variants FROM anon;
 REVOKE SELECT ON TABLE public.product_novelties FROM anon;
-GRANT SELECT ON TABLE public.product_novelties TO anon;
+GRANT SELECT (id, product_id, detected_at, expires_at, is_active, is_highlighted, created_at, updated_at) ON TABLE public.product_novelties TO anon;
 REVOKE SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa FROM anon;
 GRANT SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) TO authenticated, service_role;
@@ -207,4 +208,5 @@ END $function$;
 
 NOTIFY pgrst, 'reload schema';
 
+-- os rotulos dos links publicos voltam ao texto de antes (os donos sao os definidos na tabela)
 COMMIT;
