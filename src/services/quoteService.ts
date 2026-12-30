@@ -1,5 +1,6 @@
 import { dbInvoke } from '@/lib/db/postgrest';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
 import type { Json } from '@/integrations/supabase/types';
 import {
   type Quote,
@@ -376,6 +377,35 @@ export const quoteService = {
 
   async insertItemsWithPersonalizations(items: QuoteItem[], quoteId: string) {
     return insertItemsWithPersonalizations(items, quoteId);
+  },
+
+  /**
+   * Registra que o orçamento foi ao cliente (whatsapp | email) e leva o status para "sent".
+   * O registro do envio é o fato: `registrar_envio_orcamento` grava em quote_client_sends e
+   * publica orcamento.enviado@1 quando há destino ativo. O status só muda por transição
+   * válida e é best-effort: o envio já aconteceu, uma transição recusada não o desfaz.
+   * Devolve o id do registro do envio.
+   */
+  async registrarEnvioAoCliente(
+    quoteId: string,
+    status: QuoteStatus,
+    canal: 'email' | 'whatsapp',
+  ): Promise<string> {
+    // RPC fora de types.ts ate o deploy de 20270101000400 (evita o ParserError derrubar o tipo).
+    const { data: envioId, error } = await untypedRpc('registrar_envio_orcamento', {
+      p_quote_id: quoteId,
+      p_canal: canal,
+    });
+    if (error) throw error;
+
+    if (status !== 'sent' && isValidQuoteTransition(status, 'sent')) {
+      try {
+        await quoteService.updateQuoteStatus(quoteId, 'sent');
+      } catch (err) {
+        logger.error('[quoteService.registrarEnvioAoCliente] status não virou sent (não fatal):', err);
+      }
+    }
+    return String(envioId);
   },
 
   async updateQuoteStatus(quoteId: string, status: Quote['status']) {
