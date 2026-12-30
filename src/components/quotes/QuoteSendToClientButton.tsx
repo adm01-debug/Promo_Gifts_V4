@@ -9,6 +9,7 @@ import { Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { quoteService } from '@/services/quoteService';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { QuoteStatus } from '@/types/quote';
 
 const SENDABLE: readonly string[] = ['pending', 'sent', 'viewed'];
@@ -38,7 +39,7 @@ export function QuoteSendToClientButton({
       );
       onSent?.();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível registrar o envio.');
+      toast.error('Não foi possível registrar o envio.', { description: sanitizeError(err) });
     } finally {
       setEnviando(false);
     }
