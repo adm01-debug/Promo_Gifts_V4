@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1e261ae1c0578319fb20220fcdec6bc03e5e12d7",
+  "sha": "576fce7399910042b45d11afcc35f2d5e9d19bca",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 21:24 UTC",
-  "files_total": 13343,
-  "code_files": 11011,
-  "code_lines": 1576261
+  "generated_at": "2026-12-30 22:24 UTC",
+  "files_total": 13345,
+  "code_files": 11013,
+  "code_lines": 1576528
  },
  "version": "1.3.2",
- "facts_hash": "af884f104adba158",
+ "facts_hash": "8a0a3bd7444b6fb6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4298,
+   ".sql": 4300,
    ".ts": 3750,
    ".tsx": 2452,
    ".mjs": 478,
@@ -86137,6 +86137,27 @@
      "esteira_rpcs_protegidas"
     ]
    },
+   "registrar_envio_orcamento": {
+    "args": "p_quote_id uuid, p_canal text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_quote public.quotes%rowtype; v_envio uuid; v_evento text; v_agora timestamptz := now(); v_ids jsonb; v_dados jsonb; begin if v_uid is null then raise exception 'nao_autenticado' using errcode = '42501'; end if; if p_canal is null or p_canal not in ('whatsapp', 'email') then raise exception 'canal_invalido' using errcode = '22023'; end if; select * into v_quote from public.quotes where id = p_quote_id; if not found or not public.user_is_org_member(v_quote.organization_id) or not ( public.is_coord_or_above(v_uid) or coalesce(v_uid in (v_quote.seller_id, v_quote.created_by, v_quote.assigned_to), false) ) then raise exception 'orcamento_nao_encontrado' using e …",
+    "raises": [
+     "nao_autenticado",
+     "canal_invalido",
+     "orcamento_nao_encontrado"
+    ],
+    "tables": [
+     "evento_publicacao_falha",
+     "quote_client_sends",
+     "quotes",
+     "v_envio",
+     "v_quote"
+    ]
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -103446,11 +103467,11 @@
    },
    "evento_fila_motivos": {
     "body": "select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'morto' group by e.destino union all select 'entrega_com_erro', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'erro' group by e.destino union all select 'inbox_com_erro', null, count(*), …",
-    "src": "supabase/migrations/20270101000000_promo_eventos.sql"
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    "evento_fila_saude": {
     "body": "select d.nome as destino, d.ativo, count(*) filter (where e.status = 'pendente') as pendentes, count(*) filter (where e.status in ('erro', 'enviando') and e.ultimo_erro is not null) as com_erro, count(*) filter (where e.status = 'morto') as mortos, (select count(*) from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null) as sem_destino, coalesce(round(extract(epoch from (now() - min(o.ocorrido_em) filter (where e.status in ('pendente', 'erro', 'enviando')))) / 60.0, 2), 0) as idade_minutos from public.evento_destinos d left join public.outbox_entregas …",
-    "src": "supabase/promo-tarefas/promo_eventos_modelo.sql"
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    "evento_rota_entrada": {
     "body": "select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem",
@@ -107892,6 +107913,7 @@
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
+   "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -108386,6 +108408,7 @@
    "supabase/rollbacks/20270103110000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
    "supabase/rollbacks/20270103182000_rollback.sql",
+   "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -172497,6 +172520,54 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -176455,6 +176526,54 @@
     "src": "supabase/rollbacks/20270103120000_rollback.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
@@ -179416,21 +179535,6 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
-    "function": "registrar_envio_orcamento",
-    "msg": "nao_autenticado",
-    "src": "supabase/migrations/20270101000400_quote_client_sends.sql"
-   },
-   {
-    "function": "registrar_envio_orcamento",
-    "msg": "canal_invalido",
-    "src": "supabase/migrations/20270101000400_quote_client_sends.sql"
-   },
-   {
-    "function": "registrar_envio_orcamento",
-    "msg": "orcamento_nao_encontrado",
-    "src": "supabase/migrations/20270101000400_quote_client_sends.sql"
-   },
-   {
     "function": "fn_quotes_max_validity",
     "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
@@ -180289,6 +180393,21 @@
     "function": "fn_apply_print_profiles",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20261226100000_rollback.sql"
+   },
+   {
+    "function": "registrar_envio_orcamento",
+    "msg": "nao_autenticado",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "function": "registrar_envio_orcamento",
+    "msg": "canal_invalido",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "function": "registrar_envio_orcamento",
+    "msg": "orcamento_nao_encontrado",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -198363,8 +198482,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3483,
-   "lines": 302424,
+   "files": 3484,
+   "lines": 302575,
    "tables": [
     "...",
     "admin_audit_log",
@@ -198478,8 +198597,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 492,
-   "lines": 39806,
+   "files": 493,
+   "lines": 39922,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -279983,6 +280102,10 @@
     "line": "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    },
    {
+    "file": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
+    "line": "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
+   },
+   {
     "file": "supabase/promo-tarefas/promo_eventos_modelo.sql",
     "line": "else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,"
    },
@@ -280125,6 +280248,10 @@
    {
     "file": "supabase/rollbacks/20261227230000_rollback.sql",
     "line": "WHERE created_at < now() - interval '90 days';"
+   },
+   {
+    "file": "supabase/rollbacks/20270104090000_rollback.sql",
+    "line": "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    },
    {
     "file": "tests/sql/quote_discount_amount_threshold_test.sql",
@@ -430994,6 +431121,27 @@
      "esteira_rpcs_protegidas"
     ]
    },
+   "registrar_envio_orcamento": {
+    "args": "p_quote_id uuid, p_canal text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_quote public.quotes%rowtype; v_envio uuid; v_evento text; v_agora timestamptz := now(); v_ids jsonb; v_dados jsonb; begin if v_uid is null then raise exception 'nao_autenticado' using errcode = '42501'; end if; if p_canal is null or p_canal not in ('whatsapp', 'email') then raise exception 'canal_invalido' using errcode = '22023'; end if; select * into v_quote from public.quotes where id = p_quote_id; if not found or not public.user_is_org_member(v_quote.organization_id) or not ( public.is_coord_or_above(v_uid) or coalesce(v_uid in (v_quote.seller_id, v_quote.created_by, v_quote.assigned_to), false) ) then raise exception 'orcamento_nao_encontrado' using e …",
+    "raises": [
+     "nao_autenticado",
+     "canal_invalido",
+     "orcamento_nao_encontrado"
+    ],
+    "tables": [
+     "evento_publicacao_falha",
+     "quote_client_sends",
+     "quotes",
+     "v_envio",
+     "v_quote"
+    ]
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -433875,21 +434023,6 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
-    "function": "registrar_envio_orcamento",
-    "msg": "nao_autenticado",
-    "src": "supabase/migrations/20270101000400_quote_client_sends.sql"
-   },
-   {
-    "function": "registrar_envio_orcamento",
-    "msg": "canal_invalido",
-    "src": "supabase/migrations/20270101000400_quote_client_sends.sql"
-   },
-   {
-    "function": "registrar_envio_orcamento",
-    "msg": "orcamento_nao_encontrado",
-    "src": "supabase/migrations/20270101000400_quote_client_sends.sql"
-   },
-   {
     "function": "fn_quotes_max_validity",
     "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
@@ -434750,6 +434883,21 @@
     "src": "supabase/rollbacks/20261226100000_rollback.sql"
    },
    {
+    "function": "registrar_envio_orcamento",
+    "msg": "nao_autenticado",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "function": "registrar_envio_orcamento",
+    "msg": "canal_invalido",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "function": "registrar_envio_orcamento",
+    "msg": "orcamento_nao_encontrado",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
     "function": "audit_ownership_orphans",
     "msg": "audit_ownership_orphans: acesso negado",
     "src": "supabase/sql-legacy/20260515120000_fix_audit_ownership_orphans_uuid_only.sql"
@@ -434902,11 +435050,11 @@
    },
    "evento_fila_motivos": {
     "body": "select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'morto' group by e.destino union all select 'entrega_com_erro', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'erro' group by e.destino union all select 'inbox_com_erro', null, count(*), …",
-    "src": "supabase/migrations/20270101000000_promo_eventos.sql"
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    "evento_fila_saude": {
     "body": "select d.nome as destino, d.ativo, count(*) filter (where e.status = 'pendente') as pendentes, count(*) filter (where e.status in ('erro', 'enviando') and e.ultimo_erro is not null) as com_erro, count(*) filter (where e.status = 'morto') as mortos, (select count(*) from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null) as sem_destino, coalesce(round(extract(epoch from (now() - min(o.ocorrido_em) filter (where e.status in ('pendente', 'erro', 'enviando')))) / 60.0, 2), 0) as idade_minutos from public.evento_destinos d left join public.outbox_entregas …",
-    "src": "supabase/promo-tarefas/promo_eventos_modelo.sql"
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    "evento_rota_entrada": {
     "body": "select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem",
@@ -448724,6 +448872,7 @@
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
+   "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -448789,6 +448938,7 @@
    "supabase/rollbacks/20270102145100_rollback.sql",
    "supabase/rollbacks/20270102151000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
+   "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -449498,6 +449648,7 @@
    "record_schema_drift_result",
    "refresh_all_materialized_views",
    "registrar_entrada_estoque",
+   "registrar_envio_orcamento",
    "registrar_saida_estoque",
    "release_webhook_delivery_lock",
    "repair_ownership_orphans",
@@ -513026,6 +513177,54 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -516982,6 +517181,54 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20270103120000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "registrar_envio_orcamento",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_saude",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "evento_fila_motivos",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -672331,6 +672578,14 @@
    "lines": 76,
    "uses_service_role": true
   },
+  "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql": {
+   "path": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
+   "lines": 151,
+   "temporal": [
+    "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
+   ],
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -674485,6 +674740,14 @@
   "supabase/rollbacks/20270103182000_rollback.sql": {
    "path": "supabase/rollbacks/20270103182000_rollback.sql",
    "lines": 14
+  },
+  "supabase/rollbacks/20270104090000_rollback.sql": {
+   "path": "supabase/rollbacks/20270104090000_rollback.sql",
+   "lines": 116,
+   "temporal": [
+    "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
+   ],
+   "uses_service_role": true
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -702176,10 +702439,21 @@
   }
  },
  "git": {
-  "sha": "1e261ae1c0578319fb20220fcdec6bc03e5e12d7",
+  "sha": "576fce7399910042b45d11afcc35f2d5e9d19bca",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "576fce7",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(orcamentos): envio sem contato do Singu fica visivel na fila (E229) (#6153)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
+     "supabase/rollbacks/20270104090000_rollback.sql"
+    ]
+   },
    {
     "sha": "1e261ae",
     "date": "2026-12-30",
@@ -702609,33 +702883,13 @@
     "files": [
      ".github/workflows/gitleaks-history-audit.yml"
     ]
-   },
-   {
-    "sha": "1aa1a49",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(revista): link público da revista deixa de abrir (#6090)",
-    "files": [
-     "docs/E2E_SMOKE_COVERAGE.md",
-     "docs/RBAC_MATRIX.md",
-     "docs/openapi/edges-publicas.yaml",
-     "e2e/flows/magazine-publish-smoke.spec.ts",
-     "e2e/flows/magazine-smoke.spec.ts",
-     "src/pages/magazine/MagazineListPage.tsx",
-     "supabase/functions/magazine-public-react/index.ts",
-     "supabase/functions/magazine-public-react/index_test.ts",
-     "supabase/functions/magazine-public-view/index.ts",
-     "supabase/functions/magazine-public-view/index_test.ts",
-     "supabase/functions/magazine-reader-state-read/index.ts",
-     "supabase/functions/magazine-reader-state-read/index_test.ts",
-     "supabase/functions/magazine-reader-state-write/index.ts",
-     "supabase/functions/magazine-reader-state-write/index_test.ts",
-     "supabase/functions/tests/contract-envelope_test.ts",
-     "tests/edge-functions/live/descriptors.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    5
+   ],
    [
     "package-lock.json",
     5
@@ -702643,10 +702897,6 @@
    [
     "package.json",
     5
-   ],
-   [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
    ],
    [
     ".github/workflows/deploy-gates.yml",
@@ -702693,20 +702943,20 @@
     2
    ],
    [
-    "supabase/functions/tests/contract-envelope_test.ts",
-    2
-   ],
-   [
-    "tests/edge-functions/live/descriptors.ts",
-    2
-   ],
-   [
     "docs/coordenacao/conflitos-semanticos.md",
     2
    ],
    [
     "supabase/functions/_shared/cors-snapshot.json",
     2
+   ],
+   [
+    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20270104090000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql",

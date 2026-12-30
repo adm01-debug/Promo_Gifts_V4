@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1e261ae1c0578319fb20220fcdec6bc03e5e12d7",
+  "commit": "576fce7399910042b45d11afcc35f2d5e9d19bca",
   "branch": "main",
-  "data_commit": "2026-12-30T18:23:01-03:00",
+  "data_commit": "2026-12-30T19:11:53-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "576fce73",
+    "data": "2026-12-30",
+    "assunto": "fix(orcamentos): envio sem contato do Singu fica visivel na fila (E229) (#6153)"
+   },
    {
     "sha": "1e261ae1",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "c5af3e35",
     "data": "2026-12-29",
     "assunto": "chore(main): release gifts-store 1.30.1 (#6098)"
-   },
-   {
-    "sha": "7cb61ed1",
-    "data": "2026-12-29",
-    "assunto": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)"
    }
   ],
-  "arquivos_mudados_7d": 723,
+  "arquivos_mudados_7d": 725,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13410,
+  "arquivos_total": 13412,
   "arquivos_codigo": 6716,
   "linhas_codigo": 1220193,
   "rotas": 179,
@@ -326,7 +326,7 @@
   "hooks": 807,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3486,
+  "migrations": 3487,
   "cron_jobs": 195,
   "testes": 3227,
   "workflows": 97,
