@@ -9,7 +9,7 @@ import { Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { quoteService } from '@/services/quoteService';
-import type { Quote } from '@/hooks/quotes';
+import type { QuoteStatus } from '@/types/quote';
 
 const SENDABLE = ['pending', 'sent', 'viewed'];
 const CANAIS = [
@@ -23,11 +23,11 @@ export function QuoteSendToClientButton({
   onSent,
 }: {
   quoteId: string;
-  status: QuoteStatus;
+  status: QuoteStatus | undefined;
   onSent?: () => void;
 }) {
   const [enviando, setEnviando] = useState(false);
-  if (!SENDABLE.includes(status)) return null;
+  if (!status || !(SENDABLE as readonly string[]).includes(status)) return null;
 
   const enviar = async (canal: 'email' | 'whatsapp') => {
     setEnviando(true);
