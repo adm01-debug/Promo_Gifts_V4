@@ -107,9 +107,7 @@ export function useB2bCollections(includeHidden: boolean) {
         .order('display_order', { ascending: true })
         .order('name', { ascending: true });
       if (error) throw error;
-      // O tipo gerado com a contagem embutida (b2b_collection_products(count)) estoura o limite
-      // do compilador (TS2589); a forma do resultado é conferida no mapper.
-      return ((data ?? []) as unknown as CollectionRow[]).map(mapB2bCollection);
+      return (data ?? []).map(mapB2bCollection);
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -121,12 +119,11 @@ export function useB2bCollectionBySlug(slug: string | undefined) {
     queryFn: async (): Promise<B2bCollection | null> => {
       const { data, error } = await supabase
         .from('b2b_collections')
-        .select(COLLECTION_COLUMNS as never)
+        .select(COLLECTION_COLUMNS)
         .eq('slug', slug ?? '')
         .maybeSingle();
       if (error) throw error;
-      const row = data as unknown as CollectionRow | null;
-      return row ? mapB2bCollection(row) : null;
+      return data ? mapB2bCollection(data) : null;
     },
     enabled: !!slug,
     staleTime: 5 * 60 * 1000,
