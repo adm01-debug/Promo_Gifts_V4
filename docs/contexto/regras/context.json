@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "550c27717faa6221d47b0459ab39e829c3110e9d",
+  "sha": "c06deeb75845b379e7eeefe31125f1360b5607b3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 22:51 UTC",
-  "files_total": 13347,
-  "code_files": 11015,
-  "code_lines": 1576581
+  "generated_at": "2026-12-30 23:04 UTC",
+  "files_total": 13348,
+  "code_files": 11016,
+  "code_lines": 1576587
  },
  "version": "1.3.2",
- "facts_hash": "d1f24000dd733601",
+ "facts_hash": "2a6a2cd1c979ac03",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4302,
+   ".sql": 4303,
    ".ts": 3750,
    ".tsx": 2452,
    ".mjs": 478,
@@ -49239,65 +49239,6 @@
     "constraints": [],
     "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
     "comment": "",
-    "origin": "migration"
-   },
-   "category_external_aliases": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
-     },
-     {
-      "name": "source",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
-     },
-     {
-      "name": "external_key",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
-     },
-     {
-      "name": "category_id",
-      "type": "uuid NOT NULL REFERENCES public.categories(id) ON DELETE CASCADE",
-      "fk": "categories.id ON DELETE CASCADE",
-      "generated": "",
-      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
-     },
-     {
-      "name": "deleted_at",
-      "type": "timestamptz DEFAULT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
-     }
-    ],
-    "constraints": [
-     "CONSTRAINT category_external_aliases_unique UNIQUE (source, external_key)"
-    ],
-    "src": "supabase/migrations/20270103121000_category_external_aliases.sql",
-    "comment": "Mapeia chave de categoria de sistema externo (ex.: nome vindo do n8n) para categories.id. Substitui o lookup por categories.bitrix_id no product-webhook.",
     "origin": "migration"
    },
    "_bkp_product_data_archive_20261209120000": {
@@ -108416,6 +108357,7 @@
    "supabase/rollbacks/20270103100000_rollback.sql",
    "supabase/rollbacks/20270103110000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
+   "supabase/rollbacks/20270103121000_rollback.sql",
    "supabase/rollbacks/20270103182000_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -198606,8 +198548,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 494,
-   "lines": 39934,
+   "files": 495,
+   "lines": 39940,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -206958,8 +206900,7 @@
     "category_target_audiences",
     "category_variation_types",
     "markup_configurations",
-    "product_faqs",
-    "category_external_aliases"
+    "product_faqs"
    ],
    "color_groups": [
     "category_colors",
@@ -207325,7 +207266,6 @@
    "category_ancestors",
    "category_area_techniques",
    "category_colors",
-   "category_external_aliases",
    "category_keywords",
    "category_mappings",
    "category_print_areas",
@@ -253345,46 +253285,6 @@
     "table": "_nova",
     "column": "h",
     "rule": "obrigatório"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "id",
-    "rule": "PK; default gen_random_uuid()"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "source",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "external_key",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "category_id",
-    "rule": "obrigatório; FK → categories.id ON DELETE CASCADE"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "deleted_at",
-    "rule": "default NULL"
-   },
-   {
-    "table": "category_external_aliases",
-    "column": "(tabela)",
-    "rule": "CONSTRAINT category_external_aliases_unique UNIQUE (source, external_key)"
    },
    {
     "table": "_bkp_product_data_archive_20261209120000",
@@ -441992,26 +441892,6 @@
     "UPDATE": [],
     "DELETE": []
    },
-   "category_external_aliases": {
-    "rls": "enabled",
-    "SELECT": [
-     "authenticated: true",
-     "service_role: true",
-     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
-    ],
-    "INSERT": [
-     "service_role: true",
-     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
-    ],
-    "UPDATE": [
-     "service_role: true",
-     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
-    ],
-    "DELETE": [
-     "service_role: true",
-     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
-    ]
-   },
    "category_icons": {
     "rls": "enabled",
     "SELECT": [
@@ -518370,10 +518250,6 @@
     "is_active"
    ],
    [
-    "category_external_aliases",
-    "deleted_at"
-   ],
-   [
     "webhook_configs",
     "is_active"
    ]
@@ -520061,10 +519937,6 @@
    "_alvo": [],
    "_tam": [],
    "_nova": [],
-   "category_external_aliases": [
-    "created_at",
-    "updated_at"
-   ],
    "_bkp_product_data_archive_20261209120000": [],
    "_bkp_pad_categoria_decidida_20261209140000": [],
    "_bkp_pad_tecnica_material_20261209180000": [],
@@ -524789,7 +524661,7 @@
    "`quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "160/612 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
+   "160/611 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -674754,6 +674626,10 @@
    "lines": 4,
    "uses_service_role": true
   },
+  "supabase/rollbacks/20270103121000_rollback.sql": {
+   "path": "supabase/rollbacks/20270103121000_rollback.sql",
+   "lines": 6
+  },
   "supabase/rollbacks/20270103182000_rollback.sql": {
    "path": "supabase/rollbacks/20270103182000_rollback.sql",
    "lines": 14
@@ -702456,10 +702332,20 @@
   }
  },
  "git": {
-  "sha": "550c27717faa6221d47b0459ab39e829c3110e9d",
+  "sha": "c06deeb75845b379e7eeefe31125f1360b5607b3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c06deeb",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(db): rollback da 20270103121000 e recibo honesto (sem os merges antigos) (#6159)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/rollbacks/20270103121000_rollback.sql"
+    ]
+   },
    {
     "sha": "550c277",
     "date": "2026-12-30",
@@ -702893,21 +702779,12 @@
      ".github/workflows/deploy-gates.yml",
      ".github/workflows/p0-suites.yml"
     ]
-   },
-   {
-    "sha": "f58ab6a",
-    "date": "2026-12-29",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump googleapis/release-please-action (#5615)",
-    "files": [
-     ".github/workflows/release-please.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    7
    ],
    [
     "package-lock.json",
@@ -702970,6 +702847,10 @@
     2
    ],
    [
+    "supabase/rollbacks/20270103121000_rollback.sql",
+    1
+   ],
+   [
     "supabase/migrations/20261229120000_align_product_variants_colunas_de_reposicao_replay.sql",
     1
    ],
@@ -702979,10 +702860,6 @@
    ],
    [
     "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270104090000_rollback.sql",
     1
    ]
   ]

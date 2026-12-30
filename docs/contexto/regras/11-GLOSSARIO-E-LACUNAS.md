@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `550c27717f` · branch `main` · 2026-12-30 22:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c06deeb758` · branch `main` · 2026-12-30 23:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -150,7 +150,6 @@
 | `category_colors` | Vínculo N:N entre categorias cliente e grupos de cores | 8 colunas | migration |
 | `category_commemorative_dates` | Vincula categorias de produtos às datas comemorativas relevantes. | 10 colunas | migration |
 | `category_copywriting_config` | Configuração de copywriting por categoria para geração de descrições com IA | 20 colunas | migration |
-| `category_external_aliases` | Mapeia chave de categoria de sistema externo (ex.: nome vindo do n8n) para categories.id. Substitui o lookup por categories.bitrix_id no product-webhook. | 7 colunas | migration |
 | `category_icons` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `category_print_areas` | Modelo de gravação da categoria (R9.1): locais e medida máxima padrão. Categoria-filha sem modelo usa o da mãe (R9.2). | 14 colunas | migration |
 | `category_target_audiences` | Vínculos entre categorias e públicos-alvo, com prioridade e relevância configuráveis. | 9 colunas | migration |
@@ -307,7 +306,8 @@
 | `mcp_sessions` | Sessoes de portais externos usadas por MCPs (cookie + auto-refresh). | 6 colunas | migration |
 | `medallion_coverage_snapshots` | Snapshots de cobertura de enriquecimento por fornecedor e camada Bronze/Silver/Gold, incluindo percentuais de atributos preenchidos para acompanhar a qualidade do pipeline. | 13 colunas | migration |
 | `mfa_exemptions` | Usuários supervisor+ que ainda não cadastraram MFA e por isso continuam  | 4 colunas | migration |
-| … +740 linhas — lista completa em `context.json` | | | |
+| `mockup_approval_links` | Links tokenizados para revisão/aprovação de um job de mockup por cliente, com validade, limites de uso, acessos e decisão. | 11 colunas | migration |
+| … +739 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -724,7 +724,7 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 160/612 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …
+- 160/611 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

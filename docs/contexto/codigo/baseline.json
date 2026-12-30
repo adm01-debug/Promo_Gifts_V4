@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "550c27717faa6221d47b0459ab39e829c3110e9d",
+  "commit": "c06deeb75845b379e7eeefe31125f1360b5607b3",
   "branch": "main",
-  "data_commit": "2026-12-30T19:46:26-03:00",
+  "data_commit": "2026-12-30T19:56:36-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "c06deeb7",
+    "data": "2026-12-30",
+    "assunto": "chore(db): rollback da 20270103121000 e recibo honesto (sem os merges antigos) (#6159)"
+   },
    {
     "sha": "550c2771",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "4217ecb6",
     "data": "2026-12-29",
     "assunto": "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)"
-   },
-   {
-    "sha": "6fa00bbf",
-    "data": "2026-12-29",
-    "assunto": "fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)"
    }
   ],
-  "arquivos_mudados_7d": 727,
+  "arquivos_mudados_7d": 728,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 92
+    "mudancas": 93
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 92
+    "mudancas": 93
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13414,
+  "arquivos_total": 13415,
   "arquivos_codigo": 6716,
   "linhas_codigo": 1220193,
   "rotas": 179,

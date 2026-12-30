@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `550c27717f` · branch `main` · 2026-12-30 22:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c06deeb758` · branch `main` · 2026-12-30 23:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -166,7 +166,6 @@
 | `category_colors` | enabled | — | — | — | — |
 | `category_commemorative_dates` | enabled | — | — | — | — |
 | `category_copywriting_config` | enabled | — | — | — | — |
-| `category_external_aliases` | enabled | authenticated: true<br>service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) | service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) | service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) | service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) |
 | `category_icons` | enabled | public: true | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) |
 | `category_print_areas` | enabled | authenticated: deleted_at IS NULL<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | service_role: true |
 | `category_target_audiences` | enabled | — | — | — | — |
@@ -323,7 +322,8 @@
 | `mcp_sessions` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
 | `medallion_coverage_snapshots` | enabled | — | — | — | — |
 | `mfa_exemptions` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role)<br>authenticated: user_id = auth.uid() | — | — | — |
-| … +312 linhas — lista completa em `context.json` | | | | | |
+| `mockup_approval_links` | enabled | anon: is_active = true | — | — | — |
+| … +311 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
@@ -1598,7 +1598,6 @@ Middleware matcher (Next.js): nenhum
 | `_deprecated_silver_images_queue_20260606` | `is_active` |
 | `product_specifications` | `is_active` |
 | `attribute_equivalences` | `is_active` |
-| `category_external_aliases` | `deleted_at` |
 | `webhook_configs` | `is_active` |
 
 ## Auditoria (colunas de rastreio)
@@ -1905,7 +1904,7 @@ Middleware matcher (Next.js): nenhum
 | `step_up_audit_log` | `created_at` |
 | `step_up_challenges` | `created_at` |
 | `step_up_tokens` | `created_at` |
-| … +110 linhas — lista completa em `context.json` | |
+| … +109 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
 
