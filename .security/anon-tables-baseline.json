@@ -150,10 +150,18 @@
         "supplier_product_code",
         "source",
         "notes",
-        "created_by"
+        "created_by",
+        "id",
+        "product_id",
+        "detected_at",
+        "expires_at",
+        "is_active",
+        "is_highlighted",
+        "created_at",
+        "updated_at"
       ],
       "columns_measured_at": "2026-12-30",
-      "columns_reason": "Colunas que a tabela ganhou depois da medicao (2026-12-30). A tela de catalogo nao as usa: sao de fornecedor (supplier_id, supplier_code, supplier_product_code, source, notes) e de auditoria (created_by, id de usuario, sem nome, e-mail nem telefone). Nenhum preco de compra. O que o visitante le e o cadastro da vitrine, ja coberto pela entrada desta tabela."
+      "columns_reason": "Colunas que a tabela ganhou depois da medicao (2026-12-30). A tela de catalogo nao as usa: sao de fornecedor (supplier_id, supplier_code, supplier_product_code, source, notes) e de auditoria (created_by, id de usuario, sem nome, e-mail nem telefone). Nenhum preco de compra. O que o visitante le e o cadastro da vitrine, ja coberto pela entrada desta tabela. Colunas de estrutura da vitrine (id, product_id, datas, flags). Nenhum dado pessoal, nenhum preco de compra."
     },
     {
       "table": "product_physical",
@@ -204,10 +212,26 @@
         "next_date_6",
         "next_entry_date",
         "next_entry_quantity",
-        "supplier_external_id"
+        "supplier_external_id",
+        "id",
+        "product_id",
+        "sku",
+        "name",
+        "stock_quantity",
+        "images",
+        "is_active",
+        "color_id",
+        "size_id",
+        "color_code",
+        "color_name",
+        "color_hex",
+        "size_code",
+        "capacity_ml",
+        "selected_thumbnail",
+        "promo_code"
       ],
       "columns_measured_at": "2026-12-30",
-      "columns_reason": "Colunas que a tabela ganhou depois da medicao (2026-12-30): identificadores de fornecedor e de sistema (supplier_sku, supplier_external_id, last_sync_supplier_id, bitrix_product_id, CodigoXbz, sku_promo), medidas fisicas (size_*), reposicao (next_* e next_entry_*) e datas de sync. Medidas e datas nao sao sensiveis; os identificadores de fornecedor ja aparecem em v_compras_catalogo para quem tem login, e aqui servem ao repositorio que o fornecedor atualiza. Nenhum valor de custo."
+      "columns_reason": "Colunas que a tabela ganhou depois da medicao (2026-12-30): identificadores de fornecedor e de sistema (supplier_sku, supplier_external_id, last_sync_supplier_id, bitrix_product_id, CodigoXbz, sku_promo), medidas fisicas (size_*), reposicao (next_* e next_entry_*) e datas de sync. Medidas e datas nao sao sensiveis; os identificadores de fornecedor ja aparecem em v_compras_catalogo para quem tem login, e aqui servem ao repositorio que o fornecedor atualiza. Nenhum valor de custo. Colunas da grade que o site ja mostra (id, product_id, sku, nome, estoque, imagens, cor e tamanho). Nenhum custo."
     },
     {
       "table": "products",
