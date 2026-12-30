@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "576fce7399910042b45d11afcc35f2d5e9d19bca",
+  "commit": "550c27717faa6221d47b0459ab39e829c3110e9d",
   "branch": "main",
-  "data_commit": "2026-12-30T19:11:53-03:00",
+  "data_commit": "2026-12-30T19:46:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "550c2771",
+    "data": "2026-12-30",
+    "assunto": "chore(db): recibo da 20261229120000 e rollback que nao derruba colunas (#6160)"
+   },
    {
     "sha": "576fce73",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "6fa00bbf",
     "data": "2026-12-29",
     "assunto": "fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)"
-   },
-   {
-    "sha": "c5af3e35",
-    "data": "2026-12-29",
-    "assunto": "chore(main): release gifts-store 1.30.1 (#6098)"
    }
   ],
-  "arquivos_mudados_7d": 725,
+  "arquivos_mudados_7d": 727,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "mudancas": 92
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "mudancas": 92
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13412,
+  "arquivos_total": 13414,
   "arquivos_codigo": 6716,
   "linhas_codigo": 1220193,
   "rotas": 179,
@@ -326,7 +326,7 @@
   "hooks": 807,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3487,
+  "migrations": 3488,
   "cron_jobs": 195,
   "testes": 3227,
   "workflows": 97,

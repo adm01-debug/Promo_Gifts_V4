@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3487,
+ "migrations": 3488,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -42061,6 +42061,27 @@
      "default": null,
      "ref": null
     },
+    "next_date_1": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_date_2": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_date_3": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "next_date_4": {
      "tipo": "date",
      "nn": false,
@@ -42090,6 +42111,27 @@
      "ref": null
     },
     "next_entry_quantity": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_quantity_1": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_quantity_2": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_quantity_3": {
      "tipo": "integer",
      "nn": false,
      "pk": false,
