@@ -37355,6 +37355,10 @@ export type Database = {
         }
         Relationships: []
       }
+      registrar_envio_orcamento: {
+        Args: { p_quote_id: string; p_canal: string }
+        Returns: string
+      }
       request_rate_limits: {
         Row: {
           blocked_until: string | null
