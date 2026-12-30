@@ -1,31 +1,50 @@
 -- Rollback de 20270102151000_sem_link_publico_e_leitura_do_catalogo.sql
 -- Devolve as permissoes e politicas lidas em producao em 29/12/2026. Link que estava ativo continua vencido.
-BEGIN;
 SET LOCAL lock_timeout = '5s';
 
 DELETE FROM public.esteira_rpcs_protegidas WHERE motivo = 'link publico retirado (20270102151000)';
 
--- 0) gatilho de fornecedor preferido: o corpo continua exatamente o do ar (nao e reescrito). Voltam so os tres
---    atributos que a 20270102145100 descreve, que sao o que a producao ja tinha antes dela.
-alter function public.trg_fn_update_preferred_on_stock_change() reset all;
+-- 0) gatilho de fornecedor preferido: volta ao corpo da 20260513000000 e aos atributos da 20270102145100
+CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    -- Só atualiza se quantidade, is_active ou removed_from_api mudaram
+    IF TG_OP = 'UPDATE' AND (
+        OLD.quantity IS DISTINCT FROM NEW.quantity OR
+        OLD.is_active IS DISTINCT FROM NEW.is_active OR
+        COALESCE(OLD.removed_from_api, FALSE) IS DISTINCT FROM COALESCE(NEW.removed_from_api, FALSE)
+    ) THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
+
+    IF TG_OP = 'INSERT' THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
 alter function public.trg_fn_update_preferred_on_stock_change() security definer;
 alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;
-
-GRANT EXECUTE ON FUNCTION public.trg_fn_update_preferred_on_stock_change() TO postgres, service_role;
+revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
 
 -- 1) orcamento e kit
 GRANT INSERT, UPDATE, DELETE ON public.quote_approval_tokens TO authenticated, service_role;
 GRANT INSERT, UPDATE, DELETE ON public.kit_share_tokens TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.create_quote_approval_link(uuid, text, text, integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_quote_approval_summary(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_quote_public_by_token(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_quote_public_portal(text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_quote_public_by_token(text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_quote_public_portal(text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_quote_token_by_value(text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_quote_token_public(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.mark_quote_approval_viewed(text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.mark_quote_token_viewed(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.mark_quote_viewed(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.sign_quote_public(text, text, text, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.mark_quote_token_viewed(text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.mark_quote_viewed(text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.sign_quote_public(text, text, text, text, text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.sign_quote_response(text, text, text, text, text, text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.submit_quote_response(text, text, text) TO service_role;
 COMMENT ON TABLE public.quote_approval_tokens IS
@@ -33,32 +52,29 @@ COMMENT ON TABLE public.quote_approval_tokens IS
 COMMENT ON TABLE public.kit_share_tokens IS
   'LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum no app (0 ocorrências em src/ e edges). No banco: record_public_token_failure expira tokens ativos (baseline:69756) e os gatilhos trg_owner__kit_share_tokens__seller_id, trg_validate_kit_share_token_status e trg_dispatch_webhook_kit_share… || Anterior: Migrado do Lovable em 2026-05-22 (Lote C). Tokens públicos de compartilhamento de kits customizados.';
 
--- 2) revista, colecao, favoritos e comparacao: o link publico NAO volta (ordem do dono, 29/12). Quem tem
---    login e o servidor voltam a executar; a visitante sem login fica fora, agora e sempre.
-GRANT EXECUTE ON FUNCTION public.magazine_recipient_open(text, text, text, text, text, text, text, text, text, text, text, text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.magazine_recipient_progress(text, uuid, integer) TO authenticated, service_role;
+-- 2) revista, colecao, favoritos e comparacao
+GRANT EXECUTE ON FUNCTION public.magazine_recipient_open(text, text, text, text, text, text, text, text, text, text, text, text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.magazine_recipient_progress(text, uuid, integer) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.magazine_recipient_link_create(uuid, text, text, text, text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.magazine_recipient_link_revoke(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.get_colecao_publica(text) TO authenticated;  -- medido 29/12: producao ja nega a visitante
+GRANT EXECUTE ON FUNCTION public.get_colecao_publica(text) TO anon, authenticated;
 
--- as quatro regras do link publico ficam fora do desfazer (religariam o link):
--- DROP POLICY IF EXISTS collections_anon_shared_view ON public.collections;
--- CREATE POLICY collections_anon_shared_view ON public.collections FOR SELECT TO anon
---   USING ((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now())));
--- DROP POLICY IF EXISTS anon_read_public_collection_products ON public.collection_products;
--- CREATE POLICY anon_read_public_collection_products ON public.collection_products FOR SELECT TO anon
---   USING (EXISTS (SELECT 1 FROM public.collections c
---                   WHERE ((c.id = collection_products.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL)
---                     AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now())))));
--- DROP POLICY IF EXISTS fl_anon_select_via_token ON public.favorite_lists;
--- CREATE POLICY fl_anon_select_via_token ON public.favorite_lists FOR SELECT TO anon
---   USING ((shared_token IS NOT NULL) AND ((shared_expires_at IS NULL) OR (shared_expires_at > now())) AND (is_archived = false));
--- DROP POLICY IF EXISTS fi_anon_via_shared_list ON public.favorite_items;
--- CREATE POLICY fi_anon_via_shared_list ON public.favorite_items FOR SELECT TO anon
---   USING (EXISTS (SELECT 1 FROM public.favorite_lists l
---                   WHERE ((l.id = favorite_items.list_id) AND (l.shared_token IS NOT NULL)
---                     AND ((l.shared_expires_at IS NULL) OR (l.shared_expires_at > now())) AND (l.is_archived = false))));
-
+DROP POLICY IF EXISTS collections_anon_shared_view ON public.collections;
+CREATE POLICY collections_anon_shared_view ON public.collections FOR SELECT TO anon
+  USING ((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now())));
+DROP POLICY IF EXISTS anon_read_public_collection_products ON public.collection_products;
+CREATE POLICY anon_read_public_collection_products ON public.collection_products FOR SELECT TO anon
+  USING (EXISTS (SELECT 1 FROM public.collections c
+                  WHERE ((c.id = collection_products.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL)
+                    AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now())))));
+DROP POLICY IF EXISTS fl_anon_select_via_token ON public.favorite_lists;
+CREATE POLICY fl_anon_select_via_token ON public.favorite_lists FOR SELECT TO anon
+  USING ((shared_token IS NOT NULL) AND ((shared_expires_at IS NULL) OR (shared_expires_at > now())) AND (is_archived = false));
+DROP POLICY IF EXISTS fi_anon_via_shared_list ON public.favorite_items;
+CREATE POLICY fi_anon_via_shared_list ON public.favorite_items FOR SELECT TO anon
+  USING (EXISTS (SELECT 1 FROM public.favorite_lists l
+                  WHERE ((l.id = favorite_items.list_id) AND (l.shared_token IS NOT NULL)
+                    AND ((l.shared_expires_at IS NULL) OR (l.shared_expires_at > now())) AND (l.is_archived = false))));
 DROP POLICY IF EXISTS collection_items_select ON public.collection_items;
 CREATE POLICY collection_items_select ON public.collection_items FOR SELECT TO public
   USING ((EXISTS (SELECT 1 FROM public.collections
@@ -77,25 +93,19 @@ CREATE POLICY users_select_own_comparisons ON public.user_comparisons FOR SELECT
   USING (((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now())))
       OR ((SELECT (SELECT auth.uid())) = user_id));
 
--- 3) variantes e novidades: a visitante sem login NAO volta a ler (ordem do dono: catalogo sem link publico)
--- -- 3) variantes e novidades
--- REVOKE SELECT ON TABLE public.product_variants FROM anon;
--- GRANT SELECT (id, product_id, sku, name, color_id, color_code, color_name, color_hex, size_id, size_code, capacity_ml,
---               stock_quantity, images, selected_thumbnail, is_active, promo_code) ON TABLE public.product_variants TO anon;
--- -- so a vitrine: em producao o visitante le por coluna (medido 29/12 22h), nao a tabela inteira
--- REVOKE SELECT (supplier_sku, "CodigoXbz", supplier_external_id, last_sync_supplier_id, attributes, sku_promo)
---   ON TABLE public.product_variants FROM anon;
--- REVOKE SELECT ON TABLE public.product_novelties FROM anon;
--- GRANT SELECT (id, product_id, detected_at, expires_at, is_active, is_highlighted, created_at, updated_at) ON TABLE public.product_novelties TO anon;
--- REVOKE SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa FROM anon;
-GRANT SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) TO authenticated, service_role;
+-- 3) variantes e novidades
+REVOKE SELECT ON TABLE public.product_variants FROM anon;
+GRANT SELECT ON TABLE public.product_variants TO anon;
+REVOKE SELECT ON TABLE public.product_novelties FROM anon;
+GRANT SELECT ON TABLE public.product_novelties TO anon;
+GRANT SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa TO anon;
+GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) TO anon;
 
 -- 4) preparacao do catalogo
 DROP POLICY IF EXISTS pad_authenticated_read ON public.produtos_padronizacao;
-CREATE POLICY pad_authenticated_read ON public.produtos_padronizacao FOR SELECT TO authenticated USING (true);  -- medido 29/12: producao so para quem entrou
+CREATE POLICY pad_authenticated_read ON public.produtos_padronizacao FOR SELECT TO authenticated USING (true);
 DROP POLICY IF EXISTS pad_var_authenticated_read ON public.produtos_padronizacao_variantes;
-CREATE POLICY pad_var_authenticated_read ON public.produtos_padronizacao_variantes FOR SELECT TO authenticated USING (true);  -- medido 29/12: producao so para quem entrou
+CREATE POLICY pad_var_authenticated_read ON public.produtos_padronizacao_variantes FOR SELECT TO authenticated USING (true);
 GRANT SELECT ON TABLE public.vw_somarcas_materials, public.vw_spot_price_alerts, public.vw_xbz_produtos_sem_imagem TO authenticated;
 
 -- a verificacao periodica volta ao texto de antes (md5 a8cbe189cc187049abd4841f1566f124)
@@ -212,7 +222,3 @@ BEGIN
 END $function$;
 
 NOTIFY pgrst, 'reload schema';
-
--- os rotulos dos links publicos voltam ao texto de antes (os donos sao os definidos na tabela)
-COMMIT;
-

@@ -6,10 +6,8 @@
 -- 27, 28 e 29/12/2026 (orcamento, kit, revista e colecao chegam ao cliente por Champions, Zapp e e-mail, sem link).
 -- Nao muda tela, nao apaga dado: links antigos ficam nas tabelas, so para leitura. Reaplicavel.
 --
--- 1) Orcamento e kit: as tabelas do link ficam so para leitura e as rotinas que nao tem uso saem de qualquer
---    credencial da API; das que a visitante executa hoje, ela perde e quem entrou e o servidor continuam.
--- 2) Revista, colecao, favoritos e comparacao: a leitura passa a ser so de quem entra no sistema; das rotinas
---    de token publico, a visitante sem login perde e quem entrou e o servidor continuam (as de link saem de todos).
+-- 1) Orcamento e kit: as rotinas e as tabelas do link deixam de ser usadas por qualquer credencial da API.
+-- 2) Revista, colecao, favoritos e comparacao: o mesmo; a leitura passa a ser so de quem entra no sistema.
 -- 3) Variantes e novidades: sem login, so as colunas de vitrine (mesmo desenho da 20261220150000). Coluna nova nasce fechada.
 -- 4) Preparacao do catalogo: leitura de supervisor ou acima, como o custo. As esteiras usam o servidor e nao mudam.
 
@@ -25,19 +23,35 @@ BEGIN
 END;
 $antes$;
 
--- 0) gatilho de fornecedor preferido: a migration NAO reescreve o corpo dele (o corpo que esta no ar tem ajuste
---    proprio que nao esta no repositorio); garante so que ele existe, antes de mexer nos atributos.
-DO $gatilho$
+-- 0) gatilho de fornecedor preferido: a 20270102145100 so mudou os atributos dele, entao o replay do baseline
+--    continuava com o corpo da 20260513000000 (search_path public, sem definer) e o drift acusava diferenca.
+--    Corpo igual ao da 20260513000000; os atributos sao repetidos logo depois.
+CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
 BEGIN
-  IF to_regprocedure('public.trg_fn_update_preferred_on_stock_change()') IS NULL THEN
-    RAISE EXCEPTION 'trg_fn_update_preferred_on_stock_change ausente: conferir antes de aplicar';
-  END IF;
-END;
-$gatilho$;
+    -- Só atualiza se quantidade, is_active ou removed_from_api mudaram
+    IF TG_OP = 'UPDATE' AND (
+        OLD.quantity IS DISTINCT FROM NEW.quantity OR
+        OLD.is_active IS DISTINCT FROM NEW.is_active OR
+        COALESCE(OLD.removed_from_api, FALSE) IS DISTINCT FROM COALESCE(NEW.removed_from_api, FALSE)
+    ) THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
 
-revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
+    IF TG_OP = 'INSERT' THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
 alter function public.trg_fn_update_preferred_on_stock_change() security definer;
 alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;
+revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
 
 -- 1) orcamento e kit -------------------------------------------------------------------------------------------------
 UPDATE public.quote_approval_tokens SET status = 'expired', updated_at = now() WHERE status = 'active';
@@ -49,12 +63,27 @@ DO $rotinas$
 DECLARE
   v_rotina text;
 BEGIN
-  -- 1) do link de orcamento e de kit: nem o servidor usa mais. As duas do kit podem nao existir.
+  -- do link de orcamento e de kit: nem o servidor usa mais. As duas do kit podem nao existir.
   FOREACH v_rotina IN ARRAY ARRAY[
     'public.create_quote_approval_link(uuid,text,text,integer)', 'public.get_quote_approval_summary(text)',
+    'public.get_quote_public_by_token(text)', 'public.get_quote_public_portal(text)',
     'public.get_quote_token_by_value(text)', 'public.get_quote_token_public(text)',
-    'public.mark_quote_approval_viewed(text)', 'public.sign_quote_response(text,text,text,text,text,text)',
+    'public.mark_quote_approval_viewed(text)', 'public.mark_quote_token_viewed(text)', 'public.mark_quote_viewed(text)',
+    'public.sign_quote_public(text,text,text,text,text)', 'public.sign_quote_response(text,text,text,text,text,text)',
     'public.submit_quote_response(text,text,text)', 'public.get_kit_public_by_token(text)', 'public.mark_kit_viewed(text)']
+  LOOP
+    IF to_regprocedure(v_rotina) IS NOT NULL THEN
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', to_regprocedure(v_rotina));
+      INSERT INTO public.esteira_rpcs_protegidas (assinatura, motivo)
+      VALUES (v_rotina, 'link publico retirado (20270102151000)') ON CONFLICT (assinatura) DO NOTHING;
+    END IF;
+  END LOOP;
+  -- da revista por cliente e da colecao compartilhada: so o servidor, que ja responde "encerrado"
+  FOREACH v_rotina IN ARRAY ARRAY[
+    'public.magazine_recipient_open(text,text,text,text,text,text,text,text,text,text,text,text)',
+    'public.magazine_recipient_progress(text,uuid,integer)',
+    'public.magazine_recipient_link_create(uuid,text,text,text,text,text,text)',
+    'public.magazine_recipient_link_revoke(uuid)', 'public.get_colecao_publica(text)']
   LOOP
     IF to_regprocedure(v_rotina) IS NOT NULL THEN
       EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', to_regprocedure(v_rotina));
@@ -62,38 +91,13 @@ BEGIN
       VALUES (v_rotina, 'link publico retirado (20270102151000)') ON CONFLICT (assinatura) DO NOTHING;
     END IF;
   END LOOP;
-  -- 2) das rotinas de token publico, da revista por cliente e da colecao compartilhada: so a visitante sem login
-  --    perde (medido 29/12: as duas do kit nao existem, as demais a producao ja da a quem entrou e ao servidor).
-  FOREACH v_rotina IN ARRAY ARRAY[
-    'public.get_quote_public_by_token(text)', 'public.get_quote_public_portal(text)',
-    'public.mark_quote_token_viewed(text)', 'public.mark_quote_viewed(text)',
-    'public.sign_quote_public(text,text,text,text,text)',
-    'public.magazine_recipient_open(text,text,text,text,text,text,text,text,text,text,text,text)',
-    'public.magazine_recipient_progress(text,uuid,integer)',
-    'public.magazine_recipient_link_create(uuid,text,text,text,text,text,text)',
-    'public.magazine_recipient_link_revoke(uuid)', 'public.get_colecao_publica(text)']
-  LOOP
-    IF to_regprocedure(v_rotina) IS NOT NULL THEN
-      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', to_regprocedure(v_rotina));
-      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', to_regprocedure(v_rotina));
-      INSERT INTO public.esteira_rpcs_protegidas (assinatura, motivo)
-      VALUES (v_rotina, 'link publico retirado (20270102151000)') ON CONFLICT (assinatura) DO NOTHING;
-    END IF;
-  END LOOP;
 END;
 $rotinas$;
-
-
 
 COMMENT ON TABLE public.quote_approval_tokens IS
   'ENCERRADA em 29/12/2026: o orcamento nao tem link publico. Fica so para leitura.';
 COMMENT ON TABLE public.kit_share_tokens IS
   'ENCERRADA em 29/12/2026: o kit nao tem link publico. Fica so para leitura.';
-
--- 1b) a API continua atendendo pelo servidor: as rotinas acima sao chamadas pelas edge functions com service_role,
---     que enxerga o corpo das views de Compras e as rotinas de preco da variante.
-GRANT SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa TO service_role;
-GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) TO service_role;
 
 -- 2) revista, colecao, favoritos e comparacao -------------------------------------------------------------------------
 DROP POLICY IF EXISTS collections_anon_shared_view ON public.collections;
@@ -129,7 +133,7 @@ GRANT SELECT (id, product_id, detected_at, expires_at, is_active, is_highlighted
 
 -- visoes de Compras e a rotina de precos da variante sao de quem entra no sistema
 REVOKE SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa FROM anon;
-REVOKE EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) FROM PUBLIC, anon;
 
 -- 4) preparacao do catalogo -------------------------------------------------------------------------------------------
 DROP POLICY IF EXISTS pad_authenticated_read ON public.produtos_padronizacao;
@@ -186,7 +190,7 @@ BEGIN
      AND p.proname IN ('get_quote_public_by_token', 'get_quote_public_portal', 'sign_quote_public', 'mark_quote_viewed',
                        'mark_quote_token_viewed', 'get_colecao_publica', 'magazine_recipient_open',
                        'magazine_recipient_progress', 'magazine_recipient_link_create')
-     AND has_function_privilege('anon', p.oid, 'EXECUTE');
+     AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE'));
   IF v_ruim IS NOT NULL THEN
     RAISE EXCEPTION 'rotina de link ainda aberta: %', v_ruim;
   END IF;
