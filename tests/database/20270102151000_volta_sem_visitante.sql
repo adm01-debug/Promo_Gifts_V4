@@ -1,9 +1,11 @@
--- Prova da volta da 20270102151000, no banco de ensaio (estrutura real, sem dado):
---   psql "$URL_ADMIN" -f supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql
---   psql "$URL_ADMIN" -f supabase/rollbacks/20270102151000_rollback.sql
---   psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -f <este arquivo>
--- Desfazendo: a visitante sem login nao le o catalogo interno nem executa rotina de dado, e quem
--- entra no sistema continua lendo.
+-- Prova da 20270102151000 nos dois lados, no banco de ensaio (estrutura real, sem dado):
+--   1) prova da ida: psql "$URL_ADMIN" -v ida=1 -f <este arquivo>   (logo depois de aplicar a migration)
+--   2) prova da volta:
+--        psql "$URL_ADMIN" -f supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql
+--        psql "$URL_ADMIN" -f supabase/rollbacks/20270102151000_rollback.sql
+--        psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -f <este arquivo>
+-- Ida: a visitante sem login deixa de executar as rotinas de token publico; quem entrou e o servidor continuam.
+-- Volta: a visitante sem login nao le o catalogo interno nem executa rotina de dado, e quem entrou continua lendo.
 --
 -- Tudo aqui e conferencia de permissao (has_*privilege), que roda sem depender de dado nenhum e sem
 -- subprocesso: o servidor e quem responde, com o papel de cada um.
@@ -11,6 +13,39 @@
 -- consulta (permissao), sem escrever nada no banco.
 \set ON_ERROR_STOP on
 
+\if :{?ida}
+-- ===== prova da ida =====
+DO $ida$
+DECLARE
+  v_rotina text;
+  v_ruim text := '';
+BEGIN
+  FOREACH v_rotina IN ARRAY ARRAY[
+    'public.get_quote_public_by_token(text)', 'public.get_quote_public_portal(text)',
+    'public.mark_quote_token_viewed(text)', 'public.mark_quote_viewed(text)',
+    'public.sign_quote_public(text,text,text,text,text)',
+    'public.magazine_recipient_open(text,text,text,text,text,text,text,text,text,text,text,text)',
+    'public.magazine_recipient_progress(text,uuid,integer)',
+    'public.magazine_recipient_link_create(uuid,text,text,text,text,text,text)',
+    'public.magazine_recipient_link_revoke(uuid)', 'public.get_colecao_publica(text)']
+  LOOP
+    IF to_regprocedure(v_rotina) IS NULL THEN CONTINUE; END IF;
+    IF has_function_privilege('anon', to_regprocedure(v_rotina), 'EXECUTE') THEN
+      v_ruim := v_ruim || ' visitante executa ' || v_rotina || ';';
+    END IF;
+    IF NOT has_function_privilege('authenticated', to_regprocedure(v_rotina), 'EXECUTE')
+       OR NOT has_function_privilege('service_role', to_regprocedure(v_rotina), 'EXECUTE') THEN
+      v_ruim := v_ruim || ' perdeu quem entrou ou servidor em ' || v_rotina || ';';
+    END IF;
+  END LOOP;
+  IF v_ruim <> '' THEN
+    RAISE EXCEPTION 'PROVA DA IDA FALHOU:%', v_ruim;
+  END IF;
+  RAISE NOTICE 'PROVA DA IDA PASSOU: visitante fechada, quem entrou e servidor executando';
+END
+$ida$;
+\else
+-- ===== prova da volta =====
 CREATE TEMP TABLE prova (n int, item text, resultado text, detalhe text);
 
 INSERT INTO prova
@@ -52,3 +87,4 @@ BEGIN
   RAISE NOTICE 'PROVA PASSOU: visitante fechada, quem entrou lendo';
 END
 $fim$;
+\endif

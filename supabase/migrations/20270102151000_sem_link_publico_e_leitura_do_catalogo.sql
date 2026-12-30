@@ -184,7 +184,7 @@ BEGIN
      AND p.proname IN ('get_quote_public_by_token', 'get_quote_public_portal', 'sign_quote_public', 'mark_quote_viewed',
                        'mark_quote_token_viewed', 'get_colecao_publica', 'magazine_recipient_open',
                        'magazine_recipient_progress', 'magazine_recipient_link_create')
-     AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE'));
+     AND has_function_privilege('anon', p.oid, 'EXECUTE');
   IF v_ruim IS NOT NULL THEN
     RAISE EXCEPTION 'rotina de link ainda aberta: %', v_ruim;
   END IF;
