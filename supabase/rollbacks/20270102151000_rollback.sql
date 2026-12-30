@@ -37,7 +37,7 @@ GRANT EXECUTE ON FUNCTION public.magazine_recipient_open(text, text, text, text,
 GRANT EXECUTE ON FUNCTION public.magazine_recipient_progress(text, uuid, integer) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.magazine_recipient_link_create(uuid, text, text, text, text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.magazine_recipient_link_revoke(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.get_colecao_publica(text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_colecao_publica(text) TO authenticated;  -- medido 29/12: producao ja nega a visitante
 
 DROP POLICY IF EXISTS collections_anon_shared_view ON public.collections;
 CREATE POLICY collections_anon_shared_view ON public.collections FOR SELECT TO anon
@@ -76,17 +76,20 @@ CREATE POLICY users_select_own_comparisons ON public.user_comparisons FOR SELECT
 -- 3) variantes e novidades
 REVOKE SELECT ON TABLE public.product_variants FROM anon;
 GRANT SELECT ON TABLE public.product_variants TO anon;
+-- so a vitrine: em producao o visitante le por coluna (medido 29/12 22h), nao a tabela inteira
+REVOKE SELECT (supplier_sku, "CodigoXbz", supplier_external_id, last_sync_supplier_id, attributes, sku_promo)
+  ON TABLE public.product_variants FROM anon;
 REVOKE SELECT ON TABLE public.product_novelties FROM anon;
 GRANT SELECT ON TABLE public.product_novelties TO anon;
 REVOKE SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa FROM anon;
-GRANT SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) TO anon;
+GRANT SELECT ON TABLE public.v_compras_catalogo, public.v_compras_precos_faixa TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer) TO authenticated, service_role;
 
 -- 4) preparacao do catalogo
 DROP POLICY IF EXISTS pad_authenticated_read ON public.produtos_padronizacao;
-CREATE POLICY pad_authenticated_read ON public.produtos_padronizacao FOR SELECT TO authenticated USING (true);
+CREATE POLICY pad_authenticated_read ON public.produtos_padronizacao FOR SELECT TO public USING (true);
 DROP POLICY IF EXISTS pad_var_authenticated_read ON public.produtos_padronizacao_variantes;
-CREATE POLICY pad_var_authenticated_read ON public.produtos_padronizacao_variantes FOR SELECT TO authenticated USING (true);
+CREATE POLICY pad_var_authenticated_read ON public.produtos_padronizacao_variantes FOR SELECT TO public USING (true);
 GRANT SELECT ON TABLE public.vw_somarcas_materials, public.vw_spot_price_alerts, public.vw_xbz_produtos_sem_imagem TO authenticated;
 
 -- a verificacao periodica volta ao texto de antes (md5 a8cbe189cc187049abd4841f1566f124)
