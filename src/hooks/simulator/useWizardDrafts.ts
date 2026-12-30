@@ -63,9 +63,9 @@ export function useWizardDrafts() {
       const { error } = await supabase.from('simulator_wizard_drafts').insert({
         user_id: user.id,
         title,
-        product_data: state.selectedProduct as unknown as Json,
+        product_data: state.selectedProduct as never,
         quantity: state.quantity,
-        personalizations: state.personalizations as unknown as Json,
+        personalizations: state.personalizations as never,
         wizard_step: state.currentStep,
       });
 

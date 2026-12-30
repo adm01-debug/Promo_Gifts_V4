@@ -99,7 +99,7 @@ export function useCartTemplates() {
         user_id: userId,
         name,
         description: description || null,
-        items: items as unknown as Json,
+        items: items as never,
       });
       if (error) throw error;
     },

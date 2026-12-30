@@ -39,386 +39,1051 @@ export type Database = {
   }
   public: {
     Tables: {
-      _archive_product_ai_20260626: {
+      _bkp_asia_pp_20261208: {
         Row: {
-          ai_description: string | null
-          ai_generated_at: string | null
-          ai_model: string | null
-          ai_summary: string | null
-          ai_title: string | null
-          ai_version: number | null
-          key_benefits: string[] | null
-          product_id: string
-          target_audience: string[] | null
-          use_cases: string[] | null
-        }
-        Insert: {
-          ai_description?: string | null
-          ai_generated_at?: string | null
-          ai_model?: string | null
-          ai_summary?: string | null
-          ai_title?: string | null
-          ai_version?: number | null
-          key_benefits?: string[] | null
-          product_id: string
-          target_audience?: string[] | null
-          use_cases?: string[] | null
-        }
-        Update: {
-          ai_description?: string | null
-          ai_generated_at?: string | null
-          ai_model?: string | null
-          ai_summary?: string | null
-          ai_title?: string | null
-          ai_version?: number | null
-          key_benefits?: string[] | null
-          product_id?: string
-          target_audience?: string[] | null
-          use_cases?: string[] | null
-        }
-        Relationships: []
-      }
-      _archive_product_seo_20260626: {
-        Row: {
-          canonical_url: string | null
-          meta_description: string | null
-          meta_keywords: string[] | null
-          meta_title: string | null
-          og_description: string | null
-          og_image_url: string | null
-          og_title: string | null
-          product_id: string
-          robots_meta: string | null
-          schema_json: Json | null
-          seo_issues: Json | null
-          seo_last_audit_at: string | null
-          seo_score: number | null
-        }
-        Insert: {
-          canonical_url?: string | null
-          meta_description?: string | null
-          meta_keywords?: string[] | null
-          meta_title?: string | null
-          og_description?: string | null
-          og_image_url?: string | null
-          og_title?: string | null
-          product_id: string
-          robots_meta?: string | null
-          schema_json?: Json | null
-          seo_issues?: Json | null
-          seo_last_audit_at?: string | null
-          seo_score?: number | null
-        }
-        Update: {
-          canonical_url?: string | null
-          meta_description?: string | null
-          meta_keywords?: string[] | null
-          meta_title?: string | null
-          og_description?: string | null
-          og_image_url?: string | null
-          og_title?: string | null
-          product_id?: string
-          robots_meta?: string | null
-          schema_json?: Json | null
-          seo_issues?: Json | null
-          seo_last_audit_at?: string | null
-          seo_score?: number | null
-        }
-        Relationships: []
-      }
-      _archive_supplier_price_tiers_20260626: {
-        Row: {
-          cost_price: number | null
-          created_at: string | null
-          id: string
-          min_qty: number | null
-          tier_order: number | null
-          updated_at: string | null
-          valid_from: string | null
-          valid_to: string | null
-          variant_supplier_id: string | null
-        }
-        Insert: {
-          cost_price?: number | null
-          created_at?: string | null
-          id: string
-          min_qty?: number | null
-          tier_order?: number | null
-          updated_at?: string | null
-          valid_from?: string | null
-          valid_to?: string | null
-          variant_supplier_id?: string | null
-        }
-        Update: {
-          cost_price?: number | null
-          created_at?: string | null
-          id?: string
-          min_qty?: number | null
-          tier_order?: number | null
-          updated_at?: string | null
-          valid_from?: string | null
-          valid_to?: string | null
-          variant_supplier_id?: string | null
-        }
-        Relationships: []
-      }
-      _backup_stock_daily_summary_20260618: {
-        Row: {
-          cost_price_close: number | null
-          cost_price_open: number | null
-          created_at: string | null
-          id: number
-          net_change: number | null
-          price_changed: boolean | null
+          description: string | null
+          description_packaging_info: Json | null
+          is_active: boolean | null
+          locked_fields: string[] | null
           product_id: string | null
-          restock_count: number | null
-          restock_detected: boolean | null
-          restock_quantity: number | null
-          restock_zero_to_positive: boolean | null
-          stock_close: number | null
-          stock_max: number | null
-          stock_min: number | null
-          stock_open: number | null
-          summary_date: string | null
-          supplier_branch_id: string | null
+          saved_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          description?: string | null
+          description_packaging_info?: Json | null
+          is_active?: boolean | null
+          locked_fields?: string[] | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Update: {
+          description?: string | null
+          description_packaging_info?: Json | null
+          is_active?: boolean | null
+          locked_fields?: string[] | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_categoria_20261205: {
+        Row: {
+          category_id: string | null
+          category_name: string | null
+          locked_fields: string[] | null
+          lote: string | null
+          main_category_id: string | null
+          pca: Json | null
+          product_id: string | null
+          saved_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          category_name?: string | null
+          locked_fields?: string[] | null
+          lote?: string | null
+          main_category_id?: string | null
+          pca?: Json | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          category_name?: string | null
+          locked_fields?: string[] | null
+          lote?: string | null
+          main_category_id?: string | null
+          pca?: Json | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_categoria_20261206: {
+        Row: {
+          category_id: string | null
+          category_name: string | null
+          locked_fields: string[] | null
+          main_category_id: string | null
+          pca: Json | null
+          product_id: string | null
+          saved_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          category_name?: string | null
+          locked_fields?: string[] | null
+          main_category_id?: string | null
+          pca?: Json | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          category_name?: string | null
+          locked_fields?: string[] | null
+          main_category_id?: string | null
+          pca?: Json | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_categoria_20261208: {
+        Row: {
+          category_id: string | null
+          category_name: string | null
+          locked_fields: string[] | null
+          main_category_id: string | null
+          pca: Json | null
+          product_id: string | null
+          saved_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          category_name?: string | null
+          locked_fields?: string[] | null
+          main_category_id?: string | null
+          pca?: Json | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          category_name?: string | null
+          locked_fields?: string[] | null
+          main_category_id?: string | null
+          pca?: Json | null
+          product_id?: string | null
+          saved_at?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_depara_somarcas_20261208: {
+        Row: {
+          category_id: string | null
+          mapping_id: string | null
+          supplier_category_id: string | null
+          supplier_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          mapping_id?: string | null
+          supplier_category_id?: string | null
+          supplier_code?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          mapping_id?: string | null
+          supplier_category_id?: string | null
+          supplier_code?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_depara_spot_subtipo_20261208: {
+        Row: {
+          category_id: string | null
+          ignorar_na_categorizacao: boolean | null
+          mapping_id: string | null
+          supplier_category_id: string | null
+          supplier_code: string | null
           supplier_id: string | null
-          sync_count: number | null
-          units_depleted: number | null
-          units_restocked: number | null
-          variant_id: string | null
-          variant_supplier_source_id: string | null
         }
+        ComputedFields: never
         Insert: {
-          cost_price_close?: number | null
-          cost_price_open?: number | null
-          created_at?: string | null
+          category_id?: string | null
+          ignorar_na_categorizacao?: boolean | null
+          mapping_id?: string | null
+          supplier_category_id?: string | null
+          supplier_code?: string | null
+          supplier_id?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          ignorar_na_categorizacao?: boolean | null
+          mapping_id?: string | null
+          supplier_category_id?: string | null
+          supplier_code?: string | null
+          supplier_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_depara_xbz_asia_spot_20261208: {
+        Row: {
+          category_id: string | null
+          ignorar_na_categorizacao: boolean | null
+          mapping_id: string | null
+          supplier_category_id: string | null
+          supplier_code: string | null
+          supplier_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          ignorar_na_categorizacao?: boolean | null
+          mapping_id?: string | null
+          supplier_category_id?: string | null
+          supplier_code?: string | null
+          supplier_id?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          ignorar_na_categorizacao?: boolean | null
+          mapping_id?: string | null
+          supplier_category_id?: string | null
+          supplier_code?: string | null
+          supplier_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_desativacao_sem_pessoa_20261209: {
+        Row: {
+          alertas_qa_criados: string[] | null
+          fornecedor_vende: boolean | null
+          notes_antes: string | null
+          pedido_updated_at_antes: string | null
+          product_id: string | null
+          produto_antes: Json | null
+          produto_ativo_antes: boolean | null
+          produto_excluido: boolean | null
+          produto_updated_at_antes: string | null
+          reativar: boolean | null
+          request_id: string | null
+          saved_at: string | null
+          status: string | null
+          variantes_ativas_antes: string[] | null
+        }
+        ComputedFields: never
+        Insert: {
+          alertas_qa_criados?: string[] | null
+          fornecedor_vende?: boolean | null
+          notes_antes?: string | null
+          pedido_updated_at_antes?: string | null
+          product_id?: string | null
+          produto_antes?: Json | null
+          produto_ativo_antes?: boolean | null
+          produto_excluido?: boolean | null
+          produto_updated_at_antes?: string | null
+          reativar?: boolean | null
+          request_id?: string | null
+          saved_at?: string | null
+          status?: string | null
+          variantes_ativas_antes?: string[] | null
+        }
+        Update: {
+          alertas_qa_criados?: string[] | null
+          fornecedor_vende?: boolean | null
+          notes_antes?: string | null
+          pedido_updated_at_antes?: string | null
+          product_id?: string | null
+          produto_antes?: Json | null
+          produto_ativo_antes?: boolean | null
+          produto_excluido?: boolean | null
+          produto_updated_at_antes?: string | null
+          reativar?: boolean | null
+          request_id?: string | null
+          saved_at?: string | null
+          status?: string | null
+          variantes_ativas_antes?: string[] | null
+        }
+        Relationships: []
+      }
+      _bkp_f24_backfill_prata_20261211: {
+        Row: {
+          campo: string
+          desfeito_em: string | null
           id: number
-          net_change?: number | null
-          price_changed?: boolean | null
-          product_id?: string | null
-          restock_count?: number | null
-          restock_detected?: boolean | null
-          restock_quantity?: number | null
-          restock_zero_to_positive?: boolean | null
-          stock_close?: number | null
-          stock_max?: number | null
-          stock_min?: number | null
-          stock_open?: number | null
-          summary_date?: string | null
-          supplier_branch_id?: string | null
+          linha_id: string
+          lote: string
+          origem_id: string | null
+          saved_at: string
+          supplier_id: string | null
+          tabela: string
+          valor_antes: Json | null
+          valor_depois: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          campo: string
+          desfeito_em?: string | null
+          id?: never
+          linha_id: string
+          lote: string
+          origem_id?: string | null
+          saved_at?: string
           supplier_id?: string | null
-          sync_count?: number | null
-          units_depleted?: number | null
-          units_restocked?: number | null
-          variant_id?: string | null
-          variant_supplier_source_id?: string | null
+          tabela: string
+          valor_antes?: Json | null
+          valor_depois: NonNullable<Json>
         }
         Update: {
-          cost_price_close?: number | null
-          cost_price_open?: number | null
-          created_at?: string | null
-          id?: number
-          net_change?: number | null
-          price_changed?: boolean | null
-          product_id?: string | null
-          restock_count?: number | null
-          restock_detected?: boolean | null
-          restock_quantity?: number | null
-          restock_zero_to_positive?: boolean | null
-          stock_close?: number | null
-          stock_max?: number | null
-          stock_min?: number | null
-          stock_open?: number | null
-          summary_date?: string | null
-          supplier_branch_id?: string | null
+          campo?: string
+          desfeito_em?: string | null
+          id?: never
+          linha_id?: string
+          lote?: string
+          origem_id?: string | null
+          saved_at?: string
           supplier_id?: string | null
-          sync_count?: number | null
-          units_depleted?: number | null
-          units_restocked?: number | null
-          variant_id?: string | null
-          variant_supplier_source_id?: string | null
+          tabela?: string
+          valor_antes?: Json | null
+          valor_depois?: NonNullable<Json>
         }
         Relationships: []
       }
-      _bkp_kcvs_pre_normalize_20260624: {
+      _bkp_f3c_locked_fields: {
         Row: {
-          component_id: string | null
-          component_name: string | null
-          component_sku: string | null
+          acao: string
+          desfaz_de: string | null
+          executado_em: string
+          id: number
+          locked_fields_antes: string[]
+          locked_fields_depois: string[]
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao?: string
+          desfaz_de?: string | null
+          executado_em: string
+          id?: never
+          locked_fields_antes: string[]
+          locked_fields_depois: string[]
+          product_id: string
+        }
+        Update: {
+          acao?: string
+          desfaz_de?: string | null
+          executado_em?: string
+          id?: never
+          locked_fields_antes?: string[]
+          locked_fields_depois?: string[]
+          product_id?: string
+        }
+        Relationships: []
+      }
+      _bkp_f4a_pad_cat_20261209190000: {
+        Row: {
+          categoria_decidida_em: string | null
+          categoria_id: string | null
+          categoria_origem: string | null
+          copiado_em: string | null
+          padronizacao_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_decidida_em?: string | null
+          categoria_id?: string | null
+          categoria_origem?: string | null
+          copiado_em?: string | null
+          padronizacao_id?: string | null
+        }
+        Update: {
+          categoria_decidida_em?: string | null
+          categoria_id?: string | null
+          categoria_origem?: string | null
+          copiado_em?: string | null
+          padronizacao_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_f4a_pca_20261209190000: {
+        Row: {
+          category_id: string | null
+          copiado_em: string | null
           created_at: string | null
+          display_order: number | null
+          id: string | null
+          is_primary: boolean | null
+          product_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          copiado_em?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          id?: string | null
+          is_primary?: boolean | null
+          product_id?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          copiado_em?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          id?: string | null
+          is_primary?: boolean | null
+          product_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_f4a_pca_criadas_20261209190000: {
+        Row: {
+          criado_em: string
           id: string
-          image_source: string | null
-          is_packaging: boolean | null
-          is_standalone_sellable: boolean | null
-          item_color_id: string | null
-          kit_product_id: string | null
-          primary_image_url: string | null
-          slot_code: string | null
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id: string
+          product_id: string
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          product_id?: string
+        }
+        Relationships: []
+      }
+      _bkp_f4a_products_cat_20261209190000: {
+        Row: {
+          category_id: string | null
+          category_name: string | null
+          copiado_em: string | null
+          locked_fields: string[] | null
+          main_category_id: string | null
+          product_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          category_name?: string | null
+          copiado_em?: string | null
+          locked_fields?: string[] | null
+          main_category_id?: string | null
+          product_id?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          category_name?: string | null
+          copiado_em?: string | null
+          locked_fields?: string[] | null
+          main_category_id?: string | null
+          product_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_f4b_pad_tec_20261209200000: {
+        Row: {
+          copiado_em: string | null
+          padronizacao_id: string | null
+          tecnica_codigo: string | null
+          tecnica_decidida_em: string | null
+          tecnica_origem: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          copiado_em?: string | null
+          padronizacao_id?: string | null
+          tecnica_codigo?: string | null
+          tecnica_decidida_em?: string | null
+          tecnica_origem?: string | null
+        }
+        Update: {
+          copiado_em?: string | null
+          padronizacao_id?: string | null
+          tecnica_codigo?: string | null
+          tecnica_decidida_em?: string | null
+          tecnica_origem?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_f4b_pm_criadas_20261209200000: {
+        Row: {
+          criado_em: string
+          id: string
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id: string
+          product_id: string
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          product_id?: string
+        }
+        Relationships: []
+      }
+      _bkp_f4b_prod_mat_20261209200000: {
+        Row: {
+          auto_material: string | null
+          copiado_em: string
+          datas_criadas: string[] | null
+          materials: Json | null
+          pca_criadas: string[] | null
+          product_id: string
           updated_at: string | null
-          variant_color_code: string | null
-          variant_color_name: string | null
-          variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
-          component_id?: string | null
-          component_name?: string | null
-          component_sku?: string | null
-          created_at?: string | null
-          id: string
-          image_source?: string | null
-          is_packaging?: boolean | null
-          is_standalone_sellable?: boolean | null
-          item_color_id?: string | null
-          kit_product_id?: string | null
-          primary_image_url?: string | null
-          slot_code?: string | null
+          auto_material?: string | null
+          copiado_em?: string
+          datas_criadas?: string[] | null
+          materials?: Json | null
+          pca_criadas?: string[] | null
+          product_id: string
           updated_at?: string | null
-          variant_color_code?: string | null
-          variant_color_name?: string | null
-          variant_id?: string | null
         }
         Update: {
-          component_id?: string | null
-          component_name?: string | null
-          component_sku?: string | null
-          created_at?: string | null
-          id?: string
-          image_source?: string | null
-          is_packaging?: boolean | null
-          is_standalone_sellable?: boolean | null
-          item_color_id?: string | null
-          kit_product_id?: string | null
-          primary_image_url?: string | null
-          slot_code?: string | null
+          auto_material?: string | null
+          copiado_em?: string
+          datas_criadas?: string[] | null
+          materials?: Json | null
+          pca_criadas?: string[] | null
+          product_id?: string
           updated_at?: string | null
-          variant_color_code?: string | null
-          variant_color_name?: string | null
-          variant_id?: string | null
         }
         Relationships: []
       }
-      _bkp_kit_color_from_name_20260624: {
+      _bkp_f4b_svm_20261209200000: {
         Row: {
-          captured_at: string | null
-          component_name: string | null
-          id: string
-          matched_word: string | null
-          old_color: string | null
+          copiado_em: string | null
+          created_at: string | null
+          display_value: string | null
+          field_type: string | null
+          id: string | null
+          is_active: boolean | null
+          sort_order: number | null
+          source_value: string | null
+          supplier_id: string | null
+          target_value: string | null
+          updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
-          captured_at?: string | null
-          component_name?: string | null
-          id: string
-          matched_word?: string | null
-          old_color?: string | null
+          copiado_em?: string | null
+          created_at?: string | null
+          display_value?: string | null
+          field_type?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          sort_order?: number | null
+          source_value?: string | null
+          supplier_id?: string | null
+          target_value?: string | null
+          updated_at?: string | null
         }
         Update: {
-          captured_at?: string | null
-          component_name?: string | null
-          id?: string
-          matched_word?: string | null
-          old_color?: string | null
+          copiado_em?: string | null
+          created_at?: string | null
+          display_value?: string | null
+          field_type?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          sort_order?: number | null
+          source_value?: string | null
+          supplier_id?: string | null
+          target_value?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
-      _bkp_kit_dims_20260619: {
+      _bkp_f4b_svm_mudancas_20261209200000: {
         Row: {
-          height_cm: number | null
+          acao: string
+          criado_em: string
+          id: string
+          n_produtos: number
+          parte: number
+          source_value: string
+          supplier_id: string
+          target_value: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          criado_em?: string
+          id: string
+          n_produtos: number
+          parte: number
+          source_value: string
+          supplier_id: string
+          target_value: string
+        }
+        Update: {
+          acao?: string
+          criado_em?: string
+          id?: string
+          n_produtos?: number
+          parte?: number
+          source_value?: string
+          supplier_id?: string
+          target_value?: string
+        }
+        Relationships: []
+      }
+      _bkp_gravacao_squeeze_20261206: {
+        Row: {
+          id: string | null
+          is_active: boolean | null
+          is_curved: boolean | null
+          location_name: string | null
+          location_order: number | null
+          max_height: number | null
+          max_width: number | null
+          notes: string | null
+          product_id: string | null
+          saved_at: string | null
+          shape: string | null
+          technique_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          is_active?: boolean | null
+          is_curved?: boolean | null
+          location_name?: string | null
+          location_order?: number | null
+          max_height?: number | null
+          max_width?: number | null
+          notes?: string | null
+          product_id?: string | null
+          saved_at?: string | null
+          shape?: string | null
+          technique_order?: number | null
+        }
+        Update: {
+          id?: string | null
+          is_active?: boolean | null
+          is_curved?: boolean | null
+          location_name?: string | null
+          location_order?: number | null
+          max_height?: number | null
+          max_width?: number | null
+          notes?: string | null
+          product_id?: string | null
+          saved_at?: string | null
+          shape?: string | null
+          technique_order?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_kit_material_20261205: {
+        Row: {
+          camada: string | null
+          kit_component_id: string | null
+          material_type_id: string | null
+          row_id: string | null
+          saved_at: string | null
+          secondary_material_type_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          camada?: string | null
+          kit_component_id?: string | null
+          material_type_id?: string | null
+          row_id?: string | null
+          saved_at?: string | null
+          secondary_material_type_id?: string | null
+        }
+        Update: {
+          camada?: string | null
+          kit_component_id?: string | null
+          material_type_id?: string | null
+          row_id?: string | null
+          saved_at?: string | null
+          secondary_material_type_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_kit_material_20261205b: {
+        Row: {
+          camada: string | null
+          kit_component_id: string | null
+          material_type_id: string | null
+          row_id: string | null
+          saved_at: string | null
+          secondary_material_type_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          camada?: string | null
+          kit_component_id?: string | null
+          material_type_id?: string | null
+          row_id?: string | null
+          saved_at?: string | null
+          secondary_material_type_id?: string | null
+        }
+        Update: {
+          camada?: string | null
+          kit_component_id?: string | null
+          material_type_id?: string | null
+          row_id?: string | null
+          saved_at?: string | null
+          secondary_material_type_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_kit_print_areas_20261206: {
+        Row: {
+          id: string | null
+          is_active: boolean | null
+          kit_component_id: string | null
+          location_code: string | null
+          saved_at: string | null
+          tabela_preco_id: string | null
+          technique_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          is_active?: boolean | null
+          kit_component_id?: string | null
+          location_code?: string | null
+          saved_at?: string | null
+          tabela_preco_id?: string | null
+          technique_order?: number | null
+        }
+        Update: {
+          id?: string | null
+          is_active?: boolean | null
+          kit_component_id?: string | null
+          location_code?: string | null
+          saved_at?: string | null
+          tabela_preco_id?: string | null
+          technique_order?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_locked_fields_20261209: {
+        Row: {
+          liberados: string[]
+          locked_fields_antigo: string[]
+          locked_fields_novo: string[]
+          mantidos_duvidosos: string[]
+          product_id: string
+          saved_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          liberados: string[]
+          locked_fields_antigo: string[]
+          locked_fields_novo: string[]
+          mantidos_duvidosos: string[]
+          product_id: string
+          saved_at?: string
+        }
+        Update: {
+          liberados?: string[]
+          locked_fields_antigo?: string[]
+          locked_fields_novo?: string[]
+          mantidos_duvidosos?: string[]
+          product_id?: string
+          saved_at?: string
+        }
+        Relationships: []
+      }
+      _bkp_material_auto2802_20261206: {
+        Row: {
+          id: string | null
+          is_active: boolean | null
+          material_id: string | null
+          notes: string | null
+          part: string | null
+          percentage: number | null
+          product_id: string | null
+          saved_at: string | null
+          sort_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          is_active?: boolean | null
+          material_id?: string | null
+          notes?: string | null
+          part?: string | null
+          percentage?: number | null
+          product_id?: string | null
+          saved_at?: string | null
+          sort_order?: number | null
+        }
+        Update: {
+          id?: string | null
+          is_active?: boolean | null
+          material_id?: string | null
+          notes?: string | null
+          part?: string | null
+          percentage?: number | null
+          product_id?: string | null
+          saved_at?: string | null
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_material_boro_20261206: {
+        Row: {
+          id: string | null
+          is_active: boolean | null
+          material_id: string | null
+          notes: string | null
+          part: string | null
+          percentage: number | null
+          product_id: string | null
+          saved_at: string | null
+          sort_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          is_active?: boolean | null
+          material_id?: string | null
+          notes?: string | null
+          part?: string | null
+          percentage?: number | null
+          product_id?: string | null
+          saved_at?: string | null
+          sort_order?: number | null
+        }
+        Update: {
+          id?: string | null
+          is_active?: boolean | null
+          material_id?: string | null
+          notes?: string | null
+          part?: string | null
+          percentage?: number | null
+          product_id?: string | null
+          saved_at?: string | null
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_material_incertos_20261206: {
+        Row: {
+          id: string | null
+          is_active: boolean | null
+          material_id: string | null
+          notes: string | null
+          part: string | null
+          percentage: number | null
+          product_id: string | null
+          saved_at: string | null
+          sort_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          is_active?: boolean | null
+          material_id?: string | null
+          notes?: string | null
+          part?: string | null
+          percentage?: number | null
+          product_id?: string | null
+          saved_at?: string | null
+          sort_order?: number | null
+        }
+        Update: {
+          id?: string | null
+          is_active?: boolean | null
+          material_id?: string | null
+          notes?: string | null
+          part?: string | null
+          percentage?: number | null
+          product_id?: string | null
+          saved_at?: string | null
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_ppv_cor_requeue_20261220: {
+        Row: {
+          ppv_id: string
+          raw_id: string
+          saved_at: string
+          snapshot: NonNullable<Json>
+          supplier_id: string
+          variant_reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          ppv_id: string
+          raw_id: string
+          saved_at?: string
+          snapshot: NonNullable<Json>
+          supplier_id: string
+          variant_reference: string
+        }
+        Update: {
+          ppv_id?: string
+          raw_id?: string
+          saved_at?: string
+          snapshot?: NonNullable<Json>
+          supplier_id?: string
+          variant_reference?: string
+        }
+        Relationships: []
+      }
+      _bkp_products_padronizacao_id_20261209150000: {
+        Row: {
+          copiado_em: string
+          padronizacao_id_antes: string | null
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          copiado_em?: string
+          padronizacao_id_antes?: string | null
+          product_id: string
+        }
+        Update: {
+          copiado_em?: string
+          padronizacao_id_antes?: string | null
+          product_id?: string
+        }
+        Relationships: []
+      }
+      _bkp_products_padronizacao_id_20261221: {
+        Row: {
+          padronizacao_id: string | null
+          product_id: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          padronizacao_id?: string | null
+          product_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          padronizacao_id?: string | null
+          product_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_profiles_org_20261206: {
+        Row: {
+          id: string
+          organization_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          organization_id?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_pvp_products_20261213: {
+        Row: {
+          bkp_at: string
+          color_swatches: Json | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bkp_at?: string
+          color_swatches?: Json | null
+          id: string
+        }
+        Update: {
+          bkp_at?: string
+          color_swatches?: Json | null
+          id?: string
+        }
+        Relationships: []
+      }
+      _bkp_pvp_pv_20261213: {
+        Row: {
+          bkp_at: string
+          id: string
+          next_date_1: string | null
+          next_date_2: string | null
+          next_date_3: string | null
+          next_date_4: string | null
+          next_date_5: string | null
+          next_date_6: string | null
+          next_entry_date: string | null
+          next_entry_quantity: number | null
+          next_quantity_1: number | null
+          next_quantity_2: number | null
+          next_quantity_3: number | null
+          next_quantity_4: number | null
+          next_quantity_5: number | null
+          next_quantity_6: number | null
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bkp_at?: string
+          id: string
+          next_date_1?: string | null
+          next_date_2?: string | null
+          next_date_3?: string | null
+          next_date_4?: string | null
+          next_date_5?: string | null
+          next_date_6?: string | null
+          next_entry_date?: string | null
+          next_entry_quantity?: number | null
+          next_quantity_1?: number | null
+          next_quantity_2?: number | null
+          next_quantity_3?: number | null
+          next_quantity_4?: number | null
+          next_quantity_5?: number | null
+          next_quantity_6?: number | null
+          product_id: string
+        }
+        Update: {
+          bkp_at?: string
+          id?: string
+          next_date_1?: string | null
+          next_date_2?: string | null
+          next_date_3?: string | null
+          next_date_4?: string | null
+          next_date_5?: string | null
+          next_date_6?: string | null
+          next_entry_date?: string | null
+          next_entry_quantity?: number | null
+          next_quantity_1?: number | null
+          next_quantity_2?: number | null
+          next_quantity_3?: number | null
+          next_quantity_4?: number | null
+          next_quantity_5?: number | null
+          next_quantity_6?: number | null
+          product_id?: string
+        }
+        Relationships: []
+      }
+      _bkp_pvp_vss_20261213: {
+        Row: {
+          bkp_at: string
+          bkp_op: string
+          cest: string | null
+          cfop: string | null
+          cofins_rate: number | null
+          cost_price: number | null
+          cost_price_1: number | null
+          cost_price_2: number | null
+          cost_price_3: number | null
+          cost_price_4: number | null
+          cost_price_5: number | null
+          csosn: string | null
+          cst: string | null
+          icms_rate: number | null
           id: string
           is_active: boolean | null
-          is_kit: boolean | null
-          length_cm: number | null
-          name: string | null
-          sku: string | null
-          updated_at: string | null
-          weight_g: number | null
-          width_cm: number | null
-        }
-        Insert: {
-          height_cm?: number | null
-          id: string
-          is_active?: boolean | null
-          is_kit?: boolean | null
-          length_cm?: number | null
-          name?: string | null
-          sku?: string | null
-          updated_at?: string | null
-          weight_g?: number | null
-          width_cm?: number | null
-        }
-        Update: {
-          height_cm?: number | null
-          id?: string
-          is_active?: boolean | null
-          is_kit?: boolean | null
-          length_cm?: number | null
-          name?: string | null
-          sku?: string | null
-          updated_at?: string | null
-          weight_g?: number | null
-          width_cm?: number | null
-        }
-        Relationships: []
-      }
-      _bkp_kit_packing_type_20260624: {
-        Row: {
-          captured_at: string | null
-          id: string
-          new_packing_type: string | null
-          old_packing_type: string | null
-        }
-        Insert: {
-          captured_at?: string | null
-          id: string
-          new_packing_type?: string | null
-          old_packing_type?: string | null
-        }
-        Update: {
-          captured_at?: string | null
-          id?: string
-          new_packing_type?: string | null
-          old_packing_type?: string | null
-        }
-        Relationships: []
-      }
-      _bkp_kit_pkg_material_20260624: {
-        Row: {
-          captured_at: string | null
-          id: string
-          old_pkg_material: string | null
-          source_material: string | null
-        }
-        Insert: {
-          captured_at?: string | null
-          id: string
-          old_pkg_material?: string | null
-          source_material?: string | null
-        }
-        Update: {
-          captured_at?: string | null
-          id?: string
-          old_pkg_material?: string | null
-          source_material?: string | null
-        }
-        Relationships: []
-      }
-      _bkp_orphan_active_variants_20260619: {
-        Row: {
-          attributes: Json | null
-          bitrix_product_id: number | null
-          capacity_ml: number | null
-          CodigoXbz: string | null
-          color_code: string | null
-          color_hex: string | null
-          color_id: string | null
-          color_name: string | null
-          created_at: string | null
-          id: string
-          images: Json | null
-          is_active: boolean | null
-          last_sync_at: string | null
-          last_sync_supplier_id: string | null
-          name: string | null
+          is_preferred: boolean | null
+          last_synced_at: string | null
+          lead_time_days: number | null
+          list_price: number | null
+          min_order_qty: number | null
+          min_qty_1: number | null
+          min_qty_2: number | null
+          min_qty_3: number | null
+          min_qty_4: number | null
+          min_qty_5: number | null
           next_date_1: string | null
           next_date_2: string | null
           next_date_3: string | null
@@ -431,34 +1096,67 @@ export type Database = {
           next_quantity_4: number | null
           next_quantity_5: number | null
           next_quantity_6: number | null
-          product_id: string | null
-          selected_thumbnail: string | null
-          size_code: string | null
-          size_id: string | null
-          size_length_cm: number | null
-          size_width_cm: number | null
-          sku: string | null
-          sku_promo: string | null
-          stock_quantity: number | null
+          operation_nature: string | null
+          organization_id: string
+          pack_quantity: number | null
+          pis_rate: number | null
+          price_updated_at: string | null
+          priority: number | null
+          quantity: number | null
+          raw_data: Json | null
+          removed_at: string | null
+          removed_from_api: boolean | null
+          sale_multiplier: number | null
+          source: string | null
+          stock_main_warehouse: number
+          stock_other_warehouses: number
+          stock_reliability: string | null
+          stock_synced_at: string | null
+          supplier_availability_status: string | null
+          supplier_branch_id: string | null
+          supplier_color_code: string | null
+          supplier_color_name: string | null
+          supplier_id: string
+          supplier_images: Json | null
+          supplier_ipi_rate: number | null
+          supplier_product_id: string | null
           supplier_sku: string | null
+          supplier_thumbnail: string | null
+          supplier_videos: Json | null
+          sync_error: string | null
+          sync_status: string | null
           updated_at: string | null
+          variant_id: string
+          your_price: number | null
         }
+        ComputedFields: never
         Insert: {
-          attributes?: Json | null
-          bitrix_product_id?: number | null
-          capacity_ml?: number | null
-          CodigoXbz?: string | null
-          color_code?: string | null
-          color_hex?: string | null
-          color_id?: string | null
-          color_name?: string | null
-          created_at?: string | null
-          id: string
-          images?: Json | null
+          bkp_at?: string
+          bkp_op: string
+          cest?: string | null
+          cfop?: string | null
+          cofins_rate?: number | null
+          cost_price?: number | null
+          cost_price_1?: number | null
+          cost_price_2?: number | null
+          cost_price_3?: number | null
+          cost_price_4?: number | null
+          cost_price_5?: number | null
+          csosn?: string | null
+          cst?: string | null
+          icms_rate?: number | null
+          id?: string
           is_active?: boolean | null
-          last_sync_at?: string | null
-          last_sync_supplier_id?: string | null
-          name?: string | null
+          is_preferred?: boolean | null
+          last_synced_at?: string | null
+          lead_time_days?: number | null
+          list_price?: number | null
+          min_order_qty?: number | null
+          min_qty_1?: number | null
+          min_qty_2?: number | null
+          min_qty_3?: number | null
+          min_qty_4?: number | null
+          min_qty_5?: number | null
           next_date_1?: string | null
           next_date_2?: string | null
           next_date_3?: string | null
@@ -471,34 +1169,66 @@ export type Database = {
           next_quantity_4?: number | null
           next_quantity_5?: number | null
           next_quantity_6?: number | null
-          product_id?: string | null
-          selected_thumbnail?: string | null
-          size_code?: string | null
-          size_id?: string | null
-          size_length_cm?: number | null
-          size_width_cm?: number | null
-          sku?: string | null
-          sku_promo?: string | null
-          stock_quantity?: number | null
+          operation_nature?: string | null
+          organization_id: string
+          pack_quantity?: number | null
+          pis_rate?: number | null
+          price_updated_at?: string | null
+          priority?: number | null
+          quantity?: number | null
+          raw_data?: Json | null
+          removed_at?: string | null
+          removed_from_api?: boolean | null
+          sale_multiplier?: number | null
+          source?: string | null
+          stock_main_warehouse?: number
+          stock_other_warehouses?: number
+          stock_reliability?: string | null
+          stock_synced_at?: string | null
+          supplier_availability_status?: string | null
+          supplier_branch_id?: string | null
+          supplier_color_code?: string | null
+          supplier_color_name?: string | null
+          supplier_id: string
+          supplier_images?: Json | null
+          supplier_ipi_rate?: number | null
+          supplier_product_id?: string | null
           supplier_sku?: string | null
+          supplier_thumbnail?: string | null
+          supplier_videos?: Json | null
+          sync_error?: string | null
+          sync_status?: string | null
           updated_at?: string | null
+          variant_id: string
+          your_price?: number | null
         }
         Update: {
-          attributes?: Json | null
-          bitrix_product_id?: number | null
-          capacity_ml?: number | null
-          CodigoXbz?: string | null
-          color_code?: string | null
-          color_hex?: string | null
-          color_id?: string | null
-          color_name?: string | null
-          created_at?: string | null
+          bkp_at?: string
+          bkp_op?: string
+          cest?: string | null
+          cfop?: string | null
+          cofins_rate?: number | null
+          cost_price?: number | null
+          cost_price_1?: number | null
+          cost_price_2?: number | null
+          cost_price_3?: number | null
+          cost_price_4?: number | null
+          cost_price_5?: number | null
+          csosn?: string | null
+          cst?: string | null
+          icms_rate?: number | null
           id?: string
-          images?: Json | null
           is_active?: boolean | null
-          last_sync_at?: string | null
-          last_sync_supplier_id?: string | null
-          name?: string | null
+          is_preferred?: boolean | null
+          last_synced_at?: string | null
+          lead_time_days?: number | null
+          list_price?: number | null
+          min_order_qty?: number | null
+          min_qty_1?: number | null
+          min_qty_2?: number | null
+          min_qty_3?: number | null
+          min_qty_4?: number | null
+          min_qty_5?: number | null
           next_date_1?: string | null
           next_date_2?: string | null
           next_date_3?: string | null
@@ -511,17 +1241,153 @@ export type Database = {
           next_quantity_4?: number | null
           next_quantity_5?: number | null
           next_quantity_6?: number | null
-          product_id?: string | null
-          selected_thumbnail?: string | null
-          size_code?: string | null
-          size_id?: string | null
-          size_length_cm?: number | null
-          size_width_cm?: number | null
-          sku?: string | null
-          sku_promo?: string | null
-          stock_quantity?: number | null
+          operation_nature?: string | null
+          organization_id?: string
+          pack_quantity?: number | null
+          pis_rate?: number | null
+          price_updated_at?: string | null
+          priority?: number | null
+          quantity?: number | null
+          raw_data?: Json | null
+          removed_at?: string | null
+          removed_from_api?: boolean | null
+          sale_multiplier?: number | null
+          source?: string | null
+          stock_main_warehouse?: number
+          stock_other_warehouses?: number
+          stock_reliability?: string | null
+          stock_synced_at?: string | null
+          supplier_availability_status?: string | null
+          supplier_branch_id?: string | null
+          supplier_color_code?: string | null
+          supplier_color_name?: string | null
+          supplier_id?: string
+          supplier_images?: Json | null
+          supplier_ipi_rate?: number | null
+          supplier_product_id?: string | null
           supplier_sku?: string | null
+          supplier_thumbnail?: string | null
+          supplier_videos?: Json | null
+          sync_error?: string | null
+          sync_status?: string | null
           updated_at?: string | null
+          variant_id?: string
+          your_price?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_spr_cor_requeue_20261220: {
+        Row: {
+          attempts: number
+          id: string
+          last_error: Json | null
+          process_errors: Json | null
+          processed_at: string | null
+          product_id: string | null
+          saved_at: string
+          status: Database["public"]["Enums"]["supplier_raw_status"]
+          supplier_id: string
+          supplier_reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          id: string
+          last_error?: Json | null
+          process_errors?: Json | null
+          processed_at?: string | null
+          product_id?: string | null
+          saved_at?: string
+          status: Database["public"]["Enums"]["supplier_raw_status"]
+          supplier_id: string
+          supplier_reference: string
+        }
+        Update: {
+          attempts?: number
+          id?: string
+          last_error?: Json | null
+          process_errors?: Json | null
+          processed_at?: string | null
+          product_id?: string | null
+          saved_at?: string
+          status?: Database["public"]["Enums"]["supplier_raw_status"]
+          supplier_id?: string
+          supplier_reference?: string
+        }
+        Relationships: []
+      }
+      _bkp_sublimacao_20261206: {
+        Row: {
+          id: string | null
+          is_active: boolean | null
+          notes: string | null
+          product_id: string | null
+          saved_at: string | null
+          tabela_preco_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          is_active?: boolean | null
+          notes?: string | null
+          product_id?: string | null
+          saved_at?: string | null
+          tabela_preco_id?: string | null
+        }
+        Update: {
+          id?: string | null
+          is_active?: boolean | null
+          notes?: string | null
+          product_id?: string | null
+          saved_at?: string | null
+          tabela_preco_id?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_supplier_colors_cor_20261220: {
+        Row: {
+          color_variation_id: string | null
+          id: string
+          name: string
+          saved_at: string
+          supplier_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          color_variation_id?: string | null
+          id: string
+          name: string
+          saved_at?: string
+          supplier_id: string
+        }
+        Update: {
+          color_variation_id?: string | null
+          id?: string
+          name?: string
+          saved_at?: string
+          supplier_id?: string
+        }
+        Relationships: []
+      }
+      _bkp_vss_stock_synced_at_20261213: {
+        Row: {
+          saved_at: string
+          stock_synced_at_antes: string | null
+          stock_synced_at_novo: string
+          vss_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          saved_at?: string
+          stock_synced_at_antes?: string | null
+          stock_synced_at_novo: string
+          vss_id: string
+        }
+        Update: {
+          saved_at?: string
+          stock_synced_at_antes?: string | null
+          stock_synced_at_novo?: string
+          vss_id?: string
         }
         Relationships: []
       }
@@ -538,6 +1404,7 @@ export type Database = {
           p3: number | null
           pass: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           detail?: string | null
@@ -576,6 +1443,7 @@ export type Database = {
           state: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           block_reason: string
           city?: string | null
@@ -612,6 +1480,7 @@ export type Database = {
           strict_access_mode: boolean | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           block_unknown_locations?: boolean | null
           city_whitelist_enabled?: boolean | null
@@ -635,6 +1504,180 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      acesso_auditoria: {
+        Row: {
+          acao: string
+          antes: Json | null
+          ator_user_id: string | null
+          colaborador_id: string | null
+          criado_em: string
+          depois: Json | null
+          entidade: string
+          entidade_id: string | null
+          id: number
+          origem: string | null
+          tenant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          antes?: Json | null
+          ator_user_id?: string | null
+          colaborador_id?: string | null
+          criado_em?: string
+          depois?: Json | null
+          entidade: string
+          entidade_id?: string | null
+          id?: number
+          origem?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          acao?: string
+          antes?: Json | null
+          ator_user_id?: string | null
+          colaborador_id?: string | null
+          criado_em?: string
+          depois?: Json | null
+          entidade?: string
+          entidade_id?: string | null
+          id?: number
+          origem?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: []
+      }
+      acesso_delegacao: {
+        Row: {
+          criado_em: string
+          de_colaborador: string
+          fim: string
+          id: string
+          inicio: string
+          papeis: string[]
+          para_colaborador: string
+          revogada_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          de_colaborador: string
+          fim: string
+          id?: string
+          inicio?: string
+          papeis?: string[]
+          para_colaborador: string
+          revogada_em?: string | null
+        }
+        Update: {
+          criado_em?: string
+          de_colaborador?: string
+          fim?: string
+          id?: string
+          inicio?: string
+          papeis?: string[]
+          para_colaborador?: string
+          revogada_em?: string | null
+        }
+        Relationships: []
+      }
+      acesso_papeis: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          colaborador_id: string
+          desde: string
+          id: string
+          origem_evento_id: string | null
+          papel: string
+          sistema: string
+          valido_ate: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          colaborador_id: string
+          desde?: string
+          id?: string
+          origem_evento_id?: string | null
+          papel: string
+          sistema: string
+          valido_ate?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          colaborador_id?: string
+          desde?: string
+          id?: string
+          origem_evento_id?: string | null
+          papel?: string
+          sistema?: string
+          valido_ate?: string | null
+        }
+        Relationships: []
+      }
+      acesso_usuario: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          auth_user_id: string | null
+          cargo_id: string | null
+          chefe_id: string | null
+          colaborador_id: string | null
+          departamento_id: string | null
+          dp_atualizado_em: string | null
+          dp_colaborador_id: string | null
+          email: string
+          situacao: string | null
+          time_id: string | null
+          user_id: string | null
+          valido_ate: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          auth_user_id?: string | null
+          cargo_id?: string | null
+          chefe_id?: string | null
+          colaborador_id?: string | null
+          departamento_id?: string | null
+          dp_atualizado_em?: string | null
+          dp_colaborador_id?: string | null
+          email?: string
+          situacao?: string | null
+          time_id?: string | null
+          user_id?: string | null
+          valido_ate?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          auth_user_id?: string | null
+          cargo_id?: string | null
+          chefe_id?: string | null
+          colaborador_id?: string | null
+          departamento_id?: string | null
+          dp_atualizado_em?: string | null
+          dp_colaborador_id?: string | null
+          email?: string
+          situacao?: string | null
+          time_id?: string | null
+          user_id?: string | null
+          valido_ate?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "acesso_usuario_chefe_fk"
+            columns: ["chefe_id"]
+            isOneToOne: false
+            referencedRelation: "acesso_usuario"
+            referencedColumns: ["colaborador_id"]
+          },
+        ]
       }
       admin_audit_log: {
         Row: {
@@ -653,8 +1696,9 @@ export type Database = {
           started_at: string | null
           status: string | null
           user_agent: string | null
-          user_id: string
+          user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -671,7 +1715,7 @@ export type Database = {
           started_at?: string | null
           status?: string | null
           user_agent?: string | null
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           action?: string
@@ -689,7 +1733,7 @@ export type Database = {
           started_at?: string | null
           status?: string | null
           user_agent?: string | null
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -700,15 +1744,16 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           key: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -716,7 +1761,7 @@ export type Database = {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -738,6 +1783,7 @@ export type Database = {
           status: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number | null
           completed_at?: string | null
@@ -793,6 +1839,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "ai_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "ai_enrichment_queue_product_id_fkey"
@@ -918,6 +1971,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "ai_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "ai_enrichment_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -1085,11 +2152,12 @@ export type Database = {
           is_active: boolean
           notes: string | null
           primary_model_id: string
-          request_overrides: Json
-          required_capabilities: Json
+          request_overrides: NonNullable<Json>
+          required_capabilities: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fallback_model_ids?: string[]
@@ -1098,8 +2166,8 @@ export type Database = {
           is_active?: boolean
           notes?: string | null
           primary_model_id: string
-          request_overrides?: Json
-          required_capabilities?: Json
+          request_overrides?: NonNullable<Json>
+          required_capabilities?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -1111,8 +2179,8 @@ export type Database = {
           is_active?: boolean
           notes?: string | null
           primary_model_id?: string
-          request_overrides?: Json
-          required_capabilities?: Json
+          request_overrides?: NonNullable<Json>
+          required_capabilities?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -1135,7 +2203,7 @@ export type Database = {
       }
       ai_models: {
         Row: {
-          capabilities: Json
+          capabilities: NonNullable<Json>
           cost_input_per_1m: number
           cost_output_per_1m: number
           cost_per_image: number
@@ -1145,13 +2213,14 @@ export type Database = {
           is_active: boolean
           max_input_tokens: number | null
           max_output_tokens: number | null
-          metadata: Json
+          metadata: NonNullable<Json>
           model_id: string
           provider_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          capabilities?: Json
+          capabilities?: NonNullable<Json>
           cost_input_per_1m?: number
           cost_output_per_1m?: number
           cost_per_image?: number
@@ -1161,13 +2230,13 @@ export type Database = {
           is_active?: boolean
           max_input_tokens?: number | null
           max_output_tokens?: number | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model_id: string
           provider_id: string
           updated_at?: string
         }
         Update: {
-          capabilities?: Json
+          capabilities?: NonNullable<Json>
           cost_input_per_1m?: number
           cost_output_per_1m?: number
           cost_per_image?: number
@@ -1177,7 +2246,7 @@ export type Database = {
           is_active?: boolean
           max_input_tokens?: number | null
           max_output_tokens?: number | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model_id?: string
           provider_id?: string
           updated_at?: string
@@ -1215,7 +2284,7 @@ export type Database = {
           last_test_message: string | null
           last_test_ok: boolean | null
           max_retries: number
-          metadata: Json
+          metadata: NonNullable<Json>
           priority: number
           secret_name: string
           slug: string
@@ -1223,6 +2292,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           api_base_url: string
           api_format: string
@@ -1238,7 +2308,7 @@ export type Database = {
           last_test_message?: string | null
           last_test_ok?: boolean | null
           max_retries?: number
-          metadata?: Json
+          metadata?: NonNullable<Json>
           priority?: number
           secret_name: string
           slug: string
@@ -1261,7 +2331,7 @@ export type Database = {
           last_test_message?: string | null
           last_test_ok?: boolean | null
           max_retries?: number
-          metadata?: Json
+          metadata?: NonNullable<Json>
           priority?: number
           secret_name?: string
           slug?: string
@@ -1274,7 +2344,7 @@ export type Database = {
       ai_routing_decisions: {
         Row: {
           attempted_models: string[]
-          attempted_outcomes: Json
+          attempted_outcomes: NonNullable<Json>
           attempted_providers: string[]
           created_at: string
           final_model_id: string | null
@@ -1288,9 +2358,10 @@ export type Database = {
           usage_log_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempted_models: string[]
-          attempted_outcomes?: Json
+          attempted_outcomes?: NonNullable<Json>
           attempted_providers: string[]
           created_at?: string
           final_model_id?: string | null
@@ -1306,7 +2377,7 @@ export type Database = {
         }
         Update: {
           attempted_models?: string[]
-          attempted_outcomes?: Json
+          attempted_outcomes?: NonNullable<Json>
           attempted_providers?: string[]
           created_at?: string
           final_model_id?: string | null
@@ -1360,6 +2431,7 @@ export type Database = {
           metadata: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -1387,7 +2459,7 @@ export type Database = {
           function_name: string
           id: string
           input_tokens: number
-          metadata: Json
+          metadata: NonNullable<Json>
           model: string | null
           output_tokens: number
           status: string
@@ -1395,6 +2467,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_ms?: number | null
@@ -1403,7 +2476,7 @@ export type Database = {
           function_name: string
           id?: string
           input_tokens?: number
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model?: string | null
           output_tokens?: number
           status?: string
@@ -1419,7 +2492,7 @@ export type Database = {
           function_name?: string
           id?: string
           input_tokens?: number
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model?: string | null
           output_tokens?: number
           status?: string
@@ -1438,6 +2511,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1467,10 +2541,11 @@ export type Database = {
           input_text: string
           output_text: string | null
           status: string
-          step_results: Json
+          step_results: NonNullable<Json>
           triggered_by: string | null
           workflow_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -1481,7 +2556,7 @@ export type Database = {
           input_text?: string
           output_text?: string | null
           status?: string
-          step_results?: Json
+          step_results?: NonNullable<Json>
           triggered_by?: string | null
           workflow_id: string
         }
@@ -1495,11 +2570,19 @@ export type Database = {
           input_text?: string
           output_text?: string | null
           status?: string
-          step_results?: Json
+          step_results?: NonNullable<Json>
           triggered_by?: string | null
           workflow_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ai_workflow_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "ai_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ai_workflows: {
         Row: {
@@ -1510,10 +2593,11 @@ export type Database = {
           id: string
           name: string
           status: string
-          steps: Json
+          steps: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1522,7 +2606,7 @@ export type Database = {
           id?: string
           name?: string
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -1534,7 +2618,7 @@ export type Database = {
           id?: string
           name?: string
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -1552,6 +2636,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_name: string
@@ -1583,6 +2668,7 @@ export type Database = {
           violation_count: number
           violations: Json | null
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           id?: never
@@ -1603,6 +2689,7 @@ export type Database = {
           n: number
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           bucket_key: string
           n?: number
@@ -1612,6 +2699,43 @@ export type Database = {
           bucket_key?: string
           n?: number
           window_start?: string
+        }
+        Relationships: []
+      }
+      app_vitals: {
+        Row: {
+          created_at: string
+          id: string
+          metric_name: string
+          metric_value: number
+          page_url: string | null
+          rating: string | null
+          request_id: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          metric_name: string
+          metric_value: number
+          page_url?: string | null
+          rating?: string | null
+          request_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metric_name?: string
+          metric_value?: number
+          page_url?: string | null
+          rating?: string | null
+          request_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1631,6 +2755,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_extension?: string | null
@@ -1682,6 +2807,7 @@ export type Database = {
           url_original: string
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           cf_filename?: string | null
@@ -1739,6 +2865,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "asia_image_import_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "asia_image_import_queue_product_id_fkey"
@@ -1864,6 +2997,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "asia_image_import_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "asia_image_import_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -2031,7 +3178,28 @@ export type Database = {
             foreignKeyName: "asia_image_import_queue_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "asia_image_import_queue_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "asia_image_import_queue_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "asia_image_import_queue_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -2089,6 +3257,7 @@ export type Database = {
           source_url: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           cf_custom_id: string
           created_at?: string
@@ -2135,6 +3304,7 @@ export type Database = {
           updated_at: string | null
           validation_rules: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           data_type?: string | null
@@ -2198,122 +3368,6 @@ export type Database = {
           },
         ]
       }
-      attribute_equivalences: {
-        Row: {
-          confidence: number
-          created_at: string
-          id: string
-          is_active: boolean
-          match_quality: string
-          notes: string | null
-          organization_id: string | null
-          promo_attr_key: string
-          promo_attr_type: string
-          promo_attr_unit: string | null
-          promo_attr_value: string
-          source: string
-          supplier_attr_key: string
-          supplier_attr_value: string
-          supplier_id: string
-          updated_at: string
-          verified: boolean
-          verified_at: string | null
-          verified_by: string | null
-        }
-        Insert: {
-          confidence?: number
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          match_quality?: string
-          notes?: string | null
-          organization_id?: string | null
-          promo_attr_key: string
-          promo_attr_type?: string
-          promo_attr_unit?: string | null
-          promo_attr_value: string
-          source: string
-          supplier_attr_key: string
-          supplier_attr_value: string
-          supplier_id: string
-          updated_at?: string
-          verified?: boolean
-          verified_at?: string | null
-          verified_by?: string | null
-        }
-        Update: {
-          confidence?: number
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          match_quality?: string
-          notes?: string | null
-          organization_id?: string | null
-          promo_attr_key?: string
-          promo_attr_type?: string
-          promo_attr_unit?: string | null
-          promo_attr_value?: string
-          source?: string
-          supplier_attr_key?: string
-          supplier_attr_value?: string
-          supplier_id?: string
-          updated_at?: string
-          verified?: boolean
-          verified_at?: string | null
-          verified_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "attribute_equivalences_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "attribute_equivalences_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "v_suppliers_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "attribute_equivalences_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "vw_category_mapping_gaps"
-            referencedColumns: ["supplier_id"]
-          },
-          {
-            foreignKeyName: "attribute_equivalences_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "vw_packaging_suppliers"
-            referencedColumns: ["supplier_id"]
-          },
-          {
-            foreignKeyName: "attribute_equivalences_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "vw_supplier_category_coverage"
-            referencedColumns: ["supplier_id"]
-          },
-          {
-            foreignKeyName: "attribute_equivalences_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "vw_supplier_color_mappings"
-            referencedColumns: ["supplier_id"]
-          },
-          {
-            foreignKeyName: "attribute_equivalences_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "vw_supplier_products_raw_status"
-            referencedColumns: ["supplier_id"]
-          },
-        ]
-      }
       attribute_groups: {
         Row: {
           created_at: string | null
@@ -2327,6 +3381,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -2374,6 +3429,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -2421,6 +3477,7 @@ export type Database = {
           valor_antes: Json | null
           valor_depois: Json | null
         }
+        ComputedFields: never
         Insert: {
           campos_alterados?: Json | null
           codigo_tabela?: string | null
@@ -2463,6 +3520,7 @@ export type Database = {
           tag_slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           condition_field?: string | null
           condition_operator?: string | null
@@ -2503,6 +3561,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string | null
           b2b_collection_id: string
@@ -2545,6 +3604,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "collection_products_product_id_fkey"
@@ -2670,6 +3736,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -2843,6 +3923,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -2881,27 +3962,6 @@ export type Database = {
           },
         ]
       }
-      backup_produto_ramo_atividade_20260625: {
-        Row: {
-          created_at: string | null
-          id: string
-          produto_id: string | null
-          ramo_atividade_filho_id: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id: string
-          produto_id?: string | null
-          ramo_atividade_filho_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          produto_id?: string | null
-          ramo_atividade_filho_id?: string | null
-        }
-        Relationships: []
-      }
       binding_colors: {
         Row: {
           code: string
@@ -2913,6 +3973,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -2948,6 +4009,7 @@ export type Database = {
           name_pt: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -2986,6 +4048,7 @@ export type Database = {
           score: number | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           action_taken?: string
           blocked?: boolean
@@ -3017,6 +4080,7 @@ export type Database = {
           day: string
           description: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -3036,16 +4100,17 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           name: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           name: string
           updated_at?: string
           user_id: string
@@ -3054,7 +4119,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           name?: string
           updated_at?: string
           user_id?: string
@@ -3069,6 +4134,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_data?: Json | null
@@ -3123,8 +4189,9 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          active?: boolean | null
+          active?: never
           ai_summary?: string | null
           bitrix_id?: number | null
           bitrix_modified_at?: string | null
@@ -3161,7 +4228,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
-          active?: boolean | null
+          active?: never
           ai_summary?: string | null
           bitrix_id?: number | null
           bitrix_modified_at?: string | null
@@ -3277,6 +4344,7 @@ export type Database = {
           relationship_type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           accessory_category_id: string
           category_id: string
@@ -3424,6 +4492,7 @@ export type Database = {
           depth: number
           descendant_id: string
         }
+        ComputedFields: never
         Insert: {
           ancestor_id: string
           depth?: number
@@ -3549,6 +4618,80 @@ export type Database = {
           },
         ]
       }
+      category_area_techniques: {
+        Row: {
+          ativo: boolean
+          category_print_area_id: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          materiais: string[] | null
+          max_height: number | null
+          max_width: number | null
+          min_quantidade: number | null
+          notes: string | null
+          requisito: string | null
+          tabela_preco_id: string
+          technique_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          category_print_area_id: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          materiais?: string[] | null
+          max_height?: number | null
+          max_width?: number | null
+          min_quantidade?: number | null
+          notes?: string | null
+          requisito?: string | null
+          tabela_preco_id: string
+          technique_order?: number
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          category_print_area_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          materiais?: string[] | null
+          max_height?: number | null
+          max_width?: number | null
+          min_quantidade?: number | null
+          notes?: string | null
+          requisito?: string | null
+          tabela_preco_id?: string
+          technique_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_area_techniques_category_print_area_id_fkey"
+            columns: ["category_print_area_id"]
+            isOneToOne: false
+            referencedRelation: "category_print_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_area_techniques_tabela_preco_id_fkey"
+            columns: ["tabela_preco_id"]
+            isOneToOne: false
+            referencedRelation: "tabela_preco_gravacao_oficial"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_area_techniques_tabela_preco_id_fkey"
+            columns: ["tabela_preco_id"]
+            isOneToOne: false
+            referencedRelation: "v_tabela_preco_gravacao_oficial_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       category_attributes: {
         Row: {
           attribute_key: string
@@ -3561,6 +4704,7 @@ export type Database = {
           is_filterable: boolean | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           attribute_key: string
           attribute_type?: string | null
@@ -3653,6 +4797,7 @@ export type Database = {
           is_primary: boolean | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           color_group_id: string
@@ -3766,6 +4911,7 @@ export type Database = {
           relevance_score: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           commemorative_date_id: string
@@ -3921,6 +5067,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           beneficios_emocionais?: string[] | null
           category_id: string
@@ -4024,44 +5171,114 @@ export type Database = {
           },
         ]
       }
-      category_relationships: {
+      category_print_areas: {
         Row: {
-          child_bitrix_id: number
-          child_id: string
-          child_name: string
-          created_at: string | null
-          depth: number
+          ativo: boolean
+          category_id: string
+          created_at: string
+          deleted_at: string | null
           id: string
-          organization_id: string
-          parent_bitrix_id: number
-          parent_id: string
-          parent_name: string
+          is_curved: boolean
+          location_code: string
+          location_name: string
+          location_order: number
+          max_height: number
+          max_width: number
+          notes: string | null
+          shape: string
+          updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          child_bitrix_id: number
-          child_id: string
-          child_name: string
-          created_at?: string | null
-          depth: number
+          ativo?: boolean
+          category_id: string
+          created_at?: string
+          deleted_at?: string | null
           id?: string
-          organization_id: string
-          parent_bitrix_id: number
-          parent_id: string
-          parent_name: string
+          is_curved?: boolean
+          location_code: string
+          location_name: string
+          location_order?: number
+          max_height: number
+          max_width: number
+          notes?: string | null
+          shape?: string
+          updated_at?: string
         }
         Update: {
-          child_bitrix_id?: number
-          child_id?: string
-          child_name?: string
-          created_at?: string | null
-          depth?: number
+          ativo?: boolean
+          category_id?: string
+          created_at?: string
+          deleted_at?: string | null
           id?: string
-          organization_id?: string
-          parent_bitrix_id?: number
-          parent_id?: string
-          parent_name?: string
+          is_curved?: boolean
+          location_code?: string
+          location_name?: string
+          location_order?: number
+          max_height?: number
+          max_width?: number
+          notes?: string | null
+          shape?: string
+          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "category_icons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_category_keywords"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["accessory_category_id"]
+          },
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["product_category_id"]
+          },
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_commemorative_dates"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "category_print_areas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_completeness"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       category_target_audiences: {
         Row: {
@@ -4075,6 +5292,7 @@ export type Database = {
           target_audience_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string | null
@@ -4175,6 +5393,7 @@ export type Database = {
           updated_at: string | null
           variation_type_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string | null
@@ -4269,6 +5488,7 @@ export type Database = {
           image_id: string
           request_id: number
         }
+        ComputedFields: never
         Insert: {
           dispatched_at?: string
           image_id: string
@@ -4278,6 +5498,149 @@ export type Database = {
           dispatched_at?: string
           image_id?: string
           request_id?: number
+        }
+        Relationships: []
+      }
+      chave_mestra_alvo: {
+        Row: {
+          criado_em: string
+          entidade: string
+          tabela: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          entidade: string
+          tabela: string
+        }
+        Update: {
+          criado_em?: string
+          entidade?: string
+          tabela?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chave_mestra_alvo_entidade_fkey"
+            columns: ["entidade"]
+            isOneToOne: false
+            referencedRelation: "chave_mestra_registro"
+            referencedColumns: ["entidade"]
+          },
+        ]
+      }
+      chave_mestra_registro: {
+        Row: {
+          coluna: string
+          comentario: string
+          criado_em: string
+          dono: string
+          entidade: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          coluna: string
+          comentario: string
+          criado_em?: string
+          dono: string
+          entidade: string
+          tipo: string
+        }
+        Update: {
+          coluna?: string
+          comentario?: string
+          criado_em?: string
+          dono?: string
+          entidade?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      ci_vitality_alerts: {
+        Row: {
+          aberto_em: string
+          detalhe: NonNullable<Json>
+          id: string
+          reason: string
+          repo: string
+          resolvido_em: string | null
+          snapshot_id: string | null
+          verdict: string
+        }
+        ComputedFields: never
+        Insert: {
+          aberto_em?: string
+          detalhe?: NonNullable<Json>
+          id?: string
+          reason: string
+          repo: string
+          resolvido_em?: string | null
+          snapshot_id?: string | null
+          verdict: string
+        }
+        Update: {
+          aberto_em?: string
+          detalhe?: NonNullable<Json>
+          id?: string
+          reason?: string
+          repo?: string
+          resolvido_em?: string | null
+          snapshot_id?: string | null
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ci_vitality_alerts_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "ci_vitality_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ci_vitality_snapshots: {
+        Row: {
+          checked_at: string
+          detalhe: NonNullable<Json>
+          horas_sem_sucesso: number | null
+          id: string
+          reason: string
+          repo: string
+          runs_em_fila: number
+          runs_fila_antiga: number
+          runs_startup_failure: number
+          runs_total: number
+          verdict: string
+          workflows_sem_sucesso: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          detalhe?: NonNullable<Json>
+          horas_sem_sucesso?: number | null
+          id?: string
+          reason: string
+          repo: string
+          runs_em_fila?: number
+          runs_fila_antiga?: number
+          runs_startup_failure?: number
+          runs_total?: number
+          verdict: string
+          workflows_sem_sucesso?: NonNullable<Json>
+        }
+        Update: {
+          checked_at?: string
+          detalhe?: NonNullable<Json>
+          horas_sem_sucesso?: number | null
+          id?: string
+          reason?: string
+          repo?: string
+          runs_em_fila?: number
+          runs_fila_antiga?: number
+          runs_startup_failure?: number
+          runs_total?: number
+          verdict?: string
+          workflows_sem_sucesso?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -4291,6 +5654,7 @@ export type Database = {
           state: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city_name: string
           country_code?: string
@@ -4322,6 +5686,7 @@ export type Database = {
           priority: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -4344,69 +5709,6 @@ export type Database = {
         }
         Relationships: []
       }
-      cnpj_backfill_audit: {
-        Row: {
-          action: string
-          cnpj_after: string | null
-          cnpj_before: string | null
-          executed_at: string
-          id: number
-          row_id: string
-          table_name: string
-        }
-        Insert: {
-          action: string
-          cnpj_after?: string | null
-          cnpj_before?: string | null
-          executed_at?: string
-          id?: never
-          row_id: string
-          table_name: string
-        }
-        Update: {
-          action?: string
-          cnpj_after?: string | null
-          cnpj_before?: string | null
-          executed_at?: string
-          id?: never
-          row_id?: string
-          table_name?: string
-        }
-        Relationships: []
-      }
-      collection_item_reactions: {
-        Row: {
-          anon_id: string
-          collection_id: string
-          created_at: string
-          emoji: string
-          id: string
-          ip_hash: string | null
-          item_id: string
-          user_agent: string | null
-        }
-        Insert: {
-          anon_id: string
-          collection_id: string
-          created_at?: string
-          emoji: string
-          id?: string
-          ip_hash?: string | null
-          item_id: string
-          user_agent?: string | null
-        }
-        Update: {
-          anon_id?: string
-          collection_id?: string
-          created_at?: string
-          emoji?: string
-          id?: string
-          ip_hash?: string | null
-          item_id?: string
-          user_agent?: string | null
-        }
-        Relationships: []
-      }
       collection_items: {
         Row: {
           added_at: string | null
@@ -4421,6 +5723,7 @@ export type Database = {
           sort_order: number | null
           thumbnail_url: string | null
         }
+        ComputedFields: never
         Insert: {
           added_at?: string | null
           collection_id: string
@@ -4473,6 +5776,7 @@ export type Database = {
           thumbnail_url: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           color_hex?: string | null
@@ -4513,6 +5817,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string
@@ -4555,6 +5860,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey1"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "collection_products_product_id_fkey1"
@@ -4680,6 +5992,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey1"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey1"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -4856,6 +6182,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_name?: string | null
@@ -4911,6 +6238,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           confidence_score?: number | null
           created_at?: string | null
@@ -5028,6 +6356,7 @@ export type Database = {
           sort_order: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           bitrix_id?: number | null
           created_at?: string | null
@@ -5071,6 +6400,7 @@ export type Database = {
           sort_order: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           bitrix_id?: number | null
           created_at?: string | null
@@ -5109,6 +6439,7 @@ export type Database = {
           supplier_color_name: string
           supplier_id: string
         }
+        ComputedFields: never
         Insert: {
           canonical_color_id?: string | null
           canonical_color_name?: string | null
@@ -5159,6 +6490,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "color_synonym_map_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "color_synonym_map_supplier_id_fkey"
@@ -5226,6 +6564,7 @@ export type Database = {
           updated_at: string | null
           xml_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bitrix_id?: number | null
           color_group_id: string
@@ -5343,6 +6682,7 @@ export type Database = {
           is_primary: boolean | null
           match_score: number | null
         }
+        ComputedFields: never
         Insert: {
           color_group_id: string
           commemorative_date_id: string
@@ -5442,6 +6782,7 @@ export type Database = {
           reason: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           commemorative_date_id: string
           created_at?: string | null
@@ -5530,6 +6871,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "commemorative_date_exclusions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "commemorative_date_exclusions_product_id_fkey"
@@ -5655,6 +7003,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "commemorative_date_exclusions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "commemorative_date_exclusions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -5822,7 +7184,28 @@ export type Database = {
             foreignKeyName: "commemorative_date_exclusions_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "commemorative_date_exclusions_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "commemorative_date_exclusions_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "commemorative_date_exclusions_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -5896,6 +7279,7 @@ export type Database = {
           updated_by: string | null
           variable_date_rule: string | null
         }
+        ComputedFields: never
         Insert: {
           banner_url?: string | null
           campaign_end_days?: number | null
@@ -5967,6 +7351,7 @@ export type Database = {
           name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_color?: string | null
           brand_logo_url?: string | null
@@ -6000,6 +7385,7 @@ export type Database = {
           updated_at: string | null
           verified_count: number | null
         }
+        ComputedFields: never
         Insert: {
           company_domain: string
           company_name?: string | null
@@ -6030,39 +7416,6 @@ export type Database = {
         }
         Relationships: []
       }
-      comparison_reactions: {
-        Row: {
-          anon_id: string
-          comparison_id: string
-          created_at: string
-          emoji: string
-          id: string
-          ip_hash: string | null
-          item_index: number
-          user_agent: string | null
-        }
-        Insert: {
-          anon_id: string
-          comparison_id: string
-          created_at?: string
-          emoji: string
-          id?: string
-          ip_hash?: string | null
-          item_index?: number
-          user_agent?: string | null
-        }
-        Update: {
-          anon_id?: string
-          comparison_id?: string
-          created_at?: string
-          emoji?: string
-          id?: string
-          ip_hash?: string | null
-          item_index?: number
-          user_agent?: string | null
-        }
-        Relationships: []
-      }
       component_media: {
         Row: {
           component_id: string
@@ -6076,6 +7429,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           component_id: string
           created_at?: string
@@ -6102,53 +7456,6 @@ export type Database = {
         }
         Relationships: []
       }
-      consent_logs: {
-        Row: {
-          accepted_at: string
-          created_at: string
-          granted: boolean
-          id: string
-          ip: unknown | null
-          kind: string
-          source: string
-          user_agent: string | null
-          user_id: string
-          version: string
-        }
-        Insert: {
-          accepted_at?: string
-          created_at?: string
-          granted: boolean
-          id?: string
-          ip?: unknown | null
-          kind: string
-          source?: string
-          user_agent?: string | null
-          user_id: string
-          version: string
-        }
-        Update: {
-          accepted_at?: string
-          created_at?: string
-          granted?: boolean
-          id?: string
-          ip?: unknown | null
-          kind?: string
-          source?: string
-          user_agent?: string | null
-          user_id?: string
-          version?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "consent_logs_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       connection_test_history: {
         Row: {
           attempts: number
@@ -6173,6 +7480,7 @@ export type Database = {
           triggered_by_user_id: string | null
           ttfb_ms: number | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           connection_id: string
@@ -6229,6 +7537,46 @@ export type Database = {
           },
         ]
       }
+      consent_logs: {
+        Row: {
+          accepted_at: string
+          created_at: string
+          granted: boolean
+          id: string
+          ip: unknown
+          kind: string
+          source: string
+          user_agent: string | null
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          created_at?: string
+          granted: boolean
+          id?: string
+          ip?: unknown
+          kind: string
+          source?: string
+          user_agent?: string | null
+          user_id: string
+          version: string
+        }
+        Update: {
+          accepted_at?: string
+          created_at?: string
+          granted?: boolean
+          id?: string
+          ip?: unknown
+          kind?: string
+          source?: string
+          user_agent?: string | null
+          user_id?: string
+          version?: string
+        }
+        Relationships: []
+      }
       content_articles: {
         Row: {
           author_id: string | null
@@ -6252,6 +7600,7 @@ export type Database = {
           updated_at: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           category_slug?: string | null
@@ -6298,6 +7647,31 @@ export type Database = {
         }
         Relationships: []
       }
+      contratos_produzidos: {
+        Row: {
+          chave_negocio: string | null
+          criado_em: string
+          dono: string
+          tipo: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono?: string
+          tipo?: string
+          versao?: number
+        }
+        Relationships: []
+      }
       conversation_audit_logs: {
         Row: {
           client_info: Json | null
@@ -6310,6 +7684,7 @@ export type Database = {
           total_tokens_estimated: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_info?: Json | null
           ended_at?: string | null
@@ -6334,30 +7709,6 @@ export type Database = {
         }
         Relationships: []
       }
-      conversation_delivery_status: {
-        Row: {
-          error_details: string | null
-          event_id: string
-          id: string
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          error_details?: string | null
-          event_id: string
-          id?: string
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          error_details?: string | null
-          event_id?: string
-          id?: string
-          status?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       conversation_event_history: {
         Row: {
           content: string | null
@@ -6371,6 +7722,7 @@ export type Database = {
           role: string
           tokens_estimated: number | null
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           conversation_id: string
@@ -6408,6 +7760,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -6442,6 +7795,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -6477,6 +7831,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -6507,10 +7862,12 @@ export type Database = {
           external_quote_id: string
           id: string
           occurred_at: string
-          payload: Json
+          payload: NonNullable<Json>
           received_at: string
           result: string
+          updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           crm_quote_id?: string | null
           error_message?: string | null
@@ -6518,9 +7875,10 @@ export type Database = {
           external_quote_id: string
           id?: string
           occurred_at: string
-          payload?: Json
+          payload?: NonNullable<Json>
           received_at?: string
           result: string
+          updated_at?: string | null
         }
         Update: {
           crm_quote_id?: string | null
@@ -6529,9 +7887,10 @@ export type Database = {
           external_quote_id?: string
           id?: string
           occurred_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           received_at?: string
           result?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -6549,6 +7908,7 @@ export type Database = {
           subtotal: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           color_name?: string | null
           created_at?: string
@@ -6598,12 +7958,14 @@ export type Database = {
           created_at: string
           created_by: string | null
           currency: string
-          deal_number: number | null
+          deal_number: number
+          deleted_at: string | null
           id: string
           last_synced_at: string
           organization_id: string | null
           pdf_url: string | null
-          quote_id: string
+          quote_deleted_at: string | null
+          quote_id: string | null
           quote_number: string | null
           seller_id: string | null
           source: string
@@ -6613,6 +7975,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           client_company?: string | null
@@ -6625,12 +7988,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string
-          deal_number?: number | null
+          deal_number?: number
+          deleted_at?: string | null
           id?: string
           last_synced_at?: string
           organization_id?: string | null
           pdf_url?: string | null
-          quote_id: string
+          quote_deleted_at?: string | null
+          quote_id?: string | null
           quote_number?: string | null
           seller_id?: string | null
           source?: string
@@ -6652,12 +8017,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string
-          deal_number?: number | null
+          deal_number?: number
+          deleted_at?: string | null
           id?: string
           last_synced_at?: string
           organization_id?: string | null
           pdf_url?: string | null
-          quote_id?: string
+          quote_deleted_at?: string | null
+          quote_id?: string | null
           quote_number?: string | null
           seller_id?: string | null
           source?: string
@@ -6671,11 +8038,33 @@ export type Database = {
           {
             foreignKeyName: "crm_deals_quote_id_fkey"
             columns: ["quote_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
         ]
+      }
+      crm_seller_identity_links: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          crm_seller_id: number
+          link_source: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          crm_seller_id: number
+          link_source?: string
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          crm_seller_id?: number
+          link_source?: string
+        }
+        Relationships: []
       }
       cron_job_timeout_map: {
         Row: {
@@ -6683,6 +8072,7 @@ export type Database = {
           jobname: string
           timeout_sec: number
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           jobname: string
@@ -6705,6 +8095,7 @@ export type Database = {
           query_preview: string | null
           query_start: string | null
         }
+        ComputedFields: never
         Insert: {
           duration_ms?: number | null
           id?: number
@@ -6753,6 +8144,7 @@ export type Database = {
           user_id: string | null
           volume_usage_percent: number | null
         }
+        ComputedFields: never
         Insert: {
           box_data?: Json | null
           box_price?: number | null
@@ -6818,9 +8210,10 @@ export type Database = {
           function_name: string
           id: string
           model: string | null
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           created_at?: string
@@ -6829,7 +8222,7 @@ export type Database = {
           function_name: string
           id?: string
           model?: string | null
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -6840,7 +8233,7 @@ export type Database = {
           function_name?: string
           id?: string
           model?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -6857,6 +8250,7 @@ export type Database = {
           total_conns: number | null
           usage_pct: number | null
         }
+        ComputedFields: never
         Insert: {
           active_conns?: number | null
           alert_sent?: boolean | null
@@ -6892,6 +8286,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id?: string | null
@@ -6923,13 +8318,14 @@ export type Database = {
           event: string
           id: string
           max_allowed_percent: number | null
-          metadata: Json
+          metadata: NonNullable<Json>
           quote_id: string
           real_discount_percent: number | null
           request_id: string
           requested_discount_percent: number | null
           seller_notes: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           actor_role: string
@@ -6938,7 +8334,7 @@ export type Database = {
           event: string
           id?: string
           max_allowed_percent?: number | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           quote_id: string
           real_discount_percent?: number | null
           request_id: string
@@ -6953,7 +8349,7 @@ export type Database = {
           event?: string
           id?: string
           max_allowed_percent?: number | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           quote_id?: string
           real_discount_percent?: number | null
           request_id?: string
@@ -6995,6 +8391,7 @@ export type Database = {
           valid_until: string | null
           version: number
         }
+        ComputedFields: never
         Insert: {
           admin_id?: string | null
           admin_notes?: string | null
@@ -7053,6 +8450,70 @@ export type Database = {
           },
         ]
       }
+      e2e_cleanup_audit: {
+        Row: {
+          created_at: string
+          deleted_by_table: NonNullable<Json>
+          dry_run: boolean
+          duration_ms: number
+          email: string | null
+          errors: NonNullable<Json>
+          id: string
+          ip: string | null
+          name_filter_prefix: string | null
+          reason: string | null
+          seller_id: string | null
+          seller_scope: string | null
+          status: string
+          total_deleted: number
+          total_ms: number
+          totals: NonNullable<Json>
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deleted_by_table?: NonNullable<Json>
+          dry_run?: boolean
+          duration_ms?: number
+          email?: string | null
+          errors?: NonNullable<Json>
+          id?: string
+          ip?: string | null
+          name_filter_prefix?: string | null
+          reason?: string | null
+          seller_id?: string | null
+          seller_scope?: string | null
+          status: string
+          total_deleted?: number
+          total_ms?: number
+          totals?: NonNullable<Json>
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          deleted_by_table?: NonNullable<Json>
+          dry_run?: boolean
+          duration_ms?: number
+          email?: string | null
+          errors?: NonNullable<Json>
+          id?: string
+          ip?: string | null
+          name_filter_prefix?: string | null
+          reason?: string | null
+          seller_id?: string | null
+          seller_scope?: string | null
+          status?: string
+          total_deleted?: number
+          total_ms?: number
+          totals?: NonNullable<Json>
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       e2e_cleanup_rate_limit: {
         Row: {
           count: number
@@ -7060,6 +8521,7 @@ export type Database = {
           updated_at: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           key: string
@@ -7074,57 +8536,6 @@ export type Database = {
         }
         Relationships: []
       }
-      eco_backfill_log_20260625: {
-        Row: {
-          cat_link_was_new: boolean
-          created_at: string | null
-          date_link_was_new: boolean
-          id: number
-          material_type_name: string
-          product_id: string
-        }
-        Insert: {
-          cat_link_was_new: boolean
-          created_at?: string | null
-          date_link_was_new: boolean
-          id?: number
-          material_type_name: string
-          product_id: string
-        }
-        Update: {
-          cat_link_was_new?: boolean
-          created_at?: string | null
-          date_link_was_new?: boolean
-          id?: number
-          material_type_name?: string
-          product_id?: string
-        }
-        Relationships: []
-      }
-      eco_date_reconcile_log_20260626: {
-        Row: {
-          commemorative_date_id: string | null
-          name: string | null
-          product_id: string
-          reconciled_at: string | null
-          sku: string | null
-        }
-        Insert: {
-          commemorative_date_id?: string | null
-          name?: string | null
-          product_id: string
-          reconciled_at?: string | null
-          sku?: string | null
-        }
-        Update: {
-          commemorative_date_id?: string | null
-          name?: string | null
-          product_id?: string
-          reconciled_at?: string | null
-          sku?: string | null
-        }
-        Relationships: []
-      }
       eco_material_config: {
         Row: {
           created_at: string | null
@@ -7133,6 +8544,7 @@ export type Database = {
           material_name: string
           notes: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           is_active?: boolean | null
@@ -7185,6 +8597,7 @@ export type Database = {
           status_code: number | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           duration_ms?: number | null
           error_message?: string | null
@@ -7221,6 +8634,7 @@ export type Database = {
           reset_at: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           count?: number
           created_at?: string | null
@@ -7247,6 +8661,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -7308,6 +8723,7 @@ export type Database = {
           work_email_source: string | null
           work_email_verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           bitrix24_contact_id?: number | null
           bitrix24_synced_at?: string | null
@@ -7323,7 +8739,7 @@ export type Database = {
           enrichment_attempts?: number | null
           enrichment_status?: string | null
           first_name: string
-          full_name?: string | null
+          full_name?: never
           headline?: string | null
           id?: string
           last_enriched_at?: string | null
@@ -7363,7 +8779,7 @@ export type Database = {
           enrichment_attempts?: number | null
           enrichment_status?: string | null
           first_name?: string
-          full_name?: string | null
+          full_name?: never
           headline?: string | null
           id?: string
           last_enriched_at?: string | null
@@ -7404,6 +8820,7 @@ export type Database = {
           response_time_ms: number | null
           success: boolean | null
         }
+        ComputedFields: never
         Insert: {
           contact_id?: string | null
           cost_usd?: number | null
@@ -7447,6 +8864,175 @@ export type Database = {
           },
         ]
       }
+      esteira_rpcs_protegidas: {
+        Row: {
+          assinatura: string
+          criado_em: string
+          motivo: string
+        }
+        ComputedFields: never
+        Insert: {
+          assinatura: string
+          criado_em?: string
+          motivo?: string
+        }
+        Update: {
+          assinatura?: string
+          criado_em?: string
+          motivo?: string
+        }
+        Relationships: []
+      }
+      evento_destinos: {
+        Row: {
+          ativo: boolean
+          criado_em: string
+          max_tentativas: number
+          nome: string
+          nome_chave: string
+          segredo_env: string
+          tipos: string[]
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          criado_em?: string
+          max_tentativas?: number
+          nome: string
+          nome_chave?: string
+          segredo_env: string
+          tipos?: string[]
+          url: string
+        }
+        Update: {
+          ativo?: boolean
+          criado_em?: string
+          max_tentativas?: number
+          nome?: string
+          nome_chave?: string
+          segredo_env?: string
+          tipos?: string[]
+          url?: string
+        }
+        Relationships: []
+      }
+      evento_inbox: {
+        Row: {
+          dados: NonNullable<Json>
+          evento_id: string
+          ids: NonNullable<Json>
+          ocorrido_em: string | null
+          origem: string | null
+          processado_em: string | null
+          recebido_em: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          dados?: NonNullable<Json>
+          evento_id: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo: string
+        }
+        Update: {
+          dados?: NonNullable<Json>
+          evento_id?: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      evento_inbox_erros: {
+        Row: {
+          erro: string
+          evento_id: string
+          primeiro_em: string
+          resolvido_em: string | null
+          tentativas: number
+          tipo: string
+          ultimo_em: string
+        }
+        ComputedFields: never
+        Insert: {
+          erro: string
+          evento_id: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo: string
+          ultimo_em?: string
+        }
+        Update: {
+          erro?: string
+          evento_id?: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo?: string
+          ultimo_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evento_inbox_erros_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: true
+            referencedRelation: "evento_inbox"
+            referencedColumns: ["evento_id"]
+          },
+        ]
+      }
+      evento_publicacao_falha: {
+        Row: {
+          chave_negocio: string | null
+          criado_em: string
+          dados: Json | null
+          evento_id: string | null
+          id: number
+          ids: Json | null
+          motivo: string
+          origem: string | null
+          republicado_em: string | null
+          tipo: string
+          versao: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dados?: Json | null
+          evento_id?: string | null
+          id?: number
+          ids?: Json | null
+          motivo: string
+          origem?: string | null
+          republicado_em?: string | null
+          tipo: string
+          versao?: number | null
+        }
+        Update: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dados?: Json | null
+          evento_id?: string | null
+          id?: number
+          ids?: Json | null
+          motivo?: string
+          origem?: string | null
+          republicado_em?: string | null
+          tipo?: string
+          versao?: number | null
+        }
+        Relationships: []
+      }
       expert_conversations: {
         Row: {
           client_id: string | null
@@ -7456,6 +9042,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -7482,6 +9069,7 @@ export type Database = {
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -7501,7 +9089,7 @@ export type Database = {
       external_connections: {
         Row: {
           auto_test_enabled: boolean
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           created_by: string
           env_key: string | null
@@ -7516,9 +9104,10 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auto_test_enabled?: boolean
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           created_by: string
           env_key?: string | null
@@ -7535,7 +9124,7 @@ export type Database = {
         }
         Update: {
           auto_test_enabled?: boolean
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           created_by?: string
           env_key?: string | null
@@ -7567,6 +9156,7 @@ export type Database = {
           status: string
           sync_type: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           connection_id?: string | null
@@ -7597,54 +9187,6 @@ export type Database = {
         }
         Relationships: []
       }
-      favorite_item_reactions: {
-        Row: {
-          anon_id: string
-          created_at: string
-          emoji: string
-          id: string
-          ip_hash: string | null
-          item_id: string
-          list_id: string
-          user_agent: string | null
-        }
-        Insert: {
-          anon_id: string
-          created_at?: string
-          emoji: string
-          id?: string
-          ip_hash?: string | null
-          item_id: string
-          list_id: string
-          user_agent?: string | null
-        }
-        Update: {
-          anon_id?: string
-          created_at?: string
-          emoji?: string
-          id?: string
-          ip_hash?: string | null
-          item_id?: string
-          list_id?: string
-          user_agent?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "favorite_item_reactions_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: false
-            referencedRelation: "favorite_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "favorite_item_reactions_list_id_fkey"
-            columns: ["list_id"]
-            isOneToOne: false
-            referencedRelation: "favorite_lists"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       favorite_items: {
         Row: {
           added_at: string
@@ -7659,6 +9201,7 @@ export type Database = {
           variant_id: string | null
           variant_info: Json | null
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           id?: string
@@ -7713,6 +9256,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "favorite_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "favorite_items_product_id_fkey"
@@ -7838,6 +9388,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "favorite_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "favorite_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -8012,6 +9576,7 @@ export type Database = {
           variant_id: string | null
           variant_info: Json | null
         }
+        ComputedFields: never
         Insert: {
           added_at?: string | null
           deleted_at?: string
@@ -8062,6 +9627,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_name?: string | null
@@ -8106,6 +9672,7 @@ export type Database = {
           is_active: boolean | null
           notes: string | null
         }
+        ComputedFields: never
         Insert: {
           color_group_id: string
           color_group_name: string
@@ -8158,6 +9725,7 @@ export type Database = {
           storage_path: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_hash?: string | null
@@ -8201,6 +9769,7 @@ export type Database = {
           sent_at: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -8243,6 +9812,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           cubic_divisor_correios?: number
           cubic_divisor_rodoviario?: number
@@ -8280,6 +9850,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_ms?: number | null
@@ -8312,19 +9883,23 @@ export type Database = {
           approval_status: string | null
           approved_at: string | null
           approved_by_user_id: string | null
-          area_config: Json
+          area_config: NonNullable<Json>
           area_name: string
+          asset_path: string | null
           client_feedback: string | null
           client_id: string | null
           client_name: string | null
           created_at: string
+          deleted_at: string | null
           error_details: string | null
           generation_cost: number | null
           generation_time_seconds: number | null
           has_errors: boolean | null
           id: string
           job_id: string | null
+          layout_asset_path: string | null
           layout_url: string | null
+          logo_asset_path: string | null
           logo_height_cm: number | null
           logo_rotation: number | null
           logo_scale: number | null
@@ -8347,24 +9922,29 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ai_model_used: string
           approval_status?: string | null
           approved_at?: string | null
           approved_by_user_id?: string | null
-          area_config: Json
+          area_config: NonNullable<Json>
           area_name: string
+          asset_path?: string | null
           client_feedback?: string | null
           client_id?: string | null
           client_name?: string | null
           created_at?: string
+          deleted_at?: string | null
           error_details?: string | null
           generation_cost?: number | null
           generation_time_seconds?: number | null
           has_errors?: boolean | null
           id?: string
           job_id?: string | null
+          layout_asset_path?: string | null
           layout_url?: string | null
+          logo_asset_path?: string | null
           logo_height_cm?: number | null
           logo_rotation?: number | null
           logo_scale?: number | null
@@ -8392,19 +9972,23 @@ export type Database = {
           approval_status?: string | null
           approved_at?: string | null
           approved_by_user_id?: string | null
-          area_config?: Json
+          area_config?: NonNullable<Json>
           area_name?: string
+          asset_path?: string | null
           client_feedback?: string | null
           client_id?: string | null
           client_name?: string | null
           created_at?: string
+          deleted_at?: string | null
           error_details?: string | null
           generation_cost?: number | null
           generation_time_seconds?: number | null
           has_errors?: boolean | null
           id?: string
           job_id?: string | null
+          layout_asset_path?: string | null
           layout_url?: string | null
+          logo_asset_path?: string | null
           logo_height_cm?: number | null
           logo_rotation?: number | null
           logo_scale?: number | null
@@ -8455,6 +10039,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "generated_mockups_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "generated_mockups_product_id_fkey"
@@ -8580,6 +10171,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "generated_mockups_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "generated_mockups_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -8761,6 +10366,7 @@ export type Database = {
           id: string
           is_active: boolean | null
         }
+        ComputedFields: never
         Insert: {
           country_code: string
           country_name: string
@@ -8782,16 +10388,17 @@ export type Database = {
       hardening_health_snapshots: {
         Row: {
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           failures: string[]
           id: string
           max_score: number
           score: number
           snapshot_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           failures?: string[]
           id?: string
           max_score?: number
@@ -8800,7 +10407,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           failures?: string[]
           id?: string
           max_score?: number
@@ -8826,6 +10433,7 @@ export type Database = {
           url_cdn: string
           worker_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           cloudflare_image_id: string
@@ -8920,6 +10528,7 @@ export type Database = {
           ui_color: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           code: string
@@ -8985,6 +10594,7 @@ export type Database = {
           titulo: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           comando_resumo?: string | null
           completed_at?: string | null
@@ -9039,6 +10649,7 @@ export type Database = {
           total_received: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allowed_events?: string[] | null
           allowed_ips?: string[] | null
@@ -9090,11 +10701,12 @@ export type Database = {
           id: string
           idempotency_key: string | null
           ip_address: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed: boolean
           processed_at: string | null
           signature_valid: boolean | null
         }
+        ComputedFields: never
         Insert: {
           contract_version?: string
           created_at?: string
@@ -9105,7 +10717,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           ip_address?: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed?: boolean
           processed_at?: string | null
           signature_valid?: boolean | null
@@ -9120,7 +10732,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           ip_address?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           processed?: boolean
           processed_at?: string | null
           signature_valid?: boolean | null
@@ -9153,6 +10765,7 @@ export type Database = {
           updated_at: string | null
           width_mm: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           area_code?: string | null
@@ -9216,6 +10829,7 @@ export type Database = {
           unit_cost: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           created_at?: string | null
@@ -9293,6 +10907,7 @@ export type Database = {
           supplier_code: string
           upserted: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_s?: number | null
@@ -9346,6 +10961,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -9396,6 +11012,7 @@ export type Database = {
           reason: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -9429,6 +11046,7 @@ export type Database = {
           label: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -9458,6 +11076,7 @@ export type Database = {
           trade_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           cnpj: string
@@ -9491,6 +11110,7 @@ export type Database = {
           target: string | null
           user_role: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           occurred_at?: string
@@ -9524,6 +11144,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -9566,6 +11187,7 @@ export type Database = {
           resolved: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -9621,7 +11243,7 @@ export type Database = {
           promoted_padronizacao_id: string | null
           raw_component_name: string | null
           raw_component_type: string | null
-          raw_data: Json
+          raw_data: NonNullable<Json>
           raw_hash: string | null
           source: string
           source_confidence: number | null
@@ -9630,6 +11252,7 @@ export type Database = {
           supplier_component_code: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -9645,7 +11268,7 @@ export type Database = {
           promoted_padronizacao_id?: string | null
           raw_component_name?: string | null
           raw_component_type?: string | null
-          raw_data?: Json
+          raw_data?: NonNullable<Json>
           raw_hash?: string | null
           source: string
           source_confidence?: number | null
@@ -9669,7 +11292,7 @@ export type Database = {
           promoted_padronizacao_id?: string | null
           raw_component_name?: string | null
           raw_component_type?: string | null
-          raw_data?: Json
+          raw_data?: NonNullable<Json>
           raw_hash?: string | null
           source?: string
           source_confidence?: number | null
@@ -9741,6 +11364,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_enrichment_raw_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "kit_component_enrichment_raw_kit_product_id_fkey"
@@ -9866,6 +11496,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_enrichment_raw_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_enrichment_raw_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -10096,6 +11740,7 @@ export type Database = {
           source_url: string | null
           weight_g: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dim_a_mm?: number | null
@@ -10186,6 +11831,7 @@ export type Database = {
           weight_g: number | null
           width_mm: number | null
         }
+        ComputedFields: never
         Insert: {
           allows_personalization?: boolean | null
           circumference_mm?: number | null
@@ -10300,6 +11946,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_padronizacao_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "kit_component_padronizacao_component_product_id_fkey"
@@ -10425,6 +12078,20 @@ export type Database = {
             columns: ["component_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_padronizacao_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_padronizacao_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -10662,6 +12329,13 @@ export type Database = {
             foreignKeyName: "kit_component_padronizacao_kit_product_id_fkey"
             columns: ["kit_product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_padronizacao_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -10782,6 +12456,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_padronizacao_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_padronizacao_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -11013,6 +12701,7 @@ export type Database = {
           technique_order: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -11104,6 +12793,64 @@ export type Database = {
           },
         ]
       }
+      kit_component_print_library: {
+        Row: {
+          component_type_code: string
+          created_at: string
+          forma: string
+          id: string
+          is_active: boolean
+          materiais: string[]
+          notes: string | null
+          tabela_preco_id: string
+          technique_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          component_type_code: string
+          created_at?: string
+          forma?: string
+          id?: string
+          is_active?: boolean
+          materiais: string[]
+          notes?: string | null
+          tabela_preco_id: string
+          technique_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          component_type_code?: string
+          created_at?: string
+          forma?: string
+          id?: string
+          is_active?: boolean
+          materiais?: string[]
+          notes?: string | null
+          tabela_preco_id?: string
+          technique_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kit_component_print_library_tabela_preco_id_fkey"
+            columns: ["tabela_preco_id"]
+            isOneToOne: false
+            referencedRelation: "tabela_preco_gravacao_oficial"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kit_component_print_library_tabela_preco_id_fkey"
+            columns: ["tabela_preco_id"]
+            isOneToOne: false
+            referencedRelation: "v_tabela_preco_gravacao_oficial_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kit_component_types: {
         Row: {
           category: string | null
@@ -11125,6 +12872,7 @@ export type Database = {
           typical_width_mm: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           code: string
@@ -11229,6 +12977,7 @@ export type Database = {
           variant_color_name: string | null
           variant_id: string
         }
+        ComputedFields: never
         Insert: {
           component_id: string
           component_name?: string | null
@@ -11354,6 +13103,13 @@ export type Database = {
             foreignKeyName: "kit_component_variant_skus_kit_product_id_fkey"
             columns: ["kit_product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_variant_skus_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -11474,6 +13230,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_variant_skus_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "kit_component_variant_skus_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -11641,7 +13411,28 @@ export type Database = {
             foreignKeyName: "kit_component_variant_skus_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "kit_component_variant_skus_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "kit_component_variant_skus_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "kit_component_variant_skus_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -11699,6 +13490,7 @@ export type Database = {
           product_sku: string
           revert_sql: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           componentes_afetados?: number | null
@@ -11729,6 +13521,7 @@ export type Database = {
           request_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           payload_hash: string
@@ -11760,6 +13553,7 @@ export type Database = {
           request_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kit_id: string
@@ -11796,6 +13590,7 @@ export type Database = {
           updated_at: string
           viewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_email?: string | null
           client_name?: string | null
@@ -11803,9 +13598,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           kit_id: string
-          // NOT NULL no banco, mas `trg_owner__kit_share_tokens__seller_id`
-          // preenche `auth.uid()` no INSERT: o cliente nunca informa o vendedor.
-          seller_id?: string
+          seller_id: string
           status?: string
           token?: string
           updated_at?: string
@@ -11846,15 +13639,16 @@ export type Database = {
           icon: string
           id: string
           is_active: boolean
-          items_data: Json
+          items_data: NonNullable<Json>
           name: string
-          personalization_data: Json
+          personalization_data: NonNullable<Json>
           tag: string | null
           total_price: number
           updated_at: string
           usage_count: number
           volume_usage_percent: number
         }
+        ComputedFields: never
         Insert: {
           box_data?: Json | null
           category?: string
@@ -11866,9 +13660,9 @@ export type Database = {
           icon?: string
           id?: string
           is_active?: boolean
-          items_data?: Json
+          items_data?: NonNullable<Json>
           name: string
-          personalization_data?: Json
+          personalization_data?: NonNullable<Json>
           tag?: string | null
           total_price?: number
           updated_at?: string
@@ -11886,9 +13680,9 @@ export type Database = {
           icon?: string
           id?: string
           is_active?: boolean
-          items_data?: Json
+          items_data?: NonNullable<Json>
           name?: string
-          personalization_data?: Json
+          personalization_data?: NonNullable<Json>
           tag?: string | null
           total_price?: number
           updated_at?: string
@@ -11915,6 +13709,7 @@ export type Database = {
           weight_g_typical: number
           width_mm: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           d_max?: number | null
@@ -11956,24 +13751,25 @@ export type Database = {
           box_data: Json | null
           created_at: string
           id: string
-          items_data: Json
+          items_data: NonNullable<Json>
           kit_master_id: string
           kit_quantity: number
           label: string
-          personalization_data: Json
+          personalization_data: NonNullable<Json>
           sort_order: number
           total_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           box_data?: Json | null
           created_at?: string
           id?: string
-          items_data?: Json
+          items_data?: NonNullable<Json>
           kit_master_id: string
           kit_quantity?: number
           label: string
-          personalization_data?: Json
+          personalization_data?: NonNullable<Json>
           sort_order?: number
           total_price?: number
           updated_at?: string
@@ -11982,11 +13778,11 @@ export type Database = {
           box_data?: Json | null
           created_at?: string
           id?: string
-          items_data?: Json
+          items_data?: NonNullable<Json>
           kit_master_id?: string
           kit_quantity?: number
           label?: string
-          personalization_data?: Json
+          personalization_data?: NonNullable<Json>
           sort_order?: number
           total_price?: number
           updated_at?: string
@@ -12014,6 +13810,7 @@ export type Database = {
           user_id: string | null
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -12051,6 +13848,7 @@ export type Database = {
           source_edit_version: number
           source_magazine_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -12093,23 +13891,24 @@ export type Database = {
           created_at: string
           id: string
           magazine_id: string
-          overrides: Json
+          overrides: NonNullable<Json>
           page_number: number | null
           position: number
           product_id: string
-          product_snapshot: Json
+          product_snapshot: NonNullable<Json>
           updated_at: string
           variant_color_name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           magazine_id: string
-          overrides?: Json
+          overrides?: NonNullable<Json>
           page_number?: number | null
           position?: number
           product_id: string
-          product_snapshot: Json
+          product_snapshot: NonNullable<Json>
           updated_at?: string
           variant_color_name?: string | null
         }
@@ -12117,11 +13916,11 @@ export type Database = {
           created_at?: string
           id?: string
           magazine_id?: string
-          overrides?: Json
+          overrides?: NonNullable<Json>
           page_number?: number | null
           position?: number
           product_id?: string
-          product_snapshot?: Json
+          product_snapshot?: NonNullable<Json>
           updated_at?: string
           variant_color_name?: string | null
         }
@@ -12146,6 +13945,7 @@ export type Database = {
           page_index: number | null
           viewer_fingerprint: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -12195,6 +13995,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12239,6 +14040,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12275,6 +14077,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12311,6 +14114,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12347,6 +14151,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12383,6 +14188,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12419,6 +14225,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12455,6 +14262,81 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          ip_hash: string
+          magazine_id: string
+          page_index?: number | null
+          referer_host?: string | null
+          session_id?: string | null
+          token_hash: string
+          user_agent_hash?: string | null
+          viewed_at?: string
+        }
+        Update: {
+          id?: number
+          ip_hash?: string
+          magazine_id?: string
+          page_index?: number | null
+          referer_host?: string | null
+          session_id?: string | null
+          token_hash?: string
+          user_agent_hash?: string | null
+          viewed_at?: string
+        }
+        Relationships: []
+      }
+      magazine_public_view_events_2027_02: {
+        Row: {
+          id: number
+          ip_hash: string
+          magazine_id: string
+          page_index: number | null
+          referer_host: string | null
+          session_id: string | null
+          token_hash: string
+          user_agent_hash: string | null
+          viewed_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          ip_hash: string
+          magazine_id: string
+          page_index?: number | null
+          referer_host?: string | null
+          session_id?: string | null
+          token_hash: string
+          user_agent_hash?: string | null
+          viewed_at?: string
+        }
+        Update: {
+          id?: number
+          ip_hash?: string
+          magazine_id?: string
+          page_index?: number | null
+          referer_host?: string | null
+          session_id?: string | null
+          token_hash?: string
+          user_agent_hash?: string | null
+          viewed_at?: string
+        }
+        Relationships: []
+      }
+      magazine_public_view_events_2027_03: {
+        Row: {
+          id: number
+          ip_hash: string
+          magazine_id: string
+          page_index: number | null
+          referer_host: string | null
+          session_id: string | null
+          token_hash: string
+          user_agent_hash: string | null
+          viewed_at: string
+        }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12491,6 +14373,7 @@ export type Database = {
           user_agent_hash: string | null
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash: string
@@ -12526,6 +14409,7 @@ export type Database = {
           user_id: string | null
           viewer_fingerprint: string
         }
+        ComputedFields: never
         Insert: {
           bookmarks?: number[]
           created_at?: string
@@ -12571,6 +14455,7 @@ export type Database = {
           revoked_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           company_name?: string | null
@@ -12632,6 +14517,7 @@ export type Database = {
           open_id: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ip?: string | null
@@ -12672,6 +14558,7 @@ export type Database = {
           referer_host: string | null
           region: string | null
         }
+        ComputedFields: never
         Insert: {
           browser?: string | null
           city?: string | null
@@ -12718,8 +14605,8 @@ export type Database = {
       }
       magazine_templates: {
         Row: {
-          branding: Json
-          content_settings: Json
+          branding: NonNullable<Json>
+          content_settings: NonNullable<Json>
           created_at: string
           id: string
           name: string
@@ -12729,9 +14616,10 @@ export type Database = {
           template_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          branding?: Json
-          content_settings?: Json
+          branding?: NonNullable<Json>
+          content_settings?: NonNullable<Json>
           created_at?: string
           id?: string
           name: string
@@ -12742,8 +14630,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          branding?: Json
-          content_settings?: Json
+          branding?: NonNullable<Json>
+          content_settings?: NonNullable<Json>
           created_at?: string
           id?: string
           name?: string
@@ -12777,6 +14665,7 @@ export type Database = {
           products_per_page: number
           template_id: string
         }
+        ComputedFields: never
         Insert: {
           family: string
           is_active?: boolean
@@ -12796,6 +14685,7 @@ export type Database = {
           id: boolean
           last_rolled_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           last_rolled_at?: string
@@ -12809,8 +14699,8 @@ export type Database = {
       magazines: {
         Row: {
           archived_at: string | null
-          branding: Json
-          content_settings: Json
+          branding: NonNullable<Json>
+          content_settings: NonNullable<Json>
           created_at: string
           deleted_at: string | null
           edit_version: number
@@ -12827,10 +14717,11 @@ export type Database = {
           updated_at: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
-          branding?: Json
-          content_settings?: Json
+          branding?: NonNullable<Json>
+          content_settings?: NonNullable<Json>
           created_at?: string
           deleted_at?: string | null
           edit_version?: number
@@ -12849,8 +14740,8 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
-          branding?: Json
-          content_settings?: Json
+          branding?: NonNullable<Json>
+          content_settings?: NonNullable<Json>
           created_at?: string
           deleted_at?: string | null
           edit_version?: number
@@ -12891,8 +14782,8 @@ export type Database = {
           created_at: string
           forbidden_words: string[]
           id: string
-          logo_urls: Json
-          metadata: Json
+          logo_urls: NonNullable<Json>
+          metadata: NonNullable<Json>
           notes: string | null
           primary_color: string | null
           required_words: string[]
@@ -12902,14 +14793,15 @@ export type Database = {
           user_id: string
           visual_style: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_name?: string | null
           created_at?: string
           forbidden_words?: string[]
           id?: string
-          logo_urls?: Json
-          metadata?: Json
+          logo_urls?: NonNullable<Json>
+          metadata?: NonNullable<Json>
           notes?: string | null
           primary_color?: string | null
           required_words?: string[]
@@ -12925,8 +14817,8 @@ export type Database = {
           created_at?: string
           forbidden_words?: string[]
           id?: string
-          logo_urls?: Json
-          metadata?: Json
+          logo_urls?: NonNullable<Json>
+          metadata?: NonNullable<Json>
           notes?: string | null
           primary_color?: string | null
           required_words?: string[]
@@ -12947,7 +14839,7 @@ export type Database = {
           created_at: string
           cta: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           objective: string | null
           occasion: string | null
           status: string
@@ -12956,6 +14848,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string | null
           channel?: string | null
@@ -12964,7 +14857,7 @@ export type Database = {
           created_at?: string
           cta?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           objective?: string | null
           occasion?: string | null
           status?: string
@@ -12981,43 +14874,13 @@ export type Database = {
           created_at?: string
           cta?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           objective?: string | null
           occasion?: string | null
           status?: string
           title?: string
           tone?: string | null
           updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      magic_up_comments: {
-        Row: {
-          author_name: string
-          comment: string
-          created_at: string
-          generation_id: string
-          id: string
-          is_public: boolean
-          user_id: string
-        }
-        Insert: {
-          author_name?: string
-          comment: string
-          created_at?: string
-          generation_id: string
-          id?: string
-          is_public?: boolean
-          user_id: string
-        }
-        Update: {
-          author_name?: string
-          comment?: string
-          created_at?: string
-          generation_id?: string
-          id?: string
-          is_public?: boolean
           user_id?: string
         }
         Relationships: []
@@ -13028,13 +14891,13 @@ export type Database = {
           campaign_id: string | null
           channel: string | null
           client_name: string | null
-          copy_pack: Json
+          copy_pack: NonNullable<Json>
           created_at: string
-          export_presets: Json
+          export_presets: NonNullable<Json>
           generated_image_url: string | null
           id: string
           is_favorite: boolean | null
-          metadata: Json
+          metadata: NonNullable<Json>
           model: string | null
           product_id: string | null
           product_name: string | null
@@ -13047,18 +14910,19 @@ export type Database = {
           tags: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aspect_ratio?: string | null
           campaign_id?: string | null
           channel?: string | null
           client_name?: string | null
-          copy_pack?: Json
+          copy_pack?: NonNullable<Json>
           created_at?: string
-          export_presets?: Json
+          export_presets?: NonNullable<Json>
           generated_image_url?: string | null
           id?: string
           is_favorite?: boolean | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model?: string | null
           product_id?: string | null
           product_name?: string | null
@@ -13076,13 +14940,13 @@ export type Database = {
           campaign_id?: string | null
           channel?: string | null
           client_name?: string | null
-          copy_pack?: Json
+          copy_pack?: NonNullable<Json>
           created_at?: string
-          export_presets?: Json
+          export_presets?: NonNullable<Json>
           generated_image_url?: string | null
           id?: string
           is_favorite?: boolean | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model?: string | null
           product_id?: string | null
           product_name?: string | null
@@ -13093,51 +14957,6 @@ export type Database = {
           scene_title?: string | null
           status?: string
           tags?: string[]
-          user_id?: string
-        }
-        Relationships: []
-      }
-      magic_up_public_shares: {
-        Row: {
-          allow_comments: boolean
-          allow_download: boolean
-          campaign_id: string | null
-          created_at: string
-          expires_at: string | null
-          generation_id: string | null
-          id: string
-          metadata: Json
-          share_token: string
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          allow_comments?: boolean
-          allow_download?: boolean
-          campaign_id?: string | null
-          created_at?: string
-          expires_at?: string | null
-          generation_id?: string | null
-          id?: string
-          metadata?: Json
-          share_token?: string
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          allow_comments?: boolean
-          allow_download?: boolean
-          campaign_id?: string | null
-          created_at?: string
-          expires_at?: string | null
-          generation_id?: string | null
-          id?: string
-          metadata?: Json
-          share_token?: string
-          status?: string
-          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -13152,6 +14971,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           generation_id: string
@@ -13188,6 +15008,7 @@ export type Database = {
           updated_at: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string | null
@@ -13197,7 +15018,7 @@ export type Database = {
           is_active?: boolean | null
           markup_percent: number
           organization_id?: string | null
-          priority?: number | null
+          priority?: never
           product_id?: string | null
           supplier_id?: string | null
           updated_at?: string | null
@@ -13212,7 +15033,7 @@ export type Database = {
           is_active?: boolean | null
           markup_percent?: number
           organization_id?: string | null
-          priority?: number | null
+          priority?: never
           product_id?: string | null
           supplier_id?: string | null
           updated_at?: string | null
@@ -13309,6 +15130,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "markup_configurations_product_id_fkey"
@@ -13434,6 +15262,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -13601,6 +15443,13 @@ export type Database = {
             foreignKeyName: "markup_configurations_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -13650,7 +15499,28 @@ export type Database = {
             foreignKeyName: "markup_configurations_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -13711,6 +15581,7 @@ export type Database = {
           supplier_material_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           confidence_score?: number | null
           created_at?: string | null
@@ -13803,6 +15674,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -13839,30 +15711,6 @@ export type Database = {
           },
         ]
       }
-      material_reconcile_log_20260626: {
-        Row: {
-          created_at: string | null
-          id: number
-          material_id: string
-          motivo: string | null
-          product_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          id?: number
-          material_id: string
-          motivo?: string | null
-          product_id: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: number
-          material_id?: string
-          motivo?: string | null
-          product_id?: string
-        }
-        Relationships: []
-      }
       material_types: {
         Row: {
           created_at: string | null
@@ -13877,6 +15725,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -13941,6 +15790,7 @@ export type Database = {
           type_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -14001,7 +15851,7 @@ export type Database = {
       mcp_access_violations: {
         Row: {
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           ip_address: string | null
           operation: string | null
@@ -14012,9 +15862,10 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           ip_address?: string | null
           operation?: string | null
@@ -14027,7 +15878,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           ip_address?: string | null
           operation?: string | null
@@ -14056,6 +15907,7 @@ export type Database = {
           scopes: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -14103,6 +15955,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           granted_by?: string | null
@@ -14127,6 +15980,7 @@ export type Database = {
           revoked_at: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -14160,19 +16014,20 @@ export type Database = {
           k: string
           lock_until: string | null
           updated_at: string
-          v: Json
+          v: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           k: string
           lock_until?: string | null
           updated_at?: string
-          v: Json
+          v: NonNullable<Json>
         }
         Update: {
           k?: string
           lock_until?: string | null
           updated_at?: string
-          v?: Json
+          v?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -14185,6 +16040,7 @@ export type Database = {
           updated_at: string
           viva: boolean | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           chave: string
@@ -14219,6 +16075,7 @@ export type Database = {
           produtos: number
           tags_pct: number | null
         }
+        ComputedFields: never
         Insert: {
           camada: string
           captured_at?: string
@@ -14251,6 +16108,28 @@ export type Database = {
         }
         Relationships: []
       }
+      mfa_exemptions: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          reason: string
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mockup_approval_links: {
         Row: {
           access_count: number | null
@@ -14270,6 +16149,7 @@ export type Database = {
           rejected_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_count?: number | null
           approved_at?: string | null
@@ -14331,6 +16211,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance_after: number
@@ -14399,6 +16280,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -14447,6 +16329,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_name?: string | null
@@ -14483,7 +16366,7 @@ export type Database = {
         Row: {
           actual_cost: number | null
           ai_model: string | null
-          areas_config: Json
+          areas_config: NonNullable<Json>
           art_colors_count: number | null
           client_id: string | null
           colors_count: number
@@ -14498,7 +16381,7 @@ export type Database = {
           logo_url: string
           processing_completed_at: string | null
           processing_started_at: string | null
-          product_colors: Json
+          product_colors: NonNullable<Json>
           product_id: string | null
           product_name: string
           product_sku: string | null
@@ -14509,10 +16392,11 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actual_cost?: number | null
           ai_model?: string | null
-          areas_config?: Json
+          areas_config?: NonNullable<Json>
           art_colors_count?: number | null
           client_id?: string | null
           colors_count?: number
@@ -14527,7 +16411,7 @@ export type Database = {
           logo_url: string
           processing_completed_at?: string | null
           processing_started_at?: string | null
-          product_colors?: Json
+          product_colors?: NonNullable<Json>
           product_id?: string | null
           product_name: string
           product_sku?: string | null
@@ -14541,7 +16425,7 @@ export type Database = {
         Update: {
           actual_cost?: number | null
           ai_model?: string | null
-          areas_config?: Json
+          areas_config?: NonNullable<Json>
           art_colors_count?: number | null
           client_id?: string | null
           colors_count?: number
@@ -14556,7 +16440,7 @@ export type Database = {
           logo_url?: string
           processing_completed_at?: string | null
           processing_started_at?: string | null
-          product_colors?: Json
+          product_colors?: NonNullable<Json>
           product_id?: string | null
           product_name?: string
           product_sku?: string | null
@@ -14588,6 +16472,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "mockup_generation_jobs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "mockup_generation_jobs_product_id_fkey"
@@ -14713,6 +16604,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "mockup_generation_jobs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "mockup_generation_jobs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -14898,6 +16803,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           ai_model?: string
           config_key: string
@@ -14937,6 +16843,7 @@ export type Database = {
           old_prompt: string | null
           version: number
         }
+        ComputedFields: never
         Insert: {
           ai_model: string
           change_notes?: string | null
@@ -14973,12 +16880,13 @@ export type Database = {
           is_active: boolean | null
           is_featured: boolean | null
           name: string
-          predefined_areas: Json
+          predefined_areas: NonNullable<Json>
           product_id: string | null
           template_image_url: string
           updated_at: string
           usage_count: number | null
         }
+        ComputedFields: never
         Insert: {
           available_colors?: Json | null
           created_at?: string
@@ -14988,7 +16896,7 @@ export type Database = {
           is_active?: boolean | null
           is_featured?: boolean | null
           name: string
-          predefined_areas?: Json
+          predefined_areas?: NonNullable<Json>
           product_id?: string | null
           template_image_url: string
           updated_at?: string
@@ -15003,7 +16911,7 @@ export type Database = {
           is_active?: boolean | null
           is_featured?: boolean | null
           name?: string
-          predefined_areas?: Json
+          predefined_areas?: NonNullable<Json>
           product_id?: string | null
           template_image_url?: string
           updated_at?: string
@@ -15044,6 +16952,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "mockup_templates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "mockup_templates_product_id_fkey"
@@ -15169,6 +17084,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "mockup_templates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "mockup_templates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -15330,13 +17259,16 @@ export type Database = {
       navigation_analytics: {
         Row: {
           created_at: string | null
+          destination_path: string | null
           event_data: Json | null
           event_type: string
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
+          destination_path?: string | null
           event_data?: Json | null
           event_type: string
           id?: string
@@ -15344,6 +17276,7 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          destination_path?: string | null
           event_data?: Json | null
           event_type?: string
           id?: string
@@ -15372,44 +17305,45 @@ export type Database = {
           subposition: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
-          chapter?: string | null
+          chapter?: never
           chapter_desc?: string | null
           code: string
-          code_formatted?: string | null
+          code_formatted?: never
           created_at?: string | null
           description?: string | null
           id?: string
           import_rate?: number | null
           ipi_rate?: number | null
           is_active?: boolean | null
-          item?: string | null
+          item?: never
           notes?: string | null
           organization_id?: string | null
-          position?: string | null
+          position?: never
           position_desc?: string | null
           source?: string | null
-          subposition?: string | null
+          subposition?: never
           updated_at?: string | null
         }
         Update: {
-          chapter?: string | null
+          chapter?: never
           chapter_desc?: string | null
           code?: string
-          code_formatted?: string | null
+          code_formatted?: never
           created_at?: string | null
           description?: string | null
           id?: string
           import_rate?: number | null
           ipi_rate?: number | null
           is_active?: boolean | null
-          item?: string | null
+          item?: never
           notes?: string | null
           organization_id?: string | null
-          position?: string | null
+          position?: never
           position_desc?: string | null
           source?: string | null
-          subposition?: string | null
+          subposition?: never
           updated_at?: string | null
         }
         Relationships: []
@@ -15425,6 +17359,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -15460,6 +17395,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email_notifications?: boolean | null
@@ -15498,6 +17434,7 @@ export type Database = {
           updated_at: string | null
           variables: Json | null
         }
+        ComputedFields: never
         Insert: {
           body_template: string
           code: string
@@ -15536,6 +17473,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action_url?: string | null
           created_at?: string | null
@@ -15572,6 +17510,7 @@ export type Database = {
           roles_fixed: string | null
           run_source: string | null
         }
+        ComputedFields: never
         Insert: {
           at?: string | null
           fn_signature?: string | null
@@ -15605,6 +17544,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -15650,6 +17590,7 @@ export type Database = {
           queue_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_ms?: number | null
@@ -15680,48 +17621,6 @@ export type Database = {
           },
         ]
       }
-      order_item_personalizations: {
-        Row: {
-          created_at: string | null
-          id: string
-          image_url: string | null
-          location_id: string | null
-          location_name: string | null
-          order_item_id: string
-          personalization_text: string | null
-          price_adjustment: number | null
-          technique_id: string | null
-          technique_name: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          image_url?: string | null
-          location_id?: string | null
-          location_name?: string | null
-          order_item_id: string
-          personalization_text?: string | null
-          price_adjustment?: number | null
-          technique_id?: string | null
-          technique_name?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          image_url?: string | null
-          location_id?: string | null
-          location_name?: string | null
-          order_item_id?: string
-          personalization_text?: string | null
-          price_adjustment?: number | null
-          technique_id?: string | null
-          technique_name?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       order_items: {
         Row: {
           created_at: string
@@ -15743,6 +17642,7 @@ export type Database = {
           unit_price: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           discount_amount?: number | null
@@ -15811,6 +17711,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "order_items_product_id_fkey"
@@ -15936,6 +17843,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -16134,6 +18055,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           client_company?: string | null
@@ -16233,6 +18155,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -16275,6 +18198,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -16313,7 +18237,7 @@ export type Database = {
           id: string
           last_triggered_at: string | null
           name: string
-          retry_policy: Json
+          retry_policy: NonNullable<Json>
           secret_ref: string | null
           signature_header: string
           total_failure: number
@@ -16321,6 +18245,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           auto_disabled_at?: string | null
@@ -16334,7 +18259,7 @@ export type Database = {
           id?: string
           last_triggered_at?: string | null
           name: string
-          retry_policy?: Json
+          retry_policy?: NonNullable<Json>
           secret_ref?: string | null
           signature_header?: string
           total_failure?: number
@@ -16355,7 +18280,7 @@ export type Database = {
           id?: string
           last_triggered_at?: string | null
           name?: string
-          retry_policy?: Json
+          retry_policy?: NonNullable<Json>
           secret_ref?: string | null
           signature_header?: string
           total_failure?: number
@@ -16365,41 +18290,139 @@ export type Database = {
         }
         Relationships: []
       }
+      outbox: {
+        Row: {
+          chave_unica: string
+          dados: NonNullable<Json>
+          evento_id: string
+          ids: NonNullable<Json>
+          ocorrido_em: string
+          origem: string
+          tipo: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave_unica: string
+          dados?: NonNullable<Json>
+          evento_id?: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string
+          origem: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          chave_unica?: string
+          dados?: NonNullable<Json>
+          evento_id?: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string
+          origem?: string
+          tipo?: string
+          versao?: number
+        }
+        Relationships: []
+      }
+      outbox_entregas: {
+        Row: {
+          destino: string
+          entregue_em: string | null
+          evento_id: string
+          proxima_tentativa_em: string
+          reservado_em: string | null
+          status: string
+          tentativas: number
+          ultimo_erro: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          destino: string
+          entregue_em?: string | null
+          evento_id: string
+          proxima_tentativa_em?: string
+          reservado_em?: string | null
+          status?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Update: {
+          destino?: string
+          entregue_em?: string | null
+          evento_id?: string
+          proxima_tentativa_em?: string
+          reservado_em?: string | null
+          status?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_destinos"
+            referencedColumns: ["nome"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_fila_saude"
+            referencedColumns: ["destino"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_rota_saude"
+            referencedColumns: ["destino"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "outbox"
+            referencedColumns: ["evento_id"]
+          },
+        ]
+      }
       ownership_audit_reports: {
         Row: {
-          details: Json
+          details: NonNullable<Json>
           duration_ms: number | null
           generated_at: string
           id: string
           missing_user_count: number
           null_owner_count: number
-          rls_coverage: Json
+          rls_coverage: NonNullable<Json>
           rls_gaps_count: number
           total_issues_found: number
           total_tables_scanned: number
           triggered_by: string
         }
+        ComputedFields: never
         Insert: {
-          details?: Json
+          details?: NonNullable<Json>
           duration_ms?: number | null
           generated_at?: string
           id?: string
           missing_user_count?: number
           null_owner_count?: number
-          rls_coverage?: Json
+          rls_coverage?: NonNullable<Json>
           rls_gaps_count?: number
           total_issues_found?: number
           total_tables_scanned?: number
           triggered_by?: string
         }
         Update: {
-          details?: Json
+          details?: NonNullable<Json>
           duration_ms?: number | null
           generated_at?: string
           id?: string
           missing_user_count?: number
           null_owner_count?: number
-          rls_coverage?: Json
+          rls_coverage?: NonNullable<Json>
           rls_gaps_count?: number
           total_issues_found?: number
           total_tables_scanned?: number
@@ -16423,6 +18446,7 @@ export type Database = {
           triggered_by: string | null
           triggered_by_label: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -16463,6 +18487,7 @@ export type Database = {
           description: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           config_key: string
           config_value: string
@@ -16492,6 +18517,7 @@ export type Database = {
           name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           code: string
@@ -16543,6 +18569,7 @@ export type Database = {
           updated_at: string | null
           weight_g: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           code?: string | null
@@ -16612,6 +18639,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -16647,6 +18675,7 @@ export type Database = {
           updated_at: string
           width_cm: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -16684,6 +18713,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -16717,6 +18747,7 @@ export type Database = {
           updated_at: string
           weight_gsm: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -16750,6 +18781,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           email: string
           id?: string
@@ -16780,6 +18812,7 @@ export type Database = {
           description: string | null
           label: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           code: string
@@ -16808,8 +18841,9 @@ export type Database = {
           product_unit_price: number | null
           quantity: number | null
           seller_id: string
-          simulation_data: Json
+          simulation_data: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -16821,7 +18855,7 @@ export type Database = {
           product_unit_price?: number | null
           quantity?: number | null
           seller_id: string
-          simulation_data?: Json
+          simulation_data?: NonNullable<Json>
         }
         Update: {
           client_id?: string | null
@@ -16834,7 +18868,7 @@ export type Database = {
           product_unit_price?: number | null
           quantity?: number | null
           seller_id?: string
-          simulation_data?: Json
+          simulation_data?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -16857,6 +18891,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "personalization_simulations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "personalization_simulations_product_id_fkey"
@@ -16982,6 +19023,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "personalization_simulations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "personalization_simulations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -17150,6 +19205,7 @@ export type Database = {
           tecnica_gravacao_codigo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -17212,6 +19268,7 @@ export type Database = {
           requires_color_count: boolean | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_cost_multiplier?: number | null
           code: string
@@ -17245,6 +19302,7 @@ export type Database = {
           note: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           name: string
@@ -17265,15 +19323,16 @@ export type Database = {
           critical_count: number
           id: string
           ok_count: number
-          results: Json
+          results: NonNullable<Json>
           warning_count: number
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           critical_count?: number
           id?: string
           ok_count?: number
-          results?: Json
+          results?: NonNullable<Json>
           warning_count?: number
         }
         Update: {
@@ -17281,7 +19340,7 @@ export type Database = {
           critical_count?: number
           id?: string
           ok_count?: number
-          results?: Json
+          results?: NonNullable<Json>
           warning_count?: number
         }
         Relationships: []
@@ -17305,6 +19364,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bug_id: string
           column_affected?: string | null
@@ -17348,6 +19408,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pipeline_known_issues_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "pipeline_known_issues_supplier_id_fkey"
@@ -17405,6 +19472,7 @@ export type Database = {
           started_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           batch_size?: number | null
           duration_s?: number | null
@@ -17441,6 +19509,7 @@ export type Database = {
           source: string | null
           variant_id: string
         }
+        ComputedFields: never
         Insert: {
           change_reason?: string | null
           change_type: string
@@ -17482,7 +19551,28 @@ export type Database = {
             foreignKeyName: "price_history_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "price_history_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "price_history_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "price_history_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -17549,6 +19639,7 @@ export type Database = {
           unit_cost: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -17608,6 +19699,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pat_product_id"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "fk_pat_product_id"
@@ -17733,6 +19831,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pat_product_id"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pat_product_id"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -17921,6 +20033,7 @@ export type Database = {
           updated_at: string
           use_cases: string[] | null
         }
+        ComputedFields: never
         Insert: {
           ai_description?: string | null
           ai_generated_at?: string | null
@@ -17972,6 +20085,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_ai_content_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_ai_content_product_id_fkey"
@@ -18097,6 +20217,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_ai_content_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_ai_content_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -18262,7 +20396,7 @@ export type Database = {
           ai_summary: string | null
           ai_title: string
           completion_tokens: number | null
-          context_snapshot: Json
+          context_snapshot: NonNullable<Json>
           created_at: string
           enrichment_type: string | null
           generated_at: string
@@ -18276,13 +20410,14 @@ export type Database = {
           total_tokens: number | null
           version: number
         }
+        ComputedFields: never
         Insert: {
           ai_description: string
           ai_provider?: string | null
           ai_summary?: string | null
           ai_title: string
           completion_tokens?: number | null
-          context_snapshot?: Json
+          context_snapshot?: NonNullable<Json>
           created_at?: string
           enrichment_type?: string | null
           generated_at?: string
@@ -18302,7 +20437,7 @@ export type Database = {
           ai_summary?: string | null
           ai_title?: string
           completion_tokens?: number | null
-          context_snapshot?: Json
+          context_snapshot?: NonNullable<Json>
           created_at?: string
           enrichment_type?: string | null
           generated_at?: string
@@ -18337,6 +20472,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_ai_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_ai_history_product_id_fkey"
@@ -18462,6 +20604,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_ai_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_ai_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -18639,6 +20795,7 @@ export type Database = {
           source_supplier: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attribute_key: string
           attribute_type?: string
@@ -18696,6 +20853,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_attributes_product_id_fkey"
@@ -18821,6 +20985,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -18988,7 +21166,7 @@ export type Database = {
           class_border: string | null
           class_text: string | null
           color_token: string
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           created_by: string | null
           data_source: string
@@ -19010,6 +21188,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           badge_key: string
           business_rule?: string
@@ -19018,7 +21197,7 @@ export type Database = {
           class_border?: string | null
           class_text?: string | null
           color_token?: string
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           data_source?: string
@@ -19048,7 +21227,7 @@ export type Database = {
           class_border?: string | null
           class_text?: string | null
           color_token?: string
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           data_source?: string
@@ -19081,6 +21260,7 @@ export type Database = {
           is_primary: boolean | null
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string | null
@@ -19174,6 +21354,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_category_assignments_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_category_assignments_product_id_fkey"
@@ -19299,6 +21486,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_category_assignments_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_category_assignments_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -19457,6 +21658,40 @@ export type Database = {
           },
         ]
       }
+      product_category_assignments_arquivo: {
+        Row: {
+          arquivado_em: string
+          category_id: string
+          created_at: string | null
+          display_order: number | null
+          id: string
+          is_primary: boolean | null
+          motivo: string
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivado_em?: string
+          category_id: string
+          created_at?: string | null
+          display_order?: number | null
+          id: string
+          is_primary?: boolean | null
+          motivo: string
+          product_id: string
+        }
+        Update: {
+          arquivado_em?: string
+          category_id?: string
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          is_primary?: boolean | null
+          motivo?: string
+          product_id?: string
+        }
+        Relationships: []
+      }
       product_code_aliases: {
         Row: {
           alias_code: string
@@ -19468,6 +21703,7 @@ export type Database = {
           supplier_id: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           alias_code: string
           alias_kind: string
@@ -19497,11 +21733,375 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
+          {
             foreignKeyName: "product_code_aliases_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_mapping_gaps"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packaging_suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_category_coverage"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_color_mappings"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_products_raw_status"
+            referencedColumns: ["supplier_id"]
           },
         ]
       }
@@ -19515,6 +22115,7 @@ export type Database = {
           product_id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           code_new: string
           code_old: string
@@ -19541,6 +22142,321 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
         ]
       }
       product_code_counters: {
@@ -19549,6 +22465,7 @@ export type Database = {
           last_seq: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           family_code: string
           last_seq?: number
@@ -19563,7 +22480,7 @@ export type Database = {
           {
             foreignKeyName: "product_code_counters_family_code_fkey"
             columns: ["family_code"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "product_families"
             referencedColumns: ["code"]
           },
@@ -19583,6 +22500,7 @@ export type Database = {
           void_reason: string | null
           voided_at: string | null
         }
+        ComputedFields: never
         Insert: {
           batch_id?: string | null
           code: string
@@ -19634,6 +22552,7 @@ export type Database = {
           source: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           commemorative_date_id: string
@@ -19793,6 +22712,13 @@ export type Database = {
             foreignKeyName: "product_commemorative_dates_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_commemorative_dates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -19913,6 +22839,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_commemorative_dates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_commemorative_dates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -20083,6 +23023,7 @@ export type Database = {
           technique_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           component_location_id: string
           composed_code?: string | null
@@ -20145,6 +23086,7 @@ export type Database = {
           sort_order: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area_image_url?: string | null
           component_id: string
@@ -20197,6 +23139,7 @@ export type Database = {
           sort_order: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           component_code: string
           component_name: string
@@ -20239,6 +23182,7 @@ export type Database = {
           table_max_area_cm2: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           component?: string | null
           created_at?: string
@@ -20294,6 +23238,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_customization_prices_product_id_fkey"
@@ -20419,6 +23370,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -20577,6 +23542,40 @@ export type Database = {
           },
         ]
       }
+      product_data_archive: {
+        Row: {
+          apagado_em: string
+          apagado_por: string | null
+          id: number
+          linha: NonNullable<Json>
+          origem: string | null
+          papel_db: string | null
+          product_id: string | null
+          tabela: string
+        }
+        ComputedFields: never
+        Insert: {
+          apagado_em?: string
+          apagado_por?: string | null
+          id?: never
+          linha: NonNullable<Json>
+          origem?: string | null
+          papel_db?: string | null
+          product_id?: string | null
+          tabela: string
+        }
+        Update: {
+          apagado_em?: string
+          apagado_por?: string | null
+          id?: never
+          linha?: NonNullable<Json>
+          origem?: string | null
+          papel_db?: string | null
+          product_id?: string | null
+          tabela?: string
+        }
+        Relationships: []
+      }
       product_deactivation_requests: {
         Row: {
           approved_at: string | null
@@ -20602,6 +23601,7 @@ export type Database = {
           supplier_reference: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -20671,6 +23671,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_deactivation_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_deactivation_requests_product_id_fkey"
@@ -20796,6 +23803,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_deactivation_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_deactivation_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -20963,6 +23984,13 @@ export type Database = {
             foreignKeyName: "product_deactivation_requests_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_deactivation_requests_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -21013,6 +24041,7 @@ export type Database = {
           request_id: string | null
           used: boolean | null
         }
+        ComputedFields: never
         Insert: {
           authorized_at?: string | null
           authorized_by?: string | null
@@ -21059,6 +24088,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_auth_product_cascade"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "fk_auth_product_cascade"
@@ -21184,6 +24220,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_auth_product_cascade"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_auth_product_cascade"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -21342,6 +24392,46 @@ export type Database = {
           },
         ]
       }
+      product_edit_audit: {
+        Row: {
+          campo: string
+          classe: string
+          created_at: string
+          criou_trava: boolean
+          id: number
+          product_id: string
+          user_id: string | null
+          valor_antigo: Json | null
+          valor_novo: Json | null
+          write_source: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campo: string
+          classe: string
+          created_at?: string
+          criou_trava?: boolean
+          id?: never
+          product_id: string
+          user_id?: string | null
+          valor_antigo?: Json | null
+          valor_novo?: Json | null
+          write_source?: string | null
+        }
+        Update: {
+          campo?: string
+          classe?: string
+          created_at?: string
+          criou_trava?: boolean
+          id?: never
+          product_id?: string
+          user_id?: string | null
+          valor_antigo?: Json | null
+          valor_novo?: Json | null
+          write_source?: string | null
+        }
+        Relationships: []
+      }
       product_endomarketing: {
         Row: {
           created_at: string
@@ -21352,6 +24442,7 @@ export type Database = {
           theme_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -21391,6 +24482,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_endomarketing_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_endomarketing_product_id_fkey"
@@ -21516,6 +24614,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_endomarketing_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_endomarketing_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -21692,6 +24804,7 @@ export type Database = {
           product_type: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -21720,6 +24833,13 @@ export type Database = {
             referencedRelation: "material_groups"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_families_material_group_id_fkey"
+            columns: ["material_group_id"]
+            isOneToOne: false
+            referencedRelation: "materials_complete"
+            referencedColumns: ["group_id"]
+          },
         ]
       }
       product_family_rules: {
@@ -21732,6 +24852,7 @@ export type Database = {
           material_group_id: string | null
           priority: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category_id: string
@@ -21759,6 +24880,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "category_icons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_category_keywords"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["accessory_category_id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["product_category_id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_commemorative_dates"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_completeness"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "product_family_rules_family_code_fkey"
             columns: ["family_code"]
             isOneToOne: false
@@ -21771,6 +24941,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "material_groups"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_material_group_id_fkey"
+            columns: ["material_group_id"]
+            isOneToOne: false
+            referencedRelation: "materials_complete"
+            referencedColumns: ["group_id"]
           },
         ]
       }
@@ -21794,6 +24971,7 @@ export type Database = {
           updated_at: string | null
           view_count: number | null
         }
+        ComputedFields: never
         Insert: {
           answer: string
           answer_html?: string | null
@@ -21909,6 +25087,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_faqs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_faqs_product_id_fkey"
@@ -22034,6 +25219,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_faqs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_faqs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -22208,6 +25407,7 @@ export type Database = {
           updated_at: string
           warranty_months: number | null
         }
+        ComputedFields: never
         Insert: {
           cest?: string | null
           created_at?: string
@@ -22266,6 +25466,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_fiscal_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_fiscal_product_id_fkey"
@@ -22391,6 +25598,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_fiscal_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_fiscal_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -22562,6 +25783,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           component_code: string
           component_name: string
@@ -22607,6 +25829,7 @@ export type Database = {
           technique_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_location_id: string
@@ -22667,6 +25890,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area_image_url?: string | null
           created_at?: string
@@ -22716,6 +25940,7 @@ export type Database = {
           updated_at: string
           use_group_rules: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -22752,6 +25977,7 @@ export type Database = {
           is_active: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -22820,15 +26046,16 @@ export type Database = {
           variant_id: string | null
           width_px: number | null
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           applies_to_color?: boolean | null
-          aspect_ratio?: number | null
+          aspect_ratio?: never
           blurhash?: string | null
           canonical_image_id?: string | null
           caption?: string | null
           cf_check_attempts?: number
-          cf_id_scheme?: string | null
+          cf_id_scheme?: never
           cf_last_checked_at?: string | null
           cf_last_error?: string | null
           cf_sync_status?: string
@@ -22870,12 +26097,12 @@ export type Database = {
         Update: {
           alt_text?: string | null
           applies_to_color?: boolean | null
-          aspect_ratio?: number | null
+          aspect_ratio?: never
           blurhash?: string | null
           canonical_image_id?: string | null
           caption?: string | null
           cf_check_attempts?: number
-          cf_id_scheme?: string | null
+          cf_id_scheme?: never
           cf_last_checked_at?: string | null
           cf_last_error?: string | null
           cf_sync_status?: string
@@ -23010,6 +26237,13 @@ export type Database = {
             foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -23130,6 +26364,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -23297,7 +26545,28 @@ export type Database = {
             foreignKeyName: "product_images_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -23375,6 +26644,7 @@ export type Database = {
           updated_at: string | null
           weight_g: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           can_be_customized?: boolean | null
@@ -23456,6 +26726,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_included_packagings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_included_packagings_product_id_fkey"
@@ -23581,6 +26858,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_included_packagings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_included_packagings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -23748,6 +27039,13 @@ export type Database = {
             foreignKeyName: "product_included_packagings_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_included_packagings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -23846,6 +27144,7 @@ export type Database = {
           weight_source: string | null
           width_mm: number | null
         }
+        ComputedFields: never
         Insert: {
           allowed_variant_ids?: Json | null
           allows_personalization?: boolean | null
@@ -24007,6 +27306,13 @@ export type Database = {
             foreignKeyName: "product_kit_components_component_product_id_fkey"
             columns: ["component_product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -24127,6 +27433,20 @@ export type Database = {
             columns: ["component_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -24322,6 +27642,13 @@ export type Database = {
             foreignKeyName: "product_kit_components_kit_product_id_fkey"
             columns: ["kit_product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -24442,6 +27769,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -24665,6 +28006,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -24737,6 +28079,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_materials_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_materials_product_id_fkey"
@@ -24862,6 +28211,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_materials_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_materials_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -25029,6 +28392,7 @@ export type Database = {
           source_text: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feature_id: string
@@ -25073,6 +28437,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_notebook_features_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_notebook_features_product_id_fkey"
@@ -25198,6 +28569,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_notebook_features_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_notebook_features_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -25377,6 +28762,7 @@ export type Database = {
           source_supplier: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           binding_color_id?: string | null
           binding_type_id?: string | null
@@ -25506,6 +28892,13 @@ export type Database = {
             foreignKeyName: "product_notebook_specs_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_notebook_specs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -25626,6 +29019,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_notebook_specs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_notebook_specs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -25801,6 +29208,7 @@ export type Database = {
           supplier_product_code: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -25861,6 +29269,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "fk_pn_product"
@@ -25986,6 +29401,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -26153,6 +29582,13 @@ export type Database = {
             foreignKeyName: "fk_pn_supplier"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_supplier"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -26223,6 +29659,7 @@ export type Database = {
           repacking_classification: string | null
           repacking_type: string | null
         }
+        ComputedFields: never
         Insert: {
           box_height_cm?: number | null
           box_height_mm?: number | null
@@ -26302,6 +29739,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_fk"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_packaging_fk"
@@ -26427,6 +29871,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_fk"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_fk"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -26614,6 +30072,7 @@ export type Database = {
           verification_notes: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           auto_discovered_at?: string | null
@@ -26691,6 +30150,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_compatibility_packaging_id_fkey"
+            columns: ["packaging_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_packaging_compatibility_packaging_id_fkey"
@@ -26816,6 +30282,20 @@ export type Database = {
             columns: ["packaging_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_compatibility_packaging_id_fkey"
+            columns: ["packaging_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_compatibility_packaging_id_fkey"
+            columns: ["packaging_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -26997,6 +30477,13 @@ export type Database = {
             foreignKeyName: "product_packaging_compatibility_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_compatibility_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -27117,6 +30604,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_compatibility_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packaging_compatibility_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -27289,6 +30790,7 @@ export type Database = {
           relationship_type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           additional_price?: number | null
@@ -27357,6 +30859,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packagings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_packagings_product_id_fkey"
@@ -27482,6 +30991,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packagings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_packagings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -27664,6 +31187,7 @@ export type Database = {
           weight_g: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Insert: {
           box_height_cm?: number | null
           box_length_cm?: number | null
@@ -27731,6 +31255,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_physical_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_physical_product_id_fkey"
@@ -27856,6 +31387,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_physical_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_physical_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -28023,6 +31568,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -28052,6 +31598,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           corpo_cilindrico?: boolean
           created_at?: string
@@ -28080,6 +31627,321 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
         ]
       }
       product_print_positions: {
@@ -28103,6 +31965,7 @@ export type Database = {
           technique_list: Json | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area_image?: string | null
           area_label?: string | null
@@ -28164,6 +32027,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_positions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_print_positions_product_id_fkey"
@@ -28289,6 +32159,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_positions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_print_positions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -28459,6 +32343,7 @@ export type Database = {
           source: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -28502,6 +32387,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_properties_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_properties_product_id_fkey"
@@ -28627,6 +32519,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_properties_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_properties_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -28792,6 +32698,28 @@ export type Database = {
           },
         ]
       }
+      product_publication_holds: {
+        Row: {
+          created_at: string
+          product_id: string
+          reasons: string[]
+          released_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          product_id: string
+          reasons?: string[]
+          released_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          product_id?: string
+          reasons?: string[]
+          released_at?: string | null
+        }
+        Relationships: []
+      }
       product_qa_image_alerts: {
         Row: {
           alert_type: string
@@ -28806,6 +32734,7 @@ export type Database = {
           sku_promo: string | null
           supplier_id: string | null
         }
+        ComputedFields: never
         Insert: {
           alert_type?: string
           created_at?: string
@@ -28853,6 +32782,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_qa_image_alerts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_qa_image_alerts_product_id_fkey"
@@ -28978,6 +32914,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_qa_image_alerts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_qa_image_alerts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -29147,6 +33097,7 @@ export type Database = {
           related_product_id: string
           relationship_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           display_order?: number | null
@@ -29188,6 +33139,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relationships_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_relationships_product_id_fkey"
@@ -29313,6 +33271,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relationships_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relationships_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -29494,6 +33466,13 @@ export type Database = {
             foreignKeyName: "product_relationships_related_product_id_fkey"
             columns: ["related_product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_relationships_related_product_id_fkey"
+            columns: ["related_product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -29614,6 +33593,20 @@ export type Database = {
             columns: ["related_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relationships_related_product_id_fkey"
+            columns: ["related_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_relationships_related_product_id_fkey"
+            columns: ["related_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -29772,33 +33765,6 @@ export type Database = {
           },
         ]
       }
-      product_search_logs: {
-        Row: {
-          created_at: string | null
-          filters: Json | null
-          id: string
-          latency_ms: number | null
-          query: string
-          results_count: number | null
-        }
-        Insert: {
-          created_at?: string | null
-          filters?: Json | null
-          id?: string
-          latency_ms?: number | null
-          query: string
-          results_count?: number | null
-        }
-        Update: {
-          created_at?: string | null
-          filters?: Json | null
-          id?: string
-          latency_ms?: number | null
-          query?: string
-          results_count?: number | null
-        }
-        Relationships: []
-      }
       product_seo: {
         Row: {
           canonical_url: string | null
@@ -29818,6 +33784,7 @@ export type Database = {
           seo_score: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           canonical_url?: string | null
           created_at?: string
@@ -29875,6 +33842,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_seo_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_seo_product_id_fkey"
@@ -30000,6 +33974,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_seo_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_seo_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -30170,6 +34158,7 @@ export type Database = {
           similarity_score: number
           supplier_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -30220,6 +34209,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_similarity_group_members_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_similarity_group_members_product_id_fkey"
@@ -30345,6 +34341,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_similarity_group_members_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_similarity_group_members_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -30512,6 +34522,13 @@ export type Database = {
             foreignKeyName: "product_similarity_group_members_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "product_similarity_group_members_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -30568,6 +34585,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity_band: string
           capacity_max?: number | null
@@ -30671,6 +34689,7 @@ export type Database = {
           sync_status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -30718,6 +34737,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_supply_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_supply_product_id_fkey"
@@ -30843,6 +34869,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_supply_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_supply_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -31021,6 +35061,7 @@ export type Database = {
           status: string
           triggered_by: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -31068,6 +35109,7 @@ export type Database = {
           product_id: string
           tag_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -31101,6 +35143,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_tags_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_tags_product_id_fkey"
@@ -31226,6 +35275,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_tags_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_tags_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -31411,6 +35474,7 @@ export type Database = {
           target_audience_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string | null
@@ -31512,6 +35576,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_target_audiences_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_target_audiences_product_id_fkey"
@@ -31637,6 +35708,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_target_audiences_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_target_audiences_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -31804,7 +35889,7 @@ export type Database = {
       }
       product_variants: {
         Row: {
-          attributes: Json
+          attributes: NonNullable<Json>
           bitrix_product_id: number | null
           capacity_ml: number | null
           CodigoXbz: string | null
@@ -31843,11 +35928,13 @@ export type Database = {
           sku: string
           sku_promo: string | null
           stock_quantity: number | null
+          supplier_external_id: string | null
           supplier_sku: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
-          attributes: Json
+          attributes: NonNullable<Json>
           bitrix_product_id?: number | null
           capacity_ml?: number | null
           CodigoXbz?: string | null
@@ -31886,11 +35973,12 @@ export type Database = {
           sku: string
           sku_promo?: string | null
           stock_quantity?: number | null
+          supplier_external_id?: string | null
           supplier_sku?: string | null
           updated_at?: string | null
         }
         Update: {
-          attributes?: Json
+          attributes?: NonNullable<Json>
           bitrix_product_id?: number | null
           capacity_ml?: number | null
           CodigoXbz?: string | null
@@ -31929,6 +36017,7 @@ export type Database = {
           sku?: string
           sku_promo?: string | null
           stock_quantity?: number | null
+          supplier_external_id?: string | null
           supplier_sku?: string | null
           updated_at?: string | null
         }
@@ -31974,6 +36063,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -32099,6 +36195,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -32256,18 +36366,18 @@ export type Database = {
             referencedColumns: ["product_id"]
           },
           {
-            foreignKeyName: "product_variants_size_id_fkey"
-            columns: ["size_id"]
-            isOneToOne: false
-            referencedRelation: "variation_values"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "product_variants_promo_code_livro_fkey"
             columns: ["promo_code", "id"]
             isOneToOne: false
             referencedRelation: "product_code_registry"
             referencedColumns: ["code", "variant_id"]
+          },
+          {
+            foreignKeyName: "product_variants_size_id_fkey"
+            columns: ["size_id"]
+            isOneToOne: false
+            referencedRelation: "variation_values"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -32302,6 +36412,7 @@ export type Database = {
           video_type_id: string | null
           width_px: number | null
         }
+        ComputedFields: never
         Insert: {
           cloudflare_error?: string | null
           cloudflare_status?: string | null
@@ -32390,6 +36501,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_videos_product_id_fkey"
@@ -32515,6 +36633,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -32690,6 +36822,7 @@ export type Database = {
           seller_id: string | null
           view_type: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -32729,6 +36862,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_product_views_products"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "fk_product_views_products"
@@ -32854,6 +36994,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_product_views_products"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_product_views_products"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -33175,6 +37329,7 @@ export type Database = {
           sub_brand_id: string | null
           suggested_price: number | null
           supplier_categories: Json | null
+          supplier_external_id: string | null
           supplier_id: string
           supplier_product_url: string | null
           supplier_reference: string | null
@@ -33201,6 +37356,7 @@ export type Database = {
           xbz_stock_reliability_id: number | null
           xbz_stock_reliability_text: string | null
         }
+        ComputedFields: never
         Insert: {
           ai_description?: string | null
           ai_generated_at?: string | null
@@ -33323,7 +37479,7 @@ export type Database = {
           packaging_material?: string | null
           packing_classification?: string | null
           packing_type?: string | null
-          packing_type_canonical?: string | null
+          packing_type_canonical?: never
           padronizacao_id?: string | null
           pis_rate?: number | null
           price_freshness_threshold_days?: number | null
@@ -33363,6 +37519,7 @@ export type Database = {
           sub_brand_id?: string | null
           suggested_price?: number | null
           supplier_categories?: Json | null
+          supplier_external_id?: string | null
           supplier_id: string
           supplier_product_url?: string | null
           supplier_reference?: string | null
@@ -33511,7 +37668,7 @@ export type Database = {
           packaging_material?: string | null
           packing_classification?: string | null
           packing_type?: string | null
-          packing_type_canonical?: string | null
+          packing_type_canonical?: never
           padronizacao_id?: string | null
           pis_rate?: number | null
           price_freshness_threshold_days?: number | null
@@ -33551,6 +37708,7 @@ export type Database = {
           sub_brand_id?: string | null
           suggested_price?: number | null
           supplier_categories?: Json | null
+          supplier_external_id?: string | null
           supplier_id?: string
           supplier_product_url?: string | null
           supplier_reference?: string | null
@@ -33712,6 +37870,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "products_promo_code_livro_fkey"
+            columns: ["promo_code", "id"]
+            isOneToOne: false
+            referencedRelation: "product_code_registry"
+            referencedColumns: ["code", "product_id"]
+          },
+          {
             foreignKeyName: "products_sub_brand_id_fkey"
             columns: ["sub_brand_id"]
             isOneToOne: false
@@ -33724,6 +37889,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -33767,13 +37939,6 @@ export type Database = {
             referencedRelation: "vw_supplier_products_raw_status"
             referencedColumns: ["supplier_id"]
           },
-          {
-            foreignKeyName: "products_promo_code_livro_fkey"
-            columns: ["promo_code", "id"]
-            isOneToOne: false
-            referencedRelation: "product_code_registry"
-            referencedColumns: ["code", "product_id"]
-          },
         ]
       }
       produto_ramo_atividade: {
@@ -33783,6 +37948,7 @@ export type Database = {
           produto_id: string
           ramo_atividade_filho_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -33816,6 +37982,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produto_ramo_atividade_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "produto_ramo_atividade_produto_id_fkey"
@@ -33941,6 +38114,20 @@ export type Database = {
             columns: ["produto_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produto_ramo_atividade_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produto_ramo_atividade_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -34106,6 +38293,475 @@ export type Database = {
           },
         ]
       }
+      produtos_categoria_pendencias: {
+        Row: {
+          categoria_atual_id: string | null
+          categoria_sugerida_id: string | null
+          criado_em: string
+          detalhe: string | null
+          id: string
+          motivo: string
+          product_id: string
+          resolvido_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_atual_id?: string | null
+          categoria_sugerida_id?: string | null
+          criado_em?: string
+          detalhe?: string | null
+          id?: string
+          motivo: string
+          product_id: string
+          resolvido_em?: string | null
+        }
+        Update: {
+          categoria_atual_id?: string | null
+          categoria_sugerida_id?: string | null
+          criado_em?: string
+          detalhe?: string | null
+          id?: string
+          motivo?: string
+          product_id?: string
+          resolvido_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "category_icons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "v_category_keywords"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["accessory_category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["product_category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_commemorative_dates"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_atual_id_fkey"
+            columns: ["categoria_atual_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_completeness"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "category_icons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "v_category_keywords"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["accessory_category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["product_category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_commemorative_dates"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_completeness"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_categoria_pendencias_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
+        ]
+      }
       produtos_padronizacao: {
         Row: {
           aliquota_ipi: number | null
@@ -34122,6 +38778,9 @@ export type Database = {
           capacities: string | null
           capacity_ml: number | null
           catalog_schema: string | null
+          categoria_decidida_em: string | null
+          categoria_id: string | null
+          categoria_origem: string | null
           certificate_files: Json | null
           certificates: Json | null
           circumference_cm: number | null
@@ -34148,6 +38807,9 @@ export type Database = {
           is_stockout: boolean | null
           is_textil: boolean | null
           length_cm: number | null
+          material_decidido_em: string | null
+          material_origem: string | null
+          material_type_ids: string[] | null
           materials: Json | null
           meta_keywords: string[] | null
           min_quantity: number | null
@@ -34181,11 +38843,17 @@ export type Database = {
           supplier_type: string | null
           supplier_type_code: string | null
           tags: Json | null
+          tecnica_codigo: string | null
+          tecnica_decidida_em: string | null
+          tecnica_origem: string | null
           updated_at: string
           validation_errors: Json | null
           weight_g: number | null
           width_cm: number | null
+          fn_f23_prata_faltas: Json | null
+          fn_f3c_depara_categoria_segura: string | null
         }
+        ComputedFields: "fn_f23_prata_faltas" | "fn_f3c_depara_categoria_segura"
         Insert: {
           aliquota_ipi?: number | null
           allows_personalization?: boolean | null
@@ -34201,6 +38869,9 @@ export type Database = {
           capacities?: string | null
           capacity_ml?: number | null
           catalog_schema?: string | null
+          categoria_decidida_em?: string | null
+          categoria_id?: string | null
+          categoria_origem?: string | null
           certificate_files?: Json | null
           certificates?: Json | null
           circumference_cm?: number | null
@@ -34227,6 +38898,9 @@ export type Database = {
           is_stockout?: boolean | null
           is_textil?: boolean | null
           length_cm?: number | null
+          material_decidido_em?: string | null
+          material_origem?: string | null
+          material_type_ids?: string[] | null
           materials?: Json | null
           meta_keywords?: string[] | null
           min_quantity?: number | null
@@ -34260,6 +38934,9 @@ export type Database = {
           supplier_type?: string | null
           supplier_type_code?: string | null
           tags?: Json | null
+          tecnica_codigo?: string | null
+          tecnica_decidida_em?: string | null
+          tecnica_origem?: string | null
           updated_at?: string
           validation_errors?: Json | null
           weight_g?: number | null
@@ -34280,6 +38957,9 @@ export type Database = {
           capacities?: string | null
           capacity_ml?: number | null
           catalog_schema?: string | null
+          categoria_decidida_em?: string | null
+          categoria_id?: string | null
+          categoria_origem?: string | null
           certificate_files?: Json | null
           certificates?: Json | null
           circumference_cm?: number | null
@@ -34306,6 +38986,9 @@ export type Database = {
           is_stockout?: boolean | null
           is_textil?: boolean | null
           length_cm?: number | null
+          material_decidido_em?: string | null
+          material_origem?: string | null
+          material_type_ids?: string[] | null
           materials?: Json | null
           meta_keywords?: string[] | null
           min_quantity?: number | null
@@ -34339,12 +39022,71 @@ export type Database = {
           supplier_type?: string | null
           supplier_type_code?: string | null
           tags?: Json | null
+          tecnica_codigo?: string | null
+          tecnica_decidida_em?: string | null
+          tecnica_origem?: string | null
           updated_at?: string
           validation_errors?: Json | null
           weight_g?: number | null
           width_cm?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "category_icons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "v_category_keywords"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["accessory_category_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["product_category_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_commemorative_dates"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_completeness"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "produtos_padronizacao_product_id_fkey"
             columns: ["product_id"]
@@ -34365,6 +39107,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "produtos_padronizacao_product_id_fkey"
@@ -34490,6 +39239,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -34685,6 +39448,13 @@ export type Database = {
             foreignKeyName: "produtos_padronizacao_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -34723,6 +39493,20 @@ export type Database = {
             referencedRelation: "vw_supplier_products_raw_status"
             referencedColumns: ["supplier_id"]
           },
+          {
+            foreignKeyName: "produtos_padronizacao_tecnica_codigo_fkey"
+            columns: ["tecnica_codigo"]
+            isOneToOne: false
+            referencedRelation: "tecnicas_gravacao"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_tecnica_codigo_fkey"
+            columns: ["tecnica_codigo"]
+            isOneToOne: false
+            referencedRelation: "v_audit_cobertura_tecnicas"
+            referencedColumns: ["grupo"]
+          },
         ]
       }
       produtos_padronizacao_variantes: {
@@ -34736,6 +39520,7 @@ export type Database = {
           color_id_2: string | null
           color_name: string | null
           color_name_2: string | null
+          color_origem: string | null
           cost_price: number | null
           cost_price_1: number | null
           cost_price_2: number | null
@@ -34771,9 +39556,14 @@ export type Database = {
           size_width_cm: number | null
           sku: string | null
           status: Database["public"]["Enums"]["produtos_padronizacao_status"]
+          stock_main_warehouse: number | null
+          stock_other_warehouses: number | null
           stock_quantity: number | null
+          stock_reliability: string | null
+          stock_synced_at: string | null
           supplier_id: string
           supplier_images: Json | null
+          supplier_ipi_rate: number | null
           supplier_sku: string | null
           supplier_thumbnail: string | null
           supplier_videos: Json | null
@@ -34782,6 +39572,7 @@ export type Database = {
           variant_reference: string
           your_price: number | null
         }
+        ComputedFields: never
         Insert: {
           capacity_ml?: number | null
           color_code?: string | null
@@ -34792,6 +39583,7 @@ export type Database = {
           color_id_2?: string | null
           color_name?: string | null
           color_name_2?: string | null
+          color_origem?: string | null
           cost_price?: number | null
           cost_price_1?: number | null
           cost_price_2?: number | null
@@ -34827,9 +39619,14 @@ export type Database = {
           size_width_cm?: number | null
           sku?: string | null
           status?: Database["public"]["Enums"]["produtos_padronizacao_status"]
+          stock_main_warehouse?: number | null
+          stock_other_warehouses?: number | null
           stock_quantity?: number | null
+          stock_reliability?: string | null
+          stock_synced_at?: string | null
           supplier_id: string
           supplier_images?: Json | null
+          supplier_ipi_rate?: number | null
           supplier_sku?: string | null
           supplier_thumbnail?: string | null
           supplier_videos?: Json | null
@@ -34848,6 +39645,7 @@ export type Database = {
           color_id_2?: string | null
           color_name?: string | null
           color_name_2?: string | null
+          color_origem?: string | null
           cost_price?: number | null
           cost_price_1?: number | null
           cost_price_2?: number | null
@@ -34883,9 +39681,14 @@ export type Database = {
           size_width_cm?: number | null
           sku?: string | null
           status?: Database["public"]["Enums"]["produtos_padronizacao_status"]
+          stock_main_warehouse?: number | null
+          stock_other_warehouses?: number | null
           stock_quantity?: number | null
+          stock_reliability?: string | null
+          stock_synced_at?: string | null
           supplier_id?: string
           supplier_images?: Json | null
+          supplier_ipi_rate?: number | null
           supplier_sku?: string | null
           supplier_thumbnail?: string | null
           supplier_videos?: Json | null
@@ -34955,6 +39758,13 @@ export type Database = {
             foreignKeyName: "produtos_padronizacao_variantes_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_variantes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -35004,7 +39814,28 @@ export type Database = {
             foreignKeyName: "produtos_padronizacao_variantes_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_variantes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_variantes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "produtos_padronizacao_variantes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -35109,6 +39940,7 @@ export type Database = {
           weight_g: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Insert: {
           availability?: string | null
           brand?: string | null
@@ -35249,6 +40081,13 @@ export type Database = {
             foreignKeyName: "produtos_site_padronizacao_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "produtos_site_padronizacao_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -35369,6 +40208,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_site_padronizacao_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "produtos_site_padronizacao_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -35567,6 +40420,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           avatar_url?: string | null
@@ -35628,6 +40482,7 @@ export type Database = {
           name_pt: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           category: string
@@ -35669,6 +40524,7 @@ export type Database = {
           resource_type: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           attempted_token?: string | null
           created_at?: string
@@ -35691,36 +40547,6 @@ export type Database = {
         }
         Relationships: []
       }
-      push_subscriptions: {
-        Row: {
-          created_at: string | null
-          endpoint: string
-          id: string
-          is_active: boolean | null
-          keys: Json
-          updated_at: string | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          endpoint: string
-          id?: string
-          is_active?: boolean | null
-          keys: Json
-          updated_at?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string | null
-          endpoint?: string
-          id?: string
-          is_active?: boolean | null
-          keys?: Json
-          updated_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       qa_image_coverage_log: {
         Row: {
           critico_count: number
@@ -35729,6 +40555,7 @@ export type Database = {
           sample: Json | null
           sem_normalizacao_count: number
         }
+        ComputedFields: never
         Insert: {
           critico_count: number
           id?: never
@@ -35766,6 +40593,7 @@ export type Database = {
           table_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cache_hit?: boolean
           count_mode?: string | null
@@ -35831,6 +40659,7 @@ export type Database = {
           updated_at: string
           viewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_email?: string | null
           client_name?: string | null
@@ -35877,41 +40706,52 @@ export type Database = {
         }
         Relationships: []
       }
-      quote_commercial_rules: {
+      quote_client_sends: {
         Row: {
-          default_discount_percent: number
+          canal: string
+          evento_id: string | null
           id: string
-          min_order_mode: string
-          min_order_value: number
-          singleton: boolean
-          updated_at: string
-          updated_by: string | null
+          organization_id: string
+          quote_id: string | null
+          quote_number: string
+          sent_at: string
+          sent_by: string
         }
+        ComputedFields: never
         Insert: {
-          default_discount_percent?: number
+          canal: string
+          evento_id?: string | null
           id?: string
-          min_order_mode?: string
-          min_order_value?: number
-          singleton?: boolean
-          updated_at?: string
-          updated_by?: string | null
+          organization_id: string
+          quote_id?: string | null
+          quote_number: string
+          sent_at?: string
+          sent_by: string
         }
         Update: {
-          default_discount_percent?: number
+          canal?: string
+          evento_id?: string | null
           id?: string
-          min_order_mode?: string
-          min_order_value?: number
-          singleton?: boolean
-          updated_at?: string
-          updated_by?: string | null
+          organization_id?: string
+          quote_id?: string | null
+          quote_number?: string
+          sent_at?: string
+          sent_by?: string
         }
         Relationships: [
           {
-            foreignKeyName: "quote_commercial_rules_updated_by_fkey"
-            columns: ["updated_by"]
+            foreignKeyName: "quote_client_sends_organization_id_fkey"
+            columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["user_id"]
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_client_sends_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -35926,6 +40766,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -35948,36 +40789,37 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "quote_comments_parent_quote_fkey"
+            columns: ["parent_id", "quote_id"]
+            isOneToOne: false
+            referencedRelation: "quote_comments"
+            referencedColumns: ["id", "quote_id"]
+          },
+          {
             foreignKeyName: "quote_comments_quote_id_fkey"
             columns: ["quote_id"]
             isOneToOne: false
             referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "quote_comments_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
         ]
       }
       quote_drafts: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           last_saved_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           id?: string
           last_saved_at?: string | null
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           last_saved_at?: string | null
           user_id?: string
@@ -35997,6 +40839,7 @@ export type Database = {
           quote_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -36052,6 +40895,7 @@ export type Database = {
           updated_at: string
           width_cm: number | null
         }
+        ComputedFields: never
         Insert: {
           area_cm2?: number | null
           colors_count?: number
@@ -36140,6 +40984,7 @@ export type Database = {
           unit_price: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           artwork_urls?: Json | null
           bitrix_product_id?: string | null
@@ -36235,6 +41080,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "quote_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "quote_items_product_id_fkey"
@@ -36360,6 +41212,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "quote_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "quote_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -36527,7 +41393,28 @@ export type Database = {
             foreignKeyName: "quote_items_product_variant_id_fkey"
             columns: ["product_variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "quote_items_product_variant_id_fkey"
+            columns: ["product_variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "quote_items_product_variant_id_fkey"
+            columns: ["product_variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "quote_items_product_variant_id_fkey"
+            columns: ["product_variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -36599,6 +41486,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "quote_items_selected_packaging_id_fkey"
+            columns: ["selected_packaging_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "quote_items_selected_packaging_id_fkey"
@@ -36724,6 +41618,20 @@ export type Database = {
             columns: ["selected_packaging_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "quote_items_selected_packaging_id_fkey"
+            columns: ["selected_packaging_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "quote_items_selected_packaging_id_fkey"
+            columns: ["selected_packaging_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -36895,7 +41803,7 @@ export type Database = {
           internal_notes: string | null
           is_active: boolean | null
           is_default: boolean | null
-          items: Json
+          items: NonNullable<Json>
           name: string
           notes: string | null
           payment_method: string | null
@@ -36908,6 +41816,7 @@ export type Database = {
           usage_count: number | null
           validity_days: number | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -36920,7 +41829,7 @@ export type Database = {
           internal_notes?: string | null
           is_active?: boolean | null
           is_default?: boolean | null
-          items?: Json
+          items?: NonNullable<Json>
           name: string
           notes?: string | null
           payment_method?: string | null
@@ -36945,7 +41854,7 @@ export type Database = {
           internal_notes?: string | null
           is_active?: boolean | null
           is_default?: boolean | null
-          items?: Json
+          items?: NonNullable<Json>
           name?: string
           notes?: string | null
           payment_method?: string | null
@@ -36967,16 +41876,17 @@ export type Database = {
           created_by: string | null
           id: string
           quote_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           version_number: number
         }
+        ComputedFields: never
         Insert: {
           change_summary?: string | null
           created_at?: string | null
           created_by?: string | null
           id?: string
           quote_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           version_number: number
         }
         Update: {
@@ -36985,7 +41895,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           quote_id?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           version_number?: number
         }
         Relationships: [
@@ -37067,6 +41977,7 @@ export type Database = {
           view_count: number | null
           viewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           approval_token?: string | null
           approved_at?: string | null
@@ -37219,6 +42130,13 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
           {
+            foreignKeyName: "quotes_crm_deal_id_fkey"
+            columns: ["crm_deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "quotes_issuer_company_id_fkey"
             columns: ["issuer_company_id"]
             isOneToOne: false
@@ -37261,6 +42179,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean | null
           cor?: string | null
@@ -37300,6 +42219,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean | null
           created_at?: string | null
@@ -37341,6 +42261,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           product_id: string
@@ -37355,6 +42276,103 @@ export type Database = {
         }
         Relationships: []
       }
+      regras_tarefa: {
+        Row: {
+          ativa: boolean
+          atualizado_em: string
+          campos_travados: string[]
+          chave_negocio: string | null
+          chave_regra: string | null
+          checklist_modelo: NonNullable<Json>
+          coluna_id: string | null
+          conclusao: string
+          condicao: NonNullable<Json>
+          criado_em: string
+          descricao_modelo: string | null
+          evento: string
+          evento_conclusao: string | null
+          id: string
+          nome: string
+          prazo_campo: string | null
+          prioridade: string
+          quadro_id: string | null
+          responsavel: NonNullable<Json>
+          sistema: string
+          sla_horas_uteis: number | null
+          time_id: string
+          tipo: string
+          titulo_modelo: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativa?: boolean
+          atualizado_em?: string
+          campos_travados?: string[]
+          chave_negocio?: string | null
+          chave_regra?: string | null
+          checklist_modelo?: NonNullable<Json>
+          coluna_id?: string | null
+          conclusao?: string
+          condicao?: NonNullable<Json>
+          criado_em?: string
+          descricao_modelo?: string | null
+          evento: string
+          evento_conclusao?: string | null
+          id?: string
+          nome: string
+          prazo_campo?: string | null
+          prioridade?: string
+          quadro_id?: string | null
+          responsavel?: NonNullable<Json>
+          sistema: string
+          sla_horas_uteis?: number | null
+          time_id: string
+          tipo: string
+          titulo_modelo: string
+        }
+        Update: {
+          ativa?: boolean
+          atualizado_em?: string
+          campos_travados?: string[]
+          chave_negocio?: string | null
+          chave_regra?: string | null
+          checklist_modelo?: NonNullable<Json>
+          coluna_id?: string | null
+          conclusao?: string
+          condicao?: NonNullable<Json>
+          criado_em?: string
+          descricao_modelo?: string | null
+          evento?: string
+          evento_conclusao?: string | null
+          id?: string
+          nome?: string
+          prazo_campo?: string | null
+          prioridade?: string
+          quadro_id?: string | null
+          responsavel?: NonNullable<Json>
+          sistema?: string
+          sla_horas_uteis?: number | null
+          time_id?: string
+          tipo?: string
+          titulo_modelo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regras_tarefa_coluna_id_fkey"
+            columns: ["coluna_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_colunas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regras_tarefa_quadro_id_fkey"
+            columns: ["quadro_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_quadros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       request_rate_limits: {
         Row: {
           blocked_until: string | null
@@ -37366,6 +42384,7 @@ export type Database = {
           updated_at: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           blocked_until?: string | null
           created_at?: string
@@ -37407,6 +42426,7 @@ export type Database = {
           user_id: string
           user_role: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           endpoint?: string | null
@@ -37462,6 +42482,7 @@ export type Database = {
           success_count: number
           total_items: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dry_run?: boolean
@@ -37511,6 +42532,7 @@ export type Database = {
           user_email: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           created_at?: string
@@ -37548,6 +42570,7 @@ export type Database = {
           permission_code: string
           role: Database["public"]["Enums"]["app_role"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -37577,6 +42600,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -37609,6 +42633,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achieved_at?: string | null
           created_at?: string
@@ -37651,7 +42676,7 @@ export type Database = {
           color: string | null
           created_at: string | null
           description: string | null
-          filter_config: Json
+          filter_config: NonNullable<Json>
           icon: string | null
           id: string
           is_default: boolean | null
@@ -37659,12 +42684,13 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           color?: string | null
           created_at?: string | null
           description?: string | null
-          filter_config: Json
+          filter_config: NonNullable<Json>
           icon?: string | null
           id?: string
           is_default?: boolean | null
@@ -37677,7 +42703,7 @@ export type Database = {
           color?: string | null
           created_at?: string | null
           description?: string | null
-          filter_config?: Json
+          filter_config?: NonNullable<Json>
           icon?: string | null
           id?: string
           is_default?: boolean | null
@@ -37687,18 +42713,56 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_stock_views: {
+        Row: {
+          created_at: string
+          description: string | null
+          filters: NonNullable<Json>
+          id: string
+          is_pinned: boolean
+          name: string
+          updated_at: string
+          use_count: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          filters?: NonNullable<Json>
+          id?: string
+          is_pinned?: boolean
+          name: string
+          updated_at?: string
+          use_count?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          filters?: NonNullable<Json>
+          id?: string
+          is_pinned?: boolean
+          name?: string
+          updated_at?: string
+          use_count?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       saved_trends_views: {
         Row: {
           created_at: string
-          filters: Json
+          filters: NonNullable<Json>
           id: string
           name: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           name: string
           updated_at?: string
@@ -37706,7 +42770,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           name?: string
           updated_at?: string
@@ -37729,6 +42793,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_to: string
@@ -37767,6 +42832,7 @@ export type Database = {
           reason: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by: string
@@ -37796,6 +42862,7 @@ export type Database = {
           tables_lovable: number
           tables_oficial: number
         }
+        ComputedFields: never
         Insert: {
           error_message?: string | null
           has_drift: boolean
@@ -37830,6 +42897,7 @@ export type Database = {
           data_type: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           baseline_label?: string
           captured_at?: string
@@ -37855,6 +42923,7 @@ export type Database = {
           reason: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string
@@ -37876,9 +42945,9 @@ export type Database = {
       schema_signature_drift_log: {
         Row: {
           baseline_label: string | null
-          columns_added: Json
-          columns_removed: Json
-          columns_retyped: Json
+          columns_added: NonNullable<Json>
+          columns_removed: NonNullable<Json>
+          columns_retyped: NonNullable<Json>
           has_drift: boolean
           id: string
           n_added: number
@@ -37888,11 +42957,12 @@ export type Database = {
           tables_added: string[]
           tables_removed: string[]
         }
+        ComputedFields: never
         Insert: {
           baseline_label?: string | null
-          columns_added?: Json
-          columns_removed?: Json
-          columns_retyped?: Json
+          columns_added?: NonNullable<Json>
+          columns_removed?: NonNullable<Json>
+          columns_retyped?: NonNullable<Json>
           has_drift?: boolean
           id?: string
           n_added?: number
@@ -37904,9 +42974,9 @@ export type Database = {
         }
         Update: {
           baseline_label?: string | null
-          columns_added?: Json
-          columns_removed?: Json
-          columns_retyped?: Json
+          columns_added?: NonNullable<Json>
+          columns_removed?: NonNullable<Json>
+          columns_retyped?: NonNullable<Json>
           has_drift?: boolean
           id?: string
           n_added?: number
@@ -37928,6 +42998,7 @@ export type Database = {
           seller_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -37948,337 +43019,24 @@ export type Database = {
         }
         Relationships: []
       }
-      search_queries: {
+      secd_execute_revoked: {
         Row: {
-          clicked_product_id: string | null
-          created_at: string | null
-          filters_applied: Json | null
-          id: string
-          query: string
-          results_count: number | null
-          user_id: string | null
+          motivo: string
+          nome: string
+          revogado_em: string
         }
+        ComputedFields: never
         Insert: {
-          clicked_product_id?: string | null
-          created_at?: string | null
-          filters_applied?: Json | null
-          id?: string
-          query: string
-          results_count?: number | null
-          user_id?: string | null
+          motivo?: string
+          nome: string
+          revogado_em?: string
         }
         Update: {
-          clicked_product_id?: string | null
-          created_at?: string | null
-          filters_applied?: Json | null
-          id?: string
-          query?: string
-          results_count?: number | null
-          user_id?: string | null
+          motivo?: string
+          nome?: string
+          revogado_em?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "products_with_materials"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_cf_image_remediation"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_dimensions_source_divergence"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_kit_max_quantity"
-            referencedColumns: ["kit_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_kit_with_components"
-            referencedColumns: ["kit_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_product_active_badge"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_product_tokens"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_product_videos_cdn"
-            referencedColumns: ["prod_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_complete"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_dimensions_audit"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_images_summary"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_kit_builder"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_missing_primary_image"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_name_audit"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_pending_images"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_public_test"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_with_tags"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_without_images"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_without_video"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_site_products_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_variants_with_commemorative_dates"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "v_xbz_ficha_parse_queue"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_active_products_missing_gold_images"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_packagings_catalog"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_color_category_links"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_commemorative_dates"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_notebook_complete"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_packaging_options"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_ai_status"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_by_date"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_commercial_packing"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_min_quantity"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_packaging_info"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_pending_variants"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_seo_status"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_thermal_status"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_with_properties"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_produtos_sem_ncm"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_qa_products_missing_images"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_thermal_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "search_queries_clicked_product_id_fkey"
-            columns: ["clicked_product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_xbz_produtos_sem_imagem"
-            referencedColumns: ["product_id"]
-          },
-        ]
+        Relationships: []
       }
       secret_rotation_log: {
         Row: {
@@ -38291,6 +43049,7 @@ export type Database = {
           rotated_by: string | null
           secret_name: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           id?: string
@@ -38318,15 +43077,16 @@ export type Database = {
           created_at: string
           description: string | null
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
           setting_key: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -38334,7 +43094,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           setting_key?: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -38357,6 +43117,7 @@ export type Database = {
           sort_order: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cart_id: string
           color_hex?: string | null
@@ -38414,6 +43175,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           company_location?: string | null
@@ -38455,8 +43217,8 @@ export type Database = {
           set_by: string | null
           updated_at: string
           user_id: string
-          uses_default: boolean
         }
+        ComputedFields: never
         Insert: {
           approval_required_above?: number | null
           approval_required_above_amount?: number | null
@@ -38467,7 +43229,6 @@ export type Database = {
           set_by?: string | null
           updated_at?: string
           user_id: string
-          uses_default?: boolean
         }
         Update: {
           approval_required_above?: number | null
@@ -38479,7 +43240,6 @@ export type Database = {
           set_by?: string | null
           updated_at?: string
           user_id?: string
-          uses_default?: boolean
         }
         Relationships: [
           {
@@ -38498,51 +43258,6 @@ export type Database = {
           },
         ]
       }
-      seo_audit_log: {
-        Row: {
-          audit_trigger: string | null
-          audited_at: string | null
-          entity_id: string
-          entity_type: string
-          id: string
-          issues: Json | null
-          meta_snapshot: Json | null
-          passed_checks: Json | null
-          previous_score: number | null
-          seo_score: number
-          suggestions: Json | null
-          warnings: Json | null
-        }
-        Insert: {
-          audit_trigger?: string | null
-          audited_at?: string | null
-          entity_id: string
-          entity_type: string
-          id?: string
-          issues?: Json | null
-          meta_snapshot?: Json | null
-          passed_checks?: Json | null
-          previous_score?: number | null
-          seo_score: number
-          suggestions?: Json | null
-          warnings?: Json | null
-        }
-        Update: {
-          audit_trigger?: string | null
-          audited_at?: string | null
-          entity_id?: string
-          entity_type?: string
-          id?: string
-          issues?: Json | null
-          meta_snapshot?: Json | null
-          passed_checks?: Json | null
-          previous_score?: number | null
-          seo_score?: number
-          suggestions?: Json | null
-          warnings?: Json | null
-        }
-        Relationships: []
-      }
       seo_redirects: {
         Row: {
           created_at: string | null
@@ -38558,6 +43273,7 @@ export type Database = {
           source_path: string
           target_path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -38609,6 +43325,7 @@ export type Database = {
           updated_at: string
           wall_thickness_mm: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -38616,9 +43333,9 @@ export type Database = {
           empty_weight_g?: number
           fill_factor?: number
           id?: string
-          inner_height_cm?: number | null
-          inner_length_cm?: number | null
-          inner_width_cm?: number | null
+          inner_height_cm?: never
+          inner_length_cm?: never
+          inner_width_cm?: never
           is_active?: boolean
           max_weight_g: number
           name: string
@@ -38636,9 +43353,9 @@ export type Database = {
           empty_weight_g?: number
           fill_factor?: number
           id?: string
-          inner_height_cm?: number | null
-          inner_length_cm?: number | null
-          inner_width_cm?: number | null
+          inner_height_cm?: never
+          inner_length_cm?: never
+          inner_width_cm?: never
           is_active?: boolean
           max_weight_g?: number
           name?: string
@@ -38655,19 +43372,20 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          personalizations: Json
-          product_data: Json
+          personalizations: NonNullable<Json>
+          product_data: NonNullable<Json>
           quantity: number
           title: string
           updated_at: string
           user_id: string
           wizard_step: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          personalizations?: Json
-          product_data?: Json
+          personalizations?: NonNullable<Json>
+          product_data?: NonNullable<Json>
           quantity?: number
           title?: string
           updated_at?: string
@@ -38677,8 +43395,8 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          personalizations?: Json
-          product_data?: Json
+          personalizations?: NonNullable<Json>
+          product_data?: NonNullable<Json>
           quantity?: number
           title?: string
           updated_at?: string
@@ -38705,6 +43423,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           category_id?: number | null
@@ -38717,7 +43436,7 @@ export type Database = {
           last_scraped_at?: string | null
           name: string
           products_found?: number | null
-          site_url?: string | null
+          site_url?: never
           slug: string
           status?: string
           updated_at?: string
@@ -38734,7 +43453,7 @@ export type Database = {
           last_scraped_at?: string | null
           name?: string
           products_found?: number | null
-          site_url?: string | null
+          site_url?: never
           slug?: string
           status?: string
           updated_at?: string
@@ -38762,6 +43481,7 @@ export type Database = {
           updated_at: string
           validated: boolean
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           confidence?: string
@@ -38775,7 +43495,7 @@ export type Database = {
           search_req_id?: number | null
           search_status?: string | null
           site_id?: number | null
-          site_url?: string | null
+          site_url?: never
           slug?: string | null
           source?: string
           supplier_id: string
@@ -38795,7 +43515,7 @@ export type Database = {
           search_req_id?: number | null
           search_status?: string | null
           site_id?: number | null
-          site_url?: string | null
+          site_url?: never
           slug?: string | null
           source?: string
           supplier_id?: string
@@ -38809,6 +43529,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sm_site_url_map_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "sm_site_url_map_supplier_id_fkey"
@@ -38854,51 +43581,6 @@ export type Database = {
           },
         ]
       }
-      sm_worker_partitions: {
-        Row: {
-          completed_at: string | null
-          created_at: string | null
-          id: number
-          invocation_count: number | null
-          last_invocation_at: string | null
-          started_at: string | null
-          status: string | null
-          total_errors: number | null
-          total_images: number | null
-          total_skus: number | null
-          total_uploaded: number | null
-          worker_id: number
-        }
-        Insert: {
-          completed_at?: string | null
-          created_at?: string | null
-          id?: number
-          invocation_count?: number | null
-          last_invocation_at?: string | null
-          started_at?: string | null
-          status?: string | null
-          total_errors?: number | null
-          total_images?: number | null
-          total_skus?: number | null
-          total_uploaded?: number | null
-          worker_id: number
-        }
-        Update: {
-          completed_at?: string | null
-          created_at?: string | null
-          id?: number
-          invocation_count?: number | null
-          last_invocation_at?: string | null
-          started_at?: string | null
-          status?: string | null
-          total_errors?: number | null
-          total_images?: number | null
-          total_skus?: number | null
-          total_uploaded?: number | null
-          worker_id?: number
-        }
-        Relationships: []
-      }
       smoke_test_runs: {
         Row: {
           details: string | null
@@ -38909,6 +43591,7 @@ export type Database = {
           test_category: string | null
           test_name: string
         }
+        ComputedFields: never
         Insert: {
           details?: string | null
           duration_ms?: number | null
@@ -38929,6 +43612,77 @@ export type Database = {
         }
         Relationships: []
       }
+      spot_catalog_absent_log: {
+        Row: {
+          action: string
+          detected_at: string
+          id: number
+          run_id: string
+          supplier_reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          detected_at?: string
+          id?: number
+          run_id: string
+          supplier_reference: string
+        }
+        Update: {
+          action?: string
+          detected_at?: string
+          id?: number
+          run_id?: string
+          supplier_reference?: string
+        }
+        Relationships: []
+      }
+      spot_catalog_collect_log: {
+        Row: {
+          bytes_received: number | null
+          error_message: string | null
+          finished_at: string | null
+          http_status: number | null
+          id: number
+          items_count: number | null
+          net_request_id: number | null
+          phase: string
+          result: Json | null
+          run_id: string | null
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          bytes_received?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          http_status?: number | null
+          id?: number
+          items_count?: number | null
+          net_request_id?: number | null
+          phase: string
+          result?: Json | null
+          run_id?: string | null
+          started_at?: string
+          status: string
+        }
+        Update: {
+          bytes_received?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          http_status?: number | null
+          id?: number
+          items_count?: number | null
+          net_request_id?: number | null
+          phase?: string
+          result?: Json | null
+          run_id?: string | null
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       spot_health_log: {
         Row: {
           active_products: number | null
@@ -38944,6 +43698,7 @@ export type Database = {
           products_with_main: number | null
           total_images: number | null
         }
+        ComputedFields: never
         Insert: {
           active_products?: number | null
           cf_ready_videos?: number | null
@@ -38974,6 +43729,52 @@ export type Database = {
         }
         Relationships: []
       }
+      spot_stock_collect_log: {
+        Row: {
+          bronze_written: number | null
+          bytes_received: number | null
+          error_message: string | null
+          finished_at: string | null
+          http_status: number | null
+          id: number
+          import_result: Json | null
+          items_count: number | null
+          net_request_id: number | null
+          phase: string
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          bronze_written?: number | null
+          bytes_received?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          http_status?: number | null
+          id?: number
+          import_result?: Json | null
+          items_count?: number | null
+          net_request_id?: number | null
+          phase: string
+          started_at?: string
+          status: string
+        }
+        Update: {
+          bronze_written?: number | null
+          bytes_received?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          http_status?: number | null
+          id?: number
+          import_result?: Json | null
+          items_count?: number | null
+          net_request_id?: number | null
+          phase?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       spot_typecode_map: {
         Row: {
           canonical_code: string
@@ -38981,6 +43782,7 @@ export type Database = {
           created_at: string | null
           legacy_code: string
         }
+        ComputedFields: never
         Insert: {
           canonical_code: string
           canonical_type: string
@@ -39009,6 +43811,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action?: Database["public"]["Enums"]["step_up_action"] | null
           challenge_id?: string | null
@@ -39054,6 +43857,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: Database["public"]["Enums"]["step_up_action"]
           attempts?: number
@@ -39101,6 +43905,7 @@ export type Database = {
           token_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: Database["public"]["Enums"]["step_up_action"]
           challenge_id: string
@@ -39125,7 +43930,15 @@ export type Database = {
           token_hash?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "step_up_tokens_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "step_up_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stock_daily_summary: {
         Row: {
@@ -39153,6 +43966,7 @@ export type Database = {
           variant_id: string
           variant_supplier_source_id: string
         }
+        ComputedFields: never
         Insert: {
           cost_price_close?: number | null
           cost_price_open?: number | null
@@ -39229,6 +44043,13 @@ export type Database = {
             foreignKeyName: "stock_daily_summary_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "stock_daily_summary_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -39349,6 +44170,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "stock_daily_summary_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "stock_daily_summary_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -39523,6 +44358,13 @@ export type Database = {
             foreignKeyName: "stock_daily_summary_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_daily_summary_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -39572,7 +44414,28 @@ export type Database = {
             foreignKeyName: "stock_daily_summary_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "stock_daily_summary_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_daily_summary_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_daily_summary_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -39633,6 +44496,177 @@ export type Database = {
           },
         ]
       }
+      stock_notes: {
+        Row: {
+          created_at: string
+          created_by: string
+          deleted_at: string | null
+          id: string
+          is_pinned: boolean
+          note: string
+          supplier_id: string | null
+          updated_at: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          deleted_at?: string | null
+          id?: string
+          is_pinned?: boolean
+          note: string
+          supplier_id?: string | null
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          deleted_at?: string | null
+          id?: string
+          is_pinned?: boolean
+          note?: string
+          supplier_id?: string | null
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_mapping_gaps"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packaging_suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_category_coverage"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_color_mappings"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_products_raw_status"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_variant_sale_prices_public"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "vw_orphan_active_variants"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_availability"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_notes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "vw_variant_sale_prices"
+            referencedColumns: ["variant_id"]
+          },
+        ]
+      }
       stock_snapshots: {
         Row: {
           captured_at: string
@@ -39656,22 +44690,23 @@ export type Database = {
           variant_id: string
           variant_supplier_source_id: string
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           change_type?: string
-          cost_price_delta?: number | null
+          cost_price_delta?: never
           cost_price_new?: number | null
           cost_price_old?: number | null
           id?: never
           product_id: string
-          stock_main_delta?: number | null
+          stock_main_delta?: never
           stock_main_new?: number | null
           stock_main_old?: number | null
-          stock_other_delta?: number | null
+          stock_other_delta?: never
           stock_other_new?: number | null
           stock_other_old?: number | null
-          stock_total_new?: number | null
-          stock_total_old?: number | null
+          stock_total_new?: never
+          stock_total_old?: never
           supplier_branch_id?: string | null
           supplier_id: string
           sync_source?: string | null
@@ -39681,19 +44716,19 @@ export type Database = {
         Update: {
           captured_at?: string
           change_type?: string
-          cost_price_delta?: number | null
+          cost_price_delta?: never
           cost_price_new?: number | null
           cost_price_old?: number | null
           id?: never
           product_id?: string
-          stock_main_delta?: number | null
+          stock_main_delta?: never
           stock_main_new?: number | null
           stock_main_old?: number | null
-          stock_other_delta?: number | null
+          stock_other_delta?: never
           stock_other_new?: number | null
           stock_other_old?: number | null
-          stock_total_new?: number | null
-          stock_total_old?: number | null
+          stock_total_new?: never
+          stock_total_old?: never
           supplier_branch_id?: string | null
           supplier_id?: string
           sync_source?: string | null
@@ -39721,6 +44756,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "stock_snapshots_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "stock_snapshots_product_id_fkey"
@@ -39846,6 +44888,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "stock_snapshots_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "stock_snapshots_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -40020,6 +45076,13 @@ export type Database = {
             foreignKeyName: "stock_snapshots_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "stock_snapshots_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -40069,7 +45132,28 @@ export type Database = {
             foreignKeyName: "stock_snapshots_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "stock_snapshots_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_snapshots_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "stock_snapshots_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -40130,6 +45214,79 @@ export type Database = {
           },
         ]
       }
+      stock_snapshots_archive: {
+        Row: {
+          archived_at: string
+          captured_at: string
+          change_type: string
+          cost_price_delta: number | null
+          cost_price_new: number | null
+          cost_price_old: number | null
+          id: number
+          product_id: string
+          stock_main_delta: number | null
+          stock_main_new: number | null
+          stock_main_old: number | null
+          stock_other_delta: number | null
+          stock_other_new: number | null
+          stock_other_old: number | null
+          stock_total_new: number | null
+          stock_total_old: number | null
+          supplier_branch_id: string | null
+          supplier_id: string
+          sync_source: string | null
+          variant_id: string
+          variant_supplier_source_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string
+          captured_at: string
+          change_type: string
+          cost_price_delta?: number | null
+          cost_price_new?: number | null
+          cost_price_old?: number | null
+          id: number
+          product_id: string
+          stock_main_delta?: number | null
+          stock_main_new?: number | null
+          stock_main_old?: number | null
+          stock_other_delta?: number | null
+          stock_other_new?: number | null
+          stock_other_old?: number | null
+          stock_total_new?: number | null
+          stock_total_old?: number | null
+          supplier_branch_id?: string | null
+          supplier_id: string
+          sync_source?: string | null
+          variant_id: string
+          variant_supplier_source_id: string
+        }
+        Update: {
+          archived_at?: string
+          captured_at?: string
+          change_type?: string
+          cost_price_delta?: number | null
+          cost_price_new?: number | null
+          cost_price_old?: number | null
+          id?: number
+          product_id?: string
+          stock_main_delta?: number | null
+          stock_main_new?: number | null
+          stock_main_old?: number | null
+          stock_other_delta?: number | null
+          stock_other_new?: number | null
+          stock_other_old?: number | null
+          stock_total_new?: number | null
+          stock_total_old?: number | null
+          supplier_branch_id?: string | null
+          supplier_id?: string
+          sync_source?: string | null
+          variant_id?: string
+          variant_supplier_source_id?: string
+        }
+        Relationships: []
+      }
       supplier_attribute_definitions: {
         Row: {
           api_attribute_key: string
@@ -40151,6 +45308,7 @@ export type Database = {
           updated_at: string | null
           value_count: number | null
         }
+        ComputedFields: never
         Insert: {
           api_attribute_key: string
           api_attribute_name?: string | null
@@ -40205,6 +45363,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_attribute_definitions_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_attribute_definitions_supplier_id_fkey"
@@ -40278,6 +45443,7 @@ export type Database = {
           tax_regime: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           branch_code?: string | null
@@ -40344,6 +45510,13 @@ export type Database = {
             foreignKeyName: "supplier_branches_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "supplier_branches_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -40388,6 +45561,7 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
+          ignorar_na_categorizacao: boolean
           level: number | null
           parent_code: string | null
           raw_data: Json | null
@@ -40395,9 +45569,11 @@ export type Database = {
           supplier_id: string | null
           supplier_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
+          ignorar_na_categorizacao?: boolean
           level?: number | null
           parent_code?: string | null
           raw_data?: Json | null
@@ -40408,6 +45584,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string
+          ignorar_na_categorizacao?: boolean
           level?: number | null
           parent_code?: string | null
           raw_data?: Json | null
@@ -40422,6 +45599,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_categories_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_categories_supplier_id_fkey"
@@ -40475,6 +45659,7 @@ export type Database = {
           id: string
           supplier_category_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           confidence?: number | null
@@ -40583,6 +45768,7 @@ export type Database = {
           supplier_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           api_color_id?: string | null
           api_description?: string | null
@@ -40656,6 +45842,13 @@ export type Database = {
             foreignKeyName: "supplier_colors_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "supplier_colors_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -40706,12 +45899,13 @@ export type Database = {
           location: string | null
           max_stitches: number | null
           product_reference: string
-          raw_data: Json
+          raw_data: NonNullable<Json>
           service_code: string | null
           supplier_id: string
           table_code: string | null
           table_max_area_cm2: number | null
         }
+        ComputedFields: never
         Insert: {
           component?: string | null
           handling_cost?: number | null
@@ -40721,7 +45915,7 @@ export type Database = {
           location?: string | null
           max_stitches?: number | null
           product_reference: string
-          raw_data: Json
+          raw_data: NonNullable<Json>
           service_code?: string | null
           supplier_id: string
           table_code?: string | null
@@ -40736,7 +45930,7 @@ export type Database = {
           location?: string | null
           max_stitches?: number | null
           product_reference?: string
-          raw_data?: Json
+          raw_data?: NonNullable<Json>
           service_code?: string | null
           supplier_id?: string
           table_code?: string | null
@@ -40754,7 +45948,7 @@ export type Database = {
           imported_at: string
           process_errors: Json | null
           processed_at: string | null
-          raw_data: Json
+          raw_data: NonNullable<Json>
           source_channel: string
           status: Database["public"]["Enums"]["supplier_raw_status"]
           supplier_id: string
@@ -40762,8 +45956,9 @@ export type Database = {
           table_code_option: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          content_hash?: string
+          content_hash?: never
           created_at?: string
           customization_type?: string | null
           id?: string
@@ -40771,7 +45966,7 @@ export type Database = {
           imported_at?: string
           process_errors?: Json | null
           processed_at?: string | null
-          raw_data: Json
+          raw_data: NonNullable<Json>
           source_channel?: string
           status?: Database["public"]["Enums"]["supplier_raw_status"]
           supplier_id: string
@@ -40780,7 +45975,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          content_hash?: string
+          content_hash?: never
           created_at?: string
           customization_type?: string | null
           id?: string
@@ -40788,7 +45983,7 @@ export type Database = {
           imported_at?: string
           process_errors?: Json | null
           processed_at?: string | null
-          raw_data?: Json
+          raw_data?: NonNullable<Json>
           source_channel?: string
           status?: Database["public"]["Enums"]["supplier_raw_status"]
           supplier_id?: string
@@ -40810,6 +46005,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_customization_raw_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_customization_raw_supplier_id_fkey"
@@ -40873,6 +46075,7 @@ export type Database = {
           transform_type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -40919,6 +46122,13 @@ export type Database = {
             foreignKeyName: "supplier_field_mappings_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "supplier_field_mappings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -40959,88 +46169,148 @@ export type Database = {
           },
         ]
       }
-      supplier_field_priority: {
+      supplier_freshness_alert_log: {
         Row: {
-          condition_config: Json | null
-          created_at: string | null
-          id: string
-          is_active: boolean | null
-          priority: number
+          aberto_em: string
+          atraso_horas: number | null
+          canal: string
+          falhas: number | null
+          id: number
+          mensagem: string
+          resolvido_em: string | null
+          severidade: string
+          situacao: string
           supplier_id: string
-          target_field: string
-          target_table: string
+          ultima_confirmacao_em: string
+          ultimo_dado_novo_em: string | null
         }
+        ComputedFields: never
         Insert: {
-          condition_config?: Json | null
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          priority: number
+          aberto_em?: string
+          atraso_horas?: number | null
+          canal: string
+          falhas?: number | null
+          id?: never
+          mensagem: string
+          resolvido_em?: string | null
+          severidade: string
+          situacao: string
           supplier_id: string
-          target_field: string
-          target_table: string
+          ultima_confirmacao_em?: string
+          ultimo_dado_novo_em?: string | null
         }
         Update: {
-          condition_config?: Json | null
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          priority?: number
+          aberto_em?: string
+          atraso_horas?: number | null
+          canal?: string
+          falhas?: number | null
+          id?: never
+          mensagem?: string
+          resolvido_em?: string | null
+          severidade?: string
+          situacao?: string
           supplier_id?: string
-          target_field?: string
-          target_table?: string
+          ultima_confirmacao_em?: string
+          ultimo_dado_novo_em?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "supplier_field_priority_supplier_id_fkey"
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "supplier_field_priority_supplier_id_fkey"
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "supplier_field_priority_supplier_id_fkey"
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "vw_category_mapping_gaps"
             referencedColumns: ["supplier_id"]
           },
           {
-            foreignKeyName: "supplier_field_priority_supplier_id_fkey"
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "vw_packaging_suppliers"
             referencedColumns: ["supplier_id"]
           },
           {
-            foreignKeyName: "supplier_field_priority_supplier_id_fkey"
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "vw_supplier_category_coverage"
             referencedColumns: ["supplier_id"]
           },
           {
-            foreignKeyName: "supplier_field_priority_supplier_id_fkey"
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "vw_supplier_color_mappings"
             referencedColumns: ["supplier_id"]
           },
           {
-            foreignKeyName: "supplier_field_priority_supplier_id_fkey"
+            foreignKeyName: "supplier_freshness_alert_log_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "vw_supplier_products_raw_status"
             referencedColumns: ["supplier_id"]
           },
         ]
+      }
+      supplier_freshness_config: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          canal: string
+          honesto_desde: string
+          ignorar_fornecedores: string[]
+          limite_atrasado_horas: number
+          limite_falhas: number | null
+          limite_parado_horas: number
+          observacao: string | null
+          severidade_parado: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          canal: string
+          honesto_desde?: string
+          ignorar_fornecedores?: string[]
+          limite_atrasado_horas: number
+          limite_falhas?: number | null
+          limite_parado_horas: number
+          observacao?: string | null
+          severidade_parado?: string
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          canal?: string
+          honesto_desde?: string
+          ignorar_fornecedores?: string[]
+          limite_atrasado_horas?: number
+          limite_falhas?: number | null
+          limite_parado_horas?: number
+          observacao?: string | null
+          severidade_parado?: string
+        }
+        Relationships: []
       }
       supplier_import_batches: {
         Row: {
@@ -41059,6 +46329,7 @@ export type Database = {
           variants_imported: number | null
           variants_updated: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           error_log?: Json | null
@@ -41098,6 +46369,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_import_batches_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_import_batches_supplier_id_fkey"
@@ -41154,6 +46432,7 @@ export type Database = {
           supplier_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           api_material_group?: string | null
           api_material_key: string
@@ -41181,6 +46460,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_materials_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_materials_supplier_id_fkey"
@@ -41243,6 +46529,7 @@ export type Database = {
           unit_price: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           created_at?: string | null
@@ -41308,6 +46595,13 @@ export type Database = {
             foreignKeyName: "supplier_packagings_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "supplier_packagings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -41362,7 +46656,7 @@ export type Database = {
           process_errors: Json | null
           processed_at: string | null
           product_id: string | null
-          raw_data: Json
+          raw_data: NonNullable<Json>
           site_attempts: number
           site_data: Json | null
           site_enqueued_at: string | null
@@ -41389,12 +46683,13 @@ export type Database = {
           updated_at: string
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           content_hash: string
           created_at?: string
           id?: string
-          images_processed?: boolean | null
+          images_processed?: never
           images_status?: Database["public"]["Enums"]["supplier_raw_status"]
           import_batch_id?: string | null
           imported_at?: string
@@ -41402,7 +46697,7 @@ export type Database = {
           process_errors?: Json | null
           processed_at?: string | null
           product_id?: string | null
-          raw_data: Json
+          raw_data: NonNullable<Json>
           site_attempts?: number
           site_data?: Json | null
           site_enqueued_at?: string | null
@@ -41436,7 +46731,7 @@ export type Database = {
           content_hash?: string
           created_at?: string
           id?: string
-          images_processed?: boolean | null
+          images_processed?: never
           images_status?: Database["public"]["Enums"]["supplier_raw_status"]
           import_batch_id?: string | null
           imported_at?: string
@@ -41444,7 +46739,7 @@ export type Database = {
           process_errors?: Json | null
           processed_at?: string | null
           product_id?: string | null
-          raw_data?: Json
+          raw_data?: NonNullable<Json>
           site_attempts?: number
           site_data?: Json | null
           site_enqueued_at?: string | null
@@ -41501,6 +46796,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "supplier_products_raw_product_id_fkey"
@@ -41626,6 +46928,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -41793,6 +47109,13 @@ export type Database = {
             foreignKeyName: "supplier_products_raw_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -41842,7 +47165,28 @@ export type Database = {
             foreignKeyName: "supplier_products_raw_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -41899,6 +47243,7 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           content_hash?: string | null
@@ -41919,8 +47264,9 @@ export type Database = {
         }
         Relationships: []
       }
-      supplier_products_raw_history_p2026_07: {
+      supplier_products_raw_history_archive: {
         Row: {
+          archived_at: string
           captured_at: string
           content_hash: string | null
           id: string
@@ -41929,16 +47275,19 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
-          captured_at?: string
+          archived_at?: string
+          captured_at: string
           content_hash?: string | null
-          id?: string
+          id: string
           raw_data?: Json | null
           raw_id?: string | null
           supplier_id?: string | null
           supplier_reference?: string | null
         }
         Update: {
+          archived_at?: string
           captured_at?: string
           content_hash?: string | null
           id?: string
@@ -41949,7 +47298,7 @@ export type Database = {
         }
         Relationships: []
       }
-      supplier_products_raw_history_p2026_08: {
+      supplier_products_raw_history_default: {
         Row: {
           captured_at: string
           content_hash: string | null
@@ -41959,6 +47308,7 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           content_hash?: string | null
@@ -41989,6 +47339,7 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           content_hash?: string | null
@@ -42019,6 +47370,7 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           content_hash?: string | null
@@ -42049,6 +47401,7 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           content_hash?: string | null
@@ -42079,6 +47432,7 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           content_hash?: string | null
@@ -42109,6 +47463,348 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_02: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_03: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_04: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_05: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_06: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_07: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_08: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_09: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_10: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_11: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Update: {
+          captured_at?: string
+          content_hash?: string | null
+          id?: string
+          raw_data?: Json | null
+          raw_id?: string | null
+          supplier_id?: string | null
+          supplier_reference?: string | null
+        }
+        Relationships: []
+      }
+      supplier_products_raw_history_p2027_12: {
+        Row: {
+          captured_at: string
+          content_hash: string | null
+          id: string
+          raw_data: Json | null
+          raw_id: string | null
+          supplier_id: string | null
+          supplier_reference: string | null
+        }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           content_hash?: string | null
@@ -42142,6 +47838,7 @@ export type Database = {
           supplier_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           created_at?: string | null
@@ -42173,6 +47870,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_property_mappings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_property_mappings_supplier_id_fkey"
@@ -42238,13 +47942,14 @@ export type Database = {
           updated_at: string
           variant_id: string
         }
+        ComputedFields: never
         Insert: {
           actual_date?: string | null
           actual_quantity?: number | null
           arrival_snapshot_id?: number | null
           created_at?: string
-          delay_days?: number | null
-          fulfillment_ratio?: number | null
+          delay_days?: never
+          fulfillment_ratio?: never
           id?: string
           observed_at: string
           promised_date: string
@@ -42262,8 +47967,8 @@ export type Database = {
           actual_quantity?: number | null
           arrival_snapshot_id?: number | null
           created_at?: string
-          delay_days?: number | null
-          fulfillment_ratio?: number | null
+          delay_days?: never
+          fulfillment_ratio?: never
           id?: string
           observed_at?: string
           promised_date?: string
@@ -42295,6 +48000,7 @@ export type Database = {
           use_origin_country: boolean | null
           variant_name_template: string | null
         }
+        ComputedFields: never
         Insert: {
           auto_sync_enabled?: boolean | null
           created_at?: string | null
@@ -42334,6 +48040,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_settings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: true
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_settings_supplier_id_fkey"
@@ -42392,6 +48105,7 @@ export type Database = {
           supplier_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -42423,6 +48137,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_sub_brands_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_sub_brands_supplier_id_fkey"
@@ -42479,6 +48200,7 @@ export type Database = {
           supplier_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string
@@ -42571,6 +48293,7 @@ export type Database = {
           target_unit: string
           unit_type: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -42602,6 +48325,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_unit_conversions_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_unit_conversions_supplier_id_fkey"
@@ -42660,6 +48390,7 @@ export type Database = {
           target_value: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           display_value?: string | null
@@ -42691,6 +48422,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_value_mappings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_value_mappings_supplier_id_fkey"
@@ -42754,6 +48492,7 @@ export type Database = {
           supplier_name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           allowed_formats?: string[] | null
           created_at?: string | null
@@ -42835,6 +48574,7 @@ export type Database = {
           updated_at: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           address?: string | null
@@ -42933,42 +48673,6 @@ export type Database = {
           },
         ]
       }
-      system_changelog: {
-        Row: {
-          category: string
-          description: string | null
-          executed_at: string
-          executed_by: string | null
-          id: string
-          impact: string | null
-          metadata: Json | null
-          step_number: number
-          title: string
-        }
-        Insert: {
-          category: string
-          description?: string | null
-          executed_at?: string
-          executed_by?: string | null
-          id?: string
-          impact?: string | null
-          metadata?: Json | null
-          step_number: number
-          title: string
-        }
-        Update: {
-          category?: string
-          description?: string | null
-          executed_at?: string
-          executed_by?: string | null
-          id?: string
-          impact?: string | null
-          metadata?: Json | null
-          step_number?: number
-          title?: string
-        }
-        Relationships: []
-      }
       system_documentation: {
         Row: {
           atualizado_em: string | null
@@ -42980,6 +48684,7 @@ export type Database = {
           relaciona_com: string[] | null
           tabela: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string | null
           criado_em?: string | null
@@ -43002,6 +48707,40 @@ export type Database = {
         }
         Relationships: []
       }
+      system_error_logs: {
+        Row: {
+          created_at: string
+          error_message: string
+          function_name: string
+          id: string
+          metadata: Json | null
+          severity: string | null
+          stack_trace: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_message: string
+          function_name: string
+          id?: string
+          metadata?: Json | null
+          severity?: string | null
+          stack_trace?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error_message?: string
+          function_name?: string
+          id?: string
+          metadata?: Json | null
+          severity?: string | null
+          stack_trace?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       system_kill_switches: {
         Row: {
           enabled: boolean
@@ -43012,6 +48751,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           legacy_message?: string | null
@@ -43038,21 +48778,22 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
           updated_at?: string
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           description?: string | null
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -43103,6 +48844,7 @@ export type Database = {
           validade_fim: string | null
           validade_inicio: string | null
         }
+        ComputedFields: never
         Insert: {
           area_maxima_cm2?: number | null
           area_maxima_texto?: string | null
@@ -43113,7 +48855,7 @@ export type Database = {
           cobra_por_pontos?: boolean
           cobra_queima_forno?: boolean
           cobra_termo_transferencia?: boolean
-          codigo?: string | null
+          codigo?: never
           codigo_curto?: string | null
           codigo_tabela: string
           created_at?: string | null
@@ -43135,7 +48877,7 @@ export type Database = {
           max_cores?: number | null
           max_pontos?: number | null
           nome?: string | null
-          nome_grupo?: string | null
+          nome_grupo?: never
           opcoes_modificadores?: Json | null
           ordem_exibicao?: number
           preco_maximo_unitario?: number | null
@@ -43159,7 +48901,7 @@ export type Database = {
           cobra_por_pontos?: boolean
           cobra_queima_forno?: boolean
           cobra_termo_transferencia?: boolean
-          codigo?: string | null
+          codigo?: never
           codigo_curto?: string | null
           codigo_tabela?: string
           created_at?: string | null
@@ -43181,7 +48923,7 @@ export type Database = {
           max_cores?: number | null
           max_pontos?: number | null
           nome?: string | null
-          nome_grupo?: string | null
+          nome_grupo?: never
           opcoes_modificadores?: Json | null
           ordem_exibicao?: number
           preco_maximo_unitario?: number | null
@@ -43228,6 +48970,7 @@ export type Database = {
           tabela_preco_gravacao_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           altura_max?: number | null
           altura_min?: number | null
@@ -43288,6 +49031,7 @@ export type Database = {
           updated_at: string | null
           usage_count: number | null
         }
+        ComputedFields: never
         Insert: {
           color_hex?: string | null
           created_at?: string | null
@@ -43322,6 +49066,948 @@ export type Database = {
           },
         ]
       }
+      tarefa_anexos: {
+        Row: {
+          caminho: string
+          criado_em: string
+          enviado_por_id: string
+          hash_sha256: string | null
+          id: string
+          nome: string | null
+          tamanho_bytes: number | null
+          tarefa_id: string
+          tipo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          caminho: string
+          criado_em?: string
+          enviado_por_id: string
+          hash_sha256?: string | null
+          id?: string
+          nome?: string | null
+          tamanho_bytes?: number | null
+          tarefa_id: string
+          tipo?: string | null
+        }
+        Update: {
+          caminho?: string
+          criado_em?: string
+          enviado_por_id?: string
+          hash_sha256?: string | null
+          id?: string
+          nome?: string | null
+          tamanho_bytes?: number | null
+          tarefa_id?: string
+          tipo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_anexos_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_carteira: {
+        Row: {
+          atualizado_em: string
+          origem_evento_id: string | null
+          singu_empresa_id: string
+          transferida_em: string
+          vendedor_colaborador_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          origem_evento_id?: string | null
+          singu_empresa_id: string
+          transferida_em: string
+          vendedor_colaborador_id?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          origem_evento_id?: string | null
+          singu_empresa_id?: string
+          transferida_em?: string
+          vendedor_colaborador_id?: string | null
+        }
+        Relationships: []
+      }
+      tarefa_checklist: {
+        Row: {
+          feito: boolean
+          feito_em: string | null
+          feito_por_id: string | null
+          id: string
+          item: string
+          obrigatorio: boolean
+          posicao: number
+          tarefa_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feito?: boolean
+          feito_em?: string | null
+          feito_por_id?: string | null
+          id?: string
+          item: string
+          obrigatorio?: boolean
+          posicao?: number
+          tarefa_id: string
+        }
+        Update: {
+          feito?: boolean
+          feito_em?: string | null
+          feito_por_id?: string | null
+          id?: string
+          item?: string
+          obrigatorio?: boolean
+          posicao?: number
+          tarefa_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_checklist_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_colunas: {
+        Row: {
+          ativo: boolean
+          id: string
+          limite_cartoes: number | null
+          nome: string
+          posicao: number
+          quadro_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          id?: string
+          limite_cartoes?: number | null
+          nome: string
+          posicao?: number
+          quadro_id: string
+          status: string
+        }
+        Update: {
+          ativo?: boolean
+          id?: string
+          limite_cartoes?: number | null
+          nome?: string
+          posicao?: number
+          quadro_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_colunas_quadro_id_fkey"
+            columns: ["quadro_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_quadros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_comentarios: {
+        Row: {
+          autor_id: string | null
+          autor_tipo: string
+          criado_em: string
+          id: string
+          mencoes: string[]
+          robo_id: string | null
+          tarefa_id: string
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          autor_tipo?: string
+          criado_em?: string
+          id?: string
+          mencoes?: string[]
+          robo_id?: string | null
+          tarefa_id: string
+          texto: string
+        }
+        Update: {
+          autor_id?: string | null
+          autor_tipo?: string
+          criado_em?: string
+          id?: string
+          mencoes?: string[]
+          robo_id?: string | null
+          tarefa_id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_comentarios_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_config: {
+        Row: {
+          atualizado_em: string
+          chave: string
+          descricao: string | null
+          valor: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          chave: string
+          descricao?: string | null
+          valor: NonNullable<Json>
+        }
+        Update: {
+          atualizado_em?: string
+          chave?: string
+          descricao?: string | null
+          valor?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      tarefa_eventos: {
+        Row: {
+          autor_id: string | null
+          criado_em: string
+          dados: NonNullable<Json>
+          seq: number
+          tarefa_id: string
+          tipo: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          criado_em?: string
+          dados?: NonNullable<Json>
+          seq?: never
+          tarefa_id: string
+          tipo: string
+          versao: number
+        }
+        Update: {
+          autor_id?: string | null
+          criado_em?: string
+          dados?: NonNullable<Json>
+          seq?: never
+          tarefa_id?: string
+          tipo?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_eventos_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_feriados: {
+        Row: {
+          atualizado_em: string
+          cidade: string | null
+          data: string
+          dp_feriado_id: string | null
+          id: string
+          nome: string | null
+          origem: string | null
+          removido_em: string | null
+          uf: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          cidade?: string | null
+          data: string
+          dp_feriado_id?: string | null
+          id?: string
+          nome?: string | null
+          origem?: string | null
+          removido_em?: string | null
+          uf?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          cidade?: string | null
+          data?: string
+          dp_feriado_id?: string | null
+          id?: string
+          nome?: string | null
+          origem?: string | null
+          removido_em?: string | null
+          uf?: string | null
+        }
+        Relationships: []
+      }
+      tarefa_inbox: {
+        Row: {
+          dados: NonNullable<Json>
+          evento_id: string
+          origem: string | null
+          processado_em: string | null
+          recebido_em: string
+          resultado: Json | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          dados?: NonNullable<Json>
+          evento_id: string
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          resultado?: Json | null
+          tipo: string
+        }
+        Update: {
+          dados?: NonNullable<Json>
+          evento_id?: string
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          resultado?: Json | null
+          tipo?: string
+        }
+        Relationships: []
+      }
+      tarefa_modelos_aviso: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por_id: string | null
+          ativo: boolean
+          canal: string
+          criado_em: string
+          id: string
+          nome: string
+          sistema: string
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por_id?: string | null
+          ativo?: boolean
+          canal?: string
+          criado_em?: string
+          id?: string
+          nome: string
+          sistema: string
+          texto: string
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por_id?: string | null
+          ativo?: boolean
+          canal?: string
+          criado_em?: string
+          id?: string
+          nome?: string
+          sistema?: string
+          texto?: string
+        }
+        Relationships: []
+      }
+      tarefa_motivos_cancelamento: {
+        Row: {
+          ativo: boolean
+          criado_em: string
+          id: string
+          motivo: string
+          posicao: number
+          quadro_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          criado_em?: string
+          id?: string
+          motivo: string
+          posicao?: number
+          quadro_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          criado_em?: string
+          id?: string
+          motivo?: string
+          posicao?: number
+          quadro_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_motivos_cancelamento_quadro_id_fkey"
+            columns: ["quadro_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_quadros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_papeis_vagos: {
+        Row: {
+          aberta_em: string
+          escopo: string
+          fechada_em: string | null
+          papel: string
+          sistema: string | null
+          tarefa_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          aberta_em?: string
+          escopo: string
+          fechada_em?: string | null
+          papel: string
+          sistema?: string | null
+          tarefa_id: string
+        }
+        Update: {
+          aberta_em?: string
+          escopo?: string
+          fechada_em?: string | null
+          papel?: string
+          sistema?: string | null
+          tarefa_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_papeis_vagos_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: true
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_quadros: {
+        Row: {
+          ativo: boolean
+          cargo_id: string | null
+          criado_em: string
+          departamento_id: string | null
+          distribuicao: string
+          exigir_resultado: string
+          id: string
+          limite_por_pessoa: number | null
+          nome: string
+          posicao: number
+          sistema: string
+          slug: string | null
+          time_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          cargo_id?: string | null
+          criado_em?: string
+          departamento_id?: string | null
+          distribuicao?: string
+          exigir_resultado?: string
+          id?: string
+          limite_por_pessoa?: number | null
+          nome: string
+          posicao?: number
+          sistema: string
+          slug?: string | null
+          time_id: string
+          tipo?: string
+        }
+        Update: {
+          ativo?: boolean
+          cargo_id?: string | null
+          criado_em?: string
+          departamento_id?: string | null
+          distribuicao?: string
+          exigir_resultado?: string
+          id?: string
+          limite_por_pessoa?: number | null
+          nome?: string
+          posicao?: number
+          sistema?: string
+          slug?: string | null
+          time_id?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      tarefa_robo_execucoes: {
+        Row: {
+          chave_unica: string
+          criado_em: string
+          dados: NonNullable<Json>
+          gatilho: string
+          id: string
+          profundidade: number
+          proxima_em: string
+          robo_id: string
+          robo_versao: number
+          status: string
+          tarefa_alerta_id: string | null
+          tarefa_id: string
+          tentativas: number
+          terminada_em: string | null
+          ultimo_erro: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          chave_unica: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          gatilho: string
+          id?: string
+          profundidade?: number
+          proxima_em?: string
+          robo_id: string
+          robo_versao: number
+          status?: string
+          tarefa_alerta_id?: string | null
+          tarefa_id: string
+          tentativas?: number
+          terminada_em?: string | null
+          ultimo_erro?: string | null
+        }
+        Update: {
+          chave_unica?: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          gatilho?: string
+          id?: string
+          profundidade?: number
+          proxima_em?: string
+          robo_id?: string
+          robo_versao?: number
+          status?: string
+          tarefa_alerta_id?: string | null
+          tarefa_id?: string
+          tentativas?: number
+          terminada_em?: string | null
+          ultimo_erro?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_robo_execucoes_robo_id_fkey"
+            columns: ["robo_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_robos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefa_robo_execucoes_tarefa_alerta_id_fkey"
+            columns: ["tarefa_alerta_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefa_robo_execucoes_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_robo_passos: {
+        Row: {
+          acao: string | null
+          criado_em: string
+          detalhe: NonNullable<Json>
+          erro: string | null
+          execucao_id: string
+          id: number
+          ordem: number
+          status: string
+          tentativa: number
+        }
+        ComputedFields: never
+        Insert: {
+          acao?: string | null
+          criado_em?: string
+          detalhe?: NonNullable<Json>
+          erro?: string | null
+          execucao_id: string
+          id?: never
+          ordem: number
+          status: string
+          tentativa: number
+        }
+        Update: {
+          acao?: string | null
+          criado_em?: string
+          detalhe?: NonNullable<Json>
+          erro?: string | null
+          execucao_id?: string
+          id?: never
+          ordem?: number
+          status?: string
+          tentativa?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_robo_passos_execucao_id_fkey"
+            columns: ["execucao_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_robo_execucoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_robo_versoes: {
+        Row: {
+          dados: NonNullable<Json>
+          gravado_em: string
+          robo_id: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          dados: NonNullable<Json>
+          gravado_em?: string
+          robo_id: string
+          versao: number
+        }
+        Update: {
+          dados?: NonNullable<Json>
+          gravado_em?: string
+          robo_id?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_robo_versoes_robo_id_fkey"
+            columns: ["robo_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_robos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_robos: {
+        Row: {
+          acoes: NonNullable<Json>
+          ativo: boolean
+          atualizado_em: string
+          campo: string | null
+          chave_negocio: string | null
+          coluna_id: string | null
+          condicao: NonNullable<Json>
+          criado_em: string
+          evento: string | null
+          gatilho: string
+          id: string
+          nome: string
+          quadro_id: string | null
+          regra_id: string | null
+          sistema: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          acoes: NonNullable<Json>
+          ativo?: boolean
+          atualizado_em?: string
+          campo?: string | null
+          chave_negocio?: string | null
+          coluna_id?: string | null
+          condicao?: NonNullable<Json>
+          criado_em?: string
+          evento?: string | null
+          gatilho: string
+          id?: string
+          nome: string
+          quadro_id?: string | null
+          regra_id?: string | null
+          sistema: string
+          versao?: number
+        }
+        Update: {
+          acoes?: NonNullable<Json>
+          ativo?: boolean
+          atualizado_em?: string
+          campo?: string | null
+          chave_negocio?: string | null
+          coluna_id?: string | null
+          condicao?: NonNullable<Json>
+          criado_em?: string
+          evento?: string | null
+          gatilho?: string
+          id?: string
+          nome?: string
+          quadro_id?: string | null
+          regra_id?: string | null
+          sistema?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefa_robos_coluna_id_fkey"
+            columns: ["coluna_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_colunas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefa_robos_quadro_id_fkey"
+            columns: ["quadro_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_quadros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefa_robos_regra_id_fkey"
+            columns: ["regra_id"]
+            isOneToOne: false
+            referencedRelation: "regras_tarefa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tarefa_rodizio_posicao: {
+        Row: {
+          atualizado_em: string
+          chave: string
+          ultimo_colaborador_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          chave: string
+          ultimo_colaborador_id?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          chave?: string
+          ultimo_colaborador_id?: string | null
+        }
+        Relationships: []
+      }
+      tarefa_times_dp: {
+        Row: {
+          atualizado_em: string
+          dp_departamento: string
+          time_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          dp_departamento: string
+          time_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          dp_departamento?: string
+          time_id?: string
+        }
+        Relationships: []
+      }
+      tarefas: {
+        Row: {
+          avisado_em: string | null
+          campos_travados: string[]
+          chave_idempotencia: string | null
+          coluna_id: string | null
+          coluna_retida_id: string | null
+          compra_id: string | null
+          concluida_em: string | null
+          conclusao: string
+          created_at: string
+          criado_por_id: string | null
+          cronometro_iniciado_em: string | null
+          descricao: string | null
+          estimativa_minutos: number | null
+          etiquetas: string[]
+          evento_conclusao: string | null
+          fim_previsto: string | null
+          id: string
+          iniciada_em: string | null
+          inicio_previsto: string | null
+          item_id: string | null
+          lembrar_em: string | null
+          motivo_cancelamento: string | null
+          motivo_espera: string | null
+          origem_evento: string | null
+          origem_evento_id: string | null
+          os_id: string | null
+          pedido_id: string | null
+          posicao: number
+          prazo: string | null
+          prioridade: string
+          quadro_id: string | null
+          recurso_id: string | null
+          ref_id: string | null
+          ref_tipo: string | null
+          regra_id: string | null
+          responsavel_id: string | null
+          responsavel_origem: string | null
+          resultado: string | null
+          sistema: string
+          sla_horas_uteis: number | null
+          status: string
+          status_mudou_em: string
+          tarefa_mae_id: string | null
+          tarefa_mae_sistema: string | null
+          tempo_gasto_minutos: number
+          time_id: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          avisado_em?: string | null
+          campos_travados?: string[]
+          chave_idempotencia?: string | null
+          coluna_id?: string | null
+          coluna_retida_id?: string | null
+          compra_id?: string | null
+          concluida_em?: string | null
+          conclusao?: string
+          created_at?: string
+          criado_por_id?: string | null
+          cronometro_iniciado_em?: string | null
+          descricao?: string | null
+          estimativa_minutos?: number | null
+          etiquetas?: string[]
+          evento_conclusao?: string | null
+          fim_previsto?: string | null
+          id?: string
+          iniciada_em?: string | null
+          inicio_previsto?: string | null
+          item_id?: string | null
+          lembrar_em?: string | null
+          motivo_cancelamento?: string | null
+          motivo_espera?: string | null
+          origem_evento?: string | null
+          origem_evento_id?: string | null
+          os_id?: string | null
+          pedido_id?: string | null
+          posicao?: number
+          prazo?: string | null
+          prioridade?: string
+          quadro_id?: string | null
+          recurso_id?: string | null
+          ref_id?: string | null
+          ref_tipo?: string | null
+          regra_id?: string | null
+          responsavel_id?: string | null
+          responsavel_origem?: string | null
+          resultado?: string | null
+          sistema: string
+          sla_horas_uteis?: number | null
+          status?: string
+          status_mudou_em?: string
+          tarefa_mae_id?: string | null
+          tarefa_mae_sistema?: string | null
+          tempo_gasto_minutos?: number
+          time_id?: string | null
+          tipo?: string
+          titulo: string
+          updated_at?: string
+          versao?: number
+        }
+        Update: {
+          avisado_em?: string | null
+          campos_travados?: string[]
+          chave_idempotencia?: string | null
+          coluna_id?: string | null
+          coluna_retida_id?: string | null
+          compra_id?: string | null
+          concluida_em?: string | null
+          conclusao?: string
+          created_at?: string
+          criado_por_id?: string | null
+          cronometro_iniciado_em?: string | null
+          descricao?: string | null
+          estimativa_minutos?: number | null
+          etiquetas?: string[]
+          evento_conclusao?: string | null
+          fim_previsto?: string | null
+          id?: string
+          iniciada_em?: string | null
+          inicio_previsto?: string | null
+          item_id?: string | null
+          lembrar_em?: string | null
+          motivo_cancelamento?: string | null
+          motivo_espera?: string | null
+          origem_evento?: string | null
+          origem_evento_id?: string | null
+          os_id?: string | null
+          pedido_id?: string | null
+          posicao?: number
+          prazo?: string | null
+          prioridade?: string
+          quadro_id?: string | null
+          recurso_id?: string | null
+          ref_id?: string | null
+          ref_tipo?: string | null
+          regra_id?: string | null
+          responsavel_id?: string | null
+          responsavel_origem?: string | null
+          resultado?: string | null
+          sistema?: string
+          sla_horas_uteis?: number | null
+          status?: string
+          status_mudou_em?: string
+          tarefa_mae_id?: string | null
+          tarefa_mae_sistema?: string | null
+          tempo_gasto_minutos?: number
+          time_id?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefas_coluna_id_fkey"
+            columns: ["coluna_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_colunas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefas_coluna_retida_id_fkey"
+            columns: ["coluna_retida_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_colunas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefas_quadro_id_fkey"
+            columns: ["quadro_id"]
+            isOneToOne: false
+            referencedRelation: "tarefa_quadros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefas_regra_id_fkey"
+            columns: ["regra_id"]
+            isOneToOne: false
+            referencedRelation: "regras_tarefa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       target_audiences: {
         Row: {
           category: string | null
@@ -43337,6 +50023,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           color_hex?: string | null
@@ -43386,6 +50073,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean | null
           codigo: string
@@ -43418,6 +50106,7 @@ export type Database = {
           totp_secret: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           backup_codes?: string[] | null
           created_at?: string
@@ -43434,36 +50123,6 @@ export type Database = {
           id?: string
           is_enabled?: boolean
           totp_secret?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      user_allowed_ips: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          ip_address: string
-          is_active: boolean
-          label: string | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          ip_address: string
-          is_active?: boolean
-          label?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          ip_address?: string
-          is_active?: boolean
-          label?: string | null
           user_id?: string
         }
         Relationships: []
@@ -43475,7 +50134,7 @@ export type Database = {
           created_at: string
           id: string
           is_public: boolean
-          items: Json
+          items: NonNullable<Json>
           name: string | null
           share_expires_at: string | null
           share_token: string | null
@@ -43483,13 +50142,14 @@ export type Database = {
           user_id: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_name?: string | null
           created_at?: string
           id?: string
           is_public?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           name?: string | null
           share_expires_at?: string | null
           share_token?: string | null
@@ -43503,7 +50163,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_public?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           name?: string | null
           share_expires_at?: string | null
           share_token?: string | null
@@ -43521,6 +50181,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -43556,6 +50217,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "user_favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "user_favorites_product_id_fkey"
@@ -43681,6 +50349,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "user_favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "user_favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -43839,39 +50521,6 @@ export type Database = {
           },
         ]
       }
-      user_filter_presets: {
-        Row: {
-          created_at: string | null
-          filters: Json
-          id: string
-          is_global: boolean | null
-          preset_name: string
-          updated_at: string | null
-          usage_count: number | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          filters: Json
-          id?: string
-          is_global?: boolean | null
-          preset_name: string
-          updated_at?: string | null
-          usage_count?: number | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string | null
-          filters?: Json
-          id?: string
-          is_global?: boolean | null
-          preset_name?: string
-          updated_at?: string | null
-          usage_count?: number | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       user_ip_allowlist: {
         Row: {
           created_at: string
@@ -43882,6 +50531,7 @@ export type Database = {
           label: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -43908,14 +50558,17 @@ export type Database = {
           device_name: string | null
           fingerprint: string
           id: string
+          is_trusted: boolean
           last_seen_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_name?: string | null
           fingerprint: string
           id?: string
+          is_trusted?: boolean
           last_seen_at?: string
           user_id: string
         }
@@ -43924,6 +50577,7 @@ export type Database = {
           device_name?: string | null
           fingerprint?: string
           id?: string
+          is_trusted?: boolean
           last_seen_at?: string
           user_id?: string
         }
@@ -43939,6 +50593,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -43971,6 +50626,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           completed_steps?: Json | null
@@ -44003,6 +50659,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           organization_id: string
@@ -44029,28 +50686,29 @@ export type Database = {
       }
       user_preferences: {
         Row: {
-          comparison_column_order: Json
-          comparison_weights: Json
+          comparison_column_order: NonNullable<Json>
+          comparison_weights: NonNullable<Json>
           created_at: string
-          filter_states: Json
+          filter_states: NonNullable<Json>
           id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          comparison_column_order?: Json
-          comparison_weights?: Json
+          comparison_column_order?: NonNullable<Json>
+          comparison_weights?: NonNullable<Json>
           created_at?: string
-          filter_states?: Json
+          filter_states?: NonNullable<Json>
           id?: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          comparison_column_order?: Json
-          comparison_weights?: Json
+          comparison_column_order?: NonNullable<Json>
+          comparison_weights?: NonNullable<Json>
           created_at?: string
-          filter_states?: Json
+          filter_states?: NonNullable<Json>
           id?: string
           updated_at?: string
           user_id?: string
@@ -44064,6 +50722,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted_by?: string | null
@@ -44098,6 +50757,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           history_type?: string
@@ -44130,6 +50790,7 @@ export type Database = {
           token_jti: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at?: string | null
           reason?: string | null
@@ -44158,6 +50819,7 @@ export type Database = {
           product_id: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           commemorative_date_id: string
           created_at?: string | null
@@ -44250,6 +50912,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "variant_commemorative_dates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "variant_commemorative_dates_product_id_fkey"
@@ -44375,6 +51044,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "variant_commemorative_dates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "variant_commemorative_dates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -44542,7 +51225,28 @@ export type Database = {
             foreignKeyName: "variant_commemorative_dates_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "variant_commemorative_dates_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "variant_commemorative_dates_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "variant_commemorative_dates_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -44641,6 +51345,8 @@ export type Database = {
           source: string | null
           stock_main_warehouse: number
           stock_other_warehouses: number
+          stock_reliability: string | null
+          stock_synced_at: string | null
           supplier_availability_status: string | null
           supplier_branch_id: string | null
           supplier_color_code: string | null
@@ -44648,6 +51354,7 @@ export type Database = {
           supplier_id: string
           supplier_images: Json | null
           supplier_ipi_rate: number | null
+          supplier_product_id: string | null
           supplier_sku: string | null
           supplier_thumbnail: string | null
           supplier_videos: Json | null
@@ -44657,6 +51364,7 @@ export type Database = {
           variant_id: string
           your_price: number | null
         }
+        ComputedFields: never
         Insert: {
           cest?: string | null
           cfop?: string | null
@@ -44708,6 +51416,8 @@ export type Database = {
           source?: string | null
           stock_main_warehouse?: number
           stock_other_warehouses?: number
+          stock_reliability?: string | null
+          stock_synced_at?: string | null
           supplier_availability_status?: string | null
           supplier_branch_id?: string | null
           supplier_color_code?: string | null
@@ -44715,6 +51425,7 @@ export type Database = {
           supplier_id: string
           supplier_images?: Json | null
           supplier_ipi_rate?: number | null
+          supplier_product_id?: string | null
           supplier_sku?: string | null
           supplier_thumbnail?: string | null
           supplier_videos?: Json | null
@@ -44775,6 +51486,8 @@ export type Database = {
           source?: string | null
           stock_main_warehouse?: number
           stock_other_warehouses?: number
+          stock_reliability?: string | null
+          stock_synced_at?: string | null
           supplier_availability_status?: string | null
           supplier_branch_id?: string | null
           supplier_color_code?: string | null
@@ -44782,6 +51495,7 @@ export type Database = {
           supplier_id?: string
           supplier_images?: Json | null
           supplier_ipi_rate?: number | null
+          supplier_product_id?: string | null
           supplier_sku?: string | null
           supplier_thumbnail?: string | null
           supplier_videos?: Json | null
@@ -44798,6 +51512,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "variant_stocks_supplier_id_fkey"
@@ -44852,7 +51573,28 @@ export type Database = {
             foreignKeyName: "variant_stocks_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -44921,6 +51663,7 @@ export type Database = {
           updated_at: string | null
           value_type: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string | null
@@ -44964,6 +51707,7 @@ export type Database = {
           value: string
           variation_type_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -45021,6 +51765,7 @@ export type Database = {
           youtube_id: string
           youtube_url: string
         }
+        ComputedFields: never
         Insert: {
           cloudflare_duration_seconds?: number | null
           cloudflare_embed?: string | null
@@ -45079,6 +51824,7 @@ export type Database = {
           sup: string
           yid: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string | null
           cur_h?: number | null
@@ -45121,6 +51867,7 @@ export type Database = {
           name_en: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           autoplay?: boolean | null
           category?: string
@@ -45175,6 +51922,7 @@ export type Database = {
           video_id: string
           width_px: number | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           cloudflare_video_id?: string | null
@@ -45222,6 +51970,7 @@ export type Database = {
           variant_name: string | null
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -45244,6 +51993,25 @@ export type Database = {
         }
         Relationships: []
       }
+      view_gate_backup: {
+        Row: {
+          def_original: string
+          gate_applied_at: string
+          view_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          def_original: string
+          gate_applied_at?: string
+          view_name: string
+        }
+        Update: {
+          def_original?: string
+          gate_applied_at?: string
+          view_name?: string
+        }
+        Relationships: []
+      }
       visual_search_feedback: {
         Row: {
           created_at: string
@@ -45257,6 +52025,7 @@ export type Database = {
           search_terms: Json | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feedback_notes?: string | null
@@ -45295,6 +52064,7 @@ export type Database = {
           transcript: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -45322,25 +52092,32 @@ export type Database = {
       webhook_deliveries: {
         Row: {
           attempt: number
+          attempted_at: string | null
           delivered_at: string
           error_message: string | null
           event: string
           id: string
+          idempotency_key: string | null
           payload: Json | null
           payload_hash: string | null
+          replay_of: string | null
           response_body_truncated: string | null
           status_code: number | null
           success: boolean
           webhook_id: string
         }
+        ComputedFields: never
         Insert: {
           attempt?: number
+          attempted_at?: string | null
           delivered_at?: string
           error_message?: string | null
           event: string
           id?: string
+          idempotency_key?: never
           payload?: Json | null
           payload_hash?: string | null
+          replay_of?: string | null
           response_body_truncated?: string | null
           status_code?: number | null
           success?: boolean
@@ -45348,18 +52125,28 @@ export type Database = {
         }
         Update: {
           attempt?: number
+          attempted_at?: string | null
           delivered_at?: string
           error_message?: string | null
           event?: string
           id?: string
+          idempotency_key?: never
           payload?: Json | null
           payload_hash?: string | null
+          replay_of?: string | null
           response_body_truncated?: string | null
           status_code?: number | null
           success?: boolean
           webhook_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_replay_of_fkey"
+            columns: ["replay_of"]
+            isOneToOne: false
+            referencedRelation: "webhook_deliveries"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "webhook_deliveries_webhook_id_fkey"
             columns: ["webhook_id"]
@@ -45375,6 +52162,7 @@ export type Database = {
           payload_hash: string
           webhook_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string | null
           payload_hash: string
@@ -45413,6 +52201,7 @@ export type Database = {
           source: string | null
           success: boolean | null
         }
+        ComputedFields: never
         Insert: {
           attempt?: number | null
           direction?: string | null
@@ -45468,6 +52257,7 @@ export type Database = {
           target_url: string
           trigger_event: string
         }
+        ComputedFields: never
         Insert: {
           correlation_key?: string | null
           created_at?: string
@@ -45523,11 +52313,12 @@ export type Database = {
           id: string
           max_attempts: number
           next_attempt_at: string
-          payload: Json
+          payload: NonNullable<Json>
           sent_at: string | null
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -45536,7 +52327,7 @@ export type Database = {
           id?: string
           max_attempts?: number
           next_attempt_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           sent_at?: string | null
           status?: string
           updated_at?: string
@@ -45549,7 +52340,7 @@ export type Database = {
           id?: string
           max_attempts?: number
           next_attempt_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           sent_at?: string | null
           status?: string
           updated_at?: string
@@ -45565,6 +52356,7 @@ export type Database = {
           request_timestamp: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -45588,6 +52380,8 @@ export type Database = {
           action_url: string | null
           category: string
           created_at: string
+          dispatch_claim_expires_at: string | null
+          dispatched_at: string | null
           id: string
           idempotency_key: string | null
           is_read: boolean
@@ -45598,10 +52392,13 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action_url?: string | null
           category?: string
           created_at?: string
+          dispatch_claim_expires_at?: string | null
+          dispatched_at?: string | null
           id?: string
           idempotency_key?: string | null
           is_read?: boolean
@@ -45616,6 +52413,8 @@ export type Database = {
           action_url?: string | null
           category?: string
           created_at?: string
+          dispatch_claim_expires_at?: string | null
+          dispatched_at?: string | null
           id?: string
           idempotency_key?: string | null
           is_read?: boolean
@@ -45659,6 +52458,7 @@ export type Database = {
           uploaded_at: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cf_custom_id?: string | null
           cf_filename?: string | null
@@ -45732,6 +52532,7 @@ export type Database = {
           staging_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           cf_custom_id: string
           created_at?: string
@@ -45768,6 +52569,7 @@ export type Database = {
           payload: Json | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cache_key?: string | null
           created_at?: string | null
@@ -45810,6 +52612,7 @@ export type Database = {
           total_revenue: number | null
           with_discount_count: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "quotes_organization_id_fkey"
@@ -45837,6 +52640,7 @@ export type Database = {
           sort_path: number[] | null
           tree_structure: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       category_icons: {
@@ -45847,6 +52651,7 @@ export type Database = {
           id: string | null
           is_active: boolean | null
         }
+        ComputedFields: never
         Insert: {
           category_name?: string | null
           description?: string | null
@@ -45861,6 +52666,52 @@ export type Database = {
           id?: string | null
           is_active?: boolean | null
         }
+        Relationships: []
+      }
+      evento_fila_motivos: {
+        Row: {
+          destino: string | null
+          mais_antiga: string | null
+          motivo: string | null
+          quantidade: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      evento_fila_saude: {
+        Row: {
+          ativo: boolean | null
+          com_erro: number | null
+          destino: string | null
+          idade_minutos: number | null
+          mortos: number | null
+          pendentes: number | null
+          sem_destino: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      evento_rota_entrada: {
+        Row: {
+          origem: string | null
+          testes_recebidos: number | null
+          ultimo_teste_recebido_em: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      evento_rota_saude: {
+        Row: {
+          ativo: boolean | null
+          destino: string | null
+          situacao: string | null
+          ultima_entrega_real_em: string | null
+          ultimo_teste_em: string | null
+          ultimo_teste_entregue_em: string | null
+          ultimo_teste_erro: string | null
+          ultimo_teste_status: string | null
+        }
+        ComputedFields: never
         Relationships: []
       }
       materials_complete: {
@@ -45878,6 +52729,7 @@ export type Database = {
           products_count: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "material_types_organization_id_fkey"
@@ -45903,6 +52755,7 @@ export type Database = {
           total_variantes: number | null
           total_vss: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_material_group_stats: {
@@ -45915,6 +52768,7 @@ export type Database = {
           products_using: number | null
           total_materials: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_media_health: {
@@ -45929,6 +52783,7 @@ export type Database = {
           total_imagens: number | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_product_cards: {
@@ -45956,6 +52811,7 @@ export type Database = {
           total_stock: number | null
           variant_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_product_compositions: {
@@ -45967,6 +52823,7 @@ export type Database = {
           total_materials: number | null
           total_percentage: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_product_images_audit: {
@@ -46015,6 +52872,7 @@ export type Database = {
           variant_id: string | null
           width_px: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_images_color_id_fkey"
@@ -46064,6 +52922,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
@@ -46189,6 +53054,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -46356,7 +53235,28 @@ export type Database = {
             foreignKeyName: "product_images_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -46425,6 +53325,7 @@ export type Database = {
           total_restocked_30d: number | null
           turnover_score: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_stock_rupture_alert: {
@@ -46447,6 +53348,7 @@ export type Database = {
           variant_id: string | null
           vss_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_stock_velocity: {
@@ -46476,6 +53378,7 @@ export type Database = {
           variant_supplier_source_id: string | null
           velocity_trend: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_supplier_reliability: {
@@ -46499,6 +53402,7 @@ export type Database = {
           supplier_name: string | null
           total_promises: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       products_with_materials: {
@@ -46515,6 +53419,7 @@ export type Database = {
           product_name: string | null
           sort_order: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_organization_id_fkey"
@@ -46549,6 +53454,7 @@ export type Database = {
           url_foto: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: never
           categorias?: never
@@ -46616,6 +53522,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "supplier_products_raw_product_id_fkey"
@@ -46741,6 +53654,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -46908,7 +53835,28 @@ export type Database = {
             foreignKeyName: "supplier_products_raw_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "supplier_products_raw_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -46977,6 +53925,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_audit_cobertura_tecnicas: {
@@ -46997,6 +53946,7 @@ export type Database = {
           tabelas_ativas: number | null
           tabelas_inativas: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_audit_paradoxos_gravacao: {
@@ -47011,6 +53961,7 @@ export type Database = {
           produto_sku: string | null
           severidade: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_blurhash_coverage: {
@@ -47026,6 +53977,7 @@ export type Database = {
           source_supplier: string | null
           total_imagens: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_blurhash_summary: {
@@ -47043,6 +53995,7 @@ export type Database = {
           total: number | null
           webp_gif_pendentes: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_catalog_stats: {
@@ -47050,6 +54003,7 @@ export type Database = {
           total_suppliers: number | null
           total_variants: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_category_keywords: {
@@ -47060,6 +54014,7 @@ export type Database = {
           level: number | null
           token: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_cf_drift_dashboard: {
@@ -47086,6 +54041,7 @@ export type Database = {
           pi_verified_no_recon: number | null
           recon_total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_cf_image_remediation: {
@@ -47095,6 +54051,7 @@ export type Database = {
           product_id: string | null
           verified_active_imgs: number | null
         }
+        ComputedFields: never
         Insert: {
           active_imgs?: never
           primary_image_url?: string | null
@@ -47115,6 +54072,7 @@ export type Database = {
           n: number | null
           pct: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_color_coverage_monitor: {
@@ -47130,6 +54088,7 @@ export type Database = {
           variantes_com_imagem_linkada: number | null
           variantes_gap: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_color_nuances_public: {
@@ -47140,6 +54099,7 @@ export type Database = {
           slug: string | null
           sort_order: number | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string | null
@@ -47175,6 +54135,7 @@ export type Database = {
           target_audience: string | null
           variable_date_rule: string | null
         }
+        ComputedFields: never
         Insert: {
           campaign_start_days?: number | null
           category?: string | null
@@ -47231,6 +54192,7 @@ export type Database = {
           name: string | null
           slug: string | null
         }
+        ComputedFields: never
         Insert: {
           associated_colors?: never
           campaign_start_days?: number | null
@@ -47267,6 +54229,482 @@ export type Database = {
         }
         Relationships: []
       }
+      v_compras_catalogo: {
+        Row: {
+          color_code: string | null
+          color_hex: string | null
+          color_id: string | null
+          color_name: string | null
+          cost_price: number | null
+          image_url: string | null
+          ipi_rate: number | null
+          is_stockout: boolean | null
+          last_stock_update_at: string | null
+          lead_time_days: number | null
+          min_order_quantity: number | null
+          min_order_value: number | null
+          min_quantity: number | null
+          name: string | null
+          ncm_code: string | null
+          pim_product_id: string | null
+          pim_variant_id: string | null
+          price_freshness_threshold_days: number | null
+          price_updated_at: string | null
+          price_verified_at: string | null
+          sale_price: number | null
+          size_code: string | null
+          sku: string | null
+          sku_promo: string | null
+          stock_quantity: number | null
+          suggested_price: number | null
+          supplier_code: string | null
+          supplier_external_id: string | null
+          supplier_id: string | null
+          supplier_name: string | null
+          supplier_reference: string | null
+          updated_at: string | null
+          xbz_stock_reliability_text: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "color_variations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "vw_color_mapping"
+            referencedColumns: ["color_variation_id"]
+          },
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_color_mappings"
+            referencedColumns: ["promo_variation_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_mapping_gaps"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packaging_suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_category_coverage"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_color_mappings"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_products_raw_status"
+            referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
+      v_compras_precos_faixa: {
+        Row: {
+          component: string | null
+          currency: string | null
+          handling_cost: number | null
+          hotspot: string | null
+          location: string | null
+          max_stitches: number | null
+          pim_product_id: string | null
+          pim_variant_id: string | null
+          qty_max: number | null
+          qty_min: number | null
+          service_code: string | null
+          source: string | null
+          table_code: string | null
+          table_max_area_cm2: number | null
+          unit_cost: number | null
+          unit_price: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_customization_prices_product_id_fkey"
+            columns: ["pim_product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
+        ]
+      }
+      v_compras_precos_variante: {
+        Row: {
+          pim_product_id: string | null
+          pim_variant_id: string | null
+          qty_max: number | null
+          qty_min: number | null
+          source: string | null
+          tier: number | null
+          unit_cost: number | null
+          unit_price: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_connection_health: {
         Row: {
           active_conns: number | null
@@ -47278,6 +54716,7 @@ export type Database = {
           total_conns: number | null
           usage_pct: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_crm_callback_health: {
@@ -47289,6 +54728,7 @@ export type Database = {
           total: number | null
           with_error: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_db_health_audit: {
@@ -47298,6 +54738,7 @@ export type Database = {
           severidade: string | null
           total_issues: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_db_health_check: {
@@ -47314,6 +54755,7 @@ export type Database = {
           unindexed_fks_large_tables: number | null
           unused_indexes: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_dimensions_source_divergence: {
@@ -47335,6 +54777,7 @@ export type Database = {
           weight_g: number | null
           width_diff_cm: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -47342,6 +54785,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -47399,6 +54849,7 @@ export type Database = {
           total_emails_found: number | null
           total_phones_found: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_gravacao_cobertura: {
@@ -47414,6 +54865,7 @@ export type Database = {
           tecnica_nome: string | null
           total_areas_configuradas: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fk_oficial_grupo_tecnica"
@@ -47444,6 +54896,7 @@ export type Database = {
           sem_info: number | null
           total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_integration_credentials_metadata: {
@@ -47460,6 +54913,33 @@ export type Database = {
           secret_name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          credential_type?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          length?: number | null
+          masked_suffix?: string | null
+          provider?: string | null
+          secret_name?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          credential_type?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          length?: number | null
+          masked_suffix?: string | null
+          provider?: string | null
+          secret_name?: string | null
+          updated_at?: string | null
+        }
         Relationships: []
       }
       v_kill_switch_hits_summary: {
@@ -47474,6 +54954,7 @@ export type Database = {
           switch_name: string | null
           target: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kit_completeness_by_supplier: {
@@ -47490,6 +54971,7 @@ export type Database = {
           total_components: number | null
           truly_complete: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kit_component_complete: {
@@ -47540,6 +55022,7 @@ export type Database = {
           weight_g: number | null
           width_mm: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_kit_components_component_product_id_fkey"
@@ -47561,6 +55044,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_kit_components_component_product_id_fkey"
@@ -47686,6 +55176,20 @@ export type Database = {
             columns: ["component_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -47881,6 +55385,13 @@ export type Database = {
             foreignKeyName: "product_kit_components_kit_product_id_fkey"
             columns: ["kit_product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -48001,6 +55512,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -48187,6 +55712,7 @@ export type Database = {
           kit_product_id: string | null
           true_status: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_kit_components_component_type_code_fkey"
@@ -48222,6 +55748,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_kit_components_kit_product_id_fkey"
@@ -48347,6 +55880,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -48517,6 +56064,7 @@ export type Database = {
           with_image: number | null
           with_qualified_code: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kit_component_media_public: {
@@ -48530,6 +56078,7 @@ export type Database = {
           kit_product_id: string | null
           primary_image_url: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_kit_components_component_product_id_fkey"
@@ -48551,6 +56100,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_kit_components_component_product_id_fkey"
@@ -48676,6 +56232,20 @@ export type Database = {
             columns: ["component_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_component_product_id_fkey"
+            columns: ["component_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -48857,6 +56427,13 @@ export type Database = {
             foreignKeyName: "product_kit_components_kit_product_id_fkey"
             columns: ["kit_product_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
             referencedRelation: "v_dimensions_source_divergence"
             referencedColumns: ["id"]
           },
@@ -48977,6 +56554,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -49148,6 +56739,7 @@ export type Database = {
           shape: string | null
           technique_order: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "kit_component_print_areas_kit_component_id_fkey"
@@ -49212,6 +56804,7 @@ export type Database = {
           variant_id: string | null
           variant_sku: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_kit_components_color_id_fkey"
@@ -49268,6 +56861,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_kit_components_kit_product_id_fkey"
@@ -49393,6 +56993,20 @@ export type Database = {
             columns: ["kit_product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_kit_components_kit_product_id_fkey"
+            columns: ["kit_product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -49562,6 +57176,7 @@ export type Database = {
           supplier_name: string | null
           total_components: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kit_ficha_pipeline_health: {
@@ -49580,6 +57195,7 @@ export type Database = {
           staging_skipped: number | null
           staging_total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kit_max_quantity: {
@@ -49592,6 +57208,7 @@ export type Database = {
           max_kits_possiveis: number | null
           total_componentes: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kit_pipeline_health: {
@@ -49626,6 +57243,7 @@ export type Database = {
           total_kits: number | null
           total_tipos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kit_with_components: {
@@ -49654,6 +57272,7 @@ export type Database = {
           weight_g: number | null
           width_mm: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_media_statistics: {
@@ -49667,6 +57286,7 @@ export type Database = {
           tipo_code: string | null
           tipo_nome: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_media_stats: {
@@ -49681,6 +57301,7 @@ export type Database = {
           total_count: number | null
           total_size_formatted: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_mfa_pendencias: {
@@ -49691,7 +57312,16 @@ export type Database = {
           tem_excecao: boolean | null
           user_id: string | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       v_monthly_costs: {
         Row: {
@@ -49702,6 +57332,7 @@ export type Database = {
           total_calls: number | null
           total_cost: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_my_markup_config: {
@@ -49718,6 +57349,7 @@ export type Database = {
           updated_at: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "markup_configurations_category_id_fkey"
@@ -49802,6 +57434,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "markup_configurations_product_id_fkey"
@@ -49927,6 +57566,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -50094,6 +57747,13 @@ export type Database = {
             foreignKeyName: "markup_configurations_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -50143,7 +57803,28 @@ export type Database = {
             foreignKeyName: "markup_configurations_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "markup_configurations_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -50200,6 +57881,7 @@ export type Database = {
           last_enriched_at: string | null
           last_name: string | null
         }
+        ComputedFields: never
         Insert: {
           company_domain?: string | null
           current_company?: string | null
@@ -50225,6 +57907,7 @@ export type Database = {
           métrica: string | null
           valor: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_personalization_techniques_public: {
@@ -50235,6 +57918,7 @@ export type Database = {
           name: string | null
           requires_color_count: boolean | null
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           description?: string | null
@@ -50268,6 +57952,7 @@ export type Database = {
           titulo: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_pipeline_progress: {
@@ -50281,6 +57966,7 @@ export type Database = {
           puladas: number | null
           total_etapas: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_price_history_safe: {
@@ -50293,6 +57979,7 @@ export type Database = {
           source: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           change_reason?: string | null
           change_type?: string | null
@@ -50330,7 +58017,28 @@ export type Database = {
             foreignKeyName: "price_history_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "price_history_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "price_history_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "price_history_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -50393,9 +58101,9 @@ export type Database = {
           shape: string | null
           tabela_preco_id: string | null
           technique_order: number | null
-          unit_cost: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string | null
@@ -50411,7 +58119,6 @@ export type Database = {
           shape?: string | null
           tabela_preco_id?: string | null
           technique_order?: number | null
-          unit_cost?: number | null
           updated_at?: string | null
         }
         Update: {
@@ -50429,7 +58136,6 @@ export type Database = {
           shape?: string | null
           tabela_preco_id?: string | null
           technique_order?: number | null
-          unit_cost?: number | null
           updated_at?: string | null
         }
         Relationships: [
@@ -50453,6 +58159,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pat_product_id"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "fk_pat_product_id"
@@ -50578,6 +58291,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pat_product_id"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pat_product_id"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -50782,6 +58509,7 @@ export type Database = {
           total_badges_ativos: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -50789,6 +58517,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -50842,6 +58577,7 @@ export type Database = {
           total_materials: number | null
           total_percentage: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_product_image_hash_duplicates: {
@@ -50852,6 +58588,7 @@ export type Database = {
           image_ids: string[] | null
           oldest_upload: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_product_images_cdn: {
@@ -50895,6 +58632,7 @@ export type Database = {
           variant_id: string | null
           width_px: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_images_color_id_fkey"
@@ -50937,6 +58675,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
@@ -51062,6 +58807,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -51229,7 +58988,28 @@ export type Database = {
             foreignKeyName: "product_images_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -51291,6 +59071,7 @@ export type Database = {
           source_supplier: string | null
           total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_product_properties_public: {
@@ -51301,6 +59082,7 @@ export type Database = {
           property_value: string | null
           source: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_properties_product_id_fkey"
@@ -51322,6 +59104,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_properties_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_properties_product_id_fkey"
@@ -51447,6 +59236,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_properties_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_properties_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -51611,6 +59414,7 @@ export type Database = {
           product_id: string | null
           tag_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_tags_product_id_fkey"
@@ -51632,6 +59436,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_tags_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_tags_product_id_fkey"
@@ -51757,6 +59568,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_tags_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_tags_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -51935,6 +59760,7 @@ export type Database = {
           product_name: string | null
           token: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_product_videos_cdn: {
@@ -51962,6 +59788,7 @@ export type Database = {
           video_type: string | null
           width_px: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_videos_product_id_fkey"
@@ -51983,6 +59810,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_videos_product_id_fkey"
@@ -52108,6 +59942,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -52290,6 +60138,7 @@ export type Database = {
           video_id: string | null
           video_type: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_videos_product_id_fkey"
@@ -52311,6 +60160,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_videos_product_id_fkey"
@@ -52436,6 +60292,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -52603,6 +60473,13 @@ export type Database = {
             foreignKeyName: "products_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -52658,6 +60535,7 @@ export type Database = {
           supplier_name: string | null
           total_products: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_products_complete: {
@@ -52680,6 +60558,7 @@ export type Database = {
           sku: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_organization_id_fkey"
@@ -52709,6 +60588,7 @@ export type Database = {
           weight_g: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_products_images_summary: {
@@ -52721,6 +60601,7 @@ export type Database = {
           product_name: string | null
           total_images: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_products_kit_builder: {
@@ -52744,6 +60625,7 @@ export type Database = {
           volume_liters: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Insert: {
           colors?: Json | null
           cost_price?: number | null
@@ -52786,6 +60668,341 @@ export type Database = {
         }
         Relationships: []
       }
+      v_products_min_price: {
+        Row: {
+          max_price: number | null
+          min_price: number | null
+          name: string | null
+          product_id: string | null
+          sku: string | null
+          variants_count: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
+        ]
+      }
       v_products_missing_primary_image: {
         Row: {
           created_at: string | null
@@ -52794,6 +61011,7 @@ export type Database = {
           product_name: string | null
           total_images: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           is_active?: boolean | null
@@ -52835,6 +61053,7 @@ export type Database = {
           slug: string | null
           supplier_name: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_products_pending_images: {
@@ -52852,6 +61071,7 @@ export type Database = {
           supplier_name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -52859,6 +61079,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -52971,6 +61198,7 @@ export type Database = {
           has_inner_cradle: boolean | null
           has_optional_packaging: boolean | null
           has_sizes: boolean | null
+          has_video: boolean | null
           height_cm: number | null
           icms_rate: number | null
           id: string | null
@@ -53089,6 +61317,7 @@ export type Database = {
           weight_g: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
@@ -53215,6 +61444,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -53445,6 +61681,7 @@ export type Database = {
           weight_g: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
@@ -53576,6 +61813,13 @@ export type Database = {
             foreignKeyName: "products_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -53624,6 +61868,7 @@ export type Database = {
           tag_names: string[] | null
           tag_slugs: string[] | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_products_without_images: {
@@ -53633,6 +61878,7 @@ export type Database = {
           product_id: string | null
           product_name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           is_active?: boolean | null
@@ -53655,6 +61901,7 @@ export type Database = {
           product_id: string | null
           sku: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           is_active?: boolean | null
@@ -53689,6 +61936,7 @@ export type Database = {
           win_rate_pct: number | null
           won_revenue: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "quotes_seller_id_fkey"
@@ -53698,6 +61946,916 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      v_r1_produto_familia: {
+        Row: {
+          category_id: string | null
+          created_at: string | null
+          family_code: string | null
+          family_status: string | null
+          is_active: boolean | null
+          is_kit: boolean | null
+          motivo: string | null
+          name: string | null
+          product_id: string | null
+          promo_code: string | null
+          regra_family_code: string | null
+          sku: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_family_rules_family_code_fkey"
+            columns: ["regra_family_code"]
+            isOneToOne: false
+            referencedRelation: "product_families"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "category_icons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_category_keywords"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["accessory_category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["product_category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_commemorative_dates"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_completeness"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_promo_code_livro_fkey"
+            columns: ["promo_code", "product_id"]
+            isOneToOne: false
+            referencedRelation: "product_code_registry"
+            referencedColumns: ["code", "product_id"]
+          },
+        ]
+      }
+      v_r1_produtos_sem_codigo: {
+        Row: {
+          categoria: string | null
+          category_id: string | null
+          is_kit: boolean | null
+          motivo: string | null
+          name: string | null
+          product_id: string | null
+          sigla_da_regra: string | null
+          sku: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_family_rules_family_code_fkey"
+            columns: ["sigla_da_regra"]
+            isOneToOne: false
+            referencedRelation: "product_families"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "category_icons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_category_keywords"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["accessory_category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_accessories"
+            referencedColumns: ["product_category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_commemorative_dates"
+            referencedColumns: ["category_id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "vw_category_completeness"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_r1_variante_sufixo: {
+        Row: {
+          chave_tamanho: string | null
+          color_id: string | null
+          grupo_ativas: number | null
+          grupo_total: number | null
+          is_active: boolean | null
+          motivo: string | null
+          product_id: string | null
+          sku: string | null
+          sufixo_cor: string | null
+          supplier_sku: string | null
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "color_variations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "vw_color_mapping"
+            referencedColumns: ["color_variation_id"]
+          },
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_color_mappings"
+            referencedColumns: ["promo_variation_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
+        ]
+      }
+      v_r1_variantes_sem_codigo: {
+        Row: {
+          color_id: string | null
+          motivo: string | null
+          product_id: string | null
+          sku: string | null
+          supplier_sku: string | null
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "color_variations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "vw_color_mapping"
+            referencedColumns: ["color_variation_id"]
+          },
+          {
+            foreignKeyName: "product_variants_color_id_fkey"
+            columns: ["color_id"]
+            isOneToOne: false
+            referencedRelation: "vw_supplier_color_mappings"
+            referencedColumns: ["promo_variation_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_with_materials"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_cf_image_remediation"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_dimensions_source_divergence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_max_quantity"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_kit_with_components"
+            referencedColumns: ["kit_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_active_badge"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_tokens"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_product_videos_cdn"
+            referencedColumns: ["prod_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_dimensions_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_images_summary"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_kit_builder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_missing_primary_image"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_name_audit"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_pending_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_public_test"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_with_tags"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_site_products_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_variants_with_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_xbz_ficha_parse_queue"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_active_products_missing_gold_images"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_packagings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_color_category_links"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_commemorative_dates"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_notebook_complete"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_product_packaging_options"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_ai_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_by_date"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_commercial_packing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_min_quantity"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_packaging_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_pending_variants"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_seo_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_thermal_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_products_with_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_produtos_sem_ncm"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_qa_products_missing_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_thermal_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "vw_xbz_produtos_sem_imagem"
+            referencedColumns: ["product_id"]
+          },
+        ]
+      }
+      v_site_price_bands: {
+        Row: {
+          a_partir_de_100: number | null
+          a_partir_de_300: number | null
+          a_partir_de_500: number | null
+          moeda: string | null
+          sku: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_site_product_techniques: {
+        Row: {
+          area: string | null
+          area_nome: string | null
+          cores_maximas: number | null
+          minimo_unidades: number | null
+          nome_amigavel: string | null
+          prazo_dias_uteis: number | null
+          sku: string | null
+          tecnica: string | null
+        }
+        ComputedFields: never
+        Relationships: []
       }
       v_site_products_public: {
         Row: {
@@ -53738,6 +62896,7 @@ export type Database = {
           weight_g: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
@@ -53864,6 +63023,7 @@ export type Database = {
           stddev_ms: number | null
           total_ms_acumulado: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_smoke_tests_latest_run: {
@@ -53875,6 +63035,7 @@ export type Database = {
           test_category: string | null
           test_name: string | null
         }
+        ComputedFields: never
         Insert: {
           details?: string | null
           duration_ms?: number | null
@@ -53902,6 +63063,7 @@ export type Database = {
           total: number | null
           warned: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_stock_velocity_safe: {
@@ -53923,6 +63085,7 @@ export type Database = {
           variant_id: string | null
           was_capped: boolean | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_super_filtro_options: {
@@ -53934,6 +63097,28 @@ export type Database = {
           total_produtos: number | null
           valor: string | null
         }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_supplier_freshness: {
+        Row: {
+          atraso_dias: number | null
+          atraso_horas: number | null
+          canal: string | null
+          falhas: number | null
+          limite_atrasado_horas: number | null
+          limite_falhas: number | null
+          limite_parado_horas: number | null
+          rodou_sem_dado_novo: boolean | null
+          severidade_parado: string | null
+          situacao: string | null
+          supplier_code: string | null
+          supplier_id: string | null
+          supplier_name: string | null
+          ultimo_dado_novo_em: string | null
+          ultimo_visto_em: string | null
+        }
+        ComputedFields: never
         Relationships: []
       }
       v_suppliers_public: {
@@ -53950,6 +63135,7 @@ export type Database = {
           trading_name: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           code?: string | null
@@ -53986,6 +63172,7 @@ export type Database = {
           mensagem: string | null
           severidade: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_system_health_dashboard: {
@@ -53996,6 +63183,7 @@ export type Database = {
           unit: string | null
           valor: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_tabela_preco_gravacao_oficial_public: {
@@ -54038,6 +63226,7 @@ export type Database = {
           validade_fim: string | null
           validade_inicio: string | null
         }
+        ComputedFields: never
         Insert: {
           area_maxima_cm2?: number | null
           area_maxima_texto?: string | null
@@ -54142,6 +63331,7 @@ export type Database = {
           slug: string | null
           usage_count: number | null
         }
+        ComputedFields: never
         Insert: {
           color_hex?: string | null
           description?: string | null
@@ -54167,6 +63357,7 @@ export type Database = {
           pattern_format: string | null
           usage_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_unmapped_images: {
@@ -54176,6 +63367,7 @@ export type Database = {
           supplier_code: string | null
           tipo_detectado: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_variant_sale_prices_public: {
@@ -54195,6 +63387,7 @@ export type Database = {
           sku: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -54216,6 +63409,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -54341,6 +63541,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -54521,6 +63735,7 @@ export type Database = {
           variant_name: string | null
           variant_sku: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_video_dashboard: {
@@ -54535,6 +63750,7 @@ export type Database = {
           status: string | null
           tipo: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_video_validation_recent: {
@@ -54550,6 +63766,7 @@ export type Database = {
           validated_at: string | null
           validation_status: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_videos_pending: {
@@ -54562,6 +63779,7 @@ export type Database = {
           product_name: string | null
           sku: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_videos_with_urls: {
@@ -54586,6 +63804,7 @@ export type Database = {
           video_type: string | null
           width_px: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_videos_product_id_fkey"
@@ -54607,6 +63826,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_videos_product_id_fkey"
@@ -54732,6 +63958,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -54904,6 +64144,7 @@ export type Database = {
           timeouts: number | null
           total_deliveries: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_xbz_ficha_parse_queue: {
@@ -54921,6 +64162,7 @@ export type Database = {
           product_name: string | null
           product_sku: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_active_products_missing_gold_images: {
@@ -54936,6 +64178,7 @@ export type Database = {
           supplier_id: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -54943,6 +64186,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -55001,6 +64251,7 @@ export type Database = {
           total_products: number | null
           total_queued: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_ai_history_stats: {
@@ -55017,6 +64268,7 @@ export type Database = {
           total_tokens: number | null
           ultima_geracao: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_asia_products_by_category: {
@@ -55030,6 +64282,7 @@ export type Database = {
           processados: number | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_asia_products_by_color: {
@@ -55041,6 +64294,7 @@ export type Database = {
           slug_cor: string | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_asia_products_by_tag: {
@@ -55050,6 +64304,7 @@ export type Database = {
           preco_medio: number | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_asia_products_errors: {
@@ -55061,6 +64316,7 @@ export type Database = {
           processed_at: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           nome_produto?: never
@@ -55089,6 +64345,7 @@ export type Database = {
           supplier_reference: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_asia_products_pending: {
@@ -55102,6 +64359,7 @@ export type Database = {
           preco: number | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_asia_products_promo: {
@@ -55114,6 +64372,7 @@ export type Database = {
           supplier_reference: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_asia_products_stats: {
@@ -55134,6 +64393,7 @@ export type Database = {
           ultima_atualizacao: string | null
           ultimo_import: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_category_accessories: {
@@ -55148,6 +64408,7 @@ export type Database = {
           product_category_name: string | null
           relationship_type: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_category_commemorative_dates: {
@@ -55163,6 +64424,7 @@ export type Database = {
           relevance_score: number | null
           target_audience: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_category_completeness: {
@@ -55183,6 +64445,7 @@ export type Database = {
           tem_imagem: boolean | null
           tem_seo_title: boolean | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_category_mapping_gaps: {
@@ -55197,6 +64460,7 @@ export type Database = {
           supplier_level: number | null
           supplier_name: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_category_target_audiences: {
@@ -55214,6 +64478,7 @@ export type Database = {
           relevance_score: number | null
           target_audience_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "category_target_audiences_category_id_fkey"
@@ -55292,6 +64557,20 @@ export type Database = {
           variation_name: string | null
           variation_type_id: string | null
         }
+        ComputedFields: never
+        Relationships: []
+      }
+      vw_chaves_sem_dono: {
+        Row: {
+          coluna: string | null
+          dono: string | null
+          entidade: string | null
+          pct_sem_chave: number | null
+          sem_chave: number | null
+          tabela: string | null
+          total: number | null
+        }
+        ComputedFields: never
         Relationships: []
       }
       vw_classify_functions_status: {
@@ -55303,6 +64582,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           function_name?: string | null
@@ -55336,6 +64616,7 @@ export type Database = {
           total_variants: number | null
           verified_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_color_mapping: {
@@ -55367,6 +64648,7 @@ export type Database = {
           variation_hex: string | null
           verified: boolean | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "supplier_colors_supplier_id_fkey"
@@ -55374,6 +64656,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_colors_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "supplier_colors_supplier_id_fkey"
@@ -55432,6 +64721,7 @@ export type Database = {
           typical_weight_g: number | null
           usage_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_duplicate_images: {
@@ -55441,6 +64731,7 @@ export type Database = {
           image_ids: string[] | null
           product_ids: string[] | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_image_type_coherence: {
@@ -55455,6 +64746,7 @@ export type Database = {
           ultima_atualizacao: string | null
           varchar_null: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_image_type_dropblockers: {
@@ -55464,6 +64756,7 @@ export type Database = {
           object_type: string | null
           schema_name: unknown
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_images_pending_dimensions: {
@@ -55478,6 +64771,7 @@ export type Database = {
           url_cdn: string | null
           url_original: string | null
         }
+        ComputedFields: never
         Insert: {
           cloudflare_image_id?: string | null
           created_at?: string | null
@@ -55521,6 +64815,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
@@ -55646,6 +64947,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -55817,6 +65132,7 @@ export type Database = {
           produtos_ativos: number | null
           score_qualidade: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_medallion_coverage: {
@@ -55833,6 +65149,7 @@ export type Database = {
           produtos: number | null
           tags_pct: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_media_stats_by_type: {
@@ -55849,6 +65166,7 @@ export type Database = {
           total: number | null
           ultima_importacao: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_novelties_home_highlights: {
@@ -55868,6 +65186,7 @@ export type Database = {
           supplier_code: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fk_pn_product"
@@ -55889,6 +65208,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "fk_pn_product"
@@ -56014,6 +65340,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -56186,6 +65526,7 @@ export type Database = {
           stockout: number | null
           total_raw: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_orphan_active_variants: {
@@ -56201,6 +65542,7 @@ export type Database = {
           variant_sku: string | null
           variant_stock: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -56222,6 +65564,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -56347,6 +65696,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -56535,6 +65898,7 @@ export type Database = {
           supplier_packagings_entries: number | null
           tecnicas_total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_packaging_suppliers: {
@@ -56553,6 +65917,7 @@ export type Database = {
           supplier_name: string | null
           unit_price: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_packagings_catalog: {
@@ -56574,6 +65939,7 @@ export type Database = {
           supplier_reference: string | null
           weight_g: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -56581,6 +65947,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -56655,6 +66028,7 @@ export type Database = {
           tem_berco: boolean | null
           tipo_embalagem: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_product_availability: {
@@ -56674,6 +66048,7 @@ export type Database = {
           stock_quantity: number | null
           variant_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -56695,6 +66070,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -56820,6 +66202,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -56994,6 +66390,7 @@ export type Database = {
           variant_id: string | null
           variant_sku: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "color_variations_group_id_fkey"
@@ -57032,6 +66429,7 @@ export type Database = {
           source: string | null
           target_audience: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_product_images_health: {
@@ -57066,6 +66464,7 @@ export type Database = {
           with_primary_url: number | null
           without_images_json: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_product_images_variant_gap: {
@@ -57084,6 +66483,7 @@ export type Database = {
           source_supplier: string | null
           supplier_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_images_color_id_fkey"
@@ -57126,6 +66526,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
@@ -57251,6 +66658,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -57413,6 +66834,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -57496,6 +66924,7 @@ export type Database = {
           weight_gsm: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_product_novelties_active: {
@@ -57526,6 +66955,7 @@ export type Database = {
           supplier_product_code: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fk_pn_product"
@@ -57547,6 +66977,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "fk_pn_product"
@@ -57672,6 +67109,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_product"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -57839,6 +67290,13 @@ export type Database = {
             foreignKeyName: "fk_pn_supplier"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "fk_pn_supplier"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -57898,6 +67356,7 @@ export type Database = {
           relationship_type: string | null
           suppliers_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_products_ai_status: {
@@ -57914,6 +67373,7 @@ export type Database = {
           sku: string | null
           title_length: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_products_by_date: {
@@ -57932,6 +67392,7 @@ export type Database = {
           sku: string | null
           target_audience: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_products_by_property_category: {
@@ -57941,6 +67402,7 @@ export type Database = {
           properties_in_category: string[] | null
           property_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_products_commercial_packing: {
@@ -57965,6 +67427,7 @@ export type Database = {
           supplier_id: string | null
           supplier_name: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
@@ -58033,6 +67496,13 @@ export type Database = {
             foreignKeyName: "products_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -58087,6 +67557,7 @@ export type Database = {
           sale_price: number | null
           sku: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
@@ -58168,6 +67639,7 @@ export type Database = {
           weight_g: number | null
           width_cm: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -58175,6 +67647,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -58236,6 +67715,7 @@ export type Database = {
           supplier_code: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_products_seo_status: {
@@ -58263,6 +67743,7 @@ export type Database = {
           supplier_reference: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_products_thermal_status: {
@@ -58273,6 +67754,7 @@ export type Database = {
           name: string | null
           sku: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           is_thermal_calculated?: never
@@ -58303,6 +67785,7 @@ export type Database = {
           sku: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_produtos_sem_ncm: {
@@ -58318,6 +67801,7 @@ export type Database = {
           supplier: string | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_property_statistics: {
@@ -58330,6 +67814,7 @@ export type Database = {
           name_pt: string | null
           product_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_qa_products_missing_images: {
@@ -58341,6 +67826,7 @@ export type Database = {
           sku: string | null
           supplier_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string | null
@@ -58364,6 +67850,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
           },
           {
             foreignKeyName: "products_supplier_id_fkey"
@@ -58421,6 +67914,7 @@ export type Database = {
           supplier_name: string | null
           total_vss: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_rupture_gap_purchase: {
@@ -58437,6 +67931,7 @@ export type Database = {
           total_skus: number | null
           valor_compra_estimado_r: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_rupture_live_divergence: {
@@ -58457,6 +67952,7 @@ export type Database = {
           supplier_sku: string | null
           vss_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_seo_dashboard: {
@@ -58472,6 +67968,7 @@ export type Database = {
           score_medio: number | null
           total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_sitemap_all: {
@@ -58485,6 +67982,7 @@ export type Database = {
           url_path: string | null
           url_type: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_sitemap_categories: {
@@ -58500,6 +67998,7 @@ export type Database = {
           url_path: string | null
           url_type: string | null
         }
+        ComputedFields: never
         Insert: {
           changefreq?: never
           identifier?: string | null
@@ -58540,6 +68039,7 @@ export type Database = {
           url_path: string | null
           url_type: string | null
         }
+        ComputedFields: never
         Insert: {
           changefreq?: never
           identifier?: never
@@ -58580,6 +68080,7 @@ export type Database = {
           produtos_com_estoque: number | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_somarcas_pending: {
@@ -58591,6 +68092,7 @@ export type Database = {
           sku: string | null
           titulo: string | null
         }
+        ComputedFields: never
         Insert: {
           estoque?: never
           id?: string | null
@@ -58622,6 +68124,7 @@ export type Database = {
           sem_estoque: number | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_somarcas_sync_status: {
@@ -58632,6 +68135,7 @@ export type Database = {
           total_raw: number | null
           ultima_importacao: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_source_channel_coverage: {
@@ -58647,6 +68151,7 @@ export type Database = {
           total_linhas: number | null
           ultima_ingestao: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_spot_cf_health: {
@@ -58676,6 +68181,7 @@ export type Database = {
           total_videos: number | null
           url_via_proxy: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_spot_color_health: {
@@ -58691,6 +68197,7 @@ export type Database = {
           name: string | null
           notes: string | null
         }
+        ComputedFields: never
         Insert: {
           api_color_id?: string | null
           bronze_skus?: never
@@ -58726,6 +68233,7 @@ export type Database = {
           separador: string | null
           sistema: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_spot_image_coverage: {
@@ -58739,6 +68247,7 @@ export type Database = {
           total_images: number | null
           total_variants: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_spot_price_alerts: {
@@ -58752,6 +68261,7 @@ export type Database = {
           supplier_sku: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_stock_quantity_outliers: {
@@ -58768,6 +68278,7 @@ export type Database = {
           updated_at: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -58789,6 +68300,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -58914,6 +68432,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -59081,6 +68613,13 @@ export type Database = {
             foreignKeyName: "variant_stocks_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "v_supplier_freshness"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers_public"
             referencedColumns: ["id"]
           },
@@ -59130,7 +68669,28 @@ export type Database = {
             foreignKeyName: "variant_stocks_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_variant_id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
             referencedRelation: "v_kit_component_skus"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variante_sufixo"
+            referencedColumns: ["variant_id"]
+          },
+          {
+            foreignKeyName: "variant_stocks_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_variantes_sem_codigo"
             referencedColumns: ["variant_id"]
           },
           {
@@ -59183,6 +68743,7 @@ export type Database = {
           status: string | null
           valor: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_supplier_category_coverage: {
@@ -59197,6 +68758,7 @@ export type Database = {
           total_supplier_cats: number | null
           unmapped_cats: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_supplier_color_mappings: {
@@ -59220,6 +68782,7 @@ export type Database = {
           supplier_name: string | null
           verified: boolean | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_supplier_field_mappings_summary: {
@@ -59236,6 +68799,7 @@ export type Database = {
           target_unit: string | null
           transform_type: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_supplier_mapping_statistics: {
@@ -59246,6 +68810,7 @@ export type Database = {
           total_mappings: number | null
           unique_properties: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_supplier_products_raw_errors: {
@@ -59256,6 +68821,7 @@ export type Database = {
           supplier_reference: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_supplier_products_raw_status: {
@@ -59271,6 +68837,7 @@ export type Database = {
           total_produtos: number | null
           ultima_importacao: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_system_health_quick: {
@@ -59278,6 +68845,7 @@ export type Database = {
           check_name: string | null
           result: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_thermal_products: {
@@ -59290,6 +68858,7 @@ export type Database = {
           thermal_codes: string[] | null
           thermal_properties: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_variant_sale_prices: {
@@ -59315,6 +68884,7 @@ export type Database = {
           sku: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -59336,6 +68906,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cf_image_remediation"
             referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_compras_catalogo"
+            referencedColumns: ["pim_product_id"]
           },
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -59461,6 +69038,20 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "v_products_without_video"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produto_familia"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_r1_produtos_sem_codigo"
             referencedColumns: ["product_id"]
           },
           {
@@ -59626,6 +69217,7 @@ export type Database = {
           subcategoria: string | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_xbz_products_by_color: {
@@ -59634,6 +69226,7 @@ export type Database = {
           preco_medio: number | null
           total_produtos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_xbz_products_stats: {
@@ -59647,6 +69240,7 @@ export type Database = {
           total_produtos: number | null
           ultimo_update: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_xbz_produtos_sem_imagem: {
@@ -59666,6 +69260,7 @@ export type Database = {
           stock_quantity: number | null
           supplier_reference: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_xbz_scraping_status: {
@@ -59682,29 +69277,101 @@ export type Database = {
           total_produtos: number | null
           ultimo_scrape: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      _can_act_on_behalf_of_others: { Args: never; Returns: boolean }
+      _can_act_on_behalf_of_others: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       _get_user_primary_role: { Args: { _user_id: string }; Returns: string }
+      acesso_auditar: {
+        Args: {
+          p_acao: string
+          p_antes?: Json
+          p_colaborador_id?: string
+          p_depois?: Json
+          p_entidade: string
+          p_entidade_id: string
+          p_origem?: string
+          p_tenant_id?: string
+        }
+        Returns: number
+      }
+      acesso_chefe_id: { Args: { p_time_id: string }; Returns: string }
+      acesso_meu_colaborador_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      acesso_meus_papeis: {
+        Args: { p_sistema?: string }
+        Returns: {
+          origem: string
+          papel: string
+          sistema: string
+        }[]
+      }
+      acesso_minha_conta_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      acesso_pode: {
+        Args: {
+          p_acao: string
+          p_alvo?: string
+          p_entidade: string
+          p_escopo?: string
+          p_sistema?: string
+          p_time?: string
+        }
+        Returns: boolean
+      }
+      acesso_tem_papel: {
+        Args: { p_papel: string; p_sistema?: string }
+        Returns: boolean
+      }
       acquire_ai_quota: {
         Args: { _function_name: string; _model: string; _user_id: string }
         Returns: Json
       }
       admin_active_sessions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
-          email: string | null
-          ip: string | null
+          email: string
+          ip: string
           live_refresh_token: boolean
-          not_after: string | null
-          refreshed_at: string | null
-          session_created_at: string | null
+          not_after: string
+          refreshed_at: string
+          session_created_at: string
           session_id: string
-          session_updated_at: string | null
-          user_agent: string | null
+          session_updated_at: string
+          user_agent: string
           user_id: string
+        }[]
+      }
+      admin_execute_role_migration_batch: {
+        Args: {
+          _dry_run?: boolean
+          _items: Json
+          _label: string
+          _reason: string
+        }
+        Returns: string
+      }
+      admin_health_check_gravacao: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_recurring_errors_last_hour: {
+        Args: { _min_occurrences?: number }
+        Returns: {
+          first_seen: string
+          last_seen: string
+          message: string
+          occurrences: number
+          source: string
         }[]
       }
       admin_revoke_user_sessions: {
@@ -59727,10 +69394,10 @@ export type Database = {
         Args: { _triggered_by?: string }
         Returns: string
       }
-      audit_rls_coverage: { Args: never; Returns: Json }
-      audit_rls_matrix: { Args: never; Returns: Json }
+      audit_rls_coverage: { Args: Record<PropertyKey, never>; Returns: Json }
+      audit_rls_matrix: { Args: Record<PropertyKey, never>; Returns: Json }
       audit_security_definer_acl: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           arguments: string
           function_name: string
@@ -59738,7 +69405,10 @@ export type Database = {
           problem: string
         }[]
       }
-      auto_block_extreme_offenders: { Args: never; Returns: Json }
+      auto_block_extreme_offenders: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       auto_revoke_orphan_full_keys: {
         Args: { _source?: string }
         Returns: {
@@ -59751,7 +69421,10 @@ export type Database = {
         Args: { _duration_minutes?: number; _ip: string; _reason: string }
         Returns: string
       }
-      build_full_scope_grants_v: { Args: never; Returns: undefined }
+      build_full_scope_grants_v: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       buscar_equivalencia_spot: {
         Args: { p_spot_nome?: string; p_spot_sigla?: string }
         Returns: {
@@ -59797,11 +69470,34 @@ export type Database = {
       }
       can_manage_connections: { Args: { _user_id?: string }; Returns: boolean }
       can_manage_quotes: { Args: { _user_id?: string }; Returns: boolean }
-      can_view_all_sales: { Args: never; Returns: boolean }
+      can_view_all_sales: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_view_audit_logs: { Args: { _user_id?: string }; Returns: boolean }
       can_view_connections: { Args: { _user_id?: string }; Returns: boolean }
       can_view_telemetry: { Args: { _user_id?: string }; Returns: boolean }
+      chaves_mestras_aplicar: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          acao: string
+          coluna: string
+          tabela: string
+        }[]
+      }
+      chaves_sem_dono: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          coluna: string
+          dono: string
+          entidade: string
+          sem_chave: number
+          tabela: string
+          total: number
+        }[]
+      }
       check_ai_quota: { Args: { _user_id: string }; Returns: Json }
+      check_auth_config_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       check_auth_throttling: {
         Args: { _email: string; _ip: string }
         Returns: {
@@ -59821,9 +69517,12 @@ export type Database = {
         Args: { _country_code: string }
         Returns: boolean
       }
-      check_hardening_status: { Args: never; Returns: Json }
+      check_hardening_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       check_image_quality_report: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_name: string
           details: string
@@ -59850,9 +69549,12 @@ export type Database = {
         }
         Returns: Json
       }
-      check_telemetry_regression: { Args: never; Returns: Json }
+      check_telemetry_regression: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       check_video_health: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           categoria: string
           metrica: string
@@ -59860,8 +69562,16 @@ export type Database = {
           valor: string
         }[]
       }
+      check_webhook_dedup: {
+        Args: {
+          p_dedup_window_seconds?: number
+          p_payload_hash: string
+          p_webhook_id: string
+        }
+        Returns: boolean
+      }
       claim_next_optimization: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           category: string
           created_at: string
@@ -59886,7 +69596,11 @@ export type Database = {
         }
       }
       claim_webhook_delivery: {
-        Args: { p_payload_hash: string; p_webhook_id: string }
+        Args: {
+          p_dedup_window_seconds?: number
+          p_payload_hash: string
+          p_webhook_id: string
+        }
         Returns: boolean
       }
       classify_balde_gelo: { Args: { product_name: string }; Returns: Json }
@@ -59970,24 +69684,73 @@ export type Database = {
         | { Args: { p_raw_data: Json }; Returns: string }
       classify_xicara: { Args: { product_name: string }; Returns: Json }
       clean_old_audit_logs: { Args: { _days?: number }; Returns: number }
-      clean_old_rate_limits: { Args: never; Returns: number }
-      cleanup_discount_test_data: { Args: never; Returns: Json }
-      cleanup_expired_collection_trash: { Args: never; Returns: number }
-      cleanup_expired_edge_rate_limits: { Args: never; Returns: undefined }
-      cleanup_expired_favorite_trash: { Args: never; Returns: number }
-      cleanup_expired_novelties: { Args: never; Returns: number }
-      cleanup_expired_public_comparisons: { Args: never; Returns: number }
-      cleanup_expired_step_up: { Args: never; Returns: undefined }
-      cleanup_expired_step_up_tokens: { Args: never; Returns: number }
-      cleanup_expired_webhook_request_nonces: { Args: never; Returns: number }
-      cleanup_old_login_attempts: { Args: never; Returns: number }
+      clean_old_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_discount_test_data: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      cleanup_expired_auth_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_collection_trash: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_expired_edge_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_favorite_trash: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_expired_novelties: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_expired_public_comparisons: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_expired_step_up: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_step_up_tokens: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_expired_webhook_request_nonces: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_old_login_attempts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       cleanup_old_logs: { Args: { p_days_to_keep?: number }; Returns: number }
-      cleanup_old_notifications: { Args: never; Returns: undefined }
-      cleanup_orphan_step_up_artifacts: { Args: never; Returns: number }
-      cleanup_rate_limits: { Args: never; Returns: undefined }
-      cleanup_security_logs: { Args: never; Returns: Json }
-      cleanup_stale_webhook_locks: { Args: never; Returns: number }
-      cleanup_webhook_logs: { Args: never; Returns: Json }
+      cleanup_old_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_orphan_step_up_artifacts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_security_logs: { Args: Record<PropertyKey, never>; Returns: Json }
+      cleanup_stale_webhook_locks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_webhook_logs: { Args: Record<PropertyKey, never>; Returns: Json }
       clear_auth_attempts: { Args: { _email: string }; Returns: undefined }
       clear_user_token_revocations: {
         Args: { _user_id: string }
@@ -60076,7 +69839,7 @@ export type Database = {
       }
       confirm_notifications_dispatched: {
         Args: { p_ids: string[] }
-        Returns: undefined
+        Returns: number
       }
       consolidate_variant_stock: {
         Args: { p_variant_id: string }
@@ -60133,15 +69896,20 @@ export type Database = {
           converted_to_order_id: string | null
           created_at: string | null
           created_by: string | null
+          crm_deal_id: string | null
+          crm_synced_at: string | null
           delivery_time: string | null
           discount_amount: number | null
           discount_approval_status: string | null
           discount_approved_at: string | null
           discount_percent: number | null
           estimated_delivery_days: number | null
+          freight_mix_mode: string | null
+          freight_plan: Json | null
           id: string
           internal_notes: string | null
           is_latest_version: boolean
+          issuer_company_id: string | null
           last_sent_at: string | null
           negotiation_markup_percent: number | null
           notes: string | null
@@ -60158,6 +69926,7 @@ export type Database = {
           shipping_cost: number | null
           shipping_method: string | null
           shipping_type: string | null
+          show_freight_plan_to_client: boolean
           stage: string | null
           status: string | null
           subtotal: number | null
@@ -60205,7 +69974,7 @@ export type Database = {
           _validity_days?: number
         }
         Returns: {
-          expires_at: string | null
+          expires_at: string
           reused: boolean
           token: string
         }[]
@@ -60235,15 +70004,20 @@ export type Database = {
           converted_to_order_id: string | null
           created_at: string | null
           created_by: string | null
+          crm_deal_id: string | null
+          crm_synced_at: string | null
           delivery_time: string | null
           discount_amount: number | null
           discount_approval_status: string | null
           discount_approved_at: string | null
           discount_percent: number | null
           estimated_delivery_days: number | null
+          freight_mix_mode: string | null
+          freight_plan: Json | null
           id: string
           internal_notes: string | null
           is_latest_version: boolean
+          issuer_company_id: string | null
           last_sent_at: string | null
           negotiation_markup_percent: number | null
           notes: string | null
@@ -60260,6 +70034,7 @@ export type Database = {
           shipping_cost: number | null
           shipping_method: string | null
           shipping_type: string | null
+          show_freight_plan_to_client: boolean
           stage: string | null
           status: string | null
           subtotal: number | null
@@ -60306,15 +70081,20 @@ export type Database = {
           converted_to_order_id: string | null
           created_at: string | null
           created_by: string | null
+          crm_deal_id: string | null
+          crm_synced_at: string | null
           delivery_time: string | null
           discount_amount: number | null
           discount_approval_status: string | null
           discount_approved_at: string | null
           discount_percent: number | null
           estimated_delivery_days: number | null
+          freight_mix_mode: string | null
+          freight_plan: Json | null
           id: string
           internal_notes: string | null
           is_latest_version: boolean
+          issuer_company_id: string | null
           last_sent_at: string | null
           negotiation_markup_percent: number | null
           notes: string | null
@@ -60331,6 +70111,7 @@ export type Database = {
           shipping_cost: number | null
           shipping_method: string | null
           shipping_type: string | null
+          show_freight_plan_to_client: boolean
           stage: string | null
           status: string | null
           subtotal: number | null
@@ -60360,7 +70141,8 @@ export type Database = {
         }
         Returns: number
       }
-      current_user_role: { Args: never; Returns: string }
+      current_aal: { Args: Record<PropertyKey, never>; Returns: string }
+      current_user_role: { Args: Record<PropertyKey, never>; Returns: string }
       deactivate_products: { Args: { ids: string[] }; Returns: undefined }
       debug_automations: {
         Args: { p_product_id: string }
@@ -60406,21 +70188,84 @@ export type Database = {
         }
         Returns: string
       }
-      enviar_orcamento_ao_cliente: {
-        Args: {
-          p_cadencia_id?: string
-          p_cadencia_nome?: string
-          p_canais: string[]
-          p_quote_id: string
-          p_simular?: boolean
-          p_validade?: string
-        }
-        Returns: Json
-      }
       ensure_default_favorite_list: {
         Args: { _user_id: string }
         Returns: string
       }
+      evento_inbox_processar: {
+        Args: { p_evento_id: string; p_processar?: string }
+        Returns: Json
+      }
+      eventos_cron_valido: { Args: { p_token: string }; Returns: boolean }
+      eventos_destino_ativar: {
+        Args: { p_ativo: boolean; p_nome: string }
+        Returns: boolean
+      }
+      eventos_destino_salvar: {
+        Args: {
+          p_ativo?: boolean
+          p_max_tentativas?: number
+          p_nome: string
+          p_segredo_env: string
+          p_tipos: string[]
+          p_url: string
+        }
+        Returns: string
+      }
+      eventos_finalizar: {
+        Args: {
+          p_destino: string
+          p_erro?: string
+          p_evento_id: string
+          p_ok: boolean
+        }
+        Returns: string
+      }
+      eventos_publicar: {
+        Args: {
+          p_chave_unica?: string
+          p_dados?: Json
+          p_ids?: Json
+          p_origem: string
+          p_tipo: string
+          p_versao?: number
+        }
+        Returns: string
+      }
+      eventos_receber: {
+        Args: {
+          p_dados: Json
+          p_evento_id: string
+          p_ids: Json
+          p_ocorrido_em: string
+          p_origem: string
+          p_processar?: string
+          p_tipo: string
+        }
+        Returns: boolean
+      }
+      eventos_reenfileirar: {
+        Args: { p_destino?: string; p_evento_id: string }
+        Returns: number
+      }
+      eventos_reenviar_janela: {
+        Args: { p_ate: string; p_de: string; p_destino: string }
+        Returns: number
+      }
+      eventos_reprocessar_entrada: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
+      eventos_republicar_sem_destino: {
+        Args: { p_limite?: number; p_tipo?: string }
+        Returns: number
+      }
+      eventos_reservar_lote: { Args: { p_limite?: number }; Returns: Json }
+      eventos_rota_testar: {
+        Args: { p_destino?: string; p_origem: string }
+        Returns: Json
+      }
+      eventos_segredo_destino: { Args: { p_nome: string }; Returns: string }
       execute_role_migration_batch: {
         Args: {
           _dry_run?: boolean
@@ -60461,7 +70306,10 @@ export type Database = {
         Args: { _session_id: string; _status: string }
         Returns: undefined
       }
-      expire_stale_password_reset_requests: { Args: never; Returns: number }
+      expire_stale_password_reset_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       extract_capacity_ml: { Args: { p_name: string }; Returns: number }
       extract_json_value: {
         Args: { p_data: Json; p_path: string }
@@ -60535,10 +70383,8 @@ export type Database = {
         }
         Returns: string
       }
-      fn_admin_sync_external_connections: { Args: never; Returns: Json }
-      fn_aggregate_stock_daily: { Args: { p_date?: string }; Returns: Json }
-      fn_ai_quota_summary: {
-        Args: never
+      fn_admin_ai_quota_summary: {
+        Args: { _limit?: number; _search?: string }
         Returns: {
           email: string
           error_month: number
@@ -60553,12 +70399,8 @@ export type Database = {
           user_id: string
         }[]
       }
-      fn_alert_dispatcher_failures: { Args: never; Returns: undefined }
-      fn_alert_products_without_images: { Args: never; Returns: undefined }
-      fn_alert_supplier_settings_incomplete: { Args: never; Returns: undefined }
-      fn_analyze_dictionaries: { Args: never; Returns: undefined }
-      fn_anon_access_audit: {
-        Args: never
+      fn_admin_anon_access_audit: {
+        Args: Record<PropertyKey, never>
         Returns: {
           anon_grant: boolean
           auth_grant: boolean
@@ -60568,7 +70410,232 @@ export type Database = {
           severidade: string
         }[]
       }
-      fn_anon_catalog_grant_audit_run: { Args: never; Returns: number }
+      fn_admin_classification_apply: {
+        Args: { _dry_run?: boolean; _min_matches?: number }
+        Returns: {
+          acao: string
+          categoria: string
+          matches: number
+          product_id: string
+          produto: string
+          score: number
+          sku: string
+        }[]
+      }
+      fn_admin_classification_suggestions: {
+        Args: {
+          _limit?: number
+          _min_matches?: number
+          _search?: string
+          _somente_gaps?: boolean
+        }
+        Returns: {
+          already_assigned: boolean
+          approved_auto: boolean
+          categoria_sugerida: string
+          categorias_atuais: string
+          computed_at: string
+          id: number
+          is_kit: boolean
+          matches: number
+          material_conflict: boolean
+          nivel: number
+          product_id: string
+          produto: string
+          score: number
+          sku: string
+          tokens_matched: string
+          type_conflict: boolean
+        }[]
+      }
+      fn_admin_classification_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          alta_confianca: number
+          conflitos: number
+          kits_para_revisao: number
+          nao_atribuidas: number
+          total_sugestoes: number
+          ultima_analise: string
+        }[]
+      }
+      fn_admin_discover_packagings: {
+        Args: {
+          p_config_type?: string
+          p_min_fit_rating?: string
+          p_only_missing?: boolean
+        }
+        Returns: Json
+      }
+      fn_admin_link_crm_seller: {
+        Args: {
+          _auth_user_id?: string
+          _crm_seller_id: number
+          _email?: string
+        }
+        Returns: {
+          action: string
+          auth_user_id: string
+          email: string
+          previous_crm_seller_id: number
+        }[]
+      }
+      fn_admin_list_crm_seller_links: {
+        Args: { _limit?: number; _search?: string }
+        Returns: {
+          auth_user_id: string
+          created_at: string
+          crm_seller_id: number
+          email: string
+          full_name: string
+          link_source: string
+        }[]
+      }
+      fn_admin_list_publication_holds: {
+        Args: { p_limit?: number; p_only_open?: boolean }
+        Returns: {
+          created_at: string
+          product_id: string
+          product_name: string
+          reasons: string[]
+          released_at: string
+          sku: string
+          supplier_name: string
+          supplier_reference: string
+        }[]
+      }
+      fn_admin_mockup_credits_ajustar: {
+        Args: { p_delta: number; p_motivo?: string; p_user_id: string }
+        Returns: number
+      }
+      fn_admin_mockup_credits_definir_limites: {
+        Args: {
+          p_daily_limit: number
+          p_monthly_limit: number
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      fn_admin_mockup_credits_painel: {
+        Args: { _limit?: number }
+        Returns: {
+          balance: number
+          current_day_spent: number
+          current_month_spent: number
+          daily_limit: number
+          email: string
+          jobs_custo_estimado: number
+          jobs_total: number
+          last_reset_day: string
+          last_reset_month: string
+          lifetime_earned: number
+          lifetime_spent: number
+          monthly_limit: number
+          ultimo_job: string
+          user_id: string
+        }[]
+      }
+      fn_admin_mockup_credits_resetar: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      fn_admin_reapply_product_tags: {
+        Args: { p_after_id?: string; p_limit?: number; p_only_empty?: boolean }
+        Returns: Json
+      }
+      fn_admin_run_smoke_tests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_admin_smoke_tests_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_admin_spot_customization_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_admin_spot_removed_list: { Args: { p_limit?: number }; Returns: Json }
+      fn_admin_spot_removed_revert: {
+        Args: { p_source_ids: string[] }
+        Returns: number
+      }
+      fn_admin_spot_removed_sweep: {
+        Args: { p_dry_run?: boolean; p_window_hours?: number }
+        Returns: Json
+      }
+      fn_admin_sync_external_connections: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_admin_unlink_crm_seller: {
+        Args: { _auth_user_id: string }
+        Returns: number
+      }
+      fn_admin_webhook_outbox_overview: {
+        Args: { _limit?: number; _status?: string }
+        Returns: Json
+      }
+      fn_admin_webhook_outbox_requeue: {
+        Args: { _id: string }
+        Returns: boolean
+      }
+      fn_aggregate_stock_daily: { Args: { p_date?: string }; Returns: Json }
+      fn_ai_quota_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          error_month: number
+          is_unlimited: boolean
+          last_activity: string
+          monthly_limit: number
+          pending_count: number
+          remaining: number
+          role: string
+          success_month: number
+          used_this_month: number
+          user_id: string
+        }[]
+      }
+      fn_alert_dispatcher_failures: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_alert_products_without_images: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_alert_supplier_settings_incomplete: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_alerta_estoque_fornecedor_parado: {
+        Args: { p_fornecedor: string; p_horas?: number }
+        Returns: Json
+      }
+      fn_alerta_estoque_spot_parado: {
+        Args: { p_horas?: number }
+        Returns: Json
+      }
+      fn_analyze_dictionaries: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_anon_access_audit: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          anon_grant: boolean
+          auth_grant: boolean
+          categoria: string
+          descricao: string
+          objeto: string
+          severidade: string
+        }[]
+      }
+      fn_anon_catalog_grant_audit_run: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       fn_apply_auto_tag_rules: { Args: { p_product_id: string }; Returns: Json }
       fn_apply_crm_callback: {
         Args: {
@@ -60585,6 +70652,10 @@ export type Database = {
           applied: boolean
           detail: string
         }[]
+      }
+      fn_apply_kit_print_library: {
+        Args: { p_kit_component_id: string }
+        Returns: number
       }
       fn_apply_print_profiles: {
         Args: { p_dry_run?: boolean; p_limit?: number }
@@ -60638,8 +70709,14 @@ export type Database = {
         Args: { p_limit?: number }
         Returns: Json
       }
-      fn_asia_enqueue_primary_url_images: { Args: never; Returns: Json }
-      fn_asia_enqueue_videos: { Args: never; Returns: Json }
+      fn_asia_enqueue_primary_url_images: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_asia_enqueue_videos: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_asia_enrich_parent: {
         Args: { p_parent_reference: string; p_supplier_id: string }
         Returns: Json
@@ -60650,14 +70727,26 @@ export type Database = {
           api_sku: string
         }[]
       }
-      fn_asia_fix_multi_main_images: { Args: never; Returns: Json }
-      fn_asia_harvest_queue_batch: { Args: never; Returns: Json }
-      fn_asia_image_queue_overview: { Args: never; Returns: Json }
+      fn_asia_fix_multi_main_images: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_asia_harvest_queue_batch: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_asia_image_queue_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_asia_image_queue_requeue: {
         Args: { p_queue_id: string }
         Returns: Json
       }
-      fn_asia_import_youtube_videos: { Args: never; Returns: Json }
+      fn_asia_import_youtube_videos: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_asia_ingest_all_pages: {
         Args: { p_por_pagina?: number }
         Returns: Json
@@ -60666,7 +70755,10 @@ export type Database = {
         Args: { p_limit?: number }
         Returns: Json
       }
-      fn_asia_legacy_harvest_batch: { Args: never; Returns: Json }
+      fn_asia_legacy_harvest_batch: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_asia_legacy_run_cycle: { Args: { p_limit?: number }; Returns: Json }
       fn_asia_link_video: {
         Args: {
@@ -60684,9 +70776,18 @@ export type Database = {
         Args: { p_error: string; p_queue_id: string }
         Returns: undefined
       }
-      fn_asia_monitor_variants: { Args: never; Returns: Json }
-      fn_asia_populate_image_queue: { Args: never; Returns: Json }
-      fn_asia_recover_stale_queue: { Args: never; Returns: Json }
+      fn_asia_monitor_variants: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_asia_populate_image_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_asia_recover_stale_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_asia_run_image_cycle: {
         Args: { p_limit?: number; p_wait_seconds?: number }
         Returns: Json
@@ -60698,7 +70799,7 @@ export type Database = {
       fn_asia_stock_fast_sync: { Args: { p_skus: Json }; Returns: Json }
       fn_asia_wp_to_canonical: { Args: { p_wp: Json }; Returns: Json }
       fn_assert_public_contract: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_name: string
           detail: string
@@ -60707,7 +70808,7 @@ export type Database = {
       }
       fn_audit_and_fix_grants: { Args: { p_source?: string }; Returns: Json }
       fn_audit_category_health: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           acao_recomendada: string
           categoria_id: string
@@ -60752,15 +70853,24 @@ export type Database = {
         Args: { p_product_id: string; p_supplier_id?: string }
         Returns: number
       }
-      fn_auto_similarity_groups_v2: { Args: never; Returns: Json }
-      fn_auto_similarity_groups_v3: { Args: never; Returns: Json }
+      fn_auto_similarity_groups_v2: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_auto_similarity_groups_v3: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_backfill_all_product_tags: {
         Args: { p_after_id?: string; p_limit?: number; p_only_empty?: boolean }
         Returns: Json
       }
-      fn_backfill_asia_properties: { Args: never; Returns: Json }
+      fn_backfill_asia_properties: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_backfill_eco_links: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           links_categoria_criados: number
           links_data_criados: number
@@ -60768,7 +70878,7 @@ export type Database = {
         }[]
       }
       fn_backfill_feminine_links: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           links_dia_maes_criados: number
           links_dia_mulher_criados: number
@@ -60776,9 +70886,16 @@ export type Database = {
           variantes_processadas: number
         }[]
       }
-      fn_backfill_is_thermal: { Args: never; Returns: Json }
+      fn_backfill_is_thermal: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_backfill_product_attributes_safe: {
-        Args: { p_batch_size?: number; p_dry_run?: boolean }
+        Args: {
+          p_after_id?: string
+          p_batch_size?: number
+          p_dry_run?: boolean
+        }
         Returns: Json
       }
       fn_backfill_product_categories: {
@@ -60791,6 +70908,10 @@ export type Database = {
           reaped_to_failed: number
           reaped_to_pending: number
         }[]
+      }
+      fn_backfill_supplier_external_id: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       fn_batch_extract_materials_from_name: {
         Args: { p_limit?: number }
@@ -60844,7 +70965,7 @@ export type Database = {
         Returns: Json
       }
       fn_calculate_health_score: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           calculated_at: string
           grade: string
@@ -60899,19 +71020,41 @@ export type Database = {
           status: string
         }[]
       }
-      fn_capture_connection_snapshot: { Args: never; Returns: Json }
+      fn_capture_connection_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_capture_schema_baseline: {
         Args: { p_label?: string }
         Returns: number
       }
       fn_categories_health_check: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           affected_rows: number
           check_id: number
           check_name: string
           details: string
           result: string
+        }[]
+      }
+      fn_category_print_template_category: {
+        Args: { p_category_id: string }
+        Returns: string
+      }
+      fn_category_template_for_product: {
+        Args: { p_model_category: string; p_product_id: string }
+        Returns: {
+          is_curved: boolean
+          location_code: string
+          location_name: string
+          location_order: number
+          max_height: number
+          max_width: number
+          min_quantidade: number
+          shape: string
+          tabela_preco_id: string
+          technique_order: number
         }[]
       }
       fn_cf_collect_sm_legacy_dispatch: {
@@ -60922,11 +71065,11 @@ export type Database = {
         Args: { p_first_id: number; p_last_id: number }
         Returns: Json
       }
-      fn_cf_recon_collect: { Args: never; Returns: number }
+      fn_cf_recon_collect: { Args: Record<PropertyKey, never>; Returns: number }
       fn_cf_recon_dispatch: { Args: { p_batch?: number }; Returns: number }
       fn_cf_sm_legacy_insert_batch: { Args: { p_rows: Json }; Returns: number }
       fn_check_coverage_regression: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           atual: number
           camada: string
@@ -60934,6 +71077,13 @@ export type Database = {
           maximo_7d: number
           metrica: string
           queda_pp: number
+        }[]
+      }
+      fn_check_dead_letters: {
+        Args: { _window_hours?: number }
+        Returns: {
+          alert: string
+          unresolved_count: number
         }[]
       }
       fn_check_geo_access: {
@@ -60970,7 +71120,7 @@ export type Database = {
         }[]
       }
       fn_check_rowtype_staleness: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           coluna_usada: string
           funcao: string
@@ -60978,7 +71128,10 @@ export type Database = {
           tabela_referenciada: string
         }[]
       }
-      fn_check_schema_signature_drift: { Args: never; Returns: Json }
+      fn_check_schema_signature_drift: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_circumference_to_diameter: {
         Args: { p_circumference: number }
         Returns: number
@@ -61016,15 +71169,15 @@ export type Database = {
         }[]
       }
       fn_clean_spot_name: { Args: { p_name: string }; Returns: string }
-      fn_cleanup_log_tables: { Args: never; Returns: Json }
+      fn_cleanup_log_tables: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_cleanup_webhook_dispatcher_log: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           deleted_count: number
         }[]
       }
       fn_color_health_full: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           categoria: string
           check_id: string
@@ -61040,6 +71193,10 @@ export type Database = {
       fn_compute_and_record_drift: {
         Args: { p_lovable_signatures: Json }
         Returns: string
+      }
+      fn_confirmar_preco_pela_api: {
+        Args: { p_limite?: number }
+        Returns: Json
       }
       fn_convert_box_dimension_to_cm: {
         Args: { p_value: string }
@@ -61059,12 +71216,27 @@ export type Database = {
         Returns: string
       }
       fn_count_products_by_packing: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           packing_type: string
           percentage: number
           total: number
         }[]
+      }
+      fn_create_crm_deal: {
+        Args: {
+          p_amount?: number
+          p_client_company?: string
+          p_client_email?: string
+          p_client_id?: string
+          p_client_name?: string
+          p_client_phone?: string
+          p_organization_id?: string
+          p_seller_id?: string
+          p_stage?: string
+          p_title: string
+        }
+        Returns: Json
       }
       fn_create_import_batch: {
         Args: { p_notes?: string; p_supplier_id: string }
@@ -61097,7 +71269,7 @@ export type Database = {
         }
         Returns: string
       }
-      fn_cron_watchdog: { Args: never; Returns: Json }
+      fn_cron_watchdog: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_decompose_kit_from_ficha: {
         Args: { p_dry?: boolean; p_sku: string }
         Returns: {
@@ -61110,8 +71282,49 @@ export type Database = {
           tipo: string
         }[]
       }
+      fn_definir_categoria_produto: {
+        Args: { p_category_id: string; p_product_id: string }
+        Returns: undefined
+      }
+      fn_depara_categoria: {
+        Args: { p_pad: Json; p_raw: Json; p_supplier_id: string }
+        Returns: string
+      }
+      fn_depara_cobertura: {
+        Args: { p_dias?: number }
+        Returns: {
+          ativos_categoria_mae: number
+          codigos_sem_mapeamento: number
+          fornecedor: string
+          fornecedor_id: string
+          novos: number
+          novos_categoria_mae: number
+          novos_sem_categoria: number
+          novos_subcategoria_final: number
+          produtos_com_codigo_sem_mapeamento: number
+        }[]
+      }
+      fn_depara_codigos: {
+        Args: { p_pad: Json; p_raw: Json; p_supplier_id: string }
+        Returns: {
+          codigo: string
+          ordem: number
+          prioridade: number
+        }[]
+      }
+      fn_depara_codigos_sem_mapeamento: {
+        Args: { p_dias?: number; p_fornecedor?: string }
+        Returns: {
+          codigo: string
+          fornecedor: string
+          fornecedor_id: string
+          motivo: string
+          nome_codigo: string
+          produtos: number
+        }[]
+      }
       fn_deploy_readiness_check: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_name: string
           check_status: string
@@ -61171,6 +71384,51 @@ export type Database = {
         Args: { p_b: number; p_g: number; p_r: number }
         Returns: string
       }
+      fn_dev_ci_vitality: { Args: { p_limit?: number }; Returns: Json }
+      fn_dev_funil_produtos: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_dev_index_usage_report: {
+        Args: { _only_review?: boolean; _top?: number }
+        Returns: {
+          indice: string
+          recomendacao: string
+          scans: number
+          tabela: string
+          tamanho: string
+          tipo: string
+        }[]
+      }
+      fn_dev_ingestion_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_dev_medallion_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_dev_ops_connection_health: {
+        Args: { _minutes?: number }
+        Returns: Json
+      }
+      fn_dev_ops_infra_telemetry: {
+        Args: { _days?: number; _top?: number }
+        Returns: Json
+      }
+      fn_dev_pipeline_health_history: {
+        Args: { p_limit?: number }
+        Returns: Json
+      }
+      fn_dev_pipeline_known_issues: {
+        Args: { p_status?: string }
+        Returns: Json
+      }
+      fn_dev_public_contract: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_dev_supplier_pipeline_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_display_product_name: { Args: { p_name: string }; Returns: string }
       fn_distribute_percentage: {
         Args: { p_count?: number; p_total?: number }
@@ -61184,6 +71442,15 @@ export type Database = {
         Args: { p_limit?: number; p_supplier_id: string }
         Returns: Json
       }
+      fn_ema_coverage_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          metric: string
+          status: string
+          unidade: string
+          valor: number
+        }[]
+      }
       fn_ema_kpi_by_level: {
         Args: { p_preferred_only?: boolean }
         Returns: {
@@ -61194,6 +71461,7 @@ export type Database = {
           total_variantes: number
         }[]
       }
+      fn_enfileirar_fotos_da_api: { Args: { p_limit?: number }; Returns: Json }
       fn_enqueue_ai_enrichment: {
         Args: {
           p_enrichment_type?: string
@@ -61217,7 +71485,7 @@ export type Database = {
           vss_atualizadas: number
         }[]
       }
-      fn_enrich_kits_daily: { Args: never; Returns: Json }
+      fn_enrich_kits_daily: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_enrich_packaging_post_promote: {
         Args: { p_max_discover?: number; p_supplier_id: string }
         Returns: Json
@@ -61239,16 +71507,33 @@ export type Database = {
         }
         Returns: Json
       }
+      fn_ensure_history_partitions: {
+        Args: { p_months_ahead?: number }
+        Returns: number
+      }
+      fn_expire_discount_approval_requests: {
+        Args: { p_limite?: number; p_pending_ttl?: string }
+        Returns: Json
+      }
       fn_expire_novelties: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           expired_count: number
           still_inactive: number
         }[]
       }
-      fn_expire_novelties_with_stats: { Args: never; Returns: Json }
-      fn_expire_overdue_quotes: { Args: never; Returns: Json }
-      fn_expire_pending_promises: { Args: never; Returns: number }
+      fn_expire_novelties_with_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_expire_overdue_quotes: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_expire_pending_promises: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       fn_extract_capacity_from_name: {
         Args: { p_name: string }
         Returns: number
@@ -61387,6 +71672,47 @@ export type Database = {
         Returns: string
       }
       fn_extract_weight_from_name: { Args: { p_name: string }; Returns: number }
+      fn_f23_prata_faltas: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["produtos_padronizacao"]["Row"],
+            Database["public"]["Tables"]["produtos_padronizacao"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      fn_f23_validar_prata: { Args: { p_id: string }; Returns: Json }
+      fn_f23_validar_prata_lote: { Args: { p_limit?: number }; Returns: Json }
+      fn_f24_backfill_ouro_para_prata: {
+        Args: { p_produtos?: string[] }
+        Returns: Json
+      }
+      fn_f24_desfaz_backfill: { Args: { p_lote?: string }; Returns: Json }
+      fn_f3c_avaliar_travas: {
+        Args: { p_ids?: string[] }
+        Returns: {
+          campo: string
+          product_id: string
+          resultado: string
+        }[]
+      }
+      fn_f3c_depara_categoria_segura: {
+        Args: {
+          p_pad: Omit<
+            Database["public"]["Tables"]["produtos_padronizacao"]["Row"],
+            Database["public"]["Tables"]["produtos_padronizacao"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      fn_f3c_desfaz_recalculo: {
+        Args: { p_executado_em: string }
+        Returns: Json
+      }
+      fn_f3c_recalcula_travas: {
+        Args: { p_dry_run?: boolean; p_janela_dias?: number; p_limite?: number }
+        Returns: Json
+      }
       fn_fetch_xbz_ficha: {
         Args: { p_force?: boolean; p_product_sku: string }
         Returns: number
@@ -61410,6 +71736,23 @@ export type Database = {
       }
       fn_finish_import_batch: { Args: { p_batch_id: string }; Returns: Json }
       fn_fix_mojibake: { Args: { p: string }; Returns: string }
+      fn_fontes_custo_produto: {
+        Args: { p_product_id: string }
+        Returns: {
+          cost_price: number
+          is_active: boolean
+          is_preferred: boolean
+          lead_time_days: number
+          list_price: number
+          min_order_qty: number
+          stock_main_warehouse: number
+          stock_other_warehouses: number
+          supplier_id: string
+          supplier_sku: string
+          variant_id: string
+          your_price: number
+        }[]
+      }
       fn_format_capacity_display: {
         Args: { p_capacity_ml: number }
         Returns: string
@@ -61418,6 +71761,11 @@ export type Database = {
         Args: { p_height_cm?: number; p_length_cm: number; p_width_cm: number }
         Returns: string
       }
+      fn_frontend_telemetry_overview: {
+        Args: { p_days?: number }
+        Returns: Json
+      }
+      fn_gate_view_admin: { Args: { _views: string[] }; Returns: string }
       fn_generate_category_jsonld: {
         Args: { p_base_url?: string; p_category_id: string }
         Returns: Json
@@ -61437,7 +71785,7 @@ export type Database = {
         Returns: Json
       }
       fn_get_all_leaf_categories: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           leaf_category_id: string
           leaf_category_level: number
@@ -61447,19 +71795,25 @@ export type Database = {
           product_id: string
         }[]
       }
-      fn_get_asia_api_key: { Args: never; Returns: string }
+      fn_get_asia_api_key: { Args: Record<PropertyKey, never>; Returns: string }
       fn_get_asia_product_dims_for_kit: {
         Args: { p_kit_product_id: string }
         Returns: Json
       }
-      fn_get_asia_secret_key: { Args: never; Returns: string }
+      fn_get_asia_secret_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       fn_get_category_breadcrumb: {
         Args: { p_category_id: string; p_separator?: string }
         Returns: string
       }
-      fn_get_cf_account_id: { Args: never; Returns: string }
-      fn_get_cf_api_token: { Args: never; Returns: string }
-      fn_get_cf_credentials: { Args: never; Returns: Json }
+      fn_get_cf_account_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      fn_get_cf_api_token: { Args: Record<PropertyKey, never>; Returns: string }
+      fn_get_cf_credentials: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_get_color_swatches_batch: {
         Args: { p_product_ids: string[] }
         Returns: {
@@ -61492,7 +71846,10 @@ export type Database = {
         }
         Returns: Json
       }
-      fn_get_discontinued_stats: { Args: never; Returns: Json }
+      fn_get_discontinued_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_get_image_upload_queue: {
         Args: { p_limit?: number; p_supplier: string }
         Returns: {
@@ -61582,7 +71939,7 @@ export type Database = {
         }[]
       }
       fn_get_product_intelligence_all: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           abc_classification: string
           avg_depletion_30d: number
@@ -61640,7 +71997,10 @@ export type Database = {
           supplier_name: string
         }[]
       }
-      fn_get_replenishment_stats: { Args: never; Returns: Json }
+      fn_get_replenishment_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_get_reposicao_listing: {
         Args: {
           p_category_id?: string
@@ -61674,7 +72034,10 @@ export type Database = {
           ultimo_restock_date: string
         }[]
       }
-      fn_get_reposicao_metrics: { Args: never; Returns: Json }
+      fn_get_reposicao_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_get_reposicao_variants_summary: {
         Args: { p_product_ids: string[] }
         Returns: {
@@ -61690,6 +72053,34 @@ export type Database = {
         Args: { p_days?: number; p_limit?: number; p_user_id?: string }
         Returns: Json
       }
+      fn_get_rupture_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          anomalia_spike: boolean | null
+          cobertura_dias: number | null
+          confidence_level: string | null
+          ema_diaria: number | null
+          gap_unidades: number | null
+          is_preferred: boolean | null
+          lead_time_efetivo: number | null
+          nivel_alerta: string | null
+          prioridade: number | null
+          score_composto: number | null
+          stock_total: number | null
+          supplier_id: string | null
+          supplier_name: string | null
+          supplier_sku: string | null
+          valor_estoque_reais: number | null
+          variant_id: string | null
+          vss_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "mv_stock_rupture_alert"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       fn_get_similar_products: {
         Args: { p_limit?: number; p_offset?: number; p_product_id: string }
         Returns: {
@@ -61697,8 +72088,14 @@ export type Database = {
           similar_product_id: string
         }[]
       }
-      fn_get_sm_session_cookie: { Args: never; Returns: string }
-      fn_get_spot_access_key: { Args: never; Returns: string }
+      fn_get_sm_session_cookie: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      fn_get_spot_access_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       fn_get_spot_feb2026_ids: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
@@ -61736,6 +72133,35 @@ export type Database = {
           raw_pattern: string
         }[]
       }
+      fn_get_supplier_reliability: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          band: string | null
+          expired_count: number | null
+          matched_30d: number | null
+          matched_90d: number | null
+          matched_count: number | null
+          next_promise_date: string | null
+          next_promise_quantity: number | null
+          overall_avg_delay_days: number | null
+          overall_fulfillment: number | null
+          overall_pontuality: number | null
+          overall_score: number | null
+          pending_count: number | null
+          refreshed_at: string | null
+          score_30d: number | null
+          score_90d: number | null
+          supplier_id: string | null
+          supplier_name: string | null
+          total_promises: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "mv_supplier_reliability"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       fn_global_search: {
         Args: { p_limit?: number; p_term: string; p_types?: string[] }
         Returns: {
@@ -61749,7 +72175,25 @@ export type Database = {
           result_url: string
         }[]
       }
-      fn_health_check_gravacao: { Args: never; Returns: Json }
+      fn_health_check_gravacao: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_image_freshness_watchdog: {
+        Args: { p_days?: number }
+        Returns: string
+      }
+      fn_image_pipeline_freshness: {
+        Args: { p_days?: number }
+        Returns: {
+          days_since: number
+          last_new_image_at: string
+          pending_work: number
+          pipeline: string
+          quarantined: number
+          stale: boolean
+        }[]
+      }
       fn_import_product_properties: {
         Args: {
           p_product_id: string
@@ -61804,7 +72248,7 @@ export type Database = {
         Returns: string
       }
       fn_index_usage_report: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           indice: string
           recomendacao: string
@@ -61861,7 +72305,7 @@ export type Database = {
           raw_id: string
         }[]
       }
-      fn_ingestion_health: { Args: never; Returns: Json }
+      fn_ingestion_health: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_ingestion_run_close: {
         Args: {
           p_error_samples?: Json
@@ -61878,8 +72322,15 @@ export type Database = {
         Args: { p_feed: string; p_supplier_code: string }
         Returns: string
       }
+      fn_insights_cache_count: {
+        Args: { p_function_name: string; p_since: string }
+        Returns: number
+      }
       fn_is_admin_user: { Args: { p_user_id?: string }; Returns: boolean }
-      fn_is_bulk_import_mode: { Args: never; Returns: boolean }
+      fn_is_bulk_import_mode: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       fn_is_graphic_material: {
         Args: {
           p_is_textil: boolean
@@ -61895,8 +72346,22 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: boolean
       }
-      fn_kit_auto_approve_high_confidence: { Args: never; Returns: undefined }
-      fn_kit_auto_promote_approved: { Args: never; Returns: undefined }
+      fn_kit_auto_approve_high_confidence: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_kit_auto_promote_approved: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_kit_component_library_techniques: {
+        Args: { p_kit_component_id: string }
+        Returns: {
+          forma: string
+          tabela_preco_id: string
+          technique_order: number
+        }[]
+      }
       fn_kit_from_ficha: {
         Args: { p_dry?: boolean; p_sku: string }
         Returns: {
@@ -61909,9 +72374,41 @@ export type Database = {
           tipo: string
         }[]
       }
-      fn_kit_material_quick_propagate: { Args: never; Returns: Json }
-      fn_kit_sync_personalization_notes: { Args: never; Returns: undefined }
-      fn_link_asia_colors_from_bronze: { Args: never; Returns: Json }
+      fn_kit_material_quick_propagate: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_kit_material_reconcile: {
+        Args: { p_apply?: boolean; p_excluir_textos?: string[] }
+        Returns: {
+          antes: string
+          antes_secundario: string
+          depois: string
+          depois_secundario: string
+          kit_component_id: string
+          texto: string
+          tipo: string
+        }[]
+      }
+      fn_kit_material_resolve: {
+        Args: { p_supplier_id: string; p_text: string }
+        Returns: {
+          material_type_id: string
+          secondary_material_type_id: string
+        }[]
+      }
+      fn_kit_quote_assert_server_price: {
+        Args: { _items: Json; _quote: Json }
+        Returns: number
+      }
+      fn_kit_sync_personalization_notes: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_link_asia_colors_from_bronze: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_link_cf_image: {
         Args: {
           p_cf_id: string
@@ -61936,9 +72433,16 @@ export type Database = {
         Args: { p_product_id: string; p_supplier_id?: string }
         Returns: number
       }
-      fn_link_sm_colors_from_title: { Args: never; Returns: Json }
+      fn_link_sm_colors_from_title: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_list_deactivation_requests: {
         Args: { p_limit?: number; p_status?: string }
+        Returns: Json
+      }
+      fn_lockdown_esteira_rpcs_internas: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       fn_log_search_analytics: {
@@ -61964,10 +72468,16 @@ export type Database = {
         Returns: string
       }
       fn_mark_removed_from_spot: {
-        Args: { p_current_skus: string[] }
-        Returns: {
-          marked_as_removed: number
-        }[]
+        Args: {
+          p_current_skus: string[]
+          p_dry_run?: boolean
+          p_min_coverage?: number
+        }
+        Returns: Json
+      }
+      fn_market_intelligence_macro: {
+        Args: { p_days?: number; p_supplier_id?: string }
+        Returns: Json
       }
       fn_master_classify_product: {
         Args: { p_name: string; p_product_id?: string }
@@ -61992,6 +72502,10 @@ export type Database = {
           color_name: string
         }[]
       }
+      fn_mockup_credits_ensure_account: {
+        Args: { p_user_id: string }
+        Returns: string
+      }
       fn_norm_piece_label: { Args: { p: string }; Returns: string }
       fn_normalize_ncm: { Args: { raw_ncm: string }; Returns: string }
       fn_normalize_packing_type: { Args: { p_raw: string }; Returns: string }
@@ -62004,8 +72518,14 @@ export type Database = {
         Returns: Json
       }
       fn_normalize_product_name: { Args: { p_nome: string }; Returns: string }
-      fn_normalize_silver_all: { Args: never; Returns: Json }
-      fn_notebook_specs_health: { Args: never; Returns: Json }
+      fn_normalize_silver_all: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_notebook_specs_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_notify_user: {
         Args: {
           _action_url?: string
@@ -62017,6 +72537,105 @@ export type Database = {
           _type?: string
         }
         Returns: string
+      }
+      fn_novelties_by_source: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          dias_sem_novidade: number
+          source: string
+          total: number
+          ultima_deteccao: string
+          vigentes: number
+        }[]
+      }
+      fn_novelties_pipeline_list: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+          p_source?: string
+          p_status?: string
+          p_supplier?: string
+        }
+        Returns: {
+          days_remaining: number
+          detected_at: string
+          expires_at: string
+          is_active: boolean
+          is_highlighted: boolean
+          notes: string
+          novelty_id: string
+          primary_image_url: string
+          product_id: string
+          product_name: string
+          product_sku: string
+          sale_price: number
+          source: string
+          stock_quantity: number
+          supplier_code: string
+          supplier_product_code: string
+          total_count: number
+        }[]
+      }
+      fn_novelties_pipeline_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          destaques_qualquer: number
+          destaques_vigentes: number
+          expirando_7d: number
+          inativas: number
+          sem_imagem: number
+          sem_preco: number
+          total: number
+          vigentes: number
+        }[]
+      }
+      fn_novelty_health: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          anon_truncate: number
+          auth_truncate: number
+          checked_at: string
+          db_pipeline_count: number
+          diff: number
+          frontend_badge_count: number
+          no_image: number
+          por_source: Json
+          price_zero: number
+          stockout: number
+          total_raw: number
+        }[]
+      }
+      fn_novelty_set_flags: {
+        Args: {
+          p_is_active?: boolean
+          p_is_highlighted?: boolean
+          p_notes?: string
+          p_novelty_id: string
+        }
+        Returns: Json
+      }
+      fn_padronizacao_decidir_categoria: {
+        Args: { p_id: string }
+        Returns: string
+      }
+      fn_padronizacao_decidir_material: {
+        Args: { p_id: string }
+        Returns: string[]
+      }
+      fn_padronizacao_decidir_tecnica: {
+        Args: { p_id: string }
+        Returns: string
+      }
+      fn_parity_standardize_variant: {
+        Args: { p_limit?: number }
+        Returns: {
+          field: string
+          new_val: string
+          old_val: string
+          raw_id: string
+          supplier: string
+        }[]
       }
       fn_parse_asia_properties: {
         Args: {
@@ -62098,6 +72717,7 @@ export type Database = {
         Args: { p_description: string }
         Returns: number
       }
+      fn_parse_peso_g: { Args: { p_texto: string }; Returns: number }
       fn_parse_product_dimensions: {
         Args: { p_dimensions_text: string }
         Returns: Json
@@ -62113,6 +72733,10 @@ export type Database = {
         Returns: Json
       }
       fn_parse_sheet_count: { Args: { p_description: string }; Returns: number }
+      fn_parse_sm_site_html: {
+        Args: { p_html: string; p_source_url: string }
+        Returns: Json
+      }
       fn_parse_sm_site_markdown: {
         Args: { p_md: string; p_source_url?: string }
         Returns: Json
@@ -62128,7 +72752,7 @@ export type Database = {
         Args: { p_codigo: string; p_html: string; p_url: string }
         Returns: Json
       }
-      fn_pgrst_reload: { Args: never; Returns: undefined }
+      fn_pgrst_reload: { Args: Record<PropertyKey, never>; Returns: undefined }
       fn_pipeline_complete_step: {
         Args: { p_etapa: number; p_resultado?: Json }
         Returns: undefined
@@ -62137,9 +72761,9 @@ export type Database = {
         Args: { p_error: string; p_etapa: number }
         Returns: undefined
       }
-      fn_pipeline_health: { Args: never; Returns: Json }
+      fn_pipeline_health: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_pipeline_health_monitor: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_name: string
           details: string
@@ -62151,7 +72775,7 @@ export type Database = {
       fn_pipeline_promote_tick: { Args: { p_batch?: number }; Returns: Json }
       fn_pipeline_start_step: { Args: { p_etapa: number }; Returns: undefined }
       fn_pipeline_status: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           com_erro: number
           concluidas: number
@@ -62167,7 +72791,10 @@ export type Database = {
         Args: { p_force?: boolean; p_supplier_id?: string }
         Returns: Json
       }
-      fn_populate_novelties_from_supplier: { Args: never; Returns: Json }
+      fn_populate_novelties_from_supplier: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_process_all_composite_materials: {
         Args: { p_organization_id?: string }
         Returns: {
@@ -62254,12 +72881,19 @@ export type Database = {
         Returns: Json
       }
       fn_product_active_for_rls: { Args: { p_id: string }; Returns: boolean }
+      fn_product_body_material: {
+        Args: { p_product_id: string }
+        Returns: {
+          group_slug: string
+          type_slug: string
+        }[]
+      }
       fn_product_has_packaging: {
         Args: { p_product_id: string }
         Returns: Json
       }
       fn_product_images_health_check: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_name: string
           details: string
@@ -62268,16 +72902,54 @@ export type Database = {
           value: number
         }[]
       }
-      fn_frontend_telemetry_overview: {
-        Args: { p_days?: number }
-        Returns: Json
-      }
       fn_product_market_intelligence: {
         Args: { p_days?: number; p_product_id: string }
         Returns: Json
       }
       fn_product_name_quality_score: { Args: { p_name: string }; Returns: Json }
-      fn_products_quality_dashboard: { Args: never; Returns: Json }
+      fn_product_print_attributes_sync: {
+        Args: { p_product_id: string }
+        Returns: Json
+      }
+      fn_product_publication_missing: {
+        Args: {
+          p_cost_price: number
+          p_images: Json
+          p_primary_image_url: string
+          p_product_id: string
+          p_sale_price: number
+        }
+        Returns: string[]
+      }
+      fn_products_by_technique: {
+        Args: { p_tecnicas: string[] }
+        Returns: {
+          product_id: string
+        }[]
+      }
+      fn_products_quality_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_produtos_categoria_a_revisar: {
+        Args: {
+          p_busca?: string
+          p_fornecedor?: string
+          p_limite?: number
+          p_offset?: number
+        }
+        Returns: {
+          categoria_caminho: string
+          categoria_id: string
+          fornecedor: string
+          imagem: string
+          nome: string
+          product_id: string
+          qtd_subcategorias: number
+          sku: string
+          total: number
+        }[]
+      }
       fn_promote_category_fallback: {
         Args: { p_name: string }
         Returns: string
@@ -62332,18 +73004,55 @@ export type Database = {
         Returns: Json
       }
       fn_purge_spr_history: { Args: { p_keep_days?: number }; Returns: number }
-      fn_qa_check_image_coverage: { Args: never; Returns: Json }
+      fn_qa_check_image_coverage: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_qa_orcamento_regression: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cenario: string
+          detalhe: string
+          pass: boolean
+        }[]
+      }
       fn_qa_scan_imageless_products: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           alertas_novos: number
           alertas_resolvidos: number
           total_violacoes: number
         }[]
       }
-      fn_reactivate_valid_novelties: { Args: never; Returns: Json }
+      fn_quote_assert_personalization_price: {
+        Args: { _items: Json }
+        Returns: undefined
+      }
+      fn_quote_assert_server_price: {
+        Args: { _items: Json }
+        Returns: undefined
+      }
+      fn_r1_exige_acesso: { Args: { p_escrita?: boolean }; Returns: undefined }
+      fn_r1_formata_codigo: {
+        Args: { p_family: string; p_seq: number }
+        Returns: string
+      }
+      fn_r1_proximo_numero: {
+        Args: { p_dry_run?: boolean; p_family: string }
+        Returns: string
+      }
+      fn_r1_relatorio_ensaio: { Args: { p_amostras?: number }; Returns: Json }
+      fn_r1_resolve_family: { Args: { p_product_id: string }; Returns: string }
+      fn_r1_resolve_family_motivo: {
+        Args: { p_product_id: string }
+        Returns: string
+      }
+      fn_reactivate_valid_novelties: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_rebuild_category_ancestors: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           deleted_rows: number
           duration_ms: number
@@ -62372,7 +73081,7 @@ export type Database = {
         }[]
       }
       fn_recalculate_all_stock: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           products_updated: number
           variants_updated: number
@@ -62400,9 +73109,26 @@ export type Database = {
         Returns: Json
       }
       fn_reconcile_stock_gold: { Args: { p_dry_run?: boolean }; Returns: Json }
-      fn_refresh_kit_component_variant_skus: { Args: never; Returns: number }
-      fn_refresh_media_health: { Args: never; Returns: undefined }
-      fn_refresh_sub_brand_counts: { Args: never; Returns: undefined }
+      fn_refresh_kit_component_variant_skus: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      fn_refresh_media_health: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_refresh_mv_analytics: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_refresh_mv_catalogo: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_refresh_sub_brand_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       fn_refresh_supplier_sync_telemetry: {
         Args: { p_supplier_id?: string }
         Returns: {
@@ -62412,13 +73138,16 @@ export type Database = {
           supplier_code: string
         }[]
       }
-      fn_refresh_supplier_sync_timestamps: { Args: never; Returns: Json }
+      fn_refresh_supplier_sync_timestamps: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_reject_product_deactivation: {
         Args: { p_rejection_reason?: string; p_request_id: string }
         Returns: Json
       }
       fn_relatorio_cores_pendentes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           codigo: string
           nome: string
@@ -62437,9 +73166,12 @@ export type Database = {
           iterations_run: number
         }[]
       }
-      fn_reposicao_backfill_today: { Args: never; Returns: Json }
+      fn_reposicao_backfill_today: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_reprocessar_variantes_sem_cor: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           variantes_pendentes: number
           variantes_processadas: number
@@ -62460,9 +73192,12 @@ export type Database = {
         Returns: string
       }
       fn_resolve_supplier: { Args: { p_code: string }; Returns: string }
-      fn_resync_all_category_counts: { Args: never; Returns: Json }
+      fn_resync_all_category_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_resync_categories_products_count: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           categorias_corrigidas: number
           total_categorias: number
@@ -62489,17 +73224,47 @@ export type Database = {
         Args: { p_product_ids?: string[] }
         Returns: number
       }
-      fn_resync_product_physical_all: { Args: never; Returns: Json }
-      fn_revoke_truncate_public: { Args: never; Returns: number }
+      fn_resync_product_physical_all: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_revoke_sessions_on_deactivate: {
+        Args: { _user_id: string }
+        Returns: Json
+      }
+      fn_revoke_truncate_public: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       fn_rpc_exists: { Args: { _fname: string }; Returns: boolean }
-      fn_run_and_persist_smoke_tests: { Args: never; Returns: undefined }
-      fn_run_pipeline_health_check: { Args: never; Returns: undefined }
-      fn_run_schema_drift_check: { Args: never; Returns: Json }
+      fn_run_and_persist_smoke_tests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_run_pipeline_health_check: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_run_schema_drift_check: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_run_smoke_tests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           result: string
           test_name: string
+        }[]
+      }
+      fn_ruptura_forecast_7_15_30: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          com_restock: number
+          gap_total_un: number
+          horizonte_dias: number
+          net_ruptura: number
+          novos_ruptura: number
+          score_medio: number
         }[]
       }
       fn_rupture_anomalia_report: {
@@ -62544,8 +73309,38 @@ export type Database = {
           vss_id: string
         }[]
       }
+      fn_rupture_confidence_audit: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          alta: number
+          baixa: number
+          confidence_level: string
+          insuficiente: number
+          media: number
+          nivel_alerta: string
+          pct_confianca_alta_media: number
+          supplier_name: string
+          total_vss: number
+        }[]
+      }
+      fn_rupture_gap_purchase: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avg_score: number
+          maior_ema_diaria: number
+          max_score: number
+          nivel_alerta: string
+          pior_cobertura_dias: number
+          skus_com_anomalia: number
+          supplier_id: string
+          supplier_name: string
+          total_gap_unidades: number
+          total_skus: number
+          valor_compra_estimado_r: number
+        }[]
+      }
       fn_rupture_health_check: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_name: string
           severidade: string
@@ -62555,7 +73350,7 @@ export type Database = {
         }[]
       }
       fn_rupture_quick_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avg_cobertura: number
           com_anomalia_spike: number
@@ -62593,6 +73388,51 @@ export type Database = {
         Returns: Json
       }
       fn_save_quote_draft: { Args: { p_data: Json }; Returns: string }
+      fn_seo_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          distribuicao_scores: string
+          entidade: string
+          pct_com_ai_summary: number
+          pct_com_ai_title: number
+          pct_com_meta_description: number
+          pct_com_meta_title: number
+          pct_com_schema_json: number
+          pct_com_slug: number
+          score_medio: number
+          total: number
+        }[]
+      }
+      fn_seo_products_status: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+          p_status?: string
+        }
+        Returns: {
+          description_length: number
+          has_good_description: string
+          has_meta_description: string
+          has_meta_title: string
+          has_schema_json: string
+          id: string
+          image_count: number
+          images_with_alt: number
+          meta_description_length: number
+          meta_title_length: number
+          name: string
+          seo_last_audit_at: string
+          seo_score: number
+          seo_status: string
+          seo_status_code: string
+          sku: string
+          slug: string
+          supplier_name: string
+          total_count: number
+        }[]
+      }
+      fn_seo_recalc_product: { Args: { p_product_id: string }; Returns: Json }
       fn_set_category_min_quantity: {
         Args: { p_category_slug: string; p_min_quantity: number }
         Returns: {
@@ -62734,8 +73574,12 @@ export type Database = {
         Args: { p_jina_key?: string; p_limit?: number }
         Returns: number
       }
-      fn_sm_category_seed: { Args: never; Returns: Json }
-      fn_sm_enqueue_videos: { Args: never; Returns: Json }
+      fn_sm_category_seed: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_sm_enqueue_videos: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_sm_hex_from_similares: {
+        Args: { p_ref: string; p_similares: string }
+        Returns: string
+      }
       fn_sm_link_video: {
         Args: {
           p_cf_stream_uid: string
@@ -62748,14 +73592,17 @@ export type Database = {
         }
         Returns: Json
       }
-      fn_sm_pipeline_health: { Args: never; Returns: Json }
-      fn_sm_populate_colors: { Args: never; Returns: Json }
+      fn_sm_pipeline_health: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_sm_populate_colors: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_sm_populate_videos_from_site: {
         Args: { p_supplier_id?: string }
         Returns: Json
       }
-      fn_sm_promote_videos_from_site: { Args: never; Returns: Json }
-      fn_sm_session_check: { Args: never; Returns: Json }
+      fn_sm_promote_videos_from_site: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_sm_session_check: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_sm_site_collect: { Args: { p_max?: number }; Returns: Json }
       fn_sm_site_enqueue: {
         Args: {
@@ -62776,18 +73623,21 @@ export type Database = {
         }
         Returns: Json
       }
-      fn_sm_stock_guard: { Args: never; Returns: Json }
+      fn_sm_stock_guard: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_sm_to_silver: { Args: { p_bronze_id: string }; Returns: Json }
       fn_sm_url_discover_collect: { Args: { p_max?: number }; Returns: Json }
       fn_sm_url_discover_via_search: {
         Args: { p_jina_key?: string; p_limit?: number }
         Returns: number
       }
-      fn_sm_url_map_build: { Args: never; Returns: Json }
+      fn_sm_url_map_build: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_sm_url_map_from_site_urls: { Args: { p_urls: Json }; Returns: Json }
-      fn_sm_variant_coherence_guard: { Args: never; Returns: Json }
+      fn_sm_variant_coherence_guard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_smoke_tests_categorization: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           actual: string
           expected: string
@@ -62796,7 +73646,10 @@ export type Database = {
           test_name: string
         }[]
       }
-      fn_snapshot_medallion_coverage: { Args: never; Returns: number }
+      fn_snapshot_medallion_coverage: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       fn_split_materials: {
         Args: { p_materials_string: string }
         Returns: {
@@ -62811,8 +73664,20 @@ export type Database = {
           processed: number
         }[]
       }
+      fn_spot_catalog_collect_sync: {
+        Args: { p_force?: boolean; p_promote?: number }
+        Returns: Json
+      }
+      fn_spot_catalog_deactivate_absent: {
+        Args: { p_items: Json; p_min_ratio?: number; p_run_id: string }
+        Returns: Json
+      }
+      fn_spot_catalog_promote_pending: {
+        Args: { p_limit?: number }
+        Returns: Json
+      }
       fn_spot_color_integrity_check: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_name: string
           issue_count: number
@@ -62821,9 +73686,21 @@ export type Database = {
           status: string
         }[]
       }
+      fn_spot_customization_ingest: {
+        Args: { p_import_batch_id?: string; p_payload: Json }
+        Returns: Json
+      }
       fn_spot_customization_prices_to_gold: {
         Args: { p_parent_ref?: string; p_supplier_id: string }
         Returns: number
+      }
+      fn_spot_customization_promote_tick: {
+        Args: { p_supplier_id?: string }
+        Returns: Json
+      }
+      fn_spot_customization_sync_tick: {
+        Args: { p_force?: boolean }
+        Returns: Json
       }
       fn_spot_detect_new_images: {
         Args: { p_limit?: number }
@@ -62838,7 +73715,7 @@ export type Database = {
       fn_spot_direct_prices_gold: { Args: { p_items: Json }; Returns: Json }
       fn_spot_direct_stock_gold: { Args: { p_items: Json }; Returns: Json }
       fn_spot_enqueue_new_videos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           enfileirados: number
           ja_existentes: number
@@ -62853,7 +73730,10 @@ export type Database = {
           ref_nao_encontrado: number
         }[]
       }
-      fn_spot_enrich_image_colors: { Args: never; Returns: Json }
+      fn_spot_enrich_image_colors: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_spot_eu_diff_get_refs: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
@@ -62870,9 +73750,13 @@ export type Database = {
         Args: { p_parent_ref?: string; p_supplier_id: string }
         Returns: Json
       }
-      fn_spot_health_check: { Args: never; Returns: Json }
+      fn_spot_health_check: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_spot_image_list: {
         Args: { p_base?: string; p_csv: string }
+        Returns: Json
+      }
+      fn_spot_ingest_stocks_to_bronze: {
+        Args: { p_stocks: Json }
         Returns: Json
       }
       fn_spot_link_video: {
@@ -62900,13 +73784,32 @@ export type Database = {
         Args: { p_parent_ref?: string; p_supplier_id: string }
         Returns: number
       }
-      fn_spot_relink_family_images: { Args: never; Returns: Json }
+      fn_spot_relink_family_images: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_spot_removed_sweep_scheduled: {
+        Args: { p_dry_run?: boolean; p_window_hours?: number }
+        Returns: Json
+      }
+      fn_spot_safe_date: { Args: { p_txt: string }; Returns: string }
       fn_spot_silver_enrich: {
         Args: { p_parent_ref?: string; p_supplier_id: string }
         Returns: number
       }
       fn_spot_split_list: { Args: { p: string }; Returns: Json }
-      fn_spot_stock_fast_sync: { Args: never; Returns: Json }
+      fn_spot_stock_collect_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_spot_stock_collect_harvest: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_spot_stock_fast_sync: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_spot_to_silver: { Args: { p_bronze_id: string }; Returns: Json }
       fn_spot_variant_repl_enrich: {
         Args: { p_parent_ref?: string; p_supplier_id: string }
@@ -62940,6 +73843,10 @@ export type Database = {
         }
         Returns: string
       }
+      fn_standardize_asia_variacoes: {
+        Args: { p_raw_id: string }
+        Returns: Json
+      }
       fn_standardize_kit_component: {
         Args: { p_raw_id: string }
         Returns: string
@@ -62957,6 +73864,14 @@ export type Database = {
         Returns: Json
       }
       fn_standardize_variant: { Args: { p_raw_id: string }; Returns: Json }
+      fn_stock_cost_history: {
+        Args: { p_days?: number; p_product_id: string; p_supplier_id?: string }
+        Returns: {
+          custo_medio_ponderado: number
+          estoque_total: number
+          summary_date: string
+        }[]
+      }
       fn_super_filtro: {
         Args: {
           p_brands?: string[]
@@ -63036,7 +73951,10 @@ export type Database = {
           product_count: number
         }[]
       }
-      fn_super_filtro_opcoes: { Args: never; Returns: Json }
+      fn_super_filtro_opcoes: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_super_filtro_price_range: {
         Args: {
           p_brands?: string[]
@@ -63069,9 +73987,32 @@ export type Database = {
           product_id: string
         }[]
       }
-      fn_sync_all_is_new: { Args: never; Returns: Json }
+      fn_supplier_freshness_check: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_supplier_risk_breakdown: {
+        Args: { p_preferred_only?: boolean }
+        Returns: {
+          alerta: number
+          atencao: number
+          critico: number
+          gap_total_un: number
+          ok: number
+          pct_risco: number
+          ruptura: number
+          score_medio: number
+          sem_sinal: number
+          spikes: number
+          supplier_id: string
+          supplier_name: string
+          total: number
+          valor_risco_reais: number
+        }[]
+      }
+      fn_sync_all_is_new: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_sync_all_product_colors: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           products_with_colors: number
           products_without_colors: number
@@ -63079,20 +74020,32 @@ export type Database = {
         }[]
       }
       fn_sync_asia_colors: { Args: { p_cores: Json }; Returns: Json }
-      fn_sync_derived_product_flags: { Args: never; Returns: Json }
+      fn_sync_derived_product_flags: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_sync_dispatcher_log_from_net: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           failed_count: number
           synced_count: number
           timeout_count: number
         }[]
       }
-      fn_sync_dynamic_collections: { Args: never; Returns: Json }
-      fn_sync_is_new_expires_at: { Args: never; Returns: number }
-      fn_sync_is_stockout_all: { Args: never; Returns: Json }
+      fn_sync_dynamic_collections: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_sync_is_new_expires_at: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      fn_sync_is_stockout_all: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_sync_local_drift_to_schema_drift_log: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       fn_sync_product_colors_from_variants: {
@@ -63122,6 +74075,10 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      fn_sync_quote_to_crm: {
+        Args: { p_pdf_url?: string; p_quote_id: string }
+        Returns: Json
+      }
       fn_sync_single_product_dimensions: {
         Args: { p_product_id: string; p_raw_data: Json }
         Returns: boolean
@@ -63130,16 +74087,48 @@ export type Database = {
         Args: { p_parent_ref?: string; p_supplier_id: string }
         Returns: Json
       }
-      fn_sync_stock_bronze_to_gold_spot: { Args: never; Returns: Json }
-      fn_system_health_overview: { Args: never; Returns: Json }
-      fn_system_health_summary: { Args: never; Returns: Json }
+      fn_sync_stock_bronze_to_gold_spot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_system_alerts_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          apurado_em: string
+          codigo: string
+          detalhe: string
+          mensagem: string
+          severidade: string
+        }[]
+      }
+      fn_system_health_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_system_health_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_tag_product_complete: { Args: { p_product_id: string }; Returns: Json }
-      fn_test_dimension_parsers: { Args: never; Returns: Json }
-      fn_test_guc_visibility: { Args: never; Returns: string }
+      fn_test_dimension_parsers: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_test_guc_visibility: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       fn_tokenize_product_tags: { Args: { p_name: string }; Returns: Json }
-      fn_trigger_schema_drift_fetch: { Args: never; Returns: number }
+      fn_trigger_schema_drift_fetch: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       fn_update_all_seo_scores: {
         Args: { p_only_stale?: boolean; p_supplier_id?: string }
+        Returns: Json
+      }
+      fn_update_crm_deal_stage: {
+        Args: { p_deal_id: string; p_stage: string }
         Returns: Json
       }
       fn_update_image_dimensions: {
@@ -63151,7 +74140,10 @@ export type Database = {
         }
         Returns: Json
       }
-      fn_update_product_dimensions: { Args: never; Returns: Json }
+      fn_update_product_dimensions: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_upsert_asia_wp_batch: { Args: { p_items: Json }; Returns: Json }
       fn_upsert_stock_to_bronze:
         | {
@@ -63166,7 +74158,7 @@ export type Database = {
         | { Args: { p_items: Json; p_supplier_id: string }; Returns: Json }
       fn_upsert_stocks_bulk_spot: { Args: { p_stocks: Json }; Returns: Json }
       fn_vacuum_high_dead_tuples: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           dead_before: number
           message: string
@@ -63177,8 +74169,23 @@ export type Database = {
         Args: { p_altura?: number; p_area_id: string; p_largura?: number }
         Returns: Json
       }
+      fn_variant_sparkline: {
+        Args: { p_days?: number; p_variant_id: string }
+        Returns: {
+          day: string
+          stock_close: number
+          units_depleted: number
+        }[]
+      }
+      fn_variant_stock_freshness: {
+        Args: { p_variant_ids: string[] }
+        Returns: {
+          stock_synced_at: string
+          variant_id: string
+        }[]
+      }
       fn_verify_anon_catalog_grants: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           issue: string
           object_kind: string
@@ -63212,7 +74219,10 @@ export type Database = {
         }[]
       }
       fn_video_queue_old_uid: { Args: { p_queue_id: string }; Returns: string }
-      fn_video_queue_recover_stuck: { Args: never; Returns: number }
+      fn_video_queue_recover_stuck: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       fn_video_queue_stats: {
         Args: { p_supplier?: string }
         Returns: {
@@ -63253,8 +74263,25 @@ export type Database = {
         }
         Returns: Json
       }
-      fn_video_sim_export: { Args: never; Returns: Json }
+      fn_video_sim_export: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_video_sim_upsert: { Args: { p_items: Json }; Returns: number }
+      fn_whatif_scenario: {
+        Args: {
+          p_delta_units_per_sku?: number
+          p_nivel_filter?: string
+          p_supplier_id?: string
+        }
+        Returns: {
+          descricao: string
+          nivel_atual: string
+          nivel_simulado: string
+          variantes: number
+        }[]
+      }
+      fn_write_source_efetiva: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       fn_xbz_batch_to_silver: {
         Args: { p_batch_size?: number }
         Returns: {
@@ -63267,7 +74294,7 @@ export type Database = {
         Returns: Json
       }
       fn_xbz_dispatch_image_batch: { Args: { p_limit?: number }; Returns: Json }
-      fn_xbz_enqueue_videos: { Args: never; Returns: Json }
+      fn_xbz_enqueue_videos: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_xbz_enrich_gold_extractors:
         | { Args: { p_limit?: number; p_supplier?: string }; Returns: Json }
         | {
@@ -63305,7 +74332,11 @@ export type Database = {
           sku: string
         }[]
       }
-      fn_xbz_harvest_image_batch: { Args: never; Returns: Json }
+      fn_xbz_harvest_image_batch: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_xbz_ingest_ficha_api: { Args: { p_itens: Json }; Returns: Json }
       fn_xbz_link_images_to_colors: {
         Args: { p_dry_run?: boolean }
         Returns: Json
@@ -63334,7 +74365,7 @@ export type Database = {
         Args: { p_supplier_id?: string }
         Returns: Json
       }
-      fn_xbz_recover_stale: { Args: never; Returns: Json }
+      fn_xbz_recover_stale: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_xbz_run_image_cycle: {
         Args: { p_limit?: number; p_wait_seconds?: number }
         Returns: Json
@@ -63363,7 +74394,10 @@ export type Database = {
         Returns: Json
       }
       fn_xbz_to_silver: { Args: { p_bronze_id: string }; Returns: Json }
-      force_logout_all_users: { Args: never; Returns: number }
+      force_logout_all_users: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       force_user_logout: { Args: { _user_id: string }; Returns: undefined }
       g_to_kg: { Args: { p_g: number }; Returns: number }
       generate_image_alt_text: {
@@ -63375,7 +74409,10 @@ export type Database = {
         }
         Returns: string
       }
-      generate_mockup_approval_token: { Args: never; Returns: string }
+      generate_mockup_approval_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       generate_product_jsonld: {
         Args: { p_base_url: string; p_product_id: string }
         Returns: Json
@@ -63441,7 +74478,7 @@ export type Database = {
         }[]
       }
       get_active_commemorative_dates: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           campaign_start_days: number
           category: string
@@ -63479,10 +74516,16 @@ export type Database = {
           supplier_product_code: string
         }[]
       }
-      get_active_step_up_tokens: { Args: never; Returns: Json }
-      get_ai_generation_stats: { Args: never; Returns: Json }
+      get_active_step_up_tokens: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_ai_generation_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_all_material_groups_safe: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           description: string
           id: string
@@ -63494,7 +74537,7 @@ export type Database = {
         }[]
       }
       get_all_material_types_safe: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           description: string
           display_order: number
@@ -63638,6 +74681,7 @@ export type Database = {
           has_inner_cradle: boolean | null
           has_optional_packaging: boolean | null
           has_sizes: boolean | null
+          has_video: boolean | null
           height_cm: number | null
           icms_rate: number | null
           id: string | null
@@ -63852,7 +74896,7 @@ export type Database = {
         }[]
       }
       get_classify_functions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           description: string
           function_name: string
@@ -63913,6 +74957,7 @@ export type Database = {
         }
         Returns: string
       }
+      get_colecao_publica: { Args: { p_token: string }; Returns: Json }
       get_collections_weekly_count: {
         Args: { _weeks?: number }
         Returns: {
@@ -63954,8 +74999,14 @@ export type Database = {
           slug: string
         }[]
       }
-      get_connection_failure_window_minutes: { Args: never; Returns: number }
-      get_connections_auto_test_interval: { Args: never; Returns: number }
+      get_connection_failure_window_minutes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_connections_auto_test_interval: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_copywriting_config: { Args: { p_category_id: string }; Returns: Json }
       get_cost_for_quantity: {
         Args: {
@@ -63970,9 +75021,12 @@ export type Database = {
           tier_number: number
         }[]
       }
-      get_edge_anon_key: { Args: never; Returns: string }
+      get_edge_anon_key: { Args: Record<PropertyKey, never>; Returns: string }
       get_edge_function_secret: { Args: { _name: string }; Returns: string }
-      get_edge_functions_base_url: { Args: never; Returns: string }
+      get_edge_functions_base_url: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_favorite_list_counts: {
         Args: { _user_id?: string }
         Returns: {
@@ -63987,7 +75041,7 @@ export type Database = {
           week_start: string
         }[]
       }
-      get_full_scope_grants: { Args: never; Returns: Json }
+      get_full_scope_grants: { Args: Record<PropertyKey, never>; Returns: Json }
       get_image_full_metadata: {
         Args: { p_filename: string; p_supplier_code?: string }
         Returns: Json
@@ -64036,7 +75090,7 @@ export type Database = {
           unique_sellers: number
         }[]
       }
-      get_inventory_health: { Args: never; Returns: Json }
+      get_inventory_health: { Args: Record<PropertyKey, never>; Returns: Json }
       get_login_attempts_status: {
         Args: { _email?: string; _ip?: string; _window_minutes?: number }
         Returns: Json
@@ -64070,7 +75124,7 @@ export type Database = {
         }[]
       }
       get_materials_complete_safe: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           display_order: number
           group_id: string
@@ -64084,9 +75138,9 @@ export type Database = {
         }[]
       }
       get_mcp_key_status: { Args: { _key_id: string }; Returns: Json }
-      get_my_grantor_status: { Args: never; Returns: Json }
+      get_my_grantor_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_novelties_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_novelties: number
           expiring_soon: number
@@ -64302,7 +75356,7 @@ export type Database = {
       }
       get_profile_and_roles: { Args: { _user_id: string }; Returns: Json }
       get_promo_sales_90d_by_product: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           order_count: number
           product_id: string
@@ -64311,13 +75365,33 @@ export type Database = {
         }[]
       }
       get_promo_sales_ranking: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           product_id: string
           total_qty: number
         }[]
       }
-      get_public_schema_signatures: { Args: never; Returns: Json }
+      get_public_schema_signatures: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_quote_approval_summary: {
+        Args: { _token: string }
+        Returns: {
+          client_name: string
+          expires_at: string
+          quote_number: string
+          quote_valid_until: string
+          responded_at: string
+          response: string
+          response_notes: string
+          seller_name: string
+          status: string
+          total: number
+        }[]
+      }
+      get_quote_public_by_token: { Args: { _token: string }; Returns: Json }
+      get_quote_public_portal: { Args: { _token: string }; Returns: Json }
       get_quote_token_by_value: {
         Args: { _token: string }
         Returns: {
@@ -64349,25 +75423,9 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      get_quote_approval_summary: {
-        Args: { _token: string }
-        Returns: {
-          client_name: string
-          expires_at: string
-          quote_number: string
-          quote_valid_until: string
-          responded_at: string
-          response: string
-          response_notes: string
-          seller_name: string
-          status: string
-          total: number
-        }[]
-      }
-      get_quote_public_portal: { Args: { _token: string }; Returns: Json }
       get_quote_token_public: { Args: { _token: string }; Returns: Json }
       get_root_categories: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           children_count: number
           display_order: number
@@ -64488,7 +75546,7 @@ export type Database = {
           variant_sku: string
         }[]
       }
-      get_unread_count: { Args: never; Returns: number }
+      get_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
       get_upcoming_commemorative_dates: {
         Args: { p_days_ahead?: number }
         Returns: {
@@ -64678,16 +75736,21 @@ export type Database = {
         Returns: string
       }
       is_admin:
-        | { Args: never; Returns: boolean }
+        | { Args: Record<PropertyKey, never>; Returns: boolean }
         | { Args: { _user_id: string }; Returns: boolean }
       is_admin_or_above: { Args: { _user_id?: string }; Returns: boolean }
       is_admin_strict: { Args: { _user_id?: string }; Returns: boolean }
       is_coord_or_above: { Args: { _user_id?: string }; Returns: boolean }
+      is_crm_stage: { Args: { p_stage: string }; Returns: boolean }
       is_dev: { Args: { _user_id?: string }; Returns: boolean }
       is_dnd_active:
-        | { Args: never; Returns: boolean }
+        | { Args: Record<PropertyKey, never>; Returns: boolean }
         | { Args: { p_user_id: string }; Returns: boolean }
       is_kit_collaborator: {
+        Args: { _kit_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_kit_editor: {
         Args: { _kit_id: string; _user_id: string }
         Returns: boolean
       }
@@ -64695,7 +75758,14 @@ export type Database = {
         Args: { _kit_id: string; _user_id: string }
         Returns: boolean
       }
-      is_manager_or_admin: { Args: never; Returns: boolean }
+      is_kit_viewer: {
+        Args: { _kit_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_manager_or_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_order_owner: { Args: { p_order_id: string }; Returns: boolean }
       is_org_admin: { Args: { org_id: string }; Returns: boolean }
       is_org_member: {
@@ -64793,7 +75863,7 @@ export type Database = {
         }
         Returns: string
       }
-      log_user_logout: { Args: never; Returns: undefined }
+      log_user_logout: { Args: Record<PropertyKey, never>; Returns: undefined }
       log_voice_command: {
         Args: {
           _action?: string
@@ -64805,8 +75875,6 @@ export type Database = {
       }
       lookup_request_id: { Args: { _request_id: string }; Returns: Json }
       m_to_cm: { Args: { p_m: number }; Returns: number }
-      mark_quote_approval_viewed: { Args: { _token: string }; Returns: boolean }
-      mark_quote_token_viewed: { Args: { _token: string }; Returns: undefined }
       magazine_add_items_atomic: {
         Args: {
           p_expected_updated_at: string
@@ -64832,7 +75900,7 @@ export type Database = {
         Returns: number
       }
       magazine_cleanup_all: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           affected_rows: number
           step: string
@@ -64883,8 +75951,8 @@ export type Database = {
         }
         Returns: {
           archived_at: string | null
-          branding: Json
-          content_settings: Json
+          branding: NonNullable<Json>
+          content_settings: NonNullable<Json>
           created_at: string
           deleted_at: string | null
           edit_version: number
@@ -64998,7 +76066,10 @@ export type Database = {
         Args: { p_expected_edit_version: number; p_magazine_id: string }
         Returns: Json
       }
-      magazine_rollup_view_counts: { Args: never; Returns: number }
+      magazine_rollup_view_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       magazine_soft_delete_v2: {
         Args: { p_expected_edit_version: number; p_magazine_id: string }
         Returns: Json
@@ -65044,31 +76115,46 @@ export type Database = {
       magic_up_create_campaign: { Args: { _data: Json }; Returns: string }
       magic_up_get_brand_kit: { Args: { _kit_id: string }; Returns: Json }
       magic_up_get_campaign: { Args: { _campaign_id: string }; Returns: Json }
-      magic_up_get_dashboard: { Args: never; Returns: Json }
+      magic_up_get_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       magic_up_increment_metric: {
         Args: { _kit_id: string; _metric: string }
         Returns: undefined
       }
       magic_up_save_generation: { Args: { _data: Json }; Returns: string }
-      maintain_webhook_metrics: { Args: never; Returns: undefined }
+      maintain_webhook_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       marcar_alertas_notificados_bitrix: {
         Args: { p_bitrix_task_id?: string; p_ids: string[] }
         Returns: number
       }
-      mark_all_notifications_read: { Args: never; Returns: undefined }
+      mark_all_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: undefined
       }
-      mark_step_up_password_verified: {
-        Args: { _challenge_id: string }
-        Returns: boolean
-      }
+      mark_quote_approval_viewed: { Args: { _token: string }; Returns: boolean }
+      mark_quote_token_viewed: { Args: { _token: string }; Returns: undefined }
+      mark_quote_viewed: { Args: { _token: string }; Returns: boolean }
+      mark_step_up_password_verified:
+        | { Args: { _challenge_id: string }; Returns: boolean }
+        | {
+            Args: { _challenge_id: string; _user_id: string }
+            Returns: boolean
+          }
       mcp_audit_actor: { Args: { _fallback: string }; Returns: string }
       mcp_audit_violation: {
         Args: { _details?: Json; _key_id: string; _reason: string }
         Returns: string
       }
+      mcp_kv_check_secret: { Args: { p_secret: string }; Returns: boolean }
       mcp_kv_get: { Args: { p_key: string; p_secret: string }; Returns: Json }
       mcp_kv_set: {
         Args: { p_key: string; p_secret: string; p_value: Json }
@@ -65088,16 +76174,22 @@ export type Database = {
         Args: { _item_ids: string[] }
         Returns: number
       }
-      next_in_step_up_queue: { Args: never; Returns: Json }
+      next_in_step_up_queue: { Args: Record<PropertyKey, never>; Returns: Json }
       normalize_product_name: { Args: { p_name: string }; Returns: string }
       normalize_unit: {
         Args: { p_source_unit: string; p_target_unit: string; p_value: number }
         Returns: number
       }
-      notify_hardening_regression: { Args: never; Returns: Json }
+      notify_hardening_regression: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       org_has_any_members: { Args: { _org_id: string }; Returns: boolean }
       ownership_audit: { Args: { _triggered_by?: string }; Returns: string }
-      ownership_check_orphans: { Args: never; Returns: Json }
+      ownership_check_orphans: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       ownership_repair: {
         Args: { _dry_run?: boolean; _report_id: string }
         Returns: Json
@@ -65111,6 +76203,10 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       parse_xbz_dimensions: { Args: { p_raw_data: Json }; Returns: Json }
+      permanent_delete_record: {
+        Args: { p_record_id: string; p_table_name: string }
+        Returns: boolean
+      }
       pg_relpages:
         | {
             Args: { relname: unknown }
@@ -65183,14 +76279,25 @@ export type Database = {
         }[]
       }
       process_pending_batches: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           batch_id: string
           products_processed: number
           status: string
         }[]
       }
-      process_step_up_queue: { Args: never; Returns: number }
+      process_spot_products: {
+        Args: { p_batch_size?: number }
+        Returns: {
+          batch_id: string
+          processed_count: number
+          status: string
+        }[]
+      }
+      process_step_up_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       process_supplier_product: {
         Args: {
           p_raw_data: Json
@@ -65215,15 +76322,52 @@ export type Database = {
           variants_created: number
         }[]
       }
-      purge_edge_invocations_old: { Args: never; Returns: number }
-      purge_expired_security_data: { Args: never; Returns: undefined }
-      purge_expired_step_up_artifacts: { Args: never; Returns: number }
-      purge_favorite_trash_old: { Args: never; Returns: number }
-      purge_old_audit_logs: { Args: never; Returns: undefined }
-      purge_old_crm_callback_events: { Args: never; Returns: number }
-      purge_old_login_attempts: { Args: never; Returns: number }
-      purge_old_rate_limits: { Args: never; Returns: number }
-      quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
+      promo_tarefas_agenda_saude: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          agendado: boolean
+          ativo: boolean
+          nome: string
+          ultima_execucao: string
+          ultimo_status: string
+        }[]
+      }
+      purge_edge_invocations_old: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_expired_security_data: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      purge_expired_step_up_artifacts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_favorite_trash_old: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_old_audit_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      purge_old_crm_callback_events: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_old_login_attempts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_old_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      quote_discount_approval_threshold: {
+        Args: { _seller_id: string }
+        Returns: number
+      }
       rate_limit_check: {
         Args: {
           _endpoint: string
@@ -65265,6 +76409,15 @@ export type Database = {
           _ua?: string
         }
         Returns: undefined
+      }
+      record_consent: {
+        Args: {
+          p_granted: boolean
+          p_kind: string
+          p_source?: string
+          p_version: string
+        }
+        Returns: string
       }
       record_dev_route_telemetry: {
         Args: {
@@ -65314,9 +76467,18 @@ export type Database = {
         Returns: undefined
       }
       record_schema_drift_result: { Args: { p_result: Json }; Returns: string }
-      refresh_all_materialized_views: { Args: never; Returns: undefined }
-      refresh_full_scope_grants_view: { Args: never; Returns: undefined }
-      refresh_materialized_views: { Args: never; Returns: undefined }
+      refresh_all_materialized_views: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      refresh_full_scope_grants_view: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      refresh_materialized_views: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       register_ai_routing_decision: {
         Args: {
           p_attempted_models: string[]
@@ -65355,6 +76517,10 @@ export type Database = {
         }
         Returns: Json
       }
+      registrar_envio_orcamento: {
+        Args: { p_canal: string; p_quote_id: string }
+        Returns: string
+      }
       registrar_mudancas_preco_spot: {
         Args: { p_dados_api: Json }
         Returns: {
@@ -65381,15 +76547,6 @@ export type Database = {
         Args: { p_payload_hash: string; p_webhook_id: string }
         Returns: undefined
       }
-      record_consent: {
-        Args: {
-          p_granted: boolean
-          p_kind: string
-          p_source?: string
-          p_version: string
-        }
-        Returns: string
-      }
       repair_ownership_orphans: {
         Args: {
           _dry_run?: boolean
@@ -65399,11 +76556,16 @@ export type Database = {
         Returns: Json
       }
       reprocess_all_automations: {
-        Args: { p_batch_size?: number; p_supplier_id?: string }
+        Args: {
+          p_after_id?: string
+          p_batch_size?: number
+          p_supplier_id?: string
+        }
         Returns: {
           dates_linked: number
           eco_marked: number
           feminine_marked: number
+          next_cursor: string
           processed: number
           properties_linked: number
           tags_linked: number
@@ -65411,6 +76573,7 @@ export type Database = {
       }
       reprocess_all_products: {
         Args: {
+          p_after_id?: string
           p_batch_size?: number
           p_force_reclassify?: boolean
           p_supplier_id?: string
@@ -65419,14 +76582,20 @@ export type Database = {
           classified: number
           errors: number
           materials_linked: number
+          next_cursor: string
           prices_calculated: number
           processed: number
         }[]
       }
       reprocess_product_materials: {
-        Args: { p_batch_size?: number; p_supplier_id?: string }
+        Args: {
+          p_after_id?: string
+          p_batch_size?: number
+          p_supplier_id?: string
+        }
         Returns: {
           materials_linked: number
+          next_cursor: string
           processed: number
           products_with_materials: number
         }[]
@@ -65457,6 +76626,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      request_password_reset: { Args: { p_email: string }; Returns: undefined }
       request_step_up_challenge: {
         Args: {
           _action: Database["public"]["Enums"]["step_up_action"]
@@ -65470,7 +76640,14 @@ export type Database = {
           otp_plain: string
         }[]
       }
-      reset_mockup_credit_limits: { Args: never; Returns: undefined }
+      require_mfa_for_role: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      reset_mockup_credit_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       reset_optimization_queue: {
         Args: { _only_running?: boolean }
         Returns: number
@@ -65527,15 +76704,22 @@ export type Database = {
         Returns: boolean
       }
       restore_product: { Args: { p_product_id: string }; Returns: boolean }
+      restore_record: {
+        Args: { p_record_id: string; p_table_name: string }
+        Returns: boolean
+      }
       restore_seller_cart: { Args: { _snapshot: Json }; Returns: Json }
-      retry_failed_webhook_deliveries: { Args: never; Returns: Json }
+      retry_failed_webhook_deliveries: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       revoke_all_user_tokens: { Args: { _user_id: string }; Returns: undefined }
       revoke_mcp_full_from_user: {
         Args: { _target_user_id: string }
         Returns: number
       }
       revoke_user_step_up: { Args: { _user_id: string }; Returns: undefined }
-      rls_matrix_export: { Args: never; Returns: Json }
+      rls_matrix_export: { Args: Record<PropertyKey, never>; Returns: Json }
       rotate_mcp_key: {
         Args: {
           _key_id: string
@@ -65566,6 +76750,33 @@ export type Database = {
           p_width_mm?: number
         }
         Returns: Json
+      }
+      rpc_sales_assistant_candidates: {
+        Args: {
+          p_color_group_ids: string[]
+          p_limit?: number
+          p_max_per_category?: number
+          p_min_score?: number
+          p_price_max: number
+          p_price_min: number
+          p_ramo_pai_id: string
+        }
+        Returns: {
+          category_id: string
+          classe_giro: string
+          name: string
+          primary_image_url: string
+          product_id: string
+          sale_price: number
+          score: number
+          sinal_cor: boolean
+          sinal_estoque: boolean
+          sinal_giro: boolean
+          sinal_gravacao: boolean
+          sinal_novidade: boolean
+          sinal_preco: boolean
+          sinal_ramo: boolean
+        }[]
       }
       save_custom_kit_atomic: {
         Args: {
@@ -65647,7 +76858,10 @@ export type Database = {
           suggestion_type: string
         }[]
       }
-      seed_discount_test_users: { Args: never; Returns: Json }
+      seed_discount_test_users: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       send_digest_notification: {
         Args: {
           p_notification_ids: string[]
@@ -65736,14 +76950,42 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      sign_quote_public: {
+        Args: {
+          _signature_hash: string
+          _signer_document: string
+          _signer_name: string
+          _token: string
+          _user_agent?: string
+        }
+        Returns: boolean
+      }
+      sign_quote_response: {
+        Args: {
+          _response: string
+          _response_notes?: string
+          _signature_hash?: string
+          _signer_document?: string
+          _signer_name?: string
+          _token: string
+        }
+        Returns: boolean
+      }
       sincronizar_estoque_spot: {
         Args: { p_stock_data: Json; p_user_id?: string }
         Returns: Json
       }
       slugify: { Args: { input_text: string }; Returns: string }
-      snapshot_hardening_status: { Args: never; Returns: Json }
+      snapshot_hardening_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       soft_delete_product: { Args: { p_product_id: string }; Returns: boolean }
       soft_delete_quote: { Args: { _quote_id: string }; Returns: undefined }
+      soft_delete_record: {
+        Args: { p_record_id: string; p_table_name: string }
+        Returns: boolean
+      }
       standardize_product_name: { Args: { name: string }; Returns: string }
       start_step_up_challenge: {
         Args: { _action: string; _target_ref?: string }
@@ -65772,23 +77014,12 @@ export type Database = {
         Returns: undefined
       }
       strip_html: { Args: { input_text: string }; Returns: string }
-      sign_quote_response: {
-        Args: {
-          _response: string
-          _response_notes?: string
-          _signature_hash?: string
-          _signer_document?: string
-          _signer_name?: string
-          _token: string
-        }
-        Returns: boolean
-      }
       submit_quote_response: {
         Args: { _response: string; _response_notes?: string; _token: string }
         Returns: boolean
       }
       sync_external_connections_from_credentials:
-        | { Args: never; Returns: Json }
+        | { Args: Record<PropertyKey, never>; Returns: Json }
         | {
             Args: {
               _trigger_op?: string
@@ -65797,6 +77028,297 @@ export type Database = {
             }
             Returns: Json
           }
+      tarefas_abrir_papel_vago: {
+        Args: {
+          p_escopo: string
+          p_evento_id: string
+          p_papel: string
+          p_sistema: string
+          p_sistema_papel: string
+          p_time_id: string
+        }
+        Returns: string
+      }
+      tarefas_ajustar_para_janela: {
+        Args: {
+          p_abre?: string
+          p_fecha?: string
+          p_feriados?: string[]
+          p_fuso?: string
+          p_instante: string
+        }
+        Returns: string
+      }
+      tarefas_andar_dias_uteis: {
+        Args: {
+          p_dia: string
+          p_feriados: string[]
+          p_n: number
+          p_sentido: number
+        }
+        Returns: string
+      }
+      tarefas_api_atualizar: {
+        Args: {
+          p_autor_id: string
+          p_patch: Json
+          p_tarefa_id: string
+          p_versao: number
+        }
+        Returns: Json
+      }
+      tarefas_api_listar: {
+        Args: { p_desde_seq?: number; p_responsavel_id: string }
+        Returns: Json
+      }
+      tarefas_aplicar_acesso: {
+        Args: { p_dados: Json; p_evento_id: string; p_tipo: string }
+        Returns: Json
+      }
+      tarefas_aplicar_carteira: {
+        Args: { p_dados: Json; p_evento_id: string }
+        Returns: Json
+      }
+      tarefas_aplicar_colaborador: {
+        Args: { p_dados: Json; p_tipo: string }
+        Returns: Json
+      }
+      tarefas_avaliar_condicao: {
+        Args: { p_condicao: Json; p_dados: Json }
+        Returns: boolean
+      }
+      tarefas_avaliar_folha: {
+        Args: { c: Json; p_dados: Json }
+        Returns: boolean
+      }
+      tarefas_condicao_data: { Args: { p_valor: Json }; Returns: string }
+      tarefas_condicao_valida: {
+        Args: { p_cond: Json; p_nivel?: number }
+        Returns: boolean
+      }
+      tarefas_config: {
+        Args: { p_chave: string; p_padrao: Json }
+        Returns: Json
+      }
+      tarefas_cronometro: {
+        Args: { p_acao: string; p_minutos?: number; p_tarefa_id: string }
+        Returns: Json
+      }
+      tarefas_dia_util: {
+        Args: { p_data: string; p_feriados: string[] }
+        Returns: boolean
+      }
+      tarefas_dias_uteis_entre: {
+        Args: { p_a: string; p_b: string; p_feriados: string[] }
+        Returns: number
+      }
+      tarefas_disponivel: {
+        Args: { p_colaborador_id: string }
+        Returns: boolean
+      }
+      tarefas_eh_dia_util: { Args: { p_data: string }; Returns: boolean }
+      tarefas_fechar_papeis_preenchidos: {
+        Args: { p_tipo: string }
+        Returns: string[]
+      }
+      tarefas_feriados_do_espelho: {
+        Args: { p_cidade?: string; p_uf?: string }
+        Returns: string[]
+      }
+      tarefas_horas_uteis_entre: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: number
+      }
+      tarefas_meu_colaborador_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      tarefas_modelo_aviso_aprovar: {
+        Args: { p_aprovar?: boolean; p_id: string }
+        Returns: Json
+      }
+      tarefas_modelo_aviso_ligar: {
+        Args: { p_ativo: boolean; p_id: string }
+        Returns: Json
+      }
+      tarefas_modelo_aviso_salvar: { Args: { p_modelo: Json }; Returns: Json }
+      tarefas_ocupantes: {
+        Args: { p_departamento?: string; p_papel: string; p_sistema?: string }
+        Returns: string[]
+      }
+      tarefas_origem: {
+        Args: {
+          p_criado_por_id: string
+          p_regra_id: string
+          p_responsavel_id: string
+        }
+        Returns: string
+      }
+      tarefas_pode: {
+        Args: {
+          p_acao: string
+          p_criado_por_id: string
+          p_responsavel_id: string
+          p_time_id: string
+        }
+        Returns: boolean
+      }
+      tarefas_pode_aprovar_aviso: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      tarefas_pode_configurar: { Args: { p_time_id: string }; Returns: boolean }
+      tarefas_pode_configurar_algum: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      tarefas_pode_mudar_prazo: {
+        Args: { p_criado_por_id: string; p_responsavel_id: string }
+        Returns: boolean
+      }
+      tarefas_pode_na_tarefa: {
+        Args: { p_acao: string; p_tarefa_id: string }
+        Returns: boolean
+      }
+      tarefas_pode_no_anexo: {
+        Args: { p_acao: string; p_caminho: string }
+        Returns: boolean
+      }
+      tarefas_pode_ver_quadro: {
+        Args: { p_quadro_id: string }
+        Returns: boolean
+      }
+      tarefas_prazo_horas_uteis: {
+        Args: { p_horas: number; p_inicio: string }
+        Returns: string
+      }
+      tarefas_preencher_modelo: {
+        Args: { p_dados: Json; p_modelo: string }
+        Returns: string
+      }
+      tarefas_processar_evento: {
+        Args: {
+          p_dados: Json
+          p_evento_id: string
+          p_origem: string
+          p_tipo: string
+        }
+        Returns: Json
+      }
+      tarefas_proximo_dia_util: {
+        Args: { p_data: string; p_feriados: string[] }
+        Returns: string
+      }
+      tarefas_publicar_ponte: {
+        Args: {
+          p_prazo_anterior: string
+          p_status_anterior: string
+          t: Omit<
+            Database["public"]["Tables"]["tarefas"]["Row"],
+            Database["public"]["Tables"]["tarefas"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      tarefas_regra_remover: {
+        Args: { p_apagar?: boolean; p_id: string }
+        Returns: Json
+      }
+      tarefas_regra_salvar: { Args: { p_regra: Json }; Returns: Json }
+      tarefas_resolver_responsavel: {
+        Args: {
+          p_base?: string
+          p_dados: Json
+          p_quadro_id?: string
+          p_resp: Json
+          p_time_id: string
+        }
+        Returns: Json
+      }
+      tarefas_responsavel_valido: { Args: { p_resp: Json }; Returns: boolean }
+      tarefas_robo_acao: {
+        Args: {
+          a: Json
+          p_exec: Omit<
+            Database["public"]["Tables"]["tarefa_robo_execucoes"]["Row"],
+            Database["public"]["Tables"]["tarefa_robo_execucoes"]["ComputedFields"]
+          >
+          p_ordem: number
+          p_robo: Omit<
+            Database["public"]["Tables"]["tarefa_robos"]["Row"],
+            Database["public"]["Tables"]["tarefa_robos"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      tarefas_robo_acao_valida: { Args: { a: Json }; Returns: boolean }
+      tarefas_robo_enfileirar: {
+        Args: {
+          p_chave: string
+          p_dados?: Json
+          p_gatilho: string
+          p_robo_id: string
+          p_robo_versao: number
+          p_tarefa_id: string
+        }
+        Returns: string
+      }
+      tarefas_robo_executar: {
+        Args: { p_agora?: string; p_execucao_id: string }
+        Returns: string
+      }
+      tarefas_robo_ligar: {
+        Args: { p_ativo: boolean; p_id: string }
+        Returns: Json
+      }
+      tarefas_robo_salvar: { Args: { p_robo: Json }; Returns: Json }
+      tarefas_robos_reprocessar: {
+        Args: { p_execucao_id: string }
+        Returns: boolean
+      }
+      tarefas_robos_rodar: {
+        Args: { p_agora?: string; p_limite?: number }
+        Returns: Json
+      }
+      tarefas_rodizio_escolher: {
+        Args: {
+          p_chave: string
+          p_criterio: string
+          p_membros: string[]
+          p_quadro_id: string
+          p_time_id: string
+        }
+        Returns: string
+      }
+      tarefas_somar_dias_uteis: {
+        Args: { p_feriados: string[]; p_inicio: string; p_n: number }
+        Returns: string
+      }
+      tarefas_somar_horas_uteis: {
+        Args: {
+          p_abre?: string
+          p_fecha?: string
+          p_feriados?: string[]
+          p_fuso?: string
+          p_horas: number
+          p_inicio: string
+        }
+        Returns: string
+      }
+      tarefas_status_publicacao: {
+        Args: { p_retorno: string }
+        Returns: string
+      }
+      tarefas_subtrair_dias_uteis: {
+        Args: { p_feriados: string[]; p_fim: string; p_n: number }
+        Returns: string
+      }
+      tarefas_ultimo_dia_util_ate: {
+        Args: { p_data: string; p_feriados: string[] }
+        Returns: string
+      }
+      tarefas_valor: { Args: { p_campo: string; p_dados: Json }; Returns: Json }
+      tarefas_varrer_atrasos: { Args: { p_agora?: string }; Returns: number }
       test_classify_batch: {
         Args: { product_names: string[] }
         Returns: {
@@ -65817,6 +77339,10 @@ export type Database = {
         Returns: string
       }
       unblock_ip: { Args: { _ip: string }; Returns: number }
+      update_company_fields: {
+        Args: { p_company_id: string; p_data: Json }
+        Returns: Json
+      }
       update_preferred_suppliers: {
         Args: { p_variant_id?: string }
         Returns: {
@@ -65854,15 +77380,20 @@ export type Database = {
           converted_to_order_id: string | null
           created_at: string | null
           created_by: string | null
+          crm_deal_id: string | null
+          crm_synced_at: string | null
           delivery_time: string | null
           discount_amount: number | null
           discount_approval_status: string | null
           discount_approved_at: string | null
           discount_percent: number | null
           estimated_delivery_days: number | null
+          freight_mix_mode: string | null
+          freight_plan: Json | null
           id: string
           internal_notes: string | null
           is_latest_version: boolean
+          issuer_company_id: string | null
           last_sent_at: string | null
           negotiation_markup_percent: number | null
           notes: string | null
@@ -65879,6 +77410,7 @@ export type Database = {
           shipping_cost: number | null
           shipping_method: string | null
           shipping_type: string | null
+          show_freight_plan_to_client: boolean
           stage: string | null
           status: string | null
           subtotal: number | null
@@ -65931,15 +77463,20 @@ export type Database = {
           converted_to_order_id: string | null
           created_at: string | null
           created_by: string | null
+          crm_deal_id: string | null
+          crm_synced_at: string | null
           delivery_time: string | null
           discount_amount: number | null
           discount_approval_status: string | null
           discount_approved_at: string | null
           discount_percent: number | null
           estimated_delivery_days: number | null
+          freight_mix_mode: string | null
+          freight_plan: Json | null
           id: string
           internal_notes: string | null
           is_latest_version: boolean
+          issuer_company_id: string | null
           last_sent_at: string | null
           negotiation_markup_percent: number | null
           notes: string | null
@@ -65956,6 +77493,7 @@ export type Database = {
           shipping_cost: number | null
           shipping_method: string | null
           shipping_type: string | null
+          show_freight_plan_to_client: boolean
           stage: string | null
           status: string | null
           subtotal: number | null
@@ -66055,7 +77593,7 @@ export type Database = {
       vault_delete_secret: { Args: { p_name: string }; Returns: boolean }
       vault_get_secret: { Args: { p_name: string }; Returns: string }
       vault_list_secret_names: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           description: string
@@ -66085,7 +77623,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      zapp_catalog_stats: { Args: never; Returns: Json }
+      zapp_catalog_stats: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       app_role:

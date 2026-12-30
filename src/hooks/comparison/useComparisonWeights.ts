@@ -107,7 +107,7 @@ export function useComparisonWeights() {
         user_id: user.id,
         // ComparisonWeights is an interface (no implicit index signature) so it is
         // not directly assignable to the Json column type; the shape is plain numbers.
-        comparison_weights: next as unknown as Json,
+        comparison_weights: next as never,
       },
       { onConflict: 'user_id' },
     );

@@ -212,7 +212,7 @@ export function useQuoteTemplates() {
           name: input.name,
           description: input.description || null,
           is_default: input.is_default || false,
-          items: structuredClone(input.items ?? []) as unknown as Json,
+          items: structuredClone(input.items ?? []) as never,
           template_data: {},
           discount_percent: input.discount_percent || 0,
           discount_amount: input.discount_amount || 0,
@@ -287,7 +287,7 @@ export function useQuoteTemplates() {
           updated_at: new Date().toISOString(),
         };
         if (updates.items) {
-          updatePayload.items = structuredClone(updates.items) as unknown as Json;
+          updatePayload.items = structuredClone(updates.items) as never;
         }
 
         const { data: result, error: updErr } = await supabase

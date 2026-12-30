@@ -100,7 +100,7 @@ export function useComparisonSync() {
           const { error: updateErr } = await supabase
             .from('user_comparisons')
             .update({
-              items: structuredClone(compareItems) as unknown as Json,
+              items: structuredClone(compareItems) as never,
               updated_at: new Date().toISOString(),
             })
             .eq('id', ids[0]);
@@ -119,7 +119,7 @@ export function useComparisonSync() {
           const { error: insertErr } = await supabase.from('user_comparisons').insert({
             user_id: userId,
             client_name: CURRENT_SLOT_KEY,
-            items: structuredClone(compareItems) as unknown as Json,
+            items: structuredClone(compareItems) as never,
             is_public: false,
           });
           if (insertErr) logger.warn('[useComparisonSync] insert failed:', insertErr);

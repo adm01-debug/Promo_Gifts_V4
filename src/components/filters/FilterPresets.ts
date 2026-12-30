@@ -92,7 +92,7 @@ export function useFilterPresets(context = 'catalog') {
             description: preset.description || null,
             // FilterState is a flat, JSON-serializable object; widen via unknown
             // because TS won't structurally match it to Json (no index signature).
-            filter_config: preset.filters as unknown as Json,
+            filter_config: preset.filters as never,
             category: context,
             icon: preset.icon || null,
             color: preset.color || null,
@@ -138,7 +138,7 @@ export function useFilterPresets(context = 'catalog') {
           .update({
             ...restUpdates,
             updated_at: new Date().toISOString(),
-            ...(filterState !== undefined ? { filter_config: filterState as unknown as Json } : {}),
+            ...(filterState !== undefined ? { filter_config: filterState as never } : {}),
           })
           .eq('id', id)
           .select()
