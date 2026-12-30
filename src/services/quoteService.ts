@@ -388,7 +388,7 @@ export const quoteService = {
    */
   async registrarEnvioAoCliente(
     quoteId: string,
-    status: Quote['status'],
+    status: QuoteStatus,
     canal: 'email' | 'whatsapp',
   ): Promise<string> {
     // RPC fora de types.ts ate o deploy de 20270101000400 (evita o ParserError derrubar o tipo).
@@ -398,14 +398,14 @@ export const quoteService = {
     });
     if (error) throw error;
 
-    if (status !== 'sent' && isValidQuoteTransition(status as QuoteStatus, 'sent')) {
+    if (status !== 'sent' && isValidQuoteTransition(status, 'sent')) {
       try {
         await quoteService.updateQuoteStatus(quoteId, 'sent');
       } catch (err) {
         logger.error('[quoteService.registrarEnvioAoCliente] status não virou sent (não fatal):', err);
       }
     }
-    return envioId as string;
+    return String(envioId);
   },
 
   async updateQuoteStatus(quoteId: string, status: Quote['status']) {
