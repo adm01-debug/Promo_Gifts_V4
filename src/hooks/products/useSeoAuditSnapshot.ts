@@ -151,9 +151,11 @@ export function useSeoAuditSnapshot(limit = SEO_AUDIT_LIMIT): UseSeoAuditSnapsho
       };
 
       const [rowsResponse, criticos, aMelhorar, bons] = await Promise.all([
+        // COLUMNS e uma string montada em tempo de execucao: o compilador tenta resolver o
+        // tipo dela e estoura (TS2589). As colunas existem em product_seo.
         supabase
           .from('product_seo')
-          .select(COLUMNS, { count: 'exact' })
+          .select(COLUMNS as never, { count: 'exact' })
           // Nota mais baixa primeiro: a lista é a fila de trabalho, não um relatório.
           .order('seo_score', { ascending: true, nullsFirst: false })
           .limit(limit),
