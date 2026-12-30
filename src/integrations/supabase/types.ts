@@ -9,8 +9,11 @@
 //    `products!inner(...)` cruzando todas essas relações e o compilador desiste.
 //    Aqui fica só a primeira Relationship de cada uma delas.
 // 2. `b2b_collection_products` mantém apenas a FK do pai (`b2b_collections`).
+// 3. As 3 funções RPC declaradas em `supabase/migrations/` e ainda fora do
+//    banco (`registrar_envio_orcamento`, e as equivalentes do mesmo lote)
+//    entram à mão em `Functions`.
 //
-// Ao regerar os tipos, refaça os dois passos e rode `npm run typecheck`.
+// Ao regerar os tipos, refaça os três passos e rode `npm run typecheck`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type Json =
@@ -37180,6 +37183,10 @@ export type Database = {
           viewed_at?: string
         }
         Relationships: []
+      }
+      registrar_envio_orcamento: {
+        Args: { p_quote_id: string; p_canal: string }
+        Returns: string
       }
       request_rate_limits: {
         Row: {
