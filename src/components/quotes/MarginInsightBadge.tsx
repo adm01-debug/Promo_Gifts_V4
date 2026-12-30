@@ -28,7 +28,6 @@ export function MarginInsightBadge({
   const { user } = useAuth();
   const userId = user?.id;
   const effectiveMarkupPercent = markupPercent ?? 0;
-  if (currentMarginPercent === null) return null;
   const effectiveRealMarginPercent = realMarginPercent ?? 0;
   const dualMode = effectiveMarkupPercent > 0 && realMarginPercent !== undefined;
 
@@ -62,6 +61,8 @@ export function MarginInsightBadge({
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  if (currentMarginPercent === null) return null;
 
   // Modo dual: mostra desconto APARENTE (cliente vê) vs REAL (alçada).
   if (dualMode) {
