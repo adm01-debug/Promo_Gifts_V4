@@ -28,6 +28,7 @@ export function MarginInsightBadge({
   const { user } = useAuth();
   const userId = user?.id;
   const effectiveMarkupPercent = markupPercent ?? 0;
+  if (currentMarginPercent === null) return null;
   const effectiveRealMarginPercent = realMarginPercent ?? 0;
   const dualMode = effectiveMarkupPercent > 0 && realMarginPercent !== undefined;
 
