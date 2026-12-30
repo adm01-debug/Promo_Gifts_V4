@@ -10,8 +10,8 @@ import { TrendingUp, TrendingDown, Info } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface MarginInsightBadgeProps {
-  /** Margem (ou desconto) aparente do orçamento atual em %. */
-  currentMarginPercent: number;
+  /** Margem (ou desconto) aparente do orçamento atual em %; `null` = orçamento ainda sem preço. */
+  currentMarginPercent: number | null;
   /** Quando informado e > 0, o componente entra em "modo dual": exibe aparente vs real. */
   realMarginPercent?: number;
   /** Markup de negociação aplicado, em %. Quando > 0 ativa o modo dual. */
@@ -28,6 +28,7 @@ export function MarginInsightBadge({
   const { user } = useAuth();
   const userId = user?.id;
   const effectiveMarkupPercent = markupPercent ?? 0;
+  if (currentMarginPercent === null) return null;
   const effectiveRealMarginPercent = realMarginPercent ?? 0;
   const dualMode = effectiveMarkupPercent > 0 && realMarginPercent !== undefined;
 
