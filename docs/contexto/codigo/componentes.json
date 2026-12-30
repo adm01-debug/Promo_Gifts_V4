@@ -16472,7 +16472,7 @@
     "MarginInsightBadge"
    ],
    "export_default": null,
-   "linhas": 142,
+   "linhas": 144,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useAuth"

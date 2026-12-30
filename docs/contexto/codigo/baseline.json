@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c8fd225ff8c77cafec29c628f250df48c1d642c6",
+  "commit": "e3ac6adaea50f4eb0c6fff103daa8e60e54d5b3e",
   "branch": "main",
-  "data_commit": "2026-12-30T17:59:51-03:00",
+  "data_commit": "2026-12-30T18:19:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "e3ac6ada",
+    "data": "2026-12-30",
+    "assunto": "fix(orcamentos): conserta ordem dos hooks do aviso de margem e completa o desfazer das regras comerciais (#6156)"
+   },
    {
     "sha": "c8fd225f",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "e39351e9",
     "data": "2026-12-29",
     "assunto": "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)"
-   },
-   {
-    "sha": "159c34de",
-    "data": "2026-12-29",
-    "assunto": "ci: rodada de commit já substituído para de ocupar a fila (#6014)"
    }
   ],
-  "arquivos_mudados_7d": 717,
+  "arquivos_mudados_7d": 718,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 164
+    "mudancas": 165
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13404,
   "arquivos_codigo": 6716,
-  "linhas_codigo": 1220191,
+  "linhas_codigo": 1220193,
   "rotas": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2016,7 +2016,7 @@
   },
   "src/components": {
    "arquivos": 1777,
-   "linhas": 334982
+   "linhas": 334984
   },
   "src/config": {
    "arquivos": 1,

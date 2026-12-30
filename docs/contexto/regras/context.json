@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c8fd225ff8c77cafec29c628f250df48c1d642c6",
+  "sha": "e3ac6adaea50f4eb0c6fff103daa8e60e54d5b3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 21:14 UTC",
+  "generated_at": "2026-12-30 21:20 UTC",
   "files_total": 13337,
   "code_files": 11005,
-  "code_lines": 1575992
+  "code_lines": 1576003
  },
  "version": "1.3.2",
- "facts_hash": "395f5dbd553a57bd",
+ "facts_hash": "97e54c7e90779acd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -64125,33 +64125,6 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
-    "name": "trg_quote_commercial_rules_stamp",
-    "when": "BEFORE UPDATE",
-    "table": "quote_commercial_rules",
-    "function": "fn_quote_commercial_rules_stamp",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "name": "trg_audit_quote_commercial_rules",
-    "when": "AFTER INSERT OR UPDATE OR DELETE",
-    "table": "quote_commercial_rules",
-    "function": "fn_audit_row_change",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "name": "trg_propagate_default_discount",
-    "when": "AFTER UPDATE OF DEFAULT_DISCOUNT_PERCENT",
-    "table": "quote_commercial_rules",
-    "function": "fn_propagate_default_discount",
-    "condition": "old.default_discount_percent is distinct from new.default_discount_percent",
-    "each": "row",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
     "name": "category_external_aliases_set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "category_external_aliases",
@@ -72131,7 +72104,7 @@
     "src": "supabase/rollbacks/20270103100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "begin if new.role = 'vendedor'::public.app_role then insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) values ( new.user_id, 0, coalesce(new.granted_by, new.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2). Admin deve configurar valor real.' ) on conflict (user_id) do nothing; end if; return new; end;",
+    "body": "begin if new.role = 'vendedor'::public.app_role then insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) values ( new.user_id, 0, coalesce(new.granted_by, new.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2).' ) on conflict (user_id) do nothing; end if; return null; end;",
     "raises": [],
     "tables": [
      "seller_discount_limits"
@@ -196343,7 +196316,7 @@
   {
    "module": "src/components",
    "files": 1777,
-   "lines": 334981,
+   "lines": 334983,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -198452,7 +198425,7 @@
   {
    "module": "supabase/rollbacks",
    "files": 487,
-   "lines": 39650,
+   "lines": 39659,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -223538,7 +223511,7 @@
    },
    {
     "file": "src/components/quotes/MarginInsightBadge.tsx",
-    "text": "* Margem (ou desconto) aparente do orçamento atual em %. */"
+    "text": "* Margem (ou desconto) aparente do orçamento atual em %; `null` = orçamento ainda sem preço. */"
    },
    {
     "file": "src/components/quotes/MarginInsightBadge.tsx",
@@ -408955,33 +408928,6 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
-    "name": "trg_quote_commercial_rules_stamp",
-    "when": "BEFORE UPDATE",
-    "table": "quote_commercial_rules",
-    "function": "fn_quote_commercial_rules_stamp",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "name": "trg_audit_quote_commercial_rules",
-    "when": "AFTER INSERT OR UPDATE OR DELETE",
-    "table": "quote_commercial_rules",
-    "function": "fn_audit_row_change",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "name": "trg_propagate_default_discount",
-    "when": "AFTER UPDATE OF DEFAULT_DISCOUNT_PERCENT",
-    "table": "quote_commercial_rules",
-    "function": "fn_propagate_default_discount",
-    "condition": "old.default_discount_percent is distinct from new.default_discount_percent",
-    "each": "row",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
     "name": "category_external_aliases_set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "category_external_aliases",
@@ -416961,7 +416907,7 @@
     "src": "supabase/rollbacks/20270103100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "begin if new.role = 'vendedor'::public.app_role then insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) values ( new.user_id, 0, coalesce(new.granted_by, new.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2). Admin deve configurar valor real.' ) on conflict (user_id) do nothing; end if; return new; end;",
+    "body": "begin if new.role = 'vendedor'::public.app_role then insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) values ( new.user_id, 0, coalesce(new.granted_by, new.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2).' ) on conflict (user_id) do nothing; end if; return null; end;",
     "raises": [],
     "tables": [
      "seller_discount_limits"
@@ -581094,7 +581040,7 @@
   },
   "src/components/quotes/MarginInsightBadge.tsx": {
    "path": "src/components/quotes/MarginInsightBadge.tsx",
-   "lines": 142,
+   "lines": 144,
    "exports": [
     "function MarginInsightBadge"
    ],
@@ -581121,7 +581067,7 @@
     }
    ],
    "rule_comments": [
-    "* Margem (ou desconto) aparente do orçamento atual em %. */",
+    "* Margem (ou desconto) aparente do orçamento atual em %; `null` = orçamento ainda sem preço. */",
     "Margem aparente = (total - desconto) / subtotal — proxy para comparação relativa",
     "Modo dual: mostra desconto APARENTE (cliente vê) vs REAL (alçada)."
    ],
@@ -674397,7 +674343,7 @@
   },
   "supabase/rollbacks/20270103100000_rollback.sql": {
    "path": "supabase/rollbacks/20270103100000_rollback.sql",
-   "lines": 54
+   "lines": 63
   },
   "supabase/rollbacks/20270103110000_rollback.sql": {
    "path": "supabase/rollbacks/20270103110000_rollback.sql",
@@ -702102,10 +702048,20 @@
   }
  },
  "git": {
-  "sha": "c8fd225ff8c77cafec29c628f250df48c1d642c6",
+  "sha": "e3ac6adaea50f4eb0c6fff103daa8e60e54d5b3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "e3ac6ad",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(orcamentos): conserta ordem dos hooks do aviso de margem e completa o desfazer das regras comerciais (#6156)",
+    "files": [
+     "src/components/quotes/MarginInsightBadge.tsx",
+     "supabase/rollbacks/20270103100000_rollback.sql"
+    ]
+   },
    {
     "sha": "c8fd225",
     "date": "2026-12-30",
@@ -702543,28 +702499,16 @@
     "files": [
      "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
     ]
-   },
-   {
-    "sha": "8d77355",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.30.0 (#5432)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
-    6
+    5
    ],
    [
     "package.json",
-    6
+    5
    ],
    [
     ".github/workflows/deploy-gates.yml",
@@ -702572,14 +702516,6 @@
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    3
-   ],
-   [
-    ".release-please-manifest.json",
-    3
-   ],
-   [
-    "CHANGELOG.md",
     3
    ],
    [
@@ -702607,6 +702543,14 @@
     2
    ],
    [
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
+    2
+   ],
+   [
     "src/lib/rbac/route-matrix.ts",
     2
    ],
@@ -702631,11 +702575,11 @@
     2
    ],
    [
-    ".security/public-views-columns.json",
+    "src/components/quotes/MarginInsightBadge.tsx",
     1
    ],
    [
-    ".github/workflows/anon-column-grant-replay.yml",
+    "supabase/rollbacks/20270103100000_rollback.sql",
     1
    ]
   ]

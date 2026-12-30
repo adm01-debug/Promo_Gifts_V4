@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(orcamentos): conserta ordem dos hooks do aviso de margem e completa o desfazer das regras comerciais (#6156)",
    "fix(security): contrato das views de compras e do catalogo reflete o grant anon retirado (#6155)",
    "feat(catalogo): retira o link publico e mantem a vitrine so para quem entra (#6131)",
    "chore(lote3): resgata E045 (docs) e E046 (margem real por faixa) de PRs fechadas (#6150)",
-   "feat(orcamentos): Enviar ao cliente ligado ao registro do envio (#6146)",
-   "fix(security+ci): baselines de anon e de tamanho rebaseados na main (#6145)"
+   "feat(orcamentos): Enviar ao cliente ligado ao registro do envio (#6146)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
