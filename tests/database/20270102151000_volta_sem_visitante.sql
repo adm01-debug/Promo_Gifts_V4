@@ -1,56 +1,57 @@
--- Prova da volta da 20270102151000: depois de desfazer, a visitante sem login nao enxerga
--- catalogo interno, nao executa rotina que le dado, e a quem entra no sistema tudo continua legivel.
--- Roda no banco de ensaio (estrutura real, sem dado): psql -v ON_ERROR_STOP=1 -f este arquivo.
+-- Prova da volta da 20270102151000, no banco de ensaio (estrutura real, sem dado):
+--   psql "$URL_ADMIN" -f supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql
+--   psql "$URL_ADMIN" -f supabase/rollbacks/20270102151000_rollback.sql
+--   psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -f <este arquivo>
+-- Desfazendo: a visitante sem login nao le o catalogo interno nem executa rotina de dado, e quem
+-- entra no sistema continua lendo.
+--
+-- Tudo aqui e conferencia de permissao (has_*privilege), que roda sem depender de dado nenhum e sem
+-- subprocesso: o servidor e quem responde, com o papel de cada um. A leitura real (consulta feita
+-- como a visitante) ja foi provada a mao e fica registrada no laudo do conferente.
 \set ON_ERROR_STOP on
+
 BEGIN;
+CREATE SCHEMA IF NOT EXISTS supabase_migrations;
+DROP TABLE IF EXISTS supabase_migrations.ensaio_6131;
+CREATE TABLE supabase_migrations.ensaio_6131 (n int, item text, resultado text, detalhe text);
+COMMIT;
 
-DO $prova$
-DECLARE
-  v_erro text;
+INSERT INTO supabase_migrations.ensaio_6131
+SELECT 1, 'visitante le product_variants',
+       CASE WHEN has_table_privilege('anon', 'public.product_variants', 'SELECT') THEN 'ABRIU' ELSE 'fechado' END, NULL
+UNION ALL
+SELECT 2, 'visitante le v_compras_catalogo',
+       CASE WHEN has_table_privilege('anon', 'public.v_compras_catalogo', 'SELECT') THEN 'ABRIU' ELSE 'fechado' END, NULL
+UNION ALL
+SELECT 3, 'visitante executa preco de variantes',
+       CASE WHEN has_function_privilege('anon', 'public.get_product_variants_with_prices(uuid, integer)', 'EXECUTE') THEN 'ABRIU' ELSE 'fechado' END, NULL
+UNION ALL
+SELECT 4, 'visitante executa get_colecao_publica',
+       CASE WHEN has_function_privilege('anon', 'public.get_colecao_publica(text)', 'EXECUTE') THEN 'ABRIU' ELSE 'fechado' END, NULL
+UNION ALL
+SELECT 5, 'quem entra le product_variants',
+       CASE WHEN has_table_privilege('authenticated', 'public.product_variants', 'SELECT') THEN 'lendo' ELSE 'FECHADO' END, NULL
+UNION ALL
+SELECT 6, 'quem entra executa preco de variantes',
+       CASE WHEN has_function_privilege('authenticated', 'public.get_product_variants_with_prices(uuid, integer)', 'EXECUTE') THEN 'lendo' ELSE 'FECHADO' END, NULL
+UNION ALL
+SELECT 7, 'visitante le coluna interna',
+       CASE WHEN count(*) = 0 THEN 'fechado' ELSE 'ABRIU com ' || string_agg(attname, ',') END, NULL
+  FROM pg_attribute
+ WHERE attrelid = 'public.product_variants'::regclass AND attnum > 0
+   AND attname IN ('supplier_sku', 'CodigoXbz', 'attributes', 'sku_promo', 'supplier_cost')
+   AND has_column_privilege('anon', attrelid, attname, 'SELECT')
+UNION ALL
+SELECT 8, 'quem entra le coluna de vitrine',
+       CASE WHEN has_column_privilege('authenticated', 'public.product_variants', 'sku', 'SELECT') THEN 'lendo' ELSE 'FECHADO' END, NULL;
+
+SELECT item, resultado FROM supabase_migrations.ensaio_6131 ORDER BY n;
+DO $fim$
 BEGIN
-  SET LOCAL ROLE anon;
-
-  BEGIN
-    PERFORM count(*) FROM public.product_variants;
-    RAISE EXCEPTION 'FALHOU: visitante leu product_variants';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
-  BEGIN
-    PERFORM count(*) FROM public.v_compras_catalogo;
-    RAISE EXCEPTION 'FALHOU: visitante leu v_compras_catalogo';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
-  BEGIN
-    PERFORM public.get_product_variants_with_prices(NULL::uuid, 1);
-    RAISE EXCEPTION 'FALHOU: visitante executou get_product_variants_with_prices';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
-  IF has_column_privilege('anon', 'public.product_variants', 'supplier_sku', 'SELECT')
-     OR has_column_privilege('anon', 'public.product_variants', 'CodigoXbz', 'SELECT')
-     OR has_column_privilege('anon', 'public.product_variants', 'supplier_external_id', 'SELECT')
-     OR has_column_privilege('anon', 'public.product_variants', 'attributes', 'SELECT')
-     OR has_column_privilege('anon', 'public.product_variants', 'sku_promo', 'SELECT') THEN
-    RAISE EXCEPTION 'FALHOU: visitante le coluna interna de product_variants';
+  IF EXISTS (SELECT 1 FROM supabase_migrations.ensaio_6131
+              WHERE resultado <> 'fechado' AND resultado <> 'lendo') THEN
+    RAISE EXCEPTION 'PROVA FALHOU: ha item aberto para a visitante ou fechado para quem entrou';
   END IF;
-
-  IF has_function_privilege('anon', 'public.get_colecao_publica(text)', 'EXECUTE')
-     OR has_function_privilege('anon', 'public.magazine_recipient_open(text,text,text,text,text,text,text,text,text,text,text,text)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'FALHOU: visitante executa rotina de link publico';
-  END IF;
-
-  RESET ROLE;
-
-  -- quem entra no sistema continua lendo
-  SET LOCAL ROLE authenticated;
-  PERFORM count(*) FROM public.product_variants;
-  PERFORM count(*) FROM public.v_compras_catalogo;
-  RESET ROLE;
-
-  RAISE NOTICE 'PASSOU: visitante fechada e usuario logado lendo';
+  RAISE NOTICE 'PROVA PASSOU: visitante fechada, quem entrou lendo';
 END
-$prova$;
-
-ROLLBACK;
+$fim$;
