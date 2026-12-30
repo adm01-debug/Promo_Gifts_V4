@@ -5,6 +5,13 @@ SET LOCAL lock_timeout = '5s';
 
 DELETE FROM public.esteira_rpcs_protegidas WHERE motivo = 'link publico retirado (20270102151000)';
 
+-- 0) gatilho de fornecedor preferido: volta so o que a migration mudou (os atributos). O corpo fica como esta:
+--    o corpo que esta no ar tem ajuste proprio que nao esta no repositorio, e a migration nao o reescreve.
+ALTER FUNCTION public.trg_fn_update_preferred_on_stock_change() SET search_path = 'public';
+ALTER FUNCTION public.trg_fn_update_preferred_on_stock_change() SECURITY INVOKER;
+REVOKE ALL ON FUNCTION public.trg_fn_update_preferred_on_stock_change() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.trg_fn_update_preferred_on_stock_change() TO postgres, service_role;
+
 -- 1) orcamento e kit
 GRANT INSERT, UPDATE, DELETE ON public.quote_approval_tokens TO authenticated, service_role;
 GRANT INSERT, UPDATE, DELETE ON public.kit_share_tokens TO authenticated, service_role;
