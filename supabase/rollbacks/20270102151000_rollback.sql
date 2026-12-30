@@ -89,9 +89,9 @@ GRANT EXECUTE ON FUNCTION public.get_product_variants_with_prices(uuid, integer)
 
 -- 4) preparacao do catalogo
 DROP POLICY IF EXISTS pad_authenticated_read ON public.produtos_padronizacao;
-CREATE POLICY pad_authenticated_read ON public.produtos_padronizacao FOR SELECT TO public USING (true);
+CREATE POLICY pad_authenticated_read ON public.produtos_padronizacao FOR SELECT TO authenticated USING (true);  -- medido 29/12: producao so para quem entrou
 DROP POLICY IF EXISTS pad_var_authenticated_read ON public.produtos_padronizacao_variantes;
-CREATE POLICY pad_var_authenticated_read ON public.produtos_padronizacao_variantes FOR SELECT TO public USING (true);
+CREATE POLICY pad_var_authenticated_read ON public.produtos_padronizacao_variantes FOR SELECT TO authenticated USING (true);  -- medido 29/12: producao so para quem entrou
 GRANT SELECT ON TABLE public.vw_somarcas_materials, public.vw_spot_price_alerts, public.vw_xbz_produtos_sem_imagem TO authenticated;
 
 -- a verificacao periodica volta ao texto de antes (md5 a8cbe189cc187049abd4841f1566f124)
