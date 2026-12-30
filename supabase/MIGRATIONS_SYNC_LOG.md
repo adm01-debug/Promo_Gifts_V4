@@ -3744,3 +3744,26 @@ Versões que constam em `supabase_migrations.schema_migrations` de produção e 
 | `20270103181000` | `20270103181000_rotinas_que_falham_em_silencio.sql` | `79cabd62cf9e188e4641d64f3dbee687e9fdefa10cc72c7e510103ddfcaf3717` | superada — nunca aplicada, não aplicar; arquivo guardado em `qa/migrations-draft/_archived/superadas/`. Era 20261227140000, número repetido ou inválido. |
 | `20270103182000` | `20270103182000_spot_harvest_janela_de_leitura_90min.sql` | `0baf2699317c7879f48647044fa3e4b06c08733418fc62095d59bfcc7ee021e7` | superada — nunca aplicada, não aplicar; arquivo guardado em `qa/migrations-draft/_archived/superadas/`. Era 20261225240000, número repetido ou inválido. |
 | `20270104090000` | `20270104090000_envio_sem_contato_fica_visivel.sql` | `8c4114380cc1c88ebedeb203533b6657778388b40ac0f582ca1b8a9818739ea0` | pendente — aplicar via `db-apply-migration.yml` (`version=20270104090000`): envio de orcamento sem contato do Singu fica visivel na fila (E229) |
+## Resgate 30/12/2026 — arquivos perdidos em entregas fechadas sem merge
+
+Medido contra a main `9849ccdb8f`: das 7 entregas de migrations fechadas sem merge
+(#5802, #5871, #5909, #5920, #5941, #5961, #5976), 5 já estavam integralmente na main.
+O que faltava voltou do próprio commit de cada entrega (#6150 é a PR do lote de docs/ratchet;
+aqui o resgate de banco):
+
+| versão | arquivo | sha256 | situação |
+|---|---|---|---|
+| `20261227151000` | `20261227151000_perf_rls_auth_uid_16_policies_vivas.sql` | `835bb4463c2158c6c9ccff1ad430028a50bb102c5479b3edc978206b0c4bb134` | recuperado do commit de #5920 — pendente de aplicação |
+| `—` | `20261227145000_rollback.sql` | `7cc412c5a7dc33c8f9b10fa0a0446b2f52499ebe9682ac4524b151020c013a08` | recuperado de #5909 — rollback |
+| `—` | `20261227150000_rollback.sql` | `13d1d6bb52e1f3b4c2938b5c7e089e603de8736c294f5aedc403023d61702b15` | recuperado de #5909 — rollback |
+| `—` | `20261227154000_rollback.sql` | `d0b1f9115bd6159ccad13f3edb6562af2080a99a9518b7809ee13ad31390e9b2` | recuperado de #5909 — rollback |
+| `—` | `20261227155000_rollback.sql` | `a88370cfd94ab7d7cb311805ae01cf8840805c4b620860e24b7b74811d0fa4e5` | recuperado de #5909 — rollback |
+| `—` | `20261227170000_rollback.sql` | `f8bdcba03402403d289822ae35ba1e0311fdf26e978ace47b87110733bd36c62` | recuperado de #5909 — rollback |
+
+Não resgatado, por já estar na main **byte a byte** (sha256 idêntico): o conteúdo de
+`20270101000100_evento_destino_zapp.sql` de #5961 é o mesmo de
+`20270101000300_evento_destino_zapp.sql` (`a5510f88a14d1203afe78c665bab67a2be775ec57f68221e87f895ccb48b9298`),
+que já está na main desde a #6040. A versão `20270101000100` já está ocupada por `promo_tarefas`.
+
+Nenhum dos arquivos resgatados concede `EXECUTE` a `anon` — a regra "sem link público" segue valendo.
+
