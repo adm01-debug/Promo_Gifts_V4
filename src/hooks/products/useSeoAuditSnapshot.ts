@@ -26,7 +26,7 @@ import { supabase } from '@/integrations/supabase/client';
 export const SEO_AUDIT_QUERY_KEY = 'seo-audit-snapshot';
 export const SEO_AUDIT_LIMIT = 400;
 
-const COLUMNS = 'product_id,seo_score,seo_issues,seo_last_audit_at,meta_title,products(slug)';
+const COLUMNS = 'product_id,seo_score,seo_issues,seo_last_audit_at,meta_title,products(slug)' as const;
 
 /** Linha crua de `product_seo`, com o `slug` embutido de `products`. */
 interface LinhaSatelite {
@@ -151,11 +151,9 @@ export function useSeoAuditSnapshot(limit = SEO_AUDIT_LIMIT): UseSeoAuditSnapsho
       };
 
       const [rowsResponse, criticos, aMelhorar, bons] = await Promise.all([
-        // COLUMNS e uma string montada em tempo de execucao: o compilador tenta resolver o
-        // tipo dela e estoura (TS2589). As colunas existem em product_seo.
         supabase
           .from('product_seo')
-          .select(COLUMNS as never, { count: 'exact' })
+          .select(COLUMNS, { count: 'exact' })
           // Nota mais baixa primeiro: a lista é a fila de trabalho, não um relatório.
           .order('seo_score', { ascending: true, nullsFirst: false })
           .limit(limit),

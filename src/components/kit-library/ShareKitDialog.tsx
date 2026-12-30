@@ -84,9 +84,8 @@ export function ShareKitDialog({ kitId, kitName, clientName, open, onOpenChange 
     // 2. Nenhum válido: cria. `token`, `expires_at` e `seller_id` vêm do banco.
     const { data: criado, error: erroInsert } = await supabase
       .from('kit_share_tokens')
-      // kit_share_tokens declarou NOT NULL antes da geracao dos tipos; as colunas
-      // citadas aqui existem no banco (o insert funciona) — o cast evita o falso erro.
-      .insert({ kit_id: kitId, client_name: clientName ?? null } as never)
+      // `seller_id`, `token` e `expires_at` vêm do banco (trg_owner__kit_share_tokens__seller_id).
+      .insert({ kit_id: kitId, client_name: clientName ?? null })
       .select('token, expires_at')
       .single();
 

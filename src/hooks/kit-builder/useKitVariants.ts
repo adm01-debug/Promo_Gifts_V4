@@ -3,10 +3,10 @@
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database, Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { KitState } from '@/lib/kit-builder';
-import type { Json } from '@/integrations/supabase/types';
 
 export interface KitVariantRow {
   id: string;
@@ -21,6 +21,8 @@ export interface KitVariantRow {
   created_at: string;
   updated_at: string;
 }
+
+type KitVariantInsert = Database['public']['Tables']['kit_variants']['Insert'];
 
 export function useKitVariants(kitMasterId: string | undefined) {
   const qc = useQueryClient();
@@ -53,18 +55,23 @@ export function useKitVariants(kitMasterId: string | undefined) {
       kitQuantity: number;
     }) => {
       if (!kitMasterId) throw new Error('Kit master não definido');
-      const payload = {
+      // As colunas jsonb recebem os dados do builder (interface sem índice Json):
+      // a conversão fica numa constante por coluna, o payload fica totalmente tipado.
+      const payload: KitVariantInsert = {
         kit_master_id: kitMasterId,
         label,
         sort_order: variants.length,
-        box_data: kitState.box ? (structuredClone(kitState.box) as unknown as Json) : null,
+        box_data: kitState.box ? structuredClone(kitState.box as unknown as Json) : null,
         items_data: structuredClone(kitState.items) as unknown as Json,
         personalization_data: structuredClone(kitState.personalization) as unknown as Json,
         kit_quantity: kitQuantity,
         total_price: kitState.totalPrice,
       };
-      // payload tem campos a mais que o tipo gerado (box_data/items_data sao Json|null).
-      const { data, error } = await supabase.from('kit_variants').insert(payload as never).select().single();
+      const { data, error } = await supabase
+        .from('kit_variants')
+        .insert(payload)
+        .select()
+        .single();
       if (error || !data) throw error ?? new Error('Failed to create variant');
       return data;
     },
