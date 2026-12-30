@@ -5,17 +5,14 @@ SET LOCAL lock_timeout = '5s';
 
 DELETE FROM public.esteira_rpcs_protegidas WHERE motivo = 'link publico retirado (20270102151000)';
 
--- 0) gatilho de fornecedor preferido: volta ao corpo e aos atributos que a main descreve (o texto do repositorio
---    de 20260513000000, com permissao e caminho de busca como estavam antes da 20270102145100). O corpo que estava
---    no ar era igual a este, mas com fim de linha do Windows; o texto aqui e o que o repositorio descreve.
-ALTER FUNCTION public.trg_fn_update_preferred_on_stock_change() SET search_path = 'public';
-ALTER FUNCTION public.trg_fn_update_preferred_on_stock_change() SECURITY INVOKER;
+-- 0) gatilho de fornecedor preferido: volta ao corpo que a producao tinha (texto da 20260513000000; no ar ele tem
+--    fim de linha do Windows). Poder de dono e caminho de busca continuam os da 20270102145100, que e o estado em
+--    que este gatilho fica: sem eles o desfazer devolveria uma funcao mais exposta do que a producao ja tem.
 REVOKE ALL ON FUNCTION public.trg_fn_update_preferred_on_stock_change() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.trg_fn_update_preferred_on_stock_change() TO postgres, service_role;
 CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
  RETURNS trigger
  LANGUAGE plpgsql
- SET search_path TO 'public'
 AS $function$
 BEGIN
     -- Só atualiza se quantidade, is_active ou removed_from_api mudaram
