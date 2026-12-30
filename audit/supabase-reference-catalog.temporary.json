@@ -634,6 +634,14 @@
       "occurrences": 1,
       "stage": 268,
       "reason": "RPC criada em supabase/migrations/20270101000400_quote_client_sends.sql (retorna uuid) e ainda nao aplicada no banco: o front chama via untypedRpc ate o deploy. Remover esta excecao no mesmo dia em que a migration for aplicada, quando a RPC entra em types.ts e no pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "quote_margin_alert",
+      "file": "src/components/admin/DiscountMarginAlert.tsx",
+      "occurrences": 1,
+      "stage": 267,
+      "reason": "RPC criada em supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql e ainda nao aplicada no banco: o front chama via untypedRpc ate o deploy. Remover esta excecao no mesmo dia em que a migration for aplicada, quando a RPC entra em types.ts e no pg_catalog."
     }
   ],
   "dynamic_baseline": [
