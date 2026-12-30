@@ -23,11 +23,33 @@ import { type QuoteStatus } from '@/types/quote';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
 import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
 import { sanitizeQuoteStatus } from './quoteService.status';
+import {
+  buildSupplierCostTiers,
+  selectSupplierCostTier,
+  type SupplierCostTier,
+  type SupplierTierSource,
+} from '@/lib/pricing/supplierCostTier';
 import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 import { logger } from '@/lib/logger';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 const log = createClientLogger('quotes_service');
+
+/**
+ * Faixas de venda (quantidade mínima × preço unitário) de uma linha de
+ * `v_variant_sale_prices_public`, no mesmo formato das faixas de custo.
+ */
+const buildSaleTiersFromRow = (row: Record<string, unknown>): SupplierCostTier[] => {
+  const tiers: SupplierCostTier[] = [];
+  for (let i = 1; i <= 5; i += 1) {
+    const cost = Number(row[`sale_price_${i}`]);
+    const minQty = Number(row[`min_qty_${i}`]);
+    if (Number.isFinite(cost) && cost > 0 && Number.isFinite(minQty) && minQty > 0) {
+      tiers.push({ minQty, cost });
+    }
+  }
+  return tiers.sort((a, b) => a.minQty - b.minQty);
+};
 
 const EMAIL_STATUS_MAP: Partial<Record<QuoteStatus, EmailEventType>> = {
   sent: 'quote_sent',
