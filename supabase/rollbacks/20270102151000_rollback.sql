@@ -10,6 +10,8 @@ DELETE FROM public.esteira_rpcs_protegidas WHERE motivo = 'link publico retirado
 --    que este gatilho fica: sem eles o desfazer devolveria uma funcao mais exposta do que a producao ja tem.
 REVOKE ALL ON FUNCTION public.trg_fn_update_preferred_on_stock_change() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.trg_fn_update_preferred_on_stock_change() TO postgres, service_role;
+
+-- o corpo volta ao texto de producao; poder de dono e caminho de busca sao repostos no fim deste arquivo
 CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -236,3 +238,8 @@ NOTIFY pgrst, 'reload schema';
 
 -- os rotulos dos links publicos voltam ao texto de antes (os donos sao os definidos na tabela)
 COMMIT;
+
+-- por ultimo, na ordem em que a 20270102145100 poe o gatilho: o CREATE OR REPLACE acima zera estes tres,
+-- e os valores do texto que a 20270102145100 descreve dao exatamente o que a producao ja tinha antes dela.
+alter function public.trg_fn_update_preferred_on_stock_change() security definer;
+alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;

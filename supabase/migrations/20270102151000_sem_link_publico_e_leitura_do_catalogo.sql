@@ -35,9 +35,9 @@ BEGIN
 END;
 $gatilho$;
 
+revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
 alter function public.trg_fn_update_preferred_on_stock_change() security definer;
 alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;
-revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
 
 -- 1) orcamento e kit -------------------------------------------------------------------------------------------------
 UPDATE public.quote_approval_tokens SET status = 'expired', updated_at = now() WHERE status = 'active';
@@ -82,6 +82,8 @@ BEGIN
   END LOOP;
 END;
 $rotinas$;
+
+
 
 COMMENT ON TABLE public.quote_approval_tokens IS
   'ENCERRADA em 29/12/2026: o orcamento nao tem link publico. Fica so para leitura.';
