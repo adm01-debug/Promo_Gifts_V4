@@ -3,7 +3,7 @@
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Database } from '@/integrations/supabase/types';
+import type { Database, Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { KitState } from '@/lib/kit-builder';
@@ -55,13 +55,15 @@ export function useKitVariants(kitMasterId: string | undefined) {
       kitQuantity: number;
     }) => {
       if (!kitMasterId) throw new Error('Kit master não definido');
+      // As colunas jsonb recebem os dados do builder (interface sem índice Json):
+      // a conversão fica numa constante por coluna, o payload fica totalmente tipado.
       const payload: KitVariantInsert = {
         kit_master_id: kitMasterId,
         label,
         sort_order: variants.length,
-        box_data: kitState.box ? structuredClone(kitState.box) : null,
-        items_data: structuredClone(kitState.items),
-        personalization_data: structuredClone(kitState.personalization),
+        box_data: kitState.box ? structuredClone(kitState.box as unknown as Json) : null,
+        items_data: structuredClone(kitState.items) as unknown as Json,
+        personalization_data: structuredClone(kitState.personalization) as unknown as Json,
         kit_quantity: kitQuantity,
         total_price: kitState.totalPrice,
       };
