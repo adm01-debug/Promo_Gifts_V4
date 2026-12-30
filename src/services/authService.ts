@@ -59,7 +59,10 @@ export const authService = {
   },
 
   async signOutSafe(opts: { signal?: AbortSignal } = {}): Promise<SafeAuthResult<UnknownData>> {
-    return safeAuthCall(() => supabase.auth.signOut({ scope: 'global' }).then(adaptAuth), {
+    // scope 'local': sair encerra a sessão DESTE aparelho. 'global' revogava
+    // todos os refresh tokens da conta e derrubava o usuário em todo lugar.
+    // Revogar tudo de propósito usa revokeAllSessions() (aba Segurança).
+    return safeAuthCall(() => supabase.auth.signOut({ scope: 'local' }).then(adaptAuth), {
       op: 'signOut',
       signal: opts.signal,
     });
@@ -149,7 +152,7 @@ export const authService = {
     } catch (err) {
       logger.warn('log_user_logout failed', { err: String(err) });
     }
-    return supabase.auth.signOut({ scope: 'global' });
+    return supabase.auth.signOut({ scope: 'local' });
   },
 
   async fetchAAL() {

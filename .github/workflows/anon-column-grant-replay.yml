@@ -1,0 +1,221 @@
+name: E118i — replay do fechamento de coluna ao visitante
+
+# Prova, em banco descartável, o fechamento de coluna que uma migration de PR
+# declara. O `public-views-drift` mede a PRODUÇÃO; uma PR que fecha leitura de
+# coluna de visitante só ficaria verde depois de aplicada — e aplicar exige
+# estar na main. Aqui a migration da PR roda num Postgres vazio (service do
+# job), o contrato é aplicado e as colunas fechadas são conferidas com
+# `has_column_privilege('anon', ...)`: todas precisam responder falso, e as
+# colunas de vitrine (as da baseline) precisam continuar verdadeiras.
+#
+# Nada toca o projeto canônico: o job não recebe nenhum secret do Supabase.
+# Sem coluna fechada na PR, não há o que provar (reportado e encerrado).
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**.sql'
+      - 'supabase/baseline/**.sql'
+      - '.security/anon-tables-baseline.json'
+      - '.github/workflows/anon-column-grant-replay.yml'
+
+permissions:
+  contents: read
+  statuses: write # publica o resultado como status do commit
+
+concurrency:
+  group: anon-column-grant-replay-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  replay:
+    name: Replay do fechamento (banco descartável)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      pg:
+        image: supabase/postgres:17.12.0.012
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: supabase_admin
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # E32
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Mudanças da PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" \
+            --jq '.[].filename' > /tmp/changed.txt
+          wc -l < /tmp/changed.txt
+
+      - name: Colunas que a migration da PR fecha
+        run: |
+          set -euo pipefail
+          jq -R . /tmp/changed.txt | jq -s . > /tmp/changed.json
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            import { closedAnonColumnsFromMigrations } from './scripts/lib/migration-grants.mjs';
+            const files = JSON.parse(readFileSync('/tmp/changed.json', 'utf8'));
+            const closed = closedAnonColumnsFromMigrations({ files, read: (p) => readFileSync(p, 'utf8') });
+            console.log(JSON.stringify(closed));
+          " > /tmp/closed.json
+          cat /tmp/closed.json
+          count=$(jq 'length' /tmp/closed.json)
+          echo "CLOSED_COUNT=$count" >> "$GITHUB_ENV"
+          if [ "$count" = "0" ]; then
+            echo "Nenhuma coluna fechada nesta PR — replay não tem o que provar."
+          fi
+
+      - name: Replay no Postgres descartável
+        if: env.CLOSED_COUNT != '0'
+        run: |
+          set -euo pipefail
+          BASE=$(find supabase/baseline -maxdepth 1 -name '*_baseline_schema.sql' | sort | tail -1)
+          echo "baseline: $BASE"
+          # auth entra antes do baseline (o dump exporta dependencias de auth)
+          psql -v ON_ERROR_STOP=1 -q <<'SQL'
+          do $$ begin
+            if not exists (select 1 from pg_type t join pg_namespace n on n.oid=t.typnamespace
+                           where n.nspname='auth' and t.typname='factor_status') then
+              create type auth.factor_status as enum ('unverified','verified');
+              create type auth.factor_type as enum ('totp','webauthn');
+              create type auth.aal_level as enum ('aal1','aal2','aal3');
+            end if;
+            if to_regclass('auth.mfa_factors') is null then
+              create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null,
+                friendly_name text, factor_type auth.factor_type not null, status auth.factor_status not null,
+                created_at timestamptz default now(), updated_at timestamptz default now(), secret text,
+                phone text, last_challenged_at timestamptz, web_authn_credential jsonb, web_authn_aaguid uuid);
+            end if;
+            execute $j$create or replace function auth.jwt() returns jsonb language sql stable as $k$
+              select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $k$ $j$;
+            execute $j$create or replace function auth.uid() returns uuid language sql stable as $k$
+              select nullif(auth.jwt() ->> 'sub','')::uuid $k$ $j$;
+            execute $j$create or replace function auth.role() returns text language sql stable as $k$
+              select coalesce(auth.jwt() ->> 'role', current_setting('role', true)) $k$ $j$;
+            execute $j$create or replace function auth.email() returns text language sql stable as $k$
+              select auth.jwt() ->> 'email' $k$ $j$;
+          end $$;
+          SQL
+          # gatilho do dump exige funcao do mesmo dono; o baseline sobrescreve a funcao
+          psql -v ON_ERROR_STOP=1 -q -c "create or replace function public.fn_revoke_view_write_grants_on_create() returns event_trigger language plpgsql as \$x\$ begin null; end \$x\$; alter function public.fn_revoke_view_write_grants_on_create() owner to supabase_admin;"
+          psql -v ON_ERROR_STOP=1 -q <<'SQL'
+          do $$ begin
+            if not exists (select 1 from pg_event_trigger where evtname='evt_revoke_view_write_grants') then
+              create event trigger evt_revoke_view_write_grants on ddl_command_end
+                when tag in ('CREATE VIEW')
+                execute function public.fn_revoke_view_write_grants_on_create();
+            end if;
+          end $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -q -f "$BASE" > /tmp/baseline.log 2>&1 || {
+            echo "::error::o baseline não aplica limpo — replay não pode provar nada."
+            tail -5 /tmp/baseline.log
+            exit 1
+          }
+          # a migration da PR roda de verdade, na versão que a PR traz
+          jq -R . /tmp/changed.txt | jq -s -r '.[] | select(test("^supabase/migrations/.*\\.sql$"))' > /tmp/migs.txt
+          while read -r f; do
+            [ -z "$f" ] && continue
+            echo "aplicando $f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f" > /tmp/apply.log 2>&1 || {
+              echo "::error::$f não aplica sobre o baseline."
+              tail -5 /tmp/apply.log
+              exit 1
+            }
+          done < /tmp/migs.txt
+          # Fonte da verdade: o esquema do banco depois da migration. Para cada
+          # tabela que a PR toca, as colunas fechadas são todas menos as legíveis.
+          fail=0
+          : > /tmp/closed.txt
+          jq -r '.[].table' /tmp/closed.json | sort -u > /tmp/tables.txt
+          while read -r table; do
+            [ -z "$table" ] && continue
+            cols=$(psql -At -c "select string_agg(column_name, ',' order by column_name)
+              from information_schema.columns
+              where table_schema='public' and table_name='${table}'
+                and not has_column_privilege('anon','public.${table}',column_name,'SELECT')")
+            [ -z "$cols" ] && continue
+            echo "${table} ${cols}" >> /tmp/closed.txt
+            IFS="," read -ra arr <<< "$cols"
+            for c in "${arr[@]}"; do
+              echo "fechada ao visitante: public.${table}.${c}"
+            done
+          done < /tmp/tables.txt
+          if [ ! -s /tmp/closed.txt ]; then
+            echo "::error::a migration da PR não fecha nenhuma coluna ao visitante — nada provado."
+            exit 1
+          fi
+          # a vitrine (baseline) não pode ser fechada junto
+          vitrine=$(jq -r '.tables[] | select(.columns != null) | .table + " " + (.columns | join(","))' .security/anon-tables-baseline.json)
+          while read -r table cols; do
+            [ -z "$table" ] && continue
+            [ -z "$cols" ] && continue
+            IFS="," read -ra arr <<< "$cols"
+            for c in "${arr[@]}"; do
+              [ -z "$c" ] && continue
+              got=$(psql -At -c "select has_column_privilege('anon','public.${table}','${c}','SELECT')" 2>/dev/null || echo "sem_coluna")
+              if [ "$got" = "f" ]; then
+                echo "::error::a vitrine perdeu public.${table}.${c} — o visitante depende desta coluna."
+                fail=1
+              fi
+            done
+          done <<< "$vitrine"
+          exit $fail
+
+      - name: Relatório
+        if: always()
+        run: |
+          {
+            # shellcheck disable=SC2016 # aqui as crases sao texto do relatorio, nao comando
+            echo "## Replay do fechamento de coluna ao visitante"
+            echo ""
+            if [ "${CLOSED_COUNT:-0}" = "0" ]; then
+              echo "Nenhuma coluna fechada nesta PR."
+            else
+              echo "Colunas fechadas pela migration da PR:"
+              printf '%s\n' "$(printf '\x60\x60\x60')"
+              cat /tmp/closed.txt 2>/dev/null || true
+              printf '%s\n' "$(printf '\x60\x60\x60')"
+              echo "Resultado do job: ${{ job.status }}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar resultado no commit da PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RESULT: ${{ job.status }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          if [ "$RESULT" = "success" ]; then state=success; desc="replay do fechamento de coluna passou"; else state=failure; desc="replay do fechamento de coluna reprovou"; fi
+          gh api -X POST "repos/${REPO}/statuses/${SHA}" \
+            -f state="$state" \
+            -f context="Fechamento de coluna (replay)" \
+            -f description="$desc" \
+            -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
