@@ -17,8 +17,8 @@ GRANT INSERT, UPDATE, DELETE ON public.quote_approval_tokens TO authenticated, s
 GRANT INSERT, UPDATE, DELETE ON public.kit_share_tokens TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.create_quote_approval_link(uuid, text, text, integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_quote_approval_summary(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_quote_public_by_token(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.get_quote_public_portal(text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_quote_public_by_token(text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_quote_public_portal(text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_quote_token_by_value(text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_quote_token_public(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.mark_quote_approval_viewed(text) TO service_role;
@@ -32,10 +32,9 @@ COMMENT ON TABLE public.quote_approval_tokens IS
 COMMENT ON TABLE public.kit_share_tokens IS
   'LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum no app (0 ocorrências em src/ e edges). No banco: record_public_token_failure expira tokens ativos (baseline:69756) e os gatilhos trg_owner__kit_share_tokens__seller_id, trg_validate_kit_share_token_status e trg_dispatch_webhook_kit_share… || Anterior: Migrado do Lovable em 2026-05-22 (Lote C). Tokens públicos de compartilhamento de kits customizados.';
 
--- 2) revista, colecao, favoritos e comparacao (a visitante nao executa nada aqui: rotina de token publico
---    so depois do login, como a migration da PR deixou)
-GRANT EXECUTE ON FUNCTION public.magazine_recipient_open(text, text, text, text, text, text, text, text, text, text, text, text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.magazine_recipient_progress(text, uuid, integer) TO authenticated, service_role;
+-- 2) revista, colecao, favoritos e comparacao: como a producao tinha em 29/12 (a visitante executa as rotinas)
+GRANT EXECUTE ON FUNCTION public.magazine_recipient_open(text, text, text, text, text, text, text, text, text, text, text, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.magazine_recipient_progress(text, uuid, integer) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.magazine_recipient_link_create(uuid, text, text, text, text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.magazine_recipient_link_revoke(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_colecao_publica(text) TO authenticated;  -- medido 29/12: producao ja nega a visitante
