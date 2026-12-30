@@ -428,8 +428,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.kit_save_requests | anon | REFERENCES, TRIGGER |
 | public.kit_save_requests | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.kit_save_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.kit_share_tokens | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.kit_share_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.kit_share_tokens | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.kit_share_tokens | service_role | REFERENCES, SELECT, TRIGGER, TRUNCATE |
 | public.kit_templates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.kit_templates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.kit_typical_dims | anon | SELECT |
@@ -704,7 +704,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.product_notebook_specs | anon | REFERENCES, TRIGGER |
 | public.product_notebook_specs | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.product_notebook_specs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.product_novelties | anon | SELECT |
 | public.product_novelties | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_novelties | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_packaging | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -746,7 +745,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.product_tags | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_target_audiences | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_target_audiences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.product_variants | anon | SELECT |
 | public.product_variants | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.product_variants | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_videos | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -779,8 +777,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.qa_image_coverage_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.query_telemetry | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.query_telemetry | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.quote_approval_tokens | authenticated | DELETE, INSERT, SELECT, UPDATE |
-| public.quote_approval_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.quote_approval_tokens | authenticated | SELECT |
+| public.quote_approval_tokens | service_role | REFERENCES, SELECT, TRIGGER, TRUNCATE |
 | public.quote_client_sends | authenticated | SELECT |
 | public.quote_client_sends | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.quote_comments | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -1108,10 +1106,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_commemorative_dates_calendar | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_commemorative_dates_with_colors | authenticated | SELECT |
 | public.v_commemorative_dates_with_colors | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.v_compras_catalogo | anon | SELECT |
 | public.v_compras_catalogo | authenticated | SELECT |
 | public.v_compras_catalogo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.v_compras_precos_faixa | anon | SELECT |
 | public.v_compras_precos_faixa | authenticated | SELECT |
 | public.v_compras_precos_faixa | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_compras_precos_variante | authenticated | SELECT |
@@ -1454,7 +1450,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_sitemap_categories | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_sitemap_products | authenticated | SELECT |
 | public.vw_sitemap_products | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.vw_somarcas_materials | authenticated | SELECT |
 | public.vw_somarcas_materials | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_somarcas_pending | authenticated | SELECT |
 | public.vw_somarcas_pending | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1472,7 +1467,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_spot_color_separator_reference | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_spot_image_coverage | authenticated | SELECT |
 | public.vw_spot_image_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.vw_spot_price_alerts | authenticated | SELECT |
 | public.vw_spot_price_alerts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_stock_quantity_outliers | authenticated | SELECT |
 | public.vw_stock_quantity_outliers | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1501,7 +1495,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_xbz_products_by_color | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_xbz_products_stats | authenticated | SELECT |
 | public.vw_xbz_products_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.vw_xbz_produtos_sem_imagem | authenticated | SELECT |
 | public.vw_xbz_produtos_sem_imagem | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_xbz_scraping_status | authenticated | SELECT |
 | public.vw_xbz_scraping_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1631,6 +1624,30 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.print_area_techniques.updated_at | anon | SELECT |
 | public.product_kit_components.id | anon | SELECT |
 | public.product_kit_components.kit_product_id | anon | SELECT |
+| public.product_novelties.created_at | anon | SELECT |
+| public.product_novelties.detected_at | anon | SELECT |
+| public.product_novelties.expires_at | anon | SELECT |
+| public.product_novelties.id | anon | SELECT |
+| public.product_novelties.is_active | anon | SELECT |
+| public.product_novelties.is_highlighted | anon | SELECT |
+| public.product_novelties.product_id | anon | SELECT |
+| public.product_novelties.updated_at | anon | SELECT |
+| public.product_variants.capacity_ml | anon | SELECT |
+| public.product_variants.color_code | anon | SELECT |
+| public.product_variants.color_hex | anon | SELECT |
+| public.product_variants.color_id | anon | SELECT |
+| public.product_variants.color_name | anon | SELECT |
+| public.product_variants.id | anon | SELECT |
+| public.product_variants.images | anon | SELECT |
+| public.product_variants.is_active | anon | SELECT |
+| public.product_variants.name | anon | SELECT |
+| public.product_variants.product_id | anon | SELECT |
+| public.product_variants.promo_code | anon | SELECT |
+| public.product_variants.selected_thumbnail | anon | SELECT |
+| public.product_variants.size_code | anon | SELECT |
+| public.product_variants.size_id | anon | SELECT |
+| public.product_variants.sku | anon | SELECT |
+| public.product_variants.stock_quantity | anon | SELECT |
 | public.products.id | anon | SELECT |
 | public.products.is_active | anon | SELECT |
 | public.products.is_deleted | anon | SELECT |

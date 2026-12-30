@@ -88,8 +88,8 @@
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `((EXISTS ( SELECT 1    FROM collections   WHERE ((collections.id = collection_items.collection_id) AND (collections.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))) OR (EXISTS ( SELECT 1    FROM collections c   WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL) AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now()))))))` |
+| roles | authenticated |
+| USING | `(EXISTS ( SELECT 1    FROM collections c   WHERE ((c.id = collection_items.collection_id) AND (c.user_id = ( SELECT auth.uid() AS uid)))))` |
 | WITH CHECK |  |
 
 

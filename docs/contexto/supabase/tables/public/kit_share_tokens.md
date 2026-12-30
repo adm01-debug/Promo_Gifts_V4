@@ -1,6 +1,6 @@
 # public.kit_share_tokens
 
-> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum no app (0 ocorrências em src/ e edges). No banco: record_public_token_failure expira tokens ativos (baseline:69756) e os gatilhos trg_owner__kit_share_tokens__seller_id, trg_validate_kit_share_token_status e trg_dispatch_webhook_kit_share… || Anterior: Migrado do Lovable em 2026-05-22 (Lote C). Tokens públicos de compartilhamento de kits customizados.
+> ENCERRADA em 29/12/2026: o kit nao tem link publico. Fica so para leitura.
 
 | propriedade | valor |
 |---|---|
@@ -75,5 +75,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | REFERENCES, SELECT, TRIGGER |
+| service_role | REFERENCES, SELECT, TRIGGER, TRUNCATE |

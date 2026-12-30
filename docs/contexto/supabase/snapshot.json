@@ -168410,8 +168410,13 @@
       {
         "args": "_quote_id uuid, _client_name text, _client_email text, _validity_days integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -207058,9 +207063,13 @@
             {
               "file": "supabase/migrations/20270102145100_rotinas_internas_segunda_leva.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 9,
+          "code_total_files": 10,
           "cron": [],
           "db": [
             "public.fn_anon_catalog_grant_audit_run"
@@ -207073,7 +207082,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "a9921c382973d080",
+        "definition_sha": "da6c47644a9904eb",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -211038,8 +211047,13 @@
       {
         "args": "p_token text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -211051,7 +211065,7 @@
         ],
         "definition": null,
         "definition_sha": "c231c47f8f546a83",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -212755,7 +212769,7 @@
         ],
         "definition": null,
         "definition_sha": "d9cbf9c81ce83639",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -213084,8 +213098,13 @@
       {
         "args": "_token text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -213097,7 +213116,7 @@
         ],
         "definition": null,
         "definition_sha": "4be183250fa011c6",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -213122,9 +213141,13 @@
             {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -213136,7 +213159,7 @@
         ],
         "definition": null,
         "definition_sha": "ab3f9af5a0f2a287",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -213157,9 +213180,13 @@
             {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -213171,7 +213198,7 @@
         ],
         "definition": null,
         "definition_sha": "b2b52682e7e9cc82",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -213204,9 +213231,13 @@
             {
               "file": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -213218,7 +213249,7 @@
         ],
         "definition": null,
         "definition_sha": "e8067cedb638fbe1",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -213271,9 +213302,13 @@
             {
               "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 9,
+          "code_total_files": 10,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -217241,7 +217276,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 68,
+          "code_total_files": 69,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -218881,9 +218916,13 @@
             {
               "file": "src/services/magazineRecipientService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218895,7 +218934,7 @@
         ],
         "definition": null,
         "definition_sha": "12245792b159277f",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218916,9 +218955,13 @@
             {
               "file": "src/services/magazineRecipientService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218930,7 +218973,7 @@
         ],
         "definition": null,
         "definition_sha": "c072e30726e61a91",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218947,8 +218990,13 @@
       {
         "args": "p_code text, p_slug text, p_device_fp text, p_ip text, p_user_agent text, p_device_type text, p_browser text, p_os text, p_city text, p_region text, p_country text, p_referer_host text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218960,7 +219008,7 @@
         ],
         "definition": null,
         "definition_sha": "d79bc513ba9cd475",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -218981,9 +219029,13 @@
             {
               "file": "src/services/magazineRecipientService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218995,7 +219047,7 @@
         ],
         "definition": null,
         "definition_sha": "3c99f169ca3fe953",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -220035,9 +220087,13 @@
             {
               "file": "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -220070,9 +220126,13 @@
             {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -220084,7 +220144,7 @@
         ],
         "definition": null,
         "definition_sha": "7c639e9fb10e9168",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -220109,9 +220169,13 @@
             {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -220123,7 +220187,7 @@
         ],
         "definition": null,
         "definition_sha": "38c50e4732f68d19",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -225227,9 +225291,13 @@
             {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -225241,7 +225309,7 @@
         ],
         "definition": null,
         "definition_sha": "ccba4d62a37f3ff8",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -225258,8 +225326,13 @@
       {
         "args": "_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -225947,9 +226020,13 @@
             {
               "file": "supabase/migrations/20261222140000_public_quote_portal.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -229334,8 +229411,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -232562,6 +232644,174 @@
           "privileges": "SELECT",
           "schema": "public",
           "table": "product_kit_components"
+        },
+        {
+          "column": "created_at",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "detected_at",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "expires_at",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "id",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "is_active",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "is_highlighted",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "product_id",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "updated_at",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_novelties"
+        },
+        {
+          "column": "capacity_ml",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "color_code",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "color_hex",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "color_id",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "color_name",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "id",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "images",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "is_active",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "name",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "product_id",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "promo_code",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "selected_thumbnail",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "size_code",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "size_id",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "sku",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
+        },
+        {
+          "column": "stock_quantity",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "product_variants"
         },
         {
           "column": "id",
@@ -237201,13 +237451,13 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
           "table": "kit_share_tokens"
         },
         {
           "grantee": "service_role",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER, TRUNCATE",
           "schema": "public",
           "table": "kit_share_tokens"
         },
@@ -238856,12 +239106,6 @@
           "table": "product_notebook_specs"
         },
         {
-          "grantee": "anon",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "product_novelties"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -239106,12 +239350,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "product_target_audiences"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "product_variants"
         },
         {
           "grantee": "authenticated",
@@ -239307,13 +239545,13 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "SELECT",
           "schema": "public",
           "table": "quote_approval_tokens"
         },
         {
           "grantee": "service_role",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER, TRUNCATE",
           "schema": "public",
           "table": "quote_approval_tokens"
         },
@@ -241280,12 +241518,6 @@
           "table": "v_commemorative_dates_with_colors"
         },
         {
-          "grantee": "anon",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "v_compras_catalogo"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "SELECT",
           "schema": "public",
@@ -241296,12 +241528,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "v_compras_catalogo"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "v_compras_precos_faixa"
         },
         {
           "grantee": "authenticated",
@@ -243356,12 +243582,6 @@
           "table": "vw_sitemap_products"
         },
         {
-          "grantee": "authenticated",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "vw_somarcas_materials"
-        },
-        {
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
@@ -243462,12 +243682,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "vw_spot_image_coverage"
-        },
-        {
-          "grantee": "authenticated",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "vw_spot_price_alerts"
         },
         {
           "grantee": "service_role",
@@ -243636,12 +243850,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "vw_xbz_products_stats"
-        },
-        {
-          "grantee": "authenticated",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "vw_xbz_produtos_sem_imagem"
         },
         {
           "grantee": "service_role",
@@ -268376,61 +268584,13 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_colecao_publica(p_token text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_quote_public_by_token(_token text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_quote_public_portal(_token text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.get_sitemap_public(p_limit integer, p_offset integer)",
         "severity": "INFO"
       },
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.magazine_recipient_open(p_code text, p_slug text, p_device_fp text, p_ip text, p_user_agent text, p_device_type text, p_browser text, p_os text, p_city text, p_region text, p_country text, p_referer_host text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.magazine_recipient_progress(p_code text, p_open_id uuid, p_page_index integer)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.mark_quote_token_viewed(_token text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.mark_quote_viewed(_token text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.request_password_reset(p_email text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.sign_quote_public(_token text, _signer_name text, _signer_document text, _signature_hash text, _user_agent text)",
         "severity": "INFO"
       }
     ],
@@ -288138,6 +288298,12 @@
         "statements": 6,
         "statements_sha": "b8cd435ac130186a",
         "version": "20270102145100"
+      },
+      {
+        "name": "sem_link_publico_e_leitura_do_catalogo",
+        "statements": 40,
+        "statements_sha": "dc3f6c9c1e3ab0e9",
+        "version": "20270102151000"
       }
     ],
     "policies": [
@@ -291008,11 +291174,11 @@
         "name": "collection_items_select",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "collection_items",
-        "using": "((EXISTS ( SELECT 1\n   FROM collections\n  WHERE ((collections.id = collection_items.collection_id) AND (collections.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))) OR (EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL) AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now()))))))",
+        "using": "(EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_items.collection_id) AND (c.user_id = ( SELECT auth.uid() AS uid)))))",
         "with_check": null
       },
       {
@@ -291052,18 +291218,6 @@
         "with_check": null
       },
       {
-        "cmd": "SELECT",
-        "name": "anon_read_public_collection_products",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "anon"
-        ],
-        "schema": "public",
-        "table": "collection_products",
-        "using": "(EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL) AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now())))))",
-        "with_check": null
-      },
-      {
         "cmd": "DELETE",
         "name": "collection_products_delete",
         "permissive": "PERMISSIVE",
@@ -291096,7 +291250,7 @@
         ],
         "schema": "public",
         "table": "collection_products",
-        "using": "((EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND ((c.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (c.is_public = true) OR (c.share_token IS NOT NULL))))) OR is_supervisor_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
+        "using": "((EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND (c.user_id = ( SELECT auth.uid() AS uid))))) OR is_supervisor_or_above(( SELECT auth.uid() AS uid)))",
         "with_check": null
       },
       {
@@ -291109,18 +291263,6 @@
         "schema": "public",
         "table": "collection_products",
         "using": "((EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND (c.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))) OR is_supervisor_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "collections_anon_shared_view",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "anon"
-        ],
-        "schema": "public",
-        "table": "collections",
-        "using": "((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now())))",
         "with_check": null
       },
       {
@@ -292582,18 +292724,6 @@
         "with_check": null
       },
       {
-        "cmd": "SELECT",
-        "name": "fi_anon_via_shared_list",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "anon"
-        ],
-        "schema": "public",
-        "table": "favorite_items",
-        "using": "(EXISTS ( SELECT 1\n   FROM favorite_lists l\n  WHERE ((l.id = favorite_items.list_id) AND (l.shared_token IS NOT NULL) AND ((l.shared_expires_at IS NULL) OR (l.shared_expires_at > now())) AND (l.is_archived = false))))",
-        "with_check": null
-      },
-      {
         "cmd": "DELETE",
         "name": "fi_delete_own",
         "permissive": "PERMISSIVE",
@@ -292675,18 +292805,6 @@
         "schema": "public",
         "table": "favorite_items_trash",
         "using": "((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "fl_anon_select_via_token",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "anon"
-        ],
-        "schema": "public",
-        "table": "favorite_lists",
-        "using": "((shared_token IS NOT NULL) AND ((shared_expires_at IS NULL) OR (shared_expires_at > now())) AND (is_archived = false))",
         "with_check": null
       },
       {
@@ -298285,7 +298403,7 @@
         ],
         "schema": "public",
         "table": "produtos_padronizacao",
-        "using": "true",
+        "using": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
@@ -298297,7 +298415,7 @@
         ],
         "schema": "public",
         "table": "produtos_padronizacao_variantes",
-        "using": "true",
+        "using": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
@@ -301999,11 +302117,11 @@
         "name": "users_select_own_comparisons",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "user_comparisons",
-        "using": "(((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))) OR (( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id))",
+        "using": "(user_id = ( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
@@ -308390,7 +308508,7 @@
         "schema": "public"
       },
       {
-        "comment": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum no app (0 ocorrências em src/ e edges). No banco: record_public_token_failure expira tokens ativos (baseline:69756) e os gatilhos trg_owner__kit_share_tokens__seller_id, trg_validate_kit_share_token_status e trg_dispatch_webhook_kit_share… || Anterior: Migrado do Lovable em 2026-05-22 (Lote C). Tokens públicos de compartilhamento de kits customizados.",
+        "comment": "ENCERRADA em 29/12/2026: o kit nao tem link publico. Fica so para leitura.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -310730,7 +310848,7 @@
         "schema": "public"
       },
       {
-        "comment": "Migrado do Lovable em 2026-05-22 (Lote A). Tokens públicos com assinatura eletrônica MP 2.200-2/2001.",
+        "comment": "ENCERRADA em 29/12/2026: o orcamento nao tem link publico. Fica so para leitura.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",

@@ -126,7 +126,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `is_supervisor_or_above(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 ### `pad_var_service_all`

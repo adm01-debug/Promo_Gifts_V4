@@ -111,6 +111,19 @@
 
 | role | privilégios |
 |---|---|
-| anon | SELECT |
 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| created_at | anon | SELECT |
+| detected_at | anon | SELECT |
+| expires_at | anon | SELECT |
+| id | anon | SELECT |
+| is_active | anon | SELECT |
+| is_highlighted | anon | SELECT |
+| product_id | anon | SELECT |
+| updated_at | anon | SELECT |

@@ -23,17 +23,17 @@ BEGIN
     ('public','mv_product_compositions'),
     ('internal','mv_product_leaf_category'),('analytics','mv_product_compositions'),
     -- Tabelas de catálogo (não sensíveis)
-    ('public','categories'),('public','collection_products'),('public','collections'),
+    ('public','categories'),
     ('public','color_groups'),('public','color_synonym_map'),('public','color_variations'),
     ('public','content_articles'),('public','favorite_item_reactions'),
-    ('public','favorite_items'),('public','favorite_lists'),('public','kit_typical_dims'),
+    ('public','kit_typical_dims'),
     ('public','material_types'),
     ('public','print_area_techniques'),('public','product_ai_content'),
     ('public','product_attributes'),('public','product_badge_definitions'),
     ('public','product_commemorative_dates'),('public','product_fiscal'),
     ('public','product_kit_components'),('public','product_materials'),
-    ('public','product_novelties'),('public','product_physical'),('public','product_seo'),
-    ('public','product_supply'),('public','product_variants'),
+    ('public','product_physical'),('public','product_seo'),
+    ('public','product_supply'),
     ('public','produto_ramo_atividade'),('public','ramo_atividade'),
     ('public','ramo_atividade_filho'),('public','spot_typecode_map'),
     ('public','supplier_sub_brands'),('public','system_kill_switches'),
@@ -108,4 +108,11 @@ BEGIN
       AND 'anon'=ANY(roles)
       AND qual='true'
   );
+  -- (8) leitura por coluna: sem login, variantes e novidades so com as colunas de vitrine
+  RETURN QUERY
+  SELECT 'public.'||c.tab||'.'||c.col, 'column'::text, 'FORA DO CONTRATO: coluna interna com leitura sem login'::text
+  FROM (VALUES ('product_variants','supplier_sku'),('product_variants','CodigoXbz'),('product_variants','supplier_external_id'),
+               ('product_variants','attributes'),('product_variants','sku_promo'),
+               ('product_novelties','supplier_code'),('product_novelties','supplier_product_code')) c(tab, col)
+  WHERE has_column_privilege('anon', ('public.'||c.tab)::regclass, c.col, 'SELECT');
 END $function$

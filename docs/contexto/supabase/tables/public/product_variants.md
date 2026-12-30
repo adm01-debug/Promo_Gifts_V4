@@ -206,6 +206,27 @@
 
 | role | privilégios |
 |---|---|
-| anon | SELECT |
 | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| capacity_ml | anon | SELECT |
+| color_code | anon | SELECT |
+| color_hex | anon | SELECT |
+| color_id | anon | SELECT |
+| color_name | anon | SELECT |
+| id | anon | SELECT |
+| images | anon | SELECT |
+| is_active | anon | SELECT |
+| name | anon | SELECT |
+| product_id | anon | SELECT |
+| promo_code | anon | SELECT |
+| selected_thumbnail | anon | SELECT |
+| size_code | anon | SELECT |
+| size_id | anon | SELECT |
+| sku | anon | SELECT |
+| stock_quantity | anon | SELECT |

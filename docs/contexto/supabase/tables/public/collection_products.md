@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -47,16 +47,6 @@
 
 ## Policies (RLS)
 
-### `anon_read_public_collection_products`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | anon |
-| USING | `(EXISTS ( SELECT 1    FROM collections c   WHERE ((c.id = collection_products.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL) AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now())))))` |
-| WITH CHECK |  |
-
 ### `collection_products_delete`
 
 | campo | valor |
@@ -84,7 +74,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((EXISTS ( SELECT 1    FROM collections c   WHERE ((c.id = collection_products.collection_id) AND ((c.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (c.is_public = true) OR (c.share_token IS NOT NULL))))) OR is_supervisor_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
+| USING | `((EXISTS ( SELECT 1    FROM collections c   WHERE ((c.id = collection_products.collection_id) AND (c.user_id = ( SELECT auth.uid() AS uid))))) OR is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |
 | WITH CHECK |  |
 
 ### `collection_products_update`

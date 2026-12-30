@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -60,16 +60,6 @@
 
 
 ## Policies (RLS)
-
-### `fi_anon_via_shared_list`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | anon |
-| USING | `(EXISTS ( SELECT 1    FROM favorite_lists l   WHERE ((l.id = favorite_items.list_id) AND (l.shared_token IS NOT NULL) AND ((l.shared_expires_at IS NULL) OR (l.shared_expires_at > now())) AND (l.is_archived = false))))` |
-| WITH CHECK |  |
 
 ### `fi_delete_own`
 

@@ -1,6 +1,6 @@
 # public.quote_approval_tokens
 
-> Migrado do Lovable em 2026-05-22 (Lote A). Tokens públicos com assinatura eletrônica MP 2.200-2/2001.
+> ENCERRADA em 29/12/2026: o orcamento nao tem link publico. Fica so para leitura.
 
 | propriedade | valor |
 |---|---|
@@ -116,5 +116,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, SELECT, UPDATE |
-| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | SELECT |
+| service_role | REFERENCES, SELECT, TRIGGER, TRUNCATE |
