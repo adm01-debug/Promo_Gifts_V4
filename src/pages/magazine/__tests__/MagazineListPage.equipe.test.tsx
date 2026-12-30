@@ -60,7 +60,7 @@ describe('MagazineListPage — revista finalizada', () => {
     const card = await screen.findByTestId('magazine-card-rev-1');
     expect(within(card).getByText('Finalizada')).toBeInTheDocument();
     expect(within(card).getByText('Cliente Exemplo')).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: /abrir revista/i })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: /^abrir revista$/i })).toHaveAttribute(
       'href',
       '/magazine/rev-1/print',
     );
