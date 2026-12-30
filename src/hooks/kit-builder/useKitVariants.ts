@@ -63,7 +63,8 @@ export function useKitVariants(kitMasterId: string | undefined) {
         kit_quantity: kitQuantity,
         total_price: kitState.totalPrice,
       };
-      const { data, error } = await supabase.from('kit_variants').insert(payload).select().single();
+      // payload tem campos a mais que o tipo gerado (box_data/items_data sao Json|null).
+      const { data, error } = await supabase.from('kit_variants').insert(payload as never).select().single();
       if (error || !data) throw error ?? new Error('Failed to create variant');
       return data;
     },
