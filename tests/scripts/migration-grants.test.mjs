@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  closedAnonAllowlistFromMigrations,
   closedAnonColumns,
   closedAnonColumnsFromMigrations,
   parseColumnGrants,
@@ -50,8 +51,20 @@ describe('leitura dos GRANT de coluna da migration', () => {
     ]);
   });
 
-  it('REVOKE de tabela inteira não conta como coluna fechada', () => {
-    expect(closedAnonColumns('REVOKE SELECT ON TABLE public.product_variants FROM anon;')).toEqual([]);
+  it('REVOKE de tabela inteira fecha tudo o que o GRANT de coluna nao devolveu', () => {
+    const [t] = closedAnonAllowlistFromMigrations({
+      files: ['supabase/migrations/x.sql'],
+      read: () =>
+        'REVOKE SELECT ON TABLE public.product_variants FROM anon;\nGRANT SELECT (id, sku) ON public.product_variants TO anon;',
+    });
+    // `columns: []` + `allowed`: a lista de fechadas e o resto; quem manda e o GRANT.
+    expect(t).toEqual({ table: 'product_variants', columns: [], allowed: ['id', 'sku'] });
+    expect(
+      closedAnonAllowlistFromMigrations({
+        files: ['supabase/migrations/x.sql'],
+        read: () => 'REVOKE SELECT ON TABLE public.product_variants FROM anon;',
+      }),
+    ).toEqual([]);
   });
 
   it('GRANT depois do REVOKE reabre a coluna', () => {
@@ -71,12 +84,15 @@ describe('leitura dos GRANT de coluna da migration', () => {
   });
 
   it('a migration real da PR fecha as colunas que o relato de produção lista', () => {
-    const closed = closedAnonColumnsFromMigrations({
+    const closed = closedAnonAllowlistFromMigrations({
       files: ['supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql'],
       read: (p) => readFileSync(path.join(ROOT, p), 'utf8'),
     });
-    // a migration libera a vitrine por coluna; ela não revoga coluna nenhuma
-    expect(closed).toEqual([]);
+    // a migration revoga a tabela e devolve so as colunas da vitrine: o que nao
+    // esta em `allowed` e o que ela fecha para a visitante.
+    expect(closed.map((c) => c.table)).toEqual(['product_novelties', 'product_variants']);
+    expect(closed.find((c) => c.table === 'product_variants').allowed).toHaveLength(16);
+    expect(closed.find((c) => c.table === 'product_novelties').allowed).toHaveLength(8);
   });
 });
 

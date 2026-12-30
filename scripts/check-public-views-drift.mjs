@@ -433,7 +433,7 @@ export function validateAnonTablesBaseline(doc) {
  */
 export function diffAnonTables(baseline, anonRows, closedByMigrations = []) {
   const errors = [];
-  const closed = new Map((closedByMigrations ?? []).map((c) => [c.table, new Set(c.columns)]));
+  const closed = new Map((closedByMigrations ?? []).map((c) => [c.table, c]));
   const declared = new Map((baseline?.tables ?? []).map((t) => [t.table, t]));
   const exposed = new Map();
   for (const row of anonRows ?? []) {
@@ -459,11 +459,12 @@ export function diffAnonTables(baseline, anonRows, closedByMigrations = []) {
     }
     const expected = Array.isArray(entry.columns) ? entry.columns : null;
     if (!expected) continue; // v1: entrada sem `columns` não congela coluna
-    const closedHere = closed.get(name) ?? new Set();
+    const c0 = closed.get(name);
+    const fechaAqui = (c) => Boolean(c0) && (c0.allowed ? !c0.allowed.includes(c) : c0.columns.includes(c));
     // Coluna que a migration desta PR fecha: o drift mede a produção, então ela
     // ainda aparece aberta aqui. Só a lista provada pelo replay entra em `closed`
     // e só em PR; na main a lista não existe e a coluna continua reprovando.
-    const extra = info.columns.filter((c) => !expected.includes(c) && !closedHere.has(c));
+    const extra = info.columns.filter((c) => !expected.includes(c) && !fechaAqui(c));
     const missing = expected.filter((c) => !info.columns.includes(c));
     if (extra.length) {
       errors.push(`${name}: coluna NOVA legível por anon (revisar antes de expor): ${extra.join(', ')}`);

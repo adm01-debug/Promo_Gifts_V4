@@ -177,6 +177,6 @@ export function closedAnonAllowlistFromMigrations({ files, read }) {
     // coluna entregou depois. `*` na lista indica que houve REVOKE de tabela.
     const allowed = granted.get(table);
     if (!allowed || allowed.size === 0) return [];
-    return [{ table, columns: [...allowed].sort() }];
+    return [{ table, columns: [], allowed: [...allowed].sort() }];
   });
 }
