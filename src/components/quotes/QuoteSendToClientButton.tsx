@@ -23,7 +23,7 @@ export function QuoteSendToClientButton({
   onSent,
 }: {
   quoteId: string;
-  status: Quote['status'];
+  status: QuoteStatus;
   onSent?: () => void;
 }) {
   const [enviando, setEnviando] = useState(false);

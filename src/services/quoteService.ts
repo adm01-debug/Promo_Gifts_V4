@@ -1,5 +1,6 @@
 import { dbInvoke } from '@/lib/db/postgrest';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
 import type { Json } from '@/integrations/supabase/types';
 import {
   type Quote,
@@ -390,7 +391,10 @@ export const quoteService = {
     status: Quote['status'],
     canal: 'email' | 'whatsapp',
   ): Promise<string> {
-    const { data: envioId, error } = await supabase.rpc('registrar_envio_orcamento', {
+    // A RPC vive em supabase/migrations/20270101000400 e ainda nao esta no banco:
+    // entra em types.ts so depois do deploy, senao o ParserError do cliente derruba
+    // o tipo de todo `supabase.from(...)` do projeto.
+    const { data: envioId, error } = await untypedRpc('registrar_envio_orcamento', {
       p_quote_id: quoteId,
       p_canal: canal,
     });

@@ -140,7 +140,7 @@
     "src/pages/system/SystemStatusPage.tsx": 615,
     "src/pages/tools/VisualSearchPage.tsx": 1274,
     "src/services/magazineService.ts": 848,
-    "src/services/quoteService.ts": 604,
+    "src/services/quoteService.ts": 526,
     "src/types/stock.ts": 554
   }
 }

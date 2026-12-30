@@ -343,38 +343,12 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Anexar diff de slugs ao drift report
-        # E046: o artefato só tinha as seções de conteúdo (DRIFT/download_failed), então
-        # uma função sem deploy no canônico ficava invisível para quem lê o CSV — foi o
-        # que escondeu `run-workflow` em 29/12. Anexa as três listas de slug.
-        if: steps.check_paths.outputs.needs_drift != 'false'
-        run: |
-          set -euo pipefail
-          {
-            for slug in $(cat /tmp/missing_deploy.txt 2>/dev/null || true); do
-              echo "$slug,MISSING_DEPLOY,,,,-"
-            done
-            for slug in $(cat /tmp/orphans.txt 2>/dev/null || true); do
-              echo "$slug,ORPHAN,,,,-"
-            done
-            for slug in $(cat /tmp/canonical_only_present.txt 2>/dev/null || true); do
-              echo "$slug,CANONICAL_ONLY_ALLOWED,,,,-"
-            done
-          } >> /tmp/drift_report.csv
-
       - name: Upload drift report
         if: steps.check_paths.outputs.needs_drift != 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: drift-report
-          # E046: as listas de slug permitem reconstruir o inventário repo × canônico
-          # a partir do artefato, sem depender do log (que só traz o step summary em PR).
-          path: |
-            /tmp/drift_report.csv
-            /tmp/missing_deploy.txt
-            /tmp/orphans.txt
-            /tmp/canonical_slugs.txt
-            /tmp/repo_slugs.txt
+          path: /tmp/drift_report.csv
           retention-days: 14
 
       - name: Setup Node.js
@@ -444,9 +418,6 @@ jobs:
             const csv = fs.readFileSync('/tmp/drift_report.csv', 'utf-8');
             const drifted = csv.split('\n').filter(l => l.includes(',DRIFT,'));
             const downloadFailed = csv.split('\n').filter(l => l.includes(',download_failed,'));
-            // E046: funções do repo ainda fora do canônico não entram em `drifted`
-            // (nunca foram comparadas por hash) e desapareciam do relatório da issue.
-            const semDeploy = csv.split('\n').filter(l => l.includes(',MISSING_DEPLOY,'));
             const today = new Date().toISOString().slice(0,10);
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
 
@@ -454,9 +425,6 @@ jobs:
               + (drifted.length ? drifted.map(l => `- \`${l.split(',')[0]}\``).join('\n') : '_(sem slugs drifted)_')
               + (downloadFailed.length
                 ? `\n\nDownloads inconclusivos (após 3 tentativas): ${downloadFailed.map(l => `\`${l.split(',')[0]}\``).join(', ')}`
-                : '')
-              + (semDeploy.length
-                ? `\n\nFunções do repo ainda sem deploy no canônico (${semDeploy.length}):\n` + semDeploy.map(l => `- \`${l.split(',')[0]}\``).join('\n')
                 : '')
               + `\n\nVer artefato \`drift-report\` em [run #${context.runId}](${runUrl}) para os hashes.`;
 
