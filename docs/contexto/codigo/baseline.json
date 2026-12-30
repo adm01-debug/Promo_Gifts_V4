@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2f92e5879b88ea868700f4b4804c7bb9ee39fe27",
+  "commit": "c8fd225ff8c77cafec29c628f250df48c1d642c6",
   "branch": "main",
-  "data_commit": "2026-12-30T16:37:41-03:00",
+  "data_commit": "2026-12-30T17:59:51-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "c8fd225f",
+    "data": "2026-12-30",
+    "assunto": "fix(security): contrato das views de compras e do catalogo reflete o grant anon retirado (#6155)"
+   },
    {
     "sha": "2f92e587",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "159c34de",
     "data": "2026-12-29",
     "assunto": "ci: rodada de commit já substituído para de ocupar a fila (#6014)"
-   },
-   {
-    "sha": "f58ab6aa",
-    "data": "2026-12-29",
-    "assunto": "chore(ci)(deps): bump googleapis/release-please-action (#5615)"
    }
   ],
-  "arquivos_mudados_7d": 716,
+  "arquivos_mudados_7d": 717,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",

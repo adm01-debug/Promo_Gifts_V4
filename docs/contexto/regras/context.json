@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2f92e5879b88ea868700f4b4804c7bb9ee39fe27",
+  "sha": "c8fd225ff8c77cafec29c628f250df48c1d642c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 19:39 UTC",
+  "generated_at": "2026-12-30 21:14 UTC",
   "files_total": 13337,
   "code_files": 11005,
   "code_lines": 1575992
@@ -702102,10 +702102,19 @@
   }
  },
  "git": {
-  "sha": "2f92e5879b88ea868700f4b4804c7bb9ee39fe27",
+  "sha": "c8fd225ff8c77cafec29c628f250df48c1d642c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c8fd225",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(security): contrato das views de compras e do catalogo reflete o grant anon retirado (#6155)",
+    "files": [
+     ".security/public-views-columns.json"
+    ]
+   },
    {
     "sha": "2f92e58",
     "date": "2026-12-30",
@@ -702546,15 +702555,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "55b20ba",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(ci): métricas semanais 2026-W53 (#6082)",
-    "files": [
-     "docs/ci/METRICAS_SEMANAIS.md"
-    ]
    }
   ],
   "hot_files": [
@@ -702631,11 +702631,11 @@
     2
    ],
    [
-    ".github/workflows/anon-column-grant-replay.yml",
+    ".security/public-views-columns.json",
     1
    ],
    [
-    ".security/policies-baseline.json",
+    ".github/workflows/anon-column-grant-replay.yml",
     1
    ]
   ]
