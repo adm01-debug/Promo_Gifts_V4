@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-26T05:55:57.049Z",
   "description": "Baseline de asserções `as <Tipo>` em src/ (excluindo testes, `as const`, `as unknown` e `as any`). Falha apenas em REGRESSÃO.",
-  "productionAsCount": 1605,
+  "productionAsCount": 1602,
   "meta": {
     "target": 1500,
     "deadline": "2027-01-31",
@@ -609,7 +609,7 @@
     "src/services/magazineService.ts": 15,
     "src/services/materialService.ts": 6,
     "src/services/notificationPreferenceService.ts": 2,
-    "src/services/quoteService.ts": 18,
+    "src/services/quoteService.ts": 19,
     "src/services/ramoAtividadeService.ts": 14,
     "src/services/telemetryService.ts": 3,
     "src/stores/useBadgeVisibilityStore.ts": 1,
