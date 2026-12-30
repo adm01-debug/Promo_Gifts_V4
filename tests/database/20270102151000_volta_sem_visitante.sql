@@ -6,17 +6,14 @@
 -- entra no sistema continua lendo.
 --
 -- Tudo aqui e conferencia de permissao (has_*privilege), que roda sem depender de dado nenhum e sem
--- subprocesso: o servidor e quem responde, com o papel de cada um. Roda como o dono do banco (a
--- conferencia aplica com conta comum, que nao pode criar schema nem conceder o que nao e dela).
+-- subprocesso: o servidor e quem responde, com o papel de cada um.
+-- Nao cria schema nem tabela: o ensaio aplica com conta que nao pode criar estrutura, e a prova so
+-- consulta (permissao), sem escrever nada no banco.
 \set ON_ERROR_STOP on
 
-BEGIN;
-CREATE SCHEMA IF NOT EXISTS supabase_migrations;
-DROP TABLE IF EXISTS supabase_migrations.ensaio_6131;
-CREATE TABLE supabase_migrations.ensaio_6131 (n int, item text, resultado text, detalhe text);
-COMMIT;
+CREATE TEMP TABLE prova (n int, item text, resultado text, detalhe text);
 
-INSERT INTO supabase_migrations.ensaio_6131
+INSERT INTO prova
 SELECT 1, 'visitante le product_variants',
        CASE WHEN has_table_privilege('anon', 'public.product_variants', 'SELECT') THEN 'ABRIU' ELSE 'fechado' END, NULL
 UNION ALL
@@ -45,10 +42,10 @@ UNION ALL
 SELECT 8, 'quem entra le coluna de vitrine',
        CASE WHEN has_column_privilege('authenticated', 'public.product_variants', 'sku', 'SELECT') THEN 'lendo' ELSE 'FECHADO' END, NULL;
 
-SELECT item, resultado FROM supabase_migrations.ensaio_6131 ORDER BY n;
+SELECT item, resultado FROM prova ORDER BY n;
 DO $fim$
 BEGIN
-  IF EXISTS (SELECT 1 FROM supabase_migrations.ensaio_6131
+  IF EXISTS (SELECT 1 FROM prova
               WHERE resultado <> 'fechado' AND resultado <> 'lendo') THEN
     RAISE EXCEPTION 'PROVA FALHOU: ha item aberto para a visitante ou fechado para quem entrou';
   END IF;
