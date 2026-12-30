@@ -23,8 +23,8 @@ GRANT EXECUTE ON FUNCTION public.get_quote_token_by_value(text) TO authenticated
 GRANT EXECUTE ON FUNCTION public.get_quote_token_public(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.mark_quote_approval_viewed(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.mark_quote_token_viewed(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.mark_quote_viewed(text) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.sign_quote_public(text, text, text, text, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.mark_quote_viewed(text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.sign_quote_public(text, text, text, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.sign_quote_response(text, text, text, text, text, text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.submit_quote_response(text, text, text) TO service_role;
 COMMENT ON TABLE public.quote_approval_tokens IS
