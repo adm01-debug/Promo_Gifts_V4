@@ -183,13 +183,15 @@ export default function QuoteViewPage() {
               />
             )}
 
-            <QuoteSendToClientButton
-              quoteId={quote.id}
-              status={quote.status}
-              onSent={() => {
-                loadQuote().catch(() => undefined);
-              }}
-            />
+            {quote.id && (
+              <QuoteSendToClientButton
+                quoteId={quote.id}
+                status={quote.status}
+                onSent={() => {
+                  loadQuote().catch(() => undefined);
+                }}
+              />
+            )}
             <QuoteConvertToOrderButton quote={quote} />
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
