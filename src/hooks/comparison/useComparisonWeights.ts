@@ -4,7 +4,6 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
 import type { ComparisonScoreWeights } from './useComparisonScore';
 
 import { logger } from '@/lib/logger';

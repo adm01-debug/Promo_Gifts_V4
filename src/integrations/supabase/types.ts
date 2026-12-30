@@ -1,3 +1,18 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// ATENÇÃO — este arquivo é gerado (`npm run types:generate:supabase`) e depois
+// recebe dois passos manuais, sem os quais o typecheck estoura (TS2589 —
+// "Type instantiation is excessively deep"):
+//
+// 1. `public.products` e `public.v_products_public`/`public.v_site_products_public`
+//    declaram dezenas de Relationships (as views do banco têm a mesma FK física
+//    replicada para `product_id`). O postgrest-js monta o tipo do embed
+//    `products!inner(...)` cruzando todas essas relações e o compilador desiste.
+//    Aqui fica só a primeira Relationship de cada uma delas.
+// 2. `b2b_collection_products` mantém apenas a FK do pai (`b2b_collections`).
+//
+// Ao regerar os tipos, refaça os dois passos e rode `npm run typecheck`.
+// ─────────────────────────────────────────────────────────────────────────────
+
 export type Json =
   | string
   | number

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/ui';
-import type { TablesInsert, TablesUpdate, Json } from '@/integrations/supabase/types';
+import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 
 import { logger } from '@/lib/logger';
 // Tipos publicos moram em ./quoteTemplateTypes.ts (ratchet de tamanho de arquivo).

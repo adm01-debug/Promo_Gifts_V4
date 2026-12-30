@@ -7,7 +7,6 @@
 import { useEffect, useRef } from 'react';
 import { useComparisonStore, type CompareItem } from '@/stores/useComparisonStore';
 import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
 const CURRENT_SLOT_KEY = 'current'; // marker no campo client_name para o slot "atual"
 

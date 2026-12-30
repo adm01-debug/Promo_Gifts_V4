@@ -11,7 +11,6 @@ import type {
   SelectedProduct,
   Personalization,
 } from '@/types/domain/simulator-wizard';
-import type { Json } from '@/integrations/supabase/types';
 
 export interface WizardDraft {
   id: string;
