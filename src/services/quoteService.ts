@@ -378,6 +378,34 @@ export const quoteService = {
     return insertItemsWithPersonalizations(items, quoteId);
   },
 
+  /**
+   * Registra que o orçamento foi ao cliente (whatsapp | email) e leva o status para "sent".
+   * O registro do envio é o fato: `registrar_envio_orcamento` grava em quote_client_sends e
+   * publica orcamento.enviado@1 quando há destino ativo. O status só muda por transição
+   * válida e é best-effort: o envio já aconteceu, uma transição recusada não o desfaz.
+   * Devolve o id do registro do envio.
+   */
+  async registrarEnvioAoCliente(
+    quoteId: string,
+    status: Quote['status'],
+    canal: 'email' | 'whatsapp',
+  ): Promise<string> {
+    const { data: envioId, error } = await supabase.rpc('registrar_envio_orcamento', {
+      p_quote_id: quoteId,
+      p_canal: canal,
+    });
+    if (error) throw error;
+
+    if (status !== 'sent' && isValidQuoteTransition(status as QuoteStatus, 'sent')) {
+      try {
+        await quoteService.updateQuoteStatus(quoteId, 'sent');
+      } catch (err) {
+        logger.error('[quoteService.registrarEnvioAoCliente] status não virou sent (não fatal):', err);
+      }
+    }
+    return envioId as string;
+  },
+
   async updateQuoteStatus(quoteId: string, status: Quote['status']) {
     assertQuoteStatusWritableInGifts(status); // approved/rejected/converted: só o Champions grava
     // Fetch current status + email fields in one query to avoid a second round-trip.
