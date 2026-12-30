@@ -12,6 +12,19 @@ ALTER FUNCTION public.trg_fn_update_preferred_on_stock_change() SECURITY INVOKER
 REVOKE ALL ON FUNCTION public.trg_fn_update_preferred_on_stock_change() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.trg_fn_update_preferred_on_stock_change() TO postgres, service_role;
 
+-- 0b) colecoes e favoritos voltam a aplicar a regra tambem para o dono da tabela (a migration ligou FORCE)
+DO $sem_dono$
+DECLARE
+  v_p text;
+BEGIN
+  FOREACH v_p IN ARRAY ARRAY['collections', 'collection_products', 'favorite_items', 'favorite_lists'] LOOP
+    IF to_regclass('public.' || v_p) IS NOT NULL THEN
+      EXECUTE format('ALTER TABLE public.%I NO FORCE ROW LEVEL SECURITY', v_p);
+    END IF;
+  END LOOP;
+END;
+$sem_dono$;
+
 -- 1) orcamento e kit
 GRANT INSERT, UPDATE, DELETE ON public.quote_approval_tokens TO authenticated, service_role;
 GRANT INSERT, UPDATE, DELETE ON public.kit_share_tokens TO authenticated, service_role;
