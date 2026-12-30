@@ -6,17 +6,15 @@
 -- entra no sistema continua lendo.
 --
 -- Tudo aqui e conferencia de permissao (has_*privilege), que roda sem depender de dado nenhum e sem
--- subprocesso: o servidor e quem responde, com o papel de cada um. O schema de trabalho tambem fica
--- separado do public, e por isso o schema leva permissao de uso explicita.
+-- subprocesso: o servidor e quem responde, com o papel de cada um. Roda como o dono do banco (a
+-- conferencia aplica com conta comum, que nao pode criar schema nem conceder o que nao e dela).
 \set ON_ERROR_STOP on
 
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS supabase_migrations;
-GRANT USAGE, CREATE ON SCHEMA supabase_migrations TO PUBLIC;
 DROP TABLE IF EXISTS supabase_migrations.ensaio_6131;
 CREATE TABLE supabase_migrations.ensaio_6131 (n int, item text, resultado text, detalhe text);
 COMMIT;
-GRANT ALL ON supabase_migrations.ensaio_6131 TO public;
 
 INSERT INTO supabase_migrations.ensaio_6131
 SELECT 1, 'visitante le product_variants',
