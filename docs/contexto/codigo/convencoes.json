@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)",
    "feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)",
    "fix(tests): remove as duas copias duplicadas do teste de validade do orcamento (#6170)",
    "fix(db): fn_custos_visiveis nao libera custo para quem chega pela API (#6163)",
-   "fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)",
-   "fix(db): versiona as 3 views que so existiam no banco (drift) (#6162)"
+   "fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

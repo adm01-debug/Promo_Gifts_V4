@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "67c3b7b2d01981f3b2988d771d9ef5de648c89af",
+  "sha": "1dd31f2942fe897d5de634e36e4af7c14b46d431",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 09:22 UTC",
-  "files_total": 13337,
-  "code_files": 11004,
-  "code_lines": 1571821
+  "generated_at": "2026-12-31 10:20 UTC",
+  "files_total": 13343,
+  "code_files": 11009,
+  "code_lines": 1574290
  },
  "version": "1.3.2",
- "facts_hash": "86ebc7540e7cb305",
+ "facts_hash": "210cd8b27593aee6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4308,
+   ".sql": 4313,
    ".ts": 3739,
    ".tsx": 2446,
    ".mjs": 478,
@@ -43548,6 +43548,272 @@
     "comment": "",
     "origin": "migration"
    },
+   "engraving_supply_settings": {
+    "columns": [
+     {
+      "name": "singleton",
+      "type": "boolean primary key default true check (singleton)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "enabled",
+      "type": "boolean not null default false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "extra_multiplier",
+      "type": "numeric(6, 3) check (extra_multiplier between 1 and 10)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "updated_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "engraving_supply_rules": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid primary key default gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "supplier_id",
+      "type": "uuid not null references public.suppliers(id) on delete restrict",
+      "fk": "suppliers.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "product_group_id",
+      "type": "uuid references public.product_groups(id) on delete restrict",
+      "fk": "product_groups.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "product_id",
+      "type": "uuid references public.products(id) on delete restrict",
+      "fk": "products.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "technique_group",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "mode",
+      "type": "text not null check (mode in ('inclusa', 'custo'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "included_text",
+      "type": "text check (char_length(included_text) <= 300)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "price_source",
+      "type": "text not null default 'fornecedor' check (price_source in ('fornecedor', 'percentual', 'sem_acrescimo'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "price_percent",
+      "type": "numeric(6, 2) check (price_percent between 0 and 100)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "min_quantity",
+      "type": "integer check (min_quantity > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "max_engravings",
+      "type": "integer not null default 1 check (max_engravings between 1 and 10)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "max_colors",
+      "type": "integer check (max_colors > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "max_width_cm",
+      "type": "numeric(8, 2) check (max_width_cm > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "max_height_cm",
+      "type": "numeric(8, 2) check (max_height_cm > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "supplier_lead_days",
+      "type": "integer check (supplier_lead_days between 0 and 365)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "valid_from",
+      "type": "date not null default current_date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "valid_until",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean not null default true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "note",
+      "type": "text check (char_length(note) <= 1000)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "updated_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     }
+    ],
+    "constraints": [
+     "constraint engraving_supply_rules_um_alvo check (product_id is null or product_group_id is null)",
+     "constraint engraving_supply_rules_periodo check (valid_until is null or valid_until >= valid_from)",
+     "constraint engraving_supply_rules_percentual check ((price_source = 'percentual') = (price_percent is not null))"
+    ],
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "comment": "Quando o fornecedor entrega o produto ja gravado. Vence a regra mais especifica: produto e tecnica, produto, grupo e tecnica, grupo, fornecedor e tecnica, fornecedor.",
+    "origin": "migration"
+   },
+   "engraving_supply_rules_history": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint generated always as identity primary key",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "rule_id",
+      "type": "uuid not null references public.engraving_supply_rules(id) on delete restrict",
+      "fk": "engraving_supply_rules.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "changed_by",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "changed_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "old_data",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     },
+     {
+      "name": "new_data",
+      "type": "jsonb not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "entity_versions": {
     "columns": [
      {
@@ -51376,6 +51642,136 @@
     "using": "",
     "check": "(public.can_view_all_sales() OR (seller_id = auth.uid()))",
     "src": "recovery/full-public-schema.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.user_is_org_member(organization_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_items",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_versions",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_history",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "discount_approval_requests",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_item_personalizations",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists ( select 1 from public.quote_items i where i.id = quote_item_id and public.coordenador_ve_orcamento(i.quote_id))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "discount_approval_audit",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists ( select 1 from public.discount_approval_requests r where r.id = request_id and public.coordenador_ve_orcamento(r.quote_id))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "engraving_supply_settings_ler",
+    "table": "engraving_supply_settings",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_settings_alterar",
+    "table": "engraving_supply_settings",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_ler",
+    "table": "engraving_supply_rules",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_criar",
+    "table": "engraving_supply_rules",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_alterar",
+    "table": "engraving_supply_rules",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_history_ler",
+    "table": "engraving_supply_rules_history",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
     "name": "Public can view reactions for public collections",
@@ -59940,6 +60336,60 @@
     "condition": "",
     "each": "row",
     "src": "recovery/full-public-schema.sql"
+   },
+   {
+    "name": "trg_segundo_fator",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "engraving_supply_settings",
+    "function": "fn_exige_segundo_fator",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_audit_engraving_supply_settings",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "engraving_supply_settings",
+    "function": "fn_audit_row_change",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_engraving_rule_confere",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "engraving_supply_rules",
+    "function": "fn_engraving_rule_confere",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_engraving_rule_historico",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "engraving_supply_rules",
+    "function": "fn_engraving_rule_historico",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_segundo_fator",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "engraving_supply_rules",
+    "function": "fn_exige_segundo_fator",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_quote_items_gravacao",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "quote_items",
+    "function": "fn_quote_items_gravacao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
     "name": "set_magic_up_public_shares_updated_at",
@@ -71519,6 +71969,346 @@
     "raises": [],
     "tables": [
      "vault"
+    ]
+   },
+   "fn_get_discontinued_products": {
+    "args": "p_supplier_code text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_status text DEFAULT 'stock_zero'::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261209110000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_rows jsonb; v_total int; v_limit int := GREATEST(0, LEAST(COALESCE(p_limit, 50), 500)); v_offset int := GREATEST(0, COALESCE(p_offset, 0)); v_status text := COALESCE(p_status, 'stock_zero'); v_suppliers uuid[] := ARRAY[ 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'd2734e23-d633-4819-bb15-e51aa44e2118'::uuid, '841cd690-210a-422a-908c-7676828db272'::uuid ]; BEGIN SELECT COUNT(*) INTO v_total FROM products p JOIN suppliers s ON s.id = p.supplier_id WHERE p.supplier_id = ANY(v_suppliers) AND p.is_active = true AND (v_status = 'has_request' OR p.stock_quantity = 0) AND (p_supplier_code IS NULL OR s.code = p_supplier_code) AND (p_search IS …",
+    "raises": [],
+    "tables": [
+     "product_deactivation_requests",
+     "product_variants",
+     "products",
+     "suppliers",
+     "v_rows",
+     "v_total"
+    ]
+   },
+   "fn_margens_fornecedor": {
+    "args": "",
+    "returns": "TABLE(supplier_id uuid, default_markup_percent numeric)",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT s.id, s.default_markup_percent FROM public.suppliers s WHERE (SELECT public.fn_pode_ver_custo());",
+    "raises": [],
+    "tables": [
+     "suppliers"
+    ]
+   },
+   "is_gestao_comercial": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce(public.is_supervisor_or_above(auth.uid()) or public.has_role(auth.uid(), 'coordenador'::public.app_role), false);",
+    "raises": [],
+    "tables": []
+   },
+   "coordenador_ve_orcamento": {
+    "args": "p_quote_id uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce(public.has_role(auth.uid(), 'coordenador'::public.app_role), false) and exists (select 1 from public.quotes q where q.id = p_quote_id and public.user_is_org_member(q.organization_id));",
+    "raises": [],
+    "tables": [
+     "quotes"
+    ]
+   },
+   "quote_trocar_vendedor": {
+    "args": "p_quote_id uuid, p_vendedor uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_quote public.quotes%rowtype; begin select * into v_quote from public.quotes where id = p_quote_id for update; if not found or auth.uid() is null or not public.user_is_org_member(v_quote.organization_id) or not (public.is_supervisor_or_above(auth.uid()) or public.coordenador_ve_orcamento(p_quote_id)) then raise exception 'Orçamento não encontrado ou fora do seu acesso.' using errcode = '42501'; end if; if not exists (select 1 from public.user_organizations o join public.profiles p on p.user_id = o.user_id and p.is_active where o.user_id = p_vendedor and o.organization_id = v_quote.organization_id) then raise exception 'O novo vendedor não é da empresa deste orçamento ou está desativ …",
+    "raises": [
+     "Orçamento não encontrado ou fora do seu acesso.",
+     "O novo vendedor não é da empresa deste orçamento ou está desativado."
+    ],
+    "tables": [
+     "profiles",
+     "quote_history",
+     "quotes",
+     "user_organizations",
+     "v_quote"
+    ]
+   },
+   "quote_vendedores": {
+    "args": "",
+    "returns": "table (user_id uuid, nome text, ativo boolean)",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select p.user_id, p.full_name, coalesce(p.is_active, false) from public.profiles p where public.is_gestao_comercial() and exists (select 1 from public.user_organizations o where o.user_id = p.user_id and public.user_is_org_member(o.organization_id)) order by p.full_name;",
+    "raises": [],
+    "tables": [
+     "profiles",
+     "user_organizations"
+    ]
+   },
+   "fn_quotes_seller_guard": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "begin if auth.uid() is not null and not public.is_coord_or_above(auth.uid()) and (new.created_by is distinct from old.created_by or not public.is_gestao_comercial() or coalesce(auth.uid() in (old.seller_id, old.created_by, old.assigned_to, new.seller_id), false)) then raise exception 'Só a gestão comercial troca o vendedor de um orçamento, e o coordenador nunca o do próprio nem para si.' using errcode = '42501', hint = 'vendedor_do_orcamento'; end if; return new; end;",
+    "raises": [
+     "Só a gestão comercial troca o vendedor de um orçamento, e o coordenador nunca o do próprio nem para si."
+    ],
+    "tables": []
+   },
+   "fn_spot_catalog_promote_logged": {
+    "args": "p_run_id uuid, p_limite integer default 100",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_sup uuid := public.fn_resolve_supplier('STRICKER'); v_antes jsonb; v_res jsonb; v_mudou jsonb; begin select coalesce(jsonb_object_agg(p.supplier_reference, jsonb_build_object('nome', p.name, 'preco', p.sale_price, 'ativo', p.is_active, 'categoria', p.category_id, 'descricao', md5(coalesce(p.description, '')))), '{}') into v_antes from public.products p where p.supplier_id = v_sup and p.supplier_reference is not null; v_res := public.fn_spot_catalog_promote_pending(p_limite); select coalesce(jsonb_agg(jsonb_build_object('ref', d.ref, 'campo', d.campo, 'de', d.de, 'para', d.para)), '[]') into v_mudou from (select p.supplier_reference as ref, n.key as campo, v_antes -> p.supplier_refe …",
+    "raises": [],
+    "tables": [
+     "lateral",
+     "n",
+     "products",
+     "spot_catalog_collect_log",
+     "v_antes",
+     "v_mudou"
+    ]
+   },
+   "fn_spot_catalog_collect_dispatch": {
+    "args": "p_force boolean default false",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_run uuid := gen_random_uuid(); v_key text; v_ultimo timestamptz; begin if not pg_try_advisory_xact_lock(hashtext('fn_spot_catalog_collect')::bigint) then return jsonb_build_object('skipped', 'lock_ocupado'); end if; if exists (select 1 from public.spot_catalog_collect_log where status = 'pending' and started_at > now() - interval '50 minutes') then return jsonb_build_object('skipped', 'coleta_anterior_pendente'); end if; select max(finished_at) into v_ultimo from public.spot_catalog_collect_log where phase = 'ingest' and status = 'ok'; if v_ultimo > now() - interval '20 hours' and not coalesce(p_force, false) then return jsonb_build_object('skipped', 'catalogo_fresco', 'ultimo_ok', …",
+    "raises": [],
+    "tables": [
+     "spot_catalog_collect_log",
+     "v_ultimo"
+    ]
+   },
+   "fn_spot_catalog_collect_harvest": {
+    "args": "p_promote integer default 100",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare r record; v_sc int; v_body text; v_json jsonb; v_itens jsonb; v_ingest jsonb; v_res jsonb := '[]'::jsonb; begin if not pg_try_advisory_xact_lock(hashtext('fn_spot_catalog_collect')::bigint) then return jsonb_build_object('skipped', 'lock_ocupado'); end if; for r in select id, run_id, phase, net_request_id from public.spot_catalog_collect_log where status = 'pending' and started_at > now() - interval '50 minutes' order by id loop select status_code, content into v_sc, v_body from net._http_response where id = r.net_request_id; if not found then v_res := v_res || jsonb_build_object('fase', r.phase, 'aguardando', true); continue; end if; begin v_json := case when v_sc = 200 then v_body: …",
+    "raises": [
+     "so % de % itens gravados: %"
+    ],
+    "tables": [
+     "net",
+     "spot_catalog_collect_log",
+     "v_sc"
+    ]
+   },
+   "fn_engraving_rule_confere": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if tg_op = 'UPDATE' then new.created_by := old.created_by; new.created_at := old.created_at; else new.created_by := coalesce(auth.uid(), new.created_by); end if; new.updated_by := coalesce(auth.uid(), new.updated_by); new.updated_at := now(); new.price_source := coalesce(new.price_source, 'fornecedor'); if new.product_id is not null and not exists (select 1 from products where id = new.product_id and supplier_id = new.supplier_id) then raise exception 'O produto da regra não é deste fornecedor.' using errcode = '23514'; end if; if new.technique_group is not null and not exists (select 1 from tabela_preco_gravacao_oficial where grupo_tecnica = new.technique_group) then raise exception ' …",
+    "raises": [
+     "O produto da regra não é deste fornecedor.",
+     "Técnica \"%\" não existe na tabela de gravação.",
+     "A gravação feita pelo fornecedor ainda está desligada. Ligue depois que o site novo estiver no ar.",
+     "Já existe uma regra ativa para o mesmo alvo neste período."
+    ],
+    "tables": [
+     "engraving_supply_rules",
+     "engraving_supply_settings",
+     "products",
+     "tabela_preco_gravacao_oficial"
+    ]
+   },
+   "fn_engraving_rule_historico": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if tg_op = 'INSERT' or to_jsonb(old) - 'updated_at' - 'updated_by' is distinct from to_jsonb(new) - 'updated_at' - 'updated_by' then insert into engraving_supply_rules_history (rule_id, changed_by, old_data, new_data) values (new.id, auth.uid(), case when tg_op = 'UPDATE' then to_jsonb(old) end, to_jsonb(new)); end if; return null; end;",
+    "raises": [],
+    "tables": [
+     "engraving_supply_rules_history",
+     "to_jsonb"
+    ]
+   },
+   "fn_numero_do_json": {
+    "args": "p_valor jsonb",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "select case when jsonb_typeof(p_valor) = 'number' then (p_valor #>> '{}')::numeric end",
+    "raises": [],
+    "tables": []
+   },
+   "fn_gravacao_do_fornecedor": {
+    "args": "p_product_id uuid, p_quantity integer",
+    "returns": "table (texto text, tecnicas text[], minimo integer, custo_gravacao numeric)",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "with bruto as ( select r.raw_data as d from products p join supplier_products_raw r on r.supplier_id = p.supplier_id and r.supplier_reference = p.supplier_reference where p.id = p_product_id ), faixas as ( select fn_numero_do_json(d -> ('grade_preco_qtd' || n)) as qtd, fn_numero_do_json(d -> ('grade_preco_com_gravacao_sem_impostos_qtd' || n)) - fn_numero_do_json(d -> ('grade_preco_sem_gravacao_sem_impostos_qtd' || n)) as custo from bruto, generate_series(1, 5) n ) select nullif(btrim(d ->> 'tipo_gravacao'), ''), array(select t.g from (values ('laser', 'LASER'), ('laser', 'LASER_CO2'), ('laser', 'LASER_UV'), ('silk|serigraf', 'SERIGRAFIA'), ('digital', 'UV_DIGITAL')) t(busca, g) where d ->> ' …",
+    "raises": [],
+    "tables": [
+     "bruto",
+     "faixas",
+     "products",
+     "supplier_products_raw"
+    ]
+   },
+   "fn_gravacao_do_item": {
+    "args": "p_product_id uuid, p_variant_id uuid default null, p_technique_group text default null, p_quantity integer default 1, p_colors integer default null, p_width_cm numeric default null, p_height_cm numeri …",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_prod record; v_regra engraving_supply_rules%rowtype; v_forn record; v_min integer; v_extra numeric; v_bloqueio text; v_origem text; begin select id, supplier_id, sale_price, cost_price into v_prod from products where id = p_product_id; if not found or not coalesce((select enabled from engraving_supply_settings), false) then return jsonb_build_object('mode', 'custo', 'origem', 'padrao'); end if; select r.* into v_regra from engraving_supply_rules r where r.supplier_id = v_prod.supplier_id and r.is_active and current_date >= r.valid_from and (r.valid_until is null or current_date <= r.valid_until) and (r.product_id is null or r.product_id = p_product_id) and (r.product_group_id is nu …",
+    "raises": [],
+    "tables": [
+     "engraving_supply_rules",
+     "engraving_supply_settings",
+     "fn_gravacao_do_fornecedor",
+     "product_group_members",
+     "products",
+     "v_forn",
+     "v_prod",
+     "v_regra"
+    ]
+   },
+   "fn_preco_venda_do_item": {
+    "args": "p_product_id uuid, p_source text, p_technique_group text, p_quantity integer",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_preco numeric; v_grav jsonb; begin select sale_price into v_preco from products where id = p_product_id; if p_source = 'fornecedor' then v_grav := fn_gravacao_do_item(p_product_id, null, p_technique_group, p_quantity); if v_grav ->> 'mode' <> 'inclusa' or v_grav ->> 'bloqueio' is not null then raise exception 'A gravação pelo fornecedor não vale para este item: %.', case coalesce(v_grav ->> 'bloqueio', '') when 'quantidade_minima' then format('a quantidade mínima é %s', v_grav ->> 'min_quantity') when 'tecnica_diferente' then 'o fornecedor não faz esta técnica' when 'tecnica_nao_informada' then 'a regra precisa dizer a técnica, porque o fornecedor não informa' when 'fornecedor_nao_ …",
+    "raises": [
+     "A gravação pelo fornecedor não vale para este item: %."
+    ],
+    "tables": [
+     "products",
+     "v_preco"
+    ]
+   },
+   "fn_gravacao_condicoes": {
+    "args": "p_product_id uuid, p_variant_id uuid, p_quantity integer, p_grav jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select jsonb_build_object( 'technique_groups', coalesce(( select jsonb_agg(t.g order by t.g) from (select distinct grupo_tecnica as g from tabela_preco_gravacao_oficial where grupo_tecnica is not null) t, lateral (select fn_gravacao_do_item(p_product_id, p_variant_id, t.g, p_quantity) as x) y where y.x ->> 'rule_id' = p_grav ->> 'rule_id' and y.x ->> 'mode' = 'inclusa' and y.x ->> 'bloqueio' is null), '[]'), 'max_engravings', p_grav -> 'max_engravings', 'max_colors', p_grav -> 'max_colors', 'max_width_cm', p_grav -> 'max_width_cm', 'max_height_cm', p_grav -> 'max_height_cm', 'supplier_lead_days', p_grav -> 'supplier_lead_days');",
+    "raises": [],
+    "tables": [
+     "tabela_preco_gravacao_oficial"
+    ]
+   },
+   "fn_gravacao_tecnica_aceita": {
+    "args": "p_terms jsonb, p_product_id uuid, p_technique_id uuid, p_technique_name text, p_notes text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "with sinais as ( select t.grupo_tecnica as g from print_area_techniques a join tabela_preco_gravacao_oficial t on t.id = a.tabela_preco_id where a.id = p_technique_id and a.product_id = p_product_id union all select t.grupo_tecnica from tabela_preco_gravacao_oficial t where fn_texto_sem_enfeite(t.nome) = fn_texto_sem_enfeite(p_technique_name) union all select t.grupo_tecnica from tabela_preco_gravacao_oficial t where t.codigo_tabela <> '' and coalesce(p_notes, '') like '%' || t.codigo_tabela || '%' union all select null where nullif(btrim(p_technique_name), '') is not null and not exists ( select 1 from tabela_preco_gravacao_oficial t where fn_texto_sem_enfeite(t.nome) = fn_texto_sem_enfeite …",
+    "raises": [],
+    "tables": [
+     "print_area_techniques",
+     "sinais",
+     "tabela_preco_gravacao_oficial"
+    ]
+   },
+   "fn_gravacao_inclusa": {
+    "args": "p_terms jsonb, p_product_id uuid, p_technique_id uuid, p_technique_name text, p_notes text, p_posicoes bigint, p_colors integer, p_width_cm numeric, p_height_cm numeric",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce( p_posicoes <= (p_terms ->> 'max_engravings')::integer and (p_terms ->> 'max_colors' is null or p_colors between 1 and (p_terms ->> 'max_colors')::integer) and (p_terms ->> 'max_width_cm' is null or p_width_cm between 0.01 and (p_terms ->> 'max_width_cm')::numeric) and (p_terms ->> 'max_height_cm' is null or p_height_cm between 0.01 and (p_terms ->> 'max_height_cm')::numeric) and fn_gravacao_tecnica_aceita(p_terms, p_product_id, p_technique_id, p_technique_name, p_notes), false);",
+    "raises": [],
+    "tables": []
+   },
+   "fn_quote_items_gravacao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_grav jsonb; v_preco numeric; v_mudou boolean := tg_op = 'INSERT'; begin if not v_mudou then v_mudou := (new.product_id, new.engraving_source, new.engraving_technique_group, new.quantity) is distinct from (old.product_id, old.engraving_source, old.engraving_technique_group, old.quantity); end if; if new.engraving_source is distinct from 'fornecedor' then new.engraving_rule_id := null; new.engraving_sale_unit_extra := null; new.engraving_included_text := null; new.engraving_terms := null; if new.engraving_source is null then new.engraving_reason := null; new.engraving_reason_text := null; new.engraving_technique_group := null; elsif new.engraving_reason is null or (new.engraving_reas …",
+    "raises": [
+     "Diga por que a gravação não será a do fornecedor.",
+     "Item digitado à mão não tem gravação do fornecedor.",
+     "O preço de \"%\" com esta gravação é %. Atualize o item antes de salvar."
+    ],
+    "tables": [
+     "v_preco"
+    ]
+   },
+   "fn_quote_items_catalog_price": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if tg_op = 'UPDATE' and new.product_id is not distinct from old.product_id and new.unit_price is not distinct from old.unit_price then return new; end if; if new.product_id is null then return new; end if; if auth.uid() is null or public.is_supervisor_or_above(auth.uid()) then return new; end if; perform public.fn_quote_assert_server_price(jsonb_build_array(jsonb_build_object( 'id', new.id, 'product_id', new.product_id, 'product_name', new.product_name, 'unit_price', new.unit_price, 'quantity', new.quantity, 'engraving_source', new.engraving_source, 'engraving_technique_group', new.engraving_technique_group))); return new; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fn_quote_motivos_de_aprovacao": {
+    "args": "p_quote_id uuid",
+    "returns": "text[]",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_regras public.quote_commercial_rules%rowtype; v_motivos text[] := '{}'; v_codigo text; v_area uuid; v_preco jsonb; r record; begin select * into v_regras from public.quote_commercial_rules limit 1; select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}') into v_motivos from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x join public.quote_items i on i.id = x.item_id where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao'; for r in select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_cou …",
+    "raises": [],
+    "tables": [
+     "fn_quote_itens_fora_do_catalogo",
+     "nullif",
+     "print_area_techniques",
+     "quote_commercial_rules",
+     "quote_item_personalizations",
+     "quote_items",
+     "tabela_preco_gravacao_oficial",
+     "unnest",
+     "v_area",
+     "v_codigo",
+     "v_motivos",
+     "v_regras"
     ]
    },
    "update_saved_filters_updated_at": {
@@ -83549,24 +84339,6 @@
      "products"
     ]
    },
-   "fn_get_discontinued_products": {
-    "args": "p_supplier_code text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_status text DEFAULT 'stock_zero'::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209110000_rollback.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_rows jsonb; v_total int; v_limit int := GREATEST(0, LEAST(COALESCE(p_limit, 50), 500)); v_offset int := GREATEST(0, COALESCE(p_offset, 0)); v_status text := COALESCE(p_status, 'stock_zero'); v_suppliers uuid[] := ARRAY[ 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'd2734e23-d633-4819-bb15-e51aa44e2118'::uuid, '841cd690-210a-422a-908c-7676828db272'::uuid ]; BEGIN SELECT COUNT(*) INTO v_total FROM products p JOIN suppliers s ON s.id = p.supplier_id WHERE p.supplier_id = ANY(v_suppliers) AND p.is_active = true AND (v_status = 'has_request' OR p.stock_quantity = 0) AND (p_supplier_code IS NULL OR s.code = p_supplier_code) AND (p_search IS …",
-    "raises": [],
-    "tables": [
-     "product_deactivation_requests",
-     "product_variants",
-     "products",
-     "suppliers",
-     "v_rows",
-     "v_total"
-    ]
-   },
    "fn_get_discontinued_stats": {
     "args": "",
     "returns": "jsonb",
@@ -88551,6 +89323,22 @@
     "unique": false,
     "where": "",
     "src": "recovery/patches/D3.4_role_migration/patch.sql"
+   },
+   {
+    "name": "engraving_supply_rules_alvo_idx",
+    "table": "engraving_supply_rules",
+    "columns": "supplier_id, product_id, product_group_id",
+    "unique": false,
+    "where": "where is_active",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_history_rule_idx",
+    "table": "engraving_supply_rules_history",
+    "columns": "rule_id, changed_at desc",
+    "unique": false,
+    "where": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
     "name": "idx_saved_filters_user_id",
@@ -104384,6 +105172,11 @@
    "recovery/patches/D3.4_role_migration/patch.sql",
    "scripts/replay-migration-chain/bootstrap.sql",
    "scripts/replay-migration-chain/extra.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
    "supabase/baseline/20270102145000_baseline_schema.sql",
    "supabase/cron/cron-config.sql",
    "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -109020,6 +109813,9 @@
    "order_item_personalizations": "enabled",
    "webhook_delivery_metrics_y2026m05": "enabled",
    "webhook_delivery_metrics_y2026m06": "enabled",
+   "engraving_supply_settings": "enabled",
+   "engraving_supply_rules": "enabled",
+   "engraving_supply_rules_history": "enabled",
    "entity_versions": "enabled",
    "bitrix_clients": "enabled",
    "bitrix_deals": "enabled",
@@ -123579,6 +124375,262 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "recovery/migrations/20260511123935_purge_expired_step_up_artifacts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_margens_fornecedor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_margens_fornecedor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "process_notifications_queue",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "process_notifications_queue",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "confirm_notifications_dispatched",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "confirm_notifications_dispatched",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_gestao_comercial",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_vendedores",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "quote_vendedores",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "coordenador_ve_orcamento",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_trocar_vendedor",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_gestao_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "coordenador_ve_orcamento",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "quote_trocar_vendedor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "included_packaging_techniques",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "supplier_packagings",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_best_packaging_price",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_best_packaging_price",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "engraving_supply_settings",
+    "objkind": "table",
+    "roles": "public, anon, authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, update",
+    "object": "engraving_supply_settings",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_engraving_rule_confere",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_engraving_rule_historico",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "engraving_supply_rules",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "engraving_supply_rules_history",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_do_fornecedor",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_do_item",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_gravacao_do_item",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_preco_venda_do_item",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_condicoes",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_tecnica_aceita",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_inclusa",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_items_gravacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
     "kind": "revoke",
@@ -176844,6 +177896,66 @@
     "src": "qa/migrations-draft/_archived/2026-07-15_magazine_public_token_trigger.sql"
    },
    {
+    "function": "quote_trocar_vendedor",
+    "msg": "Orçamento não encontrado ou fora do seu acesso.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "function": "quote_trocar_vendedor",
+    "msg": "O novo vendedor não é da empresa deste orçamento ou está desativado.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "function": "fn_quotes_seller_guard",
+    "msg": "Só a gestão comercial troca o vendedor de um orçamento, e o coordenador nunca o do próprio nem para si.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "function": "fn_spot_catalog_collect_harvest",
+    "msg": "so % de % itens gravados: %",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "O produto da regra não é deste fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "Técnica \"%\" não existe na tabela de gravação.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "A gravação feita pelo fornecedor ainda está desligada. Ligue depois que o site novo estiver no ar.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "Já existe uma regra ativa para o mesmo alvo neste período.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_preco_venda_do_item",
+    "msg": "A gravação pelo fornecedor não vale para este item: %.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_quote_items_gravacao",
+    "msg": "Diga por que a gravação não será a do fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_quote_items_gravacao",
+    "msg": "Item digitado à mão não tem gravação do fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_quote_items_gravacao",
+    "msg": "O preço de \"%\" com esta gravação é %. Atualize o item antes de salvar.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
     "function": "calculate_personalization_price",
     "msg": "Tecnica nao disponivel para este produto",
     "src": "supabase/migrations/20250103070000_complete_catalog_structure.sql"
@@ -182313,6 +183425,11 @@
    "table:supplier_stricker.stocks": "Estoque em tempo real dos SKUs Stricker",
    "column:supplier_stricker.stocks.next_date_1": "Data prevista da próxima entrada de estoque",
    "table:supplier_stricker.sync_log": "Log de sincronizações com a API Stricker",
+   "column:engraving_supply_settings.enabled": "Liga a gravacao feita pelo fornecedor. So ligar com o site novo no ar.",
+   "column:engraving_supply_settings.extra_multiplier": "Multiplica o custo da gravacao do fornecedor para chegar ao preco de venda. Vazio = o mesmo multiplicador do produto.",
+   "table:engraving_supply_rules": "Quando o fornecedor entrega o produto ja gravado. Vence a regra mais especifica: produto e tecnica, produto, grupo e tecnica, grupo, fornecedor e tecnica, fornecedor.",
+   "column:quote_items.engraving_terms": "O que o fornecedor grava neste item, guardado na hora: tecnicas aceitas, limites e prazo dele. A regra pode mudar depois; o item nao.",
+   "column:quote_item_personalizations.supplier_engraved": "Esta gravacao ja vem do fornecedor (gravacao_externa no kit de eventos).",
    "column:saved_filters.entity_type": "Tipo de entidade (ex: produtos, pedidos, colaboradores)",
    "column:saved_filters.filters": "Configuração do filtro em JSON",
    "column:saved_filters.is_default": "Se true, este filtro é aplicado automaticamente ao abrir a página",
@@ -198183,6 +199300,23 @@
    ]
   },
   {
+   "module": "supabase/arquivo",
+   "files": 5,
+   "lines": 2469,
+   "tables": [],
+   "exports": [],
+   "docs": [],
+   "deps": [],
+   "imports_modules": [],
+   "file_list": [
+    "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
+    "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
+    "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   ]
+  },
+  {
    "module": "supabase/cron",
    "files": 1,
    "lines": 127,
@@ -207274,6 +208408,9 @@
    "dashboard_insights_cache",
    "db_connection_snapshots",
    "edge_rate_limits",
+   "engraving_supply_rules",
+   "engraving_supply_rules_history",
+   "engraving_supply_settings",
    "enriched_contacts",
    "enrichment_log",
    "entity_versions",
@@ -221267,6 +222404,22 @@
     "value": "desconhecido"
    },
    {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "value": "coordenador"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "value": "supervisor"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "value": "supervisor"
+   },
+   {
     "file": "supabase/functions/_shared/crm-seller-identity.ts",
     "value": "r"
    },
@@ -228359,6 +229512,10 @@
    {
     "file": "src/utils/undoToast.tsx",
     "text": "Expõe um helper global apenas em DEV para specs Playwright dispararem o toast"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "text": "into v_regras from public.quote_commercial_rules limit 1;"
    },
    {
     "file": "supabase/functions/_shared/auth.ts",
@@ -250846,6 +252003,171 @@
     "rule": "PK"
    },
    {
+    "table": "engraving_supply_settings",
+    "column": "singleton",
+    "rule": "PK; default true; CHECK singleton"
+   },
+   {
+    "table": "engraving_supply_settings",
+    "column": "enabled",
+    "rule": "default false"
+   },
+   {
+    "table": "engraving_supply_settings",
+    "column": "extra_multiplier",
+    "rule": "CHECK extra_multiplier between 1 and 10"
+   },
+   {
+    "table": "engraving_supply_settings",
+    "column": "updated_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "engraving_supply_settings",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "supplier_id",
+    "rule": "obrigatório; FK → suppliers.id on delete restrict"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "product_group_id",
+    "rule": "FK → product_groups.id on delete restrict"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "product_id",
+    "rule": "FK → products.id on delete restrict"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "mode",
+    "rule": "obrigatório; CHECK mode in ('inclusa', 'custo')"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "included_text",
+    "rule": "CHECK char_length(included_text) <= 300"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "price_source",
+    "rule": "default 'fornecedor'; CHECK price_source in ('fornecedor', 'percentual', 'sem_acrescimo')"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "price_percent",
+    "rule": "CHECK price_percent between 0 and 100"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "min_quantity",
+    "rule": "CHECK min_quantity > 0"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "max_engravings",
+    "rule": "default 1; CHECK max_engravings between 1 and 10"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "max_colors",
+    "rule": "CHECK max_colors > 0"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "max_width_cm",
+    "rule": "CHECK max_width_cm > 0"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "max_height_cm",
+    "rule": "CHECK max_height_cm > 0"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "supplier_lead_days",
+    "rule": "CHECK supplier_lead_days between 0 and 365"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "valid_from",
+    "rule": "default current_date"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "note",
+    "rule": "CHECK char_length(note) <= 1000"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "created_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "updated_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "(tabela)",
+    "rule": "constraint engraving_supply_rules_um_alvo check (product_id is null or product_group_id is null)"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "(tabela)",
+    "rule": "constraint engraving_supply_rules_periodo check (valid_until is null or valid_until >= valid_from)"
+   },
+   {
+    "table": "engraving_supply_rules",
+    "column": "(tabela)",
+    "rule": "constraint engraving_supply_rules_percentual check ((price_source = 'percentual') = (price_percent is not null))"
+   },
+   {
+    "table": "engraving_supply_rules_history",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "engraving_supply_rules_history",
+    "column": "rule_id",
+    "rule": "obrigatório; FK → engraving_supply_rules.id on delete restrict"
+   },
+   {
+    "table": "engraving_supply_rules_history",
+    "column": "changed_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "engraving_supply_rules_history",
+    "column": "new_data",
+    "rule": "obrigatório"
+   },
+   {
     "table": "entity_versions",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -270006,6 +271328,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "field": "status",
+    "value": "approved",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/_shared/ai-usage.ts",
     "field": "status",
     "value": "success",
@@ -278666,6 +279994,30 @@
    {
     "file": "src/utils/viacep.ts",
     "line": "const timeoutId = setTimeout(() => controller.abort(), 5000);"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "line": "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "line": "if v_ultimo > now() - interval '20 hours' and not coalesce(p_force, false) then"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "line": "where phase = 'fetch' and started_at > now() - interval '20 hours') then"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "line": "where status = 'pending' and started_at <= now() - interval '50 minutes';"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "line": "where status = 'pending' and started_at > now() - interval '50 minutes' order by id loop"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "line": "where status = 'pending' and started_at > now() - interval '50 minutes') then"
    },
    {
     "file": "supabase/functions/_shared/external-db-cache.ts",
@@ -395588,6 +396940,136 @@
     "src": "recovery/full-public-schema.sql"
    },
    {
+    "name": "coordenador_le",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.user_is_org_member(organization_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_items",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_versions",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_history",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "discount_approval_requests",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "quote_item_personalizations",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists ( select 1 from public.quote_items i where i.id = quote_item_id and public.coordenador_ve_orcamento(i.quote_id))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "coordenador_le",
+    "table": "discount_approval_audit",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists ( select 1 from public.discount_approval_requests r where r.id = request_id and public.coordenador_ve_orcamento(r.quote_id))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "name": "engraving_supply_settings_ler",
+    "table": "engraving_supply_settings",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_settings_alterar",
+    "table": "engraving_supply_settings",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_ler",
+    "table": "engraving_supply_rules",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_criar",
+    "table": "engraving_supply_rules",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_alterar",
+    "table": "engraving_supply_rules",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "engraving_supply_rules_history_ler",
+    "table": "engraving_supply_rules_history",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
     "name": "Public can view reactions for public collections",
     "table": "archive.collection_item_reactions",
     "cmd": "SELECT",
@@ -404150,6 +405632,60 @@
     "condition": "",
     "each": "row",
     "src": "recovery/full-public-schema.sql"
+   },
+   {
+    "name": "trg_segundo_fator",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "engraving_supply_settings",
+    "function": "fn_exige_segundo_fator",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_audit_engraving_supply_settings",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "engraving_supply_settings",
+    "function": "fn_audit_row_change",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_engraving_rule_confere",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "engraving_supply_rules",
+    "function": "fn_engraving_rule_confere",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_engraving_rule_historico",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "engraving_supply_rules",
+    "function": "fn_engraving_rule_historico",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_segundo_fator",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "engraving_supply_rules",
+    "function": "fn_exige_segundo_fator",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_quote_items_gravacao",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "quote_items",
+    "function": "fn_quote_items_gravacao",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
     "name": "set_magic_up_public_shares_updated_at",
@@ -415729,6 +417265,346 @@
     "raises": [],
     "tables": [
      "vault"
+    ]
+   },
+   "fn_get_discontinued_products": {
+    "args": "p_supplier_code text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_status text DEFAULT 'stock_zero'::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261209110000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_rows jsonb; v_total int; v_limit int := GREATEST(0, LEAST(COALESCE(p_limit, 50), 500)); v_offset int := GREATEST(0, COALESCE(p_offset, 0)); v_status text := COALESCE(p_status, 'stock_zero'); v_suppliers uuid[] := ARRAY[ 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'd2734e23-d633-4819-bb15-e51aa44e2118'::uuid, '841cd690-210a-422a-908c-7676828db272'::uuid ]; BEGIN SELECT COUNT(*) INTO v_total FROM products p JOIN suppliers s ON s.id = p.supplier_id WHERE p.supplier_id = ANY(v_suppliers) AND p.is_active = true AND (v_status = 'has_request' OR p.stock_quantity = 0) AND (p_supplier_code IS NULL OR s.code = p_supplier_code) AND (p_search IS …",
+    "raises": [],
+    "tables": [
+     "product_deactivation_requests",
+     "product_variants",
+     "products",
+     "suppliers",
+     "v_rows",
+     "v_total"
+    ]
+   },
+   "fn_margens_fornecedor": {
+    "args": "",
+    "returns": "TABLE(supplier_id uuid, default_markup_percent numeric)",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT s.id, s.default_markup_percent FROM public.suppliers s WHERE (SELECT public.fn_pode_ver_custo());",
+    "raises": [],
+    "tables": [
+     "suppliers"
+    ]
+   },
+   "is_gestao_comercial": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce(public.is_supervisor_or_above(auth.uid()) or public.has_role(auth.uid(), 'coordenador'::public.app_role), false);",
+    "raises": [],
+    "tables": []
+   },
+   "coordenador_ve_orcamento": {
+    "args": "p_quote_id uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce(public.has_role(auth.uid(), 'coordenador'::public.app_role), false) and exists (select 1 from public.quotes q where q.id = p_quote_id and public.user_is_org_member(q.organization_id));",
+    "raises": [],
+    "tables": [
+     "quotes"
+    ]
+   },
+   "quote_trocar_vendedor": {
+    "args": "p_quote_id uuid, p_vendedor uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_quote public.quotes%rowtype; begin select * into v_quote from public.quotes where id = p_quote_id for update; if not found or auth.uid() is null or not public.user_is_org_member(v_quote.organization_id) or not (public.is_supervisor_or_above(auth.uid()) or public.coordenador_ve_orcamento(p_quote_id)) then raise exception 'Orçamento não encontrado ou fora do seu acesso.' using errcode = '42501'; end if; if not exists (select 1 from public.user_organizations o join public.profiles p on p.user_id = o.user_id and p.is_active where o.user_id = p_vendedor and o.organization_id = v_quote.organization_id) then raise exception 'O novo vendedor não é da empresa deste orçamento ou está desativ …",
+    "raises": [
+     "Orçamento não encontrado ou fora do seu acesso.",
+     "O novo vendedor não é da empresa deste orçamento ou está desativado."
+    ],
+    "tables": [
+     "profiles",
+     "quote_history",
+     "quotes",
+     "user_organizations",
+     "v_quote"
+    ]
+   },
+   "quote_vendedores": {
+    "args": "",
+    "returns": "table (user_id uuid, nome text, ativo boolean)",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select p.user_id, p.full_name, coalesce(p.is_active, false) from public.profiles p where public.is_gestao_comercial() and exists (select 1 from public.user_organizations o where o.user_id = p.user_id and public.user_is_org_member(o.organization_id)) order by p.full_name;",
+    "raises": [],
+    "tables": [
+     "profiles",
+     "user_organizations"
+    ]
+   },
+   "fn_quotes_seller_guard": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "begin if auth.uid() is not null and not public.is_coord_or_above(auth.uid()) and (new.created_by is distinct from old.created_by or not public.is_gestao_comercial() or coalesce(auth.uid() in (old.seller_id, old.created_by, old.assigned_to, new.seller_id), false)) then raise exception 'Só a gestão comercial troca o vendedor de um orçamento, e o coordenador nunca o do próprio nem para si.' using errcode = '42501', hint = 'vendedor_do_orcamento'; end if; return new; end;",
+    "raises": [
+     "Só a gestão comercial troca o vendedor de um orçamento, e o coordenador nunca o do próprio nem para si."
+    ],
+    "tables": []
+   },
+   "fn_spot_catalog_promote_logged": {
+    "args": "p_run_id uuid, p_limite integer default 100",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_sup uuid := public.fn_resolve_supplier('STRICKER'); v_antes jsonb; v_res jsonb; v_mudou jsonb; begin select coalesce(jsonb_object_agg(p.supplier_reference, jsonb_build_object('nome', p.name, 'preco', p.sale_price, 'ativo', p.is_active, 'categoria', p.category_id, 'descricao', md5(coalesce(p.description, '')))), '{}') into v_antes from public.products p where p.supplier_id = v_sup and p.supplier_reference is not null; v_res := public.fn_spot_catalog_promote_pending(p_limite); select coalesce(jsonb_agg(jsonb_build_object('ref', d.ref, 'campo', d.campo, 'de', d.de, 'para', d.para)), '[]') into v_mudou from (select p.supplier_reference as ref, n.key as campo, v_antes -> p.supplier_refe …",
+    "raises": [],
+    "tables": [
+     "lateral",
+     "n",
+     "products",
+     "spot_catalog_collect_log",
+     "v_antes",
+     "v_mudou"
+    ]
+   },
+   "fn_spot_catalog_collect_dispatch": {
+    "args": "p_force boolean default false",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_run uuid := gen_random_uuid(); v_key text; v_ultimo timestamptz; begin if not pg_try_advisory_xact_lock(hashtext('fn_spot_catalog_collect')::bigint) then return jsonb_build_object('skipped', 'lock_ocupado'); end if; if exists (select 1 from public.spot_catalog_collect_log where status = 'pending' and started_at > now() - interval '50 minutes') then return jsonb_build_object('skipped', 'coleta_anterior_pendente'); end if; select max(finished_at) into v_ultimo from public.spot_catalog_collect_log where phase = 'ingest' and status = 'ok'; if v_ultimo > now() - interval '20 hours' and not coalesce(p_force, false) then return jsonb_build_object('skipped', 'catalogo_fresco', 'ultimo_ok', …",
+    "raises": [],
+    "tables": [
+     "spot_catalog_collect_log",
+     "v_ultimo"
+    ]
+   },
+   "fn_spot_catalog_collect_harvest": {
+    "args": "p_promote integer default 100",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare r record; v_sc int; v_body text; v_json jsonb; v_itens jsonb; v_ingest jsonb; v_res jsonb := '[]'::jsonb; begin if not pg_try_advisory_xact_lock(hashtext('fn_spot_catalog_collect')::bigint) then return jsonb_build_object('skipped', 'lock_ocupado'); end if; for r in select id, run_id, phase, net_request_id from public.spot_catalog_collect_log where status = 'pending' and started_at > now() - interval '50 minutes' order by id loop select status_code, content into v_sc, v_body from net._http_response where id = r.net_request_id; if not found then v_res := v_res || jsonb_build_object('fase', r.phase, 'aguardando', true); continue; end if; begin v_json := case when v_sc = 200 then v_body: …",
+    "raises": [
+     "so % de % itens gravados: %"
+    ],
+    "tables": [
+     "net",
+     "spot_catalog_collect_log",
+     "v_sc"
+    ]
+   },
+   "fn_engraving_rule_confere": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if tg_op = 'UPDATE' then new.created_by := old.created_by; new.created_at := old.created_at; else new.created_by := coalesce(auth.uid(), new.created_by); end if; new.updated_by := coalesce(auth.uid(), new.updated_by); new.updated_at := now(); new.price_source := coalesce(new.price_source, 'fornecedor'); if new.product_id is not null and not exists (select 1 from products where id = new.product_id and supplier_id = new.supplier_id) then raise exception 'O produto da regra não é deste fornecedor.' using errcode = '23514'; end if; if new.technique_group is not null and not exists (select 1 from tabela_preco_gravacao_oficial where grupo_tecnica = new.technique_group) then raise exception ' …",
+    "raises": [
+     "O produto da regra não é deste fornecedor.",
+     "Técnica \"%\" não existe na tabela de gravação.",
+     "A gravação feita pelo fornecedor ainda está desligada. Ligue depois que o site novo estiver no ar.",
+     "Já existe uma regra ativa para o mesmo alvo neste período."
+    ],
+    "tables": [
+     "engraving_supply_rules",
+     "engraving_supply_settings",
+     "products",
+     "tabela_preco_gravacao_oficial"
+    ]
+   },
+   "fn_engraving_rule_historico": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if tg_op = 'INSERT' or to_jsonb(old) - 'updated_at' - 'updated_by' is distinct from to_jsonb(new) - 'updated_at' - 'updated_by' then insert into engraving_supply_rules_history (rule_id, changed_by, old_data, new_data) values (new.id, auth.uid(), case when tg_op = 'UPDATE' then to_jsonb(old) end, to_jsonb(new)); end if; return null; end;",
+    "raises": [],
+    "tables": [
+     "engraving_supply_rules_history",
+     "to_jsonb"
+    ]
+   },
+   "fn_numero_do_json": {
+    "args": "p_valor jsonb",
+    "returns": "numeric",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "select case when jsonb_typeof(p_valor) = 'number' then (p_valor #>> '{}')::numeric end",
+    "raises": [],
+    "tables": []
+   },
+   "fn_gravacao_do_fornecedor": {
+    "args": "p_product_id uuid, p_quantity integer",
+    "returns": "table (texto text, tecnicas text[], minimo integer, custo_gravacao numeric)",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "with bruto as ( select r.raw_data as d from products p join supplier_products_raw r on r.supplier_id = p.supplier_id and r.supplier_reference = p.supplier_reference where p.id = p_product_id ), faixas as ( select fn_numero_do_json(d -> ('grade_preco_qtd' || n)) as qtd, fn_numero_do_json(d -> ('grade_preco_com_gravacao_sem_impostos_qtd' || n)) - fn_numero_do_json(d -> ('grade_preco_sem_gravacao_sem_impostos_qtd' || n)) as custo from bruto, generate_series(1, 5) n ) select nullif(btrim(d ->> 'tipo_gravacao'), ''), array(select t.g from (values ('laser', 'LASER'), ('laser', 'LASER_CO2'), ('laser', 'LASER_UV'), ('silk|serigraf', 'SERIGRAFIA'), ('digital', 'UV_DIGITAL')) t(busca, g) where d ->> ' …",
+    "raises": [],
+    "tables": [
+     "bruto",
+     "faixas",
+     "products",
+     "supplier_products_raw"
+    ]
+   },
+   "fn_gravacao_do_item": {
+    "args": "p_product_id uuid, p_variant_id uuid default null, p_technique_group text default null, p_quantity integer default 1, p_colors integer default null, p_width_cm numeric default null, p_height_cm numeri …",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_prod record; v_regra engraving_supply_rules%rowtype; v_forn record; v_min integer; v_extra numeric; v_bloqueio text; v_origem text; begin select id, supplier_id, sale_price, cost_price into v_prod from products where id = p_product_id; if not found or not coalesce((select enabled from engraving_supply_settings), false) then return jsonb_build_object('mode', 'custo', 'origem', 'padrao'); end if; select r.* into v_regra from engraving_supply_rules r where r.supplier_id = v_prod.supplier_id and r.is_active and current_date >= r.valid_from and (r.valid_until is null or current_date <= r.valid_until) and (r.product_id is null or r.product_id = p_product_id) and (r.product_group_id is nu …",
+    "raises": [],
+    "tables": [
+     "engraving_supply_rules",
+     "engraving_supply_settings",
+     "fn_gravacao_do_fornecedor",
+     "product_group_members",
+     "products",
+     "v_forn",
+     "v_prod",
+     "v_regra"
+    ]
+   },
+   "fn_preco_venda_do_item": {
+    "args": "p_product_id uuid, p_source text, p_technique_group text, p_quantity integer",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_preco numeric; v_grav jsonb; begin select sale_price into v_preco from products where id = p_product_id; if p_source = 'fornecedor' then v_grav := fn_gravacao_do_item(p_product_id, null, p_technique_group, p_quantity); if v_grav ->> 'mode' <> 'inclusa' or v_grav ->> 'bloqueio' is not null then raise exception 'A gravação pelo fornecedor não vale para este item: %.', case coalesce(v_grav ->> 'bloqueio', '') when 'quantidade_minima' then format('a quantidade mínima é %s', v_grav ->> 'min_quantity') when 'tecnica_diferente' then 'o fornecedor não faz esta técnica' when 'tecnica_nao_informada' then 'a regra precisa dizer a técnica, porque o fornecedor não informa' when 'fornecedor_nao_ …",
+    "raises": [
+     "A gravação pelo fornecedor não vale para este item: %."
+    ],
+    "tables": [
+     "products",
+     "v_preco"
+    ]
+   },
+   "fn_gravacao_condicoes": {
+    "args": "p_product_id uuid, p_variant_id uuid, p_quantity integer, p_grav jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select jsonb_build_object( 'technique_groups', coalesce(( select jsonb_agg(t.g order by t.g) from (select distinct grupo_tecnica as g from tabela_preco_gravacao_oficial where grupo_tecnica is not null) t, lateral (select fn_gravacao_do_item(p_product_id, p_variant_id, t.g, p_quantity) as x) y where y.x ->> 'rule_id' = p_grav ->> 'rule_id' and y.x ->> 'mode' = 'inclusa' and y.x ->> 'bloqueio' is null), '[]'), 'max_engravings', p_grav -> 'max_engravings', 'max_colors', p_grav -> 'max_colors', 'max_width_cm', p_grav -> 'max_width_cm', 'max_height_cm', p_grav -> 'max_height_cm', 'supplier_lead_days', p_grav -> 'supplier_lead_days');",
+    "raises": [],
+    "tables": [
+     "tabela_preco_gravacao_oficial"
+    ]
+   },
+   "fn_gravacao_tecnica_aceita": {
+    "args": "p_terms jsonb, p_product_id uuid, p_technique_id uuid, p_technique_name text, p_notes text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "with sinais as ( select t.grupo_tecnica as g from print_area_techniques a join tabela_preco_gravacao_oficial t on t.id = a.tabela_preco_id where a.id = p_technique_id and a.product_id = p_product_id union all select t.grupo_tecnica from tabela_preco_gravacao_oficial t where fn_texto_sem_enfeite(t.nome) = fn_texto_sem_enfeite(p_technique_name) union all select t.grupo_tecnica from tabela_preco_gravacao_oficial t where t.codigo_tabela <> '' and coalesce(p_notes, '') like '%' || t.codigo_tabela || '%' union all select null where nullif(btrim(p_technique_name), '') is not null and not exists ( select 1 from tabela_preco_gravacao_oficial t where fn_texto_sem_enfeite(t.nome) = fn_texto_sem_enfeite …",
+    "raises": [],
+    "tables": [
+     "print_area_techniques",
+     "sinais",
+     "tabela_preco_gravacao_oficial"
+    ]
+   },
+   "fn_gravacao_inclusa": {
+    "args": "p_terms jsonb, p_product_id uuid, p_technique_id uuid, p_technique_name text, p_notes text, p_posicoes bigint, p_colors integer, p_width_cm numeric, p_height_cm numeric",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce( p_posicoes <= (p_terms ->> 'max_engravings')::integer and (p_terms ->> 'max_colors' is null or p_colors between 1 and (p_terms ->> 'max_colors')::integer) and (p_terms ->> 'max_width_cm' is null or p_width_cm between 0.01 and (p_terms ->> 'max_width_cm')::numeric) and (p_terms ->> 'max_height_cm' is null or p_height_cm between 0.01 and (p_terms ->> 'max_height_cm')::numeric) and fn_gravacao_tecnica_aceita(p_terms, p_product_id, p_technique_id, p_technique_name, p_notes), false);",
+    "raises": [],
+    "tables": []
+   },
+   "fn_quote_items_gravacao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_grav jsonb; v_preco numeric; v_mudou boolean := tg_op = 'INSERT'; begin if not v_mudou then v_mudou := (new.product_id, new.engraving_source, new.engraving_technique_group, new.quantity) is distinct from (old.product_id, old.engraving_source, old.engraving_technique_group, old.quantity); end if; if new.engraving_source is distinct from 'fornecedor' then new.engraving_rule_id := null; new.engraving_sale_unit_extra := null; new.engraving_included_text := null; new.engraving_terms := null; if new.engraving_source is null then new.engraving_reason := null; new.engraving_reason_text := null; new.engraving_technique_group := null; elsif new.engraving_reason is null or (new.engraving_reas …",
+    "raises": [
+     "Diga por que a gravação não será a do fornecedor.",
+     "Item digitado à mão não tem gravação do fornecedor.",
+     "O preço de \"%\" com esta gravação é %. Atualize o item antes de salvar."
+    ],
+    "tables": [
+     "v_preco"
+    ]
+   },
+   "fn_quote_items_catalog_price": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if tg_op = 'UPDATE' and new.product_id is not distinct from old.product_id and new.unit_price is not distinct from old.unit_price then return new; end if; if new.product_id is null then return new; end if; if auth.uid() is null or public.is_supervisor_or_above(auth.uid()) then return new; end if; perform public.fn_quote_assert_server_price(jsonb_build_array(jsonb_build_object( 'id', new.id, 'product_id', new.product_id, 'product_name', new.product_name, 'unit_price', new.unit_price, 'quantity', new.quantity, 'engraving_source', new.engraving_source, 'engraving_technique_group', new.engraving_technique_group))); return new; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fn_quote_motivos_de_aprovacao": {
+    "args": "p_quote_id uuid",
+    "returns": "text[]",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_regras public.quote_commercial_rules%rowtype; v_motivos text[] := '{}'; v_codigo text; v_area uuid; v_preco jsonb; r record; begin select * into v_regras from public.quote_commercial_rules limit 1; select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}') into v_motivos from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x join public.quote_items i on i.id = x.item_id where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao'; for r in select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_cou …",
+    "raises": [],
+    "tables": [
+     "fn_quote_itens_fora_do_catalogo",
+     "nullif",
+     "print_area_techniques",
+     "quote_commercial_rules",
+     "quote_item_personalizations",
+     "quote_items",
+     "tabela_preco_gravacao_oficial",
+     "unnest",
+     "v_area",
+     "v_codigo",
+     "v_motivos",
+     "v_regras"
     ]
    },
    "update_saved_filters_updated_at": {
@@ -427759,24 +429635,6 @@
      "products"
     ]
    },
-   "fn_get_discontinued_products": {
-    "args": "p_supplier_code text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_status text DEFAULT 'stock_zero'::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209110000_rollback.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_rows jsonb; v_total int; v_limit int := GREATEST(0, LEAST(COALESCE(p_limit, 50), 500)); v_offset int := GREATEST(0, COALESCE(p_offset, 0)); v_status text := COALESCE(p_status, 'stock_zero'); v_suppliers uuid[] := ARRAY[ 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'd2734e23-d633-4819-bb15-e51aa44e2118'::uuid, '841cd690-210a-422a-908c-7676828db272'::uuid ]; BEGIN SELECT COUNT(*) INTO v_total FROM products p JOIN suppliers s ON s.id = p.supplier_id WHERE p.supplier_id = ANY(v_suppliers) AND p.is_active = true AND (v_status = 'has_request' OR p.stock_quantity = 0) AND (p_supplier_code IS NULL OR s.code = p_supplier_code) AND (p_search IS …",
-    "raises": [],
-    "tables": [
-     "product_deactivation_requests",
-     "product_variants",
-     "products",
-     "suppliers",
-     "v_rows",
-     "v_total"
-    ]
-   },
    "fn_get_discontinued_stats": {
     "args": "",
     "returns": "jsonb",
@@ -430518,6 +432376,66 @@
     "function": "fn_magazine_public_token",
     "msg": "fn_magazine_public_token: falha ao gerar token único após % tentativas",
     "src": "qa/migrations-draft/_archived/2026-07-15_magazine_public_token_trigger.sql"
+   },
+   {
+    "function": "quote_trocar_vendedor",
+    "msg": "Orçamento não encontrado ou fora do seu acesso.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "function": "quote_trocar_vendedor",
+    "msg": "O novo vendedor não é da empresa deste orçamento ou está desativado.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "function": "fn_quotes_seller_guard",
+    "msg": "Só a gestão comercial troca o vendedor de um orçamento, e o coordenador nunca o do próprio nem para si.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "function": "fn_spot_catalog_collect_harvest",
+    "msg": "so % de % itens gravados: %",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "O produto da regra não é deste fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "Técnica \"%\" não existe na tabela de gravação.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "A gravação feita pelo fornecedor ainda está desligada. Ligue depois que o site novo estiver no ar.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_engraving_rule_confere",
+    "msg": "Já existe uma regra ativa para o mesmo alvo neste período.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_preco_venda_do_item",
+    "msg": "A gravação pelo fornecedor não vale para este item: %.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_quote_items_gravacao",
+    "msg": "Diga por que a gravação não será a do fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_quote_items_gravacao",
+    "msg": "Item digitado à mão não tem gravação do fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_quote_items_gravacao",
+    "msg": "O preço de \"%\" com esta gravação é %. Atualize o item antes de salvar.",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
     "function": "calculate_personalization_price",
@@ -438104,6 +440022,7 @@
       "compara:src/pages/quotes/QuotesDashboardPage.tsx",
       "compara:src/pages/quotes/QuotesListPage.tsx",
       "compara:src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts",
+      "compara:supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
       "compara:supabase/functions/expert-chat/index.ts",
       "compara:supabase/functions/process-scheduled-reports/index.ts",
       "compara:supabase/migrations/20260612125858_fix_convert_quote_to_order_fulfillment_status.sql",
@@ -439711,6 +441630,7 @@
    "can_access_quote",
    "can_approve_discount",
    "can_view_all_sales",
+   "coordenador_ve_orcamento",
    "current_user_role",
    "fn_product_active_for_rls",
    "foldername",
@@ -441787,6 +443707,7 @@
    "discount_approval_audit": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: (select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists ( select 1 from public.discount_approval_requ",
      "authenticated: can_view_all_sales() OR has_role((SELECT auth.uid()), 'supervisor'::app_role) OR (EXISTS ( SELECT 1 FROM discount_approval_re"
     ],
     "INSERT": [
@@ -441803,6 +443724,7 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: (public.can_view_all_sales() OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR (seller_id = auth.uid()))",
+     "authenticated: (select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
      "authenticated: requesting_user_id = auth.uid()"
     ],
     "INSERT": [
@@ -441861,6 +443783,39 @@
     "DELETE": [
      "public: auth.role() = 'service_role'"
     ]
+   },
+   "engraving_supply_rules": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "INSERT": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "UPDATE": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "DELETE": []
+   },
+   "engraving_supply_rules_history": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "engraving_supply_settings": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "INSERT": [],
+    "UPDATE": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "DELETE": []
    },
    "enriched_contacts": {
     "rls": "enabled",
@@ -444215,6 +446170,7 @@
    "quote_history": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: (select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
      "authenticated: EXISTS ( SELECT 1 FROM public.quotes WHERE public.quotes.id = quote_history.quote_id AND public.quotes.seller_id = auth.uid()",
      "authenticated: is_coord_or_above((SELECT auth.uid())) OR (EXISTS ( SELECT 1 FROM quotes q WHERE q.id = quote_history.quote_id AND ( q.seller"
     ],
@@ -444227,7 +446183,8 @@
    "quote_item_personalizations": {
     "rls": "enabled",
     "SELECT": [
-     "public: (public.can_view_all_sales() OR (EXISTS ( SELECT 1 FROM (public.quote_items qi JOIN public.quotes q ON ((q.id = qi.quote_id))) WHERE"
+     "public: (public.can_view_all_sales() OR (EXISTS ( SELECT 1 FROM (public.quote_items qi JOIN public.quotes q ON ((q.id = qi.quote_id))) WHERE",
+     "authenticated: (select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and exists ( select 1 from public.quote_items i where i."
     ],
     "INSERT": [
      "public: (public.can_view_all_sales() OR (EXISTS ( SELECT 1 FROM (public.quote_items qi JOIN public.quotes q ON ((q.id = qi.quote_id))) WHERE",
@@ -444245,6 +446202,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: (public.can_view_all_sales() OR (EXISTS ( SELECT 1 FROM public.quotes q WHERE ((q.id = quote_items.quote_id) AND ((q.seller_id = aut",
+     "authenticated: (select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
      "public: public.can_access_quote(quote_id)"
     ],
     "INSERT": [
@@ -444285,6 +446243,7 @@
    "quote_versions": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: (select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.coordenador_ve_orcamento(quote_id)",
      "public: public.can_access_quote(quote_id)"
     ],
     "INSERT": [],
@@ -444294,6 +446253,7 @@
    "quotes": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: (select public.has_role(auth.uid(), 'coordenador'::public.app_role)) and public.user_is_org_member(organization_id)",
      "public: (user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ("
     ],
     "INSERT": [
@@ -447108,6 +449068,11 @@
    "src/pages/admin/AdminConexoesStatusPage.tsx",
    "src/pages/admin/OwnershipAuditAdminPage.tsx",
    "src/utils/security-audit.ts",
+   "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
+   "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
    "supabase/cron/cron-config.sql",
    "supabase/functions/_shared/ai-router/index.ts",
    "supabase/functions/_shared/ai-usage.ts",
@@ -448248,6 +450213,7 @@
    "complete_optimization",
    "confirm_notifications_dispatched",
    "consume_step_up_token",
+   "coordenador_ve_orcamento",
    "create_mockup_credit_account",
    "create_organization_with_owner",
    "create_quote_version",
@@ -448369,6 +450335,8 @@
    "fn_dryrun_standardize_supplier",
    "fn_ema_kpi_by_level",
    "fn_enfileirar_fotos_da_api",
+   "fn_engraving_rule_confere",
+   "fn_engraving_rule_historico",
    "fn_enqueue_ai_enrichment",
    "fn_enqueue_products_for_ai_description",
    "fn_enrich_pen_categories",
@@ -448418,6 +450386,11 @@
    "fn_get_stockout_alerts",
    "fn_global_search",
    "fn_grant_default_role_on_profile",
+   "fn_gravacao_condicoes",
+   "fn_gravacao_do_fornecedor",
+   "fn_gravacao_do_item",
+   "fn_gravacao_inclusa",
+   "fn_gravacao_tecnica_aceita",
    "fn_handle_canonical_root_soft_delete",
    "fn_handle_image_restoration",
    "fn_handle_new_user",
@@ -448442,6 +450415,7 @@
    "fn_lockdown_esteira_rpcs_internas",
    "fn_log_search_analytics",
    "fn_magazine_public_token",
+   "fn_margens_fornecedor",
    "fn_match_canonical_color",
    "fn_mockup_credits_ensure_account",
    "fn_notebook_specs_health",
@@ -448471,6 +450445,7 @@
    "fn_pn_sync_products_is_new",
    "fn_populate_all_products_seo",
    "fn_populate_novelties_from_supplier",
+   "fn_preco_venda_do_item",
    "fn_prevent_canonical_chain",
    "fn_process_asia_stock_pending",
    "fn_process_raw_v2",
@@ -448489,6 +450464,9 @@
    "fn_qa_scan_imageless_products",
    "fn_qip_propagate_to_quote_items",
    "fn_quote_children_enforce_parent_immutability",
+   "fn_quote_items_catalog_price",
+   "fn_quote_items_gravacao",
+   "fn_quote_motivos_de_aprovacao",
    "fn_quotes_enforce_immutability",
    "fn_quotes_recalc_subtotal_from_items",
    "fn_quotes_validate_discount",
@@ -448546,6 +450524,9 @@
    "fn_sm_variant_coherence_guard",
    "fn_smoke_tests_categorization",
    "fn_snapshot_medallion_coverage",
+   "fn_spot_catalog_collect_dispatch",
+   "fn_spot_catalog_collect_harvest",
+   "fn_spot_catalog_promote_logged",
    "fn_spot_color_integrity_check",
    "fn_spot_customization_prices_to_gold",
    "fn_spot_detect_new_images",
@@ -448703,6 +450684,7 @@
    "is_coord_or_above",
    "is_dev",
    "is_dnd_active",
+   "is_gestao_comercial",
    "is_kit_owner",
    "is_manager_or_admin",
    "is_org_admin",
@@ -448771,6 +450753,8 @@
    "purge_expired_security_data",
    "purge_favorite_trash_old",
    "purge_old_audit_logs",
+   "quote_trocar_vendedor",
+   "quote_vendedores",
    "reconcile_cf_image_status",
    "record_dev_route_telemetry",
    "record_mcp_access_violation",
@@ -463399,6 +465383,262 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "recovery/migrations/20260511123935_purge_expired_step_up_artifacts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_margens_fornecedor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_margens_fornecedor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "process_notifications_queue",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "process_notifications_queue",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "confirm_notifications_dispatched",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "confirm_notifications_dispatched",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_gestao_comercial",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_vendedores",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "quote_vendedores",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "coordenador_ve_orcamento",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_trocar_vendedor",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_gestao_comercial",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "coordenador_ve_orcamento",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "quote_trocar_vendedor",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "included_packaging_techniques",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "supplier_packagings",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_best_packaging_price",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_best_packaging_price",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "engraving_supply_settings",
+    "objkind": "table",
+    "roles": "public, anon, authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, update",
+    "object": "engraving_supply_settings",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_engraving_rule_confere",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_engraving_rule_historico",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "engraving_supply_rules",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "engraving_supply_rules_history",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_do_fornecedor",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_do_item",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_gravacao_do_item",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_preco_venda_do_item",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_condicoes",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_tecnica_aceita",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gravacao_inclusa",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_items_gravacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
     "kind": "revoke",
@@ -517455,6 +519695,10 @@
     "active"
    ],
    [
+    "engraving_supply_rules",
+    "is_active"
+   ],
+   [
     "user_sessions",
     "is_active"
    ],
@@ -518988,6 +521232,17 @@
     "created_at"
    ],
    "supabase_migrations.schema_migrations": [],
+   "engraving_supply_settings": [
+    "updated_at",
+    "updated_by"
+   ],
+   "engraving_supply_rules": [
+    "created_at",
+    "created_by",
+    "updated_at",
+    "updated_by"
+   ],
+   "engraving_supply_rules_history": [],
    "entity_versions": [],
    "user_sessions": [],
    "product_reviews": [
@@ -519924,6 +522179,16 @@
     "order_item_personalizations",
     "price_adjustment",
     "numeric(10,2)"
+   ],
+   [
+    "engraving_supply_rules",
+    "price_source",
+    "text"
+   ],
+   [
+    "engraving_supply_rules",
+    "price_percent",
+    "numeric(6,"
    ],
    [
     "user_points",
@@ -523890,7 +526155,7 @@
    "`quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "160/611 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
+   "162/614 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -641426,6 +643691,59 @@
     "respeita prefers-reduced-motion desligando transições"
    ]
   },
+  "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql": {
+   "path": "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
+   "lines": 142,
+   "uses_service_role": true
+  },
+  "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql": {
+   "path": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+   "lines": 372,
+   "role_checks": [
+    "coordenador",
+    "supervisor"
+   ],
+   "temporal": [
+    "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql": {
+   "path": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+   "lines": 276,
+   "temporal": [
+    "if v_ultimo > now() - interval '20 hours' and not coalesce(p_force, false) then",
+    "where phase = 'fetch' and started_at > now() - interval '20 hours') then",
+    "where status = 'pending' and started_at <= now() - interval '50 minutes';",
+    "where status = 'pending' and started_at > now() - interval '50 minutes' order by id loop",
+    "where status = 'pending' and started_at > now() - interval '50 minutes') then"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql": {
+   "path": "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
+   "lines": 38,
+   "uses_service_role": true
+  },
+  "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql": {
+   "path": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+   "lines": 1641,
+   "status_values": [
+    {
+     "field": "status",
+     "value": "approved",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "admin",
+    "supervisor"
+   ],
+   "rule_comments": [
+    "into v_regras from public.quote_commercial_rules limit 1;"
+   ],
+   "uses_service_role": true
+  },
   "supabase/cron/cron-config.sql": {
    "path": "supabase/cron/cron-config.sql",
    "lines": 127,
@@ -700972,10 +703290,24 @@
   }
  },
  "git": {
-  "sha": "67c3b7b2d01981f3b2988d771d9ef5de648c89af",
+  "sha": "1dd31f2942fe897d5de634e36e4af7c14b46d431",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1dd31f2",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)",
+    "files": [
+     "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
+     "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
+     "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
+     "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
+     "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+     "supabase/arquivo/banco-orcamento-20261231/LEIA.md"
+    ]
+   },
    {
     "sha": "67c3b7b",
     "date": "2026-12-31",
@@ -701497,17 +703829,6 @@
     "subject": "fix(ci): re-semeia a linha-sentinela da esteira no replay do drift (#6132)",
     "files": [
      "scripts/drift-baseline.mjs"
-    ]
-   },
-   {
-    "sha": "f68cdd0",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): PR não faz login real nas suítes que faltavam (#6117)",
-    "files": [
-     ".github/workflows/e2e-color-swatch-grid.yml",
-     ".github/workflows/e2e-critical-flows.yml",
-     ".github/workflows/e2e-discount-approval.yml"
     ]
    }
   ],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "67c3b7b2d01981f3b2988d771d9ef5de648c89af",
+  "commit": "1dd31f2942fe897d5de634e36e4af7c14b46d431",
   "branch": "main",
-  "data_commit": "2026-12-31T06:18:22-03:00",
+  "data_commit": "2026-12-31T07:19:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1dd31f29",
+    "data": "2026-12-31",
+    "assunto": "chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)"
+   },
    {
     "sha": "67c3b7b2",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "0fb8e1cb",
     "data": "2026-12-30",
     "assunto": "fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)"
-   },
-   {
-    "sha": "de76ec75",
-    "data": "2026-12-29",
-    "assunto": "fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)"
    }
   ],
-  "arquivos_mudados_7d": 831,
+  "arquivos_mudados_7d": 837,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13404,
+  "arquivos_total": 13410,
   "arquivos_codigo": 6699,
   "linhas_codigo": 1215078,
   "rotas": 177,
@@ -331,7 +331,7 @@
   "testes": 3219,
   "workflows": 97,
   "scripts": 310,
-  "docs_md": 1762
+  "docs_md": 1763
  },
  "por_pasta": {
   ".github/scripts": {
