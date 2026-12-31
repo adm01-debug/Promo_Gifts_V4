@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f0cca6dd4475c8f97c2c6b868ddf8493c72d608f",
+  "commit": "96b0309ceb654172a7f4ba497279bd3b5bcdff49",
   "branch": "main",
-  "data_commit": "2026-12-31T01:35:19-03:00",
+  "data_commit": "2026-12-31T03:12:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "96b0309c",
+    "data": "2026-12-31",
+    "assunto": "fix(drift): mantem a versao 20261227100000 no repositorio sem corpo, para o E40 voltar a passar (#6168)"
+   },
    {
     "sha": "f0cca6dd",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "f68cdd04",
     "data": "2026-12-29",
     "assunto": "fix(e2e): PR não faz login real nas suítes que faltavam (#6117)"
-   },
-   {
-    "sha": "3888bb84",
-    "data": "2026-12-29",
-    "assunto": "fix(gate): E055 não pode falhar toda PR por token live inválido (#6116)"
    }
   ],
   "arquivos_mudados_7d": 822,
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13396,
+  "arquivos_total": 13397,
   "arquivos_codigo": 6697,
   "linhas_codigo": 1214908,
   "rotas": 177,
@@ -326,7 +326,7 @@
   "hooks": 805,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3487,
+  "migrations": 3488,
   "cron_jobs": 195,
   "testes": 3218,
   "workflows": 97,
