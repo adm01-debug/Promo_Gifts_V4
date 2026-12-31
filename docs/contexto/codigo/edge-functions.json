@@ -657,7 +657,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 1
+   "testes": 2
   },
   {
    "nome": "check-login",
@@ -1178,7 +1178,7 @@
    "nome": "crm-callback-alerts",
    "entrada": "supabase/functions/crm-callback-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 222,
+   "linhas": 271,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -1186,7 +1186,9 @@
    ],
    "tabelas": [
     "crm_callback_events",
-    "system_settings"
+    "system_settings",
+    "user_roles",
+    "workspace_notifications"
    ],
    "rpcs": [],
    "env": [
@@ -1208,7 +1210,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
-   "testes": 1
+   "testes": 2
   },
   {
    "nome": "crm-callback-reprocess",
@@ -1568,7 +1570,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "eventos-inbox",
@@ -1600,7 +1602,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "expert-chat",
@@ -3279,7 +3281,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "rate-limit-check",

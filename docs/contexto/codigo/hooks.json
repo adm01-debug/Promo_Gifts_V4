@@ -9871,8 +9871,9 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/quotes/QuoteSendToClientButton.tsx",
     "src/hooks/common/index.ts",
     "src/services/quoteService.ts"
    ],

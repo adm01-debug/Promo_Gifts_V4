@@ -3904,7 +3904,7 @@
     "sanitizeImportRow"
    ],
    "export_default": null,
-   "linhas": 292,
+   "linhas": 313,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -10339,7 +10339,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 103,
+   "usado_por": 104,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10360,6 +10360,7 @@
     "hooks/ui",
     "lib",
     "lib/db",
+    "lib/external-db",
     "pages/admin",
     "pages/bi",
     "pages/mockups",
@@ -11740,10 +11741,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "components/bi",
-    "components/products"
+    "components/products",
+    "components/quotes"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -12335,7 +12337,7 @@
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 635,
+   "linhas": 627,
    "tabelas": [
     "product_variants",
     "products",

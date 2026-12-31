@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c7dc67ec1d2c4c686254e45a82862acbc5802044` (2026-12-31T11:00:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `704faa89c16ddef1bdc590840ea811d2b7633057` (2026-12-31T18:18:53-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6219), SQL (4327), Markdown (1767), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (34)
+- linguagens: TypeScript (6224), SQL (4327), Markdown (1767), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (34)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13462 |
-| arquivos_codigo | 6733 |
-| linhas_codigo | 1216783 |
+| arquivos_total | 13467 |
+| arquivos_codigo | 6738 |
+| linhas_codigo | 1217277 |
 | rotas | 177 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 660 |
 | migrations | 3493 |
 | cron_jobs | 195 |
-| testes | 3219 |
+| testes | 3224 |
 | workflows | 97 |
 | scripts | 310 |
 | docs_md | 1767 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1121), src/pages (241), recovery/src-legacy (100)
 - hooks: src/hooks (457), recovery/src-legacy (196), src/components (90)
 - servicos_logica: src/lib (353), src/utils (35), src/services (26)
-- testes: tests/ (1172), co-localizado (__tests__) (1156), e2e/ (640)
+- testes: tests/ (1176), co-localizado (__tests__) (1156), e2e/ (640)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (8), scripts/replay-migration-chain (8)
@@ -410,7 +410,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `connections-hub-audit` — tabelas: webhook_deliveries; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `contract-check` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `cors-audit` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `crm-callback-alerts` (verify_jwt=false) — tabelas: crm_callback_events, system_settings; chamada por 0 arquivo(s) do front, por SQL/cron
+- `crm-callback-alerts` (verify_jwt=false) — tabelas: crm_callback_events, system_settings, user_roles, workspace_notifications; chamada por 0 arquivo(s) do front, por SQL/cron
 - `crm-callback-reprocess` (verify_jwt=false) — tabelas: crm_callback_events, user_roles; chamada por 1 arquivo(s) do front
 - `crm-db-bridge` (verify_jwt=false) — tabelas: companies, crm_seller_identity_links, quotes, user_roles, users; chamada por 2 arquivo(s) do front
 - `detect-new-device` — tabelas: device_login_notifications, user_known_devices, workspace_notifications; chamada por 1 arquivo(s) do front
@@ -726,25 +726,25 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59632 nós · 101964 arestas · 3334 comunidades · grafo do commit `c7dc67ec`
-- comunidades maiores: vitest (1167), ref_components (917), ref_integrations (759), @tanstack/react-query (547), react-router-dom (514), ref_node_fs (493), ref_node_child_process (491), ref_hooks (468), react (458), ref_types (447), sonner (436), gotoAndSettle (384)
+- 59651 nós · 102011 arestas · 3282 comunidades · grafo do commit `704faa89`
+- comunidades maiores: ref_components (1131), ref_hooks (771), vitest (755), ref_integrations (748), react (541), ref_node_fs (494), react-router-dom (486), @tanstack/react-query (464), ref_node_child_process (460), ref_types (439), sonner (415), ref_utils (375)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (87)
+- supabase/MIGRATIONS_SYNC_LOG.md (82)
 - package.json (28)
 - package-lock.json (25)
 - docs/coordenacao/conflitos-semanticos.md (14)
-- audit/supabase-reference-catalog.temporary.json (12)
+- audit/supabase-reference-catalog.temporary.json (13)
 - src/integrations/supabase/types.ts (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (11)
 - src/lib/rbac/route-matrix.ts (11)
 - src/routes/lazy-pages.ts (9)
 - CHANGELOG.md (8)
 - scripts/automation.config.json (8)
+- src/pages/quotes/QuoteViewPage.tsx (8)
 - supabase/functions/_shared/edge-authz-manifest.ts (8)
-- src/pages/quotes/QuoteViewPage.tsx (7)
 - src/routes/public-routes.tsx (7)
 - supabase/baseline/20261224231000_cron_jobs.json (7)
 
@@ -1357,6 +1357,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
 
 ## Últimos commits
+- 2026-12-31 `704faa89` chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)
+- 2026-12-31 `cc307521` fix(edge): falha no retorno do Champions avisa no sino (#6184)
+- 2026-12-31 `a754be8a` fix(products): importação em massa volta a gravar o preço de custo (#6202)
+- 2026-12-31 `635173e8` fix(quotes): limites de desconto volta a funcionar e o selo de margem para de enganar (#6205)
+- 2026-12-31 `cc792fd6` fix(quotes): "Enviar ao cliente" volta a mandar o orçamento, não só registrar (#6204)
+- 2026-12-31 `f916278e` fix(docs): relatório de branches não cita mais caminho de migration inexistente (#6195)
 - 2026-12-31 `c7dc67ec` fix(security): lista de policies acompanha a regra que está em produção (#6189)
 - 2026-12-31 `74be004d` chore(docs): relatório da auditoria de branches de 31/12 (#6188)
 - 2026-12-31 `68253eba` fix(garimpo): leva a #6119 para a main de hoje e dispara o CI (modulos classe C da #5541) (#6179)
@@ -1366,12 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `c9f96882` chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)
 - 2026-12-31 `15276950` chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)
 - 2026-12-31 `cd4bb4a2` chore(db): arquiva as duas migrations do lote 2 que mudam hash e trancam pessoas (#6175)
-- 2026-12-31 `1dd31f29` chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)
-- 2026-12-31 `67c3b7b2` feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)
-- 2026-12-31 `17ba768a` fix(tests): remove as duas copias duplicadas do teste de validade do orcamento (#6170)
-- 2026-12-31 `6c22687e` fix(db): fn_custos_visiveis nao libera custo para quem chega pela API (#6163)
-- 2026-12-31 `d772c19f` fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)
-- 2026-12-31 `3e24997e` fix(db): versiona as 3 views que so existiam no banco (drift) (#6162)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

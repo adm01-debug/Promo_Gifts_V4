@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c7dc67ec1d2c4c686254e45a82862acbc5802044",
+  "sha": "704faa89c16ddef1bdc590840ea811d2b7633057",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 17:17 UTC",
-  "files_total": 13395,
-  "code_files": 11057,
-  "code_lines": 1580087
+  "generated_at": "2026-12-31 21:56 UTC",
+  "files_total": 13400,
+  "code_files": 11062,
+  "code_lines": 1580581
  },
  "version": "1.3.2",
- "facts_hash": "363c010d545c94f0",
+ "facts_hash": "3939f833dc3f065a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,7 +1216,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4327,
-   ".ts": 3766,
+   ".ts": 3771,
    ".tsx": 2453,
    ".mjs": 478,
    ".py": 34,
@@ -185999,6 +185999,7 @@
     "file": "tests/pages/ProductDetailHero.priceFreshness.test.tsx",
     "component": "ProductDetailHero.priceFreshness.test",
     "tables_transitive": [
+     "...",
      "categories",
      "kill_switch_hits",
      "system_kill_switches",
@@ -186008,10 +186009,11 @@
      "crm-db-bridge"
     ],
     "rpc_transitive": [
+     "fn_my_rpc",
      "fn_should_apply_kill_switch",
      "record_platform_failure"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "",
@@ -188675,7 +188677,8 @@
      "crm_callback_events",
      "integration_credentials",
      "system_settings",
-     "user_roles"
+     "user_roles",
+     "workspace_notifications"
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -188685,6 +188688,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
+     " };\n  if (severity !== ",
      "invalid_sentry_dsn"
     ],
     "side_effects": [],
@@ -199043,7 +199047,7 @@
   {
    "module": "src/components",
    "files": 1805,
-   "lines": 336320,
+   "lines": 336560,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -199771,7 +199775,7 @@
   {
    "module": "src/lib",
    "files": 579,
-   "lines": 83640,
+   "lines": 83677,
    "tables": [
     "...",
     "categories",
@@ -199984,7 +199988,7 @@
   {
    "module": "src/pages",
    "files": 490,
-   "lines": 102365,
+   "lines": 102410,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -200251,7 +200255,7 @@
   {
    "module": "src/services",
    "files": 55,
-   "lines": 8603,
+   "lines": 8595,
    "tables": [
     "business_calendar",
     "consent_logs",
@@ -200807,8 +200811,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 352,
-   "lines": 62246,
+   "files": 353,
+   "lines": 62375,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -201343,8 +201347,8 @@
   },
   {
    "module": "tests",
-   "files": 1250,
-   "lines": 198321,
+   "files": 1254,
+   "lines": 198372,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -204308,6 +204312,7 @@
      "supabase/functions/_shared/dispatcher-auth.ts",
      "supabase/functions/connection-tester/index.ts",
      "supabase/functions/connections-health-check/index.ts",
+     "supabase/functions/crm-callback-alerts/index.ts",
      "supabase/functions/crm-callback-reprocess/index.ts",
      "supabase/functions/crm-db-bridge/index.ts",
      "supabase/functions/external-db-inspect/index.ts",
@@ -204601,6 +204606,7 @@
      "supabase/functions/collections-watcher/index.ts",
      "supabase/functions/comparison-price-watcher/index.ts",
      "supabase/functions/connections-health-check/index.ts",
+     "supabase/functions/crm-callback-alerts/index.ts",
      "supabase/functions/favorites-watcher/index.ts",
      "supabase/functions/send-digest/index.ts",
      "supabase/functions/send-notification/index.ts",
@@ -204616,6 +204622,7 @@
      "src/hooks/ui/useWorkspaceNotifications.tsx"
     ],
     "upsert": [
+     "supabase/functions/crm-callback-alerts/index.ts",
      "supabase/functions/send-notification/index.ts"
     ]
    },
@@ -206055,13 +206062,8 @@
     "seller_id"
    ],
    "seller_discount_limits": [
-    "approval_required_above",
-    "approval_required_above_amount",
     "id",
-    "max_discount_percent",
-    "notes",
-    "user_id",
-    "uses_default"
+    "user_id"
    ],
    "shipping_boxes": [
     "deleted_at",
@@ -210532,23 +210534,7 @@
    },
    {
     "table": "seller_discount_limits",
-    "column": "approval_required_above"
-   },
-   {
-    "table": "seller_discount_limits",
-    "column": "approval_required_above_amount"
-   },
-   {
-    "table": "seller_discount_limits",
     "column": "id"
-   },
-   {
-    "table": "seller_discount_limits",
-    "column": "notes"
-   },
-   {
-    "table": "seller_discount_limits",
-    "column": "uses_default"
    },
    {
     "table": "product_kit_components",
@@ -220138,7 +220124,11 @@
    },
    {
     "file": "src/components/quotes/QuoteSendToClientButton.tsx",
-    "msg": "Não foi possível registrar o envio."
+    "msg": "O e-mail não saiu. Confira o endereço do cliente e tente de novo."
+   },
+   {
+    "file": "src/components/quotes/QuoteSendToClientButton.tsx",
+    "msg": "O navegador bloqueou a janela do WhatsApp. Libere pop-ups e tente de novo."
    },
    {
     "file": "src/components/quotes/QuoteTemplateSelector.tsx",
@@ -222999,6 +222989,10 @@
    {
     "file": "supabase/functions/collections-watcher/notification-insert.contract_test.ts",
     "msg": "esperava rejeição"
+   },
+   {
+    "file": "supabase/functions/crm-callback-alerts/index.ts",
+    "msg": " };\n  if (severity !== "
    },
    {
     "file": "supabase/functions/crm-callback-alerts/index.ts",
@@ -226361,6 +226355,10 @@
     "text": "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */"
    },
    {
+    "file": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+    "text": "Só com markup: aqui o selo compara descontos; sem markup leria desconto como margem. */}"
+   },
+   {
     "file": "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
     "text": "* Botão exibido quando o desconto do orçamento passa da alçada máxima do vendedor"
    },
@@ -226391,6 +226389,10 @@
    {
     "file": "src/components/quotes/QuoteRowApproveItem.tsx",
     "text": "permissão efetiva continua sendo a do banco: a lista não cria regra nova"
+   },
+   {
+    "file": "src/components/quotes/QuoteSendToClientButton.tsx",
+    "text": "Status primeiro: se o banco barrar (desconto, pedido mínimo), nada chega ao cliente."
    },
    {
     "file": "src/components/quotes/QuoteStalePriceFilter.tsx",
@@ -230038,7 +230040,7 @@
    },
    {
     "file": "src/pages/admin/SellerDiscountLimitRow.tsx",
-    "text": "* Volta o vendedor ao desconto padrão geral. */"
+    "text": "* Volta o vendedor ao desconto padrão geral; ausente quando não há regra geral no banco. */"
    },
    {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
@@ -230051,6 +230053,10 @@
    {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
     "text": "• Painel de requisições recentes que excederam o limite"
+   },
+   {
+    "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
+    "text": "GUARD: a regra geral e a coluna `uses_default` nascem juntas (20270103100000); sem elas a tela segue."
    },
    {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
@@ -231531,6 +231537,10 @@
    {
     "file": "supabase/functions/contract-check/index.ts",
     "text": "E026: endpoint de teste deve existir via migration, não provisionado em runtime"
+   },
+   {
+    "file": "supabase/functions/crm-callback-alerts/index.ts",
+    "text": "4) avisar no sino. Falha aqui vira erro 500: alerta que não avisa não pode parecer certo."
    },
    {
     "file": "supabase/functions/crm-db-bridge/index.ts",
@@ -257743,6 +257753,11 @@
     "value": "'__none__'"
    },
    {
+    "file": "src/components/quotes/QuoteSendToClientButton.tsx",
+    "name": "MAX_ITENS_NA_MENSAGEM",
+    "value": "15"
+   },
+   {
     "file": "src/components/quotes/QuotesConfigurableList.tsx",
     "name": "PAGE_SIZE",
     "value": "25"
@@ -266435,6 +266450,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/quotes/QuoteSendToClientButton.tsx",
+    "field": "status",
+    "value": "pending",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/QuoteSendToClientButton.tsx",
+    "field": "status",
+    "value": "pending",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/quotes/QuoteStatusTimeline.tsx",
     "field": "status",
     "value": "pending_approval",
@@ -272789,12 +272816,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/services/quoteService.ts",
-    "field": "status",
-    "value": "sent",
-    "kind": "compara"
-   },
-   {
     "file": "src/types/canvas-confetti.d.ts",
     "field": "type",
     "value": "bitmap",
@@ -274017,6 +274038,12 @@
     "field": "type",
     "value": "event",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/crm-callback-alerts/index.ts",
+    "field": "role",
+    "value": "admin",
+    "kind": "filtra"
    },
    {
     "file": "supabase/functions/crm-callback-reprocess/index.ts",
@@ -309306,23 +309333,39 @@
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-    "name": "QuoteSendToClientButton — registra o envio ao cliente"
+    "name": "QuoteSendToClientButton"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-    "name": "oferece WhatsApp e e-mail em %s"
+    "name": "não aparece em %s"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-    "name": "não aparece em rascunho"
+    "name": "abre o Zapp com a mensagem pronta, manda o e-mail e registra os dois canais"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-    "name": "registra o envio pelo WhatsApp e avisa o sucesso"
+    "name": "muda o status sem o e-mail automático, que sairia repetido ou sem ter sido pedido"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-    "name": "mostra o erro e não avisa sucesso quando o banco recusa"
+    "name": "reenvio não mexe no status"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    "name": "trava do banco: nada chega ao cliente e nada é registrado"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    "name": "e-mail que falha não é registrado como enviado"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    "name": "registro que falha depois do envio diz que a mensagem saiu e fecha a janela"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+    "name": "pop-up bloqueado: avisa e não muda nada"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteStatusTimeline.states.test.tsx",
@@ -326586,11 +326629,15 @@
    },
    {
     "file": "src/lib/external-db/batch-import.write.test.ts",
-    "name": "upsert grava o custo na linha e nunca apaga o custo de linha sem custo"
+    "name": "upsert manda o custo pela RPC e nunca apaga o custo de linha sem custo"
    },
    {
     "file": "src/lib/external-db/batch-import.write.test.ts",
     "name": "insert mantém o custo na linha"
+   },
+   {
+    "file": "src/lib/external-db/batch-import.write.test.ts",
+    "name": "avisa quando o custo não é gravado"
    },
    {
     "file": "src/lib/external-db/batch-import.write.test.ts",
@@ -335851,6 +335898,14 @@
    {
     "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
     "name": "envia approval_required_above_amount = null quando o campo em reais é esvaziado"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "sem a regra geral no banco: lista carrega, salva sem uses_default e não oferece o padrão"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "com a regra geral no banco: "
    },
    {
     "file": "src/pages/admin/ai-usage/__tests__/AiOrphanPanels.test.tsx",
@@ -346499,6 +346554,10 @@
    {
     "file": "supabase/functions/connections-auto-test/processBatch.generic.test.ts",
     "name": "processBatch: aceita Database tipado com schema "
+   },
+   {
+    "file": "supabase/functions/crm-callback-alerts/index.test.ts",
+    "name": "aviso: um por hora e gravidade, sem dado de cliente"
    },
    {
     "file": "supabase/functions/crm-db-bridge/breaker-status.test.ts",
@@ -387162,7 +387221,7 @@
    },
    {
     "file": "tests/scripts/fuzz-testing.test.mjs",
-    "name": "serializa e valida os 920 payloads em dry-run"
+    "name": "serializa e valida os 889 payloads em dry-run"
    },
    {
     "file": "tests/scripts/fuzz-testing.test.mjs",
@@ -387930,7 +387989,7 @@
    },
    {
     "file": "tests/scripts/live-gates-credentials.test.mjs",
-    "name": "com credencial e API fora do ar (500): inconclusivo"
+    "name": "com credencial e API fora do ar (500): estático; com REQUIRE_LIVE, inconclusivo"
    },
    {
     "file": "tests/scripts/load-tests-status-codes.test.mjs",
@@ -442545,6 +442604,7 @@
       "compara:src/components/admin/discontinued/DiscontinuedTable.tsx",
       "compara:src/components/dashboard/MyDiscountRequestsWidget.tsx",
       "compara:src/components/dashboard/QuickActionsPanel.tsx",
+      "compara:src/components/quotes/QuoteSendToClientButton.tsx",
       "compara:src/components/quotes/QuotesStatusChips.tsx",
       "compara:src/hooks/auth/usePasswordResetRequests.ts",
       "compara:src/lib/inventory/future-stock-stats.ts",
@@ -442659,7 +442719,6 @@
       "compara:src/components/dashboard/QuickActionsPanel.tsx",
       "compara:src/components/quotes/QuoteViewActionsMenu.tsx",
       "compara:src/components/quotes/QuotesStatusChips.tsx",
-      "compara:src/services/quoteService.ts",
       "compara:supabase/functions/expert-chat/index.ts",
       "compara:supabase/functions/quote-sync-promo-champions/index.ts",
       "escreve:recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts",
@@ -443277,7 +443336,8 @@
       "escreve:src/contexts/OrganizationContext.tsx",
       "escreve:src/lib/rbac/route-matrix.ts",
       "filtra:recovery/src-legacy/src/hooks/useDiscountApproval.ts",
-      "filtra:supabase/functions/connections-health-check/index.ts"
+      "filtra:supabase/functions/connections-health-check/index.ts",
+      "filtra:supabase/functions/crm-callback-alerts/index.ts"
      ],
      "user": [
       "compara:src/components/ai/AIChat.tsx",
@@ -451556,6 +451616,7 @@
    "supabase/functions/connections-health-check/index.ts",
    "supabase/functions/connections-hub-audit/index.ts",
    "supabase/functions/contract-check/index.ts",
+   "supabase/functions/crm-callback-alerts/index.test.ts",
    "supabase/functions/crm-callback-alerts/index.ts",
    "supabase/functions/crm-callback-reprocess/index.ts",
    "supabase/functions/crm-db-bridge/creds_health.test.ts",
@@ -526242,27 +526303,7 @@
    },
    {
     "kind": "coluna",
-    "msg": "coluna `approval_required_above` usada no código não existe no schema de `seller_discount_limits`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `approval_required_above_amount` usada no código não existe no schema de `seller_discount_limits`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
     "msg": "coluna `id` usada no código não existe no schema de `seller_discount_limits`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `notes` usada no código não existe no schema de `seller_discount_limits`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `uses_default` usada no código não existe no schema de `seller_discount_limits`",
     "where": []
    },
    {
@@ -579739,7 +579780,7 @@
   },
   "src/components/mockup/__tests__/ArtFileUpload.test.tsx": {
    "path": "src/components/mockup/__tests__/ArtFileUpload.test.tsx",
-   "lines": 170,
+   "lines": 171,
    "is_test": true,
    "tests": [
     "validateArtFile (original de arte)",
@@ -585146,7 +585187,7 @@
    "lines": 137,
    "is_test": true,
    "rule_comments": [
-    "Preço sem quantidade (cost_price_2) não pode virar faixa."
+    "Preço sem quantidade (sale_price_2) não pode virar faixa."
    ],
    "tests": [
     "QuantityCalculator — botão ",
@@ -586007,12 +586048,13 @@
   },
   "src/components/quotes/QuoteBuilderSummaryPricing.tsx": {
    "path": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-   "lines": 324,
+   "lines": 327,
    "exports": [
     "function QuoteBuilderSummaryPricing"
    ],
    "rule_comments": [
-    "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */"
+    "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */",
+    "Só com markup: aqui o selo compara descontos; sem markup leria desconto como margem. */}"
    ],
    "percents": [
     "5 = 5%."
@@ -586343,14 +586385,36 @@
   },
   "src/components/quotes/QuoteSendToClientButton.tsx": {
    "path": "src/components/quotes/QuoteSendToClientButton.tsx",
-   "lines": 72,
+   "lines": 227,
    "exports": [
     "function QuoteSendToClientButton"
    ],
    "errors": [
-    "Não foi possível registrar o envio."
+    "O e-mail não saiu. Confira o endereço do cliente e tente de novo.",
+    "O navegador bloqueou a janela do WhatsApp. Libere pop-ups e tente de novo."
    ],
-   "doc": "\"Enviar ao cliente\": registra o envio do orçamento (WhatsApp ou e-mail) pela RPC registrar_envio_orcamento e leva o status para \"sent\". Não gera link público — o anexo e a mensagem vão pelo canal escolhido. O aviso orcamento.enviado@1 só sai quando Champions e Singu publicarem a URL e ligarem o dest …"
+   "params": [
+    {
+     "name": "MAX_ITENS_NA_MENSAGEM",
+     "value": "15"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "Status primeiro: se o banco barrar (desconto, pedido mínimo), nada chega ao cliente."
+   ],
+   "doc": "\"Enviar ao cliente\": manda o orçamento por WhatsApp (Zapp, com a mensagem pronta), por e-mail ou pelos dois, e registra cada canal que saiu (`registrar_envio_orcamento`). Não gera link público. Validade e cadência de follow-up entram quando `enviar_orcamento_ao_cliente` (migration 20270103110000) es …"
   },
   "src/components/quotes/QuoteStalePriceFilter.tsx": {
    "path": "src/components/quotes/QuoteStalePriceFilter.tsx",
@@ -586398,7 +586462,7 @@
   },
   "src/components/quotes/QuoteTemplateForm.tsx": {
    "path": "src/components/quotes/QuoteTemplateForm.tsx",
-   "lines": 313,
+   "lines": 314,
    "exports": [
     "function QuoteTemplateForm"
    ],
@@ -586490,7 +586554,7 @@
   },
   "src/components/quotes/QuoteValidityDaysField.tsx": {
    "path": "src/components/quotes/QuoteValidityDaysField.tsx",
-   "lines": 48,
+   "lines": 51,
    "exports": [
     "function QuoteValidityDaysField"
    ],
@@ -587588,14 +587652,18 @@
   },
   "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-   "lines": 62,
+   "lines": 132,
    "is_test": true,
    "tests": [
-    "QuoteSendToClientButton — registra o envio ao cliente",
-    "oferece WhatsApp e e-mail em %s",
-    "não aparece em rascunho",
-    "registra o envio pelo WhatsApp e avisa o sucesso",
-    "mostra o erro e não avisa sucesso quando o banco recusa"
+    "QuoteSendToClientButton",
+    "não aparece em %s",
+    "abre o Zapp com a mensagem pronta, manda o e-mail e registra os dois canais",
+    "muda o status sem o e-mail automático, que sairia repetido ou sem ter sido pedido",
+    "reenvio não mexe no status",
+    "trava do banco: nada chega ao cliente e nada é registrado",
+    "e-mail que falha não é registrado como enviado",
+    "registro que falha depois do envio diz que a mensagem saiu e fecha a janela",
+    "pop-up bloqueado: avisa e não muda nada"
    ]
   },
   "src/components/quotes/__tests__/QuoteStatusTimeline.states.test.tsx": {
@@ -589067,7 +589135,7 @@
   },
   "src/components/search/__tests__/VisualSearchButton.test.tsx": {
    "path": "src/components/search/__tests__/VisualSearchButton.test.tsx",
-   "lines": 113,
+   "lines": 120,
    "is_test": true,
    "tests": [
     "VisualSearchButton",
@@ -619628,7 +619696,7 @@
   },
   "src/lib/external-db/batch-import.ts": {
    "path": "src/lib/external-db/batch-import.ts",
-   "lines": 292,
+   "lines": 313,
    "exports": [
     "type ImportMode",
     "interface ImportRow",
@@ -619669,7 +619737,7 @@
   },
   "src/lib/external-db/batch-import.write.test.ts": {
    "path": "src/lib/external-db/batch-import.write.test.ts",
-   "lines": 204,
+   "lines": 220,
    "is_test": true,
    "params": [
     {
@@ -619686,8 +619754,9 @@
     "executeBatchImport",
     "injects organization_id and folds phantom image_url into primary_image_url (insert mode)",
     "uses the real upsert op with onConflict=sku in upsert mode (and still sets org)",
-    "upsert grava o custo na linha e nunca apaga o custo de linha sem custo",
+    "upsert manda o custo pela RPC e nunca apaga o custo de linha sem custo",
     "insert mantém o custo na linha",
+    "avisa quando o custo não é gravado",
     "does not overwrite an explicit primary_image_url with image_url",
     "lote misto: linhas com e sem ships_separately saem em pedidos de chaves iguais, na ordem da planilha",
     "planilha alternada de 51 linhas: nada perdido nem duplicado e faixa de erro exata",
@@ -631881,13 +631950,13 @@
    "rule_comments": [
     "* Linha de edição de alçada de desconto de um vendedor.",
     "abaixo do limite de tamanho do repositório.",
-    "* Volta o vendedor ao desconto padrão geral. */"
+    "* Volta o vendedor ao desconto padrão geral; ausente quando não há regra geral no banco. */"
    ],
    "doc": "Linha de edição de alçada de desconto de um vendedor. Extraída de SellerDiscountLimitsAdminPage para manter o arquivo da página abaixo do limite de tamanho do repositório. `max_discount_percent` = a partir daqui o orçamento exige aprovação do gestor. `approval_required_above` = alçada máxima; acima …"
   },
   "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": {
    "path": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-   "lines": 501,
+   "lines": 500,
    "exports": [
     "function SellerDiscountLimitsAdminPage"
    ],
@@ -631928,14 +631997,6 @@
      "is_active",
      "role",
      "user_id"
-    ],
-    "seller_discount_limits": [
-     "approval_required_above",
-     "approval_required_above_amount",
-     "max_discount_percent",
-     "notes",
-     "user_id",
-     "uses_default"
     ],
     "discount_approval_requests": [
      "created_at",
@@ -631987,6 +632048,7 @@
     "• Header + regras gerais (desconto padrão, pedido mínimo) e como o limite afeta o fluxo",
     "• Tabela de vendedores: limite editável, notas, métricas de impacto (pendentes/aprovadas/negadas)",
     "• Painel de requisições recentes que excederam o limite",
+    "GUARD: a regra geral e a coluna `uses_default` nascem juntas (20270103100000); sem elas a tela segue.",
     "---------- Requisições recentes que excederam limite ----------",
     "---------- Mutation: salvar limite + notas ----------",
     "Mesmo limite lido pelo builder de orçamento (useSellerDiscountLimits)."
@@ -632490,7 +632552,7 @@
   },
   "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx": {
    "path": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
-   "lines": 153,
+   "lines": 198,
    "is_test": true,
    "rule_comments": [
     "Cobre: o campo aparece com o valor do banco, é salvo junto com o limite e é",
@@ -632504,7 +632566,9 @@
     "envia approval_required_above = null quando o campo é esvaziado",
     "mostra a alçada em reais com o valor gravado no banco",
     "salva a alçada em reais junto com o limite percentual",
-    "envia approval_required_above_amount = null quando o campo em reais é esvaziado"
+    "envia approval_required_above_amount = null quando o campo em reais é esvaziado",
+    "sem a regra geral no banco: lista carrega, salva sem uses_default e não oferece o padrão",
+    "com a regra geral no banco: "
    ]
   },
   "src/pages/admin/ai-usage/AiCharts.tsx": {
@@ -634023,7 +634087,7 @@
   },
   "src/pages/crm/__tests__/CrmDealsPage.test.tsx": {
    "path": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
-   "lines": 183,
+   "lines": 184,
    "is_test": true,
    "routes": [
     {
@@ -642329,7 +642393,7 @@
   },
   "src/services/quoteService.ts": {
    "path": "src/services/quoteService.ts",
-   "lines": 635,
+   "lines": 627,
    "exports": [
     "const quoteService"
    ],
@@ -642566,11 +642630,6 @@
     {
      "field": "status",
      "value": "pending_approval",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "sent",
      "kind": "compara"
     }
    ],
@@ -652483,9 +652542,25 @@
     }
    ]
   },
+  "supabase/functions/crm-callback-alerts/index.test.ts": {
+   "path": "supabase/functions/crm-callback-alerts/index.test.ts",
+   "lines": 80,
+   "is_test": true,
+   "errors": [
+    " });\n    assertEquals(s.bell.length, 0);\n  } finally { s.restore(); }\n} });\n\nDeno.test({ name: "
+   ],
+   "tests": [
+    "aviso: um por hora e gravidade, sem dado de cliente"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/crm-callback-alerts/index.ts": {
    "path": "supabase/functions/crm-callback-alerts/index.ts",
-   "lines": 222,
+   "lines": 271,
+   "exports": [
+    "function bellRows",
+    "function handler"
+   ],
    "tables": [
     {
      "table": "system_settings",
@@ -652494,6 +652569,14 @@
     {
      "table": "crm_callback_events",
      "op": "select"
+    },
+    {
+     "table": "user_roles",
+     "op": "select"
+    },
+    {
+     "table": "workspace_notifications",
+     "op": "select,upsert"
     }
    ],
    "table_cols": {
@@ -652504,6 +652587,13 @@
     "crm_callback_events": [
      "received_at",
      "result"
+    ],
+    "user_roles": [
+     "role",
+     "user_id"
+    ],
+    "workspace_notifications": [
+     "id"
     ]
    },
    "env": [
@@ -652511,6 +652601,7 @@
     "SUPABASE_URL"
    ],
    "errors": [
+    " };\n  if (severity !== ",
     "invalid_sentry_dsn"
    ],
    "status_values": [
@@ -652518,7 +652609,15 @@
      "field": "type",
      "value": "event",
      "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "admin",
+     "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "4) avisar no sino. Falha aqui vira erro 500: alerta que não avisa não pode parecer certo."
    ],
    "uses_service_role": true
   },
@@ -681968,7 +682067,7 @@
   },
   "tests/components/QuoteBuilderSummaryColumn.confirmAll.test.tsx": {
    "path": "tests/components/QuoteBuilderSummaryColumn.confirmAll.test.tsx",
-   "lines": 235,
+   "lines": 238,
    "is_test": true,
    "rule_comments": [
     "marca apenas itens cujo preço esteja em estado de alerta (aging/stale) e",
@@ -681988,7 +682087,7 @@
   },
   "tests/components/QuoteBuilderSummaryColumn.staleFilter.test.tsx": {
    "path": "tests/components/QuoteBuilderSummaryColumn.staleFilter.test.tsx",
-   "lines": 203,
+   "lines": 206,
    "is_test": true,
    "rule_comments": [
     "*  1. O contador (badge ao lado do chip) considera APENAS itens com",
@@ -682006,7 +682105,7 @@
   },
   "tests/components/QuoteBuilderSummaryColumn.staleReactivity.test.tsx": {
    "path": "tests/components/QuoteBuilderSummaryColumn.staleReactivity.test.tsx",
-   "lines": 216,
+   "lines": 220,
    "is_test": true,
    "rule_comments": [
     "- Quando o filtro \"mostrar apenas stale\" estava ativo e a contagem",
@@ -689718,6 +689817,12 @@
    "is_test": true,
    "doc": "Integração LIVE — categories-api Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
+  "tests/edge-functions/live/champions-cadencias.test.ts": {
+   "path": "tests/edge-functions/live/champions-cadencias.test.ts",
+   "lines": 10,
+   "is_test": true,
+   "doc": "Integração LIVE — champions-cadencias Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
+  },
   "tests/edge-functions/live/check-login.test.ts": {
    "path": "tests/edge-functions/live/check-login.test.ts",
    "lines": 10,
@@ -689928,6 +690033,18 @@
    "lines": 12,
    "is_test": true,
    "doc": "Integração LIVE — ema-pipeline-health. O descritor padrão valida CORS e a fronteira JWT/dev sem executar operações mutantes. O caminho positivo é coberto por contrato hermético e só será classificado como live-pass quando houver credencial dev de teste."
+  },
+  "tests/edge-functions/live/eventos-despachante.test.ts": {
+   "path": "tests/edge-functions/live/eventos-despachante.test.ts",
+   "lines": 10,
+   "is_test": true,
+   "doc": "Integração LIVE — eventos-despachante Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
+  },
+  "tests/edge-functions/live/eventos-inbox.test.ts": {
+   "path": "tests/edge-functions/live/eventos-inbox.test.ts",
+   "lines": 10,
+   "is_test": true,
+   "doc": "Integração LIVE — eventos-inbox Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
   "tests/edge-functions/live/expert-chat.test.ts": {
    "path": "tests/edge-functions/live/expert-chat.test.ts",
@@ -690244,6 +690361,12 @@
    "lines": 10,
    "is_test": true,
    "doc": "Integração LIVE — quote-sync-promo-champions Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
+  },
+  "tests/edge-functions/live/quotes-lifecycle.test.ts": {
+   "path": "tests/edge-functions/live/quotes-lifecycle.test.ts",
+   "lines": 10,
+   "is_test": true,
+   "doc": "Integração LIVE — quotes-lifecycle Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
   "tests/edge-functions/live/rate-limit-check.test.ts": {
    "path": "tests/edge-functions/live/rate-limit-check.test.ts",
@@ -697326,7 +697449,7 @@
     "* 1) Rascunho de orçamento entra no estado da tela SEM validação de schema."
    ],
    "temporal": [
-    "const validUntil = format(addDays(startOfDay(new Date()), 15), 'yyyy-MM-dd');"
+    "const validUntil = format(addDays(startOfDay(new Date()), 7), 'yyyy-MM-dd');"
    ],
    "tests": [
     "legacy QuoteBuilder — fiação que permanece na página",
@@ -700959,7 +701082,7 @@
    "tests": [
     "fuzz-testing",
     "usa a mesma serialização no dry-run e nas requests reais",
-    "serializa e valida os 920 payloads em dry-run",
+    "serializa e valida os 889 payloads em dry-run",
     "bloqueia fuzz live em produção sem autorização explícita"
    ],
    "uses_service_role": true
@@ -701467,7 +701590,7 @@
   },
   "tests/scripts/live-gates-credentials.test.mjs": {
    "path": "tests/scripts/live-gates-credentials.test.mjs",
-   "lines": 110,
+   "lines": 111,
    "is_test": true,
    "env": [
     "MOCK_CALLS",
@@ -701486,7 +701609,7 @@
     "sem credencial: continua estático",
     "com credencial: migration aplicada há >24h sem recibo reprova",
     "com credencial e nenhuma migration pendente de recibo: passa",
-    "com credencial e API fora do ar (500): inconclusivo"
+    "com credencial e API fora do ar (500): estático; com REQUIRE_LIVE, inconclusivo"
    ],
    "uses_service_role": true
   },
@@ -706507,10 +706630,109 @@
   }
  },
  "git": {
-  "sha": "c7dc67ec1d2c4c686254e45a82862acbc5802044",
+  "sha": "704faa89c16ddef1bdc590840ea811d2b7633057",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "704faa8",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)",
+    "files": [
+     "docs/security/ALLOWLISTS_MEMORY.md",
+     "src/components/cart/__tests__/PopoverQtyInput.fastcheck.test.ts",
+     "src/components/freight-plan/__tests__/FreightPlanCard.test.tsx",
+     "src/components/mockup/__tests__/ArtFileUpload.test.tsx",
+     "src/components/products/__tests__/InlinePriceCalculator.race.test.tsx",
+     "src/components/products/inline-price/__tests__/QuantityCalculator.addToQuote.test.tsx",
+     "src/components/quotes/__tests__/__snapshots__/NegotiationMarkupCard.visualA11y.test.tsx.snap",
+     "src/components/search/__tests__/VisualSearchButton.test.tsx",
+     "src/components/shared/__tests__/Clickable.fuzz.test.tsx",
+     "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
+     "src/lib/telemetry/__tests__/restoreTelemetry.fuzz.test.ts",
+     "src/pages/admin/MfaPendenciasPage.tsx",
+     "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+     "src/pages/magazine/__tests__/pagination.property.test.ts",
+     "src/pages/products/seller-carts/__tests__/undoCopy.exhaustive.fuzz.test.ts",
+     "src/pages/quotes/__tests__/useQuotesListPage.expiring.test.ts",
+     "src/pages/quotes/__tests__/useQuotesListPage.fuzz.test.ts",
+     "src/tests/B2BProductDetailFlow.test.tsx",
+     "src/utils/__tests__/cnpj-display-fuzz.test.ts",
+     "supabase/EDGE_FUNCTIONS_INVENTARIO.json",
+     "tests/components/QuoteBuilderSummaryColumn.confirmAll.test.tsx",
+     "tests/components/QuoteBuilderSummaryColumn.staleFilter.test.tsx",
+     "tests/components/QuoteBuilderSummaryColumn.staleReactivity.test.tsx",
+     "tests/components/pages/MagicUp.test.tsx",
+     "tests/edge-functions/live/champions-cadencias.test.ts",
+     "tests/edge-functions/live/eventos-despachante.test.ts",
+     "tests/edge-functions/live/eventos-inbox.test.ts",
+     "tests/edge-functions/live/quotes-lifecycle.test.ts",
+     "tests/hooks/useLegacyCatalogContracts.test.ts",
+     "tests/integration/magazine-service-fuzz.test.ts",
+     "tests/lib/bridge.test.ts",
+     "tests/pages/legacy-QuoteBuilder.partial-preservation.test.tsx",
+     "tests/scripts/check-infrastructure-drift-snapshots.test.mjs",
+     "tests/scripts/fuzz-testing.test.mjs",
+     "tests/scripts/live-gates-credentials.test.mjs"
+    ]
+   },
+   {
+    "sha": "cc30752",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(edge): falha no retorno do Champions avisa no sino (#6184)",
+    "files": [
+     "supabase/functions/crm-callback-alerts/index.test.ts",
+     "supabase/functions/crm-callback-alerts/index.ts"
+    ]
+   },
+   {
+    "sha": "a754be8",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(products): importação em massa volta a gravar o preço de custo (#6202)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/lib/external-db/batch-import.ts",
+     "src/lib/external-db/batch-import.write.test.ts"
+    ]
+   },
+   {
+    "sha": "635173e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): limites de desconto volta a funcionar e o selo de margem para de enganar (#6205)",
+    "files": [
+     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+     "src/components/quotes/QuoteTemplateForm.tsx",
+     "src/components/quotes/QuoteValidityDaysField.tsx",
+     "src/pages/admin/SellerDiscountLimitRow.tsx",
+     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
+     "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx"
+    ]
+   },
+   {
+    "sha": "cc792fd",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): \"Enviar ao cliente\" volta a mandar o orçamento, não só registrar (#6204)",
+    "files": [
+     "src/components/quotes/QuoteSendToClientButton.tsx",
+     "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
+     "src/pages/quotes/QuoteViewPage.tsx",
+     "src/services/quoteService.ts"
+    ]
+   },
+   {
+    "sha": "f916278",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(docs): relatório de branches não cita mais caminho de migration inexistente (#6195)",
+    "files": [
+     "docs/auditoria-branches-261231.md"
+    ]
+   },
    {
     "sha": "c7dc67e",
     "date": "2026-12-31",
@@ -706932,94 +707154,43 @@
      "supabase/migrations/20261229120000_align_product_variants_colunas_de_reposicao_replay.sql",
      "supabase/rollbacks/20261229120000_rollback.sql"
     ]
-   },
-   {
-    "sha": "576fce7",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(orcamentos): envio sem contato do Singu fica visivel na fila (E229) (#6153)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
-     "supabase/rollbacks/20270104090000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "1e261ae",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): resgata 1 migration e 5 rollbacks perdidos em entregas fechadas sem merge (#6151)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql",
-     "supabase/rollbacks/20261227145000_rollback.sql",
-     "supabase/rollbacks/20261227150000_rollback.sql",
-     "supabase/rollbacks/20261227154000_rollback.sql",
-     "supabase/rollbacks/20261227155000_rollback.sql",
-     "supabase/rollbacks/20261227170000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "e3ac6ad",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(orcamentos): conserta ordem dos hooks do aviso de margem e completa o desfazer das regras comerciais (#6156)",
-    "files": [
-     "src/components/quotes/MarginInsightBadge.tsx",
-     "supabase/rollbacks/20270103100000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "c8fd225",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(security): contrato das views de compras e do catalogo reflete o grant anon retirado (#6155)",
-    "files": [
-     ".security/public-views-columns.json"
-    ]
-   },
-   {
-    "sha": "2f92e58",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(catalogo): retira o link publico e mantem a vitrine so para quem entra (#6131)",
-    "files": [
-     ".github/workflows/anon-column-grant-replay.yml",
-     ".github/workflows/deploy-gates.yml",
-     ".security/anon-tables-baseline.json",
-     ".security/policies-baseline.json",
-     ".security/secdef-anon-allowlist.json",
-     "scripts/automation.config.json",
-     "scripts/check-public-views-drift.mjs",
-     "scripts/lib/migration-grants.mjs",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
-     "supabase/rollbacks/20270102151000_rollback.sql",
-     "tests/database/20270102151000_volta_sem_visitante.sql",
-     "tests/scripts/migration-grants.test.mjs"
-    ]
-   },
-   {
-    "sha": "57a3b2e",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(lote3): resgata E045 (docs) e E046 (margem real por faixa) de PRs fechadas (#6150)",
-    "files": [
-     ".as-assertions-baseline.json",
-     ".file-size-baseline.json",
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-     "docs/plano-execucao-2026-12-25/resultados/E046_2026-12-25.md",
-     "src/services/quoteService.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    7
    ],
    [
-    ".security/policies-baseline.json",
+    "audit/supabase-reference-catalog.temporary.json",
+    3
+   ],
+   [
+    "src/pages/magazine/__tests__/pagination.property.test.ts",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteTemplateForm.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteValidityDaysField.tsx",
+    2
+   ],
+   [
+    "src/pages/admin/SellerDiscountLimitRow.tsx",
+    2
+   ],
+   [
+    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
+    2
+   ],
+   [
+    "docs/auditoria-branches-261231.md",
     2
    ],
    [
@@ -707043,55 +707214,27 @@
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
-    "docs/auditoria-branches-261231.md",
+    "docs/security/ALLOWLISTS_MEMORY.md",
     1
    ],
    [
-    "docs/garimpo/apagados-pr-5541.md",
+    "src/components/cart/__tests__/PopoverQtyInput.fastcheck.test.ts",
     1
    ],
    [
-    "src/components/admin/products/kit-components/index.ts",
+    "src/components/freight-plan/__tests__/FreightPlanCard.test.tsx",
     1
    ],
    [
-    "src/components/audit/index.ts",
+    "src/components/mockup/__tests__/ArtFileUpload.test.tsx",
     1
    ],
    [
-    "src/components/categories/index.ts",
+    "src/components/products/__tests__/InlinePriceCalculator.race.test.tsx",
     1
    ],
    [
-    "src/components/dashboard/index.ts",
-    1
-   ],
-   [
-    "src/components/effects/SuccessCelebration.tsx",
-    1
-   ],
-   [
-    "src/components/effects/index.ts",
-    1
-   ],
-   [
-    "src/components/filters/index.ts",
-    1
-   ],
-   [
-    "src/components/freight-plan/index.ts",
-    1
-   ],
-   [
-    "src/components/layout/LayoutComponents.tsx",
-    1
-   ],
-   [
-    "src/components/layout/PanelComponents.tsx",
+    "src/components/products/inline-price/__tests__/QuantityCalculator.addToQuote.test.tsx",
     1
    ]
   ]

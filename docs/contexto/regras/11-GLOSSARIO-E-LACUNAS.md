@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c7dc67ec1d` · branch `main` · 2026-12-31 17:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `704faa89c1` · branch `main` · 2026-12-31 21:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -525,11 +525,7 @@
 | coluna | coluna `created_at` usada no código não existe no schema de `quote_item_personalizations` |  |
 | coluna | coluna `updated_at` usada no código não existe no schema de `quote_item_personalizations` |  |
 | coluna | coluna `permission_id` usada no código não existe no schema de `role_permissions` |  |
-| coluna | coluna `approval_required_above` usada no código não existe no schema de `seller_discount_limits` |  |
-| coluna | coluna `approval_required_above_amount` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `id` usada no código não existe no schema de `seller_discount_limits` |  |
-| coluna | coluna `notes` usada no código não existe no schema de `seller_discount_limits` |  |
-| coluna | coluna `uses_default` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `component_name` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `component_type_code` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `enrichment_status` usada no código não existe no schema de `product_kit_components` |  |
@@ -648,7 +644,11 @@
 | coluna | coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `area_maxima_texto` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
 | coluna | coluna `ativo` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| … +298 linhas — lista completa em `context.json` | | |
+| coluna | coluna `cobra_por_cor` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
+| coluna | coluna `codigo_tabela` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
+| coluna | coluna `id` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
+| coluna | coluna `max_cores` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
+| … +294 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

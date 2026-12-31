@@ -16797,7 +16797,7 @@
     "QuoteBuilderSummaryPricing"
    ],
    "export_default": null,
-   "linhas": 324,
+   "linhas": 327,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17178,7 +17178,7 @@
     "QuoteSendToClientButton"
    ],
    "export_default": null,
-   "linhas": 72,
+   "linhas": 227,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17257,7 +17257,7 @@
     "QuoteTemplateForm"
    ],
    "export_default": null,
-   "linhas": 313,
+   "linhas": 314,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useQuoteTemplates"
@@ -17332,7 +17332,7 @@
     "QuoteValidityDaysField"
    ],
    "export_default": null,
-   "linhas": 48,
+   "linhas": 51,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -19090,7 +19090,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 33,
+   "usado_por": 34,
    "orfao": false
   },
   {
@@ -19214,7 +19214,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 163,
+   "usado_por": 164,
    "orfao": false
   },
   {
@@ -19401,7 +19401,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 175,
+   "usado_por": 176,
    "orfao": false
   },
   {
@@ -21565,7 +21565,7 @@
     "SellerDiscountLimitsAdminPage"
    ],
    "export_default": "SellerDiscountLimitsAdminPage",
-   "linhas": 501,
+   "linhas": 500,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAuth",
