@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (6219)",
    "SQL (4327)",
-   "Markdown (1766)",
+   "Markdown (1767)",
    "JavaScript (485)",
    "JSON (173)",
    "YAML (125)",
@@ -4491,6 +4491,11 @@
    "arquivo": "docs/api-audit-2026-05-26.md",
    "titulo": "Auditoria de APIs Externas — Promo Gifts v4",
    "linhas": 225
+  },
+  {
+   "arquivo": "docs/auditoria-branches-261231.md",
+   "titulo": "Auditoria de branches — 31/12/2026",
+   "linhas": 422
   },
   {
    "arquivo": "docs/auditoria-migrations-sem-recibo-2026-12-12.md",

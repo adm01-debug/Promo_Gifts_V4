@@ -6,7 +6,7 @@ CREATE OR REPLACE FUNCTION public.fn_custos_visiveis()
 AS $function$
   SELECT p.id, p.cost_price
   FROM public.products p
-  WHERE (SELECT session_user <> 'authenticator'
+  WHERE (SELECT session_user NOT IN ('authenticator', 'anon', 'authenticated')
              OR auth.role() = 'service_role'
              OR public.is_supervisor_or_above((SELECT auth.uid())));
 $function$

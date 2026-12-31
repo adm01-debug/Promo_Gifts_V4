@@ -178987,12 +178987,12 @@
             "public.vw_xbz_produtos_sem_imagem"
           ]
         },
-        "comment": "Custo por produto para as views INVOKER. Exige supervisor+; outros papeis recebem zero linha.",
+        "comment": "Custo por produto para as views INVOKER. Exige supervisor+ ou service_role; vendedor logado recebe zero linha.",
         "config": [
           "search_path=pg_catalog, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "a02086790c7a59e6",
+        "definition_sha": "b5fe6df2a8458f6c",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -290007,6 +290007,12 @@
         "statements": 40,
         "statements_sha": "dc3f6c9c1e3ab0e9",
         "version": "20270102151000"
+      },
+      {
+        "name": "fn_custos_visiveis_fecha_para_logado",
+        "statements": 5,
+        "statements_sha": "331df733437f0842",
+        "version": "20270103140000"
       }
     ],
     "policies": [

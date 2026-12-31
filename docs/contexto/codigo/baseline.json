@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "68253ebaef1278584d2069c69ac0139393b5bf03",
+  "commit": "c7dc67ec1d2c4c686254e45a82862acbc5802044",
   "branch": "main",
-  "data_commit": "2026-12-31T11:56:41Z",
+  "data_commit": "2026-12-31T11:00:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "c7dc67ec",
+    "data": "2026-12-31",
+    "assunto": "fix(security): lista de policies acompanha a regra que está em produção (#6189)"
+   },
+   {
+    "sha": "74be004d",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): relatório da auditoria de branches de 31/12 (#6188)"
+   },
    {
     "sha": "68253eba",
     "data": "2026-12-31",
@@ -121,19 +131,9 @@
     "sha": "576fce73",
     "data": "2026-12-30",
     "assunto": "fix(orcamentos): envio sem contato do Singu fica visivel na fila (E229) (#6153)"
-   },
-   {
-    "sha": "1e261ae1",
-    "data": "2026-12-30",
-    "assunto": "fix(db): resgata 1 migration e 5 rollbacks perdidos em entregas fechadas sem merge (#6151)"
-   },
-   {
-    "sha": "e3ac6ada",
-    "data": "2026-12-30",
-    "assunto": "fix(orcamentos): conserta ordem dos hooks do aviso de margem e completa o desfazer das regras comerciais (#6156)"
    }
   ],
-  "arquivos_mudados_7d": 889,
+  "arquivos_mudados_7d": 888,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 88
+    "mudancas": 87
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 88
+    "mudancas": 87
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 260
+    "commits": 261
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 22
+    "commits": 21
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13461,
+  "arquivos_total": 13462,
   "arquivos_codigo": 6733,
   "linhas_codigo": 1216783,
   "rotas": 177,
@@ -331,7 +331,7 @@
   "testes": 3219,
   "workflows": 97,
   "scripts": 310,
-  "docs_md": 1766
+  "docs_md": 1767
  },
  "por_pasta": {
   ".github/scripts": {

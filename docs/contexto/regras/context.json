@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "68253ebaef1278584d2069c69ac0139393b5bf03",
+  "sha": "c7dc67ec1d2c4c686254e45a82862acbc5802044",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 12:43 UTC",
-  "files_total": 13394,
+  "generated_at": "2026-12-31 17:17 UTC",
+  "files_total": 13395,
   "code_files": 11057,
   "code_lines": 1580087
  },
@@ -706507,10 +706507,28 @@
   }
  },
  "git": {
-  "sha": "68253ebaef1278584d2069c69ac0139393b5bf03",
+  "sha": "c7dc67ec1d2c4c686254e45a82862acbc5802044",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c7dc67e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(security): lista de policies acompanha a regra que está em produção (#6189)",
+    "files": [
+     ".security/policies-baseline.json"
+    ]
+   },
+   {
+    "sha": "74be004",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(docs): relatório da auditoria de branches de 31/12 (#6188)",
+    "files": [
+     "docs/auditoria-branches-261231.md"
+    ]
+   },
    {
     "sha": "68253eb",
     "date": "2026-12-31",
@@ -706993,29 +707011,6 @@
      "docs/plano-execucao-2026-12-25/resultados/E046_2026-12-25.md",
      "src/services/quoteService.ts"
     ]
-   },
-   {
-    "sha": "9849ccd",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(orcamentos): Enviar ao cliente ligado ao registro do envio (#6146)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/quotes/QuoteSendToClientButton.tsx",
-     "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/services/quoteService.ts"
-    ]
-   },
-   {
-    "sha": "4c1f089",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(security+ci): baselines de anon e de tamanho rebaseados na main (#6145)",
-    "files": [
-     ".file-size-baseline.json",
-     ".security/anon-tables-baseline.json"
-    ]
    }
   ],
   "hot_files": [
@@ -707024,8 +707019,8 @@
     10
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    3
+    ".security/policies-baseline.json",
+    2
    ],
    [
     "package-lock.json",
@@ -707048,16 +707043,12 @@
     2
    ],
    [
-    ".security/anon-tables-baseline.json",
+    "audit/supabase-reference-catalog.temporary.json",
     2
    ],
    [
-    ".file-size-baseline.json",
-    2
-   ],
-   [
-    "src/services/quoteService.ts",
-    2
+    "docs/auditoria-branches-261231.md",
+    1
    ],
    [
     "docs/garimpo/apagados-pr-5541.md",
@@ -707097,6 +707088,10 @@
    ],
    [
     "src/components/layout/LayoutComponents.tsx",
+    1
+   ],
+   [
+    "src/components/layout/PanelComponents.tsx",
     1
    ]
   ]
