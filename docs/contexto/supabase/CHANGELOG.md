@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 11:23 UTC
+
+- **functions** alterado (7): `public.can_view_audit_logs(_user_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_strict(_user_id uuid)`, `public.is_dev(_user_id uuid)`, `public.is_kit_viewer(_kit_id uuid, _user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`, `public.user_is_org_member(org_id uuid)`
+- **grants** alterado (1): `public.suppliers:authenticated`
+- **migrations** adicionado (1): `20270102150000_suppliers_leitura_por_coluna`
+
 ## 2026-12-31 08:22 UTC
 
 - **functions** alterado (1): `public.is_supervisor_or_above(_user_id uuid)`

@@ -163783,9 +163783,13 @@
             {
               "file": "supabase/migrations/20261211100400_perf_b31_login_attempts_policy_avalia_uma_vez.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -214867,7 +214871,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 205,
+          "code_total_files": 206,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -216072,9 +216076,13 @@
             {
               "file": "supabase/migrations/20260526140856_740ac9ec-3238-4350-90d5-a1967cd027b4.sql",
               "hits": 7
+            },
+            {
+              "file": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 14,
+          "code_total_files": 15,
           "cron": [],
           "db": [
             "public.execute_role_migration_batch",
@@ -216429,7 +216437,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 52,
+          "code_total_files": 53,
           "cron": [],
           "db": [
             "public.auto_revoke_orphan_full_keys",
@@ -216718,9 +216726,13 @@
             {
               "file": "supabase/migrations/20261223190000_kit_colaborador_ve_e_edita.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -217280,7 +217292,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 70,
+          "code_total_files": 71,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -231373,7 +231385,7 @@
               "hits": 4
             }
           ],
-          "code_total_files": 38,
+          "code_total_files": 39,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -233088,6 +233100,293 @@
           "privileges": "SELECT",
           "schema": "public",
           "table": "stock_snapshots"
+        },
+        {
+          "column": "active",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "address",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "api_base_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "api_rate_limit_per_hour",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "api_requests_current_hour",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "api_requests_reset_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "api_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "cnpj",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "code",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "contact_name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "contact_person",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "created_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "default_markup_percent",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "delivery_time_days",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "email",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "inscricao_estadual",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "is_engraving_supplier",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "is_product_supplier",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "last_full_sync_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "last_sync_error",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "last_sync_status",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "logo_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "low_stock_threshold",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "min_order_value",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "minimum_order_value",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "notes",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "organization_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "payment_terms",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "phone",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "phone2",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "priority",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "shipping_terms",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "state_uf",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "sync_enabled",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "sync_interval_minutes",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "tax_regime",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "trading_name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
+        },
+        {
+          "column": "website",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "suppliers"
         },
         {
           "column": "feito",
@@ -240837,7 +241136,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
           "schema": "public",
           "table": "suppliers"
         },
@@ -288294,6 +288593,12 @@
         "statements": 6,
         "statements_sha": "b8cd435ac130186a",
         "version": "20270102145100"
+      },
+      {
+        "name": "suppliers_leitura_por_coluna",
+        "statements": 1,
+        "statements_sha": "b66aa5fff8e521bb",
+        "version": "20270102150000"
       },
       {
         "name": "sem_link_publico_e_leitura_do_catalogo",
