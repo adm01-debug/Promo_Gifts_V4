@@ -1,30 +1,19 @@
 /**
- * magazineService.publish — contrato pós-trigger `fn_magazine_public_token`.
+ * magazineService.publish — contrato com `magazine_publish_v2`.
  *
- * Este teste valida o comportamento do trigger canônico
- * `tg_magazines_on_publish` no BD Gold (`doufsxqlfjyuvxuezpln`).
+ * A revista não tem link público: finalizar é só congelar o conteúdo. A tela
+ * depende do status confirmado pelo banco, nunca do token que ele ainda guarda.
  *
- * Contrato coberto:
- *  1) UPDATE status='published' → linha volta do BD com public_token não-nulo
- *     (trigger BEFORE preenche antes do RETURNING).
- *  2) publish() resolve com Magazine.publicToken definido, sem depender de
- *     nenhum fallback client-side (crypto.getRandomValues NÃO deve ser
- *     chamado — se for, é sinal de que o fallback ainda está ativo).
- *  3) Se por qualquer motivo o BD devolver token nulo (trigger ausente ou
- *     revertida), o teste FALHA — isso é o gatilho de regressão que impede
- *     silenciosamente voltar ao estado anterior.
- *
- * O teste NÃO faz roundtrip real com o Gold — ele simula a linha que a
- * trigger produziria. O SQL da trigger é validado no próprio Gold via
- * bloco DO $verify$ da migração + consulta read-only por psql.
- *
+ *  1) `magazine_publish_v2` confirma → publish() resolve com status `published`.
+ *  2) O token não chega à tela, e o cliente não gera nenhum.
+ *  3) Sem token no banco, a finalização continua valendo.
+ *  4) A função recusa → publish() falha e a revista segue rascunho.
+ *  5) A função responde sem mudar o status → publish() falha.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ---------------------------------------------------------------------------
-// Mock Supabase in-memory que simula a trigger BEFORE:
-// qualquer UPDATE que setar status='published' faz o BD retornar
-// public_token = <hex 32> na próxima leitura.
+// Mock Supabase in-memory de `magazine_publish_v2` e da leitura seguinte.
 // ---------------------------------------------------------------------------
 
 interface MagRow {
@@ -67,8 +56,9 @@ const state = vi.hoisted(() => {
   };
   return {
     row,
-    // Flag do cenário: quando true, a "trigger" preenche public_token.
-    triggerActive: true,
+    /** Como o banco reage à finalização neste cenário. */
+    banco: 'confirma' as 'confirma' | 'nao_muda' | 'recusa',
+    emiteToken: true,
     randomBytesCalled: false,
   };
 });
@@ -91,16 +81,6 @@ const builder = vi.hoisted(() => {
       });
     q.insert = () => Promise.resolve({ error: null });
     q.delete = () => q;
-    q.update = (patch: Partial<MagRow>) => {
-      // Simula a trigger BEFORE UPDATE OF status.
-      if (patch.status === 'published' && state.triggerActive && !state.row.public_token) {
-        state.row.public_token = 'ab'.repeat(16); // 32 hex chars
-      }
-      Object.assign(state.row, patch);
-      return {
-        eq: () => Promise.resolve({ error: null }),
-      };
-    };
     return q;
   };
 });
@@ -110,12 +90,12 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: (t: string) => builder(t),
     rpc: (name: string) => {
       if (name !== 'magazine_publish_v2') return { data: null, error: null };
-      if (!state.triggerActive) {
+      if (state.banco === 'recusa') {
         // A função levanta exceção e toda a mudança de status é revertida.
         return { data: null, error: { message: 'magazine_publish_token_missing' } };
       }
-      if (!state.row.public_token) state.row.public_token = 'ab'.repeat(16);
-      state.row.status = 'published';
+      if (state.emiteToken) state.row.public_token = 'ab'.repeat(16);
+      if (state.banco === 'confirma') state.row.status = 'published';
       state.row.edit_version++;
       return {
         data: { public_token: state.row.public_token, edit_version: state.row.edit_version },
@@ -125,13 +105,14 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-// Espia crypto.getRandomValues para provar que o fallback NÃO é usado.
+// Espia crypto.getRandomValues para provar que o cliente não gera token.
 beforeEach(() => {
   state.row.status = 'draft';
   state.row.public_token = null;
   state.row.published_at = null;
   state.row.edit_version = 0;
-  state.triggerActive = true;
+  state.banco = 'confirma';
+  state.emiteToken = true;
   state.randomBytesCalled = false;
   const original = globalThis.crypto?.getRandomValues?.bind(globalThis.crypto);
   if (original) {
@@ -145,27 +126,36 @@ beforeEach(() => {
 // import DEPOIS dos mocks
 import { magazineService } from '@/services/magazineService';
 
-describe('publish() — contrato pós-trigger tg_magazines_on_publish', () => {
-  it('recebe public_token vindo do BD (trigger BEFORE UPDATE)', async () => {
+describe('publish() — finalizar a revista', () => {
+  it('resolve com o status confirmado pelo banco e sem token na tela', async () => {
     const result = await magazineService.publish('mag_pub_1', 0);
-    expect(result).not.toBeNull();
-    expect(result!.publicToken).toMatch(/^[a-f0-9]{32}$/i);
-    expect(result!.status).toBe('published');
+    expect(result.status).toBe('published');
+    expect(result).not.toHaveProperty('publicToken');
   });
 
-  it('NÃO usa fallback client-side (crypto.getRandomValues não é chamado)', async () => {
+  it('o cliente não gera token (crypto.getRandomValues não é chamado)', async () => {
     await magazineService.publish('mag_pub_1', 0);
-    expect(
-      state.randomBytesCalled,
-      'crypto.getRandomValues foi chamado — o fallback client-side ainda está ativo. Remova-o.',
-    ).toBe(false);
+    expect(state.randomBytesCalled).toBe(false);
   });
 
-  it('regressão: se a trigger sumir, bloqueia a publicação sem link público', async () => {
-    state.triggerActive = false;
+  it('finaliza mesmo quando o banco não emite token', async () => {
+    state.emiteToken = false;
+    const result = await magazineService.publish('mag_pub_1', 0);
+    expect(result.status).toBe('published');
+  });
+
+  it('banco recusa: falha explícita e a revista segue rascunho', async () => {
+    state.banco = 'recusa';
     await expect(magazineService.publish('mag_pub_1', 0)).rejects.toThrow(
       'magazine_publish_token_missing',
     );
     expect(state.row.status).toBe('draft');
+  });
+
+  it('banco responde sem mudar o status: não vira falso sucesso', async () => {
+    state.banco = 'nao_muda';
+    await expect(magazineService.publish('mag_pub_1', 0)).rejects.toThrow(
+      'O banco não confirmou a finalização da revista.',
+    );
   });
 });

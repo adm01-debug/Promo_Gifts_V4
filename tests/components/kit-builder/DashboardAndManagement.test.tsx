@@ -126,33 +126,3 @@ describe("MeusKitsPage Filters Logic", () => {
     expect(canAddMore).toBe(false);
   });
 });
-
-describe("Kit Share Flow Logic", () => {
-  it("creates share token structure", () => {
-    const shareData = {
-      kit_id: "kit-1",
-      seller_id: "seller-1",
-      client_name: "João Silva",
-      client_email: "joao@email.com",
-      expires_at: new Date(Date.now() + 7 * 86400000).toISOString(),
-    };
-    expect(shareData.kit_id).toBeTruthy();
-    expect(shareData.client_email).toContain("@");
-  });
-
-  it("generates shareable URL", () => {
-    const token = "abc123def456";
-    const baseUrl = "https://example.com";
-    const shareUrl = `${baseUrl}/kit/${token}`;
-    expect(shareUrl).toContain("/kit/");
-    expect(shareUrl).toContain(token);
-  });
-
-  it("validates token expiry", () => {
-    const now = Date.now();
-    const notExpired = new Date(now + 86400000);
-    const expired = new Date(now - 86400000);
-    expect(notExpired.getTime() > now).toBe(true);
-    expect(expired.getTime() > now).toBe(false);
-  });
-});

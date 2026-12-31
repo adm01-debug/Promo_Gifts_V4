@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-25T19:11:06.755Z",
+  "generated_at": "2026-12-29T17:11:05.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
+  "sha256": "1e8f0f6e83709d5b02c54a7094df6ab4c2cfbb995eb9d125e14bb9541c4f67c3",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -1951,9 +1951,9 @@
       "tablename": "collection_items",
       "policyname": "collection_items_select",
       "permissive": "PERMISSIVE",
-      "roles": "{public}",
+      "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "((EXISTS ( SELECT 1\n   FROM collections\n  WHERE ((collections.id = collection_items.collection_id) AND (collections.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))) OR (EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL) AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now()))))))",
+      "qual": "(EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_items.collection_id) AND (c.user_id = ( SELECT auth.uid() AS uid)))))",
       "with_check": ""
     },
     {
@@ -1989,16 +1989,6 @@
     {
       "schemaname": "public",
       "tablename": "collection_products",
-      "policyname": "anon_read_public_collection_products",
-      "permissive": "PERMISSIVE",
-      "roles": "{anon}",
-      "cmd": "SELECT",
-      "qual": "(EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL) AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now())))))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "collection_products",
       "policyname": "collection_products_delete",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
@@ -2023,7 +2013,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "((EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND ((c.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (c.is_public = true) OR (c.share_token IS NOT NULL))))) OR is_supervisor_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
+      "qual": "((EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND (c.user_id = ( SELECT auth.uid() AS uid))))) OR is_supervisor_or_above(( SELECT auth.uid() AS uid)))",
       "with_check": ""
     },
     {
@@ -2034,16 +2024,6 @@
       "roles": "{authenticated}",
       "cmd": "UPDATE",
       "qual": "((EXISTS ( SELECT 1\n   FROM collections c\n  WHERE ((c.id = collection_products.collection_id) AND (c.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))) OR is_supervisor_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "collections",
-      "policyname": "collections_anon_shared_view",
-      "permissive": "PERMISSIVE",
-      "roles": "{anon}",
-      "cmd": "SELECT",
-      "qual": "((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now())))",
       "with_check": ""
     },
     {
@@ -3259,16 +3239,6 @@
     {
       "schemaname": "public",
       "tablename": "favorite_items",
-      "policyname": "fi_anon_via_shared_list",
-      "permissive": "PERMISSIVE",
-      "roles": "{anon}",
-      "cmd": "SELECT",
-      "qual": "(EXISTS ( SELECT 1\n   FROM favorite_lists l\n  WHERE ((l.id = favorite_items.list_id) AND (l.shared_token IS NOT NULL) AND ((l.shared_expires_at IS NULL) OR (l.shared_expires_at > now())) AND (l.is_archived = false))))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "favorite_items",
       "policyname": "fi_delete_own",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
@@ -3334,16 +3304,6 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "favorite_lists",
-      "policyname": "fl_anon_select_via_token",
-      "permissive": "PERMISSIVE",
-      "roles": "{anon}",
-      "cmd": "SELECT",
-      "qual": "((shared_token IS NOT NULL) AND ((shared_expires_at IS NULL) OR (shared_expires_at > now())) AND (is_archived = false))",
       "with_check": ""
     },
     {
@@ -7993,7 +7953,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "true",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -8003,7 +7963,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "true",
+      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -11081,9 +11041,9 @@
       "tablename": "user_comparisons",
       "policyname": "users_select_own_comparisons",
       "permissive": "PERMISSIVE",
-      "roles": "{public}",
+      "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))) OR (( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id))",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {

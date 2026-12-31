@@ -27,7 +27,6 @@ import {
   Printer,
   RotateCcw,
   Save,
-  Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
@@ -53,12 +52,7 @@ import { ProductsStep } from './components/steps/ProductsStep';
 import { ContentStep } from './components/steps/ContentStep';
 import { DesignStep } from './components/steps/DesignStep';
 import { LayoutStep } from './components/steps/LayoutStep';
-import {
-  canPublish,
-  validateStep,
-  type StepId,
-  type StepValidation,
-} from './utils/stepValidation';
+import { canPublish, validateStep, type StepId, type StepValidation } from './utils/stepValidation';
 import { TEMPLATE_REGISTRY } from './components/templates/TemplateRegistry';
 import type { MagazineTemplateId } from '@/types/magazine';
 import { useBluePremiumTheme } from './hooks/useBluePremiumTheme';
@@ -252,7 +246,7 @@ export default function MagazineEditorPage() {
     try {
       if (magazine.status === 'published') {
         await editor.unpublish();
-        toast.success('Revista despublicada e liberada para edição.');
+        toast.success('Revista reaberta para edição.');
       } else {
         await editor.reactivate();
         toast.success('Revista reativada como rascunho.');
@@ -466,13 +460,13 @@ export default function MagazineEditorPage() {
                 ) : (
                   <RotateCcw className="mr-2 h-4 w-4" aria-hidden />
                 )}
-                {magazine.status === 'published' ? 'Despublicar e editar' : 'Reativar rascunho'}
+                {magazine.status === 'published' ? 'Reabrir para editar' : 'Reativar rascunho'}
               </Button>
             )}
 
             {/*
              * Botões do header mudam por etapa (§24):
-             *   identity / layout  → Preview | PDF | Publicar | ⋯
+             *   identity / layout  → Preview | PDF | Finalizar | ⋯
              *   products / content / design → PDF | Ver preview | Salvar rascunho | Continuar →
              */}
             {step === 'products' || step === 'content' || step === 'design' ? (
@@ -583,11 +577,11 @@ export default function MagazineEditorPage() {
                 >
                   {publishing ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Publicando…
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Finalizando…
                     </>
                   ) : (
                     <>
-                      <Send className="mr-2 h-4 w-4" aria-hidden /> Publicar
+                      <Check className="mr-2 h-4 w-4" aria-hidden /> Finalizar
                     </>
                   )}
                 </Button>
@@ -687,7 +681,7 @@ export default function MagazineEditorPage() {
             <p>
               {editor.isOwner
                 ? magazine.status === 'published'
-                  ? 'Esta revista está publicada. Despublique-a antes de alterar conteúdo, produtos ou layout.'
+                  ? 'Esta revista está finalizada. Reabra para alterar conteúdo, produtos ou layout.'
                   : magazine.status === 'archived'
                     ? 'Esta revista está arquivada. Reative o rascunho antes de editar.'
                     : 'Esta revista está em modo somente leitura.'
@@ -857,11 +851,11 @@ export default function MagazineEditorPage() {
             >
               {publishing ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Publicando…
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> Finalizando…
                 </>
               ) : (
                 <>
-                  <Send className="mr-2 h-4 w-4" aria-hidden /> Publicar revista
+                  <Check className="mr-2 h-4 w-4" aria-hidden /> Finalizar revista
                 </>
               )}
             </Button>
