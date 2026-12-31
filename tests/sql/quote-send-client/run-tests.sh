@@ -9,8 +9,8 @@ source "${repo}/scripts/lib/missing-prerequisite.sh"
 docker ps &>/dev/null || missing_prerequisite "test-quote-send-client" "docker daemon nao disponivel" 1
 
 name="promo_quote_send_$$"
-migration="${repo}/supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-rollback="${repo}/supabase/rollbacks/20270103110000_rollback.sql"
+migration="${repo}/supabase/migrations/20270103110100_envio_orcamento_com_cadencia.sql"
+rollback="${repo}/supabase/rollbacks/20270103110100_rollback.sql"
 cleanup() { docker rm -f -v "${name}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 docker run -d --name "${name}" --network none --tmpfs /var/lib/postgresql/data \
