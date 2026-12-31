@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { resolveRedirectTarget } from '@/lib/auth/resolve-redirect-target';
@@ -31,6 +31,7 @@ import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
 import { supabase } from '@/integrations/supabase/client';
 import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons';
+import { OrDivider } from '@/components/auth/OrDivider';
 import { useGoogleEnabled } from '@/lib/auth/provider-status';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { isSupabaseLighthousePlaceholder } from '@/lib/env/supabase-placeholder';
@@ -68,14 +69,7 @@ export default function Auth() {
   const { validateIPForAuthenticatedUser, logLoginAttempt } = useIPValidation();
   const { isAllowed: _isDevAllowed } = useDevGate();
 
-  /**
-   * Destino pós-login. Precedência:
-   *  1. `location.state.from` (vindo do ProtectedRoute na mesma aba)
-   *  2. `?redirect=/path` na URL (deep-link manual)
-   *  3. `sessionStorage` (sobrevive ao round-trip OAuth)
-   *  4. fallback `/`
-   * Consumido aqui para que login por e-mail/senha também respeite o destino.
-   */
+  // Destino pos-login: state.from > ?redirect= > sessionStorage > / (vale para e-mail/senha e OAuth).
   const resolveRedirectTargetCb = useCallback((): string => {
     const fromState = (
       location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null
@@ -102,11 +96,7 @@ export default function Auth() {
   const [socialError, setSocialError] = useState<OAuthErrorCopy | null>(null);
 
   const emailInputRef = useRef<HTMLInputElement | null>(null);
-  // P2-05: honeypot anti-bot. Campo invisível fora do react-hook-form. Humanos
-  // não preenchem; bots automáticos costumam preencher todo input encontrado.
-  // Lemos via ref no submit pra decidir se rejeita.
-  // name/id evita palavras-chave de autofill (ex: "website") — gerenciadores de
-  // senha preenchem esses campos mesmo com autoComplete="off" e causavam falso-positivo.
+  // P2-05: honeypot anti-bot, fora do react-hook-form; name/id evita autofill de gestores de senha.
   const honeypotRef = useRef<HTMLInputElement | null>(null);
   // Token do desafio Turnstile (ativo só quando VITE_TURNSTILE_SITE_KEY existe).
   const turnstileTokenRef = useRef<string | null>(null);
@@ -689,14 +679,7 @@ export default function Auth() {
                   )}
                   {googleEnabled && (
                     <>
-                      <div className="relative mb-6 mt-2">
-                        <div className="absolute inset-0 flex items-center">
-                          <span className="w-full border-t border-white/10" />
-                        </div>
-                        <div className="relative flex justify-center text-xs uppercase">
-                          <span className="bg-[#030508] px-2 text-white/30 backdrop-blur-xl">ou</span>
-                        </div>
-                      </div>
+                      <OrDivider />
 
                       <SocialLoginButtons onError={handleSocialError} retryRef={googleRetryRef} />
                     </>
