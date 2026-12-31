@@ -1,4 +1,4 @@
--- Rollback de 20270103130000_views_que_so_existiam_no_banco
+-- Rollback de 20270102115900_views_que_so_existiam_no_banco
 -- As tres views ja existiam no banco antes desta migration: o rollback devolve o texto com que rodavam e
 -- nao apaga nenhuma delas. Os privilegios lidos na producao (2026-12-31): anon e authenticated com SELECT,
 -- service_role com ALL.

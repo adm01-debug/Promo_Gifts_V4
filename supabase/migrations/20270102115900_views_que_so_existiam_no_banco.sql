@@ -1,5 +1,5 @@
--- Migration: 20270103130000_views_que_so_existiam_no_banco
--- Rollback: supabase/rollbacks/20270103130000_rollback.sql
+-- Migration: 20270102115900_views_que_so_existiam_no_banco
+-- Rollback: supabase/rollbacks/20270102115900_rollback.sql
 --
 -- Tres views publicas do catalogo existiam na producao sem nenhuma definicao em migration:
 -- vw_packagings_catalog, vw_product_novelties_active e vw_products_packaging_info. Nao muda dado nem
