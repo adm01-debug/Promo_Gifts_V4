@@ -13774,7 +13774,7 @@
     },
     {
       "name": "20261227100000_kit_publico_por_token.sql",
-      "sha256": "03f5f82915fdd0e791dcebca49d7df1b3e32ed4a2a113799dec82e3bf147fdd2"
+      "sha256": "7ef4a201e44a024289808b59c53a9858ddd99e4bf9743b9d0bb1cd7dec8e46eb"
     },
     {
       "name": "20261227110000_numero_de_pedido_nao_repete.sql",
