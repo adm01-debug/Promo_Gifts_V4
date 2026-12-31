@@ -124,3 +124,15 @@ reset role;
 set role anon;
 select pg_temp.deve_falhar('select * from public.quote_commercial_rules', '42501');
 reset role;
+
+-- validade e parametro: com 10 dias passa o que era recusado, com 3 recusa o que passava
+update public.quote_commercial_rules set validity_days = 10;
+insert into public.quotes (id, valid_until) values ('00000000-0000-0000-0000-0000000000a1', pg_temp.hoje() + 10);
+select pg_temp.deve_falhar('insert into public.quotes (valid_until) values (pg_temp.hoje() + 11)', 'validade_maxima');
+update public.quote_commercial_rules set validity_days = 3;
+select pg_temp.deve_falhar('insert into public.quotes (valid_until) values (pg_temp.hoje() + 4)', 'validade_maxima');
+do $$ begin
+  update public.quote_commercial_rules set validity_days = 0;
+  raise exception 'aceitou validade zero';
+exception when check_violation then null; end $$;
+update public.quote_commercial_rules set validity_days = 7;
