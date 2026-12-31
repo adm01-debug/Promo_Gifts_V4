@@ -27,7 +27,6 @@ import {
   AlertTriangle,
   TrendingDown,
   Activity,
-  ShoppingCart,
   Download,
   MessageSquarePlus,
   Flame,
@@ -44,7 +43,6 @@ import { useRuptureKpiSummary } from '@/hooks/stock/useRuptureKpiSummary';
 import { useSupplierRiskBreakdown } from '@/hooks/stock/useSupplierRiskBreakdown';
 import { RuptureLevelBadge } from './RuptureLevelBadge';
 import { RuptureSparkline } from './RuptureSparkline';
-import { PurchaseOrderModal } from '@/components/inventory/PurchaseOrderModal';
 
 const LEVEL_ORDER: RuptureLevel[] = ['RUPTURA', 'CRÍTICO', 'ALERTA', 'ATENÇÃO', 'OK'];
 
@@ -144,7 +142,6 @@ function RupturePanelEmaInner({ focusedLevel }: Props) {
     return new Set(['RUPTURA', 'CRÍTICO', 'ALERTA']);
   });
   const [groupBySupplier, setGroupBySupplier] = useState(false);
-  const [poRow, setPoRow] = useState<RuptureAlertRow | null>(null);
 
   useEffect(() => {
     if (focusedLevel && LEVEL_ORDER.includes(focusedLevel as RuptureLevel)) {
@@ -320,35 +317,21 @@ function RupturePanelEmaInner({ focusedLevel }: Props) {
                       </span>
                     )}
                   </div>
-                  <RuptureTable rows={grp.rows} onPedir={setPoRow} />
+                  <RuptureTable rows={grp.rows} />
                 </div>
               ))}
             </div>
           ) : (
-            <RuptureTable rows={filtered} onPedir={setPoRow} />
+            <RuptureTable rows={filtered} />
           )}
         </CardContent>
       </Card>
-
-      <PurchaseOrderModal
-        open={poRow !== null}
-        onOpenChange={(o) => {
-          if (!o) setPoRow(null);
-        }}
-        row={poRow}
-      />
     </div>
   );
 }
 
 // Sub-componente da tabela (reusado nas vistas flat e agrupada)
-function RuptureTable({
-  rows,
-  onPedir,
-}: {
-  rows: RuptureAlertRow[];
-  onPedir: (row: RuptureAlertRow) => void;
-}) {
+function RuptureTable({ rows }: { rows: RuptureAlertRow[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -429,21 +412,6 @@ function RuptureTable({
               </td>
               <td className="px-2 py-1.5">
                 <div className="flex items-center gap-1">
-                  <TooltipProvider delayDuration={100}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-6 gap-1 px-1.5 text-[10px]"
-                          onClick={() => onPedir(row)}
-                        >
-                          <ShoppingCart className="h-3 w-3" /> Pedir
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Criar pedido de reposição</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
                   <TooltipProvider delayDuration={100}>
                     <Tooltip>
                       <TooltipTrigger asChild>
