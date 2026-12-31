@@ -9,8 +9,13 @@
  */
 const CODIGOS_DE_CONFLITO = ['40001', 'PT409'] as const;
 
+function codigoDoErro(erro: unknown): unknown {
+  if (typeof erro !== 'object' || erro === null) return undefined;
+  return 'code' in erro ? erro.code : undefined;
+}
+
 export function ehConflitoDeVersao(erro: unknown): boolean {
-  const codigo = (erro as { code?: string } | null | undefined)?.code;
+  const codigo = codigoDoErro(erro);
   if (typeof codigo !== 'string') return false;
-  return (CODIGOS_DE_CONFLITO as readonly string[]).includes(codigo);
+  return CODIGOS_DE_CONFLITO.some((codigoConhecido) => codigoConhecido === codigo);
 }
