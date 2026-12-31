@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1340305af0a09f850fc2819d315fb7da98e0aed8",
+  "sha": "f0cca6dd4475c8f97c2c6b868ddf8493c72d608f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 03:22 UTC",
+  "generated_at": "2026-12-31 05:18 UTC",
   "files_total": 13329,
   "code_files": 10997,
   "code_lines": 1571322
@@ -700735,10 +700735,19 @@
   }
  },
  "git": {
-  "sha": "1340305af0a09f850fc2819d315fb7da98e0aed8",
+  "sha": "f0cca6dd4475c8f97c2c6b868ddf8493c72d608f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f0cca6d",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt (#6166)",
+    "files": [
+     ".security/edge-functions-verify-jwt-false-allowlist.json"
+    ]
+   },
    {
     "sha": "1340305",
     "date": "2026-12-31",
@@ -701264,19 +701273,6 @@
     "author": "adm01-debug",
     "subject": "ci(fila): limita testes de PRs que so receberam a main (#5986)",
     "files": []
-   },
-   {
-    "sha": "4217ecb",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)",
-    "files": [
-     ".github/workflows/freio-atualizacoes.yml",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "scripts/automation.config.json",
-     "scripts/ci/freio-atualizacoes.mjs",
-     "scripts/ci/freio-atualizacoes.unit.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -701301,7 +701297,7 @@
     3
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    ".security/edge-functions-verify-jwt-false-allowlist.json",
     2
    ],
    [
@@ -701345,10 +701341,6 @@
     2
    ],
    [
-    "scripts/automation.config.json",
-    2
-   ],
-   [
     ".file-size-baseline.json",
     2
    ],
@@ -701359,6 +701351,10 @@
    [
     "src/pages/quotes/QuoteViewPage.tsx",
     2
+   ],
+   [
+    "src/components/admin/CommercialRulesCard.tsx",
+    1
    ]
   ]
  }

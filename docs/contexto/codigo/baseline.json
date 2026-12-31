@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1340305af0a09f850fc2819d315fb7da98e0aed8",
+  "commit": "f0cca6dd4475c8f97c2c6b868ddf8493c72d608f",
   "branch": "main",
-  "data_commit": "2026-12-31T00:19:38-03:00",
+  "data_commit": "2026-12-31T01:35:19-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f0cca6dd",
+    "data": "2026-12-31",
+    "assunto": "fix(seguranca): documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt (#6166)"
+   },
    {
     "sha": "1340305a",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "3888bb84",
     "data": "2026-12-29",
     "assunto": "fix(gate): E055 não pode falhar toda PR por token live inválido (#6116)"
-   },
-   {
-    "sha": "b0340b45",
-    "data": "2026-12-29",
-    "assunto": "fix(db): recibo da migration 20270102145100 sai do pendente (#6104)"
    }
   ],
   "arquivos_mudados_7d": 822,

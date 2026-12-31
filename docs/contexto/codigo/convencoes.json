@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seguranca): documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt (#6166)",
    "feat(orcamento): tela e avisos das regras comerciais (E267) (#6148)",
    "docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)",
    "feat(revista): o Gifts nao tem link publico — resgata a entrega que estava so no disco (#6158)",
-   "chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)",
-   "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)"
+   "chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
