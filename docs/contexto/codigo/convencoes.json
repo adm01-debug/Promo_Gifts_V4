@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1176)",
-   "co-localizado (__tests__) (1156)",
+   "co-localizado (__tests__) (1157)",
    "e2e/ (640)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(mockup): menu de compartilhar do mockup sem link público (E739) (#6218)",
    "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)",
    "chore(docs): reauditoria das branches excluídas, 14 devolvidas e 2 rollbacks recuperados (#6215)",
    "chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)",
-   "fix(edge): falha no retorno do Champions avisa no sino (#6184)",
-   "fix(products): importação em massa volta a gravar o preço de custo (#6202)"
+   "fix(edge): falha no retorno do Champions avisa no sino (#6184)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

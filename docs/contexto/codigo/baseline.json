@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f5b53c36f6926b38bee79afbceb56cb82153df1d",
+  "commit": "579bc359fa4ef414c0da0bd6b575b9cc2f6a4460",
   "branch": "main",
-  "data_commit": "2026-12-31T21:44:32Z",
+  "data_commit": "2026-12-31T19:10:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "579bc359",
+    "data": "2026-12-31",
+    "assunto": "fix(mockup): menu de compartilhar do mockup sem link público (E739) (#6218)"
+   },
    {
     "sha": "f5b53c36",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "96b0309c",
     "data": "2026-12-31",
     "assunto": "fix(drift): mantem a versao 20261227100000 no repositorio sem corpo, para o E40 voltar a passar (#6168)"
-   },
-   {
-    "sha": "f0cca6dd",
-    "data": "2026-12-31",
-    "assunto": "fix(seguranca): documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt (#6166)"
    }
   ],
-  "arquivos_mudados_7d": 927,
+  "arquivos_mudados_7d": 930,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,17 +189,17 @@
    },
    {
     "pasta": "src/components/mockup",
-    "mudancas": 84
+    "mudancas": 86
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "pasta": "src/components/ui",
+    "mudancas": 79
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "mudancas": 79
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13469,
-  "arquivos_codigo": 6738,
-  "linhas_codigo": 1217257,
+  "arquivos_total": 13470,
+  "arquivos_codigo": 6739,
+  "linhas_codigo": 1217313,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 660,
   "migrations": 3493,
   "cron_jobs": 195,
-  "testes": 3224,
+  "testes": 3225,
   "workflows": 97,
   "scripts": 310,
   "docs_md": 1767
@@ -2011,8 +2011,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1805,
-   "linhas": 336527
+   "arquivos": 1806,
+   "linhas": 336596
   },
   "src/config": {
    "arquivos": 1,
@@ -2036,7 +2036,7 @@
   },
   "src/hooks": {
    "arquivos": 765,
-   "linhas": 123451
+   "linhas": 123438
   },
   "src/integrations": {
    "arquivos": 11,

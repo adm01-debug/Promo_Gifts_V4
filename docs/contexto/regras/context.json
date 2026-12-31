@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f5b53c36f6926b38bee79afbceb56cb82153df1d",
+  "sha": "579bc359fa4ef414c0da0bd6b575b9cc2f6a4460",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 22:22 UTC",
-  "files_total": 13402,
-  "code_files": 11064,
-  "code_lines": 1580652
+  "generated_at": "2026-12-31 22:28 UTC",
+  "files_total": 13403,
+  "code_files": 11065,
+  "code_lines": 1580708
  },
  "version": "1.3.2",
- "facts_hash": "141a84c622e1ad9f",
+ "facts_hash": "2755ea9291217838",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1217,7 +1217,7 @@
   "languages": {
    ".sql": 4329,
    ".ts": 3771,
-   ".tsx": 2453,
+   ".tsx": 2454,
    ".mjs": 478,
    ".py": 34,
    ".js": 7
@@ -193210,7 +193210,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2087,
+  "components_count": 2088,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -199048,8 +199048,8 @@
   },
   {
    "module": "src/components",
-   "files": 1805,
-   "lines": 336526,
+   "files": 1806,
+   "lines": 336595,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -199410,7 +199410,7 @@
   {
    "module": "src/hooks",
    "files": 765,
-   "lines": 123451,
+   "lines": 123438,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -219962,10 +219962,6 @@
    },
    {
     "file": "src/components/mockup/ShareMenu.tsx",
-    "msg": "Erro ao copiar link"
-   },
-   {
-    "file": "src/components/mockup/ShareMenu.tsx",
     "msg": "Erro ao gerar PDF"
    },
    {
@@ -225803,6 +225799,10 @@
    {
     "file": "src/components/mockup/ProductSearchCombobox.tsx",
     "text": "ANTI-REGRESSÃO: primary_image_url deve vir ANTES de og_image_url."
+   },
+   {
+    "file": "src/components/mockup/ShareMenu.tsx",
+    "text": "aberto há dias). A reemissão deve ser usada só para exibir/baixar dentro do app."
    },
    {
     "file": "src/components/mockup/TechniqueTooltip.tsx",
@@ -304506,6 +304506,22 @@
     "name": "a barra de progresso preenchida usa shadow hsl(var(--primary)/0.4)"
    },
    {
+    "file": "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
+    "name": "ShareMenu — E739: o menu não oferece link"
+   },
+   {
+    "file": "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
+    "name": "abre o menu e só oferece Download PNG e Download PDF — nada de link, WhatsApp ou e-mail"
+   },
+   {
+    "file": "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
+    "name": "não grava nada na área de transferência ao abrir o menu"
+   },
+   {
+    "file": "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
+    "name": "Download PNG continua baixando o arquivo"
+   },
+   {
     "file": "src/components/mockup/__tests__/TechniqueTooltip.data.test.tsx",
     "name": "TechniqueTooltip — limites e durabilidade vêm do cadastro"
    },
@@ -316791,19 +316807,11 @@
    },
    {
     "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
-    "name": "catch blocks — erros de clipboard/download/pdf nao silenciados"
+    "name": "catch blocks — erros de download/pdf nao silenciados"
    },
    {
     "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
     "name": "importa logger de @/lib/logger"
-   },
-   {
-    "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
-    "name": "handleCopyLink catch captura err como unknown"
-   },
-   {
-    "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
-    "name": "handleCopyLink catch loga o erro"
    },
    {
     "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
@@ -316860,6 +316868,14 @@
    {
     "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
     "name": "Analise estatica — MockupHistoryPanel.tsx"
+   },
+   {
+    "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
+    "name": "displayName — componentes memo() identificaveis no React DevTools"
+   },
+   {
+    "file": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
+    "name": "MockupGridCard e exportado como memo()"
    },
    {
     "file": "src/hooks/mockup/__tests__/mockupAreas.preserve.test.ts",
@@ -579654,14 +579670,16 @@
   },
   "src/components/mockup/ShareMenu.tsx": {
    "path": "src/components/mockup/ShareMenu.tsx",
-   "lines": 150,
+   "lines": 113,
    "exports": [
     "function ShareMenu"
    ],
    "errors": [
     "Erro ao baixar PNG",
-    "Erro ao copiar link",
     "Erro ao gerar PDF"
+   ],
+   "rule_comments": [
+    "aberto há dias). A reemissão deve ser usada só para exibir/baixar dentro do app."
    ],
    "doc": "ShareMenu — Multi-format sharing dropdown"
   },
@@ -580157,6 +580175,21 @@
     "MockupWizard — sombra do indicador de progresso (A-15)",
     "nenhuma classe renderizada usa rgba(var(--...)) — token HSL não vira rgba",
     "a barra de progresso preenchida usa shadow hsl(var(--primary)/0.4)"
+   ]
+  },
+  "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx": {
+   "path": "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
+   "lines": 106,
+   "is_test": true,
+   "rule_comments": [
+    "* ShareMenu — E739 (regra do dono: Gifts não tem link público)."
+   ],
+   "doc": "ShareMenu — E739 (regra do dono: Gifts não tem link público). O menu do mockup só pode OFERECER o download local (PNG/PDF). \"Copiar link\", WhatsApp e e-mail mandavam uma URL assinada de 7 dias que abre sem login — foram retirados. Este teste clica no gatilho, abre o menu de verdade e prova que nenhu …",
+   "tests": [
+    "ShareMenu — E739: o menu não oferece link",
+    "abre o menu e só oferece Download PNG e Download PDF — nada de link, WhatsApp ou e-mail",
+    "não grava nada na área de transferência ao abrir o menu",
+    "Download PNG continua baixando o arquivo"
    ]
   },
   "src/components/mockup/__tests__/TechniqueTooltip.data.test.tsx": {
@@ -603403,7 +603436,7 @@
   },
   "src/hooks/mockup/__tests__/mockup-audit.test.ts": {
    "path": "src/hooks/mockup/__tests__/mockup-audit.test.ts",
-   "lines": 1950,
+   "lines": 1937,
    "is_test": true,
    "errors": [
     " em estados de erro\n// =====================================================================\n\ndescribe(",
@@ -603473,10 +603506,8 @@
     "destructura { error: storageErr } do storage.remove",
     "storageErr e logado quando presente",
     "Analise estatica — ShareMenu.tsx",
-    "catch blocks — erros de clipboard/download/pdf nao silenciados",
+    "catch blocks — erros de download/pdf nao silenciados",
     "importa logger de @/lib/logger",
-    "handleCopyLink catch captura err como unknown",
-    "handleCopyLink catch loga o erro",
     "handleDownloadPNG catch captura err como unknown",
     "handleDownloadPNG catch loga o erro",
     "handleDownloadPDF catch captura err como unknown",
@@ -603490,7 +603521,9 @@
     "importa logger de @/lib/logger",
     "onerror handler recebe parametro de evento",
     "onerror handler chama logger.error",
-    "Analise estatica — MockupHistoryPanel.tsx"
+    "Analise estatica — MockupHistoryPanel.tsx",
+    "displayName — componentes memo() identificaveis no React DevTools",
+    "MockupGridCard e exportado como memo()"
    ]
   },
   "src/hooks/mockup/__tests__/mockupAreas.preserve.test.ts": {
@@ -706640,10 +706673,21 @@
   }
  },
  "git": {
-  "sha": "f5b53c36f6926b38bee79afbceb56cb82153df1d",
+  "sha": "579bc359fa4ef414c0da0bd6b575b9cc2f6a4460",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "579bc35",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(mockup): menu de compartilhar do mockup sem link público (E739) (#6218)",
+    "files": [
+     "src/components/mockup/ShareMenu.tsx",
+     "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
+     "src/hooks/mockup/__tests__/mockup-audit.test.ts"
+    ]
+   },
    {
     "sha": "f5b53c3",
     "date": "2026-12-31",
@@ -707160,16 +707204,6 @@
      "docs/arquivo/20261227100000_kit_publico_por_token.sql",
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "be15a04",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -707210,14 +707244,6 @@
     2
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
-    2
-   ],
-   [
     "docs/coordenacao/conflitos-semanticos.md",
     2
    ],
@@ -707228,6 +707254,18 @@
    [
     ".security/edge-functions-verify-jwt-false-allowlist.json",
     2
+   ],
+   [
+    "src/components/mockup/ShareMenu.tsx",
+    1
+   ],
+   [
+    "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/mockup/__tests__/mockup-audit.test.ts",
+    1
    ],
    [
     "docs/LGPD.md",
@@ -707247,10 +707285,6 @@
    ],
    [
     "src/components/inventory/risk/RupturePanelEma.tsx",
-    1
-   ],
-   [
-    "src/components/layout/Header.tsx",
     1
    ]
   ]
