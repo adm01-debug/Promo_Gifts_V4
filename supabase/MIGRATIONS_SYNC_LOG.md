@@ -3773,3 +3773,6 @@ que já está na main desde a #6040. A versão `20270101000100` já está ocupad
 
 Nenhum dos arquivos resgatados concede `EXECUTE` a `anon` — a regra "sem link público" segue valendo.
 
+| `20270103202000` | `20270103202000_acesso_usuario_leitura_do_time.sql` | `f42942b3861327d0e9c6c7f9355c867460a7a371488ee4de28209f0fe8208aee` | pendente ? aplicar via `db-apply-migration.yml` (`version=20270103202000`): acesso_meu_time_id + policy de leitura do time (lote 1 do banco do orcamento) |
+| `20270103204000` | `20270103204000_auditoria_permissao_uma_vez_por_consulta.sql` | `6c322efa9b5cf5c1156b7dab3d55f79ca3e507bbae6c49629b978270aa513dde` | pendente ? aplicar via `db-apply-migration.yml` (`version=20270103204000`): 4 policies de auditoria, uma leitura por consulta (lote 1 do banco do orcamento) |
+| `20270103205800` | `20270103205800_leitura_de_arquivos_de_personalizacao.sql` | `5749faf37fcf1e77433dbfaa230c7ee9442b539e2cc7582cd83226064111dc0f` | pendente ? aplicar via `db-apply-migration.yml` (`version=20270103205800`): leitura dos arquivos de personalizacao; envio pelo proprio usuario na pasta dele e por supervisor ou acima (lote 1 do banco do orcamento) |
