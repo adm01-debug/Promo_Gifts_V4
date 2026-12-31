@@ -1,4 +1,24 @@
 -- ============================================================
+-- ARQUIVADO — NÃO APLICAR (retirado de supabase/migrations em 2026-12-30)
+-- ============================================================
+-- Motivo: as duas funções desta migration concedem EXECUTE a `anon`
+-- (linhas 172-173 originais):
+--   GRANT EXECUTE ON FUNCTION public.get_kit_public_by_token(text) TO anon, authenticated;
+--   GRANT EXECUTE ON FUNCTION public.mark_kit_viewed(text)       TO anon, authenticated;
+-- O dono PROIBIU link público anônimo no Gifts (decisão de 16/12/2026
+-- registrada no próprio corpo abaixo, e reforçada na #6131). Enquanto o
+-- arquivo morasse em supabase/migrations, a integração aplicaria essas
+-- concessões no dia em que o registro de migration fosse sincronizado.
+--
+-- O desenho continua válido: SECURITY DEFINER, payload montado chave a chave,
+-- nenhum GRANT de tabela. Para voltar, primeiro decidir se o consumidor
+-- (/kit/:token) exige login — nesse caso troque `TO anon, authenticated`
+-- por `TO authenticated` e remova o caminho sem sessão.
+--
+-- Restante do arquivo: texto original, sem alteração.
+-- ============================================================
+
+-- ============================================================
 -- Kit público por token — fecha o ciclo de `public.kit_share_tokens`
 -- ============================================================
 -- Diagnóstico (2026-12-18):
