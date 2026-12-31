@@ -464,29 +464,21 @@ export const quoteService = {
    * válida e é best-effort: o envio já aconteceu, uma transição recusada não o desfaz.
    * Devolve o id do registro do envio.
    */
-  async registrarEnvioAoCliente(
-    quoteId: string,
-    status: QuoteStatus,
-    canal: 'email' | 'whatsapp',
-  ): Promise<string> {
-    // RPC fora de types.ts ate o deploy de 20270101000400 (evita o ParserError derrubar o tipo).
+  async registrarEnvioAoCliente(quoteId: string, canal: 'email' | 'whatsapp'): Promise<string> {
     const { data: envioId, error } = await untypedRpc('registrar_envio_orcamento', {
       p_quote_id: quoteId,
       p_canal: canal,
     });
     if (error) throw error;
-
-    if (status !== 'sent' && isValidQuoteTransition(status, 'sent')) {
-      try {
-        await quoteService.updateQuoteStatus(quoteId, 'sent');
-      } catch (err) {
-        logger.error('[quoteService.registrarEnvioAoCliente] status não virou sent (não fatal):', err);
-      }
-    }
     return String(envioId);
   },
 
-  async updateQuoteStatus(quoteId: string, status: Quote['status']) {
+  /** `avisarCliente: false`: quem chama já cuida da mensagem ao cliente ("Enviar ao cliente"). */
+  async updateQuoteStatus(
+    quoteId: string,
+    status: Quote['status'],
+    { avisarCliente = true }: { avisarCliente?: boolean } = {},
+  ) {
     assertQuoteStatusWritableInGifts(status); // approved/rejected/converted: só o Champions grava
     // Fetch current status + email fields in one query to avoid a second round-trip.
     const { data: current, error: fetchErr } = await supabase
@@ -572,7 +564,7 @@ export const quoteService = {
     // FIX-E01: fire transactional email for status changes that the client cares about.
     // Fire-and-forget — never throw; a broken email must never roll back the status change.
     const eventType = EMAIL_STATUS_MAP[toStatus];
-    if (eventType && current.client_email) {
+    if (avisarCliente && eventType && current.client_email) {
       sendTransactionalEmail({
         event_type: eventType,
         recipient_email: current.client_email as string,
