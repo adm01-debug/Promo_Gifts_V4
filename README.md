@@ -36,7 +36,7 @@
 
 - **Catálogo** com 6.100+ produtos, filtros avançados e infinite scroll virtualizado
 - **Simulador de Preços** com cálculo de personalização (gravação, serigrafia, etc.)
-- **Criador de Orçamentos** com versionamento e aprovação do cliente
+- **Criador de Orçamentos** com versionamento (a aprovação do cliente é registrada no Promo Champions)
 - **Flow — Assistente IA** para recomendação de produtos e propostas comerciais
 - **Montador de Kits** com preview visual e exportação PDF
 - **Gerador de Mockups** com IA generativa
@@ -365,7 +365,6 @@ supabase/
 ### 3. Criador de Orçamentos (`/orcamentos/novo`)
 - Stepper animado de 6 etapas com micro-interações
 - Versionamento de orçamentos com histórico completo
-- Aprovação do cliente via link público com token único
 - Exportação PDF profissional
 
 ### 4. Flow — Assistente IA
@@ -379,7 +378,7 @@ supabase/
 - Drag-and-drop de produtos
 - Preview visual do kit com cálculo de volume
 - Estimativa de frete (SEDEX/PAC)
-- Compartilhamento via link público
+- Compartilhamento do kit com colegas
 
 ### 6. Dashboard BI (`/bi`)
 - Métricas de vendas em tempo real (Recharts)

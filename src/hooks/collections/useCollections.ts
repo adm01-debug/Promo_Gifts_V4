@@ -38,9 +38,6 @@ export interface Collection {
   isFeatured: boolean;
   clientId?: string | null;
   clientName?: string | null;
-  shareToken?: string | null;
-  shareExpiresAt?: string | null;
-  isPublic?: boolean;
   /** @deprecated Use productItems instead */
   productIds: string[];
   productItems: CollectionProductItem[];
@@ -70,9 +67,6 @@ interface DbCollectionRow {
   is_featured: boolean | null;
   client_id: string | null;
   client_name: string | null;
-  share_token: string | null;
-  share_expires_at: string | null;
-  is_public: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -115,9 +109,6 @@ function dbToCollection(row: DbCollectionRow, items: DbCollectionItemRow[]): Col
     isFeatured: row.is_featured ?? false,
     clientId: row.client_id ?? null,
     clientName: row.client_name ?? null,
-    shareToken: row.share_token ?? null,
-    shareExpiresAt: row.share_expires_at ?? null,
-    isPublic: row.is_public ?? false,
     productIds: productItems.map((i) => i.productId),
     productItems,
     createdAt: row.created_at,
@@ -368,9 +359,6 @@ export function useCollections(options?: { enabled?: boolean }) {
       if (updates.isFeatured !== undefined) dbUpdates.is_featured = updates.isFeatured;
       if (updates.clientId !== undefined) dbUpdates.client_id = updates.clientId;
       if (updates.clientName !== undefined) dbUpdates.client_name = updates.clientName;
-      if (updates.shareToken !== undefined) dbUpdates.share_token = updates.shareToken;
-      if (updates.shareExpiresAt !== undefined) dbUpdates.share_expires_at = updates.shareExpiresAt;
-      if (updates.isPublic !== undefined) dbUpdates.is_public = updates.isPublic;
 
       if (Object.keys(dbUpdates).length > 0) {
         // BUG-COLLECTION-UPDATE-SILENT-FAIL FIX: .then() with no args swallowed all errors.

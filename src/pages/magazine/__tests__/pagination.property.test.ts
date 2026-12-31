@@ -4,7 +4,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { type Magazine, type MagazineItem, type MagazineTemplateId, DEFAULT_BRANDING, DEFAULT_MAGAZINE_CONTENT } from '@/types/magazine';
+import {
+  type Magazine,
+  type MagazineItem,
+  type MagazineTemplateId,
+  DEFAULT_BRANDING,
+  DEFAULT_MAGAZINE_CONTENT,
+} from '@/types/magazine';
 
 import { paginateMagazine } from '../pagination';
 
@@ -34,11 +40,7 @@ const itemArb = fc.record({
   category: fc.oneof(fc.string({ maxLength: 12 }), fc.constant(null)),
 });
 
-function mkItem(seed: {
-  id: string;
-  position: number;
-  category: string | null;
-}): MagazineItem {
+function mkItem(seed: { id: string; position: number; category: string | null }): MagazineItem {
   return {
     id: seed.id,
     productId: `p_${seed.id}`,
@@ -81,8 +83,6 @@ function mkMag(
     items,
     pageOrder: null,
     status: 'draft',
-    publicToken: null,
-    viewCount: 0,
     publishedAt: null,
     archivedAt: null,
     createdAt: '',
@@ -121,9 +121,7 @@ describe('paginateMagazine — property-based (100 casos)', () => {
           // 4. groupByCategory: cada 'section' precede ≥1 páginas de products
           if (group && items.length > 0) {
             const sections = pages.filter((p) => p.kind === 'section');
-            const cats = new Set(
-              items.map((i) => i.productSnapshot?.category_name ?? 'Outros'),
-            );
+            const cats = new Set(items.map((i) => i.productSnapshot?.category_name ?? 'Outros'));
             expect(sections.length).toBe(cats.size);
           }
 

@@ -2,8 +2,8 @@
  * MagazineService — persistência v2 no BD Gold (doufsxqlfjyuvxuezpln).
  *
  * Migração 2026-07-12: substituído localStorage por chamadas Supabase
- * (tabelas `magazines`, `magazine_items`) + edge `magazine-public-view`
- * para leitura anônima. Toda a API passa a ser assíncrona.
+ * (tabelas `magazines`, `magazine_items`). Toda a API é assíncrona e exige
+ * usuário logado: a revista não tem leitura pública.
  *
  * Migração 2026-07-16: queries convertidas para supabase.from() tipado
  * (docs/plans/magazine-typed-queries-migration.md). Campos Json do BD
@@ -37,13 +37,15 @@ import { type MagazineDatabase, magazineDb } from '@/integrations/supabase/magaz
 import type { Json } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
 import { newRequestId } from '@/lib/telemetry/requestId';
-import { callPublicView, type PublicViewPayload } from './magazinePublicViewClient';
 
 // ---------------------------------------------------------------------------
 // Row shapes derivadas do schema tipado do BD Gold
 // ---------------------------------------------------------------------------
 
-type MagazineRow = MagazineDatabase['public']['Tables']['magazines']['Row'];
+type MagazineRow = Omit<
+  MagazineDatabase['public']['Tables']['magazines']['Row'],
+  'public_token' | 'view_count'
+>;
 type MagazineItemRow = MagazineDatabase['public']['Tables']['magazine_items']['Row'];
 
 // ---------------------------------------------------------------------------
@@ -145,8 +147,6 @@ function rowToMagazine(row: MagazineRow, items: MagazineItemRow[]): Magazine {
     items: [...items].sort((a, b) => a.position - b.position).map(rowToItem),
     pageOrder,
     status: row.status as 'archived' | 'draft' | 'published',
-    publicToken: row.public_token,
-    viewCount: row.view_count ?? 0,
     publishedAt: row.published_at,
     archivedAt: row.archived_at,
     createdAt: row.created_at,
@@ -244,10 +244,14 @@ export function productToSnapshot(product: Product): MagazineProductSnapshot {
 // Low-level fetchers
 // ---------------------------------------------------------------------------
 
+/** Só o que a tela usa: `public_token` e `view_count` eram do link público encerrado. */
+const MAGAZINE_COLUMNS =
+  'id, owner_id, organization_id, title, subtitle, template_id, branding, content_settings, page_order, status, published_at, archived_at, created_at, updated_at, deleted_at, edit_version';
+
 async function fetchMagazineRow(id: string): Promise<MagazineRow | null> {
   const { data, error } = await magazineDb
     .from('magazines')
-    .select('*')
+    .select(MAGAZINE_COLUMNS)
     .eq('id', id)
     .is('deleted_at', null)
     .maybeSingle();
@@ -281,7 +285,7 @@ async function fetchMagazineRows(ownerId: string): Promise<MagazineRow[]> {
   for (let offset = 0; ; offset += MAGAZINES_PAGE_SIZE) {
     const { data, error } = await magazineDb
       .from('magazines')
-      .select('*')
+      .select(MAGAZINE_COLUMNS)
       .eq('owner_id', ownerId)
       .is('deleted_at', null)
       // `updated_at` changes while paging and can shift rows across offsets.
@@ -365,43 +369,6 @@ async function hydrate(id: string): Promise<Magazine | null> {
 }
 
 // ---------------------------------------------------------------------------
-// Public-view edge
-// ---------------------------------------------------------------------------
-
-function publicPayloadToMagazine(token: string, p: PublicViewPayload): Magazine {
-  return {
-    id: p.id,
-    ownerId: '',
-    organizationId: null,
-    title: p.title,
-    subtitle: p.subtitle ?? '',
-    templateId: p.templateId,
-    branding: { ...DEFAULT_BRANDING, ...(p.branding ?? {}) },
-    content: { ...DEFAULT_MAGAZINE_CONTENT, ...(p.content ?? {}) },
-    items: [...p.items]
-      .sort((a, b) => a.position - b.position)
-      .map((it) => ({
-        id: it.id,
-        productId: it.productId,
-        productSnapshot: it.productSnapshot,
-        variantColorName: it.variantColorName,
-        position: it.position,
-        pageNumber: it.pageNumber,
-        overrides: it.overrides ?? {},
-      })),
-    pageOrder: p.pageOrder,
-    status: p.status,
-    publicToken: token,
-    viewCount: 0,
-    publishedAt: null,
-    archivedAt: null,
-    createdAt: '',
-    updatedAt: '',
-    editVersion: 0,
-  };
-}
-
-// ---------------------------------------------------------------------------
 // Service API (async)
 // ---------------------------------------------------------------------------
 
@@ -439,23 +406,6 @@ export const magazineService = {
 
   async get(id: string): Promise<Magazine | null> {
     return hydrate(id);
-  },
-
-  async getByToken(token: string): Promise<Magazine | null> {
-    const result = await this.loadPublicByToken(token);
-    return result === 'unavailable' ? null : result;
-  },
-
-  /** Como `getPublicByToken`, mas separa link inválido (null) de falha momentânea. */
-  async loadPublicByToken(token: string): Promise<Magazine | 'unavailable' | null> {
-    const payload = await callPublicView(token);
-    if (payload === null || payload === 'unavailable') return payload;
-    return publicPayloadToMagazine(token, payload);
-  },
-
-  /** Alias explícito — leitura pública SEMPRE vai pela edge. */
-  async getPublicByToken(token: string): Promise<Magazine | null> {
-    return this.getByToken(token);
   },
 
   async create(input: {
@@ -743,11 +693,8 @@ export const magazineService = {
   },
 
   async publish(id: string, expectedEditVersion?: number): Promise<Magazine> {
-    // O trigger canônico `tg_magazines_on_publish` é a única autoridade para
-    // emitir/revogar public_token. O cliente não gera token: isso evita
-    // fallback fraco, corrida entre abas e divergência de política do banco.
-    // Falhar sem token é propositalmente fail-closed: não há publicação sem
-    // um link público que tenha sido confirmado pelo banco.
+    // "Finalizar" na tela: congela o conteúdo (status `published`). Só o banco
+    // confirma a mudança; sem essa confirmação a finalização é tratada como falha.
     const version = await resolveExpectedVersion(id, expectedEditVersion);
     const { data, error } = await magazineDb.rpc('magazine_publish_v2', {
       p_magazine_id: id,
@@ -759,10 +706,10 @@ export const magazineService = {
       'publicar a revista',
       asMutationResponse('publicar a revista', data),
     );
-    if (!hydrated.publicToken || hydrated.status !== 'published') {
+    if (hydrated.status !== 'published') {
       throw new MagazineMutationError(
         'publicar a revista',
-        'O banco não confirmou o status e o link público da revista.',
+        'O banco não confirmou a finalização da revista.',
       );
     }
     return hydrated;

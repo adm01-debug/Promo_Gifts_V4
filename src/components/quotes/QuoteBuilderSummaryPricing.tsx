@@ -36,7 +36,7 @@ interface QuoteBuilderSummaryPricingProps {
   realSubtotal?: number;
   realDiscountPercent?: number;
   /** Margem real da proposta em %; omitido vale 0. */
-  currentMarginPercent?: number;
+  currentMarginPercent?: number | null;
   formatCurrency: (v: number) => string;
 }
 
@@ -57,7 +57,7 @@ export function QuoteBuilderSummaryPricing({
   realSubtotal = 0,
   realDiscountPercent = 0,
   /** Margem real da proposta em % (subtotal real menos custo, sobre o real). */
-  currentMarginPercent = 0,
+  currentMarginPercent = null,
   formatCurrency,
 }: QuoteBuilderSummaryPricingProps) {
   if (items.length === 0) return null;

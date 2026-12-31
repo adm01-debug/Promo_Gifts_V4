@@ -768,15 +768,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'link publico gerado pelo dono da colecao; leitura por token, nada de dado de outro tenant.',
   },
   {
-    path: '/kit/:token',
-    label: 'Kit publico por token',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-    notes: 'link publico do kit gerado pelo dono; leitura por token.',
-  },
-  {
     path: '/revista-publica/:token',
     label: 'Revista Publica',
     guard: 'public',

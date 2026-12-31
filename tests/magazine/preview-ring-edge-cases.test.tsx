@@ -61,8 +61,6 @@ function buildMagazine(count: number, overrides?: Partial<Magazine>): Magazine {
     items: Array.from({ length: count }, (_, i) => makeItem(i)),
     pageOrder: null,
     status: 'draft',
-    publicToken: null,
-    viewCount: 0,
     publishedAt: null,
     archivedAt: null,
     createdAt: new Date().toISOString(),

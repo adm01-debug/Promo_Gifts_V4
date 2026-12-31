@@ -52,29 +52,15 @@ describe('buildWhatsAppUrl', () => {
 
   const decode = (url: string) => decodeURIComponent(new URL(url).searchParams.get('text') ?? '');
 
-  it('usa o rótulo "link da proposta" e inclui o link', () => {
-    const text = decode(buildWhatsAppUrl(baseQuote, 'https://app.test/orcamentos/abc'));
+  it('não manda link nem promete aprovação ao cliente', () => {
+    const text = decode(buildWhatsAppUrl(baseQuote));
 
     expect(text).toContain('ORC-123');
-    expect(text).toContain('https://app.test/orcamentos/abc');
-    expect(text).toMatch(/Link da proposta:/);
-  });
-
-  it('não promete aprovação: /orcamentos/:id é rota protegida', () => {
-    const text = decode(buildWhatsAppUrl(baseQuote, 'https://app.test/orcamentos/abc'));
-
-    expect(text).not.toMatch(/Aprovar/i);
-  });
-
-  it('sem link, monta mensagem sem a seção de link', () => {
-    const text = decode(buildWhatsAppUrl(baseQuote, null));
-
-    expect(text).toContain('ORC-123');
-    expect(text).not.toMatch(/Link da proposta:/);
+    expect(text).not.toMatch(/https?:|link|aprovar/i);
   });
 
   it('sem telefone cai no seletor de contato do wa.me', () => {
-    const url = buildWhatsAppUrl({ ...baseQuote, client_phone: null } as Quote, null);
+    const url = buildWhatsAppUrl({ ...baseQuote, client_phone: null } as Quote);
 
     expect(url.startsWith('https://wa.me/?text=')).toBe(true);
   });
