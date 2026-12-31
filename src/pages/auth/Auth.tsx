@@ -31,7 +31,7 @@ import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
 import { supabase } from '@/integrations/supabase/client';
 import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons';
-import { fetchExternalProviders } from '@/lib/auth/provider-status';
+import { useGoogleEnabled } from '@/lib/auth/provider-status';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { isSupabaseLighthousePlaceholder } from '@/lib/env/supabase-placeholder';
 import { loginSchema, isWeakPassword, type LoginFormData } from '@/lib/validations';
@@ -122,16 +122,7 @@ export default function Auth() {
   // ligado no Supabase Auth. Antes, ele era montado sempre e o vendedor só
   // descobria no clique ("provider is not enabled"). O padrão é `false`:
   // enquanto a leitura não termina — ou se ela falhar — não há botão.
-  const [googleEnabled, setGoogleEnabled] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    fetchExternalProviders().then((providers) => {
-      if (!cancelled) setGoogleEnabled(providers.google);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const googleEnabled = useGoogleEnabled();
 
   // Captura `?error=` vindo do SSOCallbackPage (Google falhou) e exibe o
   // banner de fallback com mensagem descritiva. Limpa o param da URL.

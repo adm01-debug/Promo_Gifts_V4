@@ -12,6 +12,8 @@
  * existe.
  */
 
+import { useEffect, useState } from 'react';
+
 import { SUPABASE_URL } from '@/integrations/supabase/client';
 
 const CACHE_KEY = '__auth_external_providers';
@@ -109,4 +111,23 @@ export function clearExternalProvidersCache(): void {
   } catch {
     // ignorado
   }
+}
+
+/**
+ * E049 — informa se o Google está ligado, começando em `false`: enquanto a
+ * leitura não termina (ou se ela falhar), o botão não aparece. Mora aqui, e
+ * não na tela, para o `Auth.tsx` não voltar a crescer.
+ */
+export function useGoogleEnabled(): boolean {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void fetchExternalProviders().then((providers) => {
+      if (!cancelled) setEnabled(providers.google);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return enabled;
 }
