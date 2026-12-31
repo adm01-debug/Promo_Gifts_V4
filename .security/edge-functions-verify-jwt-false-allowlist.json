@@ -80,6 +80,16 @@
       "reason": "Ferramenta dev-only — checagem is_dev() inline, não pelo gateway."
     },
     {
+      "slug": "eventos-despachante",
+      "category": "public",
+      "reason": "Despachante do barramento de eventos do ecossistema (kit promo-tarefas) — chamado só por cron, com x-cron-secret conferido na RPC eventos_cron_valido; pg_cron não tem sessão JWT. Ver supabase/functions/_shared/edge-authz-manifest.ts."
+    },
+    {
+      "slug": "eventos-inbox",
+      "category": "public",
+      "reason": "Receptor do barramento de eventos do ecossistema (kit promo-tarefas) — recusa qualquer POST sem assinatura HMAC válida (PROMO_EVENTOS_WEBHOOK_SECRETS); o remetente não possui JWT do Supabase. Ver supabase/functions/_shared/edge-authz-manifest.ts."
+    },
+    {
       "slug": "favorites-watcher",
       "category": "authenticated",
       "reason": "Watcher de favoritos do usuário, disparado por cron — x-cron-secret."
