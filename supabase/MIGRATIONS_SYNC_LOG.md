@@ -3773,3 +3773,4 @@ que já está na main desde a #6040. A versão `20270101000100` já está ocupad
 
 Nenhum dos arquivos resgatados concede `EXECUTE` a `anon` — a regra "sem link público" segue valendo.
 
+| `20270103205700` | `20270103205700_conflito_de_versao_responde_409.sql` | `02da78732167eab19a40a4e7ac0790831ca4a50ed24c2eb54164723bac3c1562` | pendente ? aplicar via `db-apply-migration.yml` (`version=20270103205700`): troca o codigo 40001 por PT409 nas 8 funcoes que avisam conflito de versao, lendo a definicao viva; nao redefine funcao nem muda dado ou permissao |
