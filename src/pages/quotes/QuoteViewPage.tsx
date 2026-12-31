@@ -185,8 +185,8 @@ export default function QuoteViewPage() {
 
             {quote.id && (
               <QuoteSendToClientButton
-                quoteId={quote.id}
-                status={quote.status}
+                quote={quote}
+                items={displayItems}
                 onSent={() => {
                   loadQuote().catch(() => undefined);
                 }}
