@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d772c19f7d6571b24fa7aa982bf27b8c695c827e",
+  "sha": "6c22687e9a4d657df497ce0c53bbbb15b608238f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 07:27 UTC",
-  "files_total": 13333,
-  "code_files": 11000,
-  "code_lines": 1571593
+  "generated_at": "2026-12-31 07:47 UTC",
+  "files_total": 13335,
+  "code_files": 11002,
+  "code_lines": 1571651
  },
  "version": "1.3.2",
- "facts_hash": "c1c4e3e8c9994abe",
+ "facts_hash": "a2dde0e33c015058",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4306,
+   ".sql": 4308,
    ".ts": 3738,
    ".tsx": 2445,
    ".mjs": 478,
@@ -86085,6 +86085,19 @@
      "esteira_rpcs_protegidas"
     ]
    },
+   "fn_custos_visiveis": {
+    "args": "",
+    "returns": "TABLE(product_id uuid, cost_price numeric)",
+    "lang": "sql",
+    "src": "supabase/rollbacks/20270103140000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT p.id, p.cost_price FROM public.products p WHERE (SELECT session_user <> 'authenticator' OR auth.role() = 'service_role' OR public.is_supervisor_or_above((SELECT auth.uid())));",
+    "raises": [],
+    "tables": [
+     "products"
+    ]
+   },
    "registrar_envio_orcamento": {
     "args": "p_quote_id uuid, p_canal text",
     "returns": "uuid",
@@ -107863,6 +107876,7 @@
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
+   "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -108359,6 +108373,7 @@
    "supabase/rollbacks/20270103110000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
    "supabase/rollbacks/20270103121000_rollback.sql",
+   "supabase/rollbacks/20270103140000_rollback.sql",
    "supabase/rollbacks/20270103182000_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -172488,6 +172503,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_custos_visiveis",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_custos_visiveis",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "registrar_envio_orcamento",
     "objkind": "function",
     "roles": "public, anon",
@@ -198407,8 +198438,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3486,
-   "lines": 302597,
+   "files": 3487,
+   "lines": 302640,
    "tables": [
     "...",
     "admin_audit_log",
@@ -198522,8 +198553,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 495,
-   "lines": 40033,
+   "files": 496,
+   "lines": 40048,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -430242,6 +430273,19 @@
      "esteira_rpcs_protegidas"
     ]
    },
+   "fn_custos_visiveis": {
+    "args": "",
+    "returns": "TABLE(product_id uuid, cost_price numeric)",
+    "lang": "sql",
+    "src": "supabase/rollbacks/20270103140000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT p.id, p.cost_price FROM public.products p WHERE (SELECT session_user <> 'authenticator' OR auth.role() = 'service_role' OR public.is_supervisor_or_above((SELECT auth.uid())));",
+    "raises": [],
+    "tables": [
+     "products"
+    ]
+   },
    "registrar_envio_orcamento": {
     "args": "p_quote_id uuid, p_canal text",
     "returns": "uuid",
@@ -447933,6 +447977,7 @@
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
+   "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -447999,6 +448044,7 @@
    "supabase/rollbacks/20270102145100_rollback.sql",
    "supabase/rollbacks/20270102151000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
+   "supabase/rollbacks/20270103140000_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
@@ -448287,6 +448333,7 @@
    "fn_compute_and_record_drift",
    "fn_cron_safe_run",
    "fn_cron_watchdog",
+   "fn_custos_visiveis",
    "fn_dar_enforce_seller_id",
    "fn_decompose_kit_from_ficha",
    "fn_deferred_dar_quote_integrity",
@@ -512250,6 +512297,22 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_custos_visiveis",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_custos_visiveis",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql"
    },
    {
     "kind": "revoke",
@@ -671036,6 +671099,11 @@
    "lines": 76,
    "uses_service_role": true
   },
+  "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql": {
+   "path": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
+   "lines": 43,
+   "uses_service_role": true
+  },
   "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql": {
    "path": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "lines": 151,
@@ -673202,6 +673270,11 @@
   "supabase/rollbacks/20270103121000_rollback.sql": {
    "path": "supabase/rollbacks/20270103121000_rollback.sql",
    "lines": 6
+  },
+  "supabase/rollbacks/20270103140000_rollback.sql": {
+   "path": "supabase/rollbacks/20270103140000_rollback.sql",
+   "lines": 15,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20270103182000_rollback.sql": {
    "path": "supabase/rollbacks/20270103182000_rollback.sql",
@@ -700848,10 +700921,21 @@
   }
  },
  "git": {
-  "sha": "d772c19f7d6571b24fa7aa982bf27b8c695c827e",
+  "sha": "6c22687e9a4d657df497ce0c53bbbb15b608238f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6c22687",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(db): fn_custos_visiveis nao libera custo para quem chega pela API (#6163)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
+     "supabase/rollbacks/20270103140000_rollback.sql"
+    ]
+   },
    {
     "sha": "d772c19",
     "date": "2026-12-31",
@@ -701371,31 +701455,12 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "f2859e7",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(schema): regenera snapshot semanal W53 e restaura allowlist do drift",
-    "files": [
-     "docs/db/BACKUP_CHECKSUMS_2026-12-15.txt",
-     "docs/db/BACKUP_CHECKSUMS_2026-12-29.txt",
-     "docs/db/BACKUP_SCHEMA_ONLY_2026-12-29.sql",
-     "docs/db/LEDGER_DATA_2026-12-29.sql",
-     "supabase/baseline/20270102145000_baseline_schema.sql",
-     "supabase/baseline/20270102145000_cron_jobs.json",
-     "supabase/baseline/20270102145000_event_triggers.json",
-     "supabase/baseline/20270102145000_ledger_versions.json",
-     "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-     "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-     "supabase/migrations-snapshot/SNAPSHOT_META.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    10
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -701412,10 +701477,6 @@
    [
     ".github/workflows/deploy-gates.yml",
     3
-   ],
-   [
-    "supabase/baseline/20270102145000_ledger_versions.json",
-    2
    ],
    [
     ".security/edge-functions-verify-jwt-false-allowlist.json",
@@ -701472,6 +701533,10 @@
    [
     "src/pages/quotes/QuoteViewPage.tsx",
     2
+   ],
+   [
+    "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
+    1
    ]
   ]
  }

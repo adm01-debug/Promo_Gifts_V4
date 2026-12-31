@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d772c19f7d6571b24fa7aa982bf27b8c695c827e",
+  "commit": "6c22687e9a4d657df497ce0c53bbbb15b608238f",
   "branch": "main",
-  "data_commit": "2026-12-31T04:21:26-03:00",
+  "data_commit": "2026-12-31T04:44:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6c22687e",
+    "data": "2026-12-31",
+    "assunto": "fix(db): fn_custos_visiveis nao libera custo para quem chega pela API (#6163)"
+   },
    {
     "sha": "d772c19f",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "8160008c",
     "data": "2026-12-29",
     "assunto": "chore(main): release gifts-store 1.30.2 (#6102)"
-   },
-   {
-    "sha": "d946cd6e",
-    "data": "2026-12-29",
-    "assunto": "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)"
    }
   ],
-  "arquivos_mudados_7d": 825,
+  "arquivos_mudados_7d": 827,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13400,
+  "arquivos_total": 13402,
   "arquivos_codigo": 6697,
   "linhas_codigo": 1214908,
   "rotas": 177,
@@ -326,7 +326,7 @@
   "hooks": 805,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3489,
+  "migrations": 3490,
   "cron_jobs": 195,
   "testes": 3218,
   "workflows": 97,
