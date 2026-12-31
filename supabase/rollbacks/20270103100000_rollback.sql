@@ -26,7 +26,11 @@ begin
     return;
   end if;
 
-  -- max_discount_percent/uses_default: volta quem ainda esta no estado que a migration deixou
+  -- max_discount_percent/uses_default: volta ao valor de antes quem AINDA tem o
+  -- valor que a migration pos. Comparar so o `uses_default` nao serve: toda linha
+  -- ativa o gatilho, e uma pessoa que mandou reaplicar o padrao deixaria o flag
+  -- em true com outro valor. Valor ja diferente do pos-migration = alguem mexeu
+  -- de proposito; fica como esta.
   update public.seller_discount_limits l
      set max_discount_percent = a.max_discount_percent,
          uses_default = a.uses_default_antes
@@ -34,12 +38,11 @@ begin
    where a.user_id = l.user_id
      and a.uses_default_antes = false
      and l.uses_default = true
-     and l.max_discount_percent is not distinct from a.max_discount_percent;
+     and l.max_discount_percent is not distinct from a.padrao_gravado;
   get diagnostics v_voltou = row_count;
   raise notice 'E223: % limite(s) de desconto voltaram ao valor de antes', v_voltou;
 
-  -- approval_required_above: volta o 10 de quem continua nulo e tinha 10
-    -- approval_required_above: volta o valor de antes de quem continua nulo.
+  -- approval_required_above: volta o valor de antes de quem continua nulo.
   -- Nao sobrescreve teto definido por pessoa depois da migration: se ela gravou
   -- um teto, o campo nao esta nulo e a linha nao e tocada.
   update public.seller_discount_limits l
@@ -69,26 +72,27 @@ drop function if exists public.fn_propagate_default_discount();
 
 drop function if exists public.fn_seller_discount_limit_default();
 
--- fn_ensure_seller_discount_limit volta a nascer com 0% e sem uses_default
+-- fn_ensure_seller_discount_limit volta exatamente como esta na producao
+-- (corpo lido por pg_get_functiondef, nao escrito de memoria)
 create or replace function public.fn_ensure_seller_discount_limit()
 returns trigger
 language plpgsql
 security definer
 set search_path to 'public'
 as $function$
-begin
-  if new.role = 'vendedor'::public.app_role then
-    insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes)
-    values (
-      new.user_id,
+BEGIN
+  IF NEW.role = 'vendedor'::public.app_role THEN
+    INSERT INTO public.seller_discount_limits (user_id, max_discount_percent, set_by, notes)
+    VALUES (
+      NEW.user_id, 
       0,
-      coalesce(new.granted_by, new.user_id),
-      'Limite criado automaticamente quando user virou vendedor (A1-2).'
+      COALESCE(NEW.granted_by, NEW.user_id),
+      'Limite criado automaticamente quando user virou vendedor (A1-2). Admin deve configurar valor real.'
     )
-    on conflict (user_id) do nothing;
-  end if;
-  return null;
-end;
+    ON CONFLICT (user_id) DO NOTHING;
+  END IF;
+  RETURN NEW;
+END;
 $function$;
 
 alter table public.seller_discount_limits
@@ -97,10 +101,35 @@ alter table public.seller_discount_limits
 alter table public.seller_discount_limits
   alter column approval_required_above set default 10;
 
--- 6) a tabela de parametros ---------------------------------------------------
-drop trigger if exists trg_audit_quote_commercial_rules on public.quote_commercial_rules;
-drop trigger if exists trg_quote_commercial_rules_stamp on public.quote_commercial_rules;
-drop table if exists public.quote_commercial_rules;
+-- 6) a tabela de parametros so sai se ninguem a ajustou de verdade.
+-- Se o Coordenador ja mudou desconto padrao/pedido minimo (updated_by preenchido),
+-- a tabela fica e o desfazer avisa: apagar ali destruiria decisao de negocio.
+do $$
+declare
+  v_mexida boolean := false;
+begin
+  if to_regclass('public.quote_commercial_rules') is null then
+    raise notice 'E223: quote_commercial_rules nao existe; nada a decidir';
+    return;
+  end if;
+
+  select exists (
+    select 1 from public.quote_commercial_rules
+     where updated_by is not null
+        or (default_discount_percent is distinct from 10)
+        or (min_order_value is distinct from 3500)
+  ) into v_mexida;
+
+  if v_mexida then
+    raise notice 'E223: quote_commercial_rules foi ajustada (updated_by/valores nao sao os iniciais) - tabela MANTIDA. Revise a mao antes de remover.';
+  else
+    drop trigger if exists trg_audit_quote_commercial_rules on public.quote_commercial_rules;
+    drop trigger if exists trg_quote_commercial_rules_stamp on public.quote_commercial_rules;
+    drop table public.quote_commercial_rules;
+    drop function if exists public.fn_quote_commercial_rules_stamp();
+    raise notice 'E223: quote_commercial_rules estava intacta e foi removida';
+  end if;
+end $$;
 
 -- 7) a foto de antes cumpriu o papel: sai junto (nada de negocio mora nela)
 drop table if exists public.seller_discount_limits_antes_20270103100000;

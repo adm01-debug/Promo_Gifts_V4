@@ -177,6 +177,7 @@ create table if not exists public.seller_discount_limits_antes_20270103100000 (
   max_discount_percent        numeric,
   uses_default_antes          boolean,
   approval_required_above_antes numeric,
+  padrao_gravado              numeric,
   alterado_em                 timestamptz not null default now()
 );
 comment on table public.seller_discount_limits_antes_20270103100000 is
@@ -189,8 +190,9 @@ alter table public.seller_discount_limits_antes_20270103100000 enable row level 
 -- Quem nunca teve valor definido por uma pessoa (0% automatico) passa ao padrao geral.
 -- Valor escolhido por alguem (5%, 10%, 100%) fica como excecao.
 insert into public.seller_discount_limits_antes_20270103100000
-  (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes)
-select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above
+  (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes, padrao_gravado)
+select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above,
+       (select r.default_discount_percent from public.quote_commercial_rules r limit 1)
   from public.seller_discount_limits l
  where not l.uses_default
    and l.max_discount_percent = 0
@@ -209,8 +211,9 @@ alter table public.seller_discount_limits alter column approval_required_above d
 
 -- mesma foto acima ja guardou este campo; guarda agora quem so cai nesta segunda regra
 insert into public.seller_discount_limits_antes_20270103100000
-  (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes)
-select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above
+  (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes, padrao_gravado)
+select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above,
+       (select r.default_discount_percent from public.quote_commercial_rules r limit 1)
   from public.seller_discount_limits l
  where l.approval_required_above = 10
 on conflict (user_id) do nothing;
