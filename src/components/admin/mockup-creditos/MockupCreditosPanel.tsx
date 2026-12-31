@@ -379,8 +379,7 @@ export function MockupCreditosPanel() {
           <TabsContent value="links" className="mt-3 space-y-1">
             {(links.data ?? []).length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Nenhum link de aprovação de cliente. O fluxo público é a próxima fatia; aqui fica a
-                visibilidade de quem já existe.
+                Nenhum link de aprovação de cliente.
               </p>
             )}
             {(links.data ?? []).map((l) => (

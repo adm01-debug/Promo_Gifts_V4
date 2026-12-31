@@ -15,6 +15,7 @@ import {
   NegotiationPriceComparison,
 } from '@/components/quotes/NegotiationMarkupCard';
 import { MarginInsightBadge } from '@/components/quotes/MarginInsightBadge';
+import { MinOrderNotice } from '@/components/quotes/MinOrderNotice';
 import { getDiscountValidationMessage } from '@/lib/quotes/discount-validation-messages';
 
 interface QuoteBuilderSummaryPricingProps {
@@ -34,7 +35,7 @@ interface QuoteBuilderSummaryPricingProps {
   setNegotiationMarkup?: (v: number) => void;
   realSubtotal?: number;
   realDiscountPercent?: number;
-  /** Margem real da proposta em %; sem custo para calcular é `null` e o selo não aparece. */
+  /** Margem real da proposta em %; omitido vale 0. */
   currentMarginPercent?: number | null;
   formatCurrency: (v: number) => string;
 }
@@ -256,7 +257,11 @@ export function QuoteBuilderSummaryPricing({
         )}
       </div>
 
-      {realSubtotal > 0 && currentMarginPercent !== null && (
+      {items.length > 0 && (
+        <MinOrderNotice value={presentedSubtotal - discountAmount} className="mx-4 mt-3" />
+      )}
+
+      {realSubtotal > 0 && (
         <div className="px-4 pt-3">
           {/* Margem da proposta contra a mediana do próprio vendedor:
               verde = acima do histórico, âmbar = abaixo. */}
@@ -282,15 +287,12 @@ export function QuoteBuilderSummaryPricing({
                 maxDiscountPercent={maxDiscountPercent ?? null}
                 hidePriceComparison
               />
-              {/* Só com markup: aqui o selo compara descontos; sem markup leria desconto como margem. */}
-              {negotiationMarkup > 0 && (
-                <MarginInsightBadge
-                  className="mt-1.5"
-                  currentMarginPercent={apparentDiscountPercent}
-                  realMarginPercent={realDiscountPercent}
-                  markupPercent={negotiationMarkup}
-                />
-              )}
+              <MarginInsightBadge
+                className="mt-1.5"
+                currentMarginPercent={apparentDiscountPercent}
+                realMarginPercent={realDiscountPercent}
+                markupPercent={negotiationMarkup ?? 0}
+              />
             </div>
             {negotiationMarkup > 0 && (
               <div className="min-w-[280px] flex-1">

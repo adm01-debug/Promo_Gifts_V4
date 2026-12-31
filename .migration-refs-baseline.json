@@ -1882,10 +1882,6 @@
       "ref": "supabase/migrations/20250103070000"
     },
     {
-      "file": "src/lib/feature-flags.ts",
-      "ref": "qa/migrations-draft/2026-07-12_magazines.sql"
-    },
-    {
       "file": "supabase/functions/_shared/promo-tarefas/contrato.test.ts",
       "ref": "supabase/migrations/20261214100100_recebe_pagamento_solicitado.sql"
     },

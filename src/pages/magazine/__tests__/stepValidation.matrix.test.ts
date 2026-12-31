@@ -4,13 +4,14 @@
  * não pontua" não regride e que canPublish é monotônico.
  */
 import { describe, it, expect } from 'vitest';
-import { type Magazine, type MagazineItem, DEFAULT_BRANDING, DEFAULT_MAGAZINE_CONTENT } from '@/types/magazine';
-
 import {
-  canPublish,
-  getCompletionPercentage,
-  validateStep,
-} from '../utils/stepValidation';
+  type Magazine,
+  type MagazineItem,
+  DEFAULT_BRANDING,
+  DEFAULT_MAGAZINE_CONTENT,
+} from '@/types/magazine';
+
+import { canPublish, getCompletionPercentage, validateStep } from '../utils/stepValidation';
 
 const DUMMY_ITEM: MagazineItem = {
   id: 'i',
@@ -65,8 +66,6 @@ function mkFromFlags(f: Flags): Magazine {
     items,
     pageOrder: null,
     status: 'draft',
-    publicToken: null,
-    viewCount: 0,
     publishedAt: null,
     archivedAt: null,
     createdAt: '',
@@ -98,17 +97,20 @@ describe('stepValidation — matriz 32 combinações', () => {
     expect(canPublish(m)).toBe(f.title && effectiveHasItems);
   });
 
-  it.each(combos)('getCompletionPercentage entre 0-100 e templateId sem título não pontua (%o)', (f) => {
-    const m = mkFromFlags(f);
-    const pct = getCompletionPercentage(m);
-    expect(pct).toBeGreaterThanOrEqual(0);
-    expect(pct).toBeLessThanOrEqual(100);
+  it.each(combos)(
+    'getCompletionPercentage entre 0-100 e templateId sem título não pontua (%o)',
+    (f) => {
+      const m = mkFromFlags(f);
+      const pct = getCompletionPercentage(m);
+      expect(pct).toBeGreaterThanOrEqual(0);
+      expect(pct).toBeLessThanOrEqual(100);
 
-    // Fix crítico: templateId sozinho (sem título) não deve pontuar
-    if (!f.title && !f.hasItems && !f.hasTwoItems && !f.hasIntro && f.hasTemplate) {
-      expect(pct).toBe(0);
-    }
-  });
+      // Fix crítico: templateId sozinho (sem título) não deve pontuar
+      if (!f.title && !f.hasItems && !f.hasTwoItems && !f.hasIntro && f.hasTemplate) {
+        expect(pct).toBe(0);
+      }
+    },
+  );
 
   it('progresso é monotônico ao acumular flags', () => {
     const prog: number[] = [];

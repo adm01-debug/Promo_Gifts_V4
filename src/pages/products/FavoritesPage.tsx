@@ -113,8 +113,7 @@ export default function FavoritesPage() {
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const isFavorite = useFavoritesStore((s) => s.isFavorite);
 
-  const { lists, createList, updateList, deleteList, generateShareToken, revokeShareToken } =
-    useFavoriteLists();
+  const { lists, createList, updateList, deleteList } = useFavoriteLists();
   const { items: trashItems } = useFavoriteTrash();
 
   const [selectedListId, setSelectedListId] = useState<string | null>(() => {
@@ -422,12 +421,6 @@ export default function FavoritesPage() {
       onDeleteList={async (id) => {
         await deleteList.mutateAsync(id);
         if (selectedListId === id) setSelectedListId(null);
-      }}
-      onShareList={async (id, days) =>
-        generateShareToken.mutateAsync({ listId: id, expiresInDays: days })
-      }
-      onRevokeShare={async (id) => {
-        await revokeShareToken.mutateAsync(id);
       }}
       trashCount={trashItems.length}
       showTrash={showTrash}
