@@ -1,4 +1,4 @@
--- Espelho minimo do schema real que 20270103100000 toca.
+-- Espelho minimo do schema real que 20270103100100 toca.
 create role anon; create role authenticated; create role service_role;
 create schema auth;
 create function auth.uid() returns uuid language sql stable
