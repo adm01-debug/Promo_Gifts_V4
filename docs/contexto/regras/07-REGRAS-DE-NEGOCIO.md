@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e8135847af` · branch `main` · 2026-12-31 03:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1340305af0` · branch `main` · 2026-12-31 03:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2100,6 +2100,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SupplierComparisonSort | commonColors \| leadTime \| price \| score \| stock | `src/hooks/products/useSupplierComparison.ts` |
 | SUPPLIER_PROMISES_KEY | 'supplier-promises' | `src/hooks/products/useSupplierPromises.ts` |
 | MotivoIlegivel | data-invalida \| envelope-invalido \| fora-de-forma \| inacessivel \| json-invalido | `src/hooks/quotes/quoteDraftApply.ts` |
+| MinOrderMode | avisar \| bloquear | `src/hooks/quotes/useCommercialRules.ts` |
+| COMMERCIAL_RULES_KEY | 'quote-commercial-rules' | `src/hooks/quotes/useCommercialRules.ts` |
 | FOLLOW_UP_QUERY_KEY | 'follow-up-reminders' | `src/hooks/quotes/useFollowUpReminders.ts` |
 | SortOption | popularity \| price_asc \| price_desc \| recommended \| time_asc \| time_desc | `src/hooks/simulation/useTechniqueRecommendations.ts` |
 | EtlStatus | ERROR \| OK \| WARN | `src/hooks/stock/useEmaRiskSummary.ts` |
@@ -2185,14 +2187,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SupplierLeadTimeSource | product_exception \| supplier_default | `src/lib/lead-time/types.ts` |
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
 | PersonalizationSource | price_table \| registered | `src/lib/lead-time/types.ts` |
-| ProductionLeadTimeStatus | dados_insuficientes \| ok | `src/lib/lead-time/types.ts` |
-| BatchToastKind | error \| success \| warning | `src/lib/magic-up/batch-outcome.ts` |
-| … +126 linhas — lista completa em `context.json` | | |
+| … +128 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
 ### F.1 Schemas Zod
 
+- **marginAlertSchema** (`src/components/admin/DiscountMarginAlert.tsx`, z.object):
+  ```ts
+  { custo_disponivel: z.boolean(), itens: z.number(), itens_sem_custo: z.number(), multiplo_do_custo: z.number().nullable(), margem_percentual: z.number().nullable(), abaixo_de_2x: z.boolean(), }
+  ```
 - **divisorSchema** (`src/components/admin/freight-settings/freightSettingsFormSchema.ts`, z.string, encadeia refine, transform):
   ```ts
   
@@ -3262,6 +3266,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `discount_percent` | type=number, min=0, max=100, step=0.1 | `recovery/src-legacy/src/components/quotes/QuoteTemplateForm.tsx` |
 | `discount_amount` | type=number, min=0, step=0.01 | `recovery/src-legacy/src/components/quotes/QuoteTemplateForm.tsx` |
 | `login-email` | type=email | `recovery/src-legacy/src/pages/Auth.tsx` |
+| `rules-default-discount` | type=number, min=0, max=100, step=0.5 | `src/components/admin/CommercialRulesCard.tsx` |
+| `rules-min-order` | min, type=number, min=0, step=100, min | `src/components/admin/CommercialRulesCard.tsx` |
 | `ids.min` | min, type=number, min=0, max=100, step=0.5, min | `src/components/admin/DiscountApprovalFilterBar.tsx` |
 | `ids.max` | max, type=number, min=0, max=100, step=0.5, max | `src/components/admin/DiscountApprovalFilterBar.tsx` |
 | `attr-def-name` | disabled=!!definition | `src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx` |
@@ -3835,6 +3841,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **formatCurrency(v: number)** — `src/components/admin/DiscountManagementPanel.tsx`
   ```
   
+  ```
+- **DiscountMarginAlert({ quoteId }: { quoteId: string })** — `src/components/admin/DiscountMarginAlert.tsx`
+  ```
+  const { data, isLoading, isError } = useQuery({ queryKey: ['discount-margin-alert', quoteId], retry: 0, queryFn: async () => { const { data: row, error } = await supabase.rpc('quote_margin_alert', { p_quote_id: quoteId, }); if (error) throw error; return marginAlertSchema.parse(row); }, }); if (isLoading) return <p className="text-xs text-muted-foreground">Calculando a margem…</p>; if (isError || !data?.custo_disponivel) { return ( <p className="flex items-center gap-1.5 text-xs text-muted-foreg …
   ```
 - **DiscountNotificationFilterPanel()** — `src/components/admin/DiscountNotificationFilterPanel.tsx`
   ```
@@ -6344,7 +6354,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DATE_PAGE_SIZE` | `48` | `src/hooks/calendar/useCommemorativeCalendar.ts` |
 | `B2B_COLLECTION_PRODUCTS_PAGE_SIZE` | `48` | `src/hooks/collections/useB2bCollections.ts` |
-| … +634 linhas — lista completa em `context.json` | | |
+| … +633 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7152,7 +7162,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1602 linhas — lista completa em `context.json` | |
+| … +1605 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7287,7 +7297,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27983 testes em 2865 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27989 testes em 2866 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7591,7 +7601,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2565 linhas — lista completa em `context.json` | | |
+| … +2566 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7899,12 +7909,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Mostra apenas o ícone (modo compacto, ex.: sidebar colapsada). */ | `src/components/RoleBadge.tsx` |
 | * Caminho bloqueado (apenas pathname, ex: "/admin/telemetria"). */ | `src/components/access/DevAccessDeniedPage.tsx` |
 | Se não houver, preservamos o próprio /unauthorized apenas como referência — | `src/components/access/UnauthorizedPage.tsx` |
+| * Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */ | `src/components/admin/CommercialRulesCard.tsx` |
 | * Visível apenas para devs. Em ambiente saudável, renderiza um banner | `src/components/admin/DevAccessAuditAlert.tsx` |
 | aprovação de desconto. Lê `discount_approval_audit` (gerada por trigger | `src/components/admin/DiscountApprovalAuditTrail.tsx` |
 | * DiscountApprovalQueue — fila administrativa de solicitações de desconto pendentes. | `src/components/admin/DiscountApprovalQueue.tsx` |
 | 0 órfãos). Reaproveitamos a Row canônica e apenas anotamos os dois embeds. | `src/components/admin/DiscountApprovalQueue.tsx` |
 | (evita o hard limit anterior de 200 e mantém performance conforme o volume cresce). | `src/components/admin/DiscountApprovalQueue.tsx` |
 | Edit Limit Dialog */} | `src/components/admin/DiscountManagementPanel.tsx` |
+| * Aviso de margem na aprovação de desconto: mostra a quem aprova se a venda fica | `src/components/admin/DiscountMarginAlert.tsx` |
 | * Delete the backing storage object. Shared/reused artwork must only detach. */ | `src/components/admin/ImageUploadButton.tsx` |
 | 🛡️ Camada de Segurança V2.0: Validação de integridade e tipo real | `src/components/admin/ImageUploadButton.tsx` |
 | artwork can be referenced by multiple kit targets and must be detached | `src/components/admin/ImageUploadButton.tsx` |
@@ -8070,6 +8082,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
-| * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
-| … +1809 linhas — lista completa em `context.json` | |
+| … +1814 linhas — lista completa em `context.json` | |

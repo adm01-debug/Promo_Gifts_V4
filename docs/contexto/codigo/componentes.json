@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1473,
+ "total": 1476,
  "orfaos": 131,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -2840,6 +2840,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/admin/CommercialRulesCard.tsx",
+   "exports": [
+    "CommercialRulesCard"
+   ],
+   "export_default": null,
+   "linhas": 135,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useCommercialRules"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/admin/connections/AiModelsTab.tsx",
    "exports": [
     "AiModelsTab"
@@ -4335,7 +4351,7 @@
     "DiscountApprovalQueue"
    ],
    "export_default": null,
-   "linhas": 325,
+   "linhas": 327,
    "dominio": "components/admin",
    "hooks_locais": [
     "useAuth"
@@ -4364,6 +4380,20 @@
    ],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/DiscountMarginAlert.tsx",
+   "exports": [
+    "DiscountMarginAlert"
+   ],
+   "export_default": null,
+   "linhas": 84,
+   "dominio": "components/admin",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -16465,6 +16495,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/quotes/MinOrderNotice.tsx",
+   "exports": [
+    "MinOrderNotice"
+   ],
+   "export_default": null,
+   "linhas": 31,
+   "dominio": "components/quotes",
+   "hooks_locais": [
+    "useCommercialRules"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/quotes/NegotiationMarkupCard.tsx",
    "exports": [
     "NegotiationMarkupCard",
@@ -16664,7 +16710,7 @@
     "QuoteBuilderSummaryPricing"
    ],
    "export_default": null,
-   "linhas": 322,
+   "linhas": 324,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17123,7 +17169,7 @@
     "QuoteTemplateForm"
    ],
    "export_default": null,
-   "linhas": 314,
+   "linhas": 313,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useQuoteTemplates"
@@ -17198,7 +17244,7 @@
     "QuoteValidityDaysField"
    ],
    "export_default": null,
-   "linhas": 51,
+   "linhas": 48,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -18856,7 +18902,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 789,
+   "usado_por": 790,
    "orfao": false
   },
   {
@@ -18890,7 +18936,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 459,
+   "usado_por": 460,
    "orfao": false
   },
   {
@@ -19239,7 +19285,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 329,
+   "usado_por": 330,
    "orfao": false
   },
   {
@@ -19267,7 +19313,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 172,
+   "usado_por": 173,
    "orfao": false
   },
   {
@@ -19409,7 +19455,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 180,
+   "usado_por": 181,
    "orfao": false
   },
   {
@@ -19517,7 +19563,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 305,
+   "usado_por": 306,
    "orfao": false
   },
   {
@@ -21139,7 +21185,7 @@
     "DiscountRequestDetailPage"
    ],
    "export_default": "DiscountRequestDetailPage",
-   "linhas": 287,
+   "linhas": 289,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAuth"
@@ -21385,7 +21431,7 @@
     "SellerRow"
    ],
    "export_default": null,
-   "linhas": 191,
+   "linhas": 200,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -21399,10 +21445,11 @@
     "SellerDiscountLimitsAdminPage"
    ],
    "export_default": "SellerDiscountLimitsAdminPage",
-   "linhas": 489,
+   "linhas": 501,
    "dominio": "pages/admin",
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCommercialRules"
    ],
    "tabelas": [
     "discount_approval_requests",

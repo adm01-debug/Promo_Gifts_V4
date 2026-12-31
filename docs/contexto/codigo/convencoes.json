@@ -8,12 +8,12 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1111)",
+   "src/components (1114)",
    "src/pages (241)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (455)",
+   "src/hooks (456)",
    "recovery/src-legacy (196)",
    "src/components (87)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1172)",
-   "co-localizado (__tests__) (1154)",
+   "co-localizado (__tests__) (1155)",
    "e2e/ (640)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 43,
  "extensao_componentes": [
-  ".tsx (1473)"
+  ".tsx (1476)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(orcamento): tela e avisos das regras comerciais (E267) (#6148)",
    "docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)",
    "feat(revista): o Gifts nao tem link publico — resgata a entrega que estava so no disco (#6158)",
    "chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)",
-   "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)",
-   "chore(db): rollback da 20270103121000 e recibo honesto (sem os merges antigos) (#6159)"
+   "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

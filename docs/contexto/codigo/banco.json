@@ -46199,7 +46199,7 @@
     "updated_by->profiles"
    ],
    "criada_em": "20270103100000_regras_comerciais_do_orcamento.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_audit_quote_commercial_rules",
@@ -46207,7 +46207,7 @@
     "trg_quote_commercial_rules_stamp"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "quote_drafts": {
    "colunas": {},
@@ -63770,6 +63770,11 @@
   },
   {
    "nome": "promo_colaboradores_publicos",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "quote_margin_alert",
    "definida": true,
    "usada_em": 1
   },

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e8135847af` · branch `main` · 2026-12-31 03:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1340305af0` · branch `main` · 2026-12-31 03:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `medallion_coverage_snapshots` | Snapshots de cobertura de enriquecimento por fornecedor e camada Bronze/Silver/Gold, incluindo percentuais de atributos preenchidos para acompanhar a qualidade do pipeline. | 13 colunas | migration |
 | `mfa_exemptions` | Usuários supervisor+ que ainda não cadastraram MFA e por isso continuam  | 4 colunas | migration |
 | `mockup_approval_links` | Links tokenizados para revisão/aprovação de um job de mockup por cliente, com validade, limites de uso, acessos e decisão. | 11 colunas | migration |
-| … +737 linhas — lista completa em `context.json` | | | |
+| … +739 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -529,6 +529,7 @@
 | coluna | coluna `approval_required_above_amount` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `id` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `notes` usada no código não existe no schema de `seller_discount_limits` |  |
+| coluna | coluna `uses_default` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `component_name` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `component_type_code` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `enrichment_status` usada no código não existe no schema de `product_kit_components` |  |
@@ -647,8 +648,7 @@
 | coluna | coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `area_maxima_texto` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
 | coluna | coluna `ativo` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `cobra_por_cor` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| … +295 linhas — lista completa em `context.json` | | |
+| … +298 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

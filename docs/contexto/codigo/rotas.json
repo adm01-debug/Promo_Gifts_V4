@@ -2915,6 +2915,7 @@
     "get_profile_and_roles",
     "log_rls_denial",
     "log_user_logout",
+    "quote_margin_alert",
     "respond_discount_approval_transactional"
    ],
    "edges": [],
@@ -2924,9 +2925,10 @@
     "alertdialog",
     "dialog",
     "listbox",
-    "menu"
+    "menu",
+    "status"
    ],
-   "arquivos_puxados": 56
+   "arquivos_puxados": 57
   },
   {
    "protegida": false,
@@ -2974,13 +2976,16 @@
    ],
    "rpcs": [
     "get_profile_and_roles",
-    "log_user_logout"
+    "log_user_logout",
+    "quote_margin_alert"
    ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 50
+   "papeis": [
+    "status"
+   ],
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -9221,11 +9226,13 @@
     "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
+    "useCommercialRules",
     "useContext",
     "useEffect",
     "useId",
     "useMemo",
     "useMutation",
+    "useOverlayInteractivity",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useQuery",
@@ -9237,12 +9244,15 @@
     "useAuth",
     "useAuthHydrationMetrics",
     "useAuthMFA",
+    "useCommercialRules",
+    "useOverlayInteractivity",
     "useProductsColorsBatch",
     "useProfileRoles"
    ],
    "tabelas": [
     "discount_approval_requests",
     "profiles",
+    "quote_commercial_rules",
     "seller_discount_limits",
     "user_roles"
    ],
@@ -9254,9 +9264,13 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "alert"
+    "alert",
+    "alertdialog",
+    "dialog",
+    "listbox",
+    "menu"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 49
   },
   {
    "protegida": true,
@@ -31414,6 +31428,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -31794,6 +31809,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -32135,6 +32151,7 @@
     "products",
     "profiles",
     "quote_comments",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -32223,7 +32240,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 714
+   "arquivos_puxados": 716
   },
   {
    "protegida": false,
@@ -33103,6 +33120,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -33467,6 +33485,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -33792,6 +33811,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -33875,7 +33895,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 628
+   "arquivos_puxados": 630
   },
   {
    "protegida": false,
@@ -35484,6 +35504,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -35864,6 +35885,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -36205,6 +36227,7 @@
     "products",
     "profiles",
     "quote_comments",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -36293,7 +36316,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 714
+   "arquivos_puxados": 716
   },
   {
    "protegida": false,
@@ -36365,6 +36388,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -36729,6 +36753,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConfirm",
     "useConnectionTestDetails",
@@ -37054,6 +37079,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -37137,7 +37163,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 628
+   "arquivos_puxados": 630
   },
   {
    "protegida": false,

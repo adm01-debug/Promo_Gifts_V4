@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e8135847af1f17359f29f44353ecc5fa912b76b8",
+  "commit": "1340305af0a09f850fc2819d315fb7da98e0aed8",
   "branch": "main",
-  "data_commit": "2026-12-31T03:05:00Z",
+  "data_commit": "2026-12-31T00:19:38-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1340305a",
+    "data": "2026-12-31",
+    "assunto": "feat(orcamento): tela e avisos das regras comerciais (E267) (#6148)"
+   },
    {
     "sha": "e8135847",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "b0340b45",
     "data": "2026-12-29",
     "assunto": "fix(db): recibo da migration 20270102145100 sai do pendente (#6104)"
-   },
-   {
-    "sha": "f2859e72",
-    "data": "2026-12-29",
-    "assunto": "chore(schema): regenera snapshot semanal W53 e restaura allowlist do drift"
    }
   ],
   "arquivos_mudados_7d": 822,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 559
+    "mudancas": 563
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 165
+    "mudancas": 169
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 141
+    "mudancas": 144
    },
    {
     "pasta": "src/pages/magazine",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "pasta": "src/hooks/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 94
+    "mudancas": 93
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 94
+    "mudancas": 93
    },
    {
     "arquivo": "package.json",
@@ -210,16 +210,16 @@
     "mudancas": 24
    },
    {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 13
+   },
+   {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
     "mudancas": 13
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 13
-   },
-   {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 12
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13391,
-  "arquivos_codigo": 6692,
-  "linhas_codigo": 1214487,
+  "arquivos_total": 13396,
+  "arquivos_codigo": 6697,
+  "linhas_codigo": 1214908,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 225,
   "modulos": 203,
-  "componentes": 1473,
-  "hooks": 804,
+  "componentes": 1476,
+  "hooks": 805,
   "edge_functions": 118,
   "tabelas": 660,
   "migrations": 3487,
   "cron_jobs": 195,
-  "testes": 3217,
+  "testes": 3218,
   "workflows": 97,
   "scripts": 310,
   "docs_md": 1762
@@ -2011,8 +2011,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1775,
-   "linhas": 334567
+   "arquivos": 1779,
+   "linhas": 334890
   },
   "src/config": {
    "arquivos": 1,
@@ -2035,8 +2035,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 759,
-   "linhas": 123237
+   "arquivos": 760,
+   "linhas": 123312
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2056,7 +2056,7 @@
   },
   "src/pages": {
    "arquivos": 489,
-   "linhas": 102337
+   "linhas": 102360
   },
   "src/routes": {
    "arquivos": 18,
@@ -2499,7 +2499,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 102,
-  "arquivos_acima_500_linhas": 186
+  "arquivos_acima_500_linhas": 187
  },
  "todos": [
   {

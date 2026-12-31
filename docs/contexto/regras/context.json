@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e8135847af1f17359f29f44353ecc5fa912b76b8",
+  "sha": "1340305af0a09f850fc2819d315fb7da98e0aed8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 03:17 UTC",
-  "files_total": 13324,
-  "code_files": 10992,
-  "code_lines": 1570901
+  "generated_at": "2026-12-31 03:22 UTC",
+  "files_total": 13329,
+  "code_files": 10997,
+  "code_lines": 1571322
  },
  "version": "1.3.2",
- "facts_hash": "9a9821d3cae19d76",
+ "facts_hash": "548912e6867b2e1e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,8 +1216,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4303,
-   ".ts": 3737,
-   ".tsx": 2441,
+   ".ts": 3738,
+   ".tsx": 2445,
    ".mjs": 478,
    ".py": 34,
    ".js": 7
@@ -183473,7 +183473,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 265
+    "deps_count": 266
    },
    {
     "path": "*",
@@ -184954,6 +184954,7 @@
      "product_views",
      "products",
      "profiles",
+     "quote_commercial_rules",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -184991,7 +184992,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 321
+    "deps_count": 323
    },
    {
     "path": "/orcamentos/templates",
@@ -190537,7 +190538,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2057,
+  "components_count": 2061,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -194388,6 +194389,10 @@
     "file": "src/hooks/quotes/useAutoSaveQuote.ts"
    },
    {
+    "name": "useCommercialRules",
+    "file": "src/hooks/quotes/useCommercialRules.ts"
+   },
+   {
     "name": "useDiscountApproval",
     "file": "src/hooks/quotes/useDiscountApproval.ts"
    },
@@ -196367,8 +196372,8 @@
   },
   {
    "module": "src/components",
-   "files": 1775,
-   "lines": 334566,
+   "files": 1779,
+   "lines": 334889,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -196440,6 +196445,7 @@
     "UnauthorizedPage.tsx: UnauthorizedPage",
     "AccessSecurityManager.tsx: AccessSecurityManager",
     "CapacityForecastCard.tsx: CapacityForecastCard",
+    "CommercialRulesCard.tsx: CommercialRulesCard",
     "CostPriceFreshnessPanel.tsx: CostPriceFreshnessPanel",
     "DevAccessAuditAlert.tsx: DevAccessAuditAlert",
     "DimensionQualityPanel.tsx: LIMITE_ABSURDO_CM, paraNumero, maiorMedida, medidaAbsurda, explicarDivergencia, formatarMedidas",
@@ -196448,6 +196454,7 @@
     "DiscountApprovalHeaderBadge.tsx: DiscountApprovalHeaderBadge",
     "DiscountApprovalQueue.tsx: DiscountApprovalQueue",
     "DiscountManagementPanel.tsx: DiscountManagementPanel",
+    "DiscountMarginAlert.tsx: DiscountMarginAlert",
     "DiscountNotificationFilterPanel.tsx: DiscountNotificationFilterPanel",
     "FreightDataGapsPanel.tsx: FreightDataGapsPanel",
     "GroupPersonalizationManager.tsx: GroupPersonalizationManager",
@@ -196467,17 +196474,15 @@
     "XbzStagingCard.tsx: buildXbzBadges, XbzStagingCard",
     "BlockedLogsTab.tsx: BlockedLogsTab",
     "CityWhitelistTab.tsx: CityWhitelistTab",
-    "IpWhitelistTab.tsx: IpWhitelistTab",
-    "SecuritySettingsCard.tsx: SecuritySettingsCard",
-    "AttributeDefinitionDialog.tsx: AttributeDefinitionDialog"
+    "IpWhitelistTab.tsx: IpWhitelistTab"
    ],
    "docs": [
     "RoleBadge.tsx: Badge canônico de role — usar em Header, tabelas e qualquer lugar que precise representar visualmente uma role do usuário.",
     "cnpj-render.test.tsx: B3 — Render tests: componentes puros de PDF/HTML que agora mascaram CNPJ. Cobrem os call-sites mais críticos (barra de cliente em propostas + template de aprovação de mockup) sem depender de router/react-query.",
     "AccessSecurityManager.tsx: AccessSecurityManager — Refactored orchestrator Sub-components extracted to ./access-security/",
     "CapacityForecastCard.tsx: CapacityForecastCard — \"Capacidade do banco\" em /admin/observabilidade. Tabela métrica / atual / crescimento por dia / projeção em 90 dias / status, mais o tamanho do banco, lida da RPC `fn_capacity_forecast` (useCapacityForecast).",
-    "CostPriceFreshnessPanel.tsx: Painel de custos de compra fora da validade (/admin/validade-precos). Lê `public.v_compras_catalogo` — a visão de compras por variante × fornecedor que nenhuma tela consumia. Mostra quantos custos passaram da janela configurada e a fila dos mais antigos, com fornecedor, MOQ e lead time, para o compr …",
-    "DevAccessAuditAlert.tsx: DevAccessAuditAlert Mostra um alerta no dashboard admin quando um usuário com role `dev` NÃO tem acesso esperado a alguma tabela sensível (telemetria/logs/conexões). Indica possível mismatch de RBAC após migration ou regressão de RLS. Visível apenas para devs. Em ambiente saudável, renderiza um bann …"
+    "CommercialRulesCard.tsx: Parâmetros gerais do orçamento: desconto padrão e pedido mínimo.",
+    "CostPriceFreshnessPanel.tsx: Painel de custos de compra fora da validade (/admin/validade-precos). Lê `public.v_compras_catalogo` — a visão de compras por variante × fornecedor que nenhuma tela consumia. Mostra quantos custos passaram da janela configurada e a fila dos mais antigos, com fornecedor, MOQ e lead time, para o compr …"
    ],
    "deps": [
     "@dnd-kit/core",
@@ -196536,6 +196541,7 @@
     "src/components/access/UnauthorizedPage.tsx",
     "src/components/admin/AccessSecurityManager.tsx",
     "src/components/admin/CapacityForecastCard.tsx",
+    "src/components/admin/CommercialRulesCard.tsx",
     "src/components/admin/CostPriceFreshnessPanel.tsx",
     "src/components/admin/DevAccessAuditAlert.tsx",
     "src/components/admin/DimensionQualityPanel.tsx",
@@ -196544,6 +196550,7 @@
     "src/components/admin/DiscountApprovalHeaderBadge.tsx",
     "src/components/admin/DiscountApprovalQueue.tsx",
     "src/components/admin/DiscountManagementPanel.tsx",
+    "src/components/admin/DiscountMarginAlert.tsx",
     "src/components/admin/DiscountNotificationFilterPanel.tsx",
     "src/components/admin/FreightDataGapsPanel.tsx",
     "src/components/admin/GroupPersonalizationManager.tsx",
@@ -196564,6 +196571,7 @@
     "src/components/admin/__tests__/CapacityForecastCard.test.tsx",
     "src/components/admin/__tests__/DimensionQualityPanel.test.tsx",
     "src/components/admin/__tests__/DiscountApprovalHeaderBadge.test.tsx",
+    "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
     "src/components/admin/__tests__/ProductsManager.deactivation.test.tsx",
     "src/components/admin/__tests__/VideoQueueStatsCard.test.tsx",
     "src/components/admin/access-security/BlockedLogsTab.tsx",
@@ -196599,10 +196607,7 @@
     "src/components/admin/cadastros/__tests__/SupplierPropertyMappingsTab.test.tsx",
     "src/components/admin/categoria-revisar/DeparaCoberturaPanel.tsx",
     "src/components/admin/categoria-revisar/__tests__/DeparaCoberturaPanel.test.tsx",
-    "src/components/admin/categories-manager/CategoriesManager.tsx",
-    "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
-    "src/components/admin/categories-manager/CategoryConfigManager.tsx",
-    "src/components/admin/categories-manager/CategoryCopywritingForm.tsx"
+    "src/components/admin/categories-manager/CategoriesManager.tsx"
    ]
   },
   {
@@ -196728,8 +196733,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 759,
-   "lines": 123237,
+   "files": 760,
+   "lines": 123312,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -196819,6 +196824,7 @@
     "property_definitions",
     "qa_image_coverage_log",
     "quote_comments",
+    "quote_commercial_rules",
     "quote_history",
     "quote_items",
     "quote_templates",
@@ -197308,7 +197314,7 @@
   {
    "module": "src/pages",
    "files": 489,
-   "lines": 102337,
+   "lines": 102360,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -200884,6 +200890,14 @@
      "src/hooks/useQuoteComments.ts"
     ]
    },
+   "quote_commercial_rules": {
+    "select": [
+     "src/hooks/quotes/useCommercialRules.ts"
+    ],
+    "update": [
+     "src/hooks/quotes/useCommercialRules.ts"
+    ]
+   },
    "quote_history": {
     "ref": [
      "recovery/src-legacy/src/hooks/useDiscountApproval.ts",
@@ -203125,6 +203139,12 @@
     "quote_id",
     "user_id"
    ],
+   "quote_commercial_rules": [
+    "default_discount_percent",
+    "min_order_mode",
+    "min_order_value",
+    "singleton"
+   ],
    "quote_history": [
     "quote_id"
    ],
@@ -203344,7 +203364,8 @@
     "id",
     "max_discount_percent",
     "notes",
-    "user_id"
+    "user_id",
+    "uses_default"
    ],
    "shipping_boxes": [
     "deleted_at",
@@ -206029,6 +206050,9 @@
    "promo_colaboradores_publicos": [
     "supabase/functions/dp-colaboradores-bridge/index.ts"
    ],
+   "quote_margin_alert": [
+    "src/components/admin/DiscountMarginAlert.tsx"
+   ],
    "r1": [
     "scripts/ai-context/cenarios.mjs"
    ],
@@ -207014,6 +207038,7 @@
    "product_endomarketing",
    "produtos",
    "quote_comments",
+   "quote_commercial_rules",
    "runtime_table",
    "so_teste",
    "some_table",
@@ -207814,6 +207839,10 @@
     "column": "notes"
    },
    {
+    "table": "seller_discount_limits",
+    "column": "uses_default"
+   },
+   {
     "table": "product_kit_components",
     "column": "component_name"
    },
@@ -208405,6 +208434,14 @@
  },
  "rules": {
   "validation_schemas": [
+   {
+    "file": "src/components/admin/DiscountMarginAlert.tsx",
+    "name": "marginAlertSchema",
+    "kind": "object",
+    "body": "{ custo_disponivel: z.boolean(), itens: z.number(), itens_sem_custo: z.number(), multiplo_do_custo: z.number().nullable(), margem_percentual: z.number().nullable(), abaixo_de_2x: z.boolean(), }",
+    "refines": [],
+    "chain": []
+   },
    {
     "file": "src/components/admin/freight-settings/freightSettingsFormSchema.ts",
     "name": "divisorSchema",
@@ -210636,6 +210673,16 @@
     "rules": "type=email"
    },
    {
+    "file": "src/components/admin/CommercialRulesCard.tsx",
+    "field": "rules-default-discount",
+    "rules": "type=number, min=0, max=100, step=0.5"
+   },
+   {
+    "file": "src/components/admin/CommercialRulesCard.tsx",
+    "field": "rules-min-order",
+    "rules": "min, type=number, min=0, step=100, min"
+   },
+   {
     "file": "src/components/admin/DiscountApprovalFilterBar.tsx",
     "field": "ids.min",
     "rules": "min, type=number, min=0, max=100, step=0.5, min"
@@ -212181,6 +212228,16 @@
     "file": "src/hooks/quotes/quoteDraftApply.ts",
     "name": "MotivoIlegivel",
     "values": "data-invalida | envelope-invalido | fora-de-forma | inacessivel | json-invalido"
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
+    "name": "MinOrderMode",
+    "values": "avisar | bloquear"
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
+    "name": "COMMERCIAL_RULES_KEY",
+    "values": "'quote-commercial-rules'"
    },
    {
     "file": "src/hooks/quotes/useFollowUpReminders.ts",
@@ -215244,6 +215301,14 @@
    {
     "file": "src/components/admin/DiscountApprovalQueue.tsx",
     "msg": "discount-approval-respond-failed"
+   },
+   {
+    "file": "src/components/admin/DiscountMarginAlert.tsx",
+    "msg": "\n      data-below={data.abaixo_de_2x}\n      className={cn(\n        "
+   },
+   {
+    "file": "src/components/admin/DiscountMarginAlert.tsx",
+    "msg": ", quoteId],\n    retry: 0,\n    queryFn: async () => {\n      const { data: row, error } = await supabase.rpc("
    },
    {
     "file": "src/components/admin/DiscountNotificationFilterPanel.tsx",
@@ -218472,6 +218537,10 @@
    {
     "file": "src/hooks/quotes/useAutoSaveQuote.ts",
     "msg": "Rascunho anterior não pôde ser restaurado (dados corrompidos)."
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
+    "msg": "Só o Coordenador Comercial ou um administrador altera as regras."
    },
    {
     "file": "src/hooks/quotes/useDiscountApproval.ts",
@@ -221882,6 +221951,10 @@
     "text": "Se não houver, preservamos o próprio /unauthorized apenas como referência —"
    },
    {
+    "file": "src/components/admin/CommercialRulesCard.tsx",
+    "text": "* Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */"
+   },
+   {
     "file": "src/components/admin/DevAccessAuditAlert.tsx",
     "text": "* Visível apenas para devs. Em ambiente saudável, renderiza um banner"
    },
@@ -221904,6 +221977,10 @@
    {
     "file": "src/components/admin/DiscountManagementPanel.tsx",
     "text": "Edit Limit Dialog */}"
+   },
+   {
+    "file": "src/components/admin/DiscountMarginAlert.tsx",
+    "text": "* Aviso de margem na aprovação de desconto: mostra a quem aprova se a venda fica"
    },
    {
     "file": "src/components/admin/ImageUploadButton.tsx",
@@ -223454,6 +223531,10 @@
     "text": "Modo dual: mostra desconto APARENTE (cliente vê) vs REAL (alçada)."
    },
    {
+    "file": "src/components/quotes/MinOrderNotice.tsx",
+    "text": "* Aviso de pedido abaixo do mínimo. `value` = mercadoria já com desconto, sem frete. */"
+   },
+   {
     "file": "src/components/quotes/NegotiationMarkupCard.tsx",
     "text": "margem psicológica de desconto, mantendo o desconto REAL dentro da alçada."
    },
@@ -223512,10 +223593,6 @@
    {
     "file": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
     "text": "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */"
-   },
-   {
-    "file": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-    "text": "Só com markup: aqui o selo compara descontos; sem markup leria desconto como margem. */}"
    },
    {
     "file": "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
@@ -225204,6 +225281,14 @@
    {
     "file": "src/hooks/quotes/useAutoSaveQuote.ts",
     "text": "NOTE: `data` MUST stay in deps. Each `data` change cancels the pending timer"
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
+    "text": "Todo usuário logado lê; só a gestão comercial grava (RLS). A regra vale no"
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
+    "text": "o padrão geral muda o limite de quem o segue"
    },
    {
     "file": "src/hooks/quotes/useDiscountApproval.ts",
@@ -227158,8 +227243,12 @@
     "text": "abaixo do limite de tamanho do repositório."
    },
    {
+    "file": "src/pages/admin/SellerDiscountLimitRow.tsx",
+    "text": "* Volta o vendedor ao desconto padrão geral. */"
+   },
+   {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-    "text": "• Header explicativo + regras gerais (como o limite afeta o fluxo)"
+    "text": "• Header + regras gerais (desconto padrão, pedido mínimo) e como o limite afeta o fluxo"
    },
    {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
@@ -256694,11 +256783,6 @@
     "value": "10"
    },
    {
-    "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-    "name": "DEFAULT_LIMIT",
-    "value": "5"
-   },
-   {
     "file": "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx",
     "name": "COLUNAS",
     "value": "7"
@@ -259612,6 +259696,12 @@
     "field": "status",
     "value": "pending",
     "kind": "filtra"
+   },
+   {
+    "file": "src/components/admin/DiscountApprovalQueue.tsx",
+    "field": "status",
+    "value": "pending",
+    "kind": "compara"
    },
    {
     "file": "src/components/admin/DiscountApprovalQueue.tsx",
@@ -273336,6 +273426,12 @@
     "name": "formatCurrency",
     "params": "v: number",
     "body": ""
+   },
+   {
+    "file": "src/components/admin/DiscountMarginAlert.tsx",
+    "name": "DiscountMarginAlert",
+    "params": "{ quoteId }: { quoteId: string }",
+    "body": "const { data, isLoading, isError } = useQuery({ queryKey: ['discount-margin-alert', quoteId], retry: 0, queryFn: async () => { const { data: row, error } = await supabase.rpc('quote_margin_alert', { p_quote_id: quoteId, }); if (error) throw error; return marginAlertSchema.parse(row); }, }); if (isLoading) return <p className=\"text-xs text-muted-foreground\">Calculando a margem…</p>; if (isError || !data?.custo_disponivel) { return ( <p className=\"flex items-center gap-1.5 text-xs text-muted-foreg …"
    },
    {
     "file": "src/components/admin/DiscountNotificationFilterPanel.tsx",
@@ -291734,6 +291830,30 @@
    {
     "file": "src/components/admin/__tests__/DiscountApprovalHeaderBadge.test.tsx",
     "name": "exibe tooltip ao focar o badge"
+   },
+   {
+    "file": "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+    "name": "aviso de margem na aprovação"
+   },
+   {
+    "file": "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+    "name": "avisa quando a venda fica abaixo de 2x o custo"
+   },
+   {
+    "file": "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+    "name": "falha na conta não vira "
+   },
+   {
+    "file": "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+    "name": "aviso de pedido mínimo"
+   },
+   {
+    "file": "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+    "name": "mostra quanto falta e só fala em liberação no modo bloquear"
+   },
+   {
+    "file": "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+    "name": "no mínimo exato não avisa"
    },
    {
     "file": "src/components/admin/__tests__/ProductsManager.deactivation.test.tsx",
@@ -520841,6 +520961,11 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `uses_default` usada no código não existe no schema de `seller_discount_limits`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `component_name` usada no código não existe no schema de `product_kit_components`",
     "where": []
    },
@@ -521794,6 +521919,13 @@
      "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
      "recovery/src-legacy/src/hooks/useQuoteComments.ts",
      "src/hooks/useQuoteComments.ts"
+    ]
+   },
+   {
+    "kind": "tabela",
+    "msg": "tabela `quote_commercial_rules` usada no código não existe nas migrations/types do repo",
+    "where": [
+     "src/hooks/quotes/useCommercialRules.ts"
     ]
    },
    {
@@ -522887,6 +523019,13 @@
     "msg": "RPC `promo_colaboradores_publicos` chamada mas não definida nas migrations/types",
     "where": [
      "supabase/functions/dp-colaboradores-bridge/index.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `quote_margin_alert` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/components/admin/DiscountMarginAlert.tsx"
     ]
    },
    {
@@ -553983,6 +554122,27 @@
    ],
    "doc": "CapacityForecastCard — \"Capacidade do banco\" em /admin/observabilidade. Tabela métrica / atual / crescimento por dia / projeção em 90 dias / status, mais o tamanho do banco, lida da RPC `fn_capacity_forecast` (useCapacityForecast)."
   },
+  "src/components/admin/CommercialRulesCard.tsx": {
+   "path": "src/components/admin/CommercialRulesCard.tsx",
+   "lines": 135,
+   "exports": [
+    "function CommercialRulesCard"
+   ],
+   "html_constraints": [
+    {
+     "field": "rules-default-discount",
+     "rules": "type=number, min=0, max=100, step=0.5"
+    },
+    {
+     "field": "rules-min-order",
+     "rules": "min, type=number, min=0, step=100, min"
+    }
+   ],
+   "rule_comments": [
+    "* Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */"
+   ],
+   "doc": "Parâmetros gerais do orçamento: desconto padrão e pedido mínimo."
+  },
   "src/components/admin/CostPriceFreshnessPanel.tsx": {
    "path": "src/components/admin/CostPriceFreshnessPanel.tsx",
    "lines": 241,
@@ -554151,7 +554311,7 @@
   },
   "src/components/admin/DiscountApprovalQueue.tsx": {
    "path": "src/components/admin/DiscountApprovalQueue.tsx",
-   "lines": 325,
+   "lines": 327,
    "exports": [
     "function DiscountApprovalQueue"
    ],
@@ -554171,6 +554331,11 @@
     }
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "pending",
@@ -554333,6 +554498,40 @@
     "<span>100%</span>",
     "transition={{ delay: idx * 0.02 }}",
     "transition={{ delay: idx * 0.03 }}"
+   ]
+  },
+  "src/components/admin/DiscountMarginAlert.tsx": {
+   "path": "src/components/admin/DiscountMarginAlert.tsx",
+   "lines": 84,
+   "exports": [
+    "function DiscountMarginAlert"
+   ],
+   "rpc": [
+    "quote_margin_alert"
+   ],
+   "errors": [
+    "\n      data-below={data.abaixo_de_2x}\n      className={cn(\n        ",
+    ", quoteId],\n    retry: 0,\n    queryFn: async () => {\n      const { data: row, error } = await supabase.rpc("
+   ],
+   "zod": [
+    {
+     "name": "marginAlertSchema",
+     "kind": "object",
+     "body": "{ custo_disponivel: z.boolean(), itens: z.number(), itens_sem_custo: z.number(), multiplo_do_custo: z.number().nullable(), margem_percentual: z.number().nullable(), abaixo_de_2x: z.boolean(), }",
+     "refines": [],
+     "chain": []
+    }
+   ],
+   "rule_comments": [
+    "* Aviso de margem na aprovação de desconto: mostra a quem aprova se a venda fica"
+   ],
+   "doc": "Aviso de margem na aprovação de desconto: mostra a quem aprova se a venda fica abaixo de 2x o custo. É só aviso (decisão do dono, 14/12/2026): não trava a aprovação. O banco recusa a consulta para quem não é da gestão comercial.",
+   "calc_fns": [
+    {
+     "name": "DiscountMarginAlert",
+     "params": "{ quoteId }: { quoteId: string }",
+     "body": "const { data, isLoading, isError } = useQuery({ queryKey: ['discount-margin-alert', quoteId], retry: 0, queryFn: async () => { const { data: row, error } = await supabase.rpc('quote_margin_alert', { p_quote_id: quoteId, }); if (error) throw error; return marginAlertSchema.parse(row); }, }); if (isLoading) return <p className=\"text-xs text-muted-foreground\">Calculando a margem…</p>; if (isError || !data?.custo_disponivel) { return ( <p className=\"flex items-center gap-1.5 text-xs text-muted-foreg …"
+    }
    ]
   },
   "src/components/admin/DiscountNotificationFilterPanel.tsx": {
@@ -554711,6 +554910,22 @@
     "aria-label no plural para múltiplas aprovações pendentes",
     "exibe ",
     "exibe tooltip ao focar o badge"
+   ]
+  },
+  "src/components/admin/__tests__/DiscountMarginAlert.test.tsx": {
+   "path": "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+   "lines": 73,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(box).toHaveTextContent("
+   ],
+   "tests": [
+    "aviso de margem na aprovação",
+    "avisa quando a venda fica abaixo de 2x o custo",
+    "falha na conta não vira ",
+    "aviso de pedido mínimo",
+    "mostra quanto falta e só fala em liberação no modo bloquear",
+    "no mínimo exato não avisa"
    ]
   },
   "src/components/admin/__tests__/ProductsManager.deactivation.test.tsx": {
@@ -580013,6 +580228,17 @@
     "50"
    ]
   },
+  "src/components/quotes/MinOrderNotice.tsx": {
+   "path": "src/components/quotes/MinOrderNotice.tsx",
+   "lines": 31,
+   "exports": [
+    "function MinOrderNotice"
+   ],
+   "rule_comments": [
+    "* Aviso de pedido abaixo do mínimo. `value` = mercadoria já com desconto, sem frete. */"
+   ],
+   "doc": "Aviso de pedido abaixo do mínimo. `value` = mercadoria já com desconto, sem frete."
+  },
   "src/components/quotes/NegotiationMarkupCard.tsx": {
    "path": "src/components/quotes/NegotiationMarkupCard.tsx",
    "lines": 268,
@@ -580344,13 +580570,12 @@
   },
   "src/components/quotes/QuoteBuilderSummaryPricing.tsx": {
    "path": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-   "lines": 322,
+   "lines": 324,
    "exports": [
     "function QuoteBuilderSummaryPricing"
    ],
    "rule_comments": [
-    "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */",
-    "Só com markup: aqui o selo compara descontos; sem markup leria desconto como margem. */}"
+    "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */"
    ],
    "percents": [
     "5 = 5%."
@@ -580736,7 +580961,7 @@
   },
   "src/components/quotes/QuoteTemplateForm.tsx": {
    "path": "src/components/quotes/QuoteTemplateForm.tsx",
-   "lines": 314,
+   "lines": 313,
    "exports": [
     "function QuoteTemplateForm"
    ],
@@ -580828,7 +581053,7 @@
   },
   "src/components/quotes/QuoteValidityDaysField.tsx": {
    "path": "src/components/quotes/QuoteValidityDaysField.tsx",
-   "lines": 51,
+   "lines": 48,
    "exports": [
     "function QuoteValidityDaysField"
    ],
@@ -603962,6 +604187,56 @@
     "notify"
    ]
   },
+  "src/hooks/quotes/useCommercialRules.ts": {
+   "path": "src/hooks/quotes/useCommercialRules.ts",
+   "lines": 75,
+   "exports": [
+    "type MinOrderMode",
+    "interface CommercialRules",
+    "const DEFAULT_COMMERCIAL_RULES",
+    "const COMMERCIAL_RULES_KEY",
+    "function useCommercialRules"
+   ],
+   "tables": [
+    {
+     "table": "quote_commercial_rules",
+     "op": "select"
+    },
+    {
+     "table": "quote_commercial_rules",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "quote_commercial_rules": [
+     "default_discount_percent",
+     "min_order_mode",
+     "min_order_value",
+     "singleton"
+    ]
+   },
+   "errors": [
+    "Só o Coordenador Comercial ou um administrador altera as regras."
+   ],
+   "enums": [
+    {
+     "name": "MinOrderMode",
+     "values": "avisar | bloquear"
+    },
+    {
+     "name": "COMMERCIAL_RULES_KEY",
+     "values": "'quote-commercial-rules'"
+    }
+   ],
+   "rule_comments": [
+    "Todo usuário logado lê; só a gestão comercial grava (RLS). A regra vale no",
+    "o padrão geral muda o limite de quem o segue"
+   ],
+   "doc": "Parâmetros comerciais do orçamento (`quote_commercial_rules`, linha única). Todo usuário logado lê; só a gestão comercial grava (RLS). A regra vale no banco: aqui é só o que a tela mostra.",
+   "hooks": [
+    "useCommercialRules"
+   ]
+  },
   "src/hooks/quotes/useDiscountApproval.ts": {
    "path": "src/hooks/quotes/useDiscountApproval.ts",
    "lines": 451,
@@ -625650,7 +625925,7 @@
   },
   "src/pages/admin/DiscountRequestDetailPage.tsx": {
    "path": "src/pages/admin/DiscountRequestDetailPage.tsx",
-   "lines": 287,
+   "lines": 289,
    "exports": [
     "function DiscountRequestDetailPage"
    ],
@@ -626008,7 +626283,7 @@
   },
   "src/pages/admin/SellerDiscountLimitRow.tsx": {
    "path": "src/pages/admin/SellerDiscountLimitRow.tsx",
-   "lines": 191,
+   "lines": 200,
    "exports": [
     "interface SellerRow",
     "interface ImpactRow",
@@ -626018,13 +626293,14 @@
    ],
    "rule_comments": [
     "* Linha de edição de alçada de desconto de um vendedor.",
-    "abaixo do limite de tamanho do repositório."
+    "abaixo do limite de tamanho do repositório.",
+    "* Volta o vendedor ao desconto padrão geral. */"
    ],
    "doc": "Linha de edição de alçada de desconto de um vendedor. Extraída de SellerDiscountLimitsAdminPage para manter o arquivo da página abaixo do limite de tamanho do repositório. `max_discount_percent` = a partir daqui o orçamento exige aprovação do gestor. `approval_required_above` = alçada máxima; acima …"
   },
   "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": {
    "path": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-   "lines": 489,
+   "lines": 501,
    "exports": [
     "function SellerDiscountLimitsAdminPage"
    ],
@@ -626071,7 +626347,8 @@
      "approval_required_above_amount",
      "max_discount_percent",
      "notes",
-     "user_id"
+     "user_id",
+     "uses_default"
     ],
     "discount_approval_requests": [
      "created_at",
@@ -626086,12 +626363,6 @@
    "errors": [
     ";\nimport {\n  Percent,\n  ShieldAlert,\n  Info,\n  ArrowLeft,\n  TrendingUp,\n  Clock,\n  CheckCircle2,\n  XCircle,\n} from ",
     "Não autenticado"
-   ],
-   "params": [
-    {
-     "name": "DEFAULT_LIMIT",
-     "value": "5"
-    }
    ],
    "status_values": [
     {
@@ -626126,14 +626397,14 @@
     }
    ],
    "rule_comments": [
-    "• Header explicativo + regras gerais (como o limite afeta o fluxo)",
+    "• Header + regras gerais (desconto padrão, pedido mínimo) e como o limite afeta o fluxo",
     "• Tabela de vendedores: limite editável, notas, métricas de impacto (pendentes/aprovadas/negadas)",
     "• Painel de requisições recentes que excederam o limite",
     "---------- Requisições recentes que excederam limite ----------",
     "---------- Mutation: salvar limite + notas ----------",
     "Mesmo limite lido pelo builder de orçamento (useSellerDiscountLimits)."
    ],
-   "doc": "SellerDiscountLimitsAdminPage — Tela admin para configurar `seller_discount_limits` e visualizar o impacto direto nas `discount_approval_requests`. Estrutura: • Header explicativo + regras gerais (como o limite afeta o fluxo) • Tabela de vendedores: limite editável, notas, métricas de impacto (pende …",
+   "doc": "SellerDiscountLimitsAdminPage — regras do orçamento, limites por vendedor e impacto. Estrutura: • Header + regras gerais (desconto padrão, pedido mínimo) e como o limite afeta o fluxo • Tabela de vendedores: limite editável, notas, métricas de impacto (pendentes/aprovadas/negadas) • Painel de requis …",
    "pagination": [
     "20"
    ]
@@ -700464,10 +700735,31 @@
   }
  },
  "git": {
-  "sha": "e8135847af1f17359f29f44353ecc5fa912b76b8",
+  "sha": "1340305af0a09f850fc2819d315fb7da98e0aed8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1340305",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(orcamento): tela e avisos das regras comerciais (E267) (#6148)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/admin/CommercialRulesCard.tsx",
+     "src/components/admin/DiscountApprovalQueue.tsx",
+     "src/components/admin/DiscountMarginAlert.tsx",
+     "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
+     "src/components/quotes/MinOrderNotice.tsx",
+     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+     "src/components/quotes/QuoteTemplateForm.tsx",
+     "src/components/quotes/QuoteValidityDaysField.tsx",
+     "src/hooks/quotes/useCommercialRules.ts",
+     "src/pages/admin/DiscountRequestDetailPage.tsx",
+     "src/pages/admin/SellerDiscountLimitRow.tsx",
+     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
+    ]
+   },
    {
     "sha": "e813584",
     "date": "2026-12-31",
@@ -700985,49 +701277,12 @@
      "scripts/ci/freio-atualizacoes.mjs",
      "scripts/ci/freio-atualizacoes.unit.mjs"
     ]
-   },
-   {
-    "sha": "6fa00bb",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(rbac): remove rotas CRM duplicadas (resgate da #6094) (#6099)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "docs/integracoes/BITRIX24-SUBSTITUICAO.md",
-     "e2e/catalog.spec.ts",
-     "e2e/flows/p0/critical-audit-validation.spec.ts",
-     "scripts/freight-quest-load-test.mjs",
-     "src/components/admin/connections/PromoChampionsTab.tsx",
-     "src/components/admin/connections/__tests__/ConnectionUI.test.tsx",
-     "src/components/admin/connections/__tests__/ConnectionsOverviewTable.test.tsx",
-     "src/components/common/spotlight/SpotlightItems.ts",
-     "src/components/quotes/QuickQuoteFAB.tsx",
-     "src/components/quotes/QuotesStatusChips.tsx",
-     "src/hooks/__tests__/useConnectionsOverviewFilters.test.ts",
-     "src/hooks/crm/useCrmDeals.ts",
-     "src/lib/edge/invokeBottlenecks.ts",
-     "src/lib/mockup-storage.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/pages/crm/CrmDealDetailPage.tsx",
-     "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/functions/_shared/auth.ts",
-     "supabase/functions/_shared/connection-timeouts.ts",
-     "supabase/functions/_shared/cors-snapshot.json",
-     "supabase/functions/_shared/credentials.ts",
-     "supabase/functions/_shared/ssrf-guard.ts",
-     "supabase/functions/connection-tester/index.ts",
-     "supabase/functions/test-inventory-orchestrator/index.ts",
-     "tests/e2e/artifacts/compare/viewer/audit-snapshot.html",
-     "tests/edge-functions/live/quote-sync.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    8
    ],
    [
     "package-lock.json",
@@ -701038,14 +701293,6 @@
     4
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
-    3
-   ],
-   [
-    "src/lib/rbac/route-matrix.ts",
-    3
-   ],
-   [
     "audit/supabase-reference-catalog.temporary.json",
     3
    ],
@@ -701054,11 +701301,19 @@
     3
    ],
    [
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
+   ],
+   [
     "e2e/routes/_catalog.ts",
     2
    ],
    [
     "src/components/kit-library/ShareKitDialog.tsx",
+    2
+   ],
+   [
+    "src/lib/rbac/route-matrix.ts",
     2
    ],
    [

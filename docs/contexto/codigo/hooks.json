@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 804,
+ "total": 805,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -15498,6 +15498,32 @@
     "src/hooks/quotes/index.ts"
    ],
    "coberto_por_testes": 9
+  },
+  {
+   "arquivo": "src/hooks/quotes/useCommercialRules.ts",
+   "hooks_exportados": [
+    "useCommercialRules"
+   ],
+   "linhas": 75,
+   "dominio": "hooks/quotes",
+   "tabelas": [
+    "quote_commercial_rules"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/admin/CommercialRulesCard.tsx",
+    "src/components/quotes/MinOrderNotice.tsx",
+    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/quotes/useDiscountApproval.ts",
