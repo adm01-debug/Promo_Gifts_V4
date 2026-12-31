@@ -4,8 +4,7 @@
  * Cobre o fluxo autenticado em /magazine: a lista carrega do BD Gold.
  *
  * Pré-requisitos:
- *   - `.env.e2e` com E2E_USER_EMAIL / E2E_USER_PASSWORD (conta com pelo menos
- *     1 revista publicada no BD Gold, OU o teste cria uma via UI).
+ *   - `.env.e2e` com E2E_USER_EMAIL / E2E_USER_PASSWORD.
  *
  * Segue política E2E: seletores via TID, sem waitForTimeout, sem 'networkidle'.
  */
@@ -33,16 +32,12 @@ test.describe("@smoke Magazine — Gold DB smoke", () => {
       { timeout: 60_000 },
     ).catch(() => {});
 
-    // Captura response da edge magazine-reader-state (get/set) e da consulta
-    // à tabela magazines para provar que a lista veio do BD (não localStorage).
+    // Captura a consulta à tabela magazines para provar que a lista veio do BD
+    // (não localStorage).
     const magazineRequests: Array<{ url: string; status: number }> = [];
     page.on("response", (res) => {
       const url = res.url();
-      if (
-        url.includes("/rest/v1/magazines") ||
-        url.includes("/functions/v1/magazine-reader-state") ||
-        url.includes("/functions/v1/magazine-public-view")
-      ) {
+      if (url.includes("/rest/v1/magazines")) {
         magazineRequests.push({ url, status: res.status() });
       }
     });
@@ -59,7 +54,7 @@ test.describe("@smoke Magazine — Gold DB smoke", () => {
     await expect(page).toHaveURL(/\/magazine(\/|$)/);
 
     // Confirma que houve pelo menos uma request para a tabela `magazines`
-    // OU para a edge — prova que abandonamos localStorage.
+    // — prova que abandonamos localStorage.
     const touchedBackend = magazineRequests.some((r) => r.status < 500);
     expect(
       touchedBackend,

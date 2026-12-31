@@ -558,13 +558,6 @@ const CONTRATOS: Record<string, Contrato> = {
     tipoErrado: ["history", "texto"],
     vazio: ["message", "   "],
   },
-  "notify-quote-client-response": {
-    valido: { token: HEX },
-    obrigatorios: ["token"],
-    tipoErrado: ["token", 1],
-    vazio: ["token", ""],
-    semCorpo: true,
-  },
   "product-visual-search": {
     valido: { imageBase64: "data:image/png;base64,AAAA" },
     obrigatorios: ["imageBase64"],

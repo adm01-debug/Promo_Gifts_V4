@@ -1,0 +1,83 @@
+name: Lighthouse (Gate 4)
+
+# Gate 4 — Lighthouse CI. Era um job dentro de `deploy-gates.yml`, onde ficava preso na
+# fila junto com os gates obrigatórios: quando não havia runner livre, ele esperava 15+
+# minutos em `queued` (timeout-minutes não conta espera em fila) e segurava a conclusão
+# do run inteiro — inclusive o `Gate Final - Deploy Ready`, que é o check obrigatório da
+# main. Aqui ele roda no próprio run: se travar, trava só o Lighthouse.
+#
+# Continua OPCIONAL: nenhum ruleset exige este check. Só roda quando `src/**` muda
+# (lógica que já existia em deploy-gates.yml), no PR, na main e por dispatch.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/lighthouse.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+  workflow_dispatch:
+
+# Cancelar run anterior só em PR; push/dispatch precisam terminar (relatório do main).
+concurrency:
+  group: lighthouse-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lighthouse:
+    name: Gate 4 - Lighthouse CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://placeholder.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: lighthouse-placeholder-key
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # E32
+          fetch-depth: 0
+      - name: Check if src/ changed (E161)
+        id: src-check
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$BASE" ]; then
+            BASE="${{ github.event.before }}"
+          fi
+          if [ -z "$BASE" ] || ! git rev-parse "$BASE" >/dev/null 2>&1; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            CHANGED=$(git diff --name-only "$BASE" HEAD -- src/ | wc -l)
+            if [ "$CHANGED" -gt 0 ]; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Nenhuma mudança em src/ — Lighthouse CI pulado."
+            fi
+          fi
+      - name: Setup Node CI
+        if: steps.src-check.outputs.changed == 'true'
+        uses: ./.github/actions/setup-node-ci
+      - if: steps.src-check.outputs.changed == 'true'
+        run: npm run build
+      - name: Run Lighthouse CI
+        if: steps.src-check.outputs.changed == 'true'
+        run: npx lhci autorun --config=.lighthouserc.json
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+      - name: Upload Lighthouse report
+        if: always() && steps.src-check.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-report-${{ github.run_id }}
+          path: .lighthouseci/
+          retention-days: 14
+          if-no-files-found: ignore

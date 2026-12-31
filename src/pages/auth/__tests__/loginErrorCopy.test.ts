@@ -75,4 +75,31 @@ describe('loginErrorCopy', () => {
   it('erro desconhecido → copy genérica', () => {
     expect(loginErrorCopy({ message: '???' }).title).toBe('Não foi possível entrar');
   });
+
+  it('espera vinda do servidor manda no texto, mesmo com 400 de credencial', () => {
+    // Lockout real chega como "Invalid login credentials"; a tela dizia
+    // "senha incorreta" e nenhuma espera enquanto o servidor recusava.
+    const copy = loginErrorCopy(
+      { message: 'Invalid login credentials', status: 400 },
+      { waitSeconds: 300 },
+    );
+    expect(copy.title).toBe('Acesso Temporariamente Suspenso');
+    expect(copy.description).toContain('5 minutos');
+    expect(copy.waitSeconds).toBe(300);
+  });
+
+  it('espera em minutos arredonda para cima e no plural', () => {
+    expect(loginErrorCopy({ message: 'x', status: 400 }, { waitSeconds: 90 }).description).toContain(
+      '2 minutos',
+    );
+    expect(loginErrorCopy({ message: 'x', status: 400 }, { waitSeconds: 30 }).description).toContain(
+      '30 segundos',
+    );
+  });
+
+  it('sem espera → copy de credencial intacta', () => {
+    expect(loginErrorCopy({ message: 'Invalid login credentials', status: 400 }).title).toBe(
+      'E-mail ou Senha Incorretos',
+    );
+  });
 });

@@ -9,7 +9,7 @@ Cenários **P0** do `docs/RUNBOOK.md` em formato Playwright.
 > desde o Caminho B (PRs #230-232) — foi reescrito para o cenário que existe;
 > rotas que não existem (`/catalogo`, `/admin/diagnostico`,
 > `/orcamento-publico/:token`) foram corrigidas para as reais (`/produtos`,
-> `/admin/diagnosticos`, `/aprovar/:token`).
+> `/admin/diagnosticos`).
 >
 > **Atenção:** `external-db-bridge` (stub) e `crm-db-bridge` (**real**, 1.086
 > linhas, alimenta o seletor de empresa do orçamento) são coisas diferentes.
@@ -21,7 +21,7 @@ Cenários **P0** do `docs/RUNBOOK.md` em formato Playwright.
 |---|---|---|
 | `01-auth-recovery.spec.ts` | Auth fora do ar / sessão expirada | ativo |
 | `02-catalog-degraded.spec.ts` | REST do Supabase 503 → banner `app-error-banner`; Stream offline → poster | ativo |
-| `03-quote-blocked.spec.ts` | bitrix-sync 502 na criação de orçamento; token público inválido | ativo |
+| `03-quote-blocked.spec.ts` | bitrix-sync 502 na criação de orçamento | ativo |
 | `04-checkout-blocked.spec.ts` | lista de carrinhos com REST 503 → erro acionável | ativo |
 | `05-admin-down.spec.ts` | todas as edge functions 503 → banner ou acesso negado, nunca tela branca | ativo |
 | `06-auth-lifecycle.spec.ts` | ciclo de vida da sessão | requer `E2E_USER_*` |

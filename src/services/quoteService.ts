@@ -1,5 +1,6 @@
 import { dbInvoke } from '@/lib/db/postgrest';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
 import type { Json } from '@/integrations/supabase/types';
 import {
   type Quote,
@@ -22,11 +23,33 @@ import { type QuoteStatus } from '@/types/quote';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
 import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
 import { sanitizeQuoteStatus } from './quoteService.status';
+import {
+  buildSupplierCostTiers,
+  selectSupplierCostTier,
+  type SupplierCostTier,
+  type SupplierTierSource,
+} from '@/lib/pricing/supplierCostTier';
 import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 import { logger } from '@/lib/logger';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 const log = createClientLogger('quotes_service');
+
+/**
+ * Faixas de venda (quantidade mínima × preço unitário) de uma linha de
+ * `v_variant_sale_prices_public`, no mesmo formato das faixas de custo.
+ */
+const buildSaleTiersFromRow = (row: Record<string, unknown>): SupplierCostTier[] => {
+  const tiers: SupplierCostTier[] = [];
+  for (let i = 1; i <= 5; i += 1) {
+    const cost = Number(row[`sale_price_${i}`]);
+    const minQty = Number(row[`min_qty_${i}`]);
+    if (Number.isFinite(cost) && cost > 0 && Number.isFinite(minQty) && minQty > 0) {
+      tiers.push({ minQty, cost });
+    }
+  }
+  return tiers.sort((a, b) => a.minQty - b.minQty);
+};
 
 const EMAIL_STATUS_MAP: Partial<Record<QuoteStatus, EmailEventType>> = {
   sent: 'quote_sent',
@@ -135,6 +158,62 @@ export const quoteService = {
       } catch (err) {
         logger.warn('[quoteService.fetchQuote] category hydration failed', err);
       }
+    }
+
+    // DD-134 (decisão do dono, 08/12/2026): a margem real usa o custo do fornecedor da
+    // faixa da quantidade pedida, não o custo médio de `products`. A proporção entre as
+    // faixas de venda é a mesma do custo, então o custo da faixa vem do custo da variante
+    // (só o dono lê) escalado pela razão entre o preço de venda gravado no item e o preço
+    // de venda da faixa. Sem faixa conhecida, o custo do catálogo continua valendo (fora
+    // da faixa o preço é "a confirmar" e a margem aparece como indisponível).
+    try {
+      const variantIds = Array.from(
+        new Set(items.map((i) => i.product_variant_id).filter((v): v is string => !!v)),
+      );
+      if (variantIds.length > 0) {
+        const [{ data: prices }, { data: sources }] = await Promise.all([
+          supabase
+            .from('v_variant_sale_prices_public')
+            .select(
+              'variant_id,min_qty_1,sale_price_1,min_qty_2,sale_price_2,min_qty_3,sale_price_3,min_qty_4,sale_price_4,min_qty_5,sale_price_5',
+            )
+            .in('variant_id', variantIds),
+          supabase
+            .from('variant_supplier_sources')
+            .select(
+              'variant_id,cost_price_1,min_qty_1,cost_price_2,min_qty_2,cost_price_3,min_qty_3,cost_price_4,min_qty_4,cost_price_5,min_qty_5,is_preferred,is_active',
+            )
+            .in('variant_id', variantIds)
+            .eq('is_active', true),
+        ]);
+        const saleById = new Map((prices || []).map((p) => [p.variant_id, p]));
+        const costById = new Map<string, Record<string, unknown>>();
+        for (const s of sources || []) {
+          const key = s.variant_id;
+          const current = costById.get(key);
+          // Variante com mais de um fornecedor: vale o preferido.
+          if (!current || (!current.is_preferred && s.is_preferred)) costById.set(key, s);
+        }
+        for (const it of items) {
+          const vid = it.product_variant_id;
+          if (!vid) continue;
+          const sale = saleById.get(vid);
+          const source = costById.get(vid);
+          if (!sale || !source) continue;
+          const saleTiers = buildSaleTiersFromRow(sale);
+          const costTiers = buildSupplierCostTiers(source as SupplierTierSource);
+          if (saleTiers.length === 0 || costTiers.length === 0) continue;
+          const saleTier = selectSupplierCostTier(saleTiers, it.quantity);
+          const costTier = selectSupplierCostTier(costTiers, it.quantity);
+          if (saleTier.status !== 'found' || costTier.status !== 'found') continue;
+          const itemUnitSale = Number(it.unit_price) || 0;
+          if (itemUnitSale <= 0 || saleTier.tier.cost <= 0) continue;
+          const unitCost = (costTier.tier.cost * itemUnitSale) / saleTier.tier.cost;
+          if (Number.isFinite(unitCost) && unitCost > 0) it.product_cost = round2(unitCost);
+        }
+      }
+    } catch (err) {
+      logger.warn('[quoteService.fetchQuote] variant cost hydration failed', err);
     }
 
     // Hidratação runtime do SKU composto (base-código_cor) a partir de product_variants
@@ -376,6 +455,35 @@ export const quoteService = {
 
   async insertItemsWithPersonalizations(items: QuoteItem[], quoteId: string) {
     return insertItemsWithPersonalizations(items, quoteId);
+  },
+
+  /**
+   * Registra que o orçamento foi ao cliente (whatsapp | email) e leva o status para "sent".
+   * O registro do envio é o fato: `registrar_envio_orcamento` grava em quote_client_sends e
+   * publica orcamento.enviado@1 quando há destino ativo. O status só muda por transição
+   * válida e é best-effort: o envio já aconteceu, uma transição recusada não o desfaz.
+   * Devolve o id do registro do envio.
+   */
+  async registrarEnvioAoCliente(
+    quoteId: string,
+    status: QuoteStatus,
+    canal: 'email' | 'whatsapp',
+  ): Promise<string> {
+    // RPC fora de types.ts ate o deploy de 20270101000400 (evita o ParserError derrubar o tipo).
+    const { data: envioId, error } = await untypedRpc('registrar_envio_orcamento', {
+      p_quote_id: quoteId,
+      p_canal: canal,
+    });
+    if (error) throw error;
+
+    if (status !== 'sent' && isValidQuoteTransition(status, 'sent')) {
+      try {
+        await quoteService.updateQuoteStatus(quoteId, 'sent');
+      } catch (err) {
+        logger.error('[quoteService.registrarEnvioAoCliente] status não virou sent (não fatal):', err);
+      }
+    }
+    return String(envioId);
   },
 
   async updateQuoteStatus(quoteId: string, status: Quote['status']) {

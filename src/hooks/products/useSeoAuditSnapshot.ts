@@ -26,7 +26,7 @@ import { supabase } from '@/integrations/supabase/client';
 export const SEO_AUDIT_QUERY_KEY = 'seo-audit-snapshot';
 export const SEO_AUDIT_LIMIT = 400;
 
-const COLUMNS = 'product_id,seo_score,seo_issues,seo_last_audit_at,meta_title,products(slug)';
+const COLUMNS = 'product_id,seo_score,seo_issues,seo_last_audit_at,meta_title,products(slug)' as const;
 
 /** Linha crua de `product_seo`, com o `slug` embutido de `products`. */
 interface LinhaSatelite {
