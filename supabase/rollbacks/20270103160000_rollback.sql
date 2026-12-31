@@ -1,9 +1,12 @@
 -- Rollback: 20270103160000_desconto_do_item_entra_no_total.sql
 --
--- Volta as duas funcoes ao texto que esta na producao (copiado com pg_get_functiondef,
--- nao de memoria) e a trigger para a lista de colunas anterior. Na volta, o desconto do
--- item por valor deixa de entrar no total do orcamento e o percentual do item deixa de
--- valer -- exatamente o comportamento de antes.
+-- Volta ao estado de ANTES desta migration, supondo que a #6172
+-- (20270103130000_total_do_orcamento_linha_a_linha) esta aplicada:
+--   - fn_quote_items_calc_subtotal: texto que esta na producao (copiado com
+--     pg_get_functiondef, nao de memoria) e a trigger com a lista de colunas anterior.
+--   - fn_quote_somar_itens: texto exato da #6172 (sem o desconto do item).
+-- Na volta, o desconto do item por valor deixa de entrar no total do orcamento e o
+-- percentual do item deixa de valer -- exatamente o comportamento de antes.
 
 create or replace function public.fn_quote_items_calc_subtotal()
 returns trigger
@@ -23,70 +26,34 @@ create trigger trg_quote_items_calc_subtotal
   on public.quote_items
   for each row execute function public.fn_quote_items_calc_subtotal();
 
-create or replace function public.fn_quotes_recalc_subtotal_from_items()
-returns trigger
-language plpgsql
+create or replace function public.fn_quote_somar_itens(_quote_id uuid, _acrescimo numeric)
+returns table (itens bigint, subtotal_real numeric, subtotal_apresentado numeric)
+language sql
+stable
 security definer
-set search_path to public
-as $function$
-declare
-  _quote_id uuid;
-  _quote_status text;
-  _markup numeric;
-  _disc_amount_db numeric;
-  _disc_pct numeric;
-  _ship_type text;
-  _ship_cost numeric;
-  _real_subtotal numeric(12,2);
-  _new_subtotal numeric(12,2);
-  _ship_value numeric(12,2);
-  _disc_value numeric(12,2);
-  _new_total numeric(12,2);
-begin
-  _quote_id := coalesce(new.quote_id, old.quote_id);
-  if _quote_id is null then return coalesce(new, old); end if;
-
-  select
-    status,
-    least(50, greatest(0, coalesce(negotiation_markup_percent, 0))),
-    coalesce(discount_amount, 0),
-    coalesce(discount_percent, 0),
-    shipping_type,
-    coalesce(shipping_cost, 0)
-  into _quote_status, _markup, _disc_amount_db, _disc_pct, _ship_type, _ship_cost
-  from public.quotes where id = _quote_id;
-
-  if _quote_status in ('approved', 'converted') then
-    return coalesce(new, old);
-  end if;
-
-  select coalesce(sum(quantity * unit_price + coalesce(personalization_cost, 0)), 0)
-  into _real_subtotal
-  from public.quote_items
-  where quote_id = _quote_id;
-
-  _new_subtotal := round(_real_subtotal * (1 + _markup / 100.0), 2);
-
-  if _disc_pct > 0 then
-    _disc_value := round(_new_subtotal * (_disc_pct / 100.0), 2);
-  else
-    _disc_value := _disc_amount_db;
-  end if;
-
-  _ship_value := case when _ship_type = 'fob_pre' then _ship_cost else 0 end;
-
-  _new_total := _new_subtotal - _disc_value + _ship_value;
-
-  update public.quotes
-  set subtotal = _new_subtotal,
-      total = _new_total,
-      discount_amount = _disc_value,
-      updated_at = now()
-  where id = _quote_id
-    and (subtotal is distinct from _new_subtotal
-      or total is distinct from _new_total
-      or discount_amount is distinct from _disc_value);
-
-  return coalesce(new, old);
-end;
-$function$;
+set search_path = pg_catalog, public, pg_temp
+as $$
+  with fator as (
+    select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f
+  ), linhas as (
+    select i.quantity * i.unit_price as produto_real,
+           i.quantity * round(i.unit_price * fator.f, 2) as produto,
+           coalesce(g.real, i.personalization_cost, 0) as gravacao_real,
+           coalesce(g.apresentada, round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as gravacao
+      from public.quote_items i
+     cross join fator
+      left join lateral (
+        select sum(p.total_cost) as real, sum(round(p.total_cost * fator.f, 2)) as apresentada
+          from public.quote_item_personalizations p
+         where p.quote_item_id = i.id
+      ) g on true
+     where i.quote_id = _quote_id
+  )
+  select count(*),
+         round(coalesce(sum(produto_real + gravacao_real), 0), 2),
+         round(coalesce(sum(produto + gravacao), 0), 2)
+    from linhas;
+$$;
+revoke all on function public.fn_quote_somar_itens(uuid, numeric) from public, anon, authenticated;
+comment on function public.fn_quote_somar_itens(uuid, numeric) is
+  'Soma dos itens do orcamento, sem e com acrescimo, arredondando linha a linha como a tela.';
