@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `96b0309ceb` · branch `main` · 2026-12-31 06:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3e24997e54` · branch `main` · 2026-12-31 06:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1179 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1180 arquivo(s)
 
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/bulk-random-passwords/index.ts`
 - `supabase/functions/cart-concurrency/index.ts`
 - `supabase/functions/cart-limit/index.ts`
-- … +1029 (lista completa em `context.json`)
+- … +1030 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1269,7 +1269,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | insert | `kill_switch_hits`, `system_error_logs`, `navigation_analytics`, `navigation_analytics`, `navigation_analytics`, `frontend_telemetry` |
 | grant | authenticated | insert, update | `step_up_challenges`, `step_up_tokens`, `step_up_audit_log` |
 | grant | authenticated | insert, update, delete | `collection_products`, `shipping_boxes` |
-| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `quote_client_sends`, `mfa_exemptions`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run` … +103 |
+| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `quote_client_sends`, `mfa_exemptions`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run` … +106 |
 | grant | authenticated | select, delete | `kill_switch_hits` |
 | grant | authenticated | select, insert | `access_blocked_log`, `smoke_test_runs`, `admin_audit_log`, `admin_audit_log`, `catalog_analytics`, `audit_log`, `kit_quote_requests`, `consent_logs`, `tarefa_checklist`, `tarefa_comentarios`, `tarefa_anexos`, `tarefa_checklist`, `tarefa_comentarios`, `tarefa_anexos` |
 | grant | authenticated | select, insert, update | `visual_search_feedback`, `shipping_boxes`, `kit_component_print_library`, `product_print_attributes` |
@@ -1292,7 +1292,7 @@ Middleware matcher (Next.js): nenhum
 | grant | postgres, service_role | execute | `retry_failed_webhook_deliveries`, `cleanup_webhook_logs`, `auto_revoke_orphan_full_keys`, `fn_trigger_sync_descendants_count`, `prevent_category_loops`, `fn_rebuild_category_ancestors`, `fn_trigger_sync_category_ancestors`, `fn_reconcile_category_products_count`, `cleanup_webhook_logs`, `trg_fn_update_preferred_on_stock_change` |
 | grant | postgres, service_role | select | `vault.decrypted_secrets`, `vault.secrets` |
 | grant | postgres, service_role, authenticated | execute | `fn_categories_health_check` |
-| grant | service_role | all | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `quote_client_sends`, `mfa_exemptions`, `user_roles`, `order_items`, `admin_audit_log`, `admin_audit_log`, `visual_search_feedback` … +78 |
+| grant | service_role | all | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `quote_client_sends`, `mfa_exemptions`, `user_roles`, `order_items`, `admin_audit_log`, `admin_audit_log`, `visual_search_feedback` … +81 |
 | grant | service_role | all privileges | `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation` |
 | grant | service_role | execute | `increment_webhook_dedupe_hit`, `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `get_edge_invoke_summary`, `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino` … +326 |
 | grant | service_role | select | `evento_fila_saude`, `slow_queries_view`, `v_ai_function_routing_effective`, `v_ai_function_routing_effective`, `archive`, `v_product_images_quality_gap`, `v_product_images_quality_gap`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_ai_function_routing_effective` … +19 |

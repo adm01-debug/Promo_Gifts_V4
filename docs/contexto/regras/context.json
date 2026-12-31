@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "96b0309ceb654172a7f4ba497279bd3b5bcdff49",
+  "sha": "3e24997e541be79b12c722484d43e04a7004d009",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 06:17 UTC",
-  "files_total": 13330,
-  "code_files": 10998,
-  "code_lines": 1571337
+  "generated_at": "2026-12-31 06:55 UTC",
+  "files_total": 13332,
+  "code_files": 11000,
+  "code_lines": 1571593
  },
  "version": "1.3.2",
- "facts_hash": "6f4b64d12de47fb2",
+ "facts_hash": "c1c4e3e8c9994abe",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4304,
+   ".sql": 4306,
    ".ts": 3738,
    ".tsx": 2445,
    ".mjs": 478,
@@ -103982,8 +103982,8 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    "vw_product_novelties_active": {
-    "body": "SELECT pn.id AS novelty_id, pn.product_id, pn.supplier_id, pn.supplier_code, pn.supplier_product_code, pn.source, pn.detected_at, pn.expires_at, pn.is_active, pn.is_highlighted, pn.notes, pn.created_at AS novelty_created_at, pn.updated_at AS novelty_updated_at, p.name AS product_name, p.sku AS product_sku, p.supplier_reference, p.primary_image_url, p.sale_price, CASE WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price ELSE NULL::numeric END::numeric(10,2) AS cost_price, p.stock_quantity, p.is_active AS product_active, p.is_stockout, p.created_at AS pro …",
-    "src": "supabase/rollbacks/20270102120000_rollback.sql"
+    "body": "SELECT pn.id AS novelty_id, pn.product_id, pn.supplier_id, pn.supplier_code, pn.supplier_product_code, pn.source, pn.detected_at, pn.expires_at, pn.is_active, pn.is_highlighted, pn.notes, pn.created_at AS novelty_created_at, pn.updated_at AS novelty_updated_at, p.name AS product_name, p.sku AS product_sku, p.supplier_reference, p.primary_image_url, p.sale_price, c_.cost_price::numeric(10,2) AS cost_price, p.stock_quantity, p.is_active AS product_active, p.is_stockout, p.created_at AS product_created_at, CASE WHEN pn.expires_at IS NULL THEN NULL::integer ELSE EXTRACT(day FROM pn.expires_at - no …",
+    "src": "supabase/rollbacks/20270102120100_rollback.sql"
    },
    "vw_novelties_home_highlights": {
     "body": "SELECT novelty_id, product_id, product_name, product_sku, supplier_reference, primary_image_url, sale_price, detected_at, expires_at, days_remaining, expiring_soon, supplier_code, source, is_highlighted FROM public.vw_product_novelties_active WHERE is_highlighted = true ORDER BY detected_at DESC LIMIT 4",
@@ -104006,8 +104006,8 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    "vw_packagings_catalog": {
-    "body": "SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, CASE WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price ELSE NULL::numeric END::numeric(10,2) AS cost_price, ( SELECT count(*) AS count FROM product_packaging_compatibility ppc WHERE ppc.packaging_id = p.id AND ppc.active = true) AS qtd_produtos_compativeis FROM products p LEFT JOIN supplier …",
-    "src": "supabase/rollbacks/20270102120000_rollback.sql"
+    "body": "SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, c_.cost_price::numeric(10,2) AS cost_price, ( SELECT count(*) AS count FROM product_packaging_compatibility ppc WHERE ppc.packaging_id = p.id AND ppc.active = true) AS qtd_produtos_compativeis FROM products p LEFT JOIN public.fn_custos_visiveis() c_ ON c_.product_id = p.id LEFT JOIN suppliers s ON s.id = p.supplier_id WHERE p.product …",
+    "src": "supabase/rollbacks/20270102120100_rollback.sql"
    },
    "vw_product_all_packaging_options": {
     "body": "SELECT p.id AS product_id, p.sku AS product_sku, p.name AS product_name, 'INCLUSA'::text AS tipo_embalagem, pip.id AS embalagem_id, NULL::character varying(50) AS embalagem_sku, pip.name AS embalagem_nome, pip.material AS embalagem_material, pip.color AS embalagem_cor, pip.has_inner_cradle AS tem_berco, pip.weight_g AS embalagem_peso_g, pip.internal_height_cm, pip.internal_width_cm, pip.internal_length_cm, pip.external_height_cm, pip.external_width_cm, pip.external_length_cm, pip.can_be_disabled, pip.can_be_customized, 0::numeric(10,2) AS preco_adicional, 'Inclusa no produto'::text AS preco_in …",
@@ -104063,7 +104063,7 @@
    },
    "vw_products_packaging_info": {
     "body": "SELECT p.id, p.sku, p.supplier_reference, p.name, p.product_type, p.shape_type, p.height_cm, p.width_cm, p.length_cm, p.diameter_cm, p.weight_g, CASE p.shape_type WHEN 'cylindrical'::text THEN ((('ø'::text || COALESCE(p.diameter_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'cm'::text ELSE ((((COALESCE(p.width_cm::text, '?'::text) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.length_cm::text, '?'::text)) || 'cm'::text END AS dimensoes, (EXISTS ( SELECT 1 FROM product_included_packagings pip WHERE pip.product_id = p.id A …",
-    "src": "supabase/rollbacks/20270102120000_rollback.sql"
+    "src": "supabase/rollbacks/20270102120100_rollback.sql"
    },
    "vw_products_pending_variants": {
     "body": "SELECT \"s\".\"name\" AS \"fornecedor\", \"s\".\"code\" AS \"supplier_code\", \"p\".\"id\" AS \"product_id\", \"p\".\"supplier_reference\", \"p\".\"name\" AS \"product_name\", \"p\".\"is_active\", (\"p\".\"created_at\")::\"date\" AS \"criado_em\", (\"p\".\"updated_at\")::\"date\" AS \"atualizado_em\", ( SELECT \"spr\".\"status\" FROM \"public\".\"supplier_products_raw\" \"spr\" WHERE ((\"spr\".\"supplier_id\" = \"p\".\"supplier_id\") AND ((\"spr\".\"supplier_sku\")::\"text\" = (\"p\".\"supplier_reference\")::\"text\")) LIMIT 1) AS \"bronze_status\", (EXTRACT(day FROM (\"now\"() - \"p\".\"created_at\")))::integer AS \"dias_sem_variant\", \"p\".\"locked_fields\" FROM (\"public\".\"product …",
@@ -107851,6 +107851,7 @@
    "supabase/migrations/20270102100000_colecao_publica_por_token.sql",
    "supabase/migrations/20270102110000_fecha_custo_variant_supplier_sources.sql",
    "supabase/migrations/20270102120000_fecha_custo_products.sql",
+   "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
    "supabase/migrations/20270102130000_estoque_asia_prata_vinculo_por_variante.sql",
    "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
    "supabase/migrations/20270102145000_rotinas_internas_so_no_servidor.sql",
@@ -108346,6 +108347,7 @@
    "supabase/rollbacks/20270102100000_rollback.sql",
    "supabase/rollbacks/20270102110000_rollback.sql",
    "supabase/rollbacks/20270102120000_rollback.sql",
+   "supabase/rollbacks/20270102120100_rollback.sql",
    "supabase/rollbacks/20270102130000_rollback.sql",
    "supabase/rollbacks/20270102140000_rollback.sql",
    "supabase/rollbacks/20270102145000_rollback.sql",
@@ -172228,6 +172230,54 @@
     "src": "supabase/migrations/20270102120000_fecha_custo_products.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select",
+    "object": "vw_products_packaging_info",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "vw_packagings_catalog",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "vw_product_novelties_active",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "vw_products_packaging_info",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "vw_packagings_catalog",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "vw_product_novelties_active",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "select",
     "object": "integration_credentials",
@@ -198357,8 +198407,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3485,
-   "lines": 302453,
+   "files": 3486,
+   "lines": 302597,
    "tables": [
     "...",
     "admin_audit_log",
@@ -198472,8 +198522,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 494,
-   "lines": 39921,
+   "files": 495,
+   "lines": 40033,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -434688,8 +434738,8 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    "vw_product_novelties_active": {
-    "body": "SELECT pn.id AS novelty_id, pn.product_id, pn.supplier_id, pn.supplier_code, pn.supplier_product_code, pn.source, pn.detected_at, pn.expires_at, pn.is_active, pn.is_highlighted, pn.notes, pn.created_at AS novelty_created_at, pn.updated_at AS novelty_updated_at, p.name AS product_name, p.sku AS product_sku, p.supplier_reference, p.primary_image_url, p.sale_price, CASE WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price ELSE NULL::numeric END::numeric(10,2) AS cost_price, p.stock_quantity, p.is_active AS product_active, p.is_stockout, p.created_at AS pro …",
-    "src": "supabase/rollbacks/20270102120000_rollback.sql"
+    "body": "SELECT pn.id AS novelty_id, pn.product_id, pn.supplier_id, pn.supplier_code, pn.supplier_product_code, pn.source, pn.detected_at, pn.expires_at, pn.is_active, pn.is_highlighted, pn.notes, pn.created_at AS novelty_created_at, pn.updated_at AS novelty_updated_at, p.name AS product_name, p.sku AS product_sku, p.supplier_reference, p.primary_image_url, p.sale_price, c_.cost_price::numeric(10,2) AS cost_price, p.stock_quantity, p.is_active AS product_active, p.is_stockout, p.created_at AS product_created_at, CASE WHEN pn.expires_at IS NULL THEN NULL::integer ELSE EXTRACT(day FROM pn.expires_at - no …",
+    "src": "supabase/rollbacks/20270102120100_rollback.sql"
    },
    "vw_novelties_home_highlights": {
     "body": "SELECT novelty_id, product_id, product_name, product_sku, supplier_reference, primary_image_url, sale_price, detected_at, expires_at, days_remaining, expiring_soon, supplier_code, source, is_highlighted FROM public.vw_product_novelties_active WHERE is_highlighted = true ORDER BY detected_at DESC LIMIT 4",
@@ -434712,8 +434762,8 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    "vw_packagings_catalog": {
-    "body": "SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, CASE WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price ELSE NULL::numeric END::numeric(10,2) AS cost_price, ( SELECT count(*) AS count FROM product_packaging_compatibility ppc WHERE ppc.packaging_id = p.id AND ppc.active = true) AS qtd_produtos_compativeis FROM products p LEFT JOIN supplier …",
-    "src": "supabase/rollbacks/20270102120000_rollback.sql"
+    "body": "SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, c_.cost_price::numeric(10,2) AS cost_price, ( SELECT count(*) AS count FROM product_packaging_compatibility ppc WHERE ppc.packaging_id = p.id AND ppc.active = true) AS qtd_produtos_compativeis FROM products p LEFT JOIN public.fn_custos_visiveis() c_ ON c_.product_id = p.id LEFT JOIN suppliers s ON s.id = p.supplier_id WHERE p.product …",
+    "src": "supabase/rollbacks/20270102120100_rollback.sql"
    },
    "vw_product_all_packaging_options": {
     "body": "SELECT p.id AS product_id, p.sku AS product_sku, p.name AS product_name, 'INCLUSA'::text AS tipo_embalagem, pip.id AS embalagem_id, NULL::character varying(50) AS embalagem_sku, pip.name AS embalagem_nome, pip.material AS embalagem_material, pip.color AS embalagem_cor, pip.has_inner_cradle AS tem_berco, pip.weight_g AS embalagem_peso_g, pip.internal_height_cm, pip.internal_width_cm, pip.internal_length_cm, pip.external_height_cm, pip.external_width_cm, pip.external_length_cm, pip.can_be_disabled, pip.can_be_customized, 0::numeric(10,2) AS preco_adicional, 'Inclusa no produto'::text AS preco_in …",
@@ -434769,7 +434819,7 @@
    },
    "vw_products_packaging_info": {
     "body": "SELECT p.id, p.sku, p.supplier_reference, p.name, p.product_type, p.shape_type, p.height_cm, p.width_cm, p.length_cm, p.diameter_cm, p.weight_g, CASE p.shape_type WHEN 'cylindrical'::text THEN ((('ø'::text || COALESCE(p.diameter_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'cm'::text ELSE ((((COALESCE(p.width_cm::text, '?'::text) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.length_cm::text, '?'::text)) || 'cm'::text END AS dimensoes, (EXISTS ( SELECT 1 FROM product_included_packagings pip WHERE pip.product_id = p.id A …",
-    "src": "supabase/rollbacks/20270102120000_rollback.sql"
+    "src": "supabase/rollbacks/20270102120100_rollback.sql"
    },
    "vw_products_pending_variants": {
     "body": "SELECT \"s\".\"name\" AS \"fornecedor\", \"s\".\"code\" AS \"supplier_code\", \"p\".\"id\" AS \"product_id\", \"p\".\"supplier_reference\", \"p\".\"name\" AS \"product_name\", \"p\".\"is_active\", (\"p\".\"created_at\")::\"date\" AS \"criado_em\", (\"p\".\"updated_at\")::\"date\" AS \"atualizado_em\", ( SELECT \"spr\".\"status\" FROM \"public\".\"supplier_products_raw\" \"spr\" WHERE ((\"spr\".\"supplier_id\" = \"p\".\"supplier_id\") AND ((\"spr\".\"supplier_sku\")::\"text\" = (\"p\".\"supplier_reference\")::\"text\")) LIMIT 1) AS \"bronze_status\", (EXTRACT(day FROM (\"now\"() - \"p\".\"created_at\")))::integer AS \"dias_sem_variant\", \"p\".\"locked_fields\" FROM (\"public\".\"product …",
@@ -447875,6 +447925,7 @@
    "supabase/migrations/20270101000400_quote_client_sends.sql",
    "supabase/migrations/20270102110000_fecha_custo_variant_supplier_sources.sql",
    "supabase/migrations/20270102120000_fecha_custo_products.sql",
+   "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
    "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
    "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
    "supabase/migrations/20270102160000_record_platform_failure_sem_returning.sql",
@@ -511943,6 +511994,54 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270102120000_fecha_custo_products.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "vw_products_packaging_info",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "vw_packagings_catalog",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "vw_product_novelties_active",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "vw_products_packaging_info",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "vw_packagings_catalog",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "vw_product_novelties_active",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql"
    },
    {
     "kind": "revoke",
@@ -670878,6 +670977,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql": {
+   "path": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
+   "lines": 144,
+   "uses_service_role": true
+  },
   "supabase/migrations/20270102130000_estoque_asia_prata_vinculo_por_variante.sql": {
    "path": "supabase/migrations/20270102130000_estoque_asia_prata_vinculo_por_variante.sql",
    "lines": 41
@@ -673046,6 +673150,10 @@
    "path": "supabase/rollbacks/20270102120000_rollback.sql",
    "lines": 535,
    "uses_service_role": true
+  },
+  "supabase/rollbacks/20270102120100_rollback.sql": {
+   "path": "supabase/rollbacks/20270102120100_rollback.sql",
+   "lines": 112
   },
   "supabase/rollbacks/20270102130000_rollback.sql": {
    "path": "supabase/rollbacks/20270102130000_rollback.sql",
@@ -700740,10 +700848,21 @@
   }
  },
  "git": {
-  "sha": "96b0309ceb654172a7f4ba497279bd3b5bcdff49",
+  "sha": "3e24997e541be79b12c722484d43e04a7004d009",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3e24997",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(db): versiona as 3 views que so existiam no banco (drift) (#6162)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
+     "supabase/rollbacks/20270102120100_rollback.sql"
+    ]
+   },
    {
     "sha": "96b0309",
     "date": "2026-12-31",
@@ -701271,21 +701390,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "b50ef57",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "chore(schema): allowlist cobre ruido de round-trip de tarefa_anexos_arquivo_check (#6100)",
-    "files": [
-     "supabase/baseline/drift-allowlist.txt"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    9
    ],
    [
     "package-lock.json",
@@ -701360,7 +701470,7 @@
     2
    ],
    [
-    "supabase/migrations/20261227100000_kit_publico_por_token.sql",
+    "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
     1
    ]
   ]

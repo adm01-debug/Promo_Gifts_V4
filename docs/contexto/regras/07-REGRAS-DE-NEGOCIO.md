@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `96b0309ceb` · branch `main` · 2026-12-31 06:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3e24997e54` · branch `main` · 2026-12-31 06:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3569,7 +3569,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `vw_orphan_active_variants` | `select v.id as variant_id, v.sku as variant_sku, v.color_name, v.product_id, p.sku as product_sku, p.name as product_name, p.is_deleted as product_is_deleted, p.is_active as product_is_active, coalesce(v.stock_quantity,0) as variant_stock, case when p.is_deleted is true then 'under_deleted_product' …` |
 | `vw_packaging_health` | `WITH stats AS ( SELECT (SELECT COUNT(*) FROM product_included_packagings WHERE active = true) AS pip_total, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND material IS NOT NULL) AS pip_com_material, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND i …` |
 | `vw_packaging_suppliers` | `SELECT "pkg"."id" AS "packaging_id", "pkg"."code" AS "packaging_code", "pkg"."name" AS "packaging_name", "pt"."name" AS "packaging_type", "s"."id" AS "supplier_id", "s"."name" AS "supplier_name", "sp"."supplier_code", "sp"."unit_price", "sp"."currency", "sp"."min_order_quantity", "sp"."lead_time_day …` |
-| `vw_packagings_catalog` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, CASE WHEN auth.role() = ANY (ARRAY[ …` |
+| `vw_packagings_catalog` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, c_.cost_price::numeric(10,2) AS cos …` |
 | `vw_product_all_packaging_options` | `SELECT p.id AS product_id, p.sku AS product_sku, p.name AS product_name, 'INCLUSA'::text AS tipo_embalagem, pip.id AS embalagem_id, NULL::character varying(50) AS embalagem_sku, pip.name AS embalagem_nome, pip.material AS embalagem_material, pip.color AS embalagem_cor, pip.has_inner_cradle AS tem_be …` |
 | `vw_product_availability` | `SELECT pv.id AS variant_id, pv.product_id, pv.sku, pv.stock_quantity, pv.next_quantity_1, pv.next_date_1, pv.next_quantity_2, pv.next_date_2, pv.next_quantity_3, pv.next_date_3, CASE WHEN pv.stock_quantity > 0 THEN 'in_stock'::text WHEN pv.stock_quantity = 0 AND ( (pv.next_date_1 IS NOT NULL AND pv. …` |
 | `vw_product_color_category_links` | `SELECT "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku", "pv"."id" AS "variant_id", "pv"."sku" AS "variant_sku", "pv"."color_name", "pv"."color_hex", "cv"."group_id" AS "color_group_id", "cg"."name" AS "color_group_name", "c"."name" AS "linked_category", "c"."slug" AS "category_slug …` |
