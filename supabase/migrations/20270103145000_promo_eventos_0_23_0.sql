@@ -2,7 +2,11 @@
 -- Diferencas do modelo: a ultima instrucao (chave do chefe) e search_path = pg_catalog, pg_temp no lugar de '' (exigencia do preflight).
 -- Atualiza a 20270101000000_promo_eventos. Reaplicavel; nao apaga linha.
 --
--- Rollback: supabase/rollbacks/20270103140000_rollback.sql
+-- Versao renumerada de 20270103140000 para 20270103145000 em 31/12/2026: a main ja tinha
+-- 20270103140000_fn_custos_visiveis_fecha_para_logado e versao repetida faz so um dos dois
+-- arquivos ser aplicado. Conteudo igual; so a versao mudou.
+--
+-- Rollback: supabase/rollbacks/20270103145000_rollback.sql
 
 -- =============================================================================
 -- promo-tarefas — kit de EVENTOS, migration-MODELO (RB-004 · Parte 7 §3)
