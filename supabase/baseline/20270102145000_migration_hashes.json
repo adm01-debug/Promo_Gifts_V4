@@ -13897,10 +13897,6 @@
       "sha256": "7b32bf3148e42f121102688c0fe38c6b796f899773d64664067cd23262f86744"
     },
     {
-      "name": "20270102150000_suppliers_leitura_por_coluna.sql",
-      "sha256": "c2fb00fbe71a57aba2bcf24a91c3ea0d641aa87df15872bc39bebc58937be0ca"
-    },
-    {
       "name": "20270102160000_record_platform_failure_sem_returning.sql",
       "sha256": "8c123c0a7574793bb9cd3846f86f9f404b6208e9b8d84be7bfa13de190c5ecd7"
     },
