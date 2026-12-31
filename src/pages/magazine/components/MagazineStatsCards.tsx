@@ -2,24 +2,17 @@
  * MagazineStatsCards — KPI strip do módulo Magazine.
  *
  * Padrão idêntico ao NoveltyStatsCards (useCountUp + Card + hover glow +
- * scale-fade-in escalonado). 5 variantes mapeadas para o esquema de cor
+ * scale-fade-in escalonado). Variantes mapeadas para o esquema de cor
  * semântico do design system.
  *
  * Props:
- *   counts  — objeto com all/draft/published/archived/views
+ *   counts  — objeto com all/draft/published/archived
  *   isLoading — exibe skeleton enquanto dados chegam
  */
 
 import { Card, CardContent } from '@/components/ui/card';
 import { useCountUp } from '@/hooks/ui';
-import {
-  BookOpen,
-  FileText,
-  CheckCircle2,
-  Archive,
-  BarChart3,
-  AlertCircle,
-} from 'lucide-react';
+import { BookOpen, FileText, CheckCircle2, Archive, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -99,8 +92,8 @@ function StatCard({ label, value, suffix = '', icon, variant, delay = 0 }: StatC
 // ── Skeleton ────────────────────────────────────────────────────────────────
 function StatsCardsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-      {Array.from({ length: 5 }).map((_, i) => (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, i) => (
         <Card key={i} className="border-border/50">
           <CardContent className="p-3 sm:p-4">
             <div className="flex items-center gap-3">
@@ -123,7 +116,6 @@ export interface MagazineCounts {
   draft: number;
   published: number;
   archived: number;
-  views: number;
 }
 
 interface MagazineStatsCardsProps {
@@ -138,7 +130,7 @@ export function MagazineStatsCards({ counts, isLoading = false }: MagazineStatsC
   if (counts.all === 0 && !isLoading) return null;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <StatCard
         label="Total de revistas"
         value={counts.all}
@@ -154,7 +146,7 @@ export function MagazineStatsCards({ counts, isLoading = false }: MagazineStatsC
         delay={100}
       />
       <StatCard
-        label={counts.published === 1 ? 'Publicada' : 'Publicadas'}
+        label={counts.published === 1 ? 'Finalizada' : 'Finalizadas'}
         value={counts.published}
         icon={<CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />}
         variant="success"
@@ -167,13 +159,6 @@ export function MagazineStatsCards({ counts, isLoading = false }: MagazineStatsC
         variant="info"
         delay={200}
       />
-      <StatCard
-        label="Visualizações totais"
-        value={counts.views}
-        icon={<BarChart3 className="h-4 w-4 sm:h-5 sm:w-5" />}
-        variant="orange"
-        delay={300}
-      />
     </div>
   );
 }
@@ -181,8 +166,8 @@ export function MagazineStatsCards({ counts, isLoading = false }: MagazineStatsC
 // Fallback de erro (reutilizável)
 export function MagazineStatsCardsError() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-      {Array.from({ length: 5 }).map((_, i) => (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, i) => (
         <Card key={i} className="border-border/50 border-destructive/20">
           <CardContent className="p-2.5 sm:p-3">
             <div className="flex items-center gap-2.5">

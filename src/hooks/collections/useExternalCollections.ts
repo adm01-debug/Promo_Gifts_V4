@@ -33,11 +33,8 @@ export interface ExternalCollection {
   icon_color?: string | null;
   is_deleted?: boolean;
   is_featured?: boolean;
-  is_public?: boolean;
   client_id?: string | null;
   client_name?: string | null;
-  share_token?: string | null;
-  share_expires_at?: string | null;
   created_at?: string;
   updated_at?: string;
 }

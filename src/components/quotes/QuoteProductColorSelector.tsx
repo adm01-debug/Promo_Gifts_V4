@@ -22,7 +22,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { ArrowLeft, Package, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCdnUrl } from '@/utils/image-utils';
-import { useExternalVariantStock, type ExternalVariantStock } from '@/hooks/products';
+import {
+  useExternalVariantStock,
+  useVariantSalePrices,
+  type ExternalVariantStock,
+} from '@/hooks/products';
 
 interface QuoteProductColorSelectorProps {
   product: {
@@ -42,7 +46,12 @@ export function QuoteProductColorSelector({
   onBack,
 }: QuoteProductColorSelectorProps) {
   const { data: variants, isLoading } = useExternalVariantStock(product.id);
+  const { prices: variantPrices } = useVariantSalePrices(product.id);
   const [pendingOutOfStock, setPendingOutOfStock] = useState<ExternalVariantStock | null>(null);
+
+  // Decisão do dono (31/12/2026): variante única sem cor cadastrada é "Cor única".
+  // Não se inventa cor; o catálogo é que vai ganhar o valor, por pedido de cadastro.
+  const unicaSemCor = (variants?.length ?? 0) === 1 && !variants?.[0]?.color_name;
 
   const sortedVariants = useMemo(() => {
     if (!variants) return [];
@@ -135,7 +144,8 @@ export function QuoteProductColorSelector({
           const stock = variant.stock_quantity ?? 0;
           const isOutOfStock = stock === 0;
           const isLowStock = stock > 0 && stock < 100;
-          const colorLabel = variant.color_name || 'Sem nome';
+          const colorLabel = variant.color_name || (unicaSemCor ? 'Cor única' : 'Sem nome');
+          const price = variantPrices[variant.id];
           const ariaLabel = isOutOfStock
             ? `Adicionar cor ${colorLabel} mesmo com estoque zerado (requer confirmação)`
             : `Adicionar na cor ${colorLabel}, ${stock} em estoque`;
@@ -208,6 +218,20 @@ export function QuoteProductColorSelector({
                     </span>
                   )}
                 </div>
+                {price?.minSalePrice ? (
+                  <p
+                    className="mt-0.5 text-[10px] font-semibold text-foreground"
+                    data-testid="quote-variant-price"
+                  >
+                    {typeof price.baseMinQty === 'number' && price.baseMinQty > 1
+                      ? `a partir de ${price.baseMinQty} un: `
+                      : ''}
+                    {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                    }).format(price.baseSalePrice ?? price.minSalePrice)}
+                  </p>
+                ) : null}
               </div>
             </button>
           );

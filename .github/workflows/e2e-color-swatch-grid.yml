@@ -29,6 +29,7 @@ env:
   CI: 'true'
   VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
   VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+  E2E_MOCK_AUTH: ${{ github.event_name == 'pull_request' && '1' || '0' }}
   E2E_BASE_URL: http://localhost:8080
 
 permissions:

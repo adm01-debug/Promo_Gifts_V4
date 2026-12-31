@@ -68,6 +68,12 @@ export const DESCRIPTORS: Record<string, Descriptor> = {
   'magazine-public-react': { happyPath: { method: 'GET', expectStatus: [410] }, invalidInputs: [] },
   'magazine-reader-state-read': { happyPath: { method: 'GET', expectStatus: [410] }, invalidInputs: [] },
   'magazine-reader-state-write': { happyPath: { method: 'GET', expectStatus: [410] }, invalidInputs: [] },
+  // Orçamento não tem link público: a edge da resposta do cliente responde 410.
+  'notify-quote-client-response': {
+    happyPath: { method: 'POST', expectStatus: [410] },
+    invalidInputs: [],
+    pendingDeploy: true, // nunca publicada; se algum dia subir, sobe já desligada
+  },
   'rate-limit-check': { validBody: { action: 'check', key: 'test' } },
   'log-login-attempt': { validBody: { email: 'x@example.com', success: false } },
   'detect-new-device': { validBody: { user_id: '00000000-0000-0000-0000-000000000000' } },
