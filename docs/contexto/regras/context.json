@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "c9f96882582b007a3abf8b79aff1fb1b203dc760",
+  "sha": "9d66989ea915943fc8d954e4fefd65755c194aab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 11:04 UTC",
+  "generated_at": "2026-12-31 11:35 UTC",
   "files_total": 13359,
   "code_files": 11023,
   "code_lines": 1578382
@@ -706174,10 +706174,40 @@
   }
  },
  "git": {
-  "sha": "c9f96882582b007a3abf8b79aff1fb1b203dc760",
+  "sha": "9d66989ea915943fc8d954e4fefd65755c194aab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9d66989",
+    "date": "2026-12-31",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.31.0 (#6135)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "6b984a8",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "ci(drift): relatorio passa a mostrar funcao do repo que nao foi para o ar (#6138)",
+    "files": [
+     ".github/workflows/edge-functions-drift-check.yml"
+    ]
+   },
+   {
+    "sha": "5033eef",
+    "date": "2026-12-31",
+    "author": "github-actions[bot]",
+    "subject": "docs(edge-deploy-log): recibo do deploy — run 52891917535 (#6165)",
+    "files": [
+     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
+    ]
+   },
    {
     "sha": "c9f9688",
     "date": "2026-12-31",
@@ -706629,43 +706659,6 @@
      "src/hooks/simulator/useWizardDrafts.ts",
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "0fb8e1c",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "de76ec7",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)",
-    "files": [
-     "src/contexts/AuthContext.tsx",
-     "src/lib/auth/__tests__/checkLoginGate.test.ts",
-     "src/lib/auth/checkLoginGate.ts",
-     "src/pages/auth/Auth.tsx",
-     "src/pages/auth/__tests__/loginErrorCopy.test.ts",
-     "src/pages/auth/loginErrorCopy.ts",
-     "src/services/__tests__/authService.signOut.test.ts",
-     "src/services/authService.ts"
-    ]
-   },
-   {
-    "sha": "ef8d528",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(ci): Gate Final para de ficar orfao e Lighthouse sai do run dos gates (#6128)",
-    "files": [
-     ".github/workflows/deploy-gates.yml",
-     ".github/workflows/lighthouse.yml",
-     "scripts/check-workflow-contracts.allowlist.json"
-    ]
    }
   ],
   "hot_files": [
@@ -706676,6 +706669,14 @@
    [
     "audit/supabase-reference-catalog.temporary.json",
     3
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -706694,18 +706695,6 @@
     2
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
-    2
-   ],
-   [
-    ".github/workflows/deploy-gates.yml",
-    2
-   ],
-   [
     ".security/anon-tables-baseline.json",
     2
    ],
@@ -706716,6 +706705,22 @@
    [
     "src/services/quoteService.ts",
     2
+   ],
+   [
+    ".release-please-manifest.json",
+    1
+   ],
+   [
+    "CHANGELOG.md",
+    1
+   ],
+   [
+    ".github/workflows/edge-functions-drift-check.yml",
+    1
+   ],
+   [
+    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
+    1
    ],
    [
     "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
@@ -706735,18 +706740,6 @@
    ],
    [
     "supabase/rollbacks/20270103204000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270103205800_rollback.sql",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
     1
    ]
   ]

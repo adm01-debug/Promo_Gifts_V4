@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c9f96882582b007a3abf8b79aff1fb1b203dc760` (2026-12-31T07:54:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9d66989ea915943fc8d954e4fefd65755c194aab` (2026-12-31T11:21:49Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -725,24 +725,24 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59518 nós · 101622 arestas · 3228 comunidades · grafo do commit `c9f96882`
-- comunidades maiores: ref_components (918), vitest (794), react (619), lucide-react (598), @tanstack/react-query (505), ref_integrations (502), ref_node_child_process (492), react-router-dom (465), ref_node_fs (456), ref_hooks (447), ref_types (438), sonner (424)
+- 59521 nós · 101625 arestas · 3279 comunidades · grafo do commit `9d66989e`
+- comunidades maiores: ref_components (1059), vitest (797), ref_integrations (761), @testing-library/react (643), @tanstack/react-query (541), react-router-dom (538), ref_hooks (536), ref_node_fs (462), sonner (461), ref_types (458), react (443), ref_node_child_process (443)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (90)
-- package.json (27)
-- package-lock.json (24)
+- supabase/MIGRATIONS_SYNC_LOG.md (89)
+- package.json (28)
+- package-lock.json (25)
 - docs/coordenacao/conflitos-semanticos.md (14)
 - audit/supabase-reference-catalog.temporary.json (12)
 - src/integrations/supabase/types.ts (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (11)
 - src/lib/rbac/route-matrix.ts (11)
 - src/routes/lazy-pages.ts (9)
+- CHANGELOG.md (8)
 - scripts/automation.config.json (8)
 - supabase/functions/_shared/edge-authz-manifest.ts (8)
-- CHANGELOG.md (7)
 - src/pages/quotes/QuoteViewPage.tsx (7)
 - src/routes/public-routes.tsx (7)
 - supabase/baseline/20261224231000_cron_jobs.json (7)
@@ -1184,7 +1184,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/PULL_REQUEST_TEMPLATE.md` (112 linhas)
 - `.github/SENTINEL_CHANGELOG.md` — Sentinel Changelog (188 linhas)
 - `AGENTS.md` — AGENTS.md — Promo Gifts V4 (129 linhas)
-- `CHANGELOG.md` — Changelog (3404 linhas)
+- `CHANGELOG.md` — Changelog (3434 linhas)
 - `CI_PROVA_P33.md` — CI_PROVA_P33.md — Prova Final de Conclusão CI (Sessão P33, 2026-10-30) (97 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Guia de Contribuição (299 linhas)
@@ -1352,9 +1352,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/notifications-module-audit.md` — Auditoria — Módulo "Notificações de Estoque" (sino do header) (110 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — inventário e prova (1148 linhas)
 - subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (35), docs/estado (27), docs/redeploy (27), docs/plans (25), docs/db (16), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/runbooks (10), docs/architecture (9), docs/pendencias (9), docs/plano-execucao-2026-12-25 (8), docs/auditoria (6), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/reports (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/INCIDENTS (2), docs/auditoria-design (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/graphify (1), docs/incidents (1), docs/integracoes (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
-- CHANGELOG topo: [1.30.2](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.1...gifts-store-v1.30.2) (2026-12-29)
+- CHANGELOG topo: [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
 
 ## Últimos commits
+- 2026-12-31 `9d66989e` chore(main): release gifts-store 1.31.0 (#6135)
+- 2026-12-31 `6b984a8e` ci(drift): relatorio passa a mostrar funcao do repo que nao foi para o ar (#6138)
+- 2026-12-31 `5033eef4` docs(edge-deploy-log): recibo do deploy — run 52891917535 (#6165)
 - 2026-12-31 `c9f96882` chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)
 - 2026-12-31 `15276950` chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)
 - 2026-12-31 `cd4bb4a2` chore(db): arquiva as duas migrations do lote 2 que mudam hash e trancam pessoas (#6175)
@@ -1367,9 +1370,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `96b0309c` fix(drift): mantem a versao 20261227100000 no repositorio sem corpo, para o E40 voltar a passar (#6168)
 - 2026-12-31 `f0cca6dd` fix(seguranca): documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt (#6166)
 - 2026-12-31 `1340305a` feat(orcamento): tela e avisos das regras comerciais (E267) (#6148)
-- 2026-12-31 `e8135847` docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)
-- 2026-12-30 `e9acbfb7` feat(revista): o Gifts nao tem link publico — resgata a entrega que estava so no disco (#6158)
-- 2026-12-30 `f5016fad` chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
