@@ -218918,15 +218918,11 @@
         "callers": {
           "code": [
             {
-              "file": "src/services/magazineRecipientService.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -218957,15 +218953,11 @@
         "callers": {
           "code": [
             {
-              "file": "src/services/magazineRecipientService.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -219031,15 +219023,11 @@
         "callers": {
           "code": [
             {
-              "file": "src/services/magazineRecipientService.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],

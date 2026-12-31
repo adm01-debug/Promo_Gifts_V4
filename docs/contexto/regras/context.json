@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e9acbfb7e52adf2a159afd186e415b2a1a2ac29b",
+  "sha": "e8135847af1f17359f29f44353ecc5fa912b76b8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 02:37 UTC",
+  "generated_at": "2026-12-31 03:17 UTC",
   "files_total": 13324,
   "code_files": 10992,
   "code_lines": 1570901
@@ -700464,10 +700464,19 @@
   }
  },
  "git": {
-  "sha": "e9acbfb7e52adf2a159afd186e415b2a1a2ac29b",
+  "sha": "e8135847af1f17359f29f44353ecc5fa912b76b8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "e813584",
+    "date": "2026-12-31",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "e9acbfb",
     "date": "2026-12-30",
@@ -701013,32 +701022,20 @@
      "tests/e2e/artifacts/compare/viewer/audit-snapshot.html",
      "tests/edge-functions/live/quote-sync.test.ts"
     ]
-   },
-   {
-    "sha": "c5af3e3",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.30.1 (#6098)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    9
    ],
    [
     "package-lock.json",
-    5
+    4
    ],
    [
     "package.json",
-    5
+    4
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",

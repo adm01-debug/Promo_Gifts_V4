@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e9acbfb7e52adf2a159afd186e415b2a1a2ac29b` (2026-12-30T23:35:17-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e8135847af1f17359f29f44353ecc5fa912b76b8` (2026-12-31T03:05:00Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -725,13 +725,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59477 nós · 101552 arestas · 3326 comunidades · grafo do commit `e9acbfb7`
+- 59477 nós · 101552 arestas · 3326 comunidades · grafo do commit `e8135847`
 - comunidades maiores: vitest (1179), ref_components (1033), ref_integrations (816), react (791), @tanstack/react-query (570), ref_node_child_process (566), ref_hooks (456), ref_node_fs (451), sonner (441), ref_types (437), cors.ts (398), concludeCheck (355)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (93)
+- supabase/MIGRATIONS_SYNC_LOG.md (94)
 - package.json (27)
 - package-lock.json (24)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (13)
@@ -1355,6 +1355,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.2](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.1...gifts-store-v1.30.2) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-31 `e8135847` docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)
 - 2026-12-30 `e9acbfb7` feat(revista): o Gifts nao tem link publico — resgata a entrega que estava so no disco (#6158)
 - 2026-12-30 `f5016fad` chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)
 - 2026-12-30 `be15a04b` chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)
@@ -1369,7 +1370,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `9849ccdb` feat(orcamentos): Enviar ao cliente ligado ao registro do envio (#6146)
 - 2026-12-30 `4c1f089c` fix(security+ci): baselines de anon e de tamanho rebaseados na main (#6145)
 - 2026-12-30 `7cb55275` fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)
-- 2026-12-30 `0fb8e1cb` fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

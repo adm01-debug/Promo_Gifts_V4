@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e9acbfb7e52adf2a159afd186e415b2a1a2ac29b",
+  "commit": "e8135847af1f17359f29f44353ecc5fa912b76b8",
   "branch": "main",
-  "data_commit": "2026-12-30T23:35:17-03:00",
+  "data_commit": "2026-12-31T03:05:00Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "e8135847",
+    "data": "2026-12-31",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)"
+   },
    {
     "sha": "e9acbfb7",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "f2859e72",
     "data": "2026-12-29",
     "assunto": "chore(schema): regenera snapshot semanal W53 e restaura allowlist do drift"
-   },
-   {
-    "sha": "9f7aaa04",
-    "data": "2026-12-29",
-    "assunto": "chore(deps)(deps-dev): bump vite (#6086)"
    }
   ],
   "arquivos_mudados_7d": 822,
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 263
+    "commits": 262
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 19
+    "commits": 20
    },
    {
     "autor": "dependabot[bot]",
