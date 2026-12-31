@@ -122,19 +122,6 @@ const SAMPLES: Record<string, SamplePayload> = {
     total_price: 350.0,
     created_at: isoNow(),
   },
-  'kit.shared': {
-    kit_id: '55555555-5555-5555-5555-555555555555',
-    share_token: 'abc123def456',
-    public_url: 'https://promogifts.com.br/kit/abc123def456',
-    client_email: 'rh@exemplo.com.br',
-    shared_at: isoNow(),
-  },
-  'kit.viewed': {
-    kit_id: '55555555-5555-5555-5555-555555555555',
-    share_token: 'abc123def456',
-    viewed_at: isoNow(),
-    viewer_ip: '200.100.50.25',
-  },
 };
 
 export function getEventSamplePayload(eventKey: string): SamplePayload {

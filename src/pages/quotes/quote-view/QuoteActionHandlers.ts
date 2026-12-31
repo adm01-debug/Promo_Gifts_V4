@@ -40,13 +40,10 @@ export async function handleDownloadPDF(
 }
 
 /**
- * Monta o link `wa.me` da proposta.
- *
- * `quoteLink` aponta para /orcamentos/:id, rota protegida: o cliente não tem
- * login e cai no /auth. Por isso o texto chama de "link" (uso interno) e não
- * promete aprovação (FT-022).
+ * Monta a conversa de WhatsApp com o resumo da proposta. Sem link: o orçamento não
+ * abre fora do sistema (decisão do dono, 27/12/2026).
  */
-export function buildWhatsAppUrl(quote: Quote, quoteLink: string | null): string {
+export function buildWhatsAppUrl(quote: Quote): string {
   const lines = [
     `📋 *Proposta Comercial ${quote.quote_number || ''}*`,
     '',
@@ -56,9 +53,6 @@ export function buildWhatsAppUrl(quote: Quote, quoteLink: string | null): string
     lines.push(
       `📅 Válida até: ${format(parseISO(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
     );
-  }
-  if (quoteLink) {
-    lines.push('', `🔗 Link da proposta: ${quoteLink}`);
   }
   lines.push('', 'Qualquer dúvida, estou à disposição! 😊');
   const message = encodeURIComponent(lines.join('\n'));

@@ -4,7 +4,9 @@
 > sem hash) para **contrato de recibo tabular** — uma linha por aplicação real
 > de migration, com hash verificável. Nada abaixo desta seção foi apagado: todo
 > o conteúdo anterior (narrativa, incluindo as seções de E11 e E46) foi movido,
-> **sem alteração**, para `## Legado — não verificado` no final deste arquivo.
+> **sem alteração**, para `| `20261227100000` | — | `03f5f82915fdd0e791dcebca49d7df1b3e32ed4a2a113799dec82e3bf147fdd2` | ARQUIVADA em 2026-12-30 | migrou de `supabase/migrations/` para `docs/arquivo/20261227100000_kit_publico_por_token.sql` (rollback em `docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql`) | — | **estado atual:** as duas funcoes JA estao no banco e seguem valendo; reaplicar a migration nao e necessario | motivo: os `GRANT EXECUTE ... TO anon` das linhas 172-173 religariam o link publico anonimo que o dono proibiu (`#6131`, recado do coordenador 30/12). Fora de `supabase/migrations/`, a integracao nao reaplica as concessoes. O desenho (SECURITY DEFINER, payload chave a chave) fica preservado no arquivo |
+
+## Legado — não verificado` no final deste arquivo.
 > Nenhuma escrita foi feita no banco por esta etapa — é reformatação de
 > documento (`[GIT]`) + um gate novo de CI (`scripts/check-migrations-sync-log-gate.mjs`).
 ## Contrato (vigente a partir de 2026-09-16)
@@ -1691,6 +1693,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20270102110000` | `bb225fa46db68cd3b04562793390661a3755a8231e6148355f1cf01ed75143ae` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-27 06:08:09 UTC | job post-check da run 52066766653 confirmou a version no ledger | aplicada |
 | `20261221120000` | `56f0eb114b25e7a1fa30288a24c7a1ee4eb1d0fcecf8fd16a9692743e4c7e9ea` | — | Supabase CLI (db push) pelo agente copilot antes do fluxo E15 | E15-retroativo | 2026-12-21 | crm_deals, crm_deal_items e RPCs fn_sync_quote_to_crm/fn_update_crm_deal_stage confirmadas em pg_catalog e pg_policies (leitura, 2026-12-22); policies public.crm_deals.crm_deals_select_linked e public.crm_deal_items.crm_deal_items_select_from_deal presentes no live e no .security/policies-baseline.json | aplicada em produção — recibo retroativo |
 | `20261227000000` | `db273ae38510fb9fba528c443bdf5aab3113fae83c2ce8dbcb98fcef68588ca4` | — | Supabase CLI (db push) pelo agente copilot antes do fluxo E15 | E15-retroativo | 2026-12-27 | lifecycle de estagio do CRM confirmado por pg_catalog em produção (leitura, 2026-12-22) | aplicada em produção — recibo retroativo |
+| `20270102151000` | `5c1114cef185424ce65e9f093a00f836e62aebe1773d30af3083f92b9fdf93c3` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @claude/joaquim-x) | E15 | 2026-12-30 19:40:27 UTC | job post-check da run 52825413449 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 ### 2026-12-10 — versões lidas direto do ledger de produção (fora do workflow E15)

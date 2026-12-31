@@ -224,8 +224,6 @@ export function buildMockMagazine(templateId: MagazineTemplateId): Magazine {
     pageOrder: null,
     status: 'draft',
     editVersion: 0,
-    publicToken: null,
-    viewCount: 0,
     publishedAt: null,
     archivedAt: null,
     createdAt: new Date().toISOString(),

@@ -91,8 +91,6 @@ const baseMagazine = (over: Partial<Magazine> = {}): Magazine =>
     items: [makeItem(0), makeItem(1), makeItem(2)],
     branding: { ...DEFAULT_BRANDING },
     content: { ...DEFAULT_MAGAZINE_CONTENT },
-    publicToken: null,
-    viewCount: 0,
     publishedAt: null,
     archivedAt: null,
     createdAt: new Date().toISOString(),

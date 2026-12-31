@@ -8,7 +8,10 @@
 
 ## Overview
 
-The Magazine module allows B2B sellers to create, edit, and publish paginated product catalogues ("revistas") with custom branding.
+The Magazine module allows B2B sellers to create, edit, and finalize (status `published`) paginated product catalogues ("revistas") with custom branding.
+
+There is no public link (owner decision, 2026-12-27): the client receives the PDF through
+Promo Champions / Zapp or e-mail. Old public addresses only show an "unavailable" notice.
 
 **Route:** `/magazine/:id`  
 **Files:** `src/pages/magazine/`  
@@ -23,7 +26,6 @@ src/pages/magazine/
 ├── MagazineEditorPage.tsx     # Main page component (wizard UI)
 ├── MagazineListPage.tsx       # List of magazines for current user
 ├── MagazinePrintPage.tsx      # PDF generation view
-├── PublicMagazineView.tsx     # Public-facing view via publicToken
 ├── useMagazineEditor.ts       # Core state management hook
 ├── pagination.ts              # Pure function: Magazine → MagazinePage[]
 ├── magazine.css               # Module-scoped styles
