@@ -16471,7 +16471,7 @@
   {
    "arquivo": "src/tests/orphan-mounts.test.ts",
    "tipo": "unit",
-   "linhas": 512,
+   "linhas": 468,
    "testa": [
     "src/components/LoadingScreen.tsx",
     "src/components/inventory/risk/RupturePanelEma.tsx",
@@ -16482,7 +16482,7 @@
     "src/pages/admin/AdminConexoesPage.tsx",
     "src/pages/admin/AdminConexoesStatusPage.tsx"
    ],
-   "casos": 43
+   "casos": 40
   },
   {
    "arquivo": "src/tests/PR1318.exhaustive.test.ts",

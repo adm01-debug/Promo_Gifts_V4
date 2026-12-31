@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6c22687e9a` · branch `main` · 2026-12-31 07:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17ba768a17` · branch `main` · 2026-12-31 08:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -7297,7 +7297,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27989 testes em 2866 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27985 testes em 2866 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7333,8 +7333,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/quotes/quoteHelpers.freight.test.ts` | 66 | round2 — arredondamento monetário · 1.005 → 1.01 (half-up) · 1.004 → 1.00 (trunca) · 0 → 0 … |
 | `tests/hooks/useProductMatch.test.ts` | 65 | normalizeText · lowercases text · removes accents · handles empty string … |
 | `tests/scripts/ci-local.test.mjs` | 65 | filtros de paths/branches (semântica do GitHub Actions) · ** atravessa diretórios e * não · negação  · paths: roda se ALGUM arquivo casa; sem arquivos não roda … |
-| `src/tests/orphan-mounts.test.ts` | 64 | componentes prontos continuam montados · a página de BI monta o botão de dossiê em PDF ao lado do resumo executivo · o simulador de preco monta as sugestoes de upsell apos o resultado · a secao de upsell liga cartao, tecnicas e acao de cada sugestao … |
 | `src/contexts/__tests__/SellerCartContext.restoreTelemetry.test.tsx` | 62 | SellerCartContext — telemetria do restoreCart (Undo) · restore_ok — desfechos success \| partial \| deduped · classifica  · classifica  … |
+| `src/tests/orphan-mounts.test.ts` | 60 | componentes prontos continuam montados · a página de BI monta o botão de dossiê em PDF ao lado do resumo executivo · o simulador de preco monta as sugestoes de upsell apos o resultado · a secao de upsell liga cartao, tecnicas e acao de cada sugestao … |
 | `tests/unit/print-area-grouping.test.ts` | 58 | groupPrintAreasByComponent · returns empty array for empty input · groups area without component_name under  · uses location_name when provided … |
 | `tests/e2e/products-catalog.test.ts` | 56 | E2E Catalog — Product Filtering · active only by default · includes inactive when specified · search by name … |
 | `tests/pages/AdminTelemetriaPage.test.tsx` | 56 | AdminTelemetriaPage - Rendering · renders page title and description · renders the page shell · renders all 4 stat cards … |
