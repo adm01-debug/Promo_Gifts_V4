@@ -1,4 +1,4 @@
-{
+﻿{
   "description": "Allowlist de edge functions com verify_jwt=false no gateway (chamáveis sem JWT válido do Supabase Auth). O gateway do Supabase rejeita com 401 ANTES do código da função rodar quando verify_jwt=true — então toda rota realmente pública, todo webhook/callback de sistema externo e todo cron via pg_cron (sem sessão de usuário) precisa dessa flag em supabase/config.toml. O risco é o oposto do SECURITY DEFINER: aqui a preocupação não é escalar privilégio, é que uma função que DEVERIA exigir autenticação seja deployada com verify_jwt=false por engano e fique acessível anonimamente sem que ninguém perceba. Cada entrada documenta o mecanismo de autenticação real (quando não é apenas 'público por design') com evidência em código: supabase/functions/_shared/edge-authz-manifest.ts (SSOT já existente, consumido por scripts/check-edge-authorization.mjs e tests/security/edge-authz-bypass.test.ts) e/ou comentário original em supabase/config.toml. Criado na Etapa E42 (docs/plans/PLANO_DBA_CORRECOES_MELHORIAS_50_ETAPAS_2026-09-16.md), 2026-09-16. Consumido por scripts/check-edge-verify-jwt-allowlist.mjs.",
   "documented_in": "docs/E42_HASH_EDGE_FUNCTIONS_2026-09-16.md",
   "manifest_ref": "supabase/functions/_shared/edge-authz-manifest.ts",
@@ -78,6 +78,16 @@
       "slug": "external-db-inspect",
       "category": "dev",
       "reason": "Ferramenta dev-only — checagem is_dev() inline, não pelo gateway."
+    },
+    {
+      "slug": "eventos-despachante",
+      "category": "public",
+      "reason": "Despachante do barramento de eventos do ecossistema (kit promo-tarefas) — chamado só por cron, com x-cron-secret conferido na RPC eventos_cron_valido; pg_cron não tem sessão JWT. Ver supabase/functions/_shared/edge-authz-manifest.ts."
+    },
+    {
+      "slug": "eventos-inbox",
+      "category": "public",
+      "reason": "Receptor do barramento de eventos do ecossistema (kit promo-tarefas) — recusa qualquer POST sem assinatura HMAC válida (PROMO_EVENTOS_WEBHOOK_SECRETS); o remetente não possui JWT do Supabase. Ver supabase/functions/_shared/edge-authz-manifest.ts."
     },
     {
       "slug": "favorites-watcher",
