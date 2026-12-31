@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3e24997e541be79b12c722484d43e04a7004d009",
+  "commit": "d772c19f7d6571b24fa7aa982bf27b8c695c827e",
   "branch": "main",
-  "data_commit": "2026-12-31T03:53:21-03:00",
+  "data_commit": "2026-12-31T04:21:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "d772c19f",
+    "data": "2026-12-31",
+    "assunto": "fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)"
+   },
    {
     "sha": "3e24997e",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "d946cd6e",
     "data": "2026-12-29",
     "assunto": "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)"
-   },
-   {
-    "sha": "89592244",
-    "data": "2026-12-29",
-    "assunto": "fix(ci): re-semeia a linha-sentinela da esteira no replay do drift (#6132)"
    }
   ],
-  "arquivos_mudados_7d": 824,
+  "arquivos_mudados_7d": 825,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 92
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 92
    },
    {
     "arquivo": "package.json",
@@ -218,12 +218,12 @@
     "mudancas": 13
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 12
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 12
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    "mudancas": 11
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13399,
+  "arquivos_total": 13400,
   "arquivos_codigo": 6697,
   "linhas_codigo": 1214908,
   "rotas": 177,

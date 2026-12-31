@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "3e24997e541be79b12c722484d43e04a7004d009",
+  "sha": "d772c19f7d6571b24fa7aa982bf27b8c695c827e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 06:55 UTC",
-  "files_total": 13332,
+  "generated_at": "2026-12-31 07:27 UTC",
+  "files_total": 13333,
   "code_files": 11000,
   "code_lines": 1571593
  },
@@ -700848,10 +700848,20 @@
   }
  },
  "git": {
-  "sha": "3e24997e541be79b12c722484d43e04a7004d009",
+  "sha": "d772c19f7d6571b24fa7aa982bf27b8c695c827e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "d772c19",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)",
+    "files": [
+     "supabase/baseline/20270102145000_ledger_versions.json",
+     "supabase/baseline/20270102145000_migration_hashes.json"
+    ]
+   },
    {
     "sha": "3e24997",
     "date": "2026-12-31",
@@ -701380,16 +701390,6 @@
      "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
      "supabase/migrations-snapshot/SNAPSHOT_META.json"
     ]
-   },
-   {
-    "sha": "9f7aaa0",
-    "date": "2026-12-29",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps-dev): bump vite (#6086)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -701398,20 +701398,24 @@
     9
    ],
    [
+    "audit/supabase-reference-catalog.temporary.json",
+    3
+   ],
+   [
     "package-lock.json",
-    4
+    3
    ],
    [
     "package.json",
-    4
-   ],
-   [
-    "audit/supabase-reference-catalog.temporary.json",
     3
    ],
    [
     ".github/workflows/deploy-gates.yml",
     3
+   ],
+   [
+    "supabase/baseline/20270102145000_ledger_versions.json",
+    2
    ],
    [
     ".security/edge-functions-verify-jwt-false-allowlist.json",
@@ -701468,10 +701472,6 @@
    [
     "src/pages/quotes/QuoteViewPage.tsx",
     2
-   ],
-   [
-    "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
-    1
    ]
   ]
  }
