@@ -13877,10 +13877,6 @@
       "sha256": "bb225fa46db68cd3b04562793390661a3755a8231e6148355f1cf01ed75143ae"
     },
     {
-      "name": "20270102120000_fecha_custo_products.sql",
-      "sha256": "36ad067dd65b183fb1ffcb55178357520bbee33c49eb5f2ef0ff9d953cdf0ac4"
-    },
-    {
       "name": "20270102130000_estoque_asia_prata_vinculo_por_variante.sql",
       "sha256": "a6523cac70655f5512c75f753919d79e023caa668c972da9ac416b235a37169c"
     },
