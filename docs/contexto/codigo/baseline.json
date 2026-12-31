@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "be15a04b3929674226ec3af94bd34eefaa10e444",
+  "commit": "f5016fad18ffefdf6b39843aff61de5c7b3dd396",
   "branch": "main",
-  "data_commit": "2026-12-30T20:56:56-03:00",
+  "data_commit": "2026-12-30T21:41:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f5016fad",
+    "data": "2026-12-30",
+    "assunto": "chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)"
+   },
    {
     "sha": "be15a04b",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "b50ef575",
     "data": "2026-12-29",
     "assunto": "chore(schema): allowlist cobre ruido de round-trip de tarefa_anexos_arquivo_check (#6100)"
-   },
-   {
-    "sha": "b52c1a7d",
-    "data": "2026-12-29",
-    "assunto": "ci(fila): limita testes de PRs que so receberam a main (#5986)"
    }
   ],
-  "arquivos_mudados_7d": 728,
+  "arquivos_mudados_7d": 730,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 14
+    "mudancas": 13
+   },
+   {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 12
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -220,10 +224,6 @@
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 12
-   },
-   {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 11
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -326,7 +326,7 @@
   "hooks": 807,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3488,
+  "migrations": 3487,
   "cron_jobs": 195,
   "testes": 3227,
   "workflows": 97,

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3488,
+ "migrations": 3487,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -1416,7 +1416,6 @@
   "get_industry_seasonality",
   "get_industry_top_products",
   "get_inventory_health",
-  "get_kit_public_by_token",
   "get_login_attempts_status",
   "get_material_types_by_group_id",
   "get_material_types_by_group_slug",
@@ -1589,7 +1588,6 @@
   "marcar_alertas_notificados_bitrix",
   "mark_all_notifications_read",
   "mark_for_processing_trigger",
-  "mark_kit_viewed",
   "mark_notification_read",
   "mark_quote_approval_viewed",
   "mark_quote_token_viewed",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "be15a04b3929674226ec3af94bd34eefaa10e444",
+  "sha": "f5016fad18ffefdf6b39843aff61de5c7b3dd396",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 00:01 UTC",
+  "generated_at": "2026-12-31 00:55 UTC",
   "files_total": 13348,
   "code_files": 11016,
-  "code_lines": 1576587
+  "code_lines": 1576607
  },
  "version": "1.3.2",
- "facts_hash": "2a6a2cd1c979ac03",
+ "facts_hash": "dc53b827ccc30d84",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -107822,7 +107822,6 @@
    "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql",
    "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
    "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql",
-   "supabase/migrations/20261227100000_kit_publico_por_token.sql",
    "supabase/migrations/20261227110000_numero_de_pedido_nao_repete.sql",
    "supabase/migrations/20261227120000_catalogo_funcoes_de_gatilho_orfas.sql",
    "supabase/migrations/20261227130000_xbz_segunda_e_terceira_chegada.sql",
@@ -108330,7 +108329,6 @@
    "supabase/rollbacks/20261226143000_rollback.sql",
    "supabase/rollbacks/20261227000000_rollback.sql",
    "supabase/rollbacks/20261227090000_rollback.sql",
-   "supabase/rollbacks/20261227100000_rollback.sql",
    "supabase/rollbacks/20261227130000_rollback.sql",
    "supabase/rollbacks/20261227140000_rollback.sql",
    "supabase/rollbacks/20261227145000_rollback.sql",
@@ -170637,38 +170635,6 @@
     "src": "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql"
    },
    {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "get_kit_public_by_token",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "mark_kit_viewed",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_kit_public_by_token",
-    "objkind": "function",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "mark_kit_viewed",
-    "objkind": "function",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
     "kind": "grant",
     "privs": "execute",
     "object": "get_quote_public_by_token",
@@ -195649,8 +195615,8 @@
   },
   {
    "module": "docs",
-   "files": 27,
-   "lines": 6910,
+   "files": 29,
+   "lines": 7127,
    "tables": [
     "profiles",
     "quote_comments",
@@ -195694,6 +195660,8 @@
     "docs/agentes/resgates/quote-comments/testes/useQuoteComments.test.ts",
     "docs/agentes/resgates/quote-comments/testes-sql/fixture.sql",
     "docs/agentes/resgates/quote-comments/testes-sql/run-tests.py",
+    "docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql",
+    "docs/arquivo/20261227100000_kit_publico_por_token.sql",
     "docs/db/LEDGER_DATA_2026-12-29.sql",
     "docs/db/proposals/20260922170000_signup_identity_safe_default.sql",
     "docs/db/proposals/20260922210000_create_quote_lineage.sql",
@@ -198433,8 +198401,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3485,
-   "lines": 302616,
+   "files": 3484,
+   "lines": 302438,
    "tables": [
     "...",
     "admin_audit_log",
@@ -198548,8 +198516,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 495,
-   "lines": 39940,
+   "files": 494,
+   "lines": 39921,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -511232,38 +511200,6 @@
     "src": "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql"
    },
    {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "get_kit_public_by_token",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "mark_kit_viewed",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_kit_public_by_token",
-    "objkind": "function",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "mark_kit_viewed",
-    "objkind": "function",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-   },
-   {
     "kind": "grant",
     "privs": "execute",
     "object": "get_quote_public_by_token",
@@ -525555,6 +525491,14 @@
     "pdel.stdin.close(); pdel.wait(timeout=10)",
     "pins.stdin.close(); pins.wait(timeout=10)"
    ]
+  },
+  "docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql": {
+   "path": "docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql",
+   "lines": 19
+  },
+  "docs/arquivo/20261227100000_kit_publico_por_token.sql": {
+   "path": "docs/arquivo/20261227100000_kit_publico_por_token.sql",
+   "lines": 198
   },
   "docs/db/LEDGER_DATA_2026-12-29.sql": {
    "path": "docs/db/LEDGER_DATA_2026-12-29.sql",
@@ -672244,10 +672188,6 @@
    "lines": 315,
    "uses_service_role": true
   },
-  "supabase/migrations/20261227100000_kit_publico_por_token.sql": {
-   "path": "supabase/migrations/20261227100000_kit_publico_por_token.sql",
-   "lines": 178
-  },
   "supabase/migrations/20261227110000_numero_de_pedido_nao_repete.sql": {
    "path": "supabase/migrations/20261227110000_numero_de_pedido_nao_repete.sql",
    "lines": 74,
@@ -674508,10 +674448,6 @@
   "supabase/rollbacks/20261227090000_rollback.sql": {
    "path": "supabase/rollbacks/20261227090000_rollback.sql",
    "lines": 11
-  },
-  "supabase/rollbacks/20261227100000_rollback.sql": {
-   "path": "supabase/rollbacks/20261227100000_rollback.sql",
-   "lines": 19
   },
   "supabase/rollbacks/20261227130000_rollback.sql": {
    "path": "supabase/rollbacks/20261227130000_rollback.sql",
@@ -702332,10 +702268,22 @@
   }
  },
  "git": {
-  "sha": "be15a04b3929674226ec3af94bd34eefaa10e444",
+  "sha": "f5016fad18ffefdf6b39843aff61de5c7b3dd396",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f5016fa",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql",
+     "docs/arquivo/20261227100000_kit_publico_por_token.sql",
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "be15a04",
     "date": "2026-12-30",
@@ -702760,30 +702708,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "e39351e",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(edge): retrato de CORS em dia e logger estruturado nas oito funcoes (#6093)",
-    "files": [
-     "supabase/functions/_shared/cors-snapshot.json",
-     "supabase/functions/champions-cadencias/index.ts",
-     "supabase/functions/contract-check/index.ts",
-     "supabase/functions/eventos-despachante/index.ts",
-     "supabase/functions/eventos-inbox/index.ts",
-     "supabase/functions/freight-quote/index.ts",
-     "supabase/functions/mockup-assistant/index.test.ts",
-     "supabase/functions/mockup-assistant/index.ts",
-     "supabase/functions/notify-quote-client-response/index.ts",
-     "supabase/functions/run-workflow/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    8
    ],
    [
     "package-lock.json",
@@ -702792,6 +702722,10 @@
    [
     "package.json",
     6
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    3
    ],
    [
     ".github/workflows/deploy-gates.yml",
@@ -702814,10 +702748,6 @@
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
     "src/pages/quotes/QuoteViewPage.tsx",
     2
    ],
@@ -702834,16 +702764,16 @@
     2
    ],
    [
-    "supabase/functions/notify-quote-client-response/index.ts",
-    2
-   ],
-   [
     "docs/coordenacao/conflitos-semanticos.md",
     2
    ],
    [
-    "supabase/functions/_shared/cors-snapshot.json",
-    2
+    "docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql",
+    1
+   ],
+   [
+    "docs/arquivo/20261227100000_kit_publico_por_token.sql",
+    1
    ],
    [
     "supabase/rollbacks/20270103121000_rollback.sql",
