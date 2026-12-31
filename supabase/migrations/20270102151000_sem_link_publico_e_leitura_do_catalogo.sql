@@ -23,6 +23,36 @@ BEGIN
 END;
 $antes$;
 
+-- 0) gatilho de fornecedor preferido: a 20270102145100 so mudou os atributos dele, entao o replay do baseline
+--    continuava com o corpo da 20260513000000 (search_path public, sem definer) e o drift acusava diferenca.
+--    Corpo igual ao da 20260513000000; os atributos sao repetidos logo depois.
+CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    -- Só atualiza se quantidade, is_active ou removed_from_api mudaram
+    IF TG_OP = 'UPDATE' AND (
+        OLD.quantity IS DISTINCT FROM NEW.quantity OR
+        OLD.is_active IS DISTINCT FROM NEW.is_active OR
+        COALESCE(OLD.removed_from_api, FALSE) IS DISTINCT FROM COALESCE(NEW.removed_from_api, FALSE)
+    ) THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
+
+    IF TG_OP = 'INSERT' THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+alter function public.trg_fn_update_preferred_on_stock_change() security definer;
+alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;
+revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
+
 -- 1) orcamento e kit -------------------------------------------------------------------------------------------------
 UPDATE public.quote_approval_tokens SET status = 'expired', updated_at = now() WHERE status = 'active';
 UPDATE public.kit_share_tokens SET status = 'expired', updated_at = now() WHERE status = 'active';

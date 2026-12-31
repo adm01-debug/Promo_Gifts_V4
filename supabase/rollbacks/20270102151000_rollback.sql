@@ -4,6 +4,34 @@ SET LOCAL lock_timeout = '5s';
 
 DELETE FROM public.esteira_rpcs_protegidas WHERE motivo = 'link publico retirado (20270102151000)';
 
+-- 0) gatilho de fornecedor preferido: volta ao corpo da 20260513000000 e aos atributos da 20270102145100
+CREATE OR REPLACE FUNCTION public.trg_fn_update_preferred_on_stock_change()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+    -- Só atualiza se quantidade, is_active ou removed_from_api mudaram
+    IF TG_OP = 'UPDATE' AND (
+        OLD.quantity IS DISTINCT FROM NEW.quantity OR
+        OLD.is_active IS DISTINCT FROM NEW.is_active OR
+        COALESCE(OLD.removed_from_api, FALSE) IS DISTINCT FROM COALESCE(NEW.removed_from_api, FALSE)
+    ) THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
+
+    IF TG_OP = 'INSERT' THEN
+        PERFORM update_preferred_suppliers(NEW.variant_id);
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+alter function public.trg_fn_update_preferred_on_stock_change() security definer;
+alter function public.trg_fn_update_preferred_on_stock_change() set search_path = pg_catalog, public, pg_temp;
+revoke all on function public.trg_fn_update_preferred_on_stock_change() from public, anon, authenticated;
+
 -- 1) orcamento e kit
 GRANT INSERT, UPDATE, DELETE ON public.quote_approval_tokens TO authenticated, service_role;
 GRANT INSERT, UPDATE, DELETE ON public.kit_share_tokens TO authenticated, service_role;
