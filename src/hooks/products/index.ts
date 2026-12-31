@@ -21,6 +21,7 @@ export * from '@/hooks/products/useColorFanout';
 export * from '@/hooks/products/useColorSystem';
 export * from '@/hooks/products/useExternalCategoriesQuery';
 export * from '@/hooks/products/useExternalVariantStock';
+export * from '@/hooks/products/useVariantSalePrices';
 export * from '@/hooks/products/useMaterialFilter';
 export * from '@/hooks/products/useMaterialGroups';
 export * from '@/hooks/products/useMaterialTypes';
