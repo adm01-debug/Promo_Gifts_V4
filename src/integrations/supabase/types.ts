@@ -35709,6 +35709,7 @@ export type Database = {
           id: string
           min_order_mode: string
           min_order_value: number
+          validity_days: number
           singleton: boolean
           updated_at: string
           updated_by: string | null
@@ -35718,6 +35719,7 @@ export type Database = {
           id?: string
           min_order_mode?: string
           min_order_value?: number
+          validity_days?: number
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -35727,6 +35729,7 @@ export type Database = {
           id?: string
           min_order_mode?: string
           min_order_value?: number
+          validity_days?: number
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null

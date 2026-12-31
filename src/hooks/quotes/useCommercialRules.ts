@@ -13,6 +13,8 @@ export interface CommercialRules {
   defaultDiscountPercent: number;
   minOrderValue: number;
   minOrderMode: MinOrderMode;
+  /** Validade máxima da proposta, em dias corridos (1 a 90). O vendedor só reduz. */
+  validityDays: number;
 }
 
 /** Valores iniciais decididos pelo dono; usados enquanto a leitura não chega. */
@@ -20,7 +22,11 @@ export const DEFAULT_COMMERCIAL_RULES: CommercialRules = {
   defaultDiscountPercent: 10,
   minOrderValue: 3500,
   minOrderMode: 'avisar',
+  validityDays: 7,
 };
+
+export const MIN_VALIDITY_DAYS = 1;
+export const MAX_VALIDITY_DAYS = 90;
 
 export const COMMERCIAL_RULES_KEY = ['quote-commercial-rules'] as const;
 
@@ -33,13 +39,14 @@ export function useCommercialRules() {
     queryFn: async (): Promise<CommercialRules> => {
       const { data, error } = await supabase
         .from('quote_commercial_rules')
-        .select('default_discount_percent, min_order_value, min_order_mode')
+        .select('default_discount_percent, min_order_value, min_order_mode, validity_days')
         .single();
       if (error) throw error;
       return {
         defaultDiscountPercent: Number(data.default_discount_percent),
         minOrderValue: Number(data.min_order_value),
         minOrderMode: data.min_order_mode === 'bloquear' ? 'bloquear' : 'avisar',
+        validityDays: Number(data.validity_days ?? DEFAULT_COMMERCIAL_RULES.validityDays),
       };
     },
   });
@@ -52,6 +59,7 @@ export function useCommercialRules() {
           default_discount_percent: next.defaultDiscountPercent,
           min_order_value: next.minOrderValue,
           min_order_mode: next.minOrderMode,
+          validity_days: next.validityDays,
         })
         .eq('singleton', true)
         .select('singleton');

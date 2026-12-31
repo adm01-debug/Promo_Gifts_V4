@@ -13,6 +13,21 @@
 -- Reaplicavel. Nao apaga linha nenhuma.
 
 -- ---------------------------------------------------------------------------
+-- Validade da proposta: a coluna nasceu em 07/01/2027 na versao 20270103100000,
+-- que nao foi aplicada; esta versao cria a tabela com `validity_days` e, para o
+-- ambiente onde a tabela ja tiver sido criada pela 100000 (coluna ausente),
+-- acrescenta a coluna aqui. Idempotente e sem perda.
+-- ---------------------------------------------------------------------------
+alter table public.quote_commercial_rules
+  add column if not exists validity_days integer not null default 7
+    check (validity_days between 1 and 90);
+
+comment on column public.quote_commercial_rules.validity_days is
+  'Validade maxima da proposta, em dias corridos. Vale para orcamento novo, reaberto ou com data trocada.';
+
+grant update (validity_days) on public.quote_commercial_rules to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Parametros (uma linha so)
 -- ---------------------------------------------------------------------------
 -- soft-delete-exempt: linha única de configuração

@@ -51,3 +51,4 @@ $function$;
 drop table if exists public.quote_commercial_rules;
 drop function if exists public.fn_propagate_default_discount();
 drop function if exists public.fn_quote_commercial_rules_stamp();
+-- a validade vive em quote_commercial_rules, que esta DROP abaixo.
