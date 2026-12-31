@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 14:38 UTC
+
+- **migrations** adicionado (1): `20270102120100_views_que_so_existiam_no_banco`
+
 ## 2026-12-31 13:30 UTC
 
 - **functions** adicionado (2): `public.fn_custos_visiveis()`, `public.fn_gravar_custo_importado(p_itens jsonb)`

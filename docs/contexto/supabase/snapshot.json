@@ -289974,6 +289974,12 @@
         "version": "20270102120000"
       },
       {
+        "name": "views_que_so_existiam_no_banco",
+        "statements": 12,
+        "statements_sha": "2fa4c884e3892eca",
+        "version": "20270102120100"
+      },
+      {
         "name": "fecha_rpc_de_segredo_e_custo_no_estoque",
         "statements": null,
         "version": "20270102140000"
