@@ -298,6 +298,8 @@ rationale aqui. Razão transcrita da própria allowlist, sem alteração.
 - `crm-callback-reprocess` — reprocessamento de callbacks do CRM, job interno
 - `crm-db-bridge` — bridge para CRM externo, autenticação gerenciada pelo caller
 - `e2e-cleanup` — limpeza de dados de testes E2E, ambiente de teste
+- `eventos-despachante` — despachante do barramento de eventos, chamado só por cron com `x-cron-secret`
+- `eventos-inbox` — receptor do barramento de eventos, autenticação via HMAC do payload
 - `external-db-inspect` — inspeção de BD externo, autenticação gerenciada pelo caller
 - `favorites-watcher` — watcher de favoritos, protegido por secret interno
 - `get-visitor-info` — informações de visitante público sem sessão

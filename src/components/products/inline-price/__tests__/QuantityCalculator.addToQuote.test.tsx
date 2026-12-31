@@ -69,8 +69,8 @@ describe('QuantityCalculator — botão "Orçar N un" (PM-05)', () => {
   it('InlinePriceCalculator repassa o preço da faixa da quantidade, não o preço base', async () => {
     const rows: Record<string, unknown[]> = {
       product_variants: [{ id: 'var-1' }],
-      variant_supplier_sources: [
-        { id: 'src-1', cost_price_1: 5, min_qty_1: 100, cost_price_2: 4, min_qty_2: 500 },
+      v_variant_sale_prices_public: [
+        { sale_price_1: 5, min_qty_1: 100, sale_price_2: 4, min_qty_2: 500 },
       ],
     };
     vi.mocked(dbInvoke).mockImplementation(<T,>(opts: InvokeOptions) =>
@@ -89,7 +89,7 @@ describe('QuantityCalculator — botão "Orçar N un" (PM-05)', () => {
         />
       </TooltipProvider>,
     );
-    // Faixa 500+ un: custo 4 × markup (10/5) = R$ 8,00/un.
+    // Faixa 500+ un: 4 × proporção (10/5) = R$ 8,00/un.
     await waitFor(() => expect(screen.getAllByText(/8,00/).length).toBeGreaterThan(0));
     fireEvent.change(screen.getByLabelText('Quantidade'), { target: { value: '500' } });
     fireEvent.click(screen.getByRole('button', { name: /^Orçar 500 un$/ }));
@@ -100,8 +100,8 @@ describe('QuantityCalculator — botão "Orçar N un" (PM-05)', () => {
   it('Só Marcas: quantidade abaixo da referência mostra "Preço a confirmar" e não deixa orçar', async () => {
     const rows: Record<string, unknown[]> = {
       product_variants: [{ id: 'var-1' }],
-      // Preço sem quantidade (cost_price_2) não pode virar faixa.
-      variant_supplier_sources: [{ id: 'src-1', cost_price_1: 5, min_qty_1: 25, cost_price_2: 6 }],
+      // Preço sem quantidade (sale_price_2) não pode virar faixa.
+      v_variant_sale_prices_public: [{ sale_price_1: 5, min_qty_1: 25, sale_price_2: 6 }],
     };
     vi.mocked(dbInvoke).mockImplementation(<T,>(opts: InvokeOptions) =>
       Promise.resolve({ records: (rows[opts.table] ?? []) as T[], count: null }),
@@ -127,7 +127,7 @@ describe('QuantityCalculator — botão "Orçar N un" (PM-05)', () => {
     fireEvent.click(botao);
     expect(onAddToQuote).not.toHaveBeenCalled();
 
-    // Na quantidade de referência volta a ter preço: custo 5 × markup (10/5) = R$ 10,00/un.
+    // Na quantidade de referência volta a ter preço: 5 × proporção (10/5) = R$ 10,00/un.
     fireEvent.change(screen.getByLabelText('Quantidade'), { target: { value: '25' } });
     expect(screen.queryByText('Preço a confirmar')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Orçar 25 un$/ }));

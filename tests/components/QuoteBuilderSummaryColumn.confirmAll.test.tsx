@@ -14,6 +14,9 @@ import { useState } from "react";
 import { QuoteBuilderSummaryColumn } from "@/components/quotes/QuoteBuilderSummaryColumn";
 import type { QuoteItem } from "@/hooks/quotes";
 
+vi.mock("@/hooks/quotes/useCommercialRules", () => ({
+  useCommercialRules: () => ({ rules: {}, query: { isSuccess: false } }),
+}));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));

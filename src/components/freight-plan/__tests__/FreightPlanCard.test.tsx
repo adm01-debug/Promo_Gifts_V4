@@ -329,10 +329,10 @@ describe('FreightPlanCard', () => {
     await screen.findByText(RESUMO_MISTURADO);
 
     // Os ids do React/Radix dependem da ordem dos testes no processo: saem normalizados.
-    const html = container.innerHTML.replace(
-      /\b(id|for|aria-controls|aria-labelledby|aria-describedby)="[^"]*"/g,
-      '$1="ID"',
-    );
+    // As medidas do Radix (`--radix-*`) dependem do momento da medição.
+    const html = container.innerHTML
+      .replace(/\b(id|for|aria-controls|aria-labelledby|aria-describedby)="[^"]*"/g, '$1="ID"')
+      .replace(/style="--radix-[^"]*"/g, 'style=""');
     expect(html).toMatchSnapshot();
   });
 });
