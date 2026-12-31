@@ -134,10 +134,6 @@ LIMIT 20;
 ### Manutenção
 
 ```sql
--- Limpar logs antigos (> 90 dias)
-DELETE FROM admin_audit_log 
-WHERE created_at < now() - interval '90 days';
-
 -- Limpar telemetria antiga (> 60 dias)
 DELETE FROM query_telemetry 
 WHERE created_at < now() - interval '60 days';
