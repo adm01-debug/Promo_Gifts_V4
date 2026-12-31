@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 450,
+ "total": 453,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 350,
+  "lib": 353,
   "python": 15,
   "services": 26,
   "stores": 9,
@@ -8235,6 +8235,27 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/personalization/repositories/index.ts",
+   "camada": "lib",
+   "exports": [
+    "PriceTableRepository"
+   ],
+   "export_default": null,
+   "linhas": 13,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/personalization/repositories/priceTable.repository.ts",
    "camada": "lib",
    "exports": [
@@ -8261,7 +8282,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "lib/personalization"
    ],
@@ -8323,6 +8344,58 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/personalization/selectors.ts",
+   "camada": "lib",
+   "exports": [
+    "calculateTableScore",
+    "extractColorOptions",
+    "extractQuantityOptions",
+    "extractSizeOptions",
+    "filterTablesByTechnique",
+    "filterTechniquesByCategory",
+    "getUniqueCategories",
+    "getUniqueTechniques",
+    "groupTablesByTechnique",
+    "rankTablesByCriteria",
+    "selectBestTable"
+   ],
+   "export_default": null,
+   "linhas": 297,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
+  {
+   "arquivo": "src/lib/personalization/services/index.ts",
+   "camada": "lib",
+   "exports": [
+    "PricingService"
+   ],
+   "export_default": null,
+   "linhas": 16,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/personalization/services/pricing.service.ts",
    "camada": "lib",
    "exports": [
@@ -8349,7 +8422,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
     "lib/personalization"
    ],
@@ -8412,7 +8485,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_modulos": [
     "lib/personalization"
    ],
@@ -11344,7 +11417,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 687,
+   "usado_por": 692,
    "usado_por_modulos": [
     "components",
     "components/admin",

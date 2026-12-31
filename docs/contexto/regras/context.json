@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9d66989ea915943fc8d954e4fefd65755c194aab",
+  "sha": "68253ebaef1278584d2069c69ac0139393b5bf03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 11:35 UTC",
-  "files_total": 13359,
-  "code_files": 11023,
-  "code_lines": 1578382
+  "generated_at": "2026-12-31 12:43 UTC",
+  "files_total": 13394,
+  "code_files": 11057,
+  "code_lines": 1580087
  },
  "version": "1.3.2",
- "facts_hash": "74d13330a33e2b31",
+ "facts_hash": "363c010d545c94f0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,8 +1216,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4327,
-   ".ts": 3739,
-   ".tsx": 2446,
+   ".ts": 3766,
+   ".tsx": 2453,
    ".mjs": 478,
    ".py": 34,
    ".js": 7
@@ -193204,7 +193204,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2062,
+  "components_count": 2087,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -199042,8 +199042,8 @@
   },
   {
    "module": "src/components",
-   "files": 1780,
-   "lines": 334993,
+   "files": 1805,
+   "lines": 336320,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -199403,8 +199403,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 761,
-   "lines": 123422,
+   "files": 765,
+   "lines": 123451,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -199770,8 +199770,8 @@
   },
   {
    "module": "src/lib",
-   "files": 576,
-   "lines": 83314,
+   "files": 579,
+   "lines": 83640,
    "tables": [
     "...",
     "categories",
@@ -199983,8 +199983,8 @@
   },
   {
    "module": "src/pages",
-   "files": 489,
-   "lines": 102360,
+   "files": 490,
+   "lines": 102365,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -200544,8 +200544,8 @@
   },
   {
    "module": "src/types",
-   "files": 30,
-   "lines": 4894,
+   "files": 31,
+   "lines": 4912,
    "tables": [],
    "exports": [
     "advancedFilters.ts: ColorOption, CategoryOption, TechniqueOption, SupplierOption, MaterialOption, StockFilterOption",
@@ -200602,6 +200602,7 @@
     "src/types/external-db.ts",
     "src/types/gravacao-database.ts",
     "src/types/gravacao.ts",
+    "src/types/index.ts",
     "src/types/jest-dom.d.ts",
     "src/types/jspdf-autotable.d.ts",
     "src/types/magazine.ts",
@@ -213870,6 +213871,16 @@
     "rules": "disabled=loadingSuppliers"
    },
    {
+    "file": "src/components/ui/LabeledField.tsx",
+    "field": "fieldId",
+    "rules": "required=required"
+   },
+   {
+    "file": "src/components/ui/LabeledField.tsx",
+    "field": "fieldId",
+    "rules": "required=required"
+   },
+   {
     "file": "src/components/ui/input.tsx",
     "field": "resolvedId",
     "rules": "disabled, disabled"
@@ -220258,6 +220269,14 @@
     "msg": "\n            data-testid="
    },
    {
+    "file": "src/components/ui/LabeledField.tsx",
+    "msg": ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledField.displayName = "
+   },
+   {
+    "file": "src/components/ui/LabeledField.tsx",
+    "msg": ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledTextarea.displayName = "
+   },
+   {
     "file": "src/components/ui/alert.tsx",
     "msg": " className={cn(alertVariants({ variant }), className)} {...props} />\n));\nAlert.displayName = "
    },
@@ -226550,6 +226569,18 @@
     "text": "Botão Todos — aparece apenas quando há seleção ativa (mesmo estilo do ProductColorSwatches) */}"
    },
    {
+    "file": "src/components/ui/LabeledField.tsx",
+    "text": "required"
+   },
+   {
+    "file": "src/components/ui/LabeledField.tsx",
+    "text": "* Text shown in the <label>. Required for accessibility. */"
+   },
+   {
+    "file": "src/components/ui/LabeledField.tsx",
+    "text": "* Marks field as required — appends a red asterisk to the label. */"
+   },
+   {
     "file": "src/components/ui/currency-input.tsx",
     "text": "* Valor mínimo permitido (default 0). */"
    },
@@ -229466,6 +229497,14 @@
     "text": "* Pure business rules for personalization calculations, validation,"
    },
    {
+    "file": "src/lib/personalization/selectors.ts",
+    "text": "Filtrar apenas tabelas ativas"
+   },
+   {
+    "file": "src/lib/personalization/selectors.ts",
+    "text": "Se só há um valor, criar opções de 1 até o máximo"
+   },
+   {
     "file": "src/lib/personalization/validators.ts",
     "text": "* Funções puras para validação de parâmetros de personalização."
    },
@@ -229504,6 +229543,10 @@
    {
     "file": "src/lib/personalization/adapters/raw-row.types.ts",
     "text": "Faturamento mínimo"
+   },
+   {
+    "file": "src/lib/personalization/services/index.ts",
+    "text": "* Ponto de entrada para todos os serviços de negócio."
    },
    {
     "file": "src/lib/personalization/services/pricing.service.ts",
@@ -264742,6 +264785,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/effects/SuccessCelebration.tsx",
+    "field": "type",
+    "value": "spring",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/effects/SuccessCelebration.tsx",
+    "field": "type",
+    "value": "spring",
+    "kind": "escreve"
+   },
+   {
     "file": "src/components/errors/EnhancedErrorBoundary.tsx",
     "field": "type",
     "value": "react_error_boundary",
@@ -278622,6 +278677,18 @@
     "body": "const missing: string[] = []; const resolvedAliases: Record<string, string> = {}; for (const field of contract.requiredFields) { const found = findFieldName(payload, field, contract.aliasMap); if (!found) { missing.push(field); } else if (found !== field) { resolvedAliases[field] = found; } } // Extras: chaves top-level desconhecidas const known = knownTopLevel(contract); const extras = topLevelKeys(payload).filter((k) => !known.has(k)); const ok = missing.length === 0; // Telemetria if (!ok) { …"
    },
    {
+    "file": "src/lib/personalization/selectors.ts",
+    "name": "calculateTableScore",
+    "params": "table: PriceTableInput, criteria: TableSelectionCriteria,",
+    "body": "let score = 0; // Base: tabela ativa if (table.isActive) score += 100; // Match por nome if (criteria.techniqueName) { const nameMatch = table.techniqueName .toLowerCase() .includes(criteria.techniqueName.toLowerCase()); if (nameMatch) score += 50; } // Match por código if (criteria.techniqueCode) { const codeMatch = table.tableCode.toLowerCase().includes(criteria.techniqueCode.toLowerCase()); if (codeMatch) score += 50; } // Match por cores if (criteria.colors && table.maxColors !== null) { if …"
+   },
+   {
+    "file": "src/lib/personalization/selectors.ts",
+    "name": "rankTablesByCriteria",
+    "params": "tables: PriceTableInput[], criteria: TableSelectionCriteria,",
+    "body": "return [...tables].sort((a, b) => { const scoreA = calculateTableScore(a, criteria); const scoreB = calculateTableScore(b, criteria); return scoreB - scoreA; });"
+   },
+   {
     "file": "src/lib/personalization/transformers.ts",
     "name": "formatPrice",
     "params": "value: number, currency = 'BRL'",
@@ -283606,6 +283673,14 @@
    {
     "file": "src/components/effects/MiniConfetti.tsx",
     "line": "delay: Math.random() * 0.2,"
+   },
+   {
+    "file": "src/components/effects/SuccessCelebration.tsx",
+    "line": "delay: 0.5 + i * 0.05,"
+   },
+   {
+    "file": "src/components/effects/SuccessCelebration.tsx",
+    "line": "delay: i * 0.3,"
    },
    {
     "file": "src/components/expert/chat/ChatMessageList.tsx",
@@ -441545,6 +441620,7 @@
       "escreve:src/components/collections/CollectionGridCard.tsx",
       "escreve:src/components/collections/ExternalCollectionCard.tsx",
       "escreve:src/components/common/MicroInteractions.tsx",
+      "escreve:src/components/effects/SuccessCelebration.tsx",
       "escreve:src/components/expert/FlowFilterPanel.tsx",
       "escreve:src/components/expert/chat/ChatEmptyState.tsx",
       "escreve:src/components/mobile/SmartMobileNav.tsx",
@@ -566241,6 +566317,10 @@
     "invoke("
    ]
   },
+  "src/components/admin/products/kit-components/index.ts": {
+   "path": "src/components/admin/products/kit-components/index.ts",
+   "lines": 2
+  },
   "src/components/admin/products/kit-components/types.ts": {
    "path": "src/components/admin/products/kit-components/types.ts",
    "lines": 153,
@@ -569917,6 +569997,10 @@
     "a soma dos materiais de cada produto precisa fechar 100%"
    ]
   },
+  "src/components/audit/index.ts": {
+   "path": "src/components/audit/index.ts",
+   "lines": 2
+  },
   "src/components/audit/__tests__/AuditHistory.a11y.test.tsx": {
    "path": "src/components/audit/__tests__/AuditHistory.a11y.test.tsx",
    "lines": 102,
@@ -571411,6 +571495,10 @@
     "function CategoryTreeNavigation"
    ]
   },
+  "src/components/categories/index.ts": {
+   "path": "src/components/categories/index.ts",
+   "lines": 4
+  },
   "src/components/clients/ClientCard.tsx": {
    "path": "src/components/clients/ClientCard.tsx",
    "lines": 88,
@@ -572793,6 +572881,11 @@
     "/filtros?datasComemorativas="
    ]
   },
+  "src/components/dashboard/index.ts": {
+   "path": "src/components/dashboard/index.ts",
+   "lines": 15,
+   "doc": "Draggable dashboard components"
+  },
   "src/components/dashboard/widget-filters/WidgetFiltersBar.tsx": {
    "path": "src/components/dashboard/widget-filters/WidgetFiltersBar.tsx",
    "lines": 169,
@@ -572974,6 +573067,33 @@
    "exports": [
     "const StarBackground"
    ]
+  },
+  "src/components/effects/SuccessCelebration.tsx": {
+   "path": "src/components/effects/SuccessCelebration.tsx",
+   "lines": 233,
+   "exports": [
+    "function SuccessCelebration"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "spring",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "spring",
+     "kind": "escreve"
+    }
+   ],
+   "percents": [
+    "delay: 0.5 + i * 0.05,",
+    "delay: i * 0.3,"
+   ]
+  },
+  "src/components/effects/index.ts": {
+   "path": "src/components/effects/index.ts",
+   "lines": 5
   },
   "src/components/engraving/EngravingAuditLogPanel.tsx": {
    "path": "src/components/engraving/EngravingAuditLogPanel.tsx",
@@ -573944,6 +574064,11 @@
     "function InlineFilterBar"
    ]
   },
+  "src/components/filters/index.ts": {
+   "path": "src/components/filters/index.ts",
+   "lines": 14,
+   "doc": "Filter components for data management"
+  },
   "src/components/filters/preset-utils.ts": {
    "path": "src/components/filters/preset-utils.ts",
    "lines": 147,
@@ -574260,6 +574385,10 @@
     "* Prazo em dias que o vendedor escolheu no builder; só leitura. */"
    ],
    "doc": "Prazo de produção de um orçamento já salvo (tela de leitura). Reaproveita o mesmo card e o mesmo motor do builder — nada de recálculo paralelo. A diferença é só a origem: aqui os itens vêm do que foi persistido e o prazo em dias é o que o vendedor gravou (`quotes.estimated_delivery_days`), com o sel …"
+  },
+  "src/components/freight-plan/index.ts": {
+   "path": "src/components/freight-plan/index.ts",
+   "lines": 11
   },
   "src/components/freight-plan/productionLeadTimeFromQuote.ts": {
    "path": "src/components/freight-plan/productionLeadTimeFromQuote.ts",
@@ -578097,6 +578226,19 @@
     "function HeaderAvatar"
    ]
   },
+  "src/components/layout/LayoutComponents.tsx": {
+   "path": "src/components/layout/LayoutComponents.tsx",
+   "lines": 239,
+   "exports": [
+    "function Container",
+    "function Section",
+    "function Grid",
+    "function Stack",
+    "function Divider",
+    "function Spacer",
+    "function AnimatedContainer"
+   ]
+  },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
    "lines": 222,
@@ -578113,6 +578255,16 @@
    "exports": [
     "function PageHeader",
     "function PageHeaderCompact"
+   ]
+  },
+  "src/components/layout/PanelComponents.tsx": {
+   "path": "src/components/layout/PanelComponents.tsx",
+   "lines": 225,
+   "exports": [
+    "function SidePanel",
+    "function CollapsibleSidebar",
+    "function ResizablePanelGroup",
+    "function ExpandablePanel"
    ]
   },
   "src/components/layout/ProtectedRoute.test.tsx": {
@@ -578215,6 +578367,11 @@
     "/",
     "/admin/temas"
    ]
+  },
+  "src/components/layout/index.ts": {
+   "path": "src/components/layout/index.ts",
+   "lines": 18,
+   "doc": "Layout Components"
   },
   "src/components/layout/__tests__/AppLogo.alignment.test.tsx": {
    "path": "src/components/layout/__tests__/AppLogo.alignment.test.tsx",
@@ -578690,6 +578847,16 @@
    ],
    "doc": "ConsentGate — bloqueia o app até o usuário aceitar a versão vigente dos Termos de Uso e da Política de Privacidade (LGPD). Registra o aceite em `consent_logs` (imutável, RLS por `user_id`) e desbloqueia na sequencia. Não é fechável por Esc/fora: o aceite é requisito para continuar. Se a leitura do r …"
   },
+  "src/components/loading/LoadingOverlay.tsx": {
+   "path": "src/components/loading/LoadingOverlay.tsx",
+   "lines": 131,
+   "exports": [
+    "function LoadingOverlay",
+    "function Spinner",
+    "function LoadingDots",
+    "function ProgressLoader"
+   ]
+  },
   "src/components/loading/ModernSkeletons.tsx": {
    "path": "src/components/loading/ModernSkeletons.tsx",
    "lines": 756,
@@ -578723,6 +578890,11 @@
    "exports": [
     "function SkeletonMonitor"
    ]
+  },
+  "src/components/loading/index.ts": {
+   "path": "src/components/loading/index.ts",
+   "lines": 25,
+   "doc": "Loading Components"
   },
   "src/components/magic-up/AdImageResult.tsx": {
    "path": "src/components/magic-up/AdImageResult.tsx",
@@ -578952,6 +579124,10 @@
    "percents": [
     "transition={{ delay: index * 0.05 }}"
    ]
+  },
+  "src/components/mobile/index.ts": {
+   "path": "src/components/mobile/index.ts",
+   "lines": 2
   },
   "src/components/mockup/AreaCard.tsx": {
    "path": "src/components/mockup/AreaCard.tsx",
@@ -580924,6 +581100,11 @@
     "const RestartTourButton"
    ]
   },
+  "src/components/onboarding/index.ts": {
+   "path": "src/components/onboarding/index.ts",
+   "lines": 4,
+   "doc": "Onboarding Components"
+  },
   "src/components/pdf/ProposalHtmlTemplate.tsx": {
    "path": "src/components/pdf/ProposalHtmlTemplate.tsx",
    "lines": 181,
@@ -581795,6 +581976,19 @@
     "staleTime: 10 * 60 * 1000, // 10 minutos"
    ]
   },
+  "src/components/personalization/ThemeCustomization.tsx": {
+   "path": "src/components/personalization/ThemeCustomization.tsx",
+   "lines": 64,
+   "exports": [
+    "interface ThemeCustomizationValue",
+    "function ThemeCustomization"
+   ],
+   "doc": "ThemeCustomization — controles para customizar tema visual da personalização (skin do simulador/mockup)."
+  },
+  "src/components/personalization/index.ts": {
+   "path": "src/components/personalization/index.ts",
+   "lines": 3
+  },
   "src/components/presentation/PresentationMode.tsx": {
    "path": "src/components/presentation/PresentationMode.tsx",
    "lines": 378,
@@ -581846,6 +582040,10 @@
     "Recusa da RPC (regra de negócio) mostra o motivo; falha técnica fica genérica."
    ],
    "doc": "QuantityPriceCalculator — Main orchestrator. Sub-components extracted to calculator/ folder."
+  },
+  "src/components/pricing/index.ts": {
+   "path": "src/components/pricing/index.ts",
+   "lines": 3
   },
   "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx": {
    "path": "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx",
@@ -582220,6 +582418,10 @@
     }
    ],
    "doc": "UpsellSection — integração do cartão de upsell com o Simulador de Preço. Mantém no mesmo lugar o que a feature precisa (preferência do usuário, técnicas disponíveis do produto e a ação de cada sugestão), para o host só montar a seção."
+  },
+  "src/components/pricing/simulator/upsell/index.ts": {
+   "path": "src/components/pricing/simulator/upsell/index.ts",
+   "lines": 4
   },
   "src/components/pricing/simulator/upsell/upsell-engine.ts": {
    "path": "src/components/pricing/simulator/upsell/upsell-engine.ts",
@@ -583636,6 +583838,10 @@
    ],
    "doc": "ZoomableGallery — Refactored orchestrator Hook + sub-components extracted."
   },
+  "src/components/products/index.ts": {
+   "path": "src/components/products/index.ts",
+   "lines": 6
+  },
   "src/components/products/product-card-format.ts": {
    "path": "src/components/products/product-card-format.ts",
    "lines": 29,
@@ -584594,6 +584800,10 @@
     "function VariationSelector"
    ],
    "doc": "VariationSelector — Etapa 3: Escolha da variação (tabela de preço específica) Mostra as variações disponíveis para um grupo de técnica. Cada variação = 1 product_print_area com seu customization_price_table_id. Se só houver 1 variação, auto-seleciona E mostra o nome como confirmação."
+  },
+  "src/components/products/customization/index.ts": {
+   "path": "src/components/products/customization/index.ts",
+   "lines": 10
   },
   "src/components/products/customization/useTrackedTimeout.ts": {
    "path": "src/components/products/customization/useTrackedTimeout.ts",
@@ -587724,6 +587934,11 @@
     "function SegmentoCheckbox"
    ]
   },
+  "src/components/ramo-atividade/index.ts": {
+   "path": "src/components/ramo-atividade/index.ts",
+   "lines": 5,
+   "doc": "Componentes de Ramo de Atividade"
+  },
   "src/components/replenishments/RecentReplenishmentsWidget.tsx": {
    "path": "src/components/replenishments/RecentReplenishmentsWidget.tsx",
    "lines": 266,
@@ -590727,6 +590942,43 @@
     "function FormActions"
    ]
   },
+  "src/components/ui/LabeledField.tsx": {
+   "path": "src/components/ui/LabeledField.tsx",
+   "lines": 195,
+   "exports": [
+    "type LabeledFieldProps",
+    "const LabeledField",
+    "type LabeledTextareaProps",
+    "const LabeledTextarea"
+   ],
+   "errors": [
+    ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledField.displayName = ",
+    ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledTextarea.displayName = "
+   ],
+   "html_constraints": [
+    {
+     "field": "fieldId",
+     "rules": "required=required"
+    },
+    {
+     "field": "fieldId",
+     "rules": "required=required"
+    }
+   ],
+   "rule_comments": [
+    "required",
+    "* Text shown in the <label>. Required for accessibility. */",
+    "* Marks field as required — appends a red asterisk to the label. */"
+   ]
+  },
+  "src/components/ui/LoadingButton.tsx": {
+   "path": "src/components/ui/LoadingButton.tsx",
+   "lines": 102,
+   "exports": [
+    "const LoadingButton",
+    "const IconButton"
+   ]
+  },
   "src/components/ui/LoadingState.tsx": {
    "path": "src/components/ui/LoadingState.tsx",
    "lines": 172,
@@ -590944,6 +591196,11 @@
   "src/components/ui/hover-card.tsx": {
    "path": "src/components/ui/hover-card.tsx",
    "lines": 36
+  },
+  "src/components/ui/index.ts": {
+   "path": "src/components/ui/index.ts",
+   "lines": 5,
+   "doc": "UI Components Index"
   },
   "src/components/ui/input-otp.tsx": {
    "path": "src/components/ui/input-otp.tsx",
@@ -596494,6 +596751,11 @@
     "padrão continua buscando a lista (painel admin)"
    ]
   },
+  "src/hooks/bi/index.ts": {
+   "path": "src/hooks/bi/index.ts",
+   "lines": 15,
+   "doc": "Exporting all hooks from bi"
+  },
   "src/hooks/bi/useBIDossierExport.ts": {
    "path": "src/hooks/bi/useBIDossierExport.ts",
    "lines": 120,
@@ -599261,6 +599523,11 @@
     "* Preço máximo unitário de venda em R$. Teto de precificação. */"
    ],
    "doc": "Tipos do Sistema de Gravação/Personalização v2 Extraído de useGravacaoV2.ts para modularidade"
+  },
+  "src/hooks/gravacao/index.ts": {
+   "path": "src/hooks/gravacao/index.ts",
+   "lines": 3,
+   "doc": "Exporting all hooks from gravacao"
   },
   "src/hooks/gravacao/useEngravingAuditLog.ts": {
    "path": "src/hooks/gravacao/useEngravingAuditLog.ts",
@@ -611903,6 +612170,11 @@
     "não deixa a busca anterior apagar as técnicas que vieram depois"
    ]
   },
+  "src/hooks/simulator/index.ts": {
+   "path": "src/hooks/simulator/index.ts",
+   "lines": 8,
+   "doc": "Exporting all hooks from simulator"
+  },
   "src/hooks/simulator/useLivePricePreview.ts": {
    "path": "src/hooks/simulator/useLivePricePreview.ts",
    "lines": 170,
@@ -613814,6 +614086,11 @@
     }
    ],
    "doc": "voiceFeedbackSounds — Web Audio API-based subtle feedback sounds. Tiny sine-wave tones for state transitions. No external files needed."
+  },
+  "src/hooks/voice/index.ts": {
+   "path": "src/hooks/voice/index.ts",
+   "lines": 3,
+   "doc": "Exporting all hooks from voice"
   },
   "src/hooks/voice/logVoiceCommand.ts": {
    "path": "src/hooks/voice/logVoiceCommand.ts",
@@ -624867,6 +625144,40 @@
     }
    ]
   },
+  "src/lib/personalization/selectors.ts": {
+   "path": "src/lib/personalization/selectors.ts",
+   "lines": 297,
+   "exports": [
+    "function selectBestTable",
+    "function filterTablesByTechnique",
+    "function groupTablesByTechnique",
+    "function filterTechniquesByCategory",
+    "function getUniqueTechniques",
+    "function getUniqueCategories",
+    "function extractColorOptions",
+    "function extractSizeOptions",
+    "function extractQuantityOptions",
+    "function calculateTableScore",
+    "function rankTablesByCriteria"
+   ],
+   "rule_comments": [
+    "Filtrar apenas tabelas ativas",
+    "Se só há um valor, criar opções de 1 até o máximo"
+   ],
+   "doc": "Domain Selectors: Personalização Funções puras para seleção e filtragem de dados.",
+   "calc_fns": [
+    {
+     "name": "calculateTableScore",
+     "params": "table: PriceTableInput, criteria: TableSelectionCriteria,",
+     "body": "let score = 0; // Base: tabela ativa if (table.isActive) score += 100; // Match por nome if (criteria.techniqueName) { const nameMatch = table.techniqueName .toLowerCase() .includes(criteria.techniqueName.toLowerCase()); if (nameMatch) score += 50; } // Match por código if (criteria.techniqueCode) { const codeMatch = table.tableCode.toLowerCase().includes(criteria.techniqueCode.toLowerCase()); if (codeMatch) score += 50; } // Match por cores if (criteria.colors && table.maxColors !== null) { if …"
+    },
+    {
+     "name": "rankTablesByCriteria",
+     "params": "tables: PriceTableInput[], criteria: TableSelectionCriteria,",
+     "body": "return [...tables].sort((a, b) => { const scoreA = calculateTableScore(a, criteria); const scoreB = calculateTableScore(b, criteria); return scoreB - scoreA; });"
+    }
+   ]
+  },
   "src/lib/personalization/transformers.ts": {
    "path": "src/lib/personalization/transformers.ts",
    "lines": 385,
@@ -625091,6 +625402,11 @@
     }
    ]
   },
+  "src/lib/personalization/repositories/index.ts": {
+   "path": "src/lib/personalization/repositories/index.ts",
+   "lines": 13,
+   "doc": "Repositories: Personalização Ponto de entrada para todos os repositórios de dados."
+  },
   "src/lib/personalization/repositories/priceTable.repository.ts": {
    "path": "src/lib/personalization/repositories/priceTable.repository.ts",
    "lines": 243,
@@ -625109,6 +625425,14 @@
     "const PriceTableRepository"
    ],
    "doc": "Repository: Tabelas de Preço Abstrai acesso a dados de tabelas de preço. Único ponto de acesso ao BD externo para tabelas."
+  },
+  "src/lib/personalization/services/index.ts": {
+   "path": "src/lib/personalization/services/index.ts",
+   "lines": 16,
+   "rule_comments": [
+    "* Ponto de entrada para todos os serviços de negócio."
+   ],
+   "doc": "Services: Personalização Ponto de entrada para todos os serviços de negócio."
   },
   "src/lib/personalization/services/pricing.service.ts": {
    "path": "src/lib/personalization/services/pricing.service.ts",
@@ -635920,6 +636244,10 @@
    ],
    "doc": "Constantes compartilhadas da galeria de templates."
   },
+  "src/pages/magazine/templates-gallery/index.ts": {
+   "path": "src/pages/magazine/templates-gallery/index.ts",
+   "lines": 5
+  },
   "src/pages/magazine/templates-gallery/mockMagazine.ts": {
    "path": "src/pages/magazine/templates-gallery/mockMagazine.ts",
    "lines": 248,
@@ -644182,6 +644510,11 @@
     }
    ],
    "doc": "Types: Sistema de Gravação e Personalização Tipos para áreas de gravação e técnicas de personalização. Baseado na documentação oficial do backend (DOC_SISTEMA_GRAVACAO_LOVABLE). SSOT: BD Externo (Promobrind) é o master."
+  },
+  "src/types/index.ts": {
+   "path": "src/types/index.ts",
+   "lines": 18,
+   "doc": "src/types/index.ts Central Types Export - SSOT"
   },
   "src/types/jest-dom.d.ts": {
    "path": "src/types/jest-dom.d.ts",
@@ -706174,10 +706507,53 @@
   }
  },
  "git": {
-  "sha": "9d66989ea915943fc8d954e4fefd65755c194aab",
+  "sha": "68253ebaef1278584d2069c69ac0139393b5bf03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "68253eb",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(garimpo): leva a #6119 para a main de hoje e dispara o CI (modulos classe C da #5541) (#6179)",
+    "files": [
+     "docs/garimpo/apagados-pr-5541.md",
+     "src/components/admin/products/kit-components/index.ts",
+     "src/components/audit/index.ts",
+     "src/components/categories/index.ts",
+     "src/components/dashboard/index.ts",
+     "src/components/effects/SuccessCelebration.tsx",
+     "src/components/effects/index.ts",
+     "src/components/filters/index.ts",
+     "src/components/freight-plan/index.ts",
+     "src/components/layout/LayoutComponents.tsx",
+     "src/components/layout/PanelComponents.tsx",
+     "src/components/layout/index.ts",
+     "src/components/loading/LoadingOverlay.tsx",
+     "src/components/loading/index.ts",
+     "src/components/mobile/index.ts",
+     "src/components/onboarding/index.ts",
+     "src/components/personalization/ThemeCustomization.tsx",
+     "src/components/personalization/index.ts",
+     "src/components/pricing/index.ts",
+     "src/components/pricing/simulator/upsell/index.ts",
+     "src/components/products/customization/index.ts",
+     "src/components/products/index.ts",
+     "src/components/ramo-atividade/index.ts",
+     "src/components/ui/LabeledField.tsx",
+     "src/components/ui/LoadingButton.tsx",
+     "src/components/ui/index.ts",
+     "src/hooks/bi/index.ts",
+     "src/hooks/gravacao/index.ts",
+     "src/hooks/simulator/index.ts",
+     "src/hooks/voice/index.ts",
+     "src/lib/personalization/repositories/index.ts",
+     "src/lib/personalization/selectors.ts",
+     "src/lib/personalization/services/index.ts",
+     "src/pages/magazine/templates-gallery/index.ts",
+     "src/types/index.ts"
+    ]
+   },
    {
     "sha": "9d66989",
     "date": "2026-12-31",
@@ -706640,25 +707016,6 @@
      ".file-size-baseline.json",
      ".security/anon-tables-baseline.json"
     ]
-   },
-   {
-    "sha": "7cb5527",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)",
-    "files": [
-     "src/components/filters/FilterPresets.ts",
-     "src/components/kit-library/ShareKitDialog.tsx",
-     "src/hooks/admin/useIntelligenceBadgeSettings.ts",
-     "src/hooks/comparison/useComparisonSync.ts",
-     "src/hooks/comparison/useComparisonWeights.ts",
-     "src/hooks/kit-builder/useKitVariants.ts",
-     "src/hooks/products/useCartTemplates.ts",
-     "src/hooks/products/useSeoAuditSnapshot.ts",
-     "src/hooks/quotes/useQuoteTemplates.ts",
-     "src/hooks/simulator/useWizardDrafts.ts",
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -706691,10 +707048,6 @@
     2
    ],
    [
-    "src/components/kit-library/ShareKitDialog.tsx",
-    2
-   ],
-   [
     ".security/anon-tables-baseline.json",
     2
    ],
@@ -706707,39 +707060,43 @@
     2
    ],
    [
-    ".release-please-manifest.json",
+    "docs/garimpo/apagados-pr-5541.md",
     1
    ],
    [
-    "CHANGELOG.md",
+    "src/components/admin/products/kit-components/index.ts",
     1
    ],
    [
-    ".github/workflows/edge-functions-drift-check.yml",
+    "src/components/audit/index.ts",
     1
    ],
    [
-    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
+    "src/components/categories/index.ts",
     1
    ],
    [
-    "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
+    "src/components/dashboard/index.ts",
     1
    ],
    [
-    "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
+    "src/components/effects/SuccessCelebration.tsx",
     1
    ],
    [
-    "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
+    "src/components/effects/index.ts",
     1
    ],
    [
-    "supabase/rollbacks/20270103202000_rollback.sql",
+    "src/components/filters/index.ts",
     1
    ],
    [
-    "supabase/rollbacks/20270103204000_rollback.sql",
+    "src/components/freight-plan/index.ts",
+    1
+   ],
+   [
+    "src/components/layout/LayoutComponents.tsx",
     1
    ]
   ]

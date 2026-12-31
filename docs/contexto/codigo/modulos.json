@@ -160,6 +160,7 @@
    },
    "importado_por_outros_modulos": [
     "components/common",
+    "components/loading",
     "components/notifications",
     "components/products",
     "hooks/intelligence",
@@ -234,9 +235,9 @@
   },
   {
    "modulo": "components/admin",
-   "arquivos": 419,
+   "arquivos": 420,
    "testes": 87,
-   "linhas": 90113,
+   "linhas": 90115,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1768,9 +1769,9 @@
   },
   {
    "modulo": "components/audit",
-   "arquivos": 3,
+   "arquivos": 4,
    "testes": 2,
-   "linhas": 731,
+   "linhas": 733,
    "itens_menu": [
     "Audit Suite"
    ],
@@ -3460,9 +3461,9 @@
   },
   {
    "modulo": "components/categories",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 784,
+   "linhas": 788,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5440,9 +5441,9 @@
   },
   {
    "modulo": "components/dashboard",
-   "arquivos": 9,
+   "arquivos": 10,
    "testes": 0,
-   "linhas": 2141,
+   "linhas": 2156,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5752,6 +5753,7 @@
    ],
    "hooks_definidos": [
     "useDashboardWidgets",
+    "useDashboardWidgets",
     "useInfiniteScroll"
    ],
    "edges": [
@@ -6004,13 +6006,13 @@
   },
   {
    "modulo": "components/effects",
-   "arquivos": 3,
+   "arquivos": 5,
    "testes": 1,
-   "linhas": 324,
+   "linhas": 562,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 4,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -6098,6 +6100,7 @@
    ],
    "pacotes_externos": [
     "framer-motion",
+    "lucide-react",
     "react-router-dom"
    ]
   },
@@ -7227,9 +7230,9 @@
   },
   {
    "modulo": "components/filters",
-   "arquivos": 22,
+   "arquivos": 23,
    "testes": 1,
-   "linhas": 5576,
+   "linhas": 5590,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7524,6 +7527,7 @@
    "hooks_definidos": [
     "useFilterPanelState",
     "useFilterPresets",
+    "useSavedFilters",
     "useSavedFilters"
    ],
    "edges": [
@@ -7681,9 +7685,9 @@
   },
   {
    "modulo": "components/freight-plan",
-   "arquivos": 8,
+   "arquivos": 9,
    "testes": 7,
-   "linhas": 1401,
+   "linhas": 1412,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9982,9 +9986,9 @@
   },
   {
    "modulo": "components/layout",
-   "arquivos": 22,
+   "arquivos": 25,
    "testes": 20,
-   "linhas": 3569,
+   "linhas": 4051,
    "itens_menu": [
     "Comissões",
     "Comissões",
@@ -9998,7 +10002,7 @@
     "/comissoes"
    ],
    "rotas_http": [],
-   "componentes": 16,
+   "componentes": 18,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -11060,17 +11064,21 @@
   },
   {
    "modulo": "components/loading",
-   "arquivos": 2,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 853,
+   "linhas": 1009,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 3,
    "hooks_locais": [
+    "useA11y",
+    "useAriaLive",
     "useAuth",
     "useAuthHydrationMetrics",
     "useAuthMFA",
+    "useFocusTrap",
+    "useKeyboardShortcut",
     "useProductsColorsBatch",
     "useProfileRoles"
    ],
@@ -11100,7 +11108,11 @@
     "VITE_VERCEL_GIT_COMMIT_SHA"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "alert",
+    "progressbar",
+    "status"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -11116,12 +11128,15 @@
     "pages/mockups"
    ],
    "depende_de_modulos": [
+    "components/a11y",
     "components/ui",
     "config",
     "contexts",
     "lib"
    ],
-   "pacotes_externos": []
+   "pacotes_externos": [
+    "lucide-react"
+   ]
   },
   {
    "modulo": "components/magic-up",
@@ -11594,9 +11609,9 @@
   },
   {
    "modulo": "components/mobile",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 394,
+   "linhas": 396,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -13684,9 +13699,9 @@
   },
   {
    "modulo": "components/onboarding",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 292,
+   "linhas": 296,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -13822,13 +13837,13 @@
   },
   {
    "modulo": "components/personalization",
-   "arquivos": 2,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 712,
+   "linhas": 779,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 3,
    "hooks_locais": [
     "useTheme"
    ],
@@ -13905,9 +13920,9 @@
   },
   {
    "modulo": "components/pricing",
-   "arquivos": 19,
+   "arquivos": 21,
    "testes": 5,
-   "linhas": 3426,
+   "linhas": 3433,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14408,9 +14423,9 @@
   },
   {
    "modulo": "components/products",
-   "arquivos": 118,
+   "arquivos": 120,
    "testes": 64,
-   "linhas": 27990,
+   "linhas": 28006,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -16026,9 +16041,9 @@
   },
   {
    "modulo": "components/ramo-atividade",
-   "arquivos": 3,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 397,
+   "linhas": 402,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -18182,13 +18197,13 @@
   },
   {
    "modulo": "components/ui",
-   "arquivos": 58,
+   "arquivos": 61,
    "testes": 12,
-   "linhas": 7400,
+   "linhas": 7702,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 56,
+   "componentes": 58,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -18229,6 +18244,7 @@
    "hooks_definidos": [
     "useFocusTrap",
     "useFormField",
+    "useFocusTrap",
     "useSidebar"
    ],
    "edges": [
@@ -20050,9 +20066,9 @@
   },
   {
    "modulo": "hooks/bi",
-   "arquivos": 13,
+   "arquivos": 14,
    "testes": 1,
-   "linhas": 2079,
+   "linhas": 2094,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -22510,9 +22526,9 @@
   },
   {
    "modulo": "hooks/gravacao",
-   "arquivos": 7,
+   "arquivos": 8,
    "testes": 1,
-   "linhas": 1174,
+   "linhas": 1177,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -25738,9 +25754,9 @@
   },
   {
    "modulo": "hooks/simulator",
-   "arquivos": 8,
+   "arquivos": 9,
    "testes": 2,
-   "linhas": 1473,
+   "linhas": 1481,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26440,9 +26456,9 @@
   },
   {
    "modulo": "hooks/voice",
-   "arquivos": 9,
+   "arquivos": 10,
    "testes": 1,
-   "linhas": 811,
+   "linhas": 814,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30226,9 +30242,9 @@
   },
   {
    "modulo": "lib/personalization",
-   "arquivos": 16,
+   "arquivos": 19,
    "testes": 0,
-   "linhas": 3134,
+   "linhas": 3460,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -37556,9 +37572,9 @@
   },
   {
    "modulo": "pages/magazine",
-   "arquivos": 64,
+   "arquivos": 65,
    "testes": 28,
-   "linhas": 12643,
+   "linhas": 12648,
    "itens_menu": [
     "Magazine",
     "Magazine",
@@ -42902,9 +42918,9 @@
   },
   {
    "modulo": "types",
-   "arquivos": 19,
+   "arquivos": 20,
    "testes": 0,
-   "linhas": 3522,
+   "linhas": 3540,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

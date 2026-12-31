@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9d66989ea9` · branch `main` · 2026-12-31 11:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `68253ebaef` · branch `main` · 2026-12-31 12:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1736,7 +1736,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `simulator_error_boundary` | escreve | `src/components/simulator/wizard/SimulatorErrorBoundary.tsx` |
 | `type` | `single` | compara, escreve | `src/components/admin/products/image-gallery/ProductImageGallery.tsx` |
 | `type` | `solid` | escreve | `src/lib/bi/pptxGenerator.ts` |
-| `type` | `spring` | escreve | `recovery/src-legacy/src/pages/CollectionsPage.tsx`<br>`recovery/src-legacy/src/pages/FavoritesPage.tsx`<br>`recovery/src-legacy/src/pages/FiltersPage.tsx`<br>`src/components/admin/connections/RotateSecretConfirmDialog.tsx`<br>`src/components/admin/connections/SaveSecretConfirmDialog.tsx`<br>… +23 |
+| `type` | `spring` | escreve | `recovery/src-legacy/src/pages/CollectionsPage.tsx`<br>`recovery/src-legacy/src/pages/FavoritesPage.tsx`<br>`recovery/src-legacy/src/pages/FiltersPage.tsx`<br>`src/components/admin/connections/RotateSecretConfirmDialog.tsx`<br>`src/components/admin/connections/SaveSecretConfirmDialog.tsx`<br>… +24 |
 | `type` | `stockout_predicted` | escreve | `src/hooks/stock/stockAlerts.ts` |
 | `type` | `string` | compara, escreve | `src/lib/error-reporter.ts`<br>`src/lib/telemetry/bridgeCallMetrics.ts`<br>`supabase/functions/comparison-ai-advisor/index.ts`<br>`supabase/functions/generate-product-seo/index.ts`<br>`supabase/functions/kit-ai-builder/index.ts`<br>… +6 |
 | `type` | `success` | escreve | `supabase/functions/collections-watcher/index.ts`<br>`supabase/functions/favorites-watcher/index.ts` |
@@ -3367,6 +3367,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `discount_amount` | type=number, min=0, step=0.01 | `src/components/quotes/QuoteTemplateForm.tsx` |
 | `visual-search-input` | accept=image/jpeg,image/png,image/webp,image/gif, disabled=isLoading | `src/components/search/VisualSearchButton.tsx` |
 | `automation-supplier` | disabled=loadingSuppliers | `src/components/system/AutomationStatsCard.tsx` |
+| `fieldId` | required=required | `src/components/ui/LabeledField.tsx` |
+| `fieldId` | required=required | `src/components/ui/LabeledField.tsx` |
 | `resolvedId` | disabled, disabled | `src/components/ui/input.tsx` |
 | `resolvedId` | min, disabled, disabled | `src/components/ui/textarea.tsx` |
 | `crm-link-email` | type=email, disabled=!!correctTarget | `src/pages/admin/AdminCrmSellerLinksPage.tsx` |
@@ -5122,6 +5124,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   const missing: string[] = []; const resolvedAliases: Record<string, string> = {}; for (const field of contract.requiredFields) { const found = findFieldName(payload, field, contract.aliasMap); if (!found) { missing.push(field); } else if (found !== field) { resolvedAliases[field] = found; } } // Extras: chaves top-level desconhecidas const known = knownTopLevel(contract); const extras = topLevelKeys(payload).filter((k) => !known.has(k)); const ok = missing.length === 0; // Telemetria if (!ok) { …
   ```
+- **calculateTableScore(table: PriceTableInput, criteria: TableSelectionCriteria,)** — `src/lib/personalization/selectors.ts`
+  ```
+  let score = 0; // Base: tabela ativa if (table.isActive) score += 100; // Match por nome if (criteria.techniqueName) { const nameMatch = table.techniqueName .toLowerCase() .includes(criteria.techniqueName.toLowerCase()); if (nameMatch) score += 50; } // Match por código if (criteria.techniqueCode) { const codeMatch = table.tableCode.toLowerCase().includes(criteria.techniqueCode.toLowerCase()); if (codeMatch) score += 50; } // Match por cores if (criteria.colors && table.maxColors !== null) { if …
+  ```
+- **rankTablesByCriteria(tables: PriceTableInput[], criteria: TableSelectionCriteria,)** — `src/lib/personalization/selectors.ts`
+  ```
+  return [...tables].sort((a, b) => { const scoreA = calculateTableScore(a, criteria); const scoreB = calculateTableScore(b, criteria); return scoreB - scoreA; });
+  ```
 - **formatPrice(value: number, currency = 'BRL')** — `src/lib/personalization/transformers.ts`
   ```
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency, }).format(value);
@@ -5845,6 +5855,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `* Mesma categoria + faixa de preço ±20% dos produtos já em comparação.` | `src/components/compare/SimilarProductsRail.tsx` |
 | `const minP = avgPrice * 0.8;` | `src/components/compare/SimilarProductsRail.tsx` |
 | `delay: Math.random() * 0.2,` | `src/components/effects/MiniConfetti.tsx` |
+| `delay: 0.5 + i * 0.05,` | `src/components/effects/SuccessCelebration.tsx` |
+| `delay: i * 0.3,` | `src/components/effects/SuccessCelebration.tsx` |
 | `delay: i * 0.2,` | `src/components/expert/chat/ChatMessageList.tsx` |
 | `const imgH = cellH * 0.55;` | `src/components/favorites/ExportFavoritesButton.tsx` |
 | `doc.text(formatProductPrice(p.price), x + 4, y + cellH * 0.6 + 22);` | `src/components/favorites/ExportFavoritesButton.tsx` |
@@ -7170,7 +7182,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1605 linhas — lista completa em `context.json` | |
+| … +1607 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -8102,4 +8114,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1819 linhas — lista completa em `context.json` | |
+| … +1825 linhas — lista completa em `context.json` | |

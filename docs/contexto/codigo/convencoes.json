@@ -8,17 +8,17 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1114)",
+   "src/components (1121)",
    "src/pages (241)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
    "src/hooks (457)",
    "recovery/src-legacy (196)",
-   "src/components (87)"
+   "src/components (90)"
   ],
   "servicos_logica": [
-   "src/lib (350)",
+   "src/lib (353)",
    "src/utils (35)",
    "src/services (26)"
   ],
@@ -47,9 +47,9 @@
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
- "barrels_index": 43,
+ "barrels_index": 54,
  "extensao_componentes": [
-  ".tsx (1476)"
+  ".tsx (1483)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(garimpo): leva a #6119 para a main de hoje e dispara o CI (modulos classe C da #5541) (#6179)",
    "chore(main): release gifts-store 1.31.0 (#6135)",
    "ci(drift): relatorio passa a mostrar funcao do repo que nao foi para o ar (#6138)",
    "docs(edge-deploy-log): recibo do deploy — run 52891917535 (#6165)",
-   "chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)",
-   "chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)"
+   "chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

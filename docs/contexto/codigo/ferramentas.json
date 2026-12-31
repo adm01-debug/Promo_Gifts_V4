@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6185)",
+   "TypeScript (6219)",
    "SQL (4327)",
-   "Markdown (1765)",
+   "Markdown (1766)",
    "JavaScript (485)",
    "JSON (173)",
    "YAML (125)",
@@ -4754,6 +4754,10 @@
    "arquivos_md": 1
   },
   {
+   "pasta": "docs/garimpo",
+   "arquivos_md": 1
+  },
+  {
    "pasta": "docs/graphify",
    "arquivos_md": 1
   },
@@ -5879,7 +5883,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 104
+    "ocorrencias": 105
    },
    {
     "papel": "status",
@@ -5990,15 +5994,15 @@
     "ocorrencias": 8
    },
    {
+    "papel": "progressbar",
+    "ocorrencias": 8
+   },
+   {
     "papel": "switch",
     "ocorrencias": 8
    },
    {
     "papel": "main",
-    "ocorrencias": 7
-   },
-   {
-    "papel": "progressbar",
     "ocorrencias": 7
    },
    {
@@ -6050,6 +6054,10 @@
     "ocorrencias": 3
    },
    {
+    "papel": "separator",
+    "ocorrencias": 3
+   },
+   {
     "papel": "toolbar",
     "ocorrencias": 3
    },
@@ -6095,10 +6103,6 @@
    },
    {
     "papel": "publico",
-    "ocorrencias": 2
-   },
-   {
-    "papel": "separator",
     "ocorrencias": 2
    },
    {
