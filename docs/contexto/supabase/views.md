@@ -2283,7 +2283,7 @@ SELECT p.id AS pim_product_id,
     s.name AS supplier_name,
     COALESCE(v.supplier_sku, p.supplier_reference) AS supplier_reference,
     p.supplier_external_id,
-    p.cost_price,
+    c_.cost_price::numeric(10,2) AS cost_price,
     p.sale_price,
     p.suggested_price,
     p.ipi_rate,
@@ -2307,6 +2307,7 @@ SELECT p.id AS pim_product_id,
     p.price_freshness_threshold_days,
     p.updated_at
    FROM products p
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      JOIN suppliers s ON s.id = p.supplier_id
      LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_active
   WHERE p.is_active AND NOT COALESCE(p.is_deleted, false) AND s.active AND s.is_product_supplier;
@@ -2517,7 +2518,8 @@ UNION ALL
     'Produto is_active=true sem cost_price nem sale_price'::text AS descricao,
     'MEDIUM'::text AS severidade
    FROM products
-  WHERE products.cost_price IS NULL AND products.sale_price IS NULL AND products.is_active = true AND (products.is_deleted IS NULL OR products.is_deleted = false)
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = products.id
+  WHERE c_.cost_price IS NULL AND products.sale_price IS NULL AND products.is_active = true AND (products.is_deleted IS NULL OR products.is_deleted = false)
 UNION ALL
  SELECT 'B05_produto_category_inconsistente'::text AS check_id,
     count(*) AS total_issues,
@@ -4218,7 +4220,7 @@ SELECT p.id AS product_id,
     p.name AS product_name,
     p.sku,
     p.description,
-    p.cost_price,
+    c_.cost_price::numeric(10,2) AS cost_price,
     p.is_active AS product_active,
     p.organization_id,
     c.id AS category_id,
@@ -4239,6 +4241,7 @@ SELECT p.id AS product_id,
     p.created_at,
     p.updated_at
    FROM products p
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      LEFT JOIN categories c ON c.id = p.main_category_id
      LEFT JOIN categories cp ON cp.id = c.parent_id;
 ```
@@ -4325,32 +4328,33 @@ SELECT p.id AS product_id,
 
 
 ```sql
-SELECT id,
-    sku,
-    name,
-    description,
-    product_type,
-    cost_price,
-    stock_quantity,
-    colors,
-    images,
-    is_active,
-    length_cm,
-    width_cm,
-    height_cm,
-    internal_length_cm,
-    internal_width_cm,
-    internal_height_cm,
+SELECT p.id,
+    p.sku,
+    p.name,
+    p.description,
+    p.product_type,
+    c_.cost_price::numeric(10,2) AS cost_price,
+    p.stock_quantity,
+    p.colors,
+    p.images,
+    p.is_active,
+    p.length_cm,
+    p.width_cm,
+    p.height_cm,
+    p.internal_length_cm,
+    p.internal_width_cm,
+    p.internal_height_cm,
         CASE
-            WHEN product_type = 'packaging'::text THEN round(COALESCE(internal_length_cm, 0::numeric) * COALESCE(internal_width_cm, 0::numeric) * COALESCE(internal_height_cm, 0::numeric) / 1000::numeric, 2)
-            ELSE round(COALESCE(length_cm, 0::numeric) * COALESCE(width_cm, 0::numeric) * COALESCE(height_cm, 0::numeric) / 1000::numeric, 2)
+            WHEN p.product_type = 'packaging'::text THEN round(COALESCE(p.internal_length_cm, 0::numeric) * COALESCE(p.internal_width_cm, 0::numeric) * COALESCE(p.internal_height_cm, 0::numeric) / 1000::numeric, 2)
+            ELSE round(COALESCE(p.length_cm, 0::numeric) * COALESCE(p.width_cm, 0::numeric) * COALESCE(p.height_cm, 0::numeric) / 1000::numeric, 2)
         END AS volume_liters,
         CASE
-            WHEN product_type = 'packaging'::text THEN concat(internal_length_cm, ' × ', internal_width_cm, ' × ', internal_height_cm, ' cm')
-            ELSE concat(length_cm, ' × ', width_cm, ' × ', height_cm, ' cm')
+            WHEN p.product_type = 'packaging'::text THEN concat(p.internal_length_cm, ' × ', p.internal_width_cm, ' × ', p.internal_height_cm, ' cm')
+            ELSE concat(p.length_cm, ' × ', p.width_cm, ' × ', p.height_cm, ' cm')
         END AS dimensions_display
    FROM products p
-  WHERE is_active = true;
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
+  WHERE p.is_active = true;
 ```
 
 ## public.v_products_min_price (view)
@@ -8072,14 +8076,12 @@ SELECT p.id,
     p.weight_g,
     p.supplier_id,
     s.name AS fornecedor,
-        CASE
-            WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price
-            ELSE NULL::numeric
-        END::numeric(10,2) AS cost_price,
+    c_.cost_price::numeric(10,2) AS cost_price,
     ( SELECT count(*) AS count
            FROM product_packaging_compatibility ppc
           WHERE ppc.packaging_id = p.id AND ppc.active = true) AS qtd_produtos_compativeis
    FROM products p
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      LEFT JOIN suppliers s ON s.id = p.supplier_id
   WHERE p.product_type = 'packaging'::text AND p.is_active = true;
 ```
@@ -8150,8 +8152,14 @@ UNION ALL
     pkg.length_cm AS external_length_cm,
     true AS can_be_disabled,
     true AS can_be_customized,
-    COALESCE(pkg.cost_price, 0::numeric) AS preco_adicional,
-    concat('+ R$ ', COALESCE(pkg.cost_price::text, '0,00'::text)) AS preco_info,
+        CASE
+            WHEN c_.product_id IS NOT NULL THEN COALESCE(c_.cost_price, 0::numeric)
+            ELSE NULL::numeric
+        END AS preco_adicional,
+        CASE
+            WHEN c_.product_id IS NOT NULL THEN concat('+ R$ ', COALESCE(c_.cost_price::numeric(10,2)::text, '0,00'::text))
+            ELSE 'Sob consulta'::text
+        END AS preco_info,
     ppc.fit_rating,
     ppc.fit_gap_min_mm AS folga_minima_mm,
     ppc.is_same_supplier AS mesmo_fornecedor,
@@ -8166,6 +8174,7 @@ UNION ALL
    FROM products p
      JOIN product_packaging_compatibility ppc ON ppc.product_id = p.id AND ppc.active = true
      JOIN products pkg ON pkg.id = ppc.packaging_id AND pkg.is_active = true
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = pkg.id
   WHERE p.product_type = 'product'::text AND p.is_active = true
   ORDER BY 1, 26, 20;
 ```
@@ -8417,7 +8426,7 @@ SELECT p.id AS product_id,
     p.name AS product_name,
     p.sku,
         CASE
-            WHEN can_view_all_sales() THEN p.cost_price
+            WHEN can_view_all_sales() THEN c_.cost_price::numeric(10,2)
             ELSE NULL::numeric(10,2)
         END AS cost_price,
     p.is_active,
@@ -8452,6 +8461,7 @@ SELECT p.id AS product_id,
     COALESCE(array_agg(nf.code ORDER BY nf.display_order) FILTER (WHERE nf.code IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_codes,
     COALESCE(array_agg(nf.name ORDER BY nf.display_order) FILTER (WHERE nf.name IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_names
    FROM products p
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      JOIN v_suppliers_public s ON s.id = p.supplier_id
      JOIN product_notebook_specs pns ON pns.product_id = p.id
      LEFT JOIN paper_formats pf ON pf.id = pns.paper_format_id
@@ -8465,7 +8475,7 @@ SELECT p.id AS product_id,
      LEFT JOIN cover_finishes cf ON cf.id = pns.cover_finish_id
      LEFT JOIN product_notebook_features pnf ON pnf.product_id = p.id
      LEFT JOIN notebook_features nf ON nf.id = pnf.feature_id
-  GROUP BY p.id, p.name, p.sku, p.cost_price, p.is_active, s.name, pf.code, pf.name, pf.width_cm, pf.height_cm, pr.code, pr.name, pw.weight_gsm, pw.description, pc.code, pc.name, pns.sheet_count, bt.code, bt.name_pt, bc.code, bc.name, ct.code, ct.name, cm.code, cm.name, cm.is_eco_friendly, cf.code, cf.name, pns.source_supplier, pns.confidence_score, pns.manually_reviewed, pns.created_at, pns.updated_at;
+  GROUP BY p.id, p.name, p.sku, c_.cost_price, p.is_active, s.name, pf.code, pf.name, pf.width_cm, pf.height_cm, pr.code, pr.name, pw.weight_gsm, pw.description, pc.code, pc.name, pns.sheet_count, bt.code, bt.name_pt, bc.code, bc.name, ct.code, ct.name, cm.code, cm.name, cm.is_eco_friendly, cf.code, cf.name, pns.source_supplier, pns.confidence_score, pns.manually_reviewed, pns.created_at, pns.updated_at;
 ```
 
 ## public.vw_product_novelties_active (view)
@@ -8499,10 +8509,7 @@ SELECT pn.id AS novelty_id,
     p.supplier_reference,
     p.primary_image_url,
     p.sale_price,
-        CASE
-            WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price
-            ELSE NULL::numeric
-        END::numeric(10,2) AS cost_price,
+    c_.cost_price::numeric(10,2) AS cost_price,
     p.stock_quantity,
     p.is_active AS product_active,
     p.is_stockout,
@@ -8517,6 +8524,7 @@ SELECT pn.id AS novelty_id,
         END AS expiring_soon
    FROM product_novelties pn
      JOIN products p ON p.id = pn.product_id
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
   WHERE pn.is_active = true AND (pn.expires_at IS NULL OR pn.expires_at > now()) AND p.is_active = true AND p.is_stockout = false AND p.sale_price IS NOT NULL AND p.sale_price > 0::numeric AND p.primary_image_url IS NOT NULL AND p.primary_image_url <> ''::text;
 ```
 
@@ -8679,7 +8687,7 @@ SELECT p.id,
     p.has_gift_box,
     p.sale_price,
         CASE
-            WHEN can_view_all_sales() THEN p.cost_price
+            WHEN can_view_all_sales() THEN c_.cost_price::numeric(10,2)
             ELSE NULL::numeric(10,2)
         END AS cost_price,
     p.category_id,
@@ -8701,6 +8709,7 @@ SELECT p.id,
             ELSE false
         END AS is_gift_ready
    FROM products p
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      LEFT JOIN categories c ON p.category_id = c.id
      LEFT JOIN v_suppliers_public s ON p.supplier_id = s.id
   WHERE p.packing_classification::text = 'commercial'::text AND p.is_active = true AND can_view_all_sales();
@@ -8778,12 +8787,10 @@ SELECT p.id,
           WHERE ppc.product_id = p.id AND ppc.active = true) AS qtd_compativeis,
     p.supplier_id,
     s.name AS fornecedor,
-        CASE
-            WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price
-            ELSE NULL::numeric
-        END::numeric(10,2) AS cost_price,
+    c_.cost_price::numeric(10,2) AS cost_price,
     p.is_active AS active
    FROM products p
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      LEFT JOIN suppliers s ON s.id = p.supplier_id
   WHERE p.product_type = 'product'::text;
 ```
@@ -9405,13 +9412,14 @@ SELECT mt.name::text AS material,
         END) AS produtos_com_estoque,
     COALESCE(sum(pv.stock_quantity), 0::bigint) AS estoque_total,
     round(avg(pm.percentage), 1) AS percentual_medio,
-    min(p.cost_price) AS preco_min,
-    max(p.cost_price) AS preco_max,
-    round(avg(p.cost_price), 2) AS preco_medio
+    min(c_.cost_price::numeric(10,2)) AS preco_min,
+    max(c_.cost_price::numeric(10,2)) AS preco_max,
+    round(avg(c_.cost_price), 2) AS preco_medio
    FROM product_materials pm
      JOIN material_types mt ON mt.id = pm.material_id
      JOIN material_groups mg ON mg.id = mt.group_id
      JOIN products p ON p.id = pm.product_id
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      LEFT JOIN product_variants pv ON pv.product_id = p.id AND pv.is_active = true
   WHERE pm.is_active = true AND p.is_active = true AND p.supplier_id = '841cd690-210a-422a-908c-7676828db272'::uuid
   GROUP BY mt.name, mg.name
@@ -9813,13 +9821,14 @@ SELECT spr.supplier_sku,
     spr.raw_data ->> 'Name'::text AS name,
     spr.raw_data ->> 'Price1'::text AS price1_raw,
     spr.raw_data ->> '_price_alert'::text AS price_alert,
-    p.cost_price AS gold_cost_price,
+    c_.cost_price::numeric(10,2) AS gold_cost_price,
     p.sale_price AS gold_sale_price,
     p.is_active,
     spr.updated_at
    FROM supplier_products_raw spr
      JOIN suppliers s ON s.id = spr.supplier_id
      JOIN products p ON p.id = spr.product_id
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
   WHERE s.code = 'STRICKER'::text AND ((spr.raw_data ->> 'Price1'::text) IS NULL OR ((spr.raw_data ->> 'Price1'::text)::numeric) = 0::numeric OR spr.raw_data ? '_price_alert'::text);
 ```
 
@@ -10422,7 +10431,7 @@ SELECT p.id AS product_id,
     p.sku,
     p.name,
     p.stock_quantity,
-    p.cost_price,
+    c_.cost_price::numeric(10,2) AS cost_price,
     p.sale_price,
     p.is_active,
     p.created_at::date AS criado_em,
@@ -10442,6 +10451,7 @@ SELECT p.id AS product_id,
             ELSE 'ImageLink vazio no feed XBZ — solicitar ao fornecedor'::text
         END AS observacao
    FROM products p
+     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id
      JOIN suppliers s ON s.id = p.supplier_id
      LEFT JOIN LATERAL ( SELECT spr2.raw_data,
             spr2.site_status

@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 13:30 UTC
+
+- **functions** adicionado (2): `public.fn_custos_visiveis()`, `public.fn_gravar_custo_importado(p_itens jsonb)`
+- **functions** alterado (2): `public.generate_product_jsonld(p_product_id uuid, p_base_url text)`, `public.is_supervisor_or_above(_user_id uuid)`
+- **grants** alterado (1): `public.products:authenticated`
+- **migrations** adicionado (1): `20270102120000_fecha_custo_products`
+- **policies (RLS)** alterado (2): `public.produtos_padronizacao.pad_authenticated_read`, `public.produtos_padronizacao_variantes.pad_var_authenticated_read`
+- **views** alterado (13): `public.v_compras_catalogo`, `public.v_db_health_audit`, `public.v_products_complete`, `public.v_products_kit_builder`, `public.vw_packagings_catalog`, `public.vw_product_all_packaging_options`, `public.vw_product_notebook_complete`, `public.vw_product_novelties_active`, `public.vw_products_commercial_packing`, `public.vw_products_packaging_info`, `public.vw_somarcas_materials`, `public.vw_spot_price_alerts`, `public.vw_xbz_produtos_sem_imagem`
+
 ## 2026-12-31 11:23 UTC
 
 - **functions** alterado (7): `public.can_view_audit_logs(_user_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_strict(_user_id uuid)`, `public.is_dev(_user_id uuid)`, `public.is_kit_viewer(_kit_id uuid, _user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`, `public.user_is_org_member(org_id uuid)`

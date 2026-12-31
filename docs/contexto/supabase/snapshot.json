@@ -178955,6 +178955,63 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270102120000_fecha_custo_products.sql",
+              "hits": 14
+            },
+            {
+              "file": "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
+              "hits": 6
+            },
+            {
+              "file": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 3,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": [
+            "public.v_compras_catalogo",
+            "public.v_db_health_audit",
+            "public.v_products_complete",
+            "public.v_products_kit_builder",
+            "public.vw_packagings_catalog",
+            "public.vw_product_all_packaging_options",
+            "public.vw_product_notebook_complete",
+            "public.vw_product_novelties_active",
+            "public.vw_products_commercial_packing",
+            "public.vw_products_packaging_info",
+            "public.vw_somarcas_materials",
+            "public.vw_spot_price_alerts",
+            "public.vw_xbz_produtos_sem_imagem"
+          ]
+        },
+        "comment": "Custo por produto para as views INVOKER. Exige supervisor+; outros papeis recebem zero linha.",
+        "config": [
+          "search_path=pg_catalog, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "a02086790c7a59e6",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_custos_visiveis",
+        "owner": "postgres",
+        "returns": "TABLE(product_id uuid, cost_price numeric)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20260626123517_enforce_dar_valid_until_future_on_approval.sql",
               "hits": 1
             }
@@ -185412,6 +185469,36 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_itens jsonb",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "fb6ac6ea6f61078a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_gravar_custo_importado",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -209390,7 +209477,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "e6c927c1df19d80f",
+        "definition_sha": "70400d4e69c6b538",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -217303,6 +217390,7 @@
             "public.clear_user_token_revocations",
             "public.enable_step_up_for_user",
             "public.fn_create_crm_deal",
+            "public.fn_custos_visiveis",
             "public.fn_fontes_custo_produto",
             "public.fn_generated_mockups_guard_approval",
             "public.fn_get_rupture_alerts",
@@ -232822,8 +232910,491 @@
           "table": "product_variants"
         },
         {
+          "column": "ai_description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ai_generated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ai_model",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ai_summary",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ai_title",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ai_version",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "allows_personalization",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "auto_material",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "bitrix_images_synced_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "bitrix_product_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_height_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_height_mm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_image",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_inner_quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_length_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_length_mm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_volume_cm3",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_weight_kg",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_width_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "box_width_mm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "brand",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "canonical_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "capacities",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "capacity_ml",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "catalog_schema",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "category_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "category_name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "certificate_files",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "certificates",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "cest",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "cfop",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "circumference_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "cofins_rate",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "color_swatches",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "colors",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "combined_sizes",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "created_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "csosn",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "cubic_weight",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "default_carrier",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "deleted_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "description_packaging_info",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "diameter_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "dimensions_display",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "dimensions_source",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ean",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "engraving_description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "engraving_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "favorite_count",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "freight_class",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "gender",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "gtin",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "has_capacity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "has_colors",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "has_commercial_packaging",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "has_gift_box",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "has_optional_packaging",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "has_sizes",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "height_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "icms_rate",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
           "column": "id",
           "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "images",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "internal_diameter_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "internal_height_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "internal_length_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "internal_width_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ipi_rate",
+          "grantee": "authenticated",
           "privileges": "SELECT",
           "schema": "public",
           "table": "products"
@@ -232836,8 +233407,827 @@
           "table": "products"
         },
         {
+          "column": "is_active",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_bestseller",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_bestseller_expires_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_closeout",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
           "column": "is_deleted",
           "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_deleted",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_featured",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_featured_expires_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_imported",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_kit",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_new",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_new_expires_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_on_sale",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_on_sale_expires_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_online_exclusive",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_seasonal",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_stockout",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_textil",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "is_thermal",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "key_benefits",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "last_stock_update_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "last_sync_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "last_sync_supplier_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "lead_time_days",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "length_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "locked_fields",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "main_category_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "materials",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "meta_description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "meta_keywords",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "meta_title",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "min_order_quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "min_quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "modo_de_uso",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ncm_code",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ncm_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "novelty_detected_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "novelty_expires_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "og_description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "og_image_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "og_title",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "optional_packaging_ref",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "order_count",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "organization_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "origin_country",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "packaging_color",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "packaging_context",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "packaging_finish",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "packaging_material",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "packing_classification",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "packing_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "packing_type_canonical",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "padronizacao_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "pis_rate",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "price_freshness_threshold_days",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "price_last_verified_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "price_updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "price_verified_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "primary_image_fallback_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "primary_image_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "product_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "promo_code",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "pvc_free",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "related_references",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "repacking_classification",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "repacking_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "requires_special_shipping",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "robots_meta",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "sale_price",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "schema_json",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "search_vector",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "seo_issues",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "seo_last_audit_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "seo_score",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "set_image_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "shape_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "shipping_height_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "shipping_length_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "shipping_notes",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "shipping_weight_kg",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "shipping_width_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "ships_separately",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "short_description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "sku",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "sku_promo",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "slug",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "stock_quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "sub_brand",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "sub_brand_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "suggested_price",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_categories",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_external_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_product_url",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_reference",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_subtype",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_subtype_code",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_type_code",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supplier_updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "supply_mode",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "surface_finish",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "sync_status",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "tags",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "target_audience",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "tax_reference_state",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "tax_regime",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "use_cases",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "videos",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "view_count",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "warranty_months",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "weight_g",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "weight_gr",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "width_cm",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "xbz_stock_reliability_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "products"
+        },
+        {
+          "column": "xbz_stock_reliability_text",
+          "grantee": "authenticated",
           "privileges": "SELECT",
           "schema": "public",
           "table": "products"
@@ -239690,7 +241080,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "INSERT, REFERENCES, TRIGGER, UPDATE",
           "schema": "public",
           "table": "products"
         },
@@ -288578,6 +289968,12 @@
         "version": "20270102110000"
       },
       {
+        "name": "fecha_custo_products",
+        "statements": 25,
+        "statements_sha": "4d68ff912b49803a",
+        "version": "20270102120000"
+      },
+      {
         "name": "fecha_rpc_de_segredo_e_custo_no_estoque",
         "statements": null,
         "version": "20270102140000"
@@ -298704,7 +300100,7 @@
         ],
         "schema": "public",
         "table": "produtos_padronizacao",
-        "using": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
+        "using": "( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)",
         "with_check": null
       },
       {
@@ -298716,7 +300112,7 @@
         ],
         "schema": "public",
         "table": "produtos_padronizacao_variantes",
-        "using": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
+        "using": "( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)",
         "with_check": null
       },
       {
@@ -320912,7 +322308,7 @@
       },
       {
         "comment": "Catalogo canônico para o bridge PIM -> Promo Supply V2 (SECURITY DEFINER). Projeta cost_price/sale_price/suggested_price de proposito: useCatalogoPim.ts consome esses campos para recompra. O recorte e a projecao + o WHERE, nao o GRANT. NAO religar security_invoker=true.",
-        "definition": " SELECT p.id AS pim_product_id,\n    v.id AS pim_variant_id,\n    p.sku,\n    p.sku_promo,\n    p.name,\n    p.supplier_id,\n    s.code AS supplier_code,\n    s.name AS supplier_name,\n    COALESCE(v.supplier_sku, p.supplier_reference) AS supplier_reference,\n    p.supplier_external_id,\n    p.cost_price,\n    p.sale_price,\n    p.suggested_price,\n    p.ipi_rate,\n    p.ncm_code,\n    p.min_quantity,\n    p.min_order_quantity,\n    s.min_order_value,\n    COALESCE(v.stock_quantity, p.stock_quantity) AS stock_quantity,\n    p.is_stockout,\n    p.last_stock_update_at,\n    p.xbz_stock_reliability_text,\n    v.color_id,\n    v.color_name,\n    v.color_code,\n    v.color_hex,\n    v.size_code,\n    p.primary_image_url AS image_url,\n    p.lead_time_days,\n    p.price_updated_at,\n    p.price_verified_at,\n    p.price_freshness_threshold_days,\n    p.updated_at\n   FROM products p\n     JOIN suppliers s ON s.id = p.supplier_id\n     LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_active\n  WHERE p.is_active AND NOT COALESCE(p.is_deleted, false) AND s.active AND s.is_product_supplier;",
+        "definition": " SELECT p.id AS pim_product_id,\n    v.id AS pim_variant_id,\n    p.sku,\n    p.sku_promo,\n    p.name,\n    p.supplier_id,\n    s.code AS supplier_code,\n    s.name AS supplier_name,\n    COALESCE(v.supplier_sku, p.supplier_reference) AS supplier_reference,\n    p.supplier_external_id,\n    c_.cost_price::numeric(10,2) AS cost_price,\n    p.sale_price,\n    p.suggested_price,\n    p.ipi_rate,\n    p.ncm_code,\n    p.min_quantity,\n    p.min_order_quantity,\n    s.min_order_value,\n    COALESCE(v.stock_quantity, p.stock_quantity) AS stock_quantity,\n    p.is_stockout,\n    p.last_stock_update_at,\n    p.xbz_stock_reliability_text,\n    v.color_id,\n    v.color_name,\n    v.color_code,\n    v.color_hex,\n    v.size_code,\n    p.primary_image_url AS image_url,\n    p.lead_time_days,\n    p.price_updated_at,\n    p.price_verified_at,\n    p.price_freshness_threshold_days,\n    p.updated_at\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     JOIN suppliers s ON s.id = p.supplier_id\n     LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_active\n  WHERE p.is_active AND NOT COALESCE(p.is_deleted, false) AND s.active AND s.is_product_supplier;",
         "depends_on": [
           "public.product_variants",
           "public.products",
@@ -320992,7 +322388,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT 'B02_quote_markup_nao_persistido'::text AS check_id,\n    count(*) AS total_issues,\n    'negotiation_markup_percent=0 mas total > subtotal sem frete/imposto/desconto'::text AS descricao,\n    'HIGH'::text AS severidade\n   FROM quotes\n  WHERE quotes.negotiation_markup_percent = 0::numeric AND quotes.total > quotes.subtotal AND abs(COALESCE(quotes.shipping_cost, 0::numeric)) < 0.01 AND abs(COALESCE(quotes.tax_amount, 0::numeric)) < 0.01 AND abs(COALESCE(quotes.discount_amount, 0::numeric)) < 0.01\nUNION ALL\n SELECT 'B04_produto_ativo_sem_preco'::text AS check_id,\n    count(*) AS total_issues,\n    'Produto is_active=true sem cost_price nem sale_price'::text AS descricao,\n    'MEDIUM'::text AS severidade\n   FROM products\n  WHERE products.cost_price IS NULL AND products.sale_price IS NULL AND products.is_active = true AND (products.is_deleted IS NULL OR products.is_deleted = false)\nUNION ALL\n SELECT 'B05_produto_category_inconsistente'::text AS check_id,\n    count(*) AS total_issues,\n    'category_id != main_category_id (verificar se esperado)'::text AS descricao,\n    'INFO'::text AS severidade\n   FROM products\n  WHERE products.category_id IS NOT NULL AND products.main_category_id IS NOT NULL AND products.category_id <> products.main_category_id\nUNION ALL\n SELECT 'B03_smoke_tests_runs_arquivada'::text AS check_id,\n    0 AS total_issues,\n    'smoke_tests_runs movida para schema archive em 2026-06-15. Ativa: smoke_test_runs (sem s).'::text AS descricao,\n    'INFO'::text AS severidade\nUNION ALL\n SELECT 'B06_quote_item_subtotal_formula'::text AS check_id,\n    count(*) AS total_issues,\n    'subtotal != (unit_price * qty + personalization_cost)'::text AS descricao,\n    'CRITICAL'::text AS severidade\n   FROM quote_items\n  WHERE abs(quote_items.subtotal - (quote_items.unit_price * quote_items.quantity::numeric - COALESCE(quote_items.discount_amount, 0::numeric) + COALESCE(quote_items.personalization_cost, 0::numeric))) > 0.01;",
+        "definition": " SELECT 'B02_quote_markup_nao_persistido'::text AS check_id,\n    count(*) AS total_issues,\n    'negotiation_markup_percent=0 mas total > subtotal sem frete/imposto/desconto'::text AS descricao,\n    'HIGH'::text AS severidade\n   FROM quotes\n  WHERE quotes.negotiation_markup_percent = 0::numeric AND quotes.total > quotes.subtotal AND abs(COALESCE(quotes.shipping_cost, 0::numeric)) < 0.01 AND abs(COALESCE(quotes.tax_amount, 0::numeric)) < 0.01 AND abs(COALESCE(quotes.discount_amount, 0::numeric)) < 0.01\nUNION ALL\n SELECT 'B04_produto_ativo_sem_preco'::text AS check_id,\n    count(*) AS total_issues,\n    'Produto is_active=true sem cost_price nem sale_price'::text AS descricao,\n    'MEDIUM'::text AS severidade\n   FROM products\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = products.id\n  WHERE c_.cost_price IS NULL AND products.sale_price IS NULL AND products.is_active = true AND (products.is_deleted IS NULL OR products.is_deleted = false)\nUNION ALL\n SELECT 'B05_produto_category_inconsistente'::text AS check_id,\n    count(*) AS total_issues,\n    'category_id != main_category_id (verificar se esperado)'::text AS descricao,\n    'INFO'::text AS severidade\n   FROM products\n  WHERE products.category_id IS NOT NULL AND products.main_category_id IS NOT NULL AND products.category_id <> products.main_category_id\nUNION ALL\n SELECT 'B03_smoke_tests_runs_arquivada'::text AS check_id,\n    0 AS total_issues,\n    'smoke_tests_runs movida para schema archive em 2026-06-15. Ativa: smoke_test_runs (sem s).'::text AS descricao,\n    'INFO'::text AS severidade\nUNION ALL\n SELECT 'B06_quote_item_subtotal_formula'::text AS check_id,\n    count(*) AS total_issues,\n    'subtotal != (unit_price * qty + personalization_cost)'::text AS descricao,\n    'CRITICAL'::text AS severidade\n   FROM quote_items\n  WHERE abs(quote_items.subtotal - (quote_items.unit_price * quote_items.quantity::numeric - COALESCE(quote_items.discount_amount, 0::numeric) + COALESCE(quote_items.personalization_cost, 0::numeric))) > 0.01;",
         "depends_on": [
           "public.products",
           "public.quote_items",
@@ -321740,7 +323136,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT p.id AS product_id,\n    p.name AS product_name,\n    p.sku,\n    p.description,\n    p.cost_price,\n    p.is_active AS product_active,\n    p.organization_id,\n    c.id AS category_id,\n    c.name AS category_name,\n    c.level AS category_level,\n    c.full_path_readable AS category_path,\n    cp.name AS parent_category_name,\n    ( SELECT string_agg(mt.name::text || COALESCE((' ('::text || pm.part::text) || ')'::text, ''::text), ', '::text ORDER BY pm.sort_order) AS string_agg\n           FROM product_materials pm\n             JOIN material_types mt ON mt.id = pm.material_id\n          WHERE pm.product_id = p.id) AS materials_list,\n    (( SELECT count(*) AS count\n           FROM product_materials pm\n          WHERE pm.product_id = p.id))::integer AS materials_count,\n    (( SELECT count(*) AS count\n           FROM product_category_assignments pca\n          WHERE pca.product_id = p.id AND pca.is_primary = false))::integer AS secondary_categories_count,\n    p.created_at,\n    p.updated_at\n   FROM products p\n     LEFT JOIN categories c ON c.id = p.main_category_id\n     LEFT JOIN categories cp ON cp.id = c.parent_id;",
+        "definition": " SELECT p.id AS product_id,\n    p.name AS product_name,\n    p.sku,\n    p.description,\n    c_.cost_price::numeric(10,2) AS cost_price,\n    p.is_active AS product_active,\n    p.organization_id,\n    c.id AS category_id,\n    c.name AS category_name,\n    c.level AS category_level,\n    c.full_path_readable AS category_path,\n    cp.name AS parent_category_name,\n    ( SELECT string_agg(mt.name::text || COALESCE((' ('::text || pm.part::text) || ')'::text, ''::text), ', '::text ORDER BY pm.sort_order) AS string_agg\n           FROM product_materials pm\n             JOIN material_types mt ON mt.id = pm.material_id\n          WHERE pm.product_id = p.id) AS materials_list,\n    (( SELECT count(*) AS count\n           FROM product_materials pm\n          WHERE pm.product_id = p.id))::integer AS materials_count,\n    (( SELECT count(*) AS count\n           FROM product_category_assignments pca\n          WHERE pca.product_id = p.id AND pca.is_primary = false))::integer AS secondary_categories_count,\n    p.created_at,\n    p.updated_at\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     LEFT JOIN categories c ON c.id = p.main_category_id\n     LEFT JOIN categories cp ON cp.id = c.parent_id;",
         "depends_on": [
           "public.categories",
           "public.material_types",
@@ -321794,7 +323190,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT id,\n    sku,\n    name,\n    description,\n    product_type,\n    cost_price,\n    stock_quantity,\n    colors,\n    images,\n    is_active,\n    length_cm,\n    width_cm,\n    height_cm,\n    internal_length_cm,\n    internal_width_cm,\n    internal_height_cm,\n        CASE\n            WHEN product_type = 'packaging'::text THEN round(COALESCE(internal_length_cm, 0::numeric) * COALESCE(internal_width_cm, 0::numeric) * COALESCE(internal_height_cm, 0::numeric) / 1000::numeric, 2)\n            ELSE round(COALESCE(length_cm, 0::numeric) * COALESCE(width_cm, 0::numeric) * COALESCE(height_cm, 0::numeric) / 1000::numeric, 2)\n        END AS volume_liters,\n        CASE\n            WHEN product_type = 'packaging'::text THEN concat(internal_length_cm, ' × ', internal_width_cm, ' × ', internal_height_cm, ' cm')\n            ELSE concat(length_cm, ' × ', width_cm, ' × ', height_cm, ' cm')\n        END AS dimensions_display\n   FROM products p\n  WHERE is_active = true;",
+        "definition": " SELECT p.id,\n    p.sku,\n    p.name,\n    p.description,\n    p.product_type,\n    c_.cost_price::numeric(10,2) AS cost_price,\n    p.stock_quantity,\n    p.colors,\n    p.images,\n    p.is_active,\n    p.length_cm,\n    p.width_cm,\n    p.height_cm,\n    p.internal_length_cm,\n    p.internal_width_cm,\n    p.internal_height_cm,\n        CASE\n            WHEN p.product_type = 'packaging'::text THEN round(COALESCE(p.internal_length_cm, 0::numeric) * COALESCE(p.internal_width_cm, 0::numeric) * COALESCE(p.internal_height_cm, 0::numeric) / 1000::numeric, 2)\n            ELSE round(COALESCE(p.length_cm, 0::numeric) * COALESCE(p.width_cm, 0::numeric) * COALESCE(p.height_cm, 0::numeric) / 1000::numeric, 2)\n        END AS volume_liters,\n        CASE\n            WHEN p.product_type = 'packaging'::text THEN concat(p.internal_length_cm, ' × ', p.internal_width_cm, ' × ', p.internal_height_cm, ' cm')\n            ELSE concat(p.length_cm, ' × ', p.width_cm, ' × ', p.height_cm, ' cm')\n        END AS dimensions_display\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n  WHERE p.is_active = true;",
         "depends_on": [
           "public.products"
         ],
@@ -323099,7 +324495,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT p.id,\n    p.sku,\n    p.supplier_reference,\n    p.name,\n    p.internal_height_cm,\n    p.internal_width_cm,\n    p.internal_length_cm,\n    p.height_cm AS ext_height,\n    p.width_cm AS ext_width,\n    p.length_cm AS ext_length,\n    p.packaging_material,\n    p.weight_g,\n    p.supplier_id,\n    s.name AS fornecedor,\n        CASE\n            WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price\n            ELSE NULL::numeric\n        END::numeric(10,2) AS cost_price,\n    ( SELECT count(*) AS count\n           FROM product_packaging_compatibility ppc\n          WHERE ppc.packaging_id = p.id AND ppc.active = true) AS qtd_produtos_compativeis\n   FROM products p\n     LEFT JOIN suppliers s ON s.id = p.supplier_id\n  WHERE p.product_type = 'packaging'::text AND p.is_active = true;",
+        "definition": " SELECT p.id,\n    p.sku,\n    p.supplier_reference,\n    p.name,\n    p.internal_height_cm,\n    p.internal_width_cm,\n    p.internal_length_cm,\n    p.height_cm AS ext_height,\n    p.width_cm AS ext_width,\n    p.length_cm AS ext_length,\n    p.packaging_material,\n    p.weight_g,\n    p.supplier_id,\n    s.name AS fornecedor,\n    c_.cost_price::numeric(10,2) AS cost_price,\n    ( SELECT count(*) AS count\n           FROM product_packaging_compatibility ppc\n          WHERE ppc.packaging_id = p.id AND ppc.active = true) AS qtd_produtos_compativeis\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     LEFT JOIN suppliers s ON s.id = p.supplier_id\n  WHERE p.product_type = 'packaging'::text AND p.is_active = true;",
         "depends_on": [
           "public.product_packaging_compatibility",
           "public.products",
@@ -323117,7 +324513,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT p.id AS product_id,\n    p.sku AS product_sku,\n    p.name AS product_name,\n    'INCLUSA'::text AS tipo_embalagem,\n    pip.id AS embalagem_id,\n    NULL::character varying(50) AS embalagem_sku,\n    pip.name AS embalagem_nome,\n    pip.material AS embalagem_material,\n    pip.color AS embalagem_cor,\n    pip.has_inner_cradle AS tem_berco,\n    pip.weight_g AS embalagem_peso_g,\n    pip.internal_height_cm,\n    pip.internal_width_cm,\n    pip.internal_length_cm,\n    pip.external_height_cm,\n    pip.external_width_cm,\n    pip.external_length_cm,\n    pip.can_be_disabled,\n    pip.can_be_customized,\n    0::numeric(10,2) AS preco_adicional,\n    'Inclusa no produto'::text AS preco_info,\n    NULL::character varying(20) AS fit_rating,\n    NULL::numeric(6,2) AS folga_minima_mm,\n    true AS mesmo_fornecedor,\n    true AS is_recommended,\n    0 AS ordem_exibicao\n   FROM products p\n     JOIN product_included_packagings pip ON pip.product_id = p.id AND pip.active = true\n  WHERE p.product_type = 'product'::text AND p.is_active = true\nUNION ALL\n SELECT p.id AS product_id,\n    p.sku AS product_sku,\n    p.name AS product_name,\n        CASE ppc.compatibility_source\n            WHEN 'supplier_indicated'::text THEN 'OPCIONAL (Fornecedor)'::text\n            WHEN 'dimension_calculated'::text THEN 'OPCIONAL (Calculada)'::text\n            ELSE 'OPCIONAL (Manual)'::text\n        END AS tipo_embalagem,\n    pkg.id AS embalagem_id,\n    pkg.sku AS embalagem_sku,\n    pkg.name AS embalagem_nome,\n    pkg.packaging_material AS embalagem_material,\n    NULL::character varying(50) AS embalagem_cor,\n    NULL::boolean AS tem_berco,\n    pkg.weight_g AS embalagem_peso_g,\n    pkg.internal_height_cm,\n    pkg.internal_width_cm,\n    pkg.internal_length_cm,\n    pkg.height_cm AS external_height_cm,\n    pkg.width_cm AS external_width_cm,\n    pkg.length_cm AS external_length_cm,\n    true AS can_be_disabled,\n    true AS can_be_customized,\n    COALESCE(pkg.cost_price, 0::numeric) AS preco_adicional,\n    concat('+ R$ ', COALESCE(pkg.cost_price::text, '0,00'::text)) AS preco_info,\n    ppc.fit_rating,\n    ppc.fit_gap_min_mm AS folga_minima_mm,\n    ppc.is_same_supplier AS mesmo_fornecedor,\n    ppc.is_recommended,\n        CASE\n            WHEN ppc.is_recommended THEN 1\n            WHEN ppc.is_same_supplier THEN 2\n            WHEN ppc.fit_rating::text = 'tight'::text THEN 3\n            WHEN ppc.fit_rating::text = 'good'::text THEN 4\n            ELSE 5\n        END AS ordem_exibicao\n   FROM products p\n     JOIN product_packaging_compatibility ppc ON ppc.product_id = p.id AND ppc.active = true\n     JOIN products pkg ON pkg.id = ppc.packaging_id AND pkg.is_active = true\n  WHERE p.product_type = 'product'::text AND p.is_active = true\n  ORDER BY 1, 26, 20;",
+        "definition": " SELECT p.id AS product_id,\n    p.sku AS product_sku,\n    p.name AS product_name,\n    'INCLUSA'::text AS tipo_embalagem,\n    pip.id AS embalagem_id,\n    NULL::character varying(50) AS embalagem_sku,\n    pip.name AS embalagem_nome,\n    pip.material AS embalagem_material,\n    pip.color AS embalagem_cor,\n    pip.has_inner_cradle AS tem_berco,\n    pip.weight_g AS embalagem_peso_g,\n    pip.internal_height_cm,\n    pip.internal_width_cm,\n    pip.internal_length_cm,\n    pip.external_height_cm,\n    pip.external_width_cm,\n    pip.external_length_cm,\n    pip.can_be_disabled,\n    pip.can_be_customized,\n    0::numeric(10,2) AS preco_adicional,\n    'Inclusa no produto'::text AS preco_info,\n    NULL::character varying(20) AS fit_rating,\n    NULL::numeric(6,2) AS folga_minima_mm,\n    true AS mesmo_fornecedor,\n    true AS is_recommended,\n    0 AS ordem_exibicao\n   FROM products p\n     JOIN product_included_packagings pip ON pip.product_id = p.id AND pip.active = true\n  WHERE p.product_type = 'product'::text AND p.is_active = true\nUNION ALL\n SELECT p.id AS product_id,\n    p.sku AS product_sku,\n    p.name AS product_name,\n        CASE ppc.compatibility_source\n            WHEN 'supplier_indicated'::text THEN 'OPCIONAL (Fornecedor)'::text\n            WHEN 'dimension_calculated'::text THEN 'OPCIONAL (Calculada)'::text\n            ELSE 'OPCIONAL (Manual)'::text\n        END AS tipo_embalagem,\n    pkg.id AS embalagem_id,\n    pkg.sku AS embalagem_sku,\n    pkg.name AS embalagem_nome,\n    pkg.packaging_material AS embalagem_material,\n    NULL::character varying(50) AS embalagem_cor,\n    NULL::boolean AS tem_berco,\n    pkg.weight_g AS embalagem_peso_g,\n    pkg.internal_height_cm,\n    pkg.internal_width_cm,\n    pkg.internal_length_cm,\n    pkg.height_cm AS external_height_cm,\n    pkg.width_cm AS external_width_cm,\n    pkg.length_cm AS external_length_cm,\n    true AS can_be_disabled,\n    true AS can_be_customized,\n        CASE\n            WHEN c_.product_id IS NOT NULL THEN COALESCE(c_.cost_price, 0::numeric)\n            ELSE NULL::numeric\n        END AS preco_adicional,\n        CASE\n            WHEN c_.product_id IS NOT NULL THEN concat('+ R$ ', COALESCE(c_.cost_price::numeric(10,2)::text, '0,00'::text))\n            ELSE 'Sob consulta'::text\n        END AS preco_info,\n    ppc.fit_rating,\n    ppc.fit_gap_min_mm AS folga_minima_mm,\n    ppc.is_same_supplier AS mesmo_fornecedor,\n    ppc.is_recommended,\n        CASE\n            WHEN ppc.is_recommended THEN 1\n            WHEN ppc.is_same_supplier THEN 2\n            WHEN ppc.fit_rating::text = 'tight'::text THEN 3\n            WHEN ppc.fit_rating::text = 'good'::text THEN 4\n            ELSE 5\n        END AS ordem_exibicao\n   FROM products p\n     JOIN product_packaging_compatibility ppc ON ppc.product_id = p.id AND ppc.active = true\n     JOIN products pkg ON pkg.id = ppc.packaging_id AND pkg.is_active = true\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = pkg.id\n  WHERE p.product_type = 'product'::text AND p.is_active = true\n  ORDER BY 1, 26, 20;",
         "depends_on": [
           "public.product_included_packagings",
           "public.product_packaging_compatibility",
@@ -323228,7 +324624,7 @@
       },
       {
         "comment": "View consolidada de produtos de material gráfico com todas as specs, \n   features agregadas e metadados de confiança.",
-        "definition": " SELECT p.id AS product_id,\n    p.name AS product_name,\n    p.sku,\n        CASE\n            WHEN can_view_all_sales() THEN p.cost_price\n            ELSE NULL::numeric(10,2)\n        END AS cost_price,\n    p.is_active,\n    s.name AS supplier_name,\n    pf.code AS format_code,\n    pf.name AS format_name,\n    pf.width_cm,\n    pf.height_cm,\n    pr.code AS ruling_code,\n    pr.name AS ruling_name,\n    pw.weight_gsm,\n    pw.description AS weight_description,\n    pc.code AS paper_color_code,\n    pc.name AS paper_color_name,\n    pns.sheet_count,\n    bt.code AS binding_code,\n    bt.name_pt AS binding_name,\n    bc.code AS binding_color_code,\n    bc.name AS binding_color_name,\n    ct.code AS cover_type_code,\n    ct.name AS cover_type_name,\n    cm.code AS cover_material_code,\n    cm.name AS cover_material_name,\n    cm.is_eco_friendly,\n    cf.code AS cover_finish_code,\n    cf.name AS cover_finish_name,\n    pns.source_supplier,\n    pns.confidence_score,\n    pns.manually_reviewed,\n    pns.created_at AS spec_created_at,\n    pns.updated_at AS spec_updated_at,\n    COALESCE(array_agg(nf.code ORDER BY nf.display_order) FILTER (WHERE nf.code IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_codes,\n    COALESCE(array_agg(nf.name ORDER BY nf.display_order) FILTER (WHERE nf.name IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_names\n   FROM products p\n     JOIN v_suppliers_public s ON s.id = p.supplier_id\n     JOIN product_notebook_specs pns ON pns.product_id = p.id\n     LEFT JOIN paper_formats pf ON pf.id = pns.paper_format_id\n     LEFT JOIN paper_rulings pr ON pr.id = pns.paper_ruling_id\n     LEFT JOIN paper_weights pw ON pw.id = pns.paper_weight_id\n     LEFT JOIN paper_colors pc ON pc.id = pns.paper_color_id\n     LEFT JOIN binding_types bt ON bt.id = pns.binding_type_id\n     LEFT JOIN binding_colors bc ON bc.id = pns.binding_color_id\n     LEFT JOIN cover_types ct ON ct.id = pns.cover_type_id\n     LEFT JOIN cover_materials cm ON cm.id = pns.cover_material_id\n     LEFT JOIN cover_finishes cf ON cf.id = pns.cover_finish_id\n     LEFT JOIN product_notebook_features pnf ON pnf.product_id = p.id\n     LEFT JOIN notebook_features nf ON nf.id = pnf.feature_id\n  GROUP BY p.id, p.name, p.sku, p.cost_price, p.is_active, s.name, pf.code, pf.name, pf.width_cm, pf.height_cm, pr.code, pr.name, pw.weight_gsm, pw.description, pc.code, pc.name, pns.sheet_count, bt.code, bt.name_pt, bc.code, bc.name, ct.code, ct.name, cm.code, cm.name, cm.is_eco_friendly, cf.code, cf.name, pns.source_supplier, pns.confidence_score, pns.manually_reviewed, pns.created_at, pns.updated_at;",
+        "definition": " SELECT p.id AS product_id,\n    p.name AS product_name,\n    p.sku,\n        CASE\n            WHEN can_view_all_sales() THEN c_.cost_price::numeric(10,2)\n            ELSE NULL::numeric(10,2)\n        END AS cost_price,\n    p.is_active,\n    s.name AS supplier_name,\n    pf.code AS format_code,\n    pf.name AS format_name,\n    pf.width_cm,\n    pf.height_cm,\n    pr.code AS ruling_code,\n    pr.name AS ruling_name,\n    pw.weight_gsm,\n    pw.description AS weight_description,\n    pc.code AS paper_color_code,\n    pc.name AS paper_color_name,\n    pns.sheet_count,\n    bt.code AS binding_code,\n    bt.name_pt AS binding_name,\n    bc.code AS binding_color_code,\n    bc.name AS binding_color_name,\n    ct.code AS cover_type_code,\n    ct.name AS cover_type_name,\n    cm.code AS cover_material_code,\n    cm.name AS cover_material_name,\n    cm.is_eco_friendly,\n    cf.code AS cover_finish_code,\n    cf.name AS cover_finish_name,\n    pns.source_supplier,\n    pns.confidence_score,\n    pns.manually_reviewed,\n    pns.created_at AS spec_created_at,\n    pns.updated_at AS spec_updated_at,\n    COALESCE(array_agg(nf.code ORDER BY nf.display_order) FILTER (WHERE nf.code IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_codes,\n    COALESCE(array_agg(nf.name ORDER BY nf.display_order) FILTER (WHERE nf.name IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_names\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     JOIN v_suppliers_public s ON s.id = p.supplier_id\n     JOIN product_notebook_specs pns ON pns.product_id = p.id\n     LEFT JOIN paper_formats pf ON pf.id = pns.paper_format_id\n     LEFT JOIN paper_rulings pr ON pr.id = pns.paper_ruling_id\n     LEFT JOIN paper_weights pw ON pw.id = pns.paper_weight_id\n     LEFT JOIN paper_colors pc ON pc.id = pns.paper_color_id\n     LEFT JOIN binding_types bt ON bt.id = pns.binding_type_id\n     LEFT JOIN binding_colors bc ON bc.id = pns.binding_color_id\n     LEFT JOIN cover_types ct ON ct.id = pns.cover_type_id\n     LEFT JOIN cover_materials cm ON cm.id = pns.cover_material_id\n     LEFT JOIN cover_finishes cf ON cf.id = pns.cover_finish_id\n     LEFT JOIN product_notebook_features pnf ON pnf.product_id = p.id\n     LEFT JOIN notebook_features nf ON nf.id = pnf.feature_id\n  GROUP BY p.id, p.name, p.sku, c_.cost_price, p.is_active, s.name, pf.code, pf.name, pf.width_cm, pf.height_cm, pr.code, pr.name, pw.weight_gsm, pw.description, pc.code, pc.name, pns.sheet_count, bt.code, bt.name_pt, bc.code, bc.name, ct.code, ct.name, cm.code, cm.name, cm.is_eco_friendly, cf.code, cf.name, pns.source_supplier, pns.confidence_score, pns.manually_reviewed, pns.created_at, pns.updated_at;",
         "depends_on": [
           "public.binding_colors",
           "public.binding_types",
@@ -323257,7 +324653,7 @@
       },
       {
         "comment": "Novidades ativas com JOIN em products (Gold). Filtros já aplicados: is_active=true, expires_at não vencido, produto ativo. Ordenar por is_highlighted DESC, detected_at DESC para home. Campo days_remaining: NULL = permanente. expiring_soon = TRUE quando < 7 dias.",
-        "definition": " SELECT pn.id AS novelty_id,\n    pn.product_id,\n    pn.supplier_id,\n    pn.supplier_code,\n    pn.supplier_product_code,\n    pn.source,\n    pn.detected_at,\n    pn.expires_at,\n    pn.is_active,\n    pn.is_highlighted,\n    pn.notes,\n    pn.created_at AS novelty_created_at,\n    pn.updated_at AS novelty_updated_at,\n    p.name AS product_name,\n    p.sku AS product_sku,\n    p.supplier_reference,\n    p.primary_image_url,\n    p.sale_price,\n        CASE\n            WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price\n            ELSE NULL::numeric\n        END::numeric(10,2) AS cost_price,\n    p.stock_quantity,\n    p.is_active AS product_active,\n    p.is_stockout,\n    p.created_at AS product_created_at,\n        CASE\n            WHEN pn.expires_at IS NULL THEN NULL::integer\n            ELSE EXTRACT(day FROM pn.expires_at - now())::integer\n        END AS days_remaining,\n        CASE\n            WHEN pn.expires_at IS NOT NULL AND (pn.expires_at - now()) < '7 days'::interval THEN true\n            ELSE false\n        END AS expiring_soon\n   FROM product_novelties pn\n     JOIN products p ON p.id = pn.product_id\n  WHERE pn.is_active = true AND (pn.expires_at IS NULL OR pn.expires_at > now()) AND p.is_active = true AND p.is_stockout = false AND p.sale_price IS NOT NULL AND p.sale_price > 0::numeric AND p.primary_image_url IS NOT NULL AND p.primary_image_url <> ''::text;",
+        "definition": " SELECT pn.id AS novelty_id,\n    pn.product_id,\n    pn.supplier_id,\n    pn.supplier_code,\n    pn.supplier_product_code,\n    pn.source,\n    pn.detected_at,\n    pn.expires_at,\n    pn.is_active,\n    pn.is_highlighted,\n    pn.notes,\n    pn.created_at AS novelty_created_at,\n    pn.updated_at AS novelty_updated_at,\n    p.name AS product_name,\n    p.sku AS product_sku,\n    p.supplier_reference,\n    p.primary_image_url,\n    p.sale_price,\n    c_.cost_price::numeric(10,2) AS cost_price,\n    p.stock_quantity,\n    p.is_active AS product_active,\n    p.is_stockout,\n    p.created_at AS product_created_at,\n        CASE\n            WHEN pn.expires_at IS NULL THEN NULL::integer\n            ELSE EXTRACT(day FROM pn.expires_at - now())::integer\n        END AS days_remaining,\n        CASE\n            WHEN pn.expires_at IS NOT NULL AND (pn.expires_at - now()) < '7 days'::interval THEN true\n            ELSE false\n        END AS expiring_soon\n   FROM product_novelties pn\n     JOIN products p ON p.id = pn.product_id\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n  WHERE pn.is_active = true AND (pn.expires_at IS NULL OR pn.expires_at > now()) AND p.is_active = true AND p.is_stockout = false AND p.sale_price IS NOT NULL AND p.sale_price > 0::numeric AND p.primary_image_url IS NOT NULL AND p.primary_image_url <> ''::text;",
         "depends_on": [
           "public.product_novelties",
           "public.products"
@@ -323348,7 +324744,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT p.id,\n    p.sku,\n    p.name,\n    p.slug,\n    p.packing_type,\n    p.packing_classification,\n    p.has_gift_box,\n    p.sale_price,\n        CASE\n            WHEN can_view_all_sales() THEN p.cost_price\n            ELSE NULL::numeric(10,2)\n        END AS cost_price,\n    p.category_id,\n    c.name AS category_name,\n    c.slug AS category_slug,\n    p.supplier_id,\n    s.name AS supplier_name,\n    p.primary_image_url AS image_url,\n    p.is_active,\n    p.is_new,\n        CASE\n            WHEN p.packing_type::text ~~* '%caixa%'::text THEN 'box'::text\n            WHEN p.packing_type::text ~~* '%estojo%'::text THEN 'case'::text\n            WHEN p.packing_type::text ~~* '%bolsa%'::text THEN 'pouch'::text\n            ELSE 'other'::text\n        END AS packing_icon,\n        CASE\n            WHEN p.packing_type::text ~~* '%oferta%'::text OR p.packing_type::text ~~* '%presente%'::text THEN true\n            ELSE false\n        END AS is_gift_ready\n   FROM products p\n     LEFT JOIN categories c ON p.category_id = c.id\n     LEFT JOIN v_suppliers_public s ON p.supplier_id = s.id\n  WHERE p.packing_classification::text = 'commercial'::text AND p.is_active = true AND can_view_all_sales();",
+        "definition": " SELECT p.id,\n    p.sku,\n    p.name,\n    p.slug,\n    p.packing_type,\n    p.packing_classification,\n    p.has_gift_box,\n    p.sale_price,\n        CASE\n            WHEN can_view_all_sales() THEN c_.cost_price::numeric(10,2)\n            ELSE NULL::numeric(10,2)\n        END AS cost_price,\n    p.category_id,\n    c.name AS category_name,\n    c.slug AS category_slug,\n    p.supplier_id,\n    s.name AS supplier_name,\n    p.primary_image_url AS image_url,\n    p.is_active,\n    p.is_new,\n        CASE\n            WHEN p.packing_type::text ~~* '%caixa%'::text THEN 'box'::text\n            WHEN p.packing_type::text ~~* '%estojo%'::text THEN 'case'::text\n            WHEN p.packing_type::text ~~* '%bolsa%'::text THEN 'pouch'::text\n            ELSE 'other'::text\n        END AS packing_icon,\n        CASE\n            WHEN p.packing_type::text ~~* '%oferta%'::text OR p.packing_type::text ~~* '%presente%'::text THEN true\n            ELSE false\n        END AS is_gift_ready\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     LEFT JOIN categories c ON p.category_id = c.id\n     LEFT JOIN v_suppliers_public s ON p.supplier_id = s.id\n  WHERE p.packing_classification::text = 'commercial'::text AND p.is_active = true AND can_view_all_sales();",
         "depends_on": [
           "public.categories",
           "public.products",
@@ -323383,7 +324779,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT p.id,\n    p.sku,\n    p.supplier_reference,\n    p.name,\n    p.product_type,\n    p.shape_type,\n    p.height_cm,\n    p.width_cm,\n    p.length_cm,\n    p.diameter_cm,\n    p.weight_g,\n        CASE p.shape_type\n            WHEN 'cylindrical'::text THEN ((('ø'::text || COALESCE(p.diameter_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'cm'::text\n            ELSE ((((COALESCE(p.width_cm::text, '?'::text) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.length_cm::text, '?'::text)) || 'cm'::text\n        END AS dimensoes,\n    (EXISTS ( SELECT 1\n           FROM product_included_packagings pip\n          WHERE pip.product_id = p.id AND pip.active = true)) AS tem_embalagem_inclusa,\n    ( SELECT count(*) AS count\n           FROM product_included_packagings pip\n          WHERE pip.product_id = p.id AND pip.active = true) AS qtd_inclusas,\n    ( SELECT count(*) AS count\n           FROM product_packaging_compatibility ppc\n          WHERE ppc.product_id = p.id AND ppc.active = true) AS qtd_compativeis,\n    p.supplier_id,\n    s.name AS fornecedor,\n        CASE\n            WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price\n            ELSE NULL::numeric\n        END::numeric(10,2) AS cost_price,\n    p.is_active AS active\n   FROM products p\n     LEFT JOIN suppliers s ON s.id = p.supplier_id\n  WHERE p.product_type = 'product'::text;",
+        "definition": " SELECT p.id,\n    p.sku,\n    p.supplier_reference,\n    p.name,\n    p.product_type,\n    p.shape_type,\n    p.height_cm,\n    p.width_cm,\n    p.length_cm,\n    p.diameter_cm,\n    p.weight_g,\n        CASE p.shape_type\n            WHEN 'cylindrical'::text THEN ((('ø'::text || COALESCE(p.diameter_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'cm'::text\n            ELSE ((((COALESCE(p.width_cm::text, '?'::text) || 'x'::text) || COALESCE(p.height_cm::text, '?'::text)) || 'x'::text) || COALESCE(p.length_cm::text, '?'::text)) || 'cm'::text\n        END AS dimensoes,\n    (EXISTS ( SELECT 1\n           FROM product_included_packagings pip\n          WHERE pip.product_id = p.id AND pip.active = true)) AS tem_embalagem_inclusa,\n    ( SELECT count(*) AS count\n           FROM product_included_packagings pip\n          WHERE pip.product_id = p.id AND pip.active = true) AS qtd_inclusas,\n    ( SELECT count(*) AS count\n           FROM product_packaging_compatibility ppc\n          WHERE ppc.product_id = p.id AND ppc.active = true) AS qtd_compativeis,\n    p.supplier_id,\n    s.name AS fornecedor,\n    c_.cost_price::numeric(10,2) AS cost_price,\n    p.is_active AS active\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     LEFT JOIN suppliers s ON s.id = p.supplier_id\n  WHERE p.product_type = 'product'::text;",
         "depends_on": [
           "public.product_included_packagings",
           "public.product_packaging_compatibility",
@@ -323642,7 +325038,7 @@
       },
       {
         "comment": "Distribuição de materiais dos produtos Só Marcas — usa product_materials normalizada.\n Substitui versão legada com regex no Bronze. Inclui estoque, preços por material.\n Reescrito: 2026-06-11 | M6 - Melhoria integridade materiais",
-        "definition": " SELECT mt.name::text AS material,\n    mg.name AS grupo_material,\n    count(DISTINCT p.id) AS total_produtos,\n    sum(\n        CASE\n            WHEN pv.stock_quantity > 0 THEN 1\n            ELSE 0\n        END) AS produtos_com_estoque,\n    COALESCE(sum(pv.stock_quantity), 0::bigint) AS estoque_total,\n    round(avg(pm.percentage), 1) AS percentual_medio,\n    min(p.cost_price) AS preco_min,\n    max(p.cost_price) AS preco_max,\n    round(avg(p.cost_price), 2) AS preco_medio\n   FROM product_materials pm\n     JOIN material_types mt ON mt.id = pm.material_id\n     JOIN material_groups mg ON mg.id = mt.group_id\n     JOIN products p ON p.id = pm.product_id\n     LEFT JOIN product_variants pv ON pv.product_id = p.id AND pv.is_active = true\n  WHERE pm.is_active = true AND p.is_active = true AND p.supplier_id = '841cd690-210a-422a-908c-7676828db272'::uuid\n  GROUP BY mt.name, mg.name\n  ORDER BY (count(DISTINCT p.id)) DESC;",
+        "definition": " SELECT mt.name::text AS material,\n    mg.name AS grupo_material,\n    count(DISTINCT p.id) AS total_produtos,\n    sum(\n        CASE\n            WHEN pv.stock_quantity > 0 THEN 1\n            ELSE 0\n        END) AS produtos_com_estoque,\n    COALESCE(sum(pv.stock_quantity), 0::bigint) AS estoque_total,\n    round(avg(pm.percentage), 1) AS percentual_medio,\n    min(c_.cost_price::numeric(10,2)) AS preco_min,\n    max(c_.cost_price::numeric(10,2)) AS preco_max,\n    round(avg(c_.cost_price), 2) AS preco_medio\n   FROM product_materials pm\n     JOIN material_types mt ON mt.id = pm.material_id\n     JOIN material_groups mg ON mg.id = mt.group_id\n     JOIN products p ON p.id = pm.product_id\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     LEFT JOIN product_variants pv ON pv.product_id = p.id AND pv.is_active = true\n  WHERE pm.is_active = true AND p.is_active = true AND p.supplier_id = '841cd690-210a-422a-908c-7676828db272'::uuid\n  GROUP BY mt.name, mg.name\n  ORDER BY (count(DISTINCT p.id)) DESC;",
         "depends_on": [
           "public.material_groups",
           "public.material_types",
@@ -323801,7 +325197,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT spr.supplier_sku,\n    spr.raw_data ->> 'Name'::text AS name,\n    spr.raw_data ->> 'Price1'::text AS price1_raw,\n    spr.raw_data ->> '_price_alert'::text AS price_alert,\n    p.cost_price AS gold_cost_price,\n    p.sale_price AS gold_sale_price,\n    p.is_active,\n    spr.updated_at\n   FROM supplier_products_raw spr\n     JOIN suppliers s ON s.id = spr.supplier_id\n     JOIN products p ON p.id = spr.product_id\n  WHERE s.code = 'STRICKER'::text AND ((spr.raw_data ->> 'Price1'::text) IS NULL OR ((spr.raw_data ->> 'Price1'::text)::numeric) = 0::numeric OR spr.raw_data ? '_price_alert'::text);",
+        "definition": " SELECT spr.supplier_sku,\n    spr.raw_data ->> 'Name'::text AS name,\n    spr.raw_data ->> 'Price1'::text AS price1_raw,\n    spr.raw_data ->> '_price_alert'::text AS price_alert,\n    c_.cost_price::numeric(10,2) AS gold_cost_price,\n    p.sale_price AS gold_sale_price,\n    p.is_active,\n    spr.updated_at\n   FROM supplier_products_raw spr\n     JOIN suppliers s ON s.id = spr.supplier_id\n     JOIN products p ON p.id = spr.product_id\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n  WHERE s.code = 'STRICKER'::text AND ((spr.raw_data ->> 'Price1'::text) IS NULL OR ((spr.raw_data ->> 'Price1'::text)::numeric) = 0::numeric OR spr.raw_data ? '_price_alert'::text);",
         "depends_on": [
           "public.products",
           "public.supplier_products_raw",
@@ -324066,7 +325462,7 @@
       },
       {
         "comment": "Monitora produtos XBZ ativos sem primary_image_url, com diagnóstico do Bronze e priorização por estoque. Usar para follow-up com fornecedor XBZ sobre ImageLink faltante no feed.",
-        "definition": " SELECT p.id AS product_id,\n    p.supplier_reference,\n    p.sku,\n    p.name,\n    p.stock_quantity,\n    p.cost_price,\n    p.sale_price,\n    p.is_active,\n    p.created_at::date AS criado_em,\n    p.updated_at::date AS atualizado_em,\n    COALESCE(spr.raw_data ->> 'ImageLink'::text, '(sem Bronze)'::text) AS image_link_bronze,\n    COALESCE(spr.site_status::text, 'sem_bronze'::text) AS site_status_bronze,\n        CASE\n            WHEN p.stock_quantity > 10000 THEN '🔴 CRÍTICO (>10k un)'::text\n            WHEN p.stock_quantity > 1000 THEN '🟡 ALTO (>1k un)'::text\n            WHEN p.stock_quantity > 100 THEN '🟢 MÉDIO (>100 un)'::text\n            ELSE '⚪ BAIXO (≤100 un)'::text\n        END AS prioridade,\n        CASE\n            WHEN p.supplier_reference::text ~~* 'TESTE%'::text THEN 'Produto de teste — ignorar'::text\n            WHEN p.supplier_reference::text ~~* '%CARGA PARK%'::text THEN 'Produto especial — sem imagem na API'::text\n            WHEN p.supplier_reference IS NULL THEN 'XBZ-MANUAL — imagem requer upload manual'::text\n            ELSE 'ImageLink vazio no feed XBZ — solicitar ao fornecedor'::text\n        END AS observacao\n   FROM products p\n     JOIN suppliers s ON s.id = p.supplier_id\n     LEFT JOIN LATERAL ( SELECT spr2.raw_data,\n            spr2.site_status\n           FROM supplier_products_raw spr2\n          WHERE spr2.product_id = p.id AND spr2.supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid\n          ORDER BY spr2.updated_at DESC\n         LIMIT 1) spr ON true\n  WHERE p.is_active = true AND s.name ~~* '%XBZ%'::text AND p.primary_image_url IS NULL\n  ORDER BY p.stock_quantity DESC;",
+        "definition": " SELECT p.id AS product_id,\n    p.supplier_reference,\n    p.sku,\n    p.name,\n    p.stock_quantity,\n    c_.cost_price::numeric(10,2) AS cost_price,\n    p.sale_price,\n    p.is_active,\n    p.created_at::date AS criado_em,\n    p.updated_at::date AS atualizado_em,\n    COALESCE(spr.raw_data ->> 'ImageLink'::text, '(sem Bronze)'::text) AS image_link_bronze,\n    COALESCE(spr.site_status::text, 'sem_bronze'::text) AS site_status_bronze,\n        CASE\n            WHEN p.stock_quantity > 10000 THEN '🔴 CRÍTICO (>10k un)'::text\n            WHEN p.stock_quantity > 1000 THEN '🟡 ALTO (>1k un)'::text\n            WHEN p.stock_quantity > 100 THEN '🟢 MÉDIO (>100 un)'::text\n            ELSE '⚪ BAIXO (≤100 un)'::text\n        END AS prioridade,\n        CASE\n            WHEN p.supplier_reference::text ~~* 'TESTE%'::text THEN 'Produto de teste — ignorar'::text\n            WHEN p.supplier_reference::text ~~* '%CARGA PARK%'::text THEN 'Produto especial — sem imagem na API'::text\n            WHEN p.supplier_reference IS NULL THEN 'XBZ-MANUAL — imagem requer upload manual'::text\n            ELSE 'ImageLink vazio no feed XBZ — solicitar ao fornecedor'::text\n        END AS observacao\n   FROM products p\n     LEFT JOIN fn_custos_visiveis() c_(product_id, cost_price) ON c_.product_id = p.id\n     JOIN suppliers s ON s.id = p.supplier_id\n     LEFT JOIN LATERAL ( SELECT spr2.raw_data,\n            spr2.site_status\n           FROM supplier_products_raw spr2\n          WHERE spr2.product_id = p.id AND spr2.supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid\n          ORDER BY spr2.updated_at DESC\n         LIMIT 1) spr ON true\n  WHERE p.is_active = true AND s.name ~~* '%XBZ%'::text AND p.primary_image_url IS NULL\n  ORDER BY p.stock_quantity DESC;",
         "depends_on": [
           "public.products",
           "public.supplier_products_raw",

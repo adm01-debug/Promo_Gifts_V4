@@ -10,7 +10,9 @@ DECLARE
   v_faqs JSONB;
   v_schema JSONB;
 BEGIN
-  SELECT * INTO v_product FROM products WHERE id = p_product_id;
+  SELECT id, name, description, short_description, brand, slug, sku, sale_price, stock_quantity,
+         main_category_id, category_id
+    INTO v_product FROM products WHERE id = p_product_id;
   IF NOT FOUND THEN RETURN NULL; END IF;
 
   SELECT name INTO v_category_name FROM categories
@@ -35,7 +37,7 @@ BEGIN
     'url',p_base_url||'/produto/'||COALESCE(v_product.slug,v_product.id::TEXT),
     'offers',jsonb_build_object(
       '@type','Offer','priceCurrency','BRL',
-      'price',COALESCE(v_product.sale_price,v_product.cost_price,0),
+      'price',COALESCE(v_product.sale_price,0),
       'availability',CASE WHEN COALESCE(v_product.stock_quantity,0)>0
         THEN 'https://schema.org/InStock' ELSE 'https://schema.org/OutOfStock' END,
       'seller',jsonb_build_object('@type','Organization','name','Promo Brindes')
