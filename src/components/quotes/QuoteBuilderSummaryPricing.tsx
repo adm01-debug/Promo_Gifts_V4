@@ -287,12 +287,15 @@ export function QuoteBuilderSummaryPricing({
                 maxDiscountPercent={maxDiscountPercent ?? null}
                 hidePriceComparison
               />
-              <MarginInsightBadge
-                className="mt-1.5"
-                currentMarginPercent={apparentDiscountPercent}
-                realMarginPercent={realDiscountPercent}
-                markupPercent={negotiationMarkup ?? 0}
-              />
+              {/* Só com markup: aqui o selo compara descontos; sem markup leria desconto como margem. */}
+              {negotiationMarkup > 0 && (
+                <MarginInsightBadge
+                  className="mt-1.5"
+                  currentMarginPercent={apparentDiscountPercent}
+                  realMarginPercent={realDiscountPercent}
+                  markupPercent={negotiationMarkup}
+                />
+              )}
             </div>
             {negotiationMarkup > 0 && (
               <div className="min-w-[280px] flex-1">

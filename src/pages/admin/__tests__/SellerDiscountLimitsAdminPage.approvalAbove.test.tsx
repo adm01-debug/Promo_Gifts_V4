@@ -12,15 +12,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import type React from 'react';
 
-const { upsertMock, limitRow } = vi.hoisted(() => ({
+const { upsertMock, regraGeral, limitRow } = vi.hoisted(() => ({
   upsertMock: vi.fn(),
+  /** `null` = banco sem a migration 20270103100000. */
+  regraGeral: { atual: null as Record<string, unknown> | null },
   limitRow: {
     user_id: 'u-1',
     max_discount_percent: 100,
     approval_required_above: 10 as number | null,
     approval_required_above_amount: null as number | null,
     notes: null as string | null,
-  },
+  } as Record<string, unknown>,
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -55,8 +57,26 @@ vi.mock('@/integrations/supabase/client', () => ({
         };
       if (table === 'seller_discount_limits')
         return {
-          select: () => ({ in: () => Promise.resolve({ data: [limitRow], error: null }) }),
+          select: (colunas: string) => ({
+            in: () =>
+              Promise.resolve(
+                colunas.includes('uses_default') && !('uses_default' in limitRow)
+                  ? { data: null, error: { code: '42703', message: 'column does not exist' } }
+                  : { data: [limitRow], error: null },
+              ),
+          }),
           upsert: upsertMock.mockResolvedValue({ error: null }),
+        };
+      if (table === 'quote_commercial_rules')
+        return {
+          select: () => ({
+            single: () =>
+              Promise.resolve(
+                regraGeral.atual
+                  ? { data: regraGeral.atual, error: null }
+                  : { data: null, error: { code: 'PGRST205', message: 'table not found' } },
+              ),
+          }),
         };
       // discount_approval_requests (impacto) e outros: vazio.
       return { select: () => ({ in: () => Promise.resolve({ data: [], error: null }) }) };
@@ -80,6 +100,8 @@ const renderPage = () => {
 describe('SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    regraGeral.atual = null;
+    delete limitRow.uses_default;
     limitRow.approval_required_above = 10;
     limitRow.approval_required_above_amount = null;
   });
@@ -148,5 +170,28 @@ describe('SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)', () => {
 
     await waitFor(() => expect(upsertMock).toHaveBeenCalled());
     expect(upsertMock.mock.calls[0][0]).toMatchObject({ approval_required_above_amount: null });
+  });
+
+  it('sem a regra geral no banco: lista carrega, salva sem uses_default e não oferece o padrão', async () => {
+    renderPage();
+    const field = await screen.findByLabelText(/Alçada máxima de desconto/);
+    expect(screen.queryByRole('button', { name: /Usar padrão/ })).toBeNull();
+    fireEvent.change(field, { target: { value: '25' } });
+    fireEvent.click(screen.getAllByRole('button', { name: /Salvar/ })[0]);
+    await waitFor(() => expect(upsertMock).toHaveBeenCalled());
+    expect(upsertMock.mock.calls[0][0]).not.toHaveProperty('uses_default');
+  });
+
+  it('com a regra geral no banco: "Usar padrão" grava uses_default', async () => {
+    regraGeral.atual = {
+      default_discount_percent: 10,
+      min_order_value: 3500,
+      min_order_mode: 'avisar',
+    };
+    limitRow.uses_default = false;
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /Usar padrão/ }));
+    await waitFor(() => expect(upsertMock).toHaveBeenCalled());
+    expect(upsertMock.mock.calls[0][0]).toMatchObject({ user_id: 'u-1', uses_default: true });
   });
 });

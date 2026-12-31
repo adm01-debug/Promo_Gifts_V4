@@ -49,8 +49,8 @@ interface SellerDiscountLimitRowProps {
   savePending: boolean;
   onChange: (patch: SellerEditDraft) => void;
   onSave: () => void;
-  /** Volta o vendedor ao desconto padrão geral. */
-  onUseDefault: () => void;
+  /** Volta o vendedor ao desconto padrão geral; ausente quando não há regra geral no banco. */
+  onUseDefault?: () => void;
 }
 
 export function ImpactPill({
@@ -157,7 +157,7 @@ export function SellerDiscountLimitRow({
           <Button size="sm" disabled={!dirty || savePending} onClick={onSave}>
             <Save className="mr-1 h-3.5 w-3.5" /> Salvar
           </Button>
-          {row.hasCustomLimit && (
+          {row.hasCustomLimit && onUseDefault && (
             <Button size="sm" variant="ghost" disabled={savePending} onClick={onUseDefault}>
               Usar padrão
             </Button>
