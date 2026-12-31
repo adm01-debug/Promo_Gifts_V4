@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 1483,
- "orfaos": 124,
+ "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -11276,8 +11276,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
-   "orfao": false
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/components/inventory/RestockForecastPanel.tsx",
@@ -11364,7 +11364,7 @@
     "RupturePanelEma"
    ],
    "export_default": "RupturePanelEma",
-   "linhas": 482,
+   "linhas": 450,
    "dominio": "components/inventory",
    "hooks_locais": [
     "useRuptureAlerts",
@@ -12797,7 +12797,7 @@
     "Header"
    ],
    "export_default": null,
-   "linhas": 548,
+   "linhas": 536,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -13402,7 +13402,7 @@
     "SmartMobileNav"
    ],
    "export_default": null,
-   "linhas": 242,
+   "linhas": 249,
    "dominio": "components/mobile",
    "hooks_locais": [],
    "tabelas": [],
@@ -14706,8 +14706,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
-   "orfao": false
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/components/products/BaseProductGridCard.tsx",
@@ -16663,7 +16663,7 @@
     "QuickQuoteFAB"
    ],
    "export_default": null,
-   "linhas": 246,
+   "linhas": 249,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useOracleVoiceBridge"

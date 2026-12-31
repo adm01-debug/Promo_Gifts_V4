@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)",
+   "chore(docs): reauditoria das branches excluídas, 14 devolvidas e 2 rollbacks recuperados (#6215)",
    "chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)",
    "fix(edge): falha no retorno do Champions avisa no sino (#6184)",
-   "fix(products): importação em massa volta a gravar o preço de custo (#6202)",
-   "fix(quotes): limites de desconto volta a funcionar e o selo de margem para de enganar (#6205)",
-   "fix(quotes): \"Enviar ao cliente\" volta a mandar o orçamento, não só registrar (#6204)"
+   "fix(products): importação em massa volta a gravar o preço de custo (#6202)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

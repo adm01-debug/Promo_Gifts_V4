@@ -1993,7 +1993,7 @@
   {
    "arquivo": "e2e/flows/35-floating-buttons-stability.spec.ts",
    "tipo": "e2e",
-   "linhas": 80,
+   "linhas": 87,
    "testa": [],
    "casos": 1
   },
@@ -2352,7 +2352,7 @@
   {
    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
    "tipo": "e2e",
-   "linhas": 244,
+   "linhas": 251,
    "testa": [],
    "casos": 4
   },

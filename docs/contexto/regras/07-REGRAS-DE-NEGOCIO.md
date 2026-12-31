@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `704faa89c1` · branch `main` · 2026-12-31 21:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f5b53c36f6` · branch `main` · 2026-12-31 22:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3519,7 +3519,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_r1_produtos_sem_codigo` | `SELECT pf.product_id, pf.sku, pf.name, pf.is_kit, pf.category_id, c.name AS categoria, pf.motivo, pf.regra_family_code AS sigla_da_regra FROM public.v_r1_produto_familia pf LEFT JOIN public.categories c ON c.id = pf.category_id WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL` |
 | `v_r1_variante_sufixo` | `SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_s …` |
 | `v_r1_variantes_sem_codigo` | `SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'` |
-| `v_site_price_bands` | `WITH preco_no_balcao AS ( SELECT vp.sku, MIN(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 100) AS p100, MIN(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 100) AS p100b, MIN(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 100) AS p100c, MIN(vp.sale_price_4) FILTER (WHERE vp.min_qty_4 <= 100) AS p10 …` |
+| `v_site_price_bands` | `WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) …` |
 | `v_site_product_techniques` | `SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_ …` |
 | `v_site_products_public` | `select p.id, p.name, p.sku, p.slug, p.primary_image_url, p.primary_image_fallback_url, p.set_image_url, p.og_image_url, p.images, p.category_id, p.main_category_id, p.short_description, p.description, p.ai_title, p.ai_summary, p.ai_description, p.brand, p.min_quantity, p.is_new, p.is_featured, p.is_ …` |
 | `v_slow_queries_analysis` | `SELECT "round"(("total_exec_time")::numeric, 0) AS "total_ms_acumulado", "calls", "round"(("mean_exec_time")::numeric, 2) AS "mean_ms", "round"(("stddev_exec_time")::numeric, 2) AS "stddev_ms", "round"(((((100.0)::double precision * "total_exec_time") / NULLIF("sum"("total_exec_time") OVER (), (0):: …` |

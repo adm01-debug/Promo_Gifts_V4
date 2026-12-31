@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "704faa89c16ddef1bdc590840ea811d2b7633057",
+  "sha": "f5b53c36f6926b38bee79afbceb56cb82153df1d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 21:56 UTC",
-  "files_total": 13400,
-  "code_files": 11062,
-  "code_lines": 1580581
+  "generated_at": "2026-12-31 22:22 UTC",
+  "files_total": 13402,
+  "code_files": 11064,
+  "code_lines": 1580652
  },
  "version": "1.3.2",
- "facts_hash": "3939f833dc3f065a",
+ "facts_hash": "141a84c622e1ad9f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4327,
+   ".sql": 4329,
    ".ts": 3771,
    ".tsx": 2453,
    ".mjs": 478,
@@ -105532,8 +105532,8 @@
     "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
    },
    "v_site_price_bands": {
-    "body": "WITH preco_no_balcao AS ( SELECT vp.sku, MIN(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 100) AS p100, MIN(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 100) AS p100b, MIN(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 100) AS p100c, MIN(vp.sale_price_4) FILTER (WHERE vp.min_qty_4 <= 100) AS p100d, MIN(vp.sale_price_5) FILTER (WHERE vp.min_qty_5 <= 100) AS p100e, MIN(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 300) AS p300, MIN(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 300) AS p300b, MIN(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 300) AS p300c, MIN(vp.sale_price_4) FILTER (WHER …",
-    "src": "supabase/migrations/20261224150000_corrige_v_site_price_bands_preco_do_brinde.sql"
+    "body": "WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) AS preco_min_300, MIN(CASE WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario END) AS preco_min_500 FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = …",
+    "src": "supabase/rollbacks/20261224150000_rollback.sql"
    },
    "v_site_product_techniques": {
     "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, 0 AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id WHERE pat.is_active = true AND tpg.ativo = true",
@@ -109634,6 +109634,7 @@
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
+   "supabase/rollbacks/20260510190000_rollback.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -110059,6 +110060,7 @@
    "supabase/rollbacks/20261223190000_rollback.sql",
    "supabase/rollbacks/20261223200000_rollback.sql",
    "supabase/rollbacks/20261224100000_rollback.sql",
+   "supabase/rollbacks/20261224150000_rollback.sql",
    "supabase/rollbacks/20261224160000_rollback.sql",
    "supabase/rollbacks/20261224170000_rollback.sql",
    "supabase/rollbacks/20261224190000_rollback.sql",
@@ -198324,7 +198326,7 @@
   {
    "module": "e2e",
    "files": 641,
-   "lines": 77977,
+   "lines": 77991,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -199047,7 +199049,7 @@
   {
    "module": "src/components",
    "files": 1805,
-   "lines": 336560,
+   "lines": 336526,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -201171,14 +201173,15 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 499,
-   "lines": 40113,
+   "files": 501,
+   "lines": 40204,
    "tables": [],
    "exports": [],
    "docs": [],
    "deps": [],
    "imports_modules": [],
    "file_list": [
+    "supabase/rollbacks/20260510190000_rollback.sql",
     "supabase/rollbacks/20260511235950_rollback.sql",
     "supabase/rollbacks/20260511235959_rollback.sql",
     "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -201257,8 +201260,7 @@
     "supabase/rollbacks/20261101210000_rollback.sql",
     "supabase/rollbacks/20261102063000_rollback.sql",
     "supabase/rollbacks/20261104100000_rollback.sql",
-    "supabase/rollbacks/20261106232045_rollback.sql",
-    "supabase/rollbacks/20261107134429_rollback.sql"
+    "supabase/rollbacks/20261106232045_rollback.sql"
    ]
   },
   {
@@ -438899,8 +438901,8 @@
     "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
    },
    "v_site_price_bands": {
-    "body": "WITH preco_no_balcao AS ( SELECT vp.sku, MIN(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 100) AS p100, MIN(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 100) AS p100b, MIN(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 100) AS p100c, MIN(vp.sale_price_4) FILTER (WHERE vp.min_qty_4 <= 100) AS p100d, MIN(vp.sale_price_5) FILTER (WHERE vp.min_qty_5 <= 100) AS p100e, MIN(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 300) AS p300, MIN(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 300) AS p300b, MIN(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 300) AS p300c, MIN(vp.sale_price_4) FILTER (WHER …",
-    "src": "supabase/migrations/20261224150000_corrige_v_site_price_bands_preco_do_brinde.sql"
+    "body": "WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) AS preco_min_300, MIN(CASE WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario END) AS preco_min_500 FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = …",
+    "src": "supabase/rollbacks/20261224150000_rollback.sql"
    },
    "v_site_product_techniques": {
     "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, 0 AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id WHERE pat.is_active = true AND tpg.ativo = true",
@@ -537447,7 +537449,7 @@
   },
   "e2e/flows/35-floating-buttons-stability.spec.ts": {
    "path": "e2e/flows/35-floating-buttons-stability.spec.ts",
-   "lines": 80,
+   "lines": 87,
    "is_test": true,
    "rule_comments": [
     "Validation: Separation",
@@ -538647,7 +538649,7 @@
   },
   "e2e/flows/p0/critical-audit-validation.spec.ts": {
    "path": "e2e/flows/p0/critical-audit-validation.spec.ts",
-   "lines": 244,
+   "lines": 251,
    "is_test": true,
    "rule_comments": [
     "4. Ao trocar o sort de novo, o viewMode NÃO pode oscilar de volta p/ grid."
@@ -576796,7 +576798,7 @@
   },
   "src/components/inventory/risk/RupturePanelEma.tsx": {
    "path": "src/components/inventory/risk/RupturePanelEma.tsx",
-   "lines": 482,
+   "lines": 450,
    "exports": [
     "function RupturePanelEma"
    ],
@@ -578233,7 +578235,7 @@
   },
   "src/components/layout/Header.tsx": {
    "path": "src/components/layout/Header.tsx",
-   "lines": 548,
+   "lines": 536,
    "exports": [
     "const Header"
    ],
@@ -579146,7 +579148,7 @@
   },
   "src/components/mobile/SmartMobileNav.tsx": {
    "path": "src/components/mobile/SmartMobileNav.tsx",
-   "lines": 242,
+   "lines": 249,
    "exports": [
     "const SmartMobileNav"
    ],
@@ -585856,7 +585858,7 @@
   },
   "src/components/quotes/QuickQuoteFAB.tsx": {
    "path": "src/components/quotes/QuickQuoteFAB.tsx",
-   "lines": 246,
+   "lines": 249,
    "exports": [
     "function QuickQuoteFAB"
    ],
@@ -676815,6 +676817,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/rollbacks/20260510190000_rollback.sql": {
+   "path": "supabase/rollbacks/20260510190000_rollback.sql",
+   "lines": 28
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -678654,6 +678660,10 @@
   "supabase/rollbacks/20261224100000_rollback.sql": {
    "path": "supabase/rollbacks/20261224100000_rollback.sql",
    "lines": 222
+  },
+  "supabase/rollbacks/20261224150000_rollback.sql": {
+   "path": "supabase/rollbacks/20261224150000_rollback.sql",
+   "lines": 63
   },
   "supabase/rollbacks/20261224160000_rollback.sql": {
    "path": "supabase/rollbacks/20261224160000_rollback.sql",
@@ -706630,10 +706640,37 @@
   }
  },
  "git": {
-  "sha": "704faa89c16ddef1bdc590840ea811d2b7633057",
+  "sha": "f5b53c36f6926b38bee79afbceb56cb82153df1d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f5b53c3",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)",
+    "files": [
+     "docs/LGPD.md",
+     "e2e/flows/35-floating-buttons-stability.spec.ts",
+     "e2e/flows/p0/critical-audit-validation.spec.ts",
+     "graphify-out/GRAPH_REPORT.md",
+     "src/components/inventory/risk/RupturePanelEma.tsx",
+     "src/components/layout/Header.tsx",
+     "src/components/mobile/SmartMobileNav.tsx",
+     "src/components/quotes/QuickQuoteFAB.tsx"
+    ]
+   },
+   {
+    "sha": "3d5de57",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(docs): reauditoria das branches excluídas, 14 devolvidas e 2 rollbacks recuperados (#6215)",
+    "files": [
+     "docs/auditoria-branches-261231.md",
+     "supabase/rollbacks/20260510190000_rollback.sql",
+     "supabase/rollbacks/20261224150000_rollback.sql"
+    ]
+   },
    {
     "sha": "704faa8",
     "date": "2026-12-31",
@@ -707133,33 +707170,16 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "c06deeb",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(db): rollback da 20270103121000 e recibo honesto (sem os merges antigos) (#6159)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/rollbacks/20270103121000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "550c277",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(db): recibo da 20261229120000 e rollback que nao derruba colunas (#6160)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261229120000_align_product_variants_colunas_de_reposicao_replay.sql",
-     "supabase/rollbacks/20261229120000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    5
+   ],
+   [
+    "docs/auditoria-branches-261231.md",
+    3
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -707190,10 +707210,6 @@
     2
    ],
    [
-    "docs/auditoria-branches-261231.md",
-    2
-   ],
-   [
     "package-lock.json",
     2
    ],
@@ -707214,27 +707230,27 @@
     2
    ],
    [
-    "docs/security/ALLOWLISTS_MEMORY.md",
+    "docs/LGPD.md",
     1
    ],
    [
-    "src/components/cart/__tests__/PopoverQtyInput.fastcheck.test.ts",
+    "e2e/flows/35-floating-buttons-stability.spec.ts",
     1
    ],
    [
-    "src/components/freight-plan/__tests__/FreightPlanCard.test.tsx",
+    "e2e/flows/p0/critical-audit-validation.spec.ts",
     1
    ],
    [
-    "src/components/mockup/__tests__/ArtFileUpload.test.tsx",
+    "graphify-out/GRAPH_REPORT.md",
     1
    ],
    [
-    "src/components/products/__tests__/InlinePriceCalculator.race.test.tsx",
+    "src/components/inventory/risk/RupturePanelEma.tsx",
     1
    ],
    [
-    "src/components/products/inline-price/__tests__/QuantityCalculator.addToQuote.test.tsx",
+    "src/components/layout/Header.tsx",
     1
    ]
   ]

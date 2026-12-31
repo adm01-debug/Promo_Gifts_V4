@@ -7423,7 +7423,6 @@
    "src/lib/utils.ts"
   ],
   "src/components/inventory/risk/RupturePanelEma.tsx": [
-   "src/components/inventory/PurchaseOrderModal.tsx",
    "src/components/inventory/risk/RuptureLevelBadge.tsx",
    "src/components/inventory/risk/RuptureSparkline.tsx",
    "src/components/ui/badge.tsx",
@@ -8022,7 +8021,6 @@
    "src/components/layout/HeaderAvatar.tsx",
    "src/components/layout/UserMenuShortcutItems.tsx",
    "src/components/notifications/NotificationDrawer.tsx",
-   "src/components/privacy/AnonymizeAccountDialog.tsx",
    "src/components/search/GlobalSearchPalette.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -8320,7 +8318,8 @@
   ],
   "src/components/mobile/SmartMobileNav.tsx": [
    "src/lib/routePrefetch.ts",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/stores/oracleVoiceBridge.ts"
   ],
   "src/components/mobile/index.ts": [
    "src/components/mobile/SmartMobileNav.tsx"

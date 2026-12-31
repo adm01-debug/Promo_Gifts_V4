@@ -8787,7 +8787,7 @@
    "modulo": "components/inventory",
    "arquivos": 48,
    "testes": 48,
-   "linhas": 11183,
+   "linhas": 11151,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9988,7 +9988,7 @@
    "modulo": "components/layout",
    "arquivos": 25,
    "testes": 20,
-   "linhas": 4051,
+   "linhas": 4039,
    "itens_menu": [
     "Comissões",
     "Comissões",
@@ -10963,7 +10963,6 @@
     "components/navigation",
     "components/notifications",
     "components/onboarding",
-    "components/privacy",
     "components/quotes",
     "components/search",
     "components/security",
@@ -11611,7 +11610,7 @@
    "modulo": "components/mobile",
    "arquivos": 3,
    "testes": 0,
-   "linhas": 396,
+   "linhas": 403,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -12534,7 +12533,8 @@
     "components/products",
     "components/ui",
     "hooks/products",
-    "lib"
+    "lib",
+    "stores"
    ],
    "pacotes_externos": [
     "framer-motion",
@@ -14407,9 +14407,7 @@
     "tabelas": [],
     "rpcs": []
    },
-   "importado_por_outros_modulos": [
-    "components/layout"
-   ],
+   "importado_por_outros_modulos": [],
    "depende_de_modulos": [
     "components/ui",
     "contexts",
@@ -15460,7 +15458,7 @@
    "modulo": "components/quotes",
    "arquivos": 72,
    "testes": 51,
-   "linhas": 14688,
+   "linhas": 14691,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -42808,6 +42806,7 @@
     "components/inventory",
     "components/kit-builder",
     "components/layout",
+    "components/mobile",
     "components/novelties",
     "components/products",
     "components/quotes",

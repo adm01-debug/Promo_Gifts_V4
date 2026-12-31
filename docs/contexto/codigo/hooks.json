@@ -19006,11 +19006,12 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/hooks/useGlobalShortcuts.ts",
     "recovery/src-legacy/src/pages/FiltersPage.tsx",
     "src/components/expert/ExpertChatButton.tsx",
+    "src/components/mobile/SmartMobileNav.tsx",
     "src/components/quotes/QuickQuoteFAB.tsx",
     "src/components/search/useGlobalSearch.ts",
     "src/hooks/ui/useGlobalShortcuts.ts"

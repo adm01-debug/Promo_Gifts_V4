@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3514,
- "arestas": 13822,
+ "arestas": 13821,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -611,6 +611,7 @@
   "src/components/filters/index.ts",
   "src/components/freight-plan/index.ts",
   "src/components/inventory/HealthScoreInfoDialog.tsx",
+  "src/components/inventory/PurchaseOrderModal.tsx",
   "src/components/inventory/StockCategoryTreeSelect.tsx",
   "src/components/kit-builder/KitTemplates.tsx",
   "src/components/layout/PageHeader.tsx",
@@ -619,8 +620,7 @@
   "src/components/mobile/index.ts",
   "src/components/novelties/NoveltiesSection.tsx",
   "src/components/onboarding/index.ts",
-  "src/components/personalization/ThemeCustomization.tsx",
-  "src/components/personalization/index.ts"
+  "src/components/personalization/ThemeCustomization.tsx"
  ],
  "modulos_mais_acoplados": [
   {
@@ -690,7 +690,7 @@
   },
   {
    "modulo": "components/layout",
-   "depende_de": 35,
+   "depende_de": 34,
    "importado_por": 6
   },
   {

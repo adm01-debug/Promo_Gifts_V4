@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "704faa89c16ddef1bdc590840ea811d2b7633057",
+  "commit": "f5b53c36f6926b38bee79afbceb56cb82153df1d",
   "branch": "main",
-  "data_commit": "2026-12-31T18:18:53-03:00",
+  "data_commit": "2026-12-31T21:44:32Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f5b53c36",
+    "data": "2026-12-31",
+    "assunto": "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)"
+   },
+   {
+    "sha": "3d5de573",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): reauditoria das branches excluídas, 14 devolvidas e 2 rollbacks recuperados (#6215)"
+   },
    {
     "sha": "704faa89",
     "data": "2026-12-31",
@@ -121,19 +131,9 @@
     "sha": "f0cca6dd",
     "data": "2026-12-31",
     "assunto": "fix(seguranca): documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt (#6166)"
-   },
-   {
-    "sha": "1340305a",
-    "data": "2026-12-31",
-    "assunto": "feat(orcamento): tela e avisos das regras comerciais (E267) (#6148)"
-   },
-   {
-    "sha": "e8135847",
-    "data": "2026-12-31",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)"
    }
   ],
-  "arquivos_mudados_7d": 919,
+  "arquivos_mudados_7d": 927,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 176
+    "mudancas": 177
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/components/inventory",
-    "mudancas": 96
+    "mudancas": 97
    },
    {
     "pasta": "src/components/mockup",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 80
    },
    {
     "arquivo": "package.json",
@@ -278,6 +278,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": "scripts/drift-baseline.mjs",
     "mudancas": 5
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteTemplateForm.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/quotes/QuoteValidityDaysField.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13467,
+  "arquivos_total": 13469,
   "arquivos_codigo": 6738,
-  "linhas_codigo": 1217277,
+  "linhas_codigo": 1217257,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -564,7 +564,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26247
+   "linhas": 26261
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -2012,7 +2012,7 @@
   },
   "src/components": {
    "arquivos": 1805,
-   "linhas": 336561
+   "linhas": 336527
   },
   "src/config": {
    "arquivos": 1,
@@ -3369,11 +3369,13 @@
    "src/components/expert/ExpertChatButton.tsx",
    "src/components/filters/FilterSection.tsx",
    "src/components/inventory/HealthScoreInfoDialog.tsx",
+   "src/components/inventory/PurchaseOrderModal.tsx",
    "src/components/inventory/StockCategoryTreeSelect.tsx",
    "src/components/kit-builder/KitTemplates.tsx",
    "src/components/layout/PageHeader.tsx",
    "src/components/novelties/NoveltiesSection.tsx",
    "src/components/personalization/ThemeCustomization.tsx",
+   "src/components/privacy/AnonymizeAccountDialog.tsx",
    "src/components/products/KitVisualComposition.tsx",
    "src/components/products/ProductVariations.tsx",
    "src/components/products/quick-view/QuickViewGallery.tsx",

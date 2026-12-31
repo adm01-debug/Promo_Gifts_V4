@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (6224)",
-   "SQL (4327)",
+   "SQL (4329)",
    "Markdown (1767)",
    "JavaScript (485)",
    "JSON (173)",
@@ -4495,7 +4495,7 @@
   {
    "arquivo": "docs/auditoria-branches-261231.md",
    "titulo": "Auditoria de branches — 31/12/2026",
-   "linhas": 422
+   "linhas": 446
   },
   {
    "arquivo": "docs/auditoria-migrations-sem-recibo-2026-12-12.md",
