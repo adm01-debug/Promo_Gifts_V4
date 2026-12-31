@@ -1,11 +1,11 @@
 # Auditoria de branches — 31/12/2026
 
-Inventário de 371 branches além da `main`, mais 5 que surgiram durante o trabalho. Comparação com `main` em `9d66989ea` (árvore `2446b54c4`). Durante o trabalho a `main` avançou para `68253ebae`; os passos 1 e 2 foram refeitos contra ela nas branches que restavam.
+Inventário de 371 branches além da `main`, mais 7 que surgiram durante o trabalho. Comparação com `main` em `9d66989ea` (árvore `2446b54c4`). Durante o trabalho a `main` avançou para `68253ebae`; os passos 1 e 2 foram refeitos contra ela nas branches que restavam.
 
 | Veredito | Branches |
 |---|---|
 | EXCLUÍDA | 160 |
-| MANTIDA | 196 |
+| MANTIDA | 198 |
 | ATIVA | 20 |
 
 ## Como cada branch foi provada
@@ -23,9 +23,11 @@ A exclusão usou `updateRefs` com o SHA analisado (`beforeOid`), que o GitHub re
 
 - [#6184](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6184) (aberta): falha no retorno do Champions avisa no sino. Resgata `claude/feat-alerta-crm-no-sino-261227-1700`.
 - [#6185](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6185) (aberta): 4 rollbacks que as migrations citam e faltavam. Resgata 8 branches.
+- [#6189](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6189) (aberta): atualiza a lista de policies que trava a CI.
+- [#6190](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6190) (aberta, tem DDL e espera autorização do dono): registra a regra escolhida numa migration.
 - Este relatório, em PR própria.
 
-**O que trava as duas:** o Gate 1.13 reprova qualquer PR com código. Em 31/12, a migration `20270102120000` entrou em produção depois da `20270102151000`, que define as mesmas policies (`pad_authenticated_read` e `pad_var_authenticated_read`) com outra regra: administrador ou acima, no lugar de supervisor ou acima. `.security/policies-baseline.json` ainda traz a segunda. É preciso decidir qual regra vale. O drift não vem destas PRs.
+**O que trava a #6184 e a #6185:** o Gate 1.13 reprova qualquer PR com código. Em 31/12, a migration `20270102120000` entrou em produção depois da `20270102151000`, que define as mesmas policies (`pad_authenticated_read` e `pad_var_authenticated_read`) com outra regra: administrador ou acima, no lugar de supervisor ou acima. `.security/policies-baseline.json` ainda traz a segunda. O dono decidiu em 31/12: só administrador. A [#6189](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6189) corrige a lista. O drift não vem destas PRs.
 
 ## Observações
 
@@ -395,6 +397,8 @@ Datas no fuso do commit. `+/-` = commits à frente e atrás da `main` no invent�
 | MANTIDA | `gh-pages` | `2c27030e0` | 2026-10-02 10:43 | github-actions[bot] | +3073/-19338 | — | infra: branch de publicação do GitHub Pages, histórico órfão (`merge-tree` saída 128) |
 | MANTIDA | `release-please--branches--main--components--gifts-store--release-notes` | `86821e190` | 2026-12-13 04:42 | github-actions[bot] | +1/-395 | — | branch de automação/bot: mantida, sem portar |
 | MANTIDA | `resgate/20261223/backup/e3e5-pre-squash-f6f232c` | `f6f232c02` | 2026-12-23 06:18 | Copilot | +12/-138 | — | PENDENTE: 26 linhas fora de D (testes 20, gerado 3, edge 2, telas 1). Principais: `e2e/flows/p0/critical-audit-validation.spec.ts`, `src/hooks/intelligence/useConnectionTester.ts` |
+| MANTIDA | `claude/fix-lista-policies-prata-261231-1245` | `5cdeb40dd` | 2026-12-31 12:45 | Claude | +1/-0 | [#6189](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6189) aberta | criada nesta sessão; PR aberta, atualiza `.security/policies-baseline.json` |
+| MANTIDA | `claude/fix-prata-so-administrador-261231-1245` | `ab392b7f6` | 2026-12-31 12:45 | Claude | +1/-0 | [#6190](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6190) aberta | criada nesta sessão; PR aberta com a migration `20270104100000`, espera autorização do dono |
 | ATIVA | `claude/feat-permissoes-de-catalogo-261229-1410` | `e7dd7ae3f` | 2026-12-31 08:26 | Copilot App | +2/-37 | — | commit nas 24h anteriores ao inventário |
 | ATIVA | `claude/fix-historico-login-guardado-261231-1223` | `21807d7fa` | 2026-12-31 12:24 | Claude | +1/-0 | — | surgiu depois do inventário, commit nas últimas 24h |
 | ATIVA | `contexto` | `5ded59b2f` | 2026-12-31 11:24 | contexto[bot] | +1657/-19338 | — | commit nas 24h anteriores ao inventário |
