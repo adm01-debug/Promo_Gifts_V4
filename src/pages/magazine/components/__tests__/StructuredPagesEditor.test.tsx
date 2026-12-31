@@ -17,8 +17,6 @@ function magazine(overrides: Partial<Magazine> = {}): Magazine {
     items: [],
     pageOrder: null,
     status: 'draft',
-    publicToken: null,
-    viewCount: 0,
     publishedAt: null,
     archivedAt: null,
     createdAt: '2026-09-09T00:00:00Z',

@@ -398,16 +398,7 @@
 | Hook | `src/hooks/useQuoteTemplates.ts` | Supabase |
 | Tabela: `quote_templates` | Supabase Database | PostgreSQL |
 
-### 4.4 Aprovação de Orçamentos
-| Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
-|----------------|-------------------|-------------------------|
-| Página Pública | `src/pages/PublicQuoteApproval.tsx` | React |
-| QR Code | `src/components/quotes/QuoteQRCode.tsx` | qrcode.react |
-| Edge Function | `supabase/functions/quote-approval/index.ts` | Deno, Rate Limiter |
-| Hook | `src/hooks/useQuoteApproval.ts` | React |
-| Tabela: `quote_approval_tokens` | Supabase Database | PostgreSQL |
-
-### 4.5 Histórico e Versões
+### 4.4 Histórico e Versões
 | Funcionalidade | Arquivo Principal | Ferramentas/Bibliotecas |
 |----------------|-------------------|-------------------------|
 | Painel de Histórico | `src/components/quotes/QuoteHistoryPanel.tsx` | React |
@@ -1124,7 +1115,6 @@
 | `materials-api` | API de materiais | External PostgreSQL |
 | `process-queue` | Processamento de filas | Supabase |
 | `product-webhook` | Webhook de sincronização de produtos | Supabase |
-| `quote-approval` | Aprovação pública de orçamentos | Rate Limiter |
 | `quote-sync` | Sync de orçamentos N8N | N8N Webhooks |
 | `rate-limit-check` | Verificação de rate limit | In-memory cache |
 | `semantic-search` | Busca semântica por IA | Lovable AI Gateway, Cache TTL |

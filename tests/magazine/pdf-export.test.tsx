@@ -36,7 +36,6 @@ const getMock = vi.fn();
 vi.mock('@/services/magazineService', () => ({
   magazineService: {
     get: (id: string) => getMock(id),
-    getPublicByToken: vi.fn(),
   },
 }));
 
@@ -80,8 +79,6 @@ function buildMagazine(count: number): Magazine {
     items,
     pageOrder: null,
     status: 'draft',
-    publicToken: null,
-    viewCount: 0,
     publishedAt: null,
     archivedAt: null,
     createdAt: new Date().toISOString(),

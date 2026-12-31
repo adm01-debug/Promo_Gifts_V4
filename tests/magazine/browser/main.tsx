@@ -51,7 +51,6 @@ window.__service = {
       id: i === 0 ? stored.id : `audit-${i}`,
       status: i < 3 ? 'draft' : i < 7 ? 'published' : 'archived',
       templateId: listTemplates()[i].id,
-      viewCount: i * 100,
     })),
   get: async () => structuredClone(stored),
   update: async (id, patch) => {
@@ -98,12 +97,10 @@ window.__service = {
   },
   publish: async () => {
     stored.status = 'published';
-    stored.publicToken = 'audit-only';
     return structuredClone(stored);
   },
   unpublish: async () => {
     stored.status = 'draft';
-    stored.publicToken = null;
     return structuredClone(stored);
   },
   reactivate: async () => {

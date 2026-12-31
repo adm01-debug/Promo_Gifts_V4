@@ -40,8 +40,8 @@ const ROW = {
   scheduled_for: '2026-06-20T09:00:10.013Z',
   is_completed: false,
   completed_at: null,
-  title: 'Orcamento 1234 sem visualizacao',
-  notes: 'Cliente ACME ainda nao abriu o link.',
+  title: 'Orcamento 1234 sem retorno',
+  notes: 'Cliente ACME ainda nao respondeu.',
   created_at: '2026-06-20T09:00:10.013Z',
 };
 
@@ -53,7 +53,7 @@ describe('mapReminder', () => {
       quoteId: 'q1',
       reminderType: 'no_view',
       isCompleted: false,
-      title: 'Orcamento 1234 sem visualizacao',
+      title: 'Orcamento 1234 sem retorno',
     });
   });
 
@@ -103,7 +103,7 @@ describe('summarize', () => {
 
 describe('reminderTypeLabel', () => {
   it('traduz os tipos gravados pelo cron', () => {
-    expect(reminderTypeLabel('no_view')).toBe('Cliente não abriu');
+    expect(reminderTypeLabel('no_view')).toBe('Enviado, sem resposta');
     expect(reminderTypeLabel('no_response')).toBe('Visto, sem resposta');
     expect(reminderTypeLabel('expiring')).toBe('Orçamento vencendo');
     expect(reminderTypeLabel('manual')).toBe('Criado por você');

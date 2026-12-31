@@ -199,6 +199,22 @@ BEGIN
 END
 $seed$;
 
+-- A tabela esteira_rpcs_protegidas nasceu vazia no baseline, mas as migrations
+-- 20270102145000/145100 de replay provam a pre-condicao pelo motivo gravado na
+-- linha. Sem isso o db diff inteiro aborta com 'aplique antes a 20270102145000'
+-- (run 52591857295 da PR #6131). Recria so a linha-sentinela, com a assinatura
+-- real da rotina e o motivo exato que a trava procura; as rotinas protegidas em
+-- si voltam nos REVOKEs do baseline.
+DO $seed$
+BEGIN
+  IF to_regprocedure('public.fn_lockdown_esteira_rpcs_internas()') IS NOT NULL THEN
+    INSERT INTO public.esteira_rpcs_protegidas (assinatura, motivo)
+    VALUES ('public.fn_lockdown_esteira_rpcs_internas()', 'rotina interna, sem tela (20270102145000)')
+    ON CONFLICT (assinatura) DO NOTHING;
+  END IF;
+END
+$seed$;
+
 DO $seed$
 BEGIN
   IF to_regclass('auth.users') IS NOT NULL

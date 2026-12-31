@@ -3,7 +3,7 @@
 /**
  * quote-followup-reminders
  * Cria notificacoes para vendedores cujos orcamentos enviados ha >=2 dias
- * ainda nao foram visualizados pelo cliente. Idempotente por dia (nao duplica).
+ * ainda nao tiveram resposta do cliente. Idempotente por dia (nao duplica).
  */
 // BULK-SDK-FIX: Changed from esm.sh URL to npm: direct — removes import_map dependency.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -35,8 +35,8 @@ Deno.serve(async (req) => {
     // Usa sent_at (data em que o status virou 'sent') como referência — não updated_at,
     // pois qualquer edição no orçamento reseta updated_at e zeraria o timer de follow-up.
     // Fallback: quotes sem sent_at preenchido (legados) são ignorados intencionalmente.
-    // BUG-N FIX: include 'viewed' — client opened link but hasn't responded yet;
-    // still needs follow-up after 2 days just as much as 'sent' quotes.
+    // BUG-N FIX: include 'viewed' (status de registro antigo): precisa de
+    // follow-up tanto quanto 'sent'.
     const { data: quotes, error: qErr } = await supabase
       .from("quotes")
       .select("id, quote_number, client_name, seller_id, sent_at, status")
@@ -65,8 +65,8 @@ Deno.serve(async (req) => {
     const existingSet = new Set((existing || []).map((e) => e.quote_id));
 
     // BUG-N FIX: reminder_type and message differ by status:
-    // 'sent'   → client hasn't opened the link yet (no_view)
-    // 'viewed' → client opened but hasn't responded (no_response)
+    // 'sent'   → sem resposta do cliente (no_view, valor aceito pelo banco)
+    // 'viewed' → registro antigo: visto e sem resposta (no_response)
     const toInsert = candidates
       .filter((c) => !existingSet.has(c.id) && c.seller_id)
       .map((c) => {
@@ -78,10 +78,10 @@ Deno.serve(async (req) => {
           scheduled_for: new Date().toISOString(),
           title: isViewed
             ? `Orcamento ${c.quote_number} sem resposta`
-            : `Orcamento ${c.quote_number} sem visualizacao`,
+            : `Orcamento ${c.quote_number} sem retorno`,
           notes: isViewed
             ? `Cliente ${c.client_name || "--"} visualizou mas nao respondeu. Considere entrar em contato.`
-            : `Cliente ${c.client_name || "--"} ainda nao abriu o link. Considere enviar follow-up.`,
+            : `Cliente ${c.client_name || "--"} ainda nao respondeu. Considere enviar follow-up.`,
           is_sent: true,
           sent_at: new Date().toISOString(),
         };
