@@ -7,6 +7,8 @@ export interface QuoteItemCalculationParams {
   quantity: number;
   unitPrice: number;
   personalizations?: Array<{ total_cost?: number }>;
+  discountAmount?: number;
+  discountPercentage?: number;
 }
 
 /**
@@ -27,10 +29,18 @@ export const calculateItemPersonalizationTotal = (
 };
 
 /**
- * Calcula o total bruto de um item (quantidade * preço + gravações) com arredondamento.
+ * Calcula o total de um item (quantidade * preço + gravações) já com o desconto da
+ * própria linha. Percentual tem precedência sobre valor, e o desconto nunca passa
+ * do total do item. Mesma regra do banco (fn_quote_items_calc_subtotal).
  */
 export const calculateItemTotal = (item: QuoteItemCalculationParams): number => {
-  return round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item));
+  const bruto = round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item));
+  const percent = Math.max(0, Math.min(100, item.discountPercentage || 0));
+  const desconto =
+    percent > 0
+      ? round2(Math.min(bruto, (bruto * percent) / 100))
+      : round2(Math.min(bruto, Math.max(0, item.discountAmount || 0)));
+  return round2(bruto - desconto);
 };
 
 /**
