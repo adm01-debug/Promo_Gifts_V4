@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logRlsDenial } from '@/lib/security/rls-denial-logger';
 import { logger } from '@/lib/logger';
+import { ehConflitoDeVersao } from '@/lib/db/eh-conflito-de-versao';
 import {
   assertDiscountApprovalTransition,
   darDecisionTarget,
@@ -32,7 +33,7 @@ function approvalDecisionErrorMessage(error: unknown): string {
   if (code === '23514' && /decisão terminal conflitante/i.test(message)) {
     return 'Esta solicitação já recebeu outra decisão. Atualize a fila antes de continuar.';
   }
-  if (code === '40001') {
+  if (ehConflitoDeVersao(error)) {
     return 'A solicitação mudou durante a decisão. Atualize a fila e tente novamente.';
   }
   if (code === 'P0002') {

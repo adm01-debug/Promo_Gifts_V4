@@ -83,6 +83,15 @@ describe('createRespondToApproval', () => {
     expect(invalidateWidget).not.toHaveBeenCalled();
   });
 
+  it('corrida PT409 (codigo novo do banco) tambem explica que a solicitacao mudou', async () => {
+    const error = { code: 'PT409', message: 'version mismatch' };
+    rpcMock.mockResolvedValue({ error });
+    const { respond, invalidateWidget } = makeResponder();
+    expect(await respond('r1', true, undefined, 1)).toBe(false);
+    expect(toastError.mock.calls[0][0]).toContain('mudou durante a decis');
+    expect(invalidateWidget).not.toHaveBeenCalled();
+  });
+
   it('mudanca no orcamento (23514 snapshot) tem mensagem propria', async () => {
     rpcMock.mockResolvedValue({ error: { code: '23514', message: 'snapshot divergente' } });
     const { respond } = makeResponder();
