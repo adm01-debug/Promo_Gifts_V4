@@ -7472,7 +7472,6 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/slider.tsx",
-   "src/lib/kit-builder/commercial-inquiry.ts",
    "src/lib/kit-builder/index.ts",
    "src/lib/kit-builder/pricing-availability.ts",
    "src/lib/utils.ts"
@@ -7925,12 +7924,6 @@
    "src/hooks/kit-builder/index.ts",
    "src/lib/kit-builder/index.ts",
    "src/lib/utils.ts"
-  ],
-  "src/components/kit-library/ShareKitDialog.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/input.tsx",
-   "src/integrations/supabase/client.ts"
   ],
   "src/components/layout/AdminRoute.tsx": [
    "src/components/common/EmptyState.tsx",
@@ -12706,9 +12699,6 @@
   "src/hooks/kit-builder/wizard-navigation.ts": [
    "src/lib/kit-builder/index.ts"
   ],
-  "src/hooks/kits/usePublicKit.ts": [
-   "src/lib/supabase-untyped.ts"
-  ],
   "src/hooks/legal/useConsentGate.ts": [
    "src/contexts/AuthContext.tsx",
    "src/lib/legal/consent.ts"
@@ -16316,7 +16306,6 @@
    "src/components/collections/CollectionDetailHeader.tsx",
    "src/components/collections/CollectionPresentationLauncher.tsx",
    "src/components/collections/CollectionsTrashView.tsx",
-   "src/components/collections/ShareCollectionPublicDialog.tsx",
    "src/components/collections/SortableProductItem.tsx",
    "src/components/common/BulkSelectionBar.tsx",
    "src/components/products/ColumnSelector.tsx",
@@ -16527,7 +16516,6 @@
    "src/components/kit-library/KitLibraryFilters.tsx",
    "src/components/kit-library/KitLibraryStats.tsx",
    "src/components/kit-library/KitTemplatePreviewDialog.tsx",
-   "src/components/kit-library/ShareKitDialog.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/ConfirmDialog.tsx",
    "src/components/ui/button.tsx",
@@ -16561,13 +16549,6 @@
    "src/lib/logger.ts",
    "src/lib/telemetry/requestId.ts",
    "src/pages/kit-builder/useKitBuilderQuote.retry.ts"
-  ],
-  "src/pages/kits/PublicKitPage.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/hooks/kits/usePublicKit.ts",
-   "src/lib/format.ts"
   ],
   "src/pages/magazine/MagazineEditorPage.tsx": [
    "src/components/seo/PageSEO.tsx",
@@ -16606,7 +16587,6 @@
    "src/lib/logger.ts",
    "src/lib/utils.ts",
    "src/pages/magazine/components/MagazineCardThumbnail.tsx",
-   "src/pages/magazine/components/MagazineRecipientActions.tsx",
    "src/pages/magazine/components/MagazineStatsCards.tsx",
    "src/pages/magazine/components/templates/TemplateRegistry.ts",
    "src/pages/magazine/hooks/useBluePremiumTheme.ts",
@@ -16623,28 +16603,6 @@
    "src/pages/magazine/printReadiness.ts",
    "src/services/magazineService.ts",
    "src/types/magazine.ts"
-  ],
-  "src/pages/magazine/PublicMagazineView.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/pages/magazine/components/KeyboardHelpOverlay.tsx",
-   "src/pages/magazine/components/MagazineMiniMap.tsx",
-   "src/pages/magazine/components/MagazinePageRenderer.tsx",
-   "src/pages/magazine/components/PublicMagazineToc.tsx",
-   "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
-   "src/pages/magazine/hooks/useMagazineReaderState.ts",
-   "src/pages/magazine/hooks/usePageZoom.ts",
-   "src/pages/magazine/hooks/usePresentationMode.ts",
-   "src/pages/magazine/magazine.css",
-   "src/pages/magazine/pagination.ts",
-   "src/services/magazineService.ts",
-   "src/types/magazine.ts"
-  ],
-  "src/pages/magazine/RecipientMagazineView.tsx": [
-   "src/components/ui/skeleton.tsx",
-   "src/pages/magazine/PublicMagazineView.tsx",
-   "src/pages/magazine/hooks/useMagazineReaderState.ts",
-   "src/services/magazineRecipientService.ts"
   ],
   "src/pages/magazine/components/BrandColorPicker.tsx": [
    "src/components/ui/input.tsx",
@@ -16694,29 +16652,6 @@
    "src/pages/magazine/utils/contrast.ts",
    "src/types/magazine.ts"
   ],
-  "src/pages/magazine/components/MagazineRecipientActions.tsx": [
-   "src/components/ui/dropdown-menu.tsx",
-   "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-   "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-   "src/types/magazine.ts"
-  ],
-  "src/pages/magazine/components/MagazineRecipientsDialog.tsx": [
-   "src/components/ui/alert-dialog.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/services/magazineRecipientService.ts"
-  ],
-  "src/pages/magazine/components/MagazineSendToClientDialog.tsx": [
-   "src/components/products/share/ShareContactSelector.tsx",
-   "src/components/products/share/whatsapp.ts",
-   "src/components/ui/button.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/input.tsx",
-   "src/services/magazineRecipientService.ts",
-   "src/types/magazine.ts"
-  ],
   "src/pages/magazine/components/MagazineStatsCards.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -16736,15 +16671,6 @@
    "src/pages/magazine/components/PagesRail.tsx",
    "src/pages/magazine/pg.ts",
    "src/types/magazine.ts"
-  ],
-  "src/pages/magazine/components/PublicMagazineToc.tsx": [
-   "src/components/ui/sheet.tsx",
-   "src/lib/utils.ts",
-   "src/pages/magazine/components/MagazinePageRenderer.tsx",
-   "src/types/magazine.ts"
-  ],
-  "src/pages/magazine/components/PublicMagazineUnavailable.tsx": [
-   "src/components/ui/button.tsx"
   ],
   "src/pages/magazine/components/SaveAsTemplateDialog.tsx": [
    "src/components/ui/button.tsx",
@@ -17514,6 +17440,9 @@
    "src/pages/products/seller-carts/undoCopy.ts",
    "src/utils/undoToast.tsx"
   ],
+  "src/pages/public/LinkIndisponivelPage.tsx": [
+   "src/components/seo/PageSEO.tsx"
+  ],
   "src/pages/quotes/FollowUpsPage.tsx": [
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/badge.tsx",
@@ -18025,18 +17954,14 @@
    "src/pages/collections/B2bCollectionDetailPage.tsx",
    "src/pages/collections/CollectionDetailPage.tsx",
    "src/pages/collections/CollectionsHubPage.tsx",
-   "src/pages/collections/PublicCollectionPage.tsx",
    "src/pages/crm/CrmDealDetailPage.tsx",
    "src/pages/crm/CrmDealsPage.tsx",
    "src/pages/freight/FreightSimulatorPage.tsx",
    "src/pages/kit-builder/KitBuilderPage.tsx",
    "src/pages/kit-builder/KitLibraryPage.tsx",
-   "src/pages/kits/PublicKitPage.tsx",
    "src/pages/magazine/MagazineEditorPage.tsx",
    "src/pages/magazine/MagazineListPage.tsx",
    "src/pages/magazine/MagazinePrintPage.tsx",
-   "src/pages/magazine/PublicMagazineView.tsx",
-   "src/pages/magazine/RecipientMagazineView.tsx",
    "src/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage.tsx",
    "src/pages/mockups/MockupGenerator.tsx",
    "src/pages/mockups/MockupHistoryPage.tsx",
@@ -18081,7 +18006,7 @@
    "src/pages/dev/MagazineRingHarness.tsx",
    "src/pages/dev/TabSkipHarness.tsx",
    "src/pages/dev/UndoToastHarness.tsx",
-   "src/pages/magazine/components/MagazineErrorBoundary.tsx",
+   "src/pages/public/LinkIndisponivelPage.tsx",
    "src/routes/lazy-pages.ts"
   ],
   "src/routes/quote-routes.tsx": [
@@ -18126,22 +18051,12 @@
    "src/lib/logger.ts",
    "src/lib/security/rls-denial-logger.ts"
   ],
-  "src/services/magazinePublicViewClient.ts": [
-   "src/lib/logger.ts",
-   "src/lib/telemetry/requestId.ts",
-   "src/types/magazine.ts"
-  ],
-  "src/services/magazineRecipientService.ts": [
-   "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts"
-  ],
   "src/services/magazineService.ts": [
    "src/integrations/supabase/magazine-schema.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts",
    "src/lib/security/magazine-guard.ts",
    "src/lib/telemetry/requestId.ts",
-   "src/services/magazinePublicViewClient.ts",
    "src/services/magazineService.errors.ts",
    "src/types/magazine.ts",
    "src/types/product-catalog.ts"

@@ -5,26 +5,26 @@
   "vitest",
   "playwright"
  ],
- "total": 3227,
+ "total": 3217,
  "por_tipo": {
   "contrato": 83,
-  "e2e": 685,
+  "e2e": 682,
   "pytest": 18,
   "qa": 17,
-  "unit": 2424
+  "unit": 2417
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1174
+   "arquivos": 1172
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1159
+   "arquivos": 1154
   },
   {
    "padrao": "e2e/",
-   "arquivos": 643
+   "arquivos": 640
   },
   {
    "padrao": "co-localizado (*.test)",
@@ -2212,14 +2212,14 @@
   {
    "arquivo": "e2e/flows/magazine-publish-smoke.spec.ts",
    "tipo": "e2e",
-   "linhas": 274,
+   "linhas": 260,
    "testa": [],
    "casos": 1
   },
   {
    "arquivo": "e2e/flows/magazine-smoke.spec.ts",
    "tipo": "e2e",
-   "linhas": 70,
+   "linhas": 65,
    "testa": [],
    "casos": 1
   },
@@ -2744,13 +2744,6 @@
    "casos": 6
   },
   {
-   "arquivo": "e2e/magazine/magazine-ring-focus.spec.ts",
-   "tipo": "e2e",
-   "linhas": 264,
-   "testa": [],
-   "casos": 4
-  },
-  {
    "arquivo": "e2e/magazine/magazine-templates-gallery-visual.spec.ts",
    "tipo": "e2e",
    "linhas": 57,
@@ -2763,13 +2756,6 @@
    "linhas": 138,
    "testa": [],
    "casos": 6
-  },
-  {
-   "arquivo": "e2e/magazine/magazine-viewer.spec.ts",
-   "tipo": "e2e",
-   "linhas": 335,
-   "testa": [],
-   "casos": 12
   },
   {
    "arquivo": "e2e/main-flow-exhaustive.spec.ts",
@@ -3620,7 +3606,7 @@
   {
    "arquivo": "e2e/routes/_catalog.ts",
    "tipo": "e2e",
-   "linhas": 181,
+   "linhas": 180,
    "testa": [],
    "casos": 0
   },
@@ -4075,21 +4061,14 @@
   {
    "arquivo": "e2e/routes/public/colecao-publica.spec.ts",
    "tipo": "e2e",
-   "linhas": 53,
+   "linhas": 41,
    "testa": [],
-   "casos": 5
+   "casos": 3
   },
   {
    "arquivo": "e2e/routes/public/dossie.spec.ts",
    "tipo": "e2e",
    "linhas": 26,
-   "testa": [],
-   "casos": 2
-  },
-  {
-   "arquivo": "e2e/routes/public/kit-publico.spec.ts",
-   "tipo": "e2e",
-   "linhas": 35,
    "testa": [],
    "casos": 2
   },
@@ -5270,7 +5249,7 @@
   {
    "arquivo": "src/components/admin/connections/__tests__/OrfaosOrcamentosPaineis.test.tsx",
    "tipo": "unit",
-   "linhas": 210,
+   "linhas": 214,
    "testa": [
     "src/components/admin/connections/ChampionsDeliveriesPanel.tsx",
     "src/components/admin/connections/SpotCustomizationStatusCard.tsx",
@@ -6156,6 +6135,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/collections/__tests__/CollectionDetailHeader.test.tsx",
+   "tipo": "unit",
+   "linhas": 31,
+   "testa": [
+    "src/components/collections/CollectionDetailHeader.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/components/common/__tests__/IntelligenceBadges.adversarial.test.tsx",
    "tipo": "unit",
    "linhas": 360,
@@ -6999,16 +6987,6 @@
    "casos": 11
   },
   {
-   "arquivo": "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx",
-   "tipo": "unit",
-   "linhas": 65,
-   "testa": [
-    "src/components/kit-builder/BoxSelector.tsx",
-    "src/lib/kit-builder/index.ts"
-   ],
-   "casos": 1
-  },
-  {
    "arquivo": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
    "tipo": "unit",
    "linhas": 137,
@@ -7156,15 +7134,6 @@
    "testa": [
     "src/components/kit-library/KitLibraryStats.tsx",
     "src/hooks/kit-builder/index.ts"
-   ],
-   "casos": 4
-  },
-  {
-   "arquivo": "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-   "tipo": "unit",
-   "linhas": 129,
-   "testa": [
-    "src/components/kit-library/ShareKitDialog.tsx"
    ],
    "casos": 4
   },
@@ -13334,15 +13303,6 @@
    "casos": 7
   },
   {
-   "arquivo": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-   "tipo": "unit",
-   "linhas": 51,
-   "testa": [
-    "src/lib/kit-builder/commercial-inquiry.ts"
-   ],
-   "casos": 4
-  },
-  {
    "arquivo": "src/lib/kit-builder/__tests__/dead-code.test.ts",
    "tipo": "unit",
    "linhas": 20,
@@ -14794,15 +14754,6 @@
    "casos": 5
   },
   {
-   "arquivo": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-   "tipo": "unit",
-   "linhas": 167,
-   "testa": [
-    "src/pages/kits/PublicKitPage.tsx"
-   ],
-   "casos": 5
-  },
-  {
    "arquivo": "src/pages/magazine/__tests__/applyTemplateGuard.test.ts",
    "tipo": "unit",
    "linhas": 55,
@@ -14834,7 +14785,7 @@
   {
    "arquivo": "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx",
    "tipo": "unit",
-   "linhas": 214,
+   "linhas": 212,
    "testa": [
     "src/pages/magazine/MagazineEditorPage.tsx",
     "src/types/magazine.ts"
@@ -14842,9 +14793,19 @@
    "casos": 10
   },
   {
+   "arquivo": "src/pages/magazine/__tests__/MagazineListPage.equipe.test.tsx",
+   "tipo": "unit",
+   "linhas": 80,
+   "testa": [
+    "src/pages/magazine/MagazineListPage.tsx",
+    "src/types/magazine.ts"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/pages/magazine/__tests__/pagination.property.test.ts",
    "tipo": "unit",
-   "linhas": 152,
+   "linhas": 150,
    "testa": [
     "src/pages/magazine/pagination.ts",
     "src/types/magazine.ts"
@@ -14854,7 +14815,7 @@
   {
    "arquivo": "src/pages/magazine/__tests__/pagination.test.ts",
    "tipo": "unit",
-   "linhas": 488,
+   "linhas": 486,
    "testa": [
     "src/pages/magazine/pagination.ts",
     "src/types/magazine.ts"
@@ -14873,7 +14834,7 @@
   {
    "arquivo": "src/pages/magazine/__tests__/publishAwait.regression.test.ts",
    "tipo": "unit",
-   "linhas": 189,
+   "linhas": 185,
    "testa": [
     "src/pages/magazine/useMagazineEditor.ts",
     "src/types/magazine.ts"
@@ -14883,7 +14844,7 @@
   {
    "arquivo": "src/pages/magazine/__tests__/stepValidation.matrix.test.ts",
    "tipo": "unit",
-   "linhas": 140,
+   "linhas": 142,
    "testa": [
     "src/pages/magazine/utils/stepValidation.ts",
     "src/types/magazine.ts"
@@ -14893,7 +14854,7 @@
   {
    "arquivo": "src/pages/magazine/__tests__/stepValidation.test.ts",
    "tipo": "unit",
-   "linhas": 264,
+   "linhas": 262,
    "testa": [
     "src/pages/magazine/utils/stepValidation.ts",
     "src/types/magazine.ts"
@@ -14903,7 +14864,7 @@
   {
    "arquivo": "src/pages/magazine/__tests__/useMagazineEditor.staleRef.test.ts",
    "tipo": "unit",
-   "linhas": 662,
+   "linhas": 657,
    "testa": [
     "src/pages/magazine/editorRecovery.ts",
     "src/pages/magazine/useMagazineEditor.ts",
@@ -14924,17 +14885,17 @@
   {
    "arquivo": "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
    "tipo": "unit",
-   "linhas": 192,
+   "linhas": 130,
    "testa": [
     "src/pages/magazine/useMagazinePublish.ts",
     "src/types/magazine.ts"
    ],
-   "casos": 8
+   "casos": 6
   },
   {
    "arquivo": "src/pages/magazine/components/__tests__/EditorHero.test.tsx",
    "tipo": "unit",
-   "linhas": 227,
+   "linhas": 225,
    "testa": [
     "src/pages/magazine/components/EditorHero.tsx",
     "src/types/magazine.ts"
@@ -14975,7 +14936,7 @@
   {
    "arquivo": "src/pages/magazine/components/__tests__/PreviewSidebar.empty.test.tsx",
    "tipo": "unit",
-   "linhas": 93,
+   "linhas": 91,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/types/magazine.ts"
@@ -14985,7 +14946,7 @@
   {
    "arquivo": "src/pages/magazine/components/__tests__/StructuredPagesEditor.test.tsx",
    "tipo": "unit",
-   "linhas": 140,
+   "linhas": 138,
    "testa": [
     "src/pages/magazine/components/StructuredPagesEditor.tsx",
     "src/pages/magazine/pagination.ts",
@@ -14996,7 +14957,7 @@
   {
    "arquivo": "src/pages/magazine/components/steps/__tests__/DesignStep.test.tsx",
    "tipo": "unit",
-   "linhas": 87,
+   "linhas": 75,
    "testa": [
     "src/pages/magazine/components/steps/DesignStep.tsx",
     "src/types/magazine.ts"
@@ -15006,7 +14967,7 @@
   {
    "arquivo": "src/pages/magazine/components/steps/ContentStep.test.tsx",
    "tipo": "unit",
-   "linhas": 116,
+   "linhas": 114,
    "testa": [
     "src/pages/magazine/components/steps/ContentStep.tsx",
     "src/types/magazine.ts"
@@ -15021,15 +14982,6 @@
     "src/pages/magazine/hooks/useMagazineGoldImport.ts"
    ],
    "casos": 11
-  },
-  {
-   "arquivo": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-   "tipo": "unit",
-   "linhas": 420,
-   "testa": [
-    "src/pages/magazine/hooks/useMagazineReaderState.ts"
-   ],
-   "casos": 26
   },
   {
    "arquivo": "src/pages/magazine/templates-gallery/__tests__/gallery.test.tsx",
@@ -15825,12 +15777,12 @@
   {
    "arquivo": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
    "tipo": "unit",
-   "linhas": 82,
+   "linhas": 68,
    "testa": [
     "src/hooks/quotes/index.ts",
     "src/pages/quotes/quote-view/QuoteActionHandlers.ts"
    ],
-   "casos": 8
+   "casos": 6
   },
   {
    "arquivo": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
@@ -15893,23 +15845,13 @@
    "casos": 2
   },
   {
-   "arquivo": "src/routes/__tests__/kit-publico-public.integration.test.tsx",
+   "arquivo": "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx",
    "tipo": "unit",
-   "linhas": 54,
-   "testa": [
-    "src/lib/rbac/route-matrix.ts",
-    "src/routes/public-routes.tsx"
-   ],
-   "casos": 2
-  },
-  {
-   "arquivo": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-   "tipo": "unit",
-   "linhas": 65,
+   "linhas": 49,
    "testa": [
     "src/routes/public-routes.tsx"
    ],
-   "casos": 2
+   "casos": 1
   },
   {
    "arquivo": "src/routes/__tests__/quote-templates-route.integration.test.tsx",
@@ -16026,15 +15968,6 @@
    "casos": 3
   },
   {
-   "arquivo": "src/services/__tests__/magazineEdgeContract.test.ts",
-   "tipo": "unit",
-   "linhas": 282,
-   "testa": [
-    "src/services/magazineService.ts"
-   ],
-   "casos": 15
-  },
-  {
    "arquivo": "src/services/__tests__/magazineListPagination.test.ts",
    "tipo": "unit",
    "linhas": 70,
@@ -16055,11 +15988,11 @@
   {
    "arquivo": "src/services/__tests__/magazinePublishTrigger.test.ts",
    "tipo": "unit",
-   "linhas": 172,
+   "linhas": 162,
    "testa": [
     "src/services/magazineService.ts"
    ],
-   "casos": 3
+   "casos": 5
   },
   {
    "arquivo": "src/services/__tests__/magazineRemoveItemsAtomic.test.ts",
@@ -16528,7 +16461,7 @@
   {
    "arquivo": "src/tests/orphan-mounts.test.ts",
    "tipo": "unit",
-   "linhas": 534,
+   "linhas": 512,
    "testa": [
     "src/components/LoadingScreen.tsx",
     "src/components/inventory/risk/RupturePanelEma.tsx",
@@ -16539,7 +16472,7 @@
     "src/pages/admin/AdminConexoesPage.tsx",
     "src/pages/admin/AdminConexoesStatusPage.tsx"
    ],
-   "casos": 45
+   "casos": 43
   },
   {
    "arquivo": "src/tests/PR1318.exhaustive.test.ts",
@@ -18205,15 +18138,6 @@
    "casos": 17
   },
   {
-   "arquivo": "tests/api/vercel-revista-abrir.test.ts",
-   "tipo": "unit",
-   "linhas": 224,
-   "testa": [
-    "api/revista-abrir.ts"
-   ],
-   "casos": 8
-  },
-  {
    "arquivo": "tests/api/vercel-sitemap.test.ts",
    "tipo": "unit",
    "linhas": 182,
@@ -18590,7 +18514,7 @@
   {
    "arquivo": "tests/components/kit-builder/BoxSelector.test.tsx",
    "tipo": "unit",
-   "linhas": 144,
+   "linhas": 148,
    "testa": [
     "src/components/kit-builder/BoxSelector.tsx",
     "src/lib/kit-builder/index.ts"
@@ -18600,11 +18524,11 @@
   {
    "arquivo": "tests/components/kit-builder/DashboardAndManagement.test.tsx",
    "tipo": "unit",
-   "linhas": 159,
+   "linhas": 129,
    "testa": [
     "src/components/dashboard/RecentKitsWidget.tsx"
    ],
-   "casos": 11
+   "casos": 8
   },
   {
    "arquivo": "tests/components/kit-builder/FavoriteToggleButton.test.tsx",
@@ -20572,9 +20496,9 @@
   {
    "arquivo": "tests/e2e/kit-builder-flow.test.ts",
    "tipo": "e2e",
-   "linhas": 375,
+   "linhas": 350,
    "testa": [],
-   "casos": 38
+   "casos": 35
   },
   {
    "arquivo": "tests/e2e/navigation-layout.test.tsx",
@@ -24615,7 +24539,7 @@
   {
    "arquivo": "tests/magazine/browser/main.tsx",
    "tipo": "unit",
-   "linhas": 149,
+   "linhas": 146,
    "testa": [
     "src/components/ui/tooltip.tsx",
     "src/pages/magazine/MagazineEditorPage.tsx",
@@ -24637,7 +24561,7 @@
   {
    "arquivo": "tests/magazine/browser/verify.mjs",
    "tipo": "unit",
-   "linhas": 201,
+   "linhas": 200,
    "testa": [],
    "casos": 0
   },
@@ -24658,7 +24582,7 @@
   {
    "arquivo": "tests/magazine/layout-step-rings.test.tsx",
    "tipo": "unit",
-   "linhas": 154,
+   "linhas": 152,
    "testa": [
     "src/pages/magazine/components/steps/LayoutStep.tsx",
     "src/types/magazine.ts"
@@ -24673,21 +24597,9 @@
    "casos": 9
   },
   {
-   "arquivo": "tests/magazine/magazine-recipient-link.test.tsx",
-   "tipo": "unit",
-   "linhas": 120,
-   "testa": [
-    "src/pages/magazine/RecipientMagazineView.tsx",
-    "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-    "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-    "src/services/magazineRecipientService.ts"
-   ],
-   "casos": 8
-  },
-  {
    "arquivo": "tests/magazine/MagazineStatsCards.test.tsx",
    "tipo": "unit",
-   "linhas": 163,
+   "linhas": 160,
    "testa": [
     "src/pages/magazine/components/MagazineStatsCards.tsx"
    ],
@@ -24696,7 +24608,7 @@
   {
    "arquivo": "tests/magazine/pdf-export.test.tsx",
    "tipo": "unit",
-   "linhas": 251,
+   "linhas": 248,
    "testa": [
     "src/pages/magazine/MagazinePrintPage.tsx",
     "src/pages/magazine/components/PreviewSidebar.tsx",
@@ -24708,7 +24620,7 @@
   {
    "arquivo": "tests/magazine/preview-and-highlight.test.tsx",
    "tipo": "unit",
-   "linhas": 248,
+   "linhas": 246,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/components/steps/LayoutStep.tsx",
@@ -24720,7 +24632,7 @@
   {
    "arquivo": "tests/magazine/preview-focus-ring-collision.test.tsx",
    "tipo": "unit",
-   "linhas": 202,
+   "linhas": 200,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/pagination.ts",
@@ -24731,7 +24643,7 @@
   {
    "arquivo": "tests/magazine/preview-ring-breakpoints.test.tsx",
    "tipo": "unit",
-   "linhas": 228,
+   "linhas": 226,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/pagination.ts",
@@ -24742,7 +24654,7 @@
   {
    "arquivo": "tests/magazine/preview-ring-collision.test.tsx",
    "tipo": "unit",
-   "linhas": 255,
+   "linhas": 253,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/components/steps/LayoutStep.tsx",
@@ -24754,7 +24666,7 @@
   {
    "arquivo": "tests/magazine/preview-ring-edge-cases.test.tsx",
    "tipo": "unit",
-   "linhas": 232,
+   "linhas": 230,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/pagination.ts",
@@ -24765,7 +24677,7 @@
   {
    "arquivo": "tests/magazine/preview-ring-fuzz.test.tsx",
    "tipo": "unit",
-   "linhas": 224,
+   "linhas": 222,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/pagination.ts",
@@ -24776,7 +24688,7 @@
   {
    "arquivo": "tests/magazine/preview-zoom-a11y.test.tsx",
    "tipo": "unit",
-   "linhas": 196,
+   "linhas": 194,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/pagination.ts",
@@ -24787,7 +24699,7 @@
   {
    "arquivo": "tests/magazine/preview-zoom-shortcuts.test.tsx",
    "tipo": "unit",
-   "linhas": 180,
+   "linhas": 178,
    "testa": [
     "src/pages/magazine/components/PreviewSidebar.tsx",
     "src/pages/magazine/pagination.ts",
@@ -24798,7 +24710,7 @@
   {
    "arquivo": "tests/magazine/regression-2026-07-15.test.tsx",
    "tipo": "unit",
-   "linhas": 200,
+   "linhas": 198,
    "testa": [
     "src/pages/magazine/components/templates/TemplateRegistry.ts",
     "src/pages/magazine/components/templates/corporate/CorporateExecutiveTemplate.tsx",
@@ -25117,7 +25029,7 @@
   {
    "arquivo": "tests/pages/quote-view/root-quote-helpers.test.ts",
    "tipo": "unit",
-   "linhas": 200,
+   "linhas": 195,
    "testa": [
     "src/components/pdf/ProposalHtmlTemplate.tsx",
     "src/hooks/quotes/quoteTypes.ts",
@@ -27976,7 +27888,6 @@
   "api/health.ts": 1,
   "api/monitoring.ts": 2,
   "api/ready.ts": 1,
-  "api/revista-abrir.ts": 1,
   "api/sitemap.ts": 1,
   "playwright.config.ts": 2,
   "recovery/src-legacy/src/hooks/useAdvancedFilters.ts": 1,
@@ -28195,6 +28106,7 @@
   "src/components/catalog/CatalogContent.tsx": 1,
   "src/components/catalog/CatalogToolbar.tsx": 4,
   "src/components/collections/B2bCollectionsTab.tsx": 1,
+  "src/components/collections/CollectionDetailHeader.tsx": 1,
   "src/components/common/BulkSelectionBar.tsx": 1,
   "src/components/common/IntelligenceBadges.tsx": 2,
   "src/components/common/PersistentBreadcrumbs.tsx": 2,
@@ -28277,7 +28189,7 @@
   "src/components/inventory/useSelectionShortcut.ts": 1,
   "src/components/inventory/useStockSelection.ts": 1,
   "src/components/kit-builder/BoxComparisonDialog.tsx": 1,
-  "src/components/kit-builder/BoxSelector.tsx": 5,
+  "src/components/kit-builder/BoxSelector.tsx": 4,
   "src/components/kit-builder/DiscontinuedItemsAlert.tsx": 1,
   "src/components/kit-builder/FavoriteToggleButton.tsx": 1,
   "src/components/kit-builder/ItemCard.tsx": 3,
@@ -28309,7 +28221,6 @@
   "src/components/kit-library/KitCard.tsx": 2,
   "src/components/kit-library/KitCompareBar.tsx": 1,
   "src/components/kit-library/KitLibraryStats.tsx": 1,
-  "src/components/kit-library/ShareKitDialog.tsx": 1,
   "src/components/kit-library/kit-template-icons.ts": 1,
   "src/components/layout/AdminRoute.tsx": 6,
   "src/components/layout/AppLogo.tsx": 2,
@@ -28994,9 +28905,8 @@
   "src/lib/kit-builder/area-face.ts": 1,
   "src/lib/kit-builder/box-recommendations.ts": 1,
   "src/lib/kit-builder/box-swap.ts": 1,
-  "src/lib/kit-builder/commercial-inquiry.ts": 1,
   "src/lib/kit-builder/dimension-input.ts": 1,
-  "src/lib/kit-builder/index.ts": 55,
+  "src/lib/kit-builder/index.ts": 54,
   "src/lib/kit-builder/item-sort.ts": 1,
   "src/lib/kit-builder/merge-ai-composition.ts": 1,
   "src/lib/kit-builder/money.ts": 1,
@@ -29077,7 +28987,6 @@
   "src/lib/quotes/status-transition.ts": 1,
   "src/lib/quotes/templateTotal.ts": 1,
   "src/lib/quotes/validity.ts": 2,
-  "src/lib/rbac/route-matrix.ts": 1,
   "src/lib/roles.ts": 1,
   "src/lib/security/anonAccessAudit.ts": 2,
   "src/lib/security/anonExposure.ts": 2,
@@ -29199,17 +29108,13 @@
   "src/pages/kit-builder/KitBuilderPage.tsx": 2,
   "src/pages/kit-builder/KitLibraryPage.tsx": 2,
   "src/pages/kit-builder/useKitBuilderQuote.ts": 3,
-  "src/pages/kits/PublicKitPage.tsx": 1,
   "src/pages/magazine/MagazineEditorPage.tsx": 2,
-  "src/pages/magazine/MagazineListPage.tsx": 1,
+  "src/pages/magazine/MagazineListPage.tsx": 2,
   "src/pages/magazine/MagazinePrintPage.tsx": 2,
-  "src/pages/magazine/RecipientMagazineView.tsx": 1,
   "src/pages/magazine/components/BrandColorPicker.tsx": 1,
   "src/pages/magazine/components/EditorHero.tsx": 1,
   "src/pages/magazine/components/MagazineClientPicker.tsx": 1,
   "src/pages/magazine/components/MagazinePageRenderer.tsx": 1,
-  "src/pages/magazine/components/MagazineRecipientsDialog.tsx": 1,
-  "src/pages/magazine/components/MagazineSendToClientDialog.tsx": 1,
   "src/pages/magazine/components/MagazineStatsCards.tsx": 1,
   "src/pages/magazine/components/PreviewSidebar.tsx": 10,
   "src/pages/magazine/components/StructuredPagesEditor.tsx": 1,
@@ -29224,7 +29129,6 @@
   "src/pages/magazine/editorPersistence.ts": 1,
   "src/pages/magazine/editorRecovery.ts": 2,
   "src/pages/magazine/hooks/useMagazineGoldImport.ts": 1,
-  "src/pages/magazine/hooks/useMagazineReaderState.ts": 1,
   "src/pages/magazine/pagination.ts": 12,
   "src/pages/magazine/printReadiness.ts": 1,
   "src/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage.tsx": 2,
@@ -29292,7 +29196,7 @@
   "src/routes/RoutePrefetcher.tsx": 1,
   "src/routes/guards/ValidProductIdRoute.tsx": 1,
   "src/routes/lazy-pages.ts": 1,
-  "src/routes/public-routes.tsx": 2,
+  "src/routes/public-routes.tsx": 1,
   "src/routes/quote-routes.tsx": 1,
   "src/routes/tools-routes.tsx": 1,
   "src/services/authService.ts": 5,
@@ -29301,8 +29205,7 @@
   "src/services/freightQuoteService.ts": 1,
   "src/services/freightReadinessService.ts": 2,
   "src/services/freightSettingsService.ts": 5,
-  "src/services/magazineRecipientService.ts": 1,
-  "src/services/magazineService.ts": 11,
+  "src/services/magazineService.ts": 10,
   "src/services/magazineUserTemplatesService.ts": 1,
   "src/services/materialService.ts": 1,
   "src/services/orderService.ts": 1,
@@ -29326,7 +29229,7 @@
   "src/types/domain/simulator-wizard.ts": 4,
   "src/types/external-db.ts": 2,
   "src/types/gravacao.ts": 3,
-  "src/types/magazine.ts": 30,
+  "src/types/magazine.ts": 31,
   "src/types/mockup-approval.ts": 3,
   "src/types/product-catalog.ts": 35,
   "src/types/quote.ts": 8,
@@ -29515,7 +29418,6 @@
    "src/pages/collections/B2bCollectionDetailPage.tsx",
    "src/pages/collections/CollectionDetailPage.tsx",
    "src/pages/collections/CollectionsHubPage.tsx",
-   "src/pages/collections/PublicCollectionPage.tsx",
    "src/pages/dev/AlertDialogHarness.tsx",
    "src/pages/dev/CnpjFormHarness.tsx",
    "src/pages/dev/ColorSwatchesHarness.tsx",
@@ -29524,12 +29426,12 @@
    "src/pages/dev/MagazineRingHarness.tsx",
    "src/pages/dev/TabSkipHarness.tsx",
    "src/pages/dev/UndoToastHarness.tsx",
-   "src/pages/magazine/PublicMagazineView.tsx",
    "src/pages/products/CartsListPage.tsx",
    "src/pages/products/NoveltiesPage.tsx",
    "src/pages/products/ProductDetail.tsx",
    "src/pages/products/ProductMatchPage.tsx",
    "src/pages/products/ReplenishmentsPage.tsx",
+   "src/pages/public/LinkIndisponivelPage.tsx",
    "src/pages/system/ExternalDatabaseTest.tsx",
    "src/pages/system/RateLimitDashboardPage.tsx",
    "src/pages/system/SystemStatusPage.tsx",
@@ -29896,7 +29798,6 @@
    "src/hooks/kit-builder/useKitTemplates.ts",
    "src/hooks/kit-builder/useKitVariants.ts",
    "src/hooks/kit-builder/useSimilarKits.ts",
-   "src/hooks/kits/usePublicKit.ts",
    "src/hooks/mockup/useMockupAreaRetry.ts",
    "src/hooks/mockup/useMockupEntryParams.ts",
    "src/hooks/mockup/useMockupImageUrl.ts",
@@ -29995,7 +29896,6 @@
    "src/pages/collections/useCollectionsPageState.ts",
    "src/pages/filters/useFiltersSelectionMode.ts",
    "src/pages/kit-builder/useKitBuilderQuote.retry.ts",
-   "src/pages/magazine/components/MagazineRecipientActions.tsx",
    "src/pages/magazine/hooks/useBluePremiumTheme.ts",
    "src/pages/magazine/hooks/useInitialEditorStep.ts",
    "src/pages/magazine/hooks/useMagazineBookmarks.ts",
@@ -30015,7 +29915,6 @@
    "quotes-lifecycle"
   ],
   "servicos": [
-   "src/services/magazinePublicViewClient.ts",
    "src/services/magazineService.errors.ts",
    "src/services/notificationPreferenceService.ts",
    "src/services/productAvailabilityService.ts",

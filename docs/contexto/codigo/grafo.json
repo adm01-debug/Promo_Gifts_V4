@@ -1,36 +1,36 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3489,
- "arestas": 13759,
+ "nos": 3475,
+ "arestas": 13696,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 799
+   "importado_por": 794
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 692
+   "importado_por": 691
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 601
+   "importado_por": 599
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 579
+   "importado_por": 577
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 460
+   "importado_por": 459
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 357
+   "importado_por": 356
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 331
+   "importado_por": 329
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 308
+   "importado_por": 305
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -54,11 +54,11 @@
   },
   {
    "arquivo": "src/components/seo/PageSEO.tsx",
-   "importado_por": 170
+   "importado_por": 171
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 169
+   "importado_por": 166
   },
   {
    "arquivo": "src/hooks/products/index.ts",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
-   "importado_por": 137
+   "importado_por": 136
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -74,7 +74,7 @@
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 107
+   "importado_por": 106
   },
   {
    "arquivo": "src/types/product-catalog.ts",
@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 99
+   "importado_por": 98
   },
   {
    "arquivo": "src/components/ui/table.tsx",
@@ -114,11 +114,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 70
+   "importado_por": 69
   },
   {
    "arquivo": "src/types/magazine.ts",
-   "importado_por": 70
+   "importado_por": 66
   },
   {
    "arquivo": "src/types/stock.ts",
@@ -138,7 +138,7 @@
   },
   {
    "arquivo": "src/lib/format.ts",
-   "importado_por": 58
+   "importado_por": 57
   },
   {
    "arquivo": "src/utils/image-utils.ts",
@@ -162,7 +162,7 @@
   },
   {
    "arquivo": "src/components/ui/dropdown-menu.tsx",
-   "importado_por": 50
+   "importado_por": 49
   }
  ],
  "ciclos": {
@@ -598,6 +598,7 @@
   "src/components/admin/connections/ErrorDetailsDialog.tsx",
   "src/components/categories/CategorySidebarPanel.tsx",
   "src/components/categories/CategoryTreeNavigation.tsx",
+  "src/components/collections/ShareCollectionPublicDialog.tsx",
   "src/components/common/BulkActionsBar.tsx",
   "src/components/common/ImageWithFallback.tsx",
   "src/components/common/StatusTimeline.tsx",
@@ -619,19 +620,18 @@
   "src/components/products/ProductVariations.tsx",
   "src/components/products/RelatedProducts.tsx",
   "src/components/products/ZoomableGallery.tsx",
-  "src/components/products/customization/LocationCard.tsx",
-  "src/components/products/quick-view/QuickViewGallery.tsx"
+  "src/components/products/customization/LocationCard.tsx"
  ],
  "modulos_mais_acoplados": [
   {
    "modulo": "lib",
    "depende_de": 22,
-   "importado_por": 119
+   "importado_por": 117
   },
   {
    "modulo": "components/ui",
    "depende_de": 8,
-   "importado_por": 80
+   "importado_por": 79
   },
   {
    "modulo": "contexts",
@@ -641,7 +641,7 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 3,
-   "importado_por": 78
+   "importado_por": 77
   },
   {
    "modulo": "hooks/products",
@@ -666,7 +666,7 @@
   {
    "modulo": "components/products",
    "depende_de": 36,
-   "importado_por": 18
+   "importado_por": 17
   },
   {
    "modulo": "pages/admin",

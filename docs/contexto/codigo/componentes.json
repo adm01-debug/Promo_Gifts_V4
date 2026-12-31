@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1481,
- "orfaos": 130,
+ "total": 1473,
+ "orfaos": 131,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -423,10 +423,6 @@
   "SellerCartsPage": [
    "recovery/src-legacy/src/pages/SellerCartsPage.tsx",
    "src/pages/products/SellerCartsPage.tsx"
-  ],
-  "ShareKitDialog": [
-   "src/components/kit-library/ShareKitDialog.tsx",
-   "src/components/products/share/ShareKitDialog.tsx"
   ],
   "SimuladorWizard": [
    "recovery/src-legacy/src/pages/SimuladorWizard.tsx",
@@ -4603,7 +4599,7 @@
     "MockupCreditosPanel"
    ],
    "export_default": null,
-   "linhas": 433,
+   "linhas": 432,
    "dominio": "components/admin",
    "hooks_locais": [
     "useAjustarCreditoMockup",
@@ -8586,7 +8582,7 @@
     "CollectionDetailHeader"
    ],
    "export_default": null,
-   "linhas": 124,
+   "linhas": 114,
    "dominio": "components/collections",
    "hooks_locais": [],
    "tabelas": [],
@@ -8769,8 +8765,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
-   "orfao": false
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/components/collections/SortableProductItem.tsx",
@@ -10100,7 +10096,7 @@
     "FavoriteListsSidebar"
    ],
    "export_default": null,
-   "linhas": 210,
+   "linhas": 208,
    "dominio": "components/favorites",
    "hooks_locais": [],
    "tabelas": [],
@@ -10206,7 +10202,7 @@
     "FavoritesViewHeader"
    ],
    "export_default": null,
-   "linhas": 166,
+   "linhas": 161,
    "dominio": "components/favorites",
    "hooks_locais": [],
    "tabelas": [],
@@ -11869,7 +11865,7 @@
     "BoxSelector"
    ],
    "export_default": null,
-   "linhas": 1272,
+   "linhas": 1250,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12564,7 +12560,7 @@
     "KitCardData"
    ],
    "export_default": null,
-   "linhas": 362,
+   "linhas": 340,
    "dominio": "components/kit-library",
    "hooks_locais": [],
    "tabelas": [],
@@ -12669,22 +12665,6 @@
    "dominio": "components/kit-library",
    "hooks_locais": [],
    "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/kit-library/ShareKitDialog.tsx",
-   "exports": [
-    "ShareKitDialog"
-   ],
-   "export_default": null,
-   "linhas": 194,
-   "dominio": "components/kit-library",
-   "hooks_locais": [],
-   "tabelas": [
-    "kit_share_tokens"
-   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -15902,7 +15882,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -17959,7 +17939,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 169,
+   "usado_por": 170,
    "orfao": false
   },
   {
@@ -18794,7 +18774,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 43,
+   "usado_por": 42,
    "orfao": false
   },
   {
@@ -18841,7 +18821,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 601,
+   "usado_por": 599,
    "orfao": false
   },
   {
@@ -18876,7 +18856,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 794,
+   "usado_por": 789,
    "orfao": false
   },
   {
@@ -18910,7 +18890,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 460,
+   "usado_por": 459,
    "orfao": false
   },
   {
@@ -19100,7 +19080,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 166,
+   "usado_por": 163,
    "orfao": false
   },
   {
@@ -19155,7 +19135,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 49,
+   "usado_por": 48,
    "orfao": false
   },
   {
@@ -19259,7 +19239,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 331,
+   "usado_por": 329,
    "orfao": false
   },
   {
@@ -19404,7 +19384,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 99,
+   "usado_por": 98,
    "orfao": false
   },
   {
@@ -19468,7 +19448,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 27,
+   "usado_por": 26,
    "orfao": false
   },
   {
@@ -19537,7 +19517,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 308,
+   "usado_por": 305,
    "orfao": false
   },
   {
@@ -21800,7 +21780,7 @@
     "CollectionDetailPage"
    ],
    "export_default": "CollectionDetailPage",
-   "linhas": 735,
+   "linhas": 708,
    "dominio": "pages/collections",
    "hooks_locais": [
     "useCollectionsContext",
@@ -21873,7 +21853,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 0,
    "orfao": false
   },
   {
@@ -22099,7 +22079,7 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 524,
+   "linhas": 523,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useKitBoxSwapConfirm",
@@ -22119,7 +22099,7 @@
     "KitLibraryPage"
    ],
    "export_default": "KitLibraryPage",
-   "linhas": 777,
+   "linhas": 762,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useAuth",
@@ -22143,23 +22123,6 @@
    "linhas": 47,
    "dominio": "pages/kit-builder",
    "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/kits/PublicKitPage.tsx",
-   "exports": [
-    "PublicKitPage"
-   ],
-   "export_default": "PublicKitPage",
-   "linhas": 241,
-   "dominio": "pages/kits",
-   "hooks_locais": [
-    "useMarkKitViewed",
-    "usePublicKit"
-   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -22204,7 +22167,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 0,
    "orfao": false
   },
   {
@@ -22246,7 +22209,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -22260,7 +22223,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 0,
    "orfao": false
   },
   {
@@ -22274,52 +22237,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 9,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/magazine/components/MagazineRecipientActions.tsx",
-   "exports": [
-    "MagazinePublishedMenuItems"
-   ],
-   "export_default": null,
-   "linhas": 88,
-   "dominio": "pages/magazine",
-   "hooks_locais": [
-    "useMagazineRecipientDialogs"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-   "exports": [
-    "MagazineRecipientsDialog",
-    "RecipientsTarget"
-   ],
-   "export_default": null,
-   "linhas": 274,
-   "dominio": "pages/magazine",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-   "exports": [
-    "MagazineSendToClientDialog"
-   ],
-   "export_default": null,
-   "linhas": 187,
-   "dominio": "pages/magazine",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
+   "usado_por": 7,
    "orfao": false
   },
   {
@@ -22330,7 +22248,7 @@
     "MagazineStatsCardsError"
    ],
    "export_default": null,
-   "linhas": 207,
+   "linhas": 192,
    "dominio": "pages/magazine",
    "hooks_locais": [
     "useCountUp"
@@ -22361,34 +22279,6 @@
    ],
    "export_default": null,
    "linhas": 360,
-   "dominio": "pages/magazine",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/magazine/components/PublicMagazineToc.tsx",
-   "exports": [
-    "PublicMagazineToc"
-   ],
-   "export_default": null,
-   "linhas": 101,
-   "dominio": "pages/magazine",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
-   "exports": [
-    "PublicMagazineUnavailable"
-   ],
-   "export_default": null,
-   "linhas": 22,
    "dominio": "pages/magazine",
    "hooks_locais": [],
    "tabelas": [],
@@ -22715,7 +22605,7 @@
     "MagazineEditorPage"
    ],
    "export_default": "MagazineEditorPage",
-   "linhas": 874,
+   "linhas": 868,
    "dominio": "pages/magazine",
    "hooks_locais": [
     "useBluePremiumTheme",
@@ -22734,13 +22624,12 @@
     "MagazineListPage"
    ],
    "export_default": "MagazineListPage",
-   "linhas": 804,
+   "linhas": 766,
    "dominio": "pages/magazine",
    "hooks_locais": [
     "useAuth",
     "useBluePremiumTheme",
-    "useMagazineGoldImport",
-    "useMagazineRecipientDialogs"
+    "useMagazineGoldImport"
    ],
    "tabelas": [],
    "edges": [],
@@ -22753,39 +22642,7 @@
     "MagazinePrintPage"
    ],
    "export_default": "MagazinePrintPage",
-   "linhas": 149,
-   "dominio": "pages/magazine",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/magazine/PublicMagazineView.tsx",
-   "exports": [
-    "PublicMagazineView"
-   ],
-   "export_default": "PublicMagazineView",
-   "linhas": 645,
-   "dominio": "pages/magazine",
-   "hooks_locais": [
-    "useMagazineReaderState",
-    "usePageZoom",
-    "usePresentationMode"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 2,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/magazine/RecipientMagazineView.tsx",
-   "exports": [
-    "RecipientMagazineView"
-   ],
-   "export_default": "RecipientMagazineView",
-   "linhas": 115,
+   "linhas": 141,
    "dominio": "pages/magazine",
    "hooks_locais": [],
    "tabelas": [],
@@ -23129,7 +22986,7 @@
     "FavoritesPage"
    ],
    "export_default": "FavoritesPage",
-   "linhas": 894,
+   "linhas": 887,
    "dominio": "pages/products",
    "hooks_locais": [
     "useCatalogSelection",
@@ -23489,6 +23346,20 @@
    "export_default": "PromoFlixPlayground",
    "linhas": 135,
    "dominio": "pages",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/public/LinkIndisponivelPage.tsx",
+   "exports": [
+    "LinkIndisponivelPage"
+   ],
+   "export_default": "LinkIndisponivelPage",
+   "linhas": 22,
+   "dominio": "pages/public",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],

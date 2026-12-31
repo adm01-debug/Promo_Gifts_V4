@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 179,
+  "urls": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 226,
-  "lazy": 229
+  "itens_menu": 225,
+  "lazy": 225
  },
  "urls": [
   {
@@ -14247,27 +14247,6 @@
    "indice": false,
    "lazy": false,
    "tipo": "api",
-   "caminho": "/api/revista-abrir",
-   "componente": "revista-abrir",
-   "arquivo": "api/revista-abrir.ts",
-   "definida_em": "vercel/api",
-   "hooks": [],
-   "hooks_locais": [],
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 0
-  },
-  {
-   "protegida": false,
-   "wrappers": [],
-   "pai": null,
-   "indice": false,
-   "lazy": false,
-   "tipo": "api",
    "caminho": "/api/sitemap",
    "componente": "sitemap",
    "arquivo": "api/sitemap.ts",
@@ -17461,28 +17440,24 @@
    "wrappers": [],
    "pai": null,
    "indice": false,
-   "lazy": true,
+   "lazy": false,
    "tipo": "tela",
    "caminho": "/colecao-publica/:token",
-   "componente": "PublicCollectionPage",
-   "arquivo": "src/pages/collections/PublicCollectionPage.tsx",
+   "componente": "LinkIndisponivelPage",
+   "arquivo": "src/pages/public/LinkIndisponivelPage.tsx",
    "definida_em": "src/routes/public-routes.tsx",
    "redireciona": null,
    "hooks": [
-    "useEffect",
-    "usePublicCollection",
-    "useQuery"
+    "useEffect"
    ],
-   "hooks_locais": [
-    "usePublicCollection"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 1
   },
   {
    "protegida": false,
@@ -19011,7 +18986,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 545
+   "arquivos_puxados": 544
   },
   {
    "protegida": false,
@@ -26975,35 +26950,6 @@
    "arquivos_puxados": 0
   },
   {
-   "protegida": false,
-   "wrappers": [],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
-   "caminho": "/kit/:token",
-   "componente": "PublicKitPage",
-   "arquivo": "src/pages/kits/PublicKitPage.tsx",
-   "definida_em": "src/routes/public-routes.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useEffect",
-    "useMarkKitViewed",
-    "usePublicKit"
-   ],
-   "hooks_locais": [
-    "useMarkKitViewed",
-    "usePublicKit"
-   ],
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 16
-  },
-  {
    "protegida": true,
    "wrappers": [],
    "pai": null,
@@ -27107,7 +27053,6 @@
     "useIsScrolled",
     "useLocation",
     "useMagazineGoldImport",
-    "useMagazineRecipientDialogs",
     "useMediaQuery",
     "useMemo",
     "useNavigate",
@@ -27122,14 +27067,12 @@
     "useProfileRoles",
     "usePushNotifications",
     "useQuery",
-    "useQueryClient",
     "useReducedMotion",
     "useRef",
     "useScroll",
     "useScrollDirection",
     "useScrollLockFix",
     "useScrollProgress",
-    "useSearchParams",
     "useSearchStore",
     "useState",
     "useToast",
@@ -27149,7 +27092,6 @@
     "useIsMobile",
     "useIsScrolled",
     "useMagazineGoldImport",
-    "useMagazineRecipientDialogs",
     "useMediaQuery",
     "useNotifications",
     "useOnboarding",
@@ -27173,9 +27115,6 @@
     "categories",
     "frontend_telemetry",
     "magazine_items",
-    "magazine_recipient_links",
-    "magazine_recipient_open_network",
-    "magazine_recipient_opens",
     "magazines",
     "profiles",
     "system_kill_switches",
@@ -27194,9 +27133,6 @@
     "magazine_duplicate_v2",
     "magazine_publish_v2",
     "magazine_reactivate_v2",
-    "magazine_recipient_link_create",
-    "magazine_recipient_link_revoke",
-    "magazine_recipient_progress",
     "magazine_remove_items_v2",
     "magazine_reorder_items_v2",
     "magazine_restore_v2",
@@ -27206,8 +27142,7 @@
     "magazine_update_metadata_v2"
    ],
    "edges": [
-    "magazine-import-local",
-    "magazine-public-view"
+    "magazine-import-local"
    ],
    "canais_realtime": [
     "security-notifications:${crypto.randomUUID()}",
@@ -27225,7 +27160,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 118
+   "arquivos_puxados": 101
   },
   {
    "protegida": false,
@@ -27404,9 +27339,7 @@
     "magazine_update_metadata_v2",
     "record_platform_failure"
    ],
-   "edges": [
-    "magazine-public-view"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -27423,7 +27356,7 @@
     "spinbutton",
     "status"
    ],
-   "arquivos_puxados": 209
+   "arquivos_puxados": 208
   },
   {
    "protegida": false,
@@ -27442,7 +27375,6 @@
    "hooks": [
     "useEffect",
     "useMemo",
-    "useSearchParams",
     "useState"
    ],
    "hooks_locais": [],
@@ -27465,67 +27397,38 @@
     "magazine_update_item_v2",
     "magazine_update_metadata_v2"
    ],
-   "edges": [
-    "magazine-public-view"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "alert",
     "status"
    ],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
-   "wrappers": [
-    "MagazineErrorBoundary"
-   ],
+   "wrappers": [],
    "pai": null,
    "indice": false,
-   "lazy": true,
+   "lazy": false,
    "tipo": "tela",
    "caminho": "/magazine/print",
-   "componente": "MagazinePrintPage",
-   "arquivo": "src/pages/magazine/MagazinePrintPage.tsx",
+   "componente": "LinkIndisponivelPage",
+   "arquivo": "src/pages/public/LinkIndisponivelPage.tsx",
    "definida_em": "src/routes/public-routes.tsx",
    "redireciona": null,
    "hooks": [
-    "useEffect",
-    "useMemo",
-    "useSearchParams",
-    "useState"
+    "useEffect"
    ],
    "hooks_locais": [],
-   "tabelas": [
-    "magazine_items",
-    "magazines"
-   ],
-   "rpcs": [
-    "magazine_add_items_v2",
-    "magazine_archive_v2",
-    "magazine_create_v2",
-    "magazine_duplicate_v2",
-    "magazine_publish_v2",
-    "magazine_reactivate_v2",
-    "magazine_remove_items_v2",
-    "magazine_reorder_items_v2",
-    "magazine_restore_v2",
-    "magazine_soft_delete_v2",
-    "magazine_unpublish_v2",
-    "magazine_update_item_v2",
-    "magazine_update_metadata_v2"
-   ],
-   "edges": [
-    "magazine-public-view"
-   ],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "alert",
-    "status"
-   ],
-   "arquivos_puxados": 41
+   "papeis": [],
+   "arquivos_puxados": 1
   },
   {
    "protegida": false,
@@ -27601,9 +27504,7 @@
     "magazine_update_item_v2",
     "magazine_update_metadata_v2"
    ],
-   "edges": [
-    "magazine-public-view"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -27620,7 +27521,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 85
+   "arquivos_puxados": 84
   },
   {
    "protegida": false,
@@ -29134,7 +29035,6 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
-    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "profiles",
@@ -29164,7 +29064,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 125
+   "arquivos_puxados": 124
   },
   {
    "protegida": false,
@@ -39263,71 +39163,24 @@
    "wrappers": [],
    "pai": null,
    "indice": false,
-   "lazy": true,
+   "lazy": false,
    "tipo": "tela",
    "caminho": "/r/:code",
-   "componente": "RecipientMagazineView",
-   "arquivo": "src/pages/magazine/RecipientMagazineView.tsx",
+   "componente": "LinkIndisponivelPage",
+   "arquivo": "src/pages/public/LinkIndisponivelPage.tsx",
    "definida_em": "src/routes/public-routes.tsx",
    "redireciona": null,
    "hooks": [
-    "useCallback",
-    "useDeferredValue",
-    "useEffect",
-    "useMagazineReaderState",
-    "useMemo",
-    "useOverlayInteractivity",
-    "usePageZoom",
-    "usePresentationMode",
-    "useRef",
-    "useSearchParams",
-    "useState"
+    "useEffect"
    ],
-   "hooks_locais": [
-    "useMagazineReaderState",
-    "useOverlayInteractivity",
-    "usePageZoom",
-    "usePresentationMode"
-   ],
-   "tabelas": [
-    "magazine_items",
-    "magazine_recipient_links",
-    "magazine_recipient_open_network",
-    "magazine_recipient_opens",
-    "magazines"
-   ],
-   "rpcs": [
-    "magazine_add_items_v2",
-    "magazine_archive_v2",
-    "magazine_create_v2",
-    "magazine_duplicate_v2",
-    "magazine_publish_v2",
-    "magazine_reactivate_v2",
-    "magazine_recipient_link_create",
-    "magazine_recipient_link_revoke",
-    "magazine_recipient_progress",
-    "magazine_remove_items_v2",
-    "magazine_reorder_items_v2",
-    "magazine_restore_v2",
-    "magazine_soft_delete_v2",
-    "magazine_unpublish_v2",
-    "magazine_update_item_v2",
-    "magazine_update_metadata_v2"
-   ],
-   "edges": [
-    "magazine-public-view"
-   ],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "alertdialog",
-    "dialog",
-    "listbox",
-    "menu",
-    "progressbar",
-    "slider"
-   ],
-   "arquivos_puxados": 54
+   "papeis": [],
+   "arquivos_puxados": 1
   },
   {
    "protegida": false,
@@ -40888,65 +40741,24 @@
    "wrappers": [],
    "pai": null,
    "indice": false,
-   "lazy": true,
+   "lazy": false,
    "tipo": "tela",
    "caminho": "/revista-publica/:token",
-   "componente": "PublicMagazineView",
-   "arquivo": "src/pages/magazine/PublicMagazineView.tsx",
+   "componente": "LinkIndisponivelPage",
+   "arquivo": "src/pages/public/LinkIndisponivelPage.tsx",
    "definida_em": "src/routes/public-routes.tsx",
    "redireciona": null,
    "hooks": [
-    "useCallback",
-    "useDeferredValue",
-    "useEffect",
-    "useMagazineReaderState",
-    "useMemo",
-    "useOverlayInteractivity",
-    "usePageZoom",
-    "usePresentationMode",
-    "useRef",
-    "useSearchParams",
-    "useState"
+    "useEffect"
    ],
-   "hooks_locais": [
-    "useMagazineReaderState",
-    "useOverlayInteractivity",
-    "usePageZoom",
-    "usePresentationMode"
-   ],
-   "tabelas": [
-    "magazine_items",
-    "magazines"
-   ],
-   "rpcs": [
-    "magazine_add_items_v2",
-    "magazine_archive_v2",
-    "magazine_create_v2",
-    "magazine_duplicate_v2",
-    "magazine_publish_v2",
-    "magazine_reactivate_v2",
-    "magazine_remove_items_v2",
-    "magazine_reorder_items_v2",
-    "magazine_restore_v2",
-    "magazine_soft_delete_v2",
-    "magazine_unpublish_v2",
-    "magazine_update_item_v2",
-    "magazine_update_metadata_v2"
-   ],
-   "edges": [
-    "magazine-public-view"
-   ],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "alertdialog",
-    "dialog",
-    "listbox",
-    "menu",
-    "progressbar",
-    "slider"
-   ],
-   "arquivos_puxados": 52
+   "papeis": [],
+   "arquivos_puxados": 1
   },
   {
    "protegida": false,
@@ -44170,7 +43982,7 @@
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/collections/PublicCollectionPage.tsx"
+   "resolve_para": "src/pages/public/LinkIndisponivelPage.tsx"
   },
   {
    "rotulo": "Coleções",
@@ -44740,15 +44552,6 @@
    "resolve_para": null
   },
   {
-   "rotulo": "Kit publico por token",
-   "destino": "/kit/:token",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/kits/PublicKitPage.tsx"
-  },
-  {
    "rotulo": "Kit Templates · Métricas",
    "destino": "/admin/kit-templates/metricas",
    "grupo": null,
@@ -44818,7 +44621,7 @@
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/magazine/MagazinePrintPage.tsx"
+   "resolve_para": "src/pages/public/LinkIndisponivelPage.tsx"
   },
   {
    "rotulo": "Magazine · Print",
@@ -45385,7 +45188,7 @@
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/magazine/RecipientMagazineView.tsx"
+   "resolve_para": "src/pages/public/LinkIndisponivelPage.tsx"
   },
   {
    "rotulo": "Revista Publica",
@@ -45394,7 +45197,7 @@
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/magazine/PublicMagazineView.tsx"
+   "resolve_para": "src/pages/public/LinkIndisponivelPage.tsx"
   },
   {
    "rotulo": "Rls Denials",
@@ -45971,9 +45774,6 @@
   "ProductVisualSearchPanel": "src/components/admin/ProductVisualSearchPanel.tsx",
   "ProductsListingLatencyAlert": "src/components/admin/telemetry/ProductsListingLatencyAlert.tsx",
   "ProductsManager": "src/components/admin/ProductsManager.tsx",
-  "PublicCollectionPage": "src/pages/collections/PublicCollectionPage.tsx",
-  "PublicKitPage": "src/pages/kits/PublicKitPage.tsx",
-  "PublicMagazineView": "src/pages/magazine/PublicMagazineView.tsx",
   "QAPage": "src/pages/QAPage.tsx",
   "QuickQuoteFAB": "src/components/quotes/QuickQuoteFAB.tsx",
   "QuoteBuilderHandoffCard": "src/components/admin/telemetry/QuoteBuilderHandoffCard.tsx",
@@ -45985,7 +45785,6 @@
   "QuotesListPage": "src/pages/quotes/QuotesListPage.tsx",
   "RamosAtividadeManager": "src/components/admin/ramos-atividade/index.ts",
   "RateLimitDashboard": "src/pages/system/RateLimitDashboardPage.tsx",
-  "RecipientMagazineView": "src/pages/magazine/RecipientMagazineView.tsx",
   "RecurringErrorsCard": "src/components/admin/telemetry/RecurringErrorsCard.tsx",
   "RegressionGuardrailBanner": "src/components/admin/telemetry/RegressionGuardrailBanner.tsx",
   "ReplenishmentsPage": "src/pages/products/ReplenishmentsPage.tsx",

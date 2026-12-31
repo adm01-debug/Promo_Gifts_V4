@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f5016fad18ffefdf6b39843aff61de5c7b3dd396",
+  "sha": "e9acbfb7e52adf2a159afd186e415b2a1a2ac29b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 00:55 UTC",
-  "files_total": 13348,
-  "code_files": 11016,
-  "code_lines": 1576607
+  "generated_at": "2026-12-31 02:37 UTC",
+  "files_total": 13324,
+  "code_files": 10992,
+  "code_lines": 1570901
  },
  "version": "1.3.2",
- "facts_hash": "dc53b827ccc30d84",
+ "facts_hash": "9a9821d3cae19d76",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,8 +1216,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4303,
-   ".ts": 3750,
-   ".tsx": 2452,
+   ".ts": 3737,
+   ".tsx": 2441,
    ".mjs": 478,
    ".py": 34,
    ".js": 7
@@ -182490,7 +182490,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 330
+    "deps_count": 329
    },
    {
     "path": "",
@@ -183379,7 +183379,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 201
+    "deps_count": 200
    },
    {
     "path": "",
@@ -189410,7 +189410,7 @@
    },
    {
     "path": "/colecao-publica/:token",
-    "component": "PublicCollectionPage",
+    "component": "LinkIndisponivelPage",
     "guard": "",
     "roles": [],
     "file": "src/routes/public-routes.tsx"
@@ -189654,20 +189654,6 @@
     "file": "src/routes/tools-routes.tsx"
    },
    {
-    "path": "/kit/:token",
-    "component": "PublicKitPage",
-    "guard": "",
-    "roles": [],
-    "file": "src/pages/kits/__tests__/PublicKitPage.test.tsx"
-   },
-   {
-    "path": "/kit/:token",
-    "component": "PublicKitPage",
-    "guard": "",
-    "roles": [],
-    "file": "src/routes/public-routes.tsx"
-   },
-   {
     "path": "/login",
     "component": "Login",
     "guard": "",
@@ -189760,7 +189746,7 @@
    },
    {
     "path": "/magazine/print",
-    "component": "MagazineErrorBoundary",
+    "component": "LinkIndisponivelPage",
     "guard": "",
     "roles": [],
     "file": "src/routes/public-routes.tsx"
@@ -190117,17 +190103,10 @@
    },
    {
     "path": "/r/:code",
-    "component": "RecipientMagazineView",
+    "component": "LinkIndisponivelPage",
     "guard": "",
     "roles": [],
     "file": "src/routes/public-routes.tsx"
-   },
-   {
-    "path": "/r/:code",
-    "component": "RecipientMagazineView",
-    "guard": "",
-    "roles": [],
-    "file": "tests/magazine/magazine-recipient-link.test.tsx"
    },
    {
     "path": "/raio-x",
@@ -190152,7 +190131,7 @@
    },
    {
     "path": "/revista-publica/:token",
-    "component": "PublicMagazineView",
+    "component": "LinkIndisponivelPage",
     "guard": "",
     "roles": [],
     "file": "src/routes/public-routes.tsx"
@@ -190558,7 +190537,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2064,
+  "components_count": 2057,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -193681,14 +193660,6 @@
     "file": "src/hooks/kit-builder/useTemplateSnapshot.ts"
    },
    {
-    "name": "usePublicKit",
-    "file": "src/hooks/kits/usePublicKit.ts"
-   },
-   {
-    "name": "useMarkKitViewed",
-    "file": "src/hooks/kits/usePublicKit.ts"
-   },
-   {
     "name": "useConsentGate",
     "file": "src/hooks/legal/useConsentGate.ts"
    },
@@ -195041,10 +195012,6 @@
     "file": "src/pages/kit-builder/useKitBuilderQuote.ts"
    },
    {
-    "name": "useMagazineRecipientDialogs",
-    "file": "src/pages/magazine/components/MagazineRecipientActions.tsx"
-   },
-   {
     "name": "useBluePremiumTheme",
     "file": "src/pages/magazine/hooks/useBluePremiumTheme.ts"
    },
@@ -195059,10 +195026,6 @@
    {
     "name": "useMagazineGoldImport",
     "file": "src/pages/magazine/hooks/useMagazineGoldImport.ts"
-   },
-   {
-    "name": "useMagazineReaderState",
-    "file": "src/pages/magazine/hooks/useMagazineReaderState.ts"
    },
    {
     "name": "useMagazineUserTemplates",
@@ -195539,18 +195502,16 @@
   },
   {
    "module": "api",
-   "files": 5,
-   "lines": 848,
+   "files": 4,
+   "lines": 659,
    "tables": [],
    "exports": [
     "health.ts: handler",
     "monitoring.ts: config, readEnvelope, resolveUpstream, handler, async",
     "ready.ts: handler, async",
-    "revista-abrir.ts: DeviceType, ParsedUserAgent, parseUserAgent, handler, async",
     "sitemap.ts: handler, async"
    ],
    "docs": [
-    "revista-abrir.ts: POST /api/revista-abrir — registra a abertura de um link de revista por cliente. Por que passa pela Vercel: só aqui chegam a cidade/UF/país do leitor (cabeçalhos x-vercel-ip-*) e o IP real. O navegador chama esta rota; ela repassa para a RPC pública `magazine_recipient_open` (migration 2026122315000 …",
     "sitemap.ts: api/sitemap.ts — Sitemap XML Dinâmico Vercel Serverless Function que gera sitemap.xml completo a partir do RPC público restrito get_sitemap_public no Supabase. URL pública: https://www.promogifts.com.br/sitemap.xml Cache: 12h (stale-while-revalidate: 24h) — Google reindexação diária Pré-requisito: v …"
    ],
    "deps": [
@@ -195561,7 +195522,6 @@
     "api/health.ts",
     "api/monitoring.ts",
     "api/ready.ts",
-    "api/revista-abrir.ts",
     "api/sitemap.ts"
    ]
   },
@@ -195684,8 +195644,8 @@
   },
   {
    "module": "e2e",
-   "files": 644,
-   "lines": 78643,
+   "files": 641,
+   "lines": 77977,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -196407,8 +196367,8 @@
   },
   {
    "module": "src/components",
-   "files": 1777,
-   "lines": 334983,
+   "files": 1775,
+   "lines": 334566,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -196434,7 +196394,6 @@
     "inbound_webhook_events",
     "integration_credentials",
     "ip_access_control",
-    "kit_share_tokens",
     "login_attempts",
     "magic_up_generations",
     "mcp_access_violations",
@@ -196769,8 +196728,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 760,
-   "lines": 123428,
+   "files": 759,
+   "lines": 123237,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -197135,8 +197094,8 @@
   },
   {
    "module": "src/lib",
-   "files": 578,
-   "lines": 83462,
+   "files": 576,
+   "lines": 83314,
    "tables": [
     "...",
     "categories",
@@ -197348,8 +197307,8 @@
   },
   {
    "module": "src/pages",
-   "files": 498,
-   "lines": 105280,
+   "files": 489,
+   "lines": 102337,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -197361,7 +197320,6 @@
     "kit_quote_requests",
     "kit_templates",
     "login_attempts",
-    "magazine_reader_state",
     "optimization_queue_runs",
     "ownership_audit_reports",
     "permissions",
@@ -197554,8 +197512,8 @@
   },
   {
    "module": "src/routes",
-   "files": 19,
-   "lines": 1869,
+   "files": 18,
+   "lines": 1770,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -197573,8 +197531,7 @@
    ],
    "docs": [
     "lazy-pages.ts: Centralized lazy-loaded page imports. All page components are loaded via lazyWithRetry for code-splitting and resilient fetch retry on network failures. Organized by area for navigability.",
-    "kit-publico-public.integration.test.tsx: Prova que `/kit/:token` é uma rota PÚBLICA (não exige login). `kit_share_tokens` existia em produção com schema completo, policy de vendedor e três gatilhos, mas nenhuma rota consumia o token: todo link gerado caía em página não encontrada, e `src/lib/rbac/route-matrix.public.ts` declarava `/kit/:to …",
-    "magazine-print-public.integration.test.tsx: Prova que `/magazine/print` é uma rota PÚBLICA (não exige login). ACH-046: o link de impressão gerado em PublicMagazineView abre `/magazine/print?token=…`. Se a rota ficar dentro do ProtectedRoute, o cliente anônimo é redirecionado para /auth e não imprime o catálogo. Este teste trava a rota em `pub …",
+    "links-publicos-encerrados.integration.test.tsx: Revista e coleção não abrem mais por link público: cada endereço antigo mostra o aviso, sem login e sem consultar nada.",
     "quote-templates-route.integration.test.tsx: Integração da rota `/orcamentos/templates`. Prova que: 1. a rota monta a PÁGINA real de templates (não mais o `<Navigate>` de aposentadoria que apontava para `/orcamentos`); 2. o usuário CHEGA lá pela UI: o botão \"Templates\" do header da lista de orçamentos navega para a rota e a página renderiza. R …"
    ],
    "deps": [
@@ -197583,6 +197540,7 @@
     "node:fs",
     "nprogress",
     "react",
+    "react-helmet-async",
     "react-router-dom",
     "vitest"
    ],
@@ -197607,8 +197565,7 @@
     "src/routes/public-routes.tsx",
     "src/routes/quote-routes.tsx",
     "src/routes/tools-routes.tsx",
-    "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-    "src/routes/__tests__/magazine-print-public.integration.test.tsx",
+    "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx",
     "src/routes/__tests__/quote-templates-route.integration.test.tsx",
     "src/routes/guards/ValidProductIdRoute.test.tsx",
     "src/routes/guards/ValidProductIdRoute.tsx",
@@ -197617,17 +197574,14 @@
   },
   {
    "module": "src/services",
-   "files": 58,
-   "lines": 9196,
+   "files": 55,
+   "lines": 8603,
    "tables": [
     "business_calendar",
     "consent_logs",
     "freight_settings",
     "frontend_telemetry",
     "magazine_items",
-    "magazine_recipient_links",
-    "magazine_recipient_open_network",
-    "magazine_recipient_opens",
     "magazine_templates",
     "magazines",
     "order_items",
@@ -197657,8 +197611,6 @@
     "freightQuoteService.ts: FreightQuoteFailureReason, FreightQuoteFailure, FreightQuoteOutcome, motivoDoStatus, failureDoErro, requestFreightQuote",
     "freightReadinessService.ts: FreightReadinessError, FREIGHT_READINESS_SELECT, FreightReadinessProduct, fetchActiveProductsForFreight, fetchSupplierNames",
     "freightSettingsService.ts: FreightSettingsRow, MultiPersonalizationRule, FreightSettingsWrite, FreightSettingsPatch, FreightSettingsErrorReason, FreightSettingsError",
-    "magazinePublicViewClient.ts: PublicViewPayload, callPublicView",
-    "magazineRecipientService.ts: MagazineRecipientLink, MagazineRecipientOpen, MagazineRecipientContact, CreatedRecipientLink, RECIPIENT_VANITY_DOMAIN, buildRecipientUrl",
     "magazineService.errors.ts: MagazineMutationError, mutationError",
     "magazineService.ts: MagazineMetadataPatch, productToSnapshot, magazineService",
     "magazineUserTemplatesService.ts: USER_TEMPLATE_NAME_MAX, MagazineUserTemplate, MagazineUserTemplateError, pickTemplateBranding, pickTemplateContent, magazineUserTemplatesService",
@@ -197684,9 +197636,9 @@
     "businessCalendarService.ts: Feriados do prazo de produção (`public.business_calendar`). Regras do banco (migration 20261120041000): - `day` é a chave primária: a mesma data não entra duas vezes (23505). - Leitura para qualquer autenticado; escrita só para admin. A RLS nega INSERT com erro e UPDATE/DELETE em silêncio (0 linhas) …",
     "freightQuoteService.ts: Cotação de frete Promo -> Loggi (etapas 81 e 82 do plano de frete). O pedido sai no formato de `docs/frete/contrato-cotacao-loggi.md` e a resposta é validada contra o mesmo contrato antes de chegar na tela: sem isso, uma mudança de formato no lado Loggi viraria preço `undefined` na tabela de opções. …",
     "freightSettingsService.ts: Parâmetros globais do frete (`public.freight_settings`) — linha única. A tabela é um singleton com chave booleana travada em `true` (migration 20261119213100_create_freight_settings.sql) e só tem policy de SELECT e de UPDATE. Por isso salvar é sempre `update(...).eq('id', true)`: `upsert` e `insert` …",
-    "magazineRecipientService.ts: Link da revista por cliente (contato do CRM) — criação, listagem de aberturas, revogação e o lado público (abertura via /api/revista-abrir + progresso de página). Banco: migration 20261223180000_revista_link_por_cliente.sql (aplicada em produção fora do fluxo do workflow; conferida em 2026-12-14 — v …",
     "magazineUserTemplatesService.ts: magazineUserTemplatesService — templates PESSOAIS de revista (tabela `magazine_templates`). O vendedor salva a configuração de uma revista (template base + cores + textos/opções de conteúdo) e reaproveita em revistas novas; pode compartilhar com a organização. Escrita direta é o desenho aceito: as 4 …",
-    "productAvailabilityService.ts: Lê quais produtos do carrinho estão fora de linha (`products.is_active = false`). Lê a tabela-base porque as views do catálogo não garantem o campo. Em erro lança: o chamador avisa o vendedor e segue — bloquear a venda por falha de leitura seria pior do que orçar com um produto que pode estar inativ …"
+    "productAvailabilityService.ts: Lê quais produtos do carrinho estão fora de linha (`products.is_active = false`). Lê a tabela-base porque as views do catálogo não garantem o campo. Em erro lança: o chamador avisa o vendedor e segue — bloquear a venda por falha de leitura seria pior do que orçar com um produto que pode estar inativ …",
+    "productShipsSeparatelyService.ts: Lê `products.ships_separately` direto da tabela-base. O formulário de produto carrega o cadastro por `v_products_public`, que não expõe esta coluna. Sem esta leitura, o formulário abriria sempre com \"Não mistura\" desligado e, ao salvar, apagaria a marcação em silêncio. Em erro lança: assumir `false` …"
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -197708,8 +197660,6 @@
     "src/services/freightQuoteService.ts",
     "src/services/freightReadinessService.ts",
     "src/services/freightSettingsService.ts",
-    "src/services/magazinePublicViewClient.ts",
-    "src/services/magazineRecipientService.ts",
     "src/services/magazineService.errors.ts",
     "src/services/magazineService.ts",
     "src/services/magazineUserTemplatesService.ts",
@@ -197737,7 +197687,6 @@
     "src/services/__tests__/freightReadinessService.test.ts",
     "src/services/__tests__/freightSettingsService.test.ts",
     "src/services/__tests__/magazineAddProductsUnique.test.ts",
-    "src/services/__tests__/magazineEdgeContract.test.ts",
     "src/services/__tests__/magazineListPagination.test.ts",
     "src/services/__tests__/magazinePublish.fuzz.test.ts",
     "src/services/__tests__/magazinePublishTrigger.test.ts",
@@ -197838,7 +197787,7 @@
   {
    "module": "src/tests",
    "files": 36,
-   "lines": 5866,
+   "lines": 5844,
    "tables": [
     "products",
     "v_products_public",
@@ -197920,7 +197869,7 @@
   {
    "module": "src/types",
    "files": 30,
-   "lines": 4902,
+   "lines": 4894,
    "tables": [],
    "exports": [
     "advancedFilters.ts: ColorOption, CategoryOption, TechniqueOption, SupplierOption, MaterialOption, StockFilterOption",
@@ -198692,8 +198641,8 @@
   },
   {
    "module": "tests",
-   "files": 1252,
-   "lines": 198751,
+   "files": 1250,
+   "lines": 198321,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -198880,7 +198829,6 @@
     "tests/api/vercel-health-ready.test.ts",
     "tests/api/vercel-monitoring-tunnel.http.test.ts",
     "tests/api/vercel-monitoring-tunnel.test.ts",
-    "tests/api/vercel-revista-abrir.test.ts",
     "tests/api/vercel-sitemap.test.ts",
     "tests/audit/kit-maker-plan-review.test.tsx",
     "tests/compare/compare-table-rings.test.tsx",
@@ -198898,7 +198846,8 @@
     "tests/components/DevOnlyBridgeOverlay.test.tsx",
     "tests/components/DevRoute.test.tsx",
     "tests/components/FavoritePresentationLauncher.legacy-compat.test.tsx",
-    "tests/components/IntelligenceBadges.legacy-compat.test.tsx"
+    "tests/components/IntelligenceBadges.legacy-compat.test.tsx",
+    "tests/components/KitComposition.test.tsx"
    ]
   }
  ],
@@ -200043,14 +199992,6 @@
      "src/pages/kit-builder/useKitBuilderQuote.ts"
     ]
    },
-   "kit_share_tokens": {
-    "select": [
-     "src/components/kit-library/ShareKitDialog.tsx"
-    ],
-    "ref": [
-     "src/components/kit-library/ShareKitDialog.tsx"
-    ]
-   },
    "kit_templates": {
     "select": [
      "recovery/src-legacy/src/hooks/useAdminKitTemplates.ts",
@@ -200124,27 +200065,6 @@
    "magazine_items": {
     "select": [
      "src/services/magazineService.ts"
-    ]
-   },
-   "magazine_reader_state": {
-    "ref": [
-     "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-     "src/pages/magazine/hooks/useMagazineReaderState.ts"
-    ]
-   },
-   "magazine_recipient_links": {
-    "select": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   "magazine_recipient_open_network": {
-    "select": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   "magazine_recipient_opens": {
-    "select": [
-     "src/services/magazineRecipientService.ts"
     ]
    },
    "magazine_templates": {
@@ -202666,12 +202586,6 @@
     "quote_id",
     "request_id"
    ],
-   "kit_share_tokens": [
-    "expires_at",
-    "kit_id",
-    "status",
-    "token"
-   ],
    "kit_templates": [
     "category",
     "color",
@@ -202702,17 +202616,6 @@
     "verified"
    ],
    "magazine_items": [
-    "magazine_id"
-   ],
-   "magazine_recipient_links": [
-    "magazine_id"
-   ],
-   "magazine_recipient_open_network": [
-    "ip",
-    "open_id",
-    "user_agent"
-   ],
-   "magazine_recipient_opens": [
     "magazine_id"
    ],
    "magazine_templates": [
@@ -205355,9 +205258,6 @@
    "VITE_PUBLIC_URL": [
     "src/components/seo/PageSEO.tsx"
    ],
-   "VITE_REVISTA_LINK_SUBDOMINIO": [
-    "src/services/magazineRecipientService.ts"
-   ],
    "VITE_SENTRY_DSN": [
     "scripts/observability-check.mjs",
     "src/lib/sentry.ts"
@@ -205397,7 +205297,6 @@
    ],
    "VITE_SUPABASE_PUBLISHABLE_KEY": [
     "api/ready.ts",
-    "api/revista-abrir.ts",
     "api/sitemap.ts",
     "e2e/flows/04c9-discount-approval-pagination-asc.spec.ts",
     "e2e/flows/04cb-discount-approval-idempotency-db.spec.ts",
@@ -205423,7 +205322,6 @@
     "scripts/maintenance/maintenance.unit.mjs",
     "src/integrations/supabase/client.ts",
     "src/lib/env/supabase-placeholder.ts",
-    "src/services/magazinePublicViewClient.ts",
     "supabase/functions/crm-db-bridge/breaker-status.test.ts",
     "supabase/functions/crm-db-bridge/creds_health.test.ts",
     "supabase/functions/crm-db-bridge/diag.test.ts",
@@ -205445,7 +205343,6 @@
    ],
    "VITE_SUPABASE_URL": [
     "api/ready.ts",
-    "api/revista-abrir.ts",
     "api/sitemap.ts",
     "e2e/flows/20-all-features-smoke.spec.ts",
     "e2e/flows/22-google-oauth-smoke.spec.ts",
@@ -205475,8 +205372,6 @@
     "src/integrations/supabase/client.ts",
     "src/lib/env/supabase-placeholder.ts",
     "src/pages/magazine/hooks/useMagazineGoldImport.ts",
-    "src/pages/magazine/hooks/useMagazineReaderState.ts",
-    "src/services/magazinePublicViewClient.ts",
     "src/services/ramoAtividadeService.ts",
     "src/utils/imageProxy.ts",
     "supabase/functions/crm-db-bridge/breaker-status.test.ts",
@@ -205490,7 +205385,6 @@
     "supabase/functions/secrets-manager/list-contract.test.ts",
     "supabase/functions/tests/mcp-keys-step-up_test.ts",
     "supabase/functions/tests/step-up-role-revocation_test.ts",
-    "tests/api/vercel-revista-abrir.test.ts",
     "tests/rls/live-rls.test.ts",
     "tests/rls/no-empty-rls-policies.test.ts",
     "tests/rls/owner-only-tables-rls.test.ts",
@@ -206098,15 +205992,6 @@
    ],
    "magazine_reactivate_v2": [
     "src/services/magazineService.ts"
-   ],
-   "magazine_recipient_link_create": [
-    "src/services/magazineRecipientService.ts"
-   ],
-   "magazine_recipient_link_revoke": [
-    "src/services/magazineRecipientService.ts"
-   ],
-   "magazine_recipient_progress": [
-    "src/services/magazineRecipientService.ts"
    ],
    "magazine_remove_items_v2": [
     "src/services/magazineService.ts"
@@ -207122,9 +207007,6 @@
    "ghost_table",
    "issuer_companies",
    "literal",
-   "magazine_recipient_links",
-   "magazine_recipient_open_network",
-   "magazine_recipient_opens",
    "messages",
    "payments",
    "pg_class",
@@ -207306,6 +207188,7 @@
    "kit_component_variant_skus",
    "kit_ficha_session_log",
    "kit_save_requests",
+   "kit_share_tokens",
    "kit_typical_dims",
    "magazine_duplicate_requests",
    "magazine_public_reactions",
@@ -207320,6 +207203,7 @@
    "magazine_public_view_events_2027_02",
    "magazine_public_view_events_2027_03",
    "magazine_public_view_events_default",
+   "magazine_reader_state",
    "magazine_templates_catalog",
    "magazine_view_rollup_watermark",
    "magic_up_comments",
@@ -211319,11 +211203,6 @@
     "values": "bom | atencao | sem_dados"
    },
    {
-    "file": "api/revista-abrir.ts",
-    "name": "DeviceType",
-    "values": "celular | tablet | computador | desconhecido"
-   },
-   {
     "file": "recovery/src-legacy/src/hooks/useAiRouter.ts",
     "name": "AiApiFormat",
     "values": "openai_compatible | anthropic_native | google_native | custom"
@@ -212667,11 +212546,6 @@
     "file": "src/lib/kit-builder/box-recommendations.ts",
     "name": "BoxRecommendationStatus",
     "values": "compatible | incompatible | inconclusive"
-   },
-   {
-    "file": "src/lib/kit-builder/commercial-inquiry.ts",
-    "name": "CommercialInquiryReason",
-    "values": "custom | no-boxes-available | no-compatible-box"
    },
    {
     "file": "src/lib/kit-builder/guide-content.ts",
@@ -217200,10 +217074,6 @@
     "msg": ", issue };\n    // Sem caixa ou sem itens não há o que medir: a checagem física fica pendente.\n    if (category === "
    },
    {
-    "file": "src/components/kit-library/ShareKitDialog.tsx",
-    "msg": "Não foi possível copiar. Selecione o link e copie manualmente."
-   },
-   {
     "file": "src/components/layout/DevRoute.tsx",
     "msg": "Acesso restrito"
    },
@@ -219648,10 +219518,6 @@
     "msg": "\n            className="
    },
    {
-    "file": "src/pages/magazine/MagazinePrintPage.tsx",
-    "msg": "Leitura pública indisponível"
-   },
-   {
     "file": "src/pages/magazine/editorPersistence.ts",
     "msg": "A conexão foi interrompida após a operação. A versão mais recente foi carregada; revise antes de tentar novamente."
    },
@@ -219677,15 +219543,11 @@
    },
    {
     "file": "src/pages/magazine/useMagazinePublish.ts",
-    "msg": "Falha ao publicar a revista."
+    "msg": "Falha ao finalizar a revista."
    },
    {
     "file": "src/pages/magazine/useMagazinePublish.ts",
-    "msg": "Não é possível publicar ainda."
-   },
-   {
-    "file": "src/pages/magazine/useMagazinePublish.ts",
-    "msg": "Revista publicada, mas sem link público."
+    "msg": "Não é possível finalizar ainda."
    },
    {
     "file": "src/pages/magazine/components/MagazineClientPicker.tsx",
@@ -219694,22 +219556,6 @@
    {
     "file": "src/pages/magazine/components/MagazineErrorBoundary.tsx",
     "msg": "\n        aria-live="
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-    "msg": "Não foi possível copiar o link."
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-    "msg": "Não foi possível desativar este link."
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-    "msg": "Não foi possível copiar. Selecione o link e copie manualmente."
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-    "msg": "O navegador bloqueou a abertura do WhatsApp. Copie o link."
    },
    {
     "file": "src/pages/magazine/components/SaveAsTemplateDialog.tsx",
@@ -220002,10 +219848,6 @@
    {
     "file": "src/services/freightSettingsService.ts",
     "msg": "unknown"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "msg": "Resposta inválida ao gerar o link."
    },
    {
     "file": "src/services/magazineService.ts",
@@ -224692,10 +224534,6 @@
     "text": "Revisar a personalização não pode exigir o nome do kit nem o preço dos"
    },
    {
-    "file": "src/hooks/kits/usePublicKit.ts",
-    "text": "Silencioso de propósito: o cliente não pode ver erro de telemetria."
-   },
-   {
     "file": "src/hooks/mockup/mockupGenerationService.ts",
     "text": "T8 FIX: limit to 200 records (invalid `limit` falls back to it) to prevent unbounded payload."
    },
@@ -226580,10 +226418,6 @@
     "text": "* Como o mesmo produto pode estar em várias composições, a regra aplicada é a"
    },
    {
-    "file": "src/lib/kit-builder/commercial-inquiry.ts",
-    "text": "* Antes, \"Falar com o comercial\" no passo de caixa apenas navegava para"
-   },
-   {
     "file": "src/lib/kit-builder/dimension-input.ts",
     "text": "preservado, o valor enviado ao preço continua dentro do máximo da técnica e o"
    },
@@ -227641,15 +227475,7 @@
    },
    {
     "file": "src/pages/magazine/useMagazinePublish.ts",
-    "text": "misturando 5 caminhos de UX (validação, exceção, RLS silent-fail, sucesso"
-   },
-   {
-    "file": "src/pages/magazine/useMagazinePublish.ts",
     "text": "U4 — publishFn resolve null → toast.error (RLS/permissão)."
-   },
-   {
-    "file": "src/pages/magazine/useMagazinePublish.ts",
-    "text": "Injetável para simular ausência de clipboard / permissão negada."
    },
    {
     "file": "src/pages/magazine/components/MagazineCardThumbnail.tsx",
@@ -227706,10 +227532,6 @@
    {
     "file": "src/pages/magazine/hooks/useMagazineGoldImport.ts",
     "text": "body não-JSON — segue com header apenas */"
-   },
-   {
-    "file": "src/pages/magazine/hooks/useMagazineReaderState.ts",
-    "text": "A edge recusa GET desde E090 (\"fingerprint não deve trafegar em query"
    },
    {
     "file": "src/pages/magazine/templates-gallery/mockMagazine.ts",
@@ -253452,11 +253274,6 @@
     "value": "3"
    },
    {
-    "file": "api/revista-abrir.ts",
-    "name": "TIMEOUT_MS",
-    "value": "5"
-   },
-   {
     "file": "api/sitemap.ts",
     "name": "PAGE_SIZE",
     "value": "1000"
@@ -256972,11 +256789,6 @@
     "value": "48"
    },
    {
-    "file": "src/pages/magazine/RecipientMagazineView.tsx",
-    "name": "PROGRESS_DEBOUNCE_MS",
-    "value": "1"
-   },
-   {
     "file": "src/pages/magazine/editorRecovery.ts",
     "name": "MAX_AGE_MS",
     "value": "7"
@@ -257047,11 +256859,6 @@
     "value": "50"
    },
    {
-    "file": "src/pages/magazine/components/MagazineRecipientActions.tsx",
-    "name": "WHO_PARAM",
-    "value": "'quem-abriu'"
-   },
-   {
     "file": "src/pages/magazine/components/VariantColorSelect.tsx",
     "name": "NONE",
     "value": "'__none__'"
@@ -257095,21 +256902,6 @@
     "file": "src/pages/magazine/hooks/useMagazineGoldImport.ts",
     "name": "IMPORT_BATCH_SIZE",
     "value": "200"
-   },
-   {
-    "file": "src/pages/magazine/hooks/useMagazineReaderState.ts",
-    "name": "DEBOUNCE_MS",
-    "value": "600"
-   },
-   {
-    "file": "src/pages/magazine/hooks/useMagazineReaderState.ts",
-    "name": "MAX_BOOKMARKS",
-    "value": "500"
-   },
-   {
-    "file": "src/pages/magazine/hooks/useMagazineReaderState.ts",
-    "name": "REMOTE_TIMEOUT_MS",
-    "value": "4000"
    },
    {
     "file": "src/pages/magazine/templates-gallery/TemplatePreviewDialog.tsx",
@@ -257245,11 +257037,6 @@
     "file": "src/services/freightReadinessService.ts",
     "name": "PAGE_SIZE",
     "value": "1000"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "name": "RECIPIENT_VANITY_DOMAIN",
-    "value": "'promogifts.com.br'"
    },
    {
     "file": "src/services/magazineService.ts",
@@ -258276,60 +258063,6 @@
     "file": "api/ready.ts",
     "field": "status",
     "value": "ok",
-    "kind": "compara"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "method_not_allowed",
-    "kind": "escreve"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "invalid",
-    "kind": "escreve"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "not_configured",
-    "kind": "escreve"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "upstream_error",
-    "kind": "escreve"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "invalid",
-    "kind": "escreve"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "ok",
-    "kind": "escreve"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "string",
-    "kind": "compara"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "ok",
-    "kind": "compara"
-   },
-   {
-    "file": "api/revista-abrir.ts",
-    "field": "status",
-    "value": "unavailable",
     "kind": "compara"
    },
    {
@@ -262281,12 +262014,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/kit-library/ShareKitDialog.tsx",
-    "field": "status",
-    "value": "active",
-    "kind": "filtra"
-   },
-   {
     "file": "src/components/layout/SidebarReorganized.tsx",
     "field": "status",
     "value": "pending",
@@ -265149,12 +264876,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/hooks/kits/usePublicKit.ts",
-    "field": "status",
-    "value": "active",
-    "kind": "compara"
-   },
-   {
     "file": "src/hooks/mockup/mockupGenerationService.ts",
     "field": "status",
     "value": "fulfilled",
@@ -267707,12 +267428,6 @@
    {
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.ts",
-    "field": "role",
     "value": "authenticated",
     "kind": "escreve"
    },
@@ -268141,12 +267856,6 @@
     "field": "role",
     "value": "dev",
     "kind": "escreve"
-   },
-   {
-    "file": "src/lib/security/magazine-guard.ts",
-    "field": "status",
-    "value": "published",
-    "kind": "compara"
    },
    {
     "file": "src/lib/system/pipeline-observability.ts",
@@ -269007,18 +268716,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/pages/magazine/PublicMagazineView.tsx",
-    "field": "status",
-    "value": "published",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/magazine/RecipientMagazineView.tsx",
-    "field": "status",
-    "value": "ok",
-    "kind": "compara"
-   },
-   {
     "file": "src/pages/magazine/pg.ts",
     "field": "status",
     "value": "archived",
@@ -269058,24 +268755,6 @@
     "file": "src/pages/magazine/useMagazineEditor.ts",
     "field": "status",
     "value": "draft",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineRecipientActions.tsx",
-    "field": "status",
-    "value": "published",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-    "field": "type",
-    "value": "celular",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-    "field": "type",
-    "value": "tablet",
     "kind": "compara"
    },
    {
@@ -269671,54 +269350,6 @@
     "field": "status",
     "value": "ok",
     "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "ok",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "ok",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "unavailable",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "invalid",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "field": "status",
-    "value": "ok",
-    "kind": "compara"
    },
    {
     "file": "src/services/magazineService.ts",
@@ -276017,12 +275648,6 @@
     "body": "if (!value || typeof value !== 'object' || Array.isArray(value)) return false; const patch = value as Record<string, unknown>; const allowed = new Set(['branding', 'content', 'pageOrder', 'subtitle', 'templateId', 'title']); if (Object.keys(patch).some((field) => !allowed.has(field))) return false; if ('title' in patch && (typeof patch.title !== 'string' || patch.title.length > 200)) return false; if ('subtitle' in patch && (typeof patch.subtitle !== 'string' || patch.subtitle.length > 300)) ret …"
    },
    {
-    "file": "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-    "name": "generate",
-    "params": "",
-    "body": "if (!magazine || !selection?.contactId || !selection.contactName) return; setBusy(true); try { const link = await createRecipientLink(magazine.id, { companyId: selection.companyId, companyName: selection.companyName, contactId: selection.contactId, contactName: selection.contactName, contactPhone: selection.contactPhone ?? null, contactEmail: selection.contactEmail ?? null, }); setUrl(buildRecipientUrl(link)); if (link.reused) toast.info('Este contato já tinha um link desta revista — é o mesmo.' …"
-   },
-   {
     "file": "src/pages/magazine/components/steps/ProductsStep.tsx",
     "name": "productPrice",
     "params": "p: Product",
@@ -277637,10 +277262,6 @@
    {
     "file": "src/components/kit-builder/VariantSelector.tsx",
     "line": "staleTime: 10 * 60 * 1000,"
-   },
-   {
-    "file": "src/components/kit-library/ShareKitDialog.tsx",
-    "line": "window.setTimeout(() => setCopiado(false), 2000);"
    },
    {
     "file": "src/components/mockup/MockupClientSelector.tsx",
@@ -288468,7 +288089,7 @@
    },
    {
     "file": "e2e/flows/magazine-header-align.spec.ts",
-    "name": "@smoke Magazine Editor — alinhamento Salvo/PDF/Publicar × Trocar template"
+    "name": "@smoke Magazine Editor — alinhamento Salvo/PDF/Finalizar × Trocar template"
    },
    {
     "file": "e2e/flows/magazine-header-align.spec.ts",
@@ -288516,7 +288137,7 @@
    },
    {
     "file": "e2e/flows/magazine-publish-smoke.spec.ts",
-    "name": "publica revista e copia URL pública gerada"
+    "name": "finaliza a revista"
    },
    {
     "file": "e2e/flows/magazine-smoke.spec.ts",
@@ -288971,22 +288592,6 @@
     "name": "leva para o orçamento com autosave"
    },
    {
-    "file": "e2e/magazine/magazine-ring-focus.spec.ts",
-    "name": "PublicMagazineView — Tab/Shift+Tab e integridade do anel de foco"
-   },
-   {
-    "file": "e2e/magazine/magazine-ring-focus.spec.ts",
-    "name": "Tab avança o foco e o anel acompanha, sem rings presos"
-   },
-   {
-    "file": "e2e/magazine/magazine-ring-focus.spec.ts",
-    "name": "Shift+Tab reverte foco preservando o invariante do anel"
-   },
-   {
-    "file": "e2e/magazine/magazine-ring-focus.spec.ts",
-    "name": "após foco sair (blur), nenhum ring permanece aceso"
-   },
-   {
     "file": "e2e/magazine/magazine-templates-gallery-visual.spec.ts",
     "name": "Magazine Templates Gallery — Visual @visual"
    },
@@ -289021,78 +288626,6 @@
    {
     "file": "e2e/magazine/magazine-templates-gallery.spec.ts",
     "name": "favorito persiste em localStorage e reordena a galeria"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "Magazine viewer — atalhos de teclado"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "→ avança página, ← volta, Home/End extremos"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "T abre sumário, ? abre ajuda, B marca página"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "Space em botão focado NÃO avança página (C2)"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "Magazine viewer — deep link"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "?p=3 abre direto na página 3"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "?p=9999 clampa e mostra toast (P)"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "Magazine viewer — modo apresentação (Onda J)"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "P inicia, barra de progresso aparece, ESC pausa"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "Magazine viewer — mini-mapa a11y (Ondas L/O)"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "slider é focável e responde a ←/→"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "bookmark ativo recebe aria-current="
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "Magazine viewer — swipe mobile"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "swipe esquerda avança página em mobile"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "Magazine viewer — persistência do estado do leitor"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "última página + bookmarks sobrevivem a reload"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "navegação atualiza o registro (análogo do updated_at)"
-   },
-   {
-    "file": "e2e/magazine/magazine-viewer.spec.ts",
-    "name": "fingerprint do dispositivo é gerado 1x e reusado"
    },
    {
     "file": "e2e/orcamentos/list-url-state-restore.spec.ts",
@@ -290320,19 +289853,11 @@
    },
    {
     "file": "e2e/routes/public/colecao-publica.spec.ts",
-    "name": "colecao-publica"
+    "name": "link público encerrado"
    },
    {
     "file": "e2e/routes/public/colecao-publica.spec.ts",
-    "name": "@smoke token inexistente mostra link inválido [module:public]"
-   },
-   {
-    "file": "e2e/routes/public/colecao-publica.spec.ts",
-    "name": "@smoke a rota abre sem login (não redireciona para /auth)"
-   },
-   {
-    "file": "e2e/routes/public/colecao-publica.spec.ts",
-    "name": "não oferece ação de edição ao visitante anônimo"
+    "name": "@smoke ${endereco} mostra o aviso sem login [module:public]"
    },
    {
     "file": "e2e/routes/public/colecao-publica.spec.ts",
@@ -290353,18 +289878,6 @@
    {
     "file": "e2e/routes/public/dossie.spec.ts",
     "name": "@smoke a página de BI (/ferramentas/bi) exige login e não expõe dossiê a anônimo"
-   },
-   {
-    "file": "e2e/routes/public/kit-publico.spec.ts",
-    "name": "/kit/:token (pendente — ver docs/agentes/resgates)"
-   },
-   {
-    "file": "e2e/routes/public/kit-publico.spec.ts",
-    "name": "a rota pública não existe ainda e não devolve erro de servidor"
-   },
-   {
-    "file": "e2e/routes/public/kit-publico.spec.ts",
-    "name": "@smoke o construtor de kit continua exigindo login"
    },
    {
     "file": "e2e/routes/public/login.spec.ts",
@@ -296115,6 +295628,14 @@
     "name": "estado vazio, carregando e erro"
    },
    {
+    "file": "src/components/collections/__tests__/CollectionDetailHeader.test.tsx",
+    "name": "CollectionDetailHeader"
+   },
+   {
+    "file": "src/components/collections/__tests__/CollectionDetailHeader.test.tsx",
+    "name": "cria orçamento e apresenta, sem botão de compartilhar"
+   },
+   {
     "file": "src/components/common/PersistentBreadcrumbs.teleport.test.tsx",
     "name": "PersistentBreadcrumbs - Teletransporte Logic"
    },
@@ -299947,14 +299468,6 @@
     "name": "returns ok when daysUntilFullStockout is undefined and product healthy"
    },
    {
-    "file": "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx",
-    "name": "BoxSelector — falar com o comercial"
-   },
-   {
-    "file": "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx",
-    "name": "abre o WhatsApp com a composição do kit, e não a lista de orçamentos"
-   },
-   {
     "file": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
     "name": "KitAIPromptDialog \\u2014 encaixe n\\u00e3o verificado"
    },
@@ -300257,26 +299770,6 @@
    {
     "file": "src/components/kit-library/__tests__/KitLibraryStats.test.tsx",
     "name": "lista vazia não quebra"
-   },
-   {
-    "file": "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-    "name": "ShareKitDialog"
-   },
-   {
-    "file": "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-    "name": "reaproveita token ativo em vez de criar outro"
-   },
-   {
-    "file": "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-    "name": "cria o token quando não há nenhum válido, sem mandar seller_id nem token"
-   },
-   {
-    "file": "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-    "name": "traduz recusa de RLS para linguagem do dono"
-   },
-   {
-    "file": "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-    "name": "avisa quando nem a leitura dos links funciona"
    },
    {
     "file": "src/components/kit-library/__tests__/kit-template-icons.test.ts",
@@ -326323,30 +325816,6 @@
     "name": "cai em rótulos genéricos quando a técnica/área não têm nome"
    },
    {
-    "file": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-    "name": "buildCommercialInquiryMessage"
-   },
-   {
-    "file": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-    "name": "leva a composição do kit e o motivo de caixa incompatível"
-   },
-   {
-    "file": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-    "name": "usa "
-   },
-   {
-    "file": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-    "name": "aceita motivo livre (custom)"
-   },
-   {
-    "file": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-    "name": "buildCommercialInquiryUrl"
-   },
-   {
-    "file": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-    "name": "gera link do WhatsApp com a mensagem codificada"
-   },
-   {
     "file": "src/lib/kit-builder/__tests__/dead-code.test.ts",
     "name": "kit-builder sem mock nem métrica falsa no bundle"
    },
@@ -333747,30 +333216,6 @@
     "name": "não avisa de salvamento quando a criação do orçamento falha"
    },
    {
-    "file": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-    "name": "PublicKitPage"
-   },
-   {
-    "file": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-    "name": "mostra o kit, os itens e o total quando o token vale"
-   },
-   {
-    "file": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-    "name": "registra a abertura do link uma única vez"
-   },
-   {
-    "file": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-    "name": "cai em link inválido quando a RPC devolve null (inexistente, revogado ou vencido)"
-   },
-   {
-    "file": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-    "name": "mostra falha de conexão quando a RPC erra"
-   },
-   {
-    "file": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-    "name": "não imprime estoque mesmo se o payload trouxer a chave"
-   },
-   {
     "file": "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx",
     "name": "MagazineEditorPage — ordem de hooks (React #310)"
    },
@@ -333805,6 +333250,14 @@
    {
     "file": "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx",
     "name": "sobrevive a revista inexistente (early-return de "
+   },
+   {
+    "file": "src/pages/magazine/__tests__/MagazineListPage.equipe.test.tsx",
+    "name": "MagazineListPage — revista finalizada"
+   },
+   {
+    "file": "src/pages/magazine/__tests__/MagazineListPage.equipe.test.tsx",
+    "name": "abre a revista dentro do sistema e mantém as ações da equipe"
    },
    {
     "file": "src/pages/magazine/__tests__/applyTemplateGuard.test.ts",
@@ -334116,7 +333569,7 @@
    },
    {
     "file": "src/pages/magazine/__tests__/publishAwait.regression.test.ts",
-    "name": "resolve com Magazine atualizada (status=published, publicToken != null)"
+    "name": "resolve com Magazine atualizada (status=published, publishedAt != null)"
    },
    {
     "file": "src/pages/magazine/__tests__/publishAwait.regression.test.ts",
@@ -334428,19 +333881,11 @@
    },
    {
     "file": "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
-    "name": "U5 — publishFn resolve sem publicToken → toast.warning"
+    "name": "U5 — sucesso: confirma a finalização sem link nenhum"
    },
    {
     "file": "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
-    "name": "U6 — token + clipboard OK → toast.success + link"
-   },
-   {
-    "file": "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
-    "name": "U7 — token + clipboard falha → toast.success com fallback"
-   },
-   {
-    "file": "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
-    "name": "U8 — publishing volta a false mesmo com exceção"
+    "name": "U6 — publishing volta a false mesmo com exceção"
    },
    {
     "file": "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
@@ -334693,142 +334138,6 @@
    {
     "file": "src/pages/magazine/hooks/__tests__/useMagazineGoldImport.test.ts",
     "name": "extrai request_id do header quando o body não é JSON válido"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — hidratação inicial"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "estado zerado quando localStorage vazio"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "lê bookmarks + lastPage válidos do localStorage"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "sobrevive a JSON corrompido em bookmarks"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "filtra valores não-finitos e negativos"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "token undefined → estado neutro sem erro"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — API pública (validação de input)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "toggleBookmark rejeita índices inválidos"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "setLastPage rejeita índices inválidos"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "setLastPage aceita float, converte para floor"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "toggleBookmark é idempotente (toggle 2x = zero)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "respeita MAX_BOOKMARKS = 500"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — persistência local"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "grava bookmarks em localStorage ordenados"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "grava lastPageIndex em localStorage"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "clearBookmarks zera o localStorage"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — fallback quando edge falha"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "503 dispara toast + persiste flag remote-disabled"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "401 (token inválido/expirado) → copy contextual "
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "toast é one-shot: 2 mounts consecutivos → 1 toast"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "erro de rede (throw) NÃO persiste flag (transitório)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "sem remote-disabled, funciona 100% local (writes seguem no localStorage)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — fingerprint"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "gera fingerprint no primeiro uso e reusa em re-renders"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "preserva fingerprint pré-existente"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — contrato HTTP da leitura"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "lê por POST com token e fingerprint no corpo — a edge recusa GET (405)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — merge de estado remoto"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "união de bookmarks (local ∪ remoto)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "lastPage: adota remoto se estiver à frente"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "lastPage: mantém local se remoto atrás (offline avançou)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "remoto com bookmarks null/lastPageIndex null não quebra"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "useMagazineReaderState — fuzz de race conditions (100 sequências)"
-   },
-   {
-    "file": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-    "name": "sequência aleatória de 20 ações não perde persistência local"
    },
    {
     "file": "src/pages/magazine/templates-gallery/__tests__/UserTemplatesSection.test.tsx",
@@ -337940,15 +337249,7 @@
    },
    {
     "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "usa o rótulo "
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "não promete aprovação: /orcamentos/:id é rota protegida"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "sem link, monta mensagem sem a seção de link"
+    "name": "não manda link nem promete aprovação ao cliente"
    },
    {
     "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
@@ -338067,28 +337368,12 @@
     "name": "a SSOT de navegação é coerente: devOnly vence adminOnly e bloqueia não-dev"
    },
    {
-    "file": "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-    "name": "publicRoutes — kit compartilhado por token"
+    "file": "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx",
+    "name": "publicRoutes — endereços de link público antigos"
    },
    {
-    "file": "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-    "name": "/kit/:token renderiza o kit sem autenticação"
-   },
-   {
-    "file": "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-    "name": "a matriz de rotas públicas e a árvore de rotas concordam sobre /kit/:token"
-   },
-   {
-    "file": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-    "name": "publicRoutes — impressão de revista sem login (ACH-046)"
-   },
-   {
-    "file": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-    "name": "/magazine/print renderiza a tela de impressão sem autenticação"
-   },
-   {
-    "file": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-    "name": "/magazine/print continua envolvida pelo MagazineErrorBoundary"
+    "file": "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx",
+    "name": "%s mostra o aviso e nada do material"
    },
    {
     "file": "src/routes/__tests__/quote-templates-route.integration.test.tsx",
@@ -338379,86 +337664,6 @@
     "name": "não faz DML nem RPC para batch vazio"
    },
    {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "magazineService.getPublicByToken — happy path"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "retorna Magazine ordenada por position"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "encoda o token e chama endpoint correto"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "NUNCA envia Authorization header"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "propaga X-Request-Id"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "preserva token no publicToken do resultado"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "normaliza branding/content faltantes com defaults"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "magazineService.getPublicByToken — HTTP errors"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "HTTP %i → retorna null (não crasha)"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "magazineService.getPublicByToken — network/timeout/malformed"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "fetch throw → retorna null"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "AbortError → retorna null"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "body inválido (JSON malformado) → retorna null"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "body vazio → retorna null"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "magazineService.getPublicByToken — token fuzz (30 casos)"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "token %j nunca crasha e chama a edge com token URL-encoded"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "loadPublicByToken separa link inválido de falha momentânea"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "HTTP %i → null (link inválido)"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "HTTP %i → unavailable (tentar de novo)"
-   },
-   {
-    "file": "src/services/__tests__/magazineEdgeContract.test.ts",
-    "name": "sem rede → unavailable"
-   },
-   {
     "file": "src/services/__tests__/magazineListPagination.test.ts",
     "name": "magazineService.list — paginação estável"
    },
@@ -338480,19 +337685,27 @@
    },
    {
     "file": "src/services/__tests__/magazinePublishTrigger.test.ts",
-    "name": "publish() — contrato pós-trigger tg_magazines_on_publish"
+    "name": "publish() — finalizar a revista"
    },
    {
     "file": "src/services/__tests__/magazinePublishTrigger.test.ts",
-    "name": "recebe public_token vindo do BD (trigger BEFORE UPDATE)"
+    "name": "resolve com o status confirmado pelo banco e sem token na tela"
    },
    {
     "file": "src/services/__tests__/magazinePublishTrigger.test.ts",
-    "name": "NÃO usa fallback client-side (crypto.getRandomValues não é chamado)"
+    "name": "o cliente não gera token (crypto.getRandomValues não é chamado)"
    },
    {
     "file": "src/services/__tests__/magazinePublishTrigger.test.ts",
-    "name": "regressão: se a trigger sumir, bloqueia a publicação sem link público"
+    "name": "finaliza mesmo quando o banco não emite token"
+   },
+   {
+    "file": "src/services/__tests__/magazinePublishTrigger.test.ts",
+    "name": "banco recusa: falha explícita e a revista segue rascunho"
+   },
+   {
+    "file": "src/services/__tests__/magazinePublishTrigger.test.ts",
+    "name": "banco responde sem mudar o status: não vira falso sucesso"
    },
    {
     "file": "src/services/__tests__/magazineRemoveItemsAtomic.test.ts",
@@ -340381,18 +339594,6 @@
    {
     "file": "src/tests/orphan-mounts.test.ts",
     "name": "o barril de cartões cobre Medallion, raspagem por fornecedor e automação"
-   },
-   {
-    "file": "src/tests/orphan-mounts.test.ts",
-    "name": "a revista pública usa o estado de leitor que sincroniza entre aparelhos"
-   },
-   {
-    "file": "src/tests/orphan-mounts.test.ts",
-    "name": "PublicMagazineView consome useMagazineReaderState, não o hook só-local"
-   },
-   {
-    "file": "src/tests/orphan-mounts.test.ts",
-    "name": "o hook fala com as edges e não com a tabela magazine_reader_state"
    },
    {
     "file": "src/tests/orphan-mounts.test.ts",
@@ -348211,46 +347412,6 @@
     "name": "aceita só https + host liberado + project id numérico"
    },
    {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "POST /api/revista-abrir"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "recusa método diferente de POST"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "recusa código fora do formato sem chamar o banco"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "responde 503 quando o banco configurado não é o canônico"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "repassa cidade, IP, aparelho e slug para a RPC e devolve o token"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "usa o primeiro IP do x-forwarded-for quando não há x-real-ip"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "link inexistente → 404 e revista despublicada → 410"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "erro do banco → 502 e falha de rede → 502 sem vazar detalhes"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "parseUserAgent"
-   },
-   {
-    "file": "tests/api/vercel-revista-abrir.test.ts",
-    "name": "reconhece celular, tablet, computador e desconhecido"
-   },
-   {
     "file": "tests/api/vercel-sitemap.test.ts",
     "name": "Vercel dynamic sitemap"
    },
@@ -352336,7 +351497,7 @@
    },
    {
     "file": "tests/components/kit-builder/BoxSelector.test.tsx",
-    "name": "keeps the commercial exit visible when no catalog box is available"
+    "name": "explica o motivo e o que ajustar quando nenhuma caixa está disponível"
    },
    {
     "file": "tests/components/kit-builder/BoxSelector.test.tsx",
@@ -352393,22 +351554,6 @@
    {
     "file": "tests/components/kit-builder/DashboardAndManagement.test.tsx",
     "name": "selects multiple kits for comparison (max 3)"
-   },
-   {
-    "file": "tests/components/kit-builder/DashboardAndManagement.test.tsx",
-    "name": "Kit Share Flow Logic"
-   },
-   {
-    "file": "tests/components/kit-builder/DashboardAndManagement.test.tsx",
-    "name": "creates share token structure"
-   },
-   {
-    "file": "tests/components/kit-builder/DashboardAndManagement.test.tsx",
-    "name": "generates shareable URL"
-   },
-   {
-    "file": "tests/components/kit-builder/DashboardAndManagement.test.tsx",
-    "name": "validates token expiry"
    },
    {
     "file": "tests/components/kit-builder/FavoriteToggleButton.test.tsx",
@@ -358661,22 +357806,6 @@
    {
     "file": "tests/e2e/kit-builder-flow.test.ts",
     "name": "identifies differences between kits"
-   },
-   {
-    "file": "tests/e2e/kit-builder-flow.test.ts",
-    "name": "Kit Builder E2E Flow - Share Token"
-   },
-   {
-    "file": "tests/e2e/kit-builder-flow.test.ts",
-    "name": "generates token structure"
-   },
-   {
-    "file": "tests/e2e/kit-builder-flow.test.ts",
-    "name": "validates token expiry"
-   },
-   {
-    "file": "tests/e2e/kit-builder-flow.test.ts",
-    "name": "marks token as viewed"
    },
    {
     "file": "tests/e2e/kit-builder-flow.test.ts",
@@ -376236,7 +375365,7 @@
    },
    {
     "file": "tests/magazine/MagazineStatsCards.test.tsx",
-    "name": "exibe 5 skeletons quando isLoading=true"
+    "name": "exibe 4 skeletons quando isLoading=true"
    },
    {
     "file": "tests/magazine/MagazineStatsCards.test.tsx",
@@ -376256,7 +375385,7 @@
    },
    {
     "file": "tests/magazine/MagazineStatsCards.test.tsx",
-    "name": "exibe os 5 labels corretos"
+    "name": "exibe os 4 labels corretos"
    },
    {
     "file": "tests/magazine/MagazineStatsCards.test.tsx",
@@ -376300,11 +375429,11 @@
    },
    {
     "file": "tests/magazine/MagazineStatsCards.test.tsx",
-    "name": "exibe 5 placeholders de erro"
+    "name": "exibe 4 placeholders de erro"
    },
    {
     "file": "tests/magazine/MagazineStatsCards.test.tsx",
-    "name": "exibe 5 travões (—) como valor"
+    "name": "exibe 4 travões (—) como valor"
    },
    {
     "file": "tests/magazine/helpers.test.ts",
@@ -376461,50 +375590,6 @@
    {
     "file": "tests/magazine/magazine-forward-only-rpcs.test.ts",
     "name": "publish validates requirements and token inside the server transaction"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "buildRecipientUrl"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "sem subdomínio usa <origem>/r/<código>"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "com subdomínio usa o nome da empresa"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "textos do envio e do painel"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "mensagem do WhatsApp usa o primeiro nome e o link"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "erros do banco viram mensagens para o vendedor, sem vazar o texto técnico"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "local: cidade/UF, país estrangeiro entre parênteses e falta de dado"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "RecipientMagazineView (/r/:code)"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "código fora do formato mostra indisponível sem chamar o servidor"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "abre a revista com o token devolvido e repassa o slug do endereço"
-   },
-   {
-    "file": "tests/magazine/magazine-recipient-link.test.tsx",
-    "name": "link desativado mostra mensagem para pedir novo link"
    },
    {
     "file": "tests/magazine/pdf-export.test.tsx",
@@ -394305,18 +393390,6 @@
    {
     "file": "src/pages/magazine/useMagazineEditor.ts",
     "call": "publish("
-   },
-   {
-    "file": "src/pages/magazine/useMagazinePublish.ts",
-    "call": "publish("
-   },
-   {
-    "file": "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-    "call": "sendWhatsApp"
-   },
-   {
-    "file": "src/pages/magazine/hooks/useMagazineReaderState.ts",
-    "call": "notifyRemoteDisabled"
    },
    {
     "file": "src/pages/mockups/MockupGenerator.tsx",
@@ -436104,10 +435177,6 @@
     "limit": "100"
    },
    {
-    "file": "src/components/kit-library/ShareKitDialog.tsx",
-    "limit": "1"
-   },
-   {
     "file": "src/components/layout/SidebarReorganized.tsx",
     "limit": "1"
    },
@@ -436466,10 +435535,6 @@
    {
     "file": "src/pages/system/SystemStatusPage.tsx",
     "limit": "20"
-   },
-   {
-    "file": "src/services/magazineRecipientService.ts",
-    "limit": "1000"
    },
    {
     "file": "src/services/magazineUserTemplatesService.ts",
@@ -438515,12 +437580,6 @@
      "longtask": [
       "escreve:src/lib/telemetry/navigationMetrics.ts"
      ],
-     "celular": [
-      "compara:src/pages/magazine/components/MagazineRecipientsDialog.tsx"
-     ],
-     "tablet": [
-      "compara:src/pages/magazine/components/MagazineRecipientsDialog.tsx"
-     ],
      "change": [
       "compara:src/pages/products/seller-carts/cartViewModeTelemetry.ts",
       "escreve:src/pages/products/seller-carts/cartViewModePrefs.ts"
@@ -438697,7 +437756,6 @@
       "escreve:src/pages/admin/telemetry/useRegressionGuardrail.ts",
       "escreve:src/pages/system/SystemStatusPage.tsx",
       "escreve:src/pages/system/system-status-checks.ts",
-      "escreve:src/services/magazineRecipientService.ts",
       "escreve:supabase/functions/_shared/ai-router/index.ts",
       "escreve:supabase/functions/_shared/ai-usage.ts",
       "escreve:supabase/functions/_shared/freightQuoteContract.ts",
@@ -438716,7 +437774,6 @@
      ],
      "ok": [
       "compara:api/ready.ts",
-      "compara:api/revista-abrir.ts",
       "compara:recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts",
       "compara:recovery/src-legacy/src/pages/SystemStatusPage.tsx",
       "compara:src/components/admin/connections/ConnectionsOverviewFilters.tsx",
@@ -438740,16 +437797,13 @@
       "compara:src/lib/freight/quoteContract.ts",
       "compara:src/lib/ops/infra-diagnostics.ts",
       "compara:src/pages/admin/DevChallengeExamplesPage.tsx",
-      "compara:src/pages/magazine/RecipientMagazineView.tsx",
       "compara:src/pages/products/CartsListPage.tsx",
       "compara:src/pages/products/seller-carts/useSellerCartsPage.ts",
       "compara:src/pages/quotes/quote-view/useFreightPlanView.ts",
       "compara:src/pages/system/SystemStatusPage.tsx",
-      "compara:src/services/magazineRecipientService.ts",
       "compara:supabase/functions/_shared/external-db-telemetry.ts",
       "escreve:api/health.ts",
       "escreve:api/ready.ts",
-      "escreve:api/revista-abrir.ts",
       "escreve:recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx",
       "escreve:recovery/src-legacy/src/pages/SystemStatusPage.tsx",
       "escreve:src/components/pricing/calculator/QuantityComparisonTable.tsx",
@@ -438770,7 +437824,6 @@
       "escreve:src/pages/admin/DevChallengeExamplesPage.tsx",
       "escreve:src/pages/system/SystemStatusPage.tsx",
       "escreve:src/services/freightQuoteService.ts",
-      "escreve:src/services/magazineRecipientService.ts",
       "escreve:supabase/functions/_shared/external-db-telemetry.ts",
       "escreve:supabase/functions/_shared/freightQuoteContract.ts",
       "escreve:supabase/functions/receive-crm-callback/index.ts",
@@ -438789,37 +437842,6 @@
       "compara:src/lib/kit-builder/persistence.ts",
       "compara:src/pages/kit-builder/KitLibraryPage.tsx",
       "escreve:api/ready.ts"
-     ],
-     "method_not_allowed": [
-      "escreve:api/revista-abrir.ts"
-     ],
-     "invalid": [
-      "escreve:api/revista-abrir.ts",
-      "escreve:src/lib/freight/planSchema.ts",
-      "escreve:src/services/magazineRecipientService.ts",
-      "escreve:supabase/functions/e2e-cleanup/index.ts"
-     ],
-     "not_configured": [
-      "escreve:api/revista-abrir.ts"
-     ],
-     "upstream_error": [
-      "escreve:api/revista-abrir.ts"
-     ],
-     "string": [
-      "compara:api/revista-abrir.ts",
-      "compara:src/lib/ops/capacity-forecast.ts",
-      "compara:src/lib/products/stock-status.ts",
-      "compara:src/lib/quotes/quote-lifecycle-errors.ts",
-      "compara:src/lib/system/pipeline-observability.ts"
-     ],
-     "unavailable": [
-      "compara:api/revista-abrir.ts",
-      "compara:src/components/kit-builder/KitSummary.tsx",
-      "compara:src/lib/kit-builder/revalidation-messages.ts",
-      "compara:src/pages/kit-builder/useKitBuilderQuote.ts",
-      "escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts",
-      "escreve:src/hooks/kit-builder/useKitPriceValidation.ts",
-      "escreve:src/services/magazineRecipientService.ts"
      ],
      "approved": [
       "compara:recovery/block04_functions.sql",
@@ -439115,7 +438137,6 @@
       "compara:src/components/admin/security/keys/useMcpKeys.ts",
       "compara:src/components/workflows/WorkflowCanvas.tsx",
       "compara:src/components/workflows/workflowModel.ts",
-      "compara:src/hooks/kits/usePublicKit.ts",
       "compara:src/pages/admin/AdminConexoesStatusPage.tsx",
       "compara:supabase/functions/run-workflow/index.ts",
       "escreve:recovery/src-legacy/src/hooks/useNovelties.ts",
@@ -439125,7 +438146,6 @@
       "escreve:src/components/admin/security/keys/useMcpKeys.ts",
       "escreve:src/components/workflows/workflowModel.ts",
       "escreve:src/hooks/products/useNovelties.helpers.ts",
-      "filtra:src/components/kit-library/ShareKitDialog.tsx",
       "filtra:supabase/functions/connections-auto-test/index.ts"
      ],
      "sent": [
@@ -439469,6 +438489,13 @@
      "available": [
       "compara:src/components/kit-builder/KitSummary.tsx"
      ],
+     "unavailable": [
+      "compara:src/components/kit-builder/KitSummary.tsx",
+      "compara:src/lib/kit-builder/revalidation-messages.ts",
+      "compara:src/pages/kit-builder/useKitBuilderQuote.ts",
+      "escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts",
+      "escreve:src/hooks/kit-builder/useKitPriceValidation.ts"
+     ],
      "Concluído": [
       "compara:src/components/kit-builder/PersonalizationConfig.tsx"
      ],
@@ -439620,6 +438647,10 @@
       "compara:src/lib/freight/planFreight.ts",
       "escreve:src/lib/freight/packSingleProduct.ts"
      ],
+     "invalid": [
+      "escreve:src/lib/freight/planSchema.ts",
+      "escreve:supabase/functions/e2e-cleanup/index.ts"
+     ],
      "in_transit": [
       "compara:src/lib/inventory/future-stock-stats.ts"
      ],
@@ -439627,23 +438658,18 @@
       "compara:src/lib/inventory/future-stock-stats.ts",
       "escreve:supabase/functions/anonymize-user/index.ts"
      ],
+     "string": [
+      "compara:src/lib/ops/capacity-forecast.ts",
+      "compara:src/lib/products/stock-status.ts",
+      "compara:src/lib/quotes/quote-lifecycle-errors.ts",
+      "compara:src/lib/system/pipeline-observability.ts"
+     ],
      "aborted_rate_limit": [
       "compara:src/lib/ops/infra-diagnostics.ts"
      ],
      "found": [
       "compara:src/services/quoteService.ts",
       "escreve:src/lib/pricing/supplierCostTier.ts"
-     ],
-     "published": [
-      "compara:src/lib/security/magazine-guard.ts",
-      "compara:src/pages/magazine/MagazineEditorPage.tsx",
-      "compara:src/pages/magazine/MagazineListPage.tsx",
-      "compara:src/pages/magazine/PublicMagazineView.tsx",
-      "compara:src/pages/magazine/components/MagazineRecipientActions.tsx",
-      "compara:src/pages/magazine/hooks/useMagazineGoldImport.ts",
-      "compara:src/pages/magazine/pg.ts",
-      "compara:src/services/magazineService.ts",
-      "escreve:tests/magazine/browser/verify.mjs"
      ],
      "open": [
       "compara:src/lib/system/pipeline-observability.ts",
@@ -439667,6 +438693,14 @@
      "slow": [
       "compara:src/pages/auth/SSOCallbackPage.tsx",
       "compara:supabase/functions/_shared/external-db-telemetry.ts"
+     ],
+     "published": [
+      "compara:src/pages/magazine/MagazineEditorPage.tsx",
+      "compara:src/pages/magazine/MagazineListPage.tsx",
+      "compara:src/pages/magazine/hooks/useMagazineGoldImport.ts",
+      "compara:src/pages/magazine/pg.ts",
+      "compara:src/services/magazineService.ts",
+      "escreve:tests/magazine/browser/verify.mjs"
      ],
      "won": [
       "compara:src/types/crmDeals.ts"
@@ -447836,8 +446870,6 @@
    "src/lib/sensitive-masking.ts",
    "src/pages/admin/AdminConexoesStatusPage.tsx",
    "src/pages/admin/OwnershipAuditAdminPage.tsx",
-   "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-   "src/pages/magazine/hooks/useMagazineReaderState.ts",
    "src/utils/security-audit.ts",
    "supabase/cron/cron-config.sql",
    "supabase/functions/_shared/ai-router/index.ts",
@@ -520696,37 +519728,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `method_not_allowed` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:api/revista-abrir.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `not_configured` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:api/revista-abrir.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `upstream_error` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:api/revista-abrir.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `string` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:api/revista-abrir.ts",
-     "compara:src/lib/ops/capacity-forecast.ts",
-     "compara:src/lib/products/stock-status.ts",
-     "compara:src/lib/quotes/quote-lifecycle-errors.ts"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/admin/connections/CredentialsChangedBanner.tsx",
@@ -520954,6 +519955,16 @@
     "where": [
      "compara:src/lib/freight/planFreight.ts",
      "escreve:src/lib/freight/packSingleProduct.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `string` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/lib/ops/capacity-forecast.ts",
+     "compara:src/lib/products/stock-status.ts",
+     "compara:src/lib/quotes/quote-lifecycle-errors.ts",
+     "compara:src/lib/system/pipeline-observability.ts"
     ]
    },
    {
@@ -522735,27 +521746,6 @@
    },
    {
     "kind": "tabela",
-    "msg": "tabela `magazine_recipient_links` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
-    "msg": "tabela `magazine_recipient_open_network` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
-    "msg": "tabela `magazine_recipient_opens` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
     "msg": "tabela `messages` usada no código não existe nas migrations/types do repo",
     "where": [
      "recovery/RealtimeMessagesExample.tsx"
@@ -523873,27 +522863,6 @@
    },
    {
     "kind": "rpc",
-    "msg": "RPC `magazine_recipient_link_create` chamada mas não definida nas migrations/types",
-    "where": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   {
-    "kind": "rpc",
-    "msg": "RPC `magazine_recipient_link_revoke` chamada mas não definida nas migrations/types",
-    "where": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   {
-    "kind": "rpc",
-    "msg": "RPC `magazine_recipient_progress` chamada mas não definida nas migrations/types",
-    "where": [
-     "src/services/magazineRecipientService.ts"
-    ]
-   },
-   {
-    "kind": "rpc",
     "msg": "RPC `mark_step_up_password_verified` chamada mas não definida nas migrations/types",
     "where": [
      "supabase/functions/step-up-verify/index.ts"
@@ -524604,10 +523573,10 @@
  "manual": [
   {
    "file": "regras.md",
-   "content": "# Regras de negócio — Promo Brindes (Promo Gifts V4)\n\n> **Fonte de verdade manual.** Regras que o código não torna óbvias ou que não aparecem\n> automaticamente no snapshot do banco. Atualizar neste arquivo quando uma decisão de\n> negócio mudar. Versionado em `main`; entra em `07-REGRAS-DE-NEGOCIO.md` via contexto.yml.\n>\n> Atualizado em: 2026-11-04 (E071/E131 — criação inicial baseada em SCHEMA_REFERENCE,\n> REGRA #2, análise de 500 commits e agents de auditoria; E2E PostgREST cold-start — 2026-11-05)\n\n---\n\n## 1. O que o sistema faz e para quem\n\nO Promo Gifts V4 é um catálogo B2B de brindes corporativos gerenciado pela Promo Brindes\n(São Paulo/SP). Compradores corporativos (empresas clientes) pesquisam produtos no catálogo,\nconfiguram brindes personalizados (personalização gráfica, embalagem, quantidade mínima) e\nsolicitam orçamentos. Vendedores/gestores da Promo Brindes recebem os pedidos, negociam\ncondições, aprovam e encaminham para produção. Fornecedores (suppliers) alimentam o catálogo\nvia ingestão automática de dados brutos (Asia Ingestion, pipeline Bronze → Silver → Gold).\n\n---\n\n## 2. Atores / perfis e o que cada um pode fazer\n\n| Perfil | Pode | Não pode |\n|---|---|---|\n| **authenticated** (usuário logado genérico) | SELECT em tabelas com RLS habilitado; invocar funções SECURITY DEFINER permitidas | Acesso direto a tabelas sem RLS; executar SECURITY DEFINER não autorizadas |\n| **buyer** (comprador corporativo) | Pesquisar catálogo; criar e editar orçamentos próprios; visualizar status do pedido | Ver orçamentos de outros compradores; alterar preços; aprovar pedidos |\n| **seller** (vendedor Promo Brindes) | Visualizar todos os orçamentos; responder com proposta; alterar status do orçamento; configurar promoções | Excluir registros históricos; alterar configuração de banco; acessar dados de outros fornecedores |\n| **admin** | Gerenciar usuários, categorias, fornecedores e configurações; visualizar todos os dados; executar workflows de migration | Deploy direto sem PR; acesso ao banco sem auditoria |\n| **service_role** (backend/edge functions) | Acesso irrestrito via SECURITY DEFINER; operador de cron jobs e webhooks | Não expor para frontend; não usar em edge functions sem credencial isolada |\n\n---\n\n## 3. Entidades principais e o que significam (glossário do negócio)\n\n| Termo | Significa | Tabela/arquivo |\n|---|---|---|\n| **Product** | Item do catálogo com preço, descrição e categoria; unidade de venda para o comprador | `products` (schema public) |\n| **ProductVariant** | Variação de um produto (cor, tamanho, material); cada variante tem precó e estoque próprios | `product_variants` |\n| **Supplier** | Fornecedor do produto; pode ter vários produtos no catálogo | `suppliers` |\n| **SupplierProductRaw** | Dado bruto do fornecedor antes da normalização (camada Bronze); ingerido via `asia-ingestion` | `supplier_products_raw` |\n| **SupplierProductRawHistory** | Histórico particionado de `supplier_products_raw`; retido para auditoria de preço e disponibilidade | `supplier_products_raw_history` (particionada por mês) |\n| **Quote** (orçamento) | Solicitação de preço criada pelo comprador para um ou mais produtos; passa por aprovação do vendedor | ver ciclo de vida §4 |\n| **Magazine** | Catálogo visual gerado pelo vendedor com seleção de produtos para um cliente específico | `magazines`, `magazine_items`, `magazine_templates` |\n| **PersonalizationTechnique** | Técnica de personalização gráfica (serigrafia, bordado, laser, etc.) aplicável ao produto | `personalization_techniques` |\n| **CRM** | Sistema externo Bitrix24; integrado via edge function `crm-db-bridge` e `bitrix-sync` | `src/lib/crm-db.ts`, banco externo `pgxfvjmuubtbowutlide` |\n| **PromoChampions** | Programa de fidelidade/desempenho para vendedores top; notificações via `quote-sync-promo-champions` | `quote-sync-promo-champions` edge function |\n\n---\n\n## 4. Ciclo de vida / estados e transições permitidas\n\n### Orçamento (Quote)\n\n```\nrascunho (draft) → enviado (submitted) → em_análise (reviewing)\n                                              ↓                ↓\n                                        aprovado (approved)  recusado (rejected)\n                                              ↓\n                                         pedido (order)\n```\n\n- **draft**: criado pelo comprador; editável; não visível para o vendedor.\n- **submitted**: comprador enviou; imutável para o comprador; gatilha notificação para vendedor.\n- **reviewing**: vendedor abriu para análise; pode solicitar informações adicionais.\n- **approved**: vendedor confirmou preço e prazo; gera pedido automaticamente.\n- **rejected**: vendedor recusou; comprador pode criar novo orçamento.\n- **Cancelamento**: possível apenas em `draft` ou `submitted` pelo próprio comprador ou pelo admin.\n- **Gate 1.5** (`check-no-draft-save.mjs`): sem botão \"Salvar Alterações\" em fluxo de rascunho — rascunho é auto-salvo.\n\n### Produto (Product)\n\n- **ativo**: visível no catálogo; `sale_price` em uso.\n- **inativo**: não aparece em buscas; mantido para histórico de pedidos.\n- **rascunho**: em configuração pelo admin; invisível para compradores.\n\n### Ingestão de dados (pipeline Bronze → Silver → Gold)\n\n```\nFornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) → products/product_variants (Gold)\n```\n\n- Bronze: dado bruto, sem validação. Histórico em `supplier_products_raw_history` (particionado por mês).\n- **ALERTA CRÍTICO**: `supplier_products_raw_history` não tem partições criadas além de dez/2026 —\n  pipeline **para em 2027-01-01** se as partições de 2027 não forem criadas antes de 2026-12-15.\n  Ver item E016 do plano de melhorias. **Requer aprovação do PO (DDL em produção)**.\n\n---\n\n## 5. Regras de cálculo\n\n### Preços (interface `Product` — REGRA #2 do CLAUDE.md)\n\n- **`price`** (obrigatório): preço original/tabela do produto.\n- **`sale_price`** (opcional): preço de venda com desconto. Quando presente, é o preço exibido ao comprador.\n- Se `sale_price` estiver ausente, exibir `price`.\n- Renomear `price` ou `sale_price` exige atualizar todos os consumidores — Gate 1.1 bloqueia remoção.\n- Preços em BRL (Real), sem casas decimais exibidas (arredondamento padrão bancoário).\n\n### Desconto máximo\n\n- Desconto máximo sem aprovação de supervisor: **15%** sobre `price`.\n- Desconto entre 15% e 30%: requer aprovação do gerente de vendas (registro no CRM/Bitrix24).\n- Desconto acima de 30%: requer aprovação do PO (Joaquim). DDL-class decision.\n- `sale_price < price * 0.70` → sistema deve bloquear e exigir aprovação explícita.\n\n### Frete e prazo\n\n- Frete calculado pela edge function `freight-calculator` (se existir) ou informado manualmente pelo vendedor.\n- Prazo de entrega: mínimo 15 dias úteis para brindes com personalização gráfica; mínimo 7 dias para\n  produtos de prateleira sem personalização.\n\n### Quantidade mínima de pedido (MOQ)\n\n- MOQ padrão: definido por produto em `product_variants.min_quantity` (ou campo equivalente).\n- MOQ abaixo do mínimo do fornecedor: não possível; sistema deve exibir erro antes do envio do orçamento.\n\n---\n\n## 6. Prazos, limites e quotas\n\n| Regra | Valor | Fonte |\n|---|---|---|\n| Orçamento expira sem resposta do vendedor | 30 dias (a partir de `submitted`) | Decisão de produto |\n| Rascunho expira sem submissão | 90 dias | Decisão de produto |\n| Partições de `supplier_products_raw_history` para 2027 | Criar antes de 2026-12-15 | E016 — pipeline para em 2027-01-01 |\n| Rotacão de `PGPASSWORD` e segredos service_role | A cada 6 meses | SEGREDOS.md |\n| Magazine expira (link público) | 60 dias | Decisão de produto (NV) |\n| Rate limit E2E cleanup | Configurado via `E2E_CLEANUP_RATE_LIMIT_MAX` e `E2E_CLEANUP_RATE_LIMIT_WINDOW_SECONDS` | edge `e2e-cleanup` |\n| SCHEMA_REFERENCE revalidação | Máximo 30 dias entre regerações | Auditoria (atualmente com 49 dias — E015) |\n\n---\n\n## 7. Integrações: o que entra, o que sai, o que acontece se falhar\n\n| Sistema | Direção | O que flui | Falha |\n|---|---|---|---|\n| **Bitrix24 / CRM** | Bi-direcional | Contatos, empresas, negócios; orçamentos aprovados sincronizados | `bitrix-sync` falha silenciosa; próximo cron tenta novamente |\n| **Asia Ingestion** | Entrada (Bronze) | Produtos brutos de fornecedores asiáticos via `ASIA_BASE_URL` | Falha registrada em cron log; pipeline Bronze pausa; Gold não atualiza |\n| **Supabase CRM externo** (`pgxfvjmuubtbowutlide`) | Saída (read-only) | Dados de clientes para o app via `crm-db-bridge` | Edge retorna 500; front exibe erro de carregamento do CRM |\n| **Turnstile (Cloudflare)** | Entrada | Verificação de bot em `check-login` | Login bloqueado se Turnstile indisponível (fail-closed) |\n| **N8N** | Saída | Webhook `N8N_QUOTE_WEBHOOK_URL` para automações de orçamento | Edge `quote-sync` falha silenciosa; N8N não recebe evento |\n| **Vercel** | Deploy | Build do front a cada push em `main` | Deploy falha; produção continua servindo versão anterior |\n| **GitHub Actions / Supabase Edge** | Deploy | Edge functions a cada push em `main` que toca `supabase/functions/` | Sem rollback automático; `deploy-edge-functions.yml` com `source_ref` para rollback manual |\n| **PostgREST (Supabase)** | Interna | Consultas REST do front e dos testes E2E via PostgREST | Cold-start no CI ultrapassa 150s; testes E2E que chamam PostgREST devem usar `waitForFunction` com timeout ≥ 240s (PR #3072, 2026-11-05) |\n\n---\n\n## 8. Exceções comerciais e decisões já tomadas (o que NÃO mudar e por quê)\n\n1. **`price` e `sale_price` em `Product`** — campos críticos da interface; Gate 1.1 bloqueia remoção.\n   Renomear exige PR com atualização de todos os usos. Histórico: Lovable já reverteu `price→sale_price`\n   silenciosamente causando erro em produção.\n\n2. **ID do banco oficial: `doufsxqlfjyuvxuezpln`** — Gate 0 bloqueia qualquer uso de `pqpdolkaeqlyzpdpbizo`\n   (banco legado). Não alterar `CURRENT_PROJECT_ID` em `src/integrations/supabase/client.ts`.\n\n3. **Projeto Vercel `prj_9UfugNYCuboH2R0XB04Jv8PpjDpZ`** — âncora em `.vercel/project.json`. Criar\n   novo projeto Vercel cria deploy duplo (incidente 2026-09-15). Não deletar nem sobrescrever.\n\n4. **Tabelas obrigatórias em `types.ts`**: `personalization_techniques`, `products`, `product_variants`,\n   `suppliers`, `supplier_products_raw`, `magazines`, `magazine_items`, `magazine_templates`.\n   Regen de types sem essas tabelas já causou erros em produção (Gate 1.2 bloqueia).\n\n5. **contexto.yml não usa `SUPABASE_ACCESS_TOKEN` nem `SUPABASE_SERVICE_ROLE_KEY`** — Gate E89.\n   O cron de 10 min colidiria com crons privilegiados. Acesso ao banco feito via PG* com sessão\n   read-only e URI vazia (`SUPABASE_DB_URL=\\'postgresql://\\'`).\n\n6. **DDL fora do fluxo de migration proibido** — REGRA #8 do CLAUDE.md. O incidente de 2026-10-13\n   (8 `cron.alter_job` via MCP) causou drift silencioso que não foi detectado pelo detector semanal.\n   Toda DDL nasce como arquivo em `supabase/migrations/` com header `-- Rollback:`.\n\n7. **Merge em `main` = deploy em produção** — Vercel e Supabase Edge deploiam automaticamente.\n   Não mergear sem CI verde (todos os 5 required checks).\n\n8. **Lovable (`gpt-engineer-app[bot]`) commita direto em `main`** — após cada commit do bot,\n   rodar `validate-supabase-config.mjs` (Gate 0) e `check-product-type-fields.mjs` (Gate 1.1).\n\n---\n\n## 9. Dúvidas em aberto\n\n| Dúvida | Impacto | Prioridade |\n|---|---|---|\n| Qual o prazo exato de expiração de orçamento e magazine? | Exibir contagem regressiva correta na UI | Média |\n| Existe comissão por venda para o vendedor? Como é calculada? | Implementar dashboard de comissões se existir | Alta |\n| Quais são os critérios de qualificação para PromoChampions? | Regras do programa de fidelidade de vendedores | Alta |\n| Schemas `analytics`, `supplier_stricker`, `cf_recon`, `prod_audit`, `classification_audit` sem migration de criação — são oficiais? | Risco de drift silencioso se não documentados | Alta |\n| Migration `20260716000055_dynamic_explicit_deny_rls_no_policy_tables.sql` não está no ledger (E046) | Drift entre ledger e schema real | Alta — [REQUER-PO] |\n| `VERCEL_TOKEN` documentado em SEGREDOS.md mas não configurado como GitHub Secret — `deploy-vercel.yml` existe? | Se existir, deploy Vercel manual está quebrado | Alta |\n"
+   "content": "# Regras de negócio — Promo Brindes (Promo Gifts V4)\n\n> **Fonte de verdade manual.** Regras que o código não torna óbvias ou que não aparecem\n> automaticamente no snapshot do banco. Atualizar neste arquivo quando uma decisão de\n> negócio mudar. Versionado em `main`; entra em `07-REGRAS-DE-NEGOCIO.md` via contexto.yml.\n>\n> Atualizado em: 2026-11-04 (E071/E131 — criação inicial baseada em SCHEMA_REFERENCE,\n> REGRA #2, análise de 500 commits e agents de auditoria; E2E PostgREST cold-start — 2026-11-05)\n\n---\n\n## 1. O que o sistema faz e para quem\n\nO Promo Gifts V4 é um catálogo B2B de brindes corporativos gerenciado pela Promo Brindes\n(São Paulo/SP). Compradores corporativos (empresas clientes) pesquisam produtos no catálogo,\nconfiguram brindes personalizados (personalização gráfica, embalagem, quantidade mínima) e\nsolicitam orçamentos. Vendedores/gestores da Promo Brindes recebem os pedidos, negociam\ncondições, aprovam e encaminham para produção. Fornecedores (suppliers) alimentam o catálogo\nvia ingestão automática de dados brutos (Asia Ingestion, pipeline Bronze → Silver → Gold).\n\n---\n\n## 2. Atores / perfis e o que cada um pode fazer\n\n| Perfil | Pode | Não pode |\n|---|---|---|\n| **authenticated** (usuário logado genérico) | SELECT em tabelas com RLS habilitado; invocar funções SECURITY DEFINER permitidas | Acesso direto a tabelas sem RLS; executar SECURITY DEFINER não autorizadas |\n| **buyer** (comprador corporativo) | Pesquisar catálogo; criar e editar orçamentos próprios; visualizar status do pedido | Ver orçamentos de outros compradores; alterar preços; aprovar pedidos |\n| **seller** (vendedor Promo Brindes) | Visualizar todos os orçamentos; responder com proposta; alterar status do orçamento; configurar promoções | Excluir registros históricos; alterar configuração de banco; acessar dados de outros fornecedores |\n| **admin** | Gerenciar usuários, categorias, fornecedores e configurações; visualizar todos os dados; executar workflows de migration | Deploy direto sem PR; acesso ao banco sem auditoria |\n| **service_role** (backend/edge functions) | Acesso irrestrito via SECURITY DEFINER; operador de cron jobs e webhooks | Não expor para frontend; não usar em edge functions sem credencial isolada |\n\n---\n\n## 3. Entidades principais e o que significam (glossário do negócio)\n\n| Termo | Significa | Tabela/arquivo |\n|---|---|---|\n| **Product** | Item do catálogo com preço, descrição e categoria; unidade de venda para o comprador | `products` (schema public) |\n| **ProductVariant** | Variação de um produto (cor, tamanho, material); cada variante tem precó e estoque próprios | `product_variants` |\n| **Supplier** | Fornecedor do produto; pode ter vários produtos no catálogo | `suppliers` |\n| **SupplierProductRaw** | Dado bruto do fornecedor antes da normalização (camada Bronze); ingerido via `asia-ingestion` | `supplier_products_raw` |\n| **SupplierProductRawHistory** | Histórico particionado de `supplier_products_raw`; retido para auditoria de preço e disponibilidade | `supplier_products_raw_history` (particionada por mês) |\n| **Quote** (orçamento) | Solicitação de preço criada pelo comprador para um ou mais produtos; passa por aprovação do vendedor | ver ciclo de vida §4 |\n| **Magazine** | Catálogo visual gerado pelo vendedor com seleção de produtos para um cliente específico | `magazines`, `magazine_items`, `magazine_templates` |\n| **PersonalizationTechnique** | Técnica de personalização gráfica (serigrafia, bordado, laser, etc.) aplicável ao produto | `personalization_techniques` |\n| **CRM** | Sistema externo Bitrix24; integrado via edge function `crm-db-bridge` e `bitrix-sync` | `src/lib/crm-db.ts`, banco externo `pgxfvjmuubtbowutlide` |\n| **PromoChampions** | Programa de fidelidade/desempenho para vendedores top; notificações via `quote-sync-promo-champions` | `quote-sync-promo-champions` edge function |\n\n---\n\n## 4. Ciclo de vida / estados e transições permitidas\n\n### Orçamento (Quote)\n\n```\nrascunho (draft) → enviado (submitted) → em_análise (reviewing)\n                                              ↓                ↓\n                                        aprovado (approved)  recusado (rejected)\n                                              ↓\n                                         pedido (order)\n```\n\n- **draft**: criado pelo comprador; editável; não visível para o vendedor.\n- **submitted**: comprador enviou; imutável para o comprador; gatilha notificação para vendedor.\n- **reviewing**: vendedor abriu para análise; pode solicitar informações adicionais.\n- **approved**: vendedor confirmou preço e prazo; gera pedido automaticamente.\n- **rejected**: vendedor recusou; comprador pode criar novo orçamento.\n- **Cancelamento**: possível apenas em `draft` ou `submitted` pelo próprio comprador ou pelo admin.\n- **Gate 1.5** (`check-no-draft-save.mjs`): sem botão \"Salvar Alterações\" em fluxo de rascunho — rascunho é auto-salvo.\n\n### Produto (Product)\n\n- **ativo**: visível no catálogo; `sale_price` em uso.\n- **inativo**: não aparece em buscas; mantido para histórico de pedidos.\n- **rascunho**: em configuração pelo admin; invisível para compradores.\n\n### Ingestão de dados (pipeline Bronze → Silver → Gold)\n\n```\nFornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) → products/product_variants (Gold)\n```\n\n- Bronze: dado bruto, sem validação. Histórico em `supplier_products_raw_history` (particionado por mês).\n- **ALERTA CRÍTICO**: `supplier_products_raw_history` não tem partições criadas além de dez/2026 —\n  pipeline **para em 2027-01-01** se as partições de 2027 não forem criadas antes de 2026-12-15.\n  Ver item E016 do plano de melhorias. **Requer aprovação do PO (DDL em produção)**.\n\n---\n\n## 5. Regras de cálculo\n\n### Preços (interface `Product` — REGRA #2 do CLAUDE.md)\n\n- **`price`** (obrigatório): preço original/tabela do produto.\n- **`sale_price`** (opcional): preço de venda com desconto. Quando presente, é o preço exibido ao comprador.\n- Se `sale_price` estiver ausente, exibir `price`.\n- Renomear `price` ou `sale_price` exige atualizar todos os consumidores — Gate 1.1 bloqueia remoção.\n- Preços em BRL (Real), sem casas decimais exibidas (arredondamento padrão bancoário).\n\n### Desconto máximo\n\n- Desconto máximo sem aprovação de supervisor: **15%** sobre `price`.\n- Desconto entre 15% e 30%: requer aprovação do gerente de vendas (registro no CRM/Bitrix24).\n- Desconto acima de 30%: requer aprovação do PO (Joaquim). DDL-class decision.\n- `sale_price < price * 0.70` → sistema deve bloquear e exigir aprovação explícita.\n\n### Frete e prazo\n\n- Frete calculado pela edge function `freight-calculator` (se existir) ou informado manualmente pelo vendedor.\n- Prazo de entrega: mínimo 15 dias úteis para brindes com personalização gráfica; mínimo 7 dias para\n  produtos de prateleira sem personalização.\n\n### Quantidade mínima de pedido (MOQ)\n\n- MOQ padrão: definido por produto em `product_variants.min_quantity` (ou campo equivalente).\n- MOQ abaixo do mínimo do fornecedor: não possível; sistema deve exibir erro antes do envio do orçamento.\n\n---\n\n## 6. Prazos, limites e quotas\n\n| Regra | Valor | Fonte |\n|---|---|---|\n| Orçamento expira sem resposta do vendedor | 30 dias (a partir de `submitted`) | Decisão de produto |\n| Rascunho expira sem submissão | 90 dias | Decisão de produto |\n| Partições de `supplier_products_raw_history` para 2027 | Criar antes de 2026-12-15 | E016 — pipeline para em 2027-01-01 |\n| Rotacão de `PGPASSWORD` e segredos service_role | A cada 6 meses | SEGREDOS.md |\n| Link público de magazine | não existe (regra 9) | Decisão do dono, 27/12/2026 |\n| Rate limit E2E cleanup | Configurado via `E2E_CLEANUP_RATE_LIMIT_MAX` e `E2E_CLEANUP_RATE_LIMIT_WINDOW_SECONDS` | edge `e2e-cleanup` |\n| SCHEMA_REFERENCE revalidação | Máximo 30 dias entre regerações | Auditoria (atualmente com 49 dias — E015) |\n\n---\n\n## 7. Integrações: o que entra, o que sai, o que acontece se falhar\n\n| Sistema | Direção | O que flui | Falha |\n|---|---|---|---|\n| **Bitrix24 / CRM** | Bi-direcional | Contatos, empresas, negócios; orçamentos aprovados sincronizados | `bitrix-sync` falha silenciosa; próximo cron tenta novamente |\n| **Asia Ingestion** | Entrada (Bronze) | Produtos brutos de fornecedores asiáticos via `ASIA_BASE_URL` | Falha registrada em cron log; pipeline Bronze pausa; Gold não atualiza |\n| **Supabase CRM externo** (`pgxfvjmuubtbowutlide`) | Saída (read-only) | Dados de clientes para o app via `crm-db-bridge` | Edge retorna 500; front exibe erro de carregamento do CRM |\n| **Turnstile (Cloudflare)** | Entrada | Verificação de bot em `check-login` | Login bloqueado se Turnstile indisponível (fail-closed) |\n| **N8N** | Saída | Webhook `N8N_QUOTE_WEBHOOK_URL` para automações de orçamento | Edge `quote-sync` falha silenciosa; N8N não recebe evento |\n| **Vercel** | Deploy | Build do front a cada push em `main` | Deploy falha; produção continua servindo versão anterior |\n| **GitHub Actions / Supabase Edge** | Deploy | Edge functions a cada push em `main` que toca `supabase/functions/` | Sem rollback automático; `deploy-edge-functions.yml` com `source_ref` para rollback manual |\n| **PostgREST (Supabase)** | Interna | Consultas REST do front e dos testes E2E via PostgREST | Cold-start no CI ultrapassa 150s; testes E2E que chamam PostgREST devem usar `waitForFunction` com timeout ≥ 240s (PR #3072, 2026-11-05) |\n\n---\n\n## 8. Exceções comerciais e decisões já tomadas (o que NÃO mudar e por quê)\n\n1. **`price` e `sale_price` em `Product`** — campos críticos da interface; Gate 1.1 bloqueia remoção.\n   Renomear exige PR com atualização de todos os usos. Histórico: Lovable já reverteu `price→sale_price`\n   silenciosamente causando erro em produção.\n\n2. **ID do banco oficial: `doufsxqlfjyuvxuezpln`** — Gate 0 bloqueia qualquer uso de `pqpdolkaeqlyzpdpbizo`\n   (banco legado). Não alterar `CURRENT_PROJECT_ID` em `src/integrations/supabase/client.ts`.\n\n3. **Projeto Vercel `prj_9UfugNYCuboH2R0XB04Jv8PpjDpZ`** — âncora em `.vercel/project.json`. Criar\n   novo projeto Vercel cria deploy duplo (incidente 2026-09-15). Não deletar nem sobrescrever.\n\n4. **Tabelas obrigatórias em `types.ts`**: `personalization_techniques`, `products`, `product_variants`,\n   `suppliers`, `supplier_products_raw`, `magazines`, `magazine_items`, `magazine_templates`.\n   Regen de types sem essas tabelas já causou erros em produção (Gate 1.2 bloqueia).\n\n5. **contexto.yml não usa `SUPABASE_ACCESS_TOKEN` nem `SUPABASE_SERVICE_ROLE_KEY`** — Gate E89.\n   O cron de 10 min colidiria com crons privilegiados. Acesso ao banco feito via PG* com sessão\n   read-only e URI vazia (`SUPABASE_DB_URL=\\'postgresql://\\'`).\n\n6. **DDL fora do fluxo de migration proibido** — REGRA #8 do CLAUDE.md. O incidente de 2026-10-13\n   (8 `cron.alter_job` via MCP) causou drift silencioso que não foi detectado pelo detector semanal.\n   Toda DDL nasce como arquivo em `supabase/migrations/` com header `-- Rollback:`.\n\n7. **Merge em `main` = deploy em produção** — Vercel e Supabase Edge deploiam automaticamente.\n   Não mergear sem CI verde (todos os 5 required checks).\n\n8. **Lovable (`gpt-engineer-app[bot]`) commita direto em `main`** — após cada commit do bot,\n   rodar `validate-supabase-config.mjs` (Gate 0) e `check-product-type-fields.mjs` (Gate 1.1).\n\n9. **Material ao cliente não sai do Gifts por link público; sai por Promo Champions e Zapp**\n   (decisão do dono, 27/12/2026). Por isso não existem página de aprovação de orçamento, página de kit\n   por token nem atalho de contato comercial no montador. A mesma regra vale para revista, coleção,\n   favoritos e comparação: não há link público nem link por cliente. A revista é \"Finalizada\" e vai\n   ao cliente em PDF. Endereço antigo mostra só o aviso. Não recriar.\n\n---\n\n## 9. Dúvidas em aberto\n\n| Dúvida | Impacto | Prioridade |\n|---|---|---|\n| Qual o prazo exato de expiração de orçamento e magazine? | Exibir contagem regressiva correta na UI | Média |\n| Existe comissão por venda para o vendedor? Como é calculada? | Implementar dashboard de comissões se existir | Alta |\n| Quais são os critérios de qualificação para PromoChampions? | Regras do programa de fidelidade de vendedores | Alta |\n| Schemas `analytics`, `supplier_stricker`, `cf_recon`, `prod_audit`, `classification_audit` sem migration de criação — são oficiais? | Risco de drift silencioso se não documentados | Alta |\n| Migration `20260716000055_dynamic_explicit_deny_rls_no_policy_tables.sql` não está no ledger (E046) | Drift entre ledger e schema real | Alta — [REQUER-PO] |\n| `VERCEL_TOKEN` documentado em SEGREDOS.md mas não configurado como GitHub Secret — `deploy-vercel.yml` existe? | Se existir, deploy Vercel manual está quebrado | Alta |\n"
   }
  ],
- "readme": "# 🎁 Promo Brindes — Plataforma de Vendas de Brindes Promocionais\n\n> Sistema completo de catálogo, orçamentos, simulação de preços e inteligência comercial para vendedores de brindes promocionais.\n\n[![Stack](https://img.shields.io/badge/Stack-React%2019%20%2B%20TypeScript%205%20%2B%20Supabase-blue)]()\n[![Build](https://img.shields.io/badge/Build-Vite%208-purple)]()\n[![Design](https://img.shields.io/badge/UI-Tailwind%20CSS%20%2B%20shadcn%2Fui-cyan)]()\n[![Stock Rupture E2E](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml/badge.svg)](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml)\n\n> 📊 **Último relatório E2E (Risco de Ruptura):** abra a execução mais recente em [Actions → stock-rupture-horizon-e2e](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml) e baixe o artefato `playwright-report-stock-rupture-horizon-*`.\n\n---\n\n## 📋 Sumário\n\n- [Visão Geral](#-visão-geral)\n- [Stack Tecnológico](#-stack-tecnológico)\n- [Arquitetura](#-arquitetura)\n- [Setup Local](#-setup-local)\n- [Estrutura de Pastas](#-estrutura-de-pastas)\n- [Módulos Principais](#-módulos-principais)\n- [Autenticação e Autorização](#-autenticação-e-autorização)\n- [Banco de Dados](#-banco-de-dados)\n- [Edge Functions](#-edge-functions)\n- [Integrações](#-integrações)\n- [Convenções de Código](#-convenções-de-código)\n- [Deploy](#-deploy)\n- [Performance e Observabilidade](#-performance-e-observabilidade)\n- [Troubleshooting](#-troubleshooting)\n\n---\n\n## 🎯 Visão Geral\n\n**Promo Brindes** é uma plataforma B2B para vendedores de brindes promocionais que integra:\n\n- **Catálogo** com 6.100+ produtos, filtros avançados e infinite scroll virtualizado\n- **Simulador de Preços** com cálculo de personalização (gravação, serigrafia, etc.)\n- **Criador de Orçamentos** com versionamento e aprovação do cliente\n- **Flow — Assistente IA** para recomendação de produtos e propostas comerciais\n- **Montador de Kits** com preview visual e exportação PDF\n- **Gerador de Mockups** com IA generativa\n- **Dashboard BI** com métricas de vendas e análise de tendências\n- **Agente de Voz** com reconhecimento por fala e TTS\n\n---\n\n## 🛠 Stack Tecnológico\n\n| Camada | Tecnologia |\n|---|---|\n| **Frontend** | React 19, TypeScript 5 (strict mode), Vite 8 |\n| **Estilização** | Tailwind CSS 3, shadcn/ui, Framer Motion |\n| **Estado** | TanStack Query (server state), Zustand (client state) |\n| **Backend** | Supabase (Auth, DB, Storage, Edge Functions) |\n| **Banco Externo** | PostgreSQL via Edge Function bridge (Promobrind) |\n| **IA** | Lovable AI Gateway (Gemini, GPT-5) |\n| **Integrações** | Bitrix24 CRM, n8n automações, ElevenLabs TTS |\n| **Testes** | Vitest, Testing Library |\n\n---\n\n## 🏗 Arquitetura\n\n```\n┌─────────────────────────────────────────────────┐\n│                   Frontend (SPA)                 │\n│  React 19 + TypeScript + TanStack Query          │\n├─────────────────────────────────────────────────┤\n│              Supabase Edge Functions             │\n│  expert-chat │ external-db-bridge │ mockup-gen   │\n├──────────┬──────────┬───────────────────────────┤\n│ Supabase │ External │ Integrações               │\n│ Database │ DB (PG)  │ Bitrix24 · n8n · ElevenLabs│\n└──────────┴──────────┴───────────────────────────┘\n```\n\n### Padrões Arquiteturais\n\n- **Feature-based** — código organizado por funcionalidade, não por tipo\n- **Hooks como camada de lógica** — separação clara entre UI e lógica de negócio\n- **Edge Functions como BFF** — backend leve para integrações e AI\n- **Schema-first** — tipos gerados automaticamente do banco (`supabase gen types`)\n\n---\n\n## 🚀 Setup Local\n\n### Pré-requisitos\n\n- **Node.js 20.20.2** no CI (fixado em `.nvmrc`); versões suportadas em `engines.node` também são aceitas localmente\n- **npm 10.9.7** via Corepack (gerenciador canônico do projeto)\n- Conta no **Supabase** (3 projetos: principal, externo de catálogo e CRM)\n- Acesso ao repositório e às chaves dos serviços exte …",
+ "readme": "# 🎁 Promo Brindes — Plataforma de Vendas de Brindes Promocionais\n\n> Sistema completo de catálogo, orçamentos, simulação de preços e inteligência comercial para vendedores de brindes promocionais.\n\n[![Stack](https://img.shields.io/badge/Stack-React%2019%20%2B%20TypeScript%205%20%2B%20Supabase-blue)]()\n[![Build](https://img.shields.io/badge/Build-Vite%208-purple)]()\n[![Design](https://img.shields.io/badge/UI-Tailwind%20CSS%20%2B%20shadcn%2Fui-cyan)]()\n[![Stock Rupture E2E](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml/badge.svg)](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml)\n\n> 📊 **Último relatório E2E (Risco de Ruptura):** abra a execução mais recente em [Actions → stock-rupture-horizon-e2e](https://github.com/promo-gifts/promo-gifts-v4/actions/workflows/stock-rupture-horizon-e2e.yml) e baixe o artefato `playwright-report-stock-rupture-horizon-*`.\n\n---\n\n## 📋 Sumário\n\n- [Visão Geral](#-visão-geral)\n- [Stack Tecnológico](#-stack-tecnológico)\n- [Arquitetura](#-arquitetura)\n- [Setup Local](#-setup-local)\n- [Estrutura de Pastas](#-estrutura-de-pastas)\n- [Módulos Principais](#-módulos-principais)\n- [Autenticação e Autorização](#-autenticação-e-autorização)\n- [Banco de Dados](#-banco-de-dados)\n- [Edge Functions](#-edge-functions)\n- [Integrações](#-integrações)\n- [Convenções de Código](#-convenções-de-código)\n- [Deploy](#-deploy)\n- [Performance e Observabilidade](#-performance-e-observabilidade)\n- [Troubleshooting](#-troubleshooting)\n\n---\n\n## 🎯 Visão Geral\n\n**Promo Brindes** é uma plataforma B2B para vendedores de brindes promocionais que integra:\n\n- **Catálogo** com 6.100+ produtos, filtros avançados e infinite scroll virtualizado\n- **Simulador de Preços** com cálculo de personalização (gravação, serigrafia, etc.)\n- **Criador de Orçamentos** com versionamento (a aprovação do cliente é registrada no Promo Champions)\n- **Flow — Assistente IA** para recomendação de produtos e propostas comerciais\n- **Montador de Kits** com preview visual e exportação PDF\n- **Gerador de Mockups** com IA generativa\n- **Dashboard BI** com métricas de vendas e análise de tendências\n- **Agente de Voz** com reconhecimento por fala e TTS\n\n---\n\n## 🛠 Stack Tecnológico\n\n| Camada | Tecnologia |\n|---|---|\n| **Frontend** | React 19, TypeScript 5 (strict mode), Vite 8 |\n| **Estilização** | Tailwind CSS 3, shadcn/ui, Framer Motion |\n| **Estado** | TanStack Query (server state), Zustand (client state) |\n| **Backend** | Supabase (Auth, DB, Storage, Edge Functions) |\n| **Banco Externo** | PostgreSQL via Edge Function bridge (Promobrind) |\n| **IA** | Lovable AI Gateway (Gemini, GPT-5) |\n| **Integrações** | Bitrix24 CRM, n8n automações, ElevenLabs TTS |\n| **Testes** | Vitest, Testing Library |\n\n---\n\n## 🏗 Arquitetura\n\n```\n┌─────────────────────────────────────────────────┐\n│                   Frontend (SPA)                 │\n│  React 19 + TypeScript + TanStack Query          │\n├─────────────────────────────────────────────────┤\n│              Supabase Edge Functions             │\n│  expert-chat │ external-db-bridge │ mockup-gen   │\n├──────────┬──────────┬───────────────────────────┤\n│ Supabase │ External │ Integrações               │\n│ Database │ DB (PG)  │ Bitrix24 · n8n · ElevenLabs│\n└──────────┴──────────┴───────────────────────────┘\n```\n\n### Padrões Arquiteturais\n\n- **Feature-based** — código organizado por funcionalidade, não por tipo\n- **Hooks como camada de lógica** — separação clara entre UI e lógica de negócio\n- **Edge Functions como BFF** — backend leve para integrações e AI\n- **Schema-first** — tipos gerados automaticamente do banco (`supabase gen types`)\n\n---\n\n## 🚀 Setup Local\n\n### Pré-requisitos\n\n- **Node.js 20.20.2** no CI (fixado em `.nvmrc`); versões suportadas em `engines.node` também são aceitas localmente\n- **npm 10.9.7** via Corepack (gerenciador canônico do projeto)\n- Conta no **Supabase** (3 projetos: principal, externo de catálogo e CRM)\n- Acesso ao reposit …",
  "code_files": {
   "commitlint.config.js": {
    "path": "commitlint.config.js",
@@ -525122,81 +524091,6 @@
      "kind": "compara"
     }
    ]
-  },
-  "api/revista-abrir.ts": {
-   "path": "api/revista-abrir.ts",
-   "lines": 189,
-   "exports": [
-    "type DeviceType",
-    "interface ParsedUserAgent",
-    "function parseUserAgent",
-    "function handler",
-    "default async"
-   ],
-   "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "enums": [
-    {
-     "name": "DeviceType",
-     "values": "celular | tablet | computador | desconhecido"
-    }
-   ],
-   "params": [
-    {
-     "name": "TIMEOUT_MS",
-     "value": "5"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "method_not_allowed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "invalid",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "not_configured",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "upstream_error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "invalid",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "string",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "unavailable",
-     "kind": "compara"
-    }
-   ],
-   "doc": "POST /api/revista-abrir — registra a abertura de um link de revista por cliente. Por que passa pela Vercel: só aqui chegam a cidade/UF/país do leitor (cabeçalhos x-vercel-ip-*) e o IP real. O navegador chama esta rota; ela repassa para a RPC pública `magazine_recipient_open` (migration 2026122315000 …"
   },
   "api/sitemap.ts": {
    "path": "api/sitemap.ts",
@@ -533592,7 +532486,7 @@
     "timeout: 15_000,"
    ],
    "tests": [
-    "@smoke Magazine Editor — alinhamento Salvo/PDF/Publicar × Trocar template",
+    "@smoke Magazine Editor — alinhamento Salvo/PDF/Finalizar × Trocar template",
     "cluster direito alinhado ao ",
     "resiliente a título longo (1440 xl)",
     "< lg: cluster empilha sem overflow (md 820)"
@@ -533630,7 +532524,7 @@
   },
   "e2e/flows/magazine-publish-smoke.spec.ts": {
    "path": "e2e/flows/magazine-publish-smoke.spec.ts",
-   "lines": 274,
+   "lines": 260,
    "is_test": true,
    "errors": [
     "listagem de revistas falhou após ${attempt} tentativa(s); trace: ${trace.join(",
@@ -533643,7 +532537,6 @@
     }
    ],
    "rule_comments": [
-    "6. Concede permissão de clipboard APÓS navegação confirmada.",
     "O ProductsStep exibe role=\"status\">Produtos na revista apenas quando"
    ],
    "temporal": [
@@ -533667,14 +532560,14 @@
    ],
    "tests": [
     "@smoke Magazine — fluxo autenticado de publicação",
-    "publica revista e copia URL pública gerada"
+    "finaliza a revista"
    ]
   },
   "e2e/flows/magazine-smoke.spec.ts": {
    "path": "e2e/flows/magazine-smoke.spec.ts",
-   "lines": 70,
+   "lines": 65,
    "is_test": true,
-   "doc": "Magazine — smoke E2E autenticado. Cobre o fluxo autenticado em /magazine: a lista carrega do BD Gold. Pré-requisitos: - `.env.e2e` com E2E_USER_EMAIL / E2E_USER_PASSWORD (conta com pelo menos 1 revista publicada no BD Gold, OU o teste cria uma via UI). Segue política E2E: seletores via TID, sem wait …",
+   "doc": "Magazine — smoke E2E autenticado. Cobre o fluxo autenticado em /magazine: a lista carrega do BD Gold. Pré-requisitos: - `.env.e2e` com E2E_USER_EMAIL / E2E_USER_PASSWORD. Segue política E2E: seletores via TID, sem waitForTimeout, sem 'networkidle'.",
    "temporal": [
     "{ timeout: 60_000 },"
    ],
@@ -535227,28 +534120,6 @@
     "* A segunda chance reexecuta APENAS esta condição, sem novo `page.goto`:"
    ]
   },
-  "e2e/magazine/magazine-ring-focus.spec.ts": {
-   "path": "e2e/magazine/magazine-ring-focus.spec.ts",
-   "lines": 264,
-   "is_test": true,
-   "rule_comments": [
-    "2. Em qualquer momento existe NO MÁXIMO um elemento com anel",
-    "Foco inicial no body — nenhum anel deve estar aceso",
-    "Deve haver ao menos um foco ativo entre os elementos observáveis",
-    "Anel aceso: no máximo um, e — se houver — no elemento ativo",
-    "Volta 2 Shift+Tabs — o índice ativo deve DIMINUIR (ou o foco sair do universo)",
-    "Se ainda estamos no universo mapeado, o índice deve ter recuado"
-   ],
-   "temporal": [
-    "timeout: 15_000,"
-   ],
-   "tests": [
-    "PublicMagazineView — Tab/Shift+Tab e integridade do anel de foco",
-    "Tab avança o foco e o anel acompanha, sem rings presos",
-    "Shift+Tab reverte foco preservando o invariante do anel",
-    "após foco sair (blur), nenhum ring permanece aceso"
-   ]
-  },
   "e2e/magazine/magazine-templates-gallery-visual.spec.ts": {
    "path": "e2e/magazine/magazine-templates-gallery-visual.spec.ts",
    "lines": 57,
@@ -535280,43 +534151,6 @@
     "returnTo válido → ",
     "segurança: returnTo malicioso (//evil.com) é rejeitado",
     "favorito persiste em localStorage e reordena a galeria"
-   ]
-  },
-  "e2e/magazine/magazine-viewer.spec.ts": {
-   "path": "e2e/magazine/magazine-viewer.spec.ts",
-   "lines": 335,
-   "is_test": true,
-   "rule_comments": [
-    "* Seed mínimo — 4 páginas via 4 items (1 produto por página no VogueTemplate). */",
-    "Foca o botão \"Sumário\" e aperta Space — deve apenas abrir o TOC",
-    "A página NÃO pode ter avançado além do trigger do botão",
-    "Deve existir um dot com aria-current",
-    "Reload não deve regenerar"
-   ],
-   "temporal": [
-    ").toBeVisible({ timeout: 15_000 });",
-    "await expect(page.getByText(/Página 9999 não existe/i)).toBeVisible({ timeout: 5_000 });",
-    "timeout: 15_000,"
-   ],
-   "tests": [
-    "Magazine viewer — atalhos de teclado",
-    "→ avança página, ← volta, Home/End extremos",
-    "T abre sumário, ? abre ajuda, B marca página",
-    "Space em botão focado NÃO avança página (C2)",
-    "Magazine viewer — deep link",
-    "?p=3 abre direto na página 3",
-    "?p=9999 clampa e mostra toast (P)",
-    "Magazine viewer — modo apresentação (Onda J)",
-    "P inicia, barra de progresso aparece, ESC pausa",
-    "Magazine viewer — mini-mapa a11y (Ondas L/O)",
-    "slider é focável e responde a ←/→",
-    "bookmark ativo recebe aria-current=",
-    "Magazine viewer — swipe mobile",
-    "swipe esquerda avança página em mobile",
-    "Magazine viewer — persistência do estado do leitor",
-    "última página + bookmarks sobrevivem a reload",
-    "navegação atualiza o registro (análogo do updated_at)",
-    "fingerprint do dispositivo é gerado 1x e reusado"
    ]
   },
   "e2e/orcamentos/list-url-state-restore.spec.ts": {
@@ -536536,7 +535370,7 @@
   },
   "e2e/routes/_catalog.ts": {
    "path": "e2e/routes/_catalog.ts",
-   "lines": 181,
+   "lines": 180,
    "exports": [
     "const SAMPLE_ID",
     "const SAMPLE_",
@@ -537290,16 +536124,15 @@
   },
   "e2e/routes/public/colecao-publica.spec.ts": {
    "path": "e2e/routes/public/colecao-publica.spec.ts",
-   "lines": 53,
+   "lines": 41,
    "is_test": true,
+   "doc": "Endereços de link público antigos (coleção e revista): abrem sem login e só avisam que o link não está mais disponível. Os casos carregam @smoke de propósito: o job `e2e-smoke` do Deploy Gates roda `--project=chromium-public --grep @smoke`.",
    "temporal": [
-    "await expect(page.getByText(INVALID_COPY)).toBeVisible({ timeout: 15000 });"
+    "await expect(page.getByText(AVISO)).toBeVisible({ timeout: 15000 });"
    ],
    "tests": [
-    "colecao-publica",
-    "@smoke token inexistente mostra link inválido [module:public]",
-    "@smoke a rota abre sem login (não redireciona para /auth)",
-    "não oferece ação de edição ao visitante anônimo",
+    "link público encerrado",
+    "@smoke ${endereco} mostra o aviso sem login [module:public]",
     "a11y básico @a11y",
     "sem overflow horizontal no mobile @mobile"
    ]
@@ -537316,22 +536149,6 @@
     "Dossiê BI (exportação PDF)",
     "a rota pública /dossie/:token não existe",
     "@smoke a página de BI (/ferramentas/bi) exige login e não expõe dossiê a anônimo"
-   ]
-  },
-  "e2e/routes/public/kit-publico.spec.ts": {
-   "path": "e2e/routes/public/kit-publico.spec.ts",
-   "lines": 35,
-   "is_test": true,
-   "rule_comments": [
-    "`ck_select_collaborator` etc., todas para `authenticated`) — regra 8,"
-   ],
-   "temporal": [
-    "await expect(page).toHaveURL(/\\/auth|\\/login|\\/unauthorized/i, { timeout: 15000 });"
-   ],
-   "tests": [
-    "/kit/:token (pendente — ver docs/agentes/resgates)",
-    "a rota pública não existe ainda e não devolve erro de servidor",
-    "@smoke o construtor de kit continua exigindo login"
    ]
   },
   "e2e/routes/public/login.spec.ts": {
@@ -559328,7 +558145,7 @@
   },
   "src/components/admin/connections/__tests__/OrfaosOrcamentosPaineis.test.tsx": {
    "path": "src/components/admin/connections/__tests__/OrfaosOrcamentosPaineis.test.tsx",
-   "lines": 210,
+   "lines": 214,
    "is_test": true,
    "tests": [
     "WebhookOutboxPanel",
@@ -559906,7 +558723,7 @@
   },
   "src/components/admin/mockup-creditos/MockupCreditosPanel.tsx": {
    "path": "src/components/admin/mockup-creditos/MockupCreditosPanel.tsx",
-   "lines": 433,
+   "lines": 432,
    "exports": [
     "function MockupCreditosPanel"
    ],
@@ -567219,7 +566036,7 @@
   },
   "src/components/collections/CollectionDetailHeader.tsx": {
    "path": "src/components/collections/CollectionDetailHeader.tsx",
-   "lines": 124,
+   "lines": 114,
    "exports": [
     "function CollectionDetailHeader"
    ],
@@ -567230,7 +566047,7 @@
      "kind": "escreve"
     }
    ],
-   "doc": "CollectionDetailHeader — Header section for collection detail page. Contains back button, collection info, CRM badge, share, export and action buttons."
+   "doc": "CollectionDetailHeader — Header section for collection detail page. Contains back button, collection info, CRM badge, export and action buttons."
   },
   "src/components/collections/CollectionFormDialog.tsx": {
    "path": "src/components/collections/CollectionFormDialog.tsx",
@@ -567430,6 +566247,16 @@
     "vendedor vê cards com destaque e contagem, sem controles de gestão",
     "admin vê ocultas e controles; coleção dinâmica não tem botão excluir",
     "estado vazio, carregando e erro"
+   ]
+  },
+  "src/components/collections/__tests__/CollectionDetailHeader.test.tsx": {
+   "path": "src/components/collections/__tests__/CollectionDetailHeader.test.tsx",
+   "lines": 31,
+   "is_test": true,
+   "doc": "O cabeçalho da coleção mantém as ações da equipe e não oferece link público.",
+   "tests": [
+    "CollectionDetailHeader",
+    "cria orçamento e apresenta, sem botão de compartilhar"
    ]
   },
   "src/components/common/BackButton.tsx": {
@@ -569350,7 +568177,7 @@
   },
   "src/components/favorites/FavoriteListsSidebar.tsx": {
    "path": "src/components/favorites/FavoriteListsSidebar.tsx",
-   "lines": 210,
+   "lines": 208,
    "exports": [
     "function FavoriteListsSidebar"
    ]
@@ -569438,7 +568265,7 @@
   },
   "src/components/favorites/FavoritesViewHeader.tsx": {
    "path": "src/components/favorites/FavoritesViewHeader.tsx",
-   "lines": 166,
+   "lines": 161,
    "exports": [
     "function FavoritesViewHeader"
    ],
@@ -572581,7 +571408,7 @@
   },
   "src/components/kit-builder/BoxSelector.tsx": {
    "path": "src/components/kit-builder/BoxSelector.tsx",
-   "lines": 1272,
+   "lines": 1250,
    "exports": [
     "function BoxSelector"
    ],
@@ -572688,7 +571515,7 @@
   },
   "src/components/kit-builder/BoxSelector.types.ts": {
    "path": "src/components/kit-builder/BoxSelector.types.ts",
-   "lines": 31,
+   "lines": 29,
    "exports": [
     "type BoxSortMode",
     "type BoxViewMode",
@@ -573291,16 +572118,6 @@
     "useDimensionDrafts"
    ]
   },
-  "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx": {
-   "path": "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx",
-   "lines": 65,
-   "is_test": true,
-   "doc": "Guarda: \"Falar com o comercial\" no passo de caixa precisa levar a composição do kit. Antes navegava para /orcamentos sem nada, e o cliente caía numa lista vazia tendo de remontar o kit.",
-   "tests": [
-    "BoxSelector — falar com o comercial",
-    "abre o WhatsApp com a composição do kit, e não a lista de orçamentos"
-   ]
-  },
   "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx": {
    "path": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
    "lines": 137,
@@ -573557,7 +572374,7 @@
   },
   "src/components/kit-library/KitCard.tsx": {
    "path": "src/components/kit-library/KitCard.tsx",
-   "lines": 362,
+   "lines": 340,
    "exports": [
     "interface KitCardData",
     "function KitCard"
@@ -573668,48 +572485,6 @@
    ],
    "doc": "RelatedTemplates — Mostra 2-3 templates da mesma categoria sob o template atual."
   },
-  "src/components/kit-library/ShareKitDialog.tsx": {
-   "path": "src/components/kit-library/ShareKitDialog.tsx",
-   "lines": 194,
-   "exports": [
-    "function buildPublicKitUrl",
-    "function ShareKitDialog"
-   ],
-   "tables": [
-    {
-     "table": "kit_share_tokens",
-     "op": "select"
-    },
-    {
-     "table": "kit_share_tokens",
-     "op": "ref"
-    }
-   ],
-   "table_cols": {
-    "kit_share_tokens": [
-     "expires_at",
-     "kit_id",
-     "status",
-     "token"
-    ]
-   },
-   "errors": [
-    "Não foi possível copiar. Selecione o link e copie manualmente."
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "filtra"
-    }
-   ],
-   "temporal": [
-    "window.setTimeout(() => setCopiado(false), 2000);"
-   ],
-   "pagination": [
-    "1"
-   ]
-  },
   "src/components/kit-library/kit-template-icons.ts": {
    "path": "src/components/kit-library/kit-template-icons.ts",
    "lines": 46,
@@ -573765,19 +572540,6 @@
     "não existe mais card contando status que o app nunca grava",
     "total, rascunhos e favoritos seguem corretos",
     "lista vazia não quebra"
-   ]
-  },
-  "src/components/kit-library/__tests__/ShareKitDialog.test.tsx": {
-   "path": "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-   "lines": 129,
-   "is_test": true,
-   "doc": "ShareKitDialog — gerar/reaproveitar o token público do kit. O que está sob teste: - token ativo e válido é REAPROVEITADO (sem INSERT): cada INSERT dispara `trg_dispatch_webhook_kit_share`, e um link por clique encheria a fila; - sem token válido, cria enviando só `kit_id` e `client_name` — nunca `se …",
-   "tests": [
-    "ShareKitDialog",
-    "reaproveita token ativo em vez de criar outro",
-    "cria o token quando não há nenhum válido, sem mandar seller_id nem token",
-    "traduz recusa de RLS para linguagem do dono",
-    "avisa quando nem a leitura dos links funciona"
    ]
   },
   "src/components/kit-library/__tests__/kit-template-icons.test.ts": {
@@ -592894,7 +591656,7 @@
   },
   "src/hooks/collections/useCollections.ts": {
    "path": "src/hooks/collections/useCollections.ts",
-   "lines": 735,
+   "lines": 723,
    "exports": [
     "interface CollectionVariantInfo",
     "interface CollectionProductItem",
@@ -592991,7 +591753,7 @@
   },
   "src/hooks/collections/useExternalCollections.ts": {
    "path": "src/hooks/collections/useExternalCollections.ts",
-   "lines": 270,
+   "lines": 267,
    "exports": [
     "interface ExternalCollection",
     "interface ExternalCollectionProduct",
@@ -594380,7 +593142,7 @@
   },
   "src/hooks/favorites/useFavoriteLists.ts": {
    "path": "src/hooks/favorites/useFavoriteLists.ts",
-   "lines": 620,
+   "lines": 574,
    "exports": [
     "interface FavoriteList",
     "interface FavoriteListItem",
@@ -594413,14 +593175,6 @@
     {
      "table": "favorite_lists",
      "op": "delete"
-    },
-    {
-     "table": "favorite_lists",
-     "op": "select,update"
-    },
-    {
-     "table": "favorite_lists",
-     "op": "update"
     },
     {
      "table": "favorite_items",
@@ -594587,7 +593341,7 @@
   },
   "src/hooks/favorites/useFavoritesPageState.ts": {
    "path": "src/hooks/favorites/useFavoritesPageState.ts",
-   "lines": 331,
+   "lines": 332,
    "exports": [
     "function useFavoritesPageState"
    ],
@@ -598392,35 +597146,6 @@
     "itens com caixa escolhida também exigem volume e compatibilidade",
     "personalização só trava por pendência da própria personalização",
     "resumo trava por qualquer pendência"
-   ]
-  },
-  "src/hooks/kits/usePublicKit.ts": {
-   "path": "src/hooks/kits/usePublicKit.ts",
-   "lines": 131,
-   "exports": [
-    "interface PublicKitItem",
-    "interface PublicKitBox",
-    "interface PublicKitToken",
-    "interface PublicKit",
-    "interface PublicKitPayload",
-    "const publicKitQueryKey",
-    "function fetchPublicKit",
-    "function usePublicKit",
-    "function useMarkKitViewed"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "compara"
-    }
-   ],
-   "rule_comments": [
-    "Silencioso de propósito: o cliente não pode ver erro de telemetria."
-   ],
-   "hooks": [
-    "usePublicKit",
-    "useMarkKitViewed"
    ]
   },
   "src/hooks/legal/useConsentGate.ts": {
@@ -610517,7 +609242,7 @@
   },
   "src/lib/feature-flags.ts": {
    "path": "src/lib/feature-flags.ts",
-   "lines": 208,
+   "lines": 207,
    "exports": [
     "type FeatureFlag",
     "function isFeatureEnabled",
@@ -611555,7 +610280,7 @@
   },
   "src/lib/webhook-events-catalog.ts": {
    "path": "src/lib/webhook-events-catalog.ts",
-   "lines": 95,
+   "lines": 83,
    "exports": [
     "interface WebhookEvent",
     "interface WebhookEventGroup",
@@ -611568,7 +610293,7 @@
   },
   "src/lib/webhook-events-payload-samples.ts": {
    "path": "src/lib/webhook-events-payload-samples.ts",
-   "lines": 154,
+   "lines": 141,
    "exports": [
     "function getEventSamplePayload",
     "function listSampledEvents"
@@ -618583,27 +617308,6 @@
     "function boxSwapImpactItems"
    ]
   },
-  "src/lib/kit-builder/commercial-inquiry.ts": {
-   "path": "src/lib/kit-builder/commercial-inquiry.ts",
-   "lines": 57,
-   "exports": [
-    "interface CommercialInquiryItem",
-    "type CommercialInquiryReason",
-    "interface CommercialInquiryInput",
-    "function buildCommercialInquiryMessage",
-    "function buildCommercialInquiryUrl"
-   ],
-   "enums": [
-    {
-     "name": "CommercialInquiryReason",
-     "values": "custom | no-boxes-available | no-compatible-box"
-    }
-   ],
-   "rule_comments": [
-    "* Antes, \"Falar com o comercial\" no passo de caixa apenas navegava para"
-   ],
-   "doc": "Mensagem de apoio comercial a partir do Kit Maker. Antes, \"Falar com o comercial\" no passo de caixa apenas navegava para /orcamentos, sem nada do kit: quem não achou caixa compatível caía numa lista vazia e precisava remontar tudo. Agora a mesma ação abre o WhatsApp com a composição do kit na mensag …"
-  },
   "src/lib/kit-builder/dimension-input.ts": {
    "path": "src/lib/kit-builder/dimension-input.ts",
    "lines": 54,
@@ -619058,19 +617762,6 @@
     "usa a área legada (",
     "lista o que será descartado, incluindo a arte preservada",
     "cai em rótulos genéricos quando a técnica/área não têm nome"
-   ]
-  },
-  "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts": {
-   "path": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-   "lines": 51,
-   "is_test": true,
-   "tests": [
-    "buildCommercialInquiryMessage",
-    "leva a composição do kit e o motivo de caixa incompatível",
-    "usa ",
-    "aceita motivo livre (custom)",
-    "buildCommercialInquiryUrl",
-    "gera link do WhatsApp com a mensagem codificada"
    ]
   },
   "src/lib/kit-builder/__tests__/dead-code.test.ts": {
@@ -622235,7 +620926,7 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 1372,
+   "lines": 1363,
    "exports": [
     "const RBAC_ROUTES"
    ],
@@ -622603,11 +621294,6 @@
     {
      "field": "role",
      "value": "authenticated",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
      "kind": "escreve"
     },
     {
@@ -623181,25 +621867,19 @@
   },
   "src/lib/security/magazine-guard.ts": {
    "path": "src/lib/security/magazine-guard.ts",
-   "lines": 124,
+   "lines": 119,
    "exports": [
     "interface ValidationResult",
     "function validateBranding",
     "function validateTitle",
     "function guardLogoUrl"
    ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "published",
-     "kind": "compara"
-    }
-   ],
    "rule_comments": [
     "* Magazine Field Guards — Input Validation",
     "colors: each must be a valid CSS hex color",
     "RESGATE (PR #1726, MED-3): array ou primitivo em `colors` nao pode ser"
    ],
+   "doc": "Magazine Field Guards — Input Validation Runtime type guards and validators for magazine fields. Prevents invalid/malicious data from entering the system. Applied at: - validateStep() — before step transition - canPublish() — before publication - setBranding() — before saving branding data Só valida …",
    "calc_fns": [
     {
      "name": "validateBranding",
@@ -629317,7 +627997,7 @@
   },
   "src/pages/collections/CollectionDetailPage.tsx": {
    "path": "src/pages/collections/CollectionDetailPage.tsx",
-   "lines": 735,
+   "lines": 708,
    "exports": [
     "function CollectionDetailPage"
    ],
@@ -629890,7 +628570,7 @@
   },
   "src/pages/kit-builder/KitBuilderPage.tsx": {
    "path": "src/pages/kit-builder/KitBuilderPage.tsx",
-   "lines": 524,
+   "lines": 523,
    "exports": [
     "function KitBuilderPage"
    ],
@@ -629910,7 +628590,7 @@
   },
   "src/pages/kit-builder/KitLibraryPage.tsx": {
    "path": "src/pages/kit-builder/KitLibraryPage.tsx",
-   "lines": 777,
+   "lines": 762,
    "exports": [
     "function fetchOwnKits",
     "function deleteOwnKit",
@@ -630139,41 +628819,9 @@
     "não avisa de salvamento quando a criação do orçamento falha"
    ]
   },
-  "src/pages/kits/PublicKitPage.tsx": {
-   "path": "src/pages/kits/PublicKitPage.tsx",
-   "lines": 241,
-   "exports": [
-    "function PublicKitPage"
-   ]
-  },
-  "src/pages/kits/__tests__/PublicKitPage.test.tsx": {
-   "path": "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-   "lines": 167,
-   "is_test": true,
-   "routes": [
-    {
-     "path": "/kit/:token",
-     "component": "PublicKitPage",
-     "guard": "",
-     "roles": []
-    }
-   ],
-   "rule_comments": [
-    "tela ainda não pode exibir estoque a usuário anônimo."
-   ],
-   "doc": "PublicKitPage (/kit/:token) — link inválido, kit renderizado e, sobretudo, a garantia de que nada sensível aparece: `get_kit_public_by_token` monta o payload chave a chave e `stock` não está entre elas (decisão do dono, 16/12/2026 — estoque e custo não vão a usuário anônimo).",
-   "tests": [
-    "PublicKitPage",
-    "mostra o kit, os itens e o total quando o token vale",
-    "registra a abertura do link uma única vez",
-    "cai em link inválido quando a RPC devolve null (inexistente, revogado ou vencido)",
-    "mostra falha de conexão quando a RPC erra",
-    "não imprime estoque mesmo se o payload trouxer a chave"
-   ]
-  },
   "src/pages/magazine/MagazineEditorPage.tsx": {
    "path": "src/pages/magazine/MagazineEditorPage.tsx",
-   "lines": 874,
+   "lines": 868,
    "exports": [
     "function MagazineEditorPage"
    ],
@@ -630276,7 +628924,7 @@
   },
   "src/pages/magazine/MagazineListPage.tsx": {
    "path": "src/pages/magazine/MagazineListPage.tsx",
-   "lines": 804,
+   "lines": 766,
    "exports": [
     "function MagazineListPage"
    ],
@@ -630343,50 +628991,14 @@
   },
   "src/pages/magazine/MagazinePrintPage.tsx": {
    "path": "src/pages/magazine/MagazinePrintPage.tsx",
-   "lines": 149,
+   "lines": 141,
    "exports": [
     "function MagazinePrintPage"
    ],
    "errors": [
-    "\n            className=",
-    "Leitura pública indisponível"
+    "\n            className="
    ],
    "doc": "MagazinePrintPage — /magazine/:id/print Renderiza todas as páginas em sequência, sem chrome, para o usuário usar o \"Salvar como PDF\" nativo do navegador (Cmd/Ctrl+P)."
-  },
-  "src/pages/magazine/PublicMagazineView.tsx": {
-   "path": "src/pages/magazine/PublicMagazineView.tsx",
-   "lines": 645,
-   "exports": [
-    "function PublicMagazineView"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "published",
-     "kind": "compara"
-    }
-   ]
-  },
-  "src/pages/magazine/RecipientMagazineView.tsx": {
-   "path": "src/pages/magazine/RecipientMagazineView.tsx",
-   "lines": 115,
-   "exports": [
-    "function RecipientMagazineView"
-   ],
-   "params": [
-    {
-     "name": "PROGRESS_DEBOUNCE_MS",
-     "value": "1"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "compara"
-    }
-   ],
-   "doc": "RecipientMagazineView — /r/:code Link da revista por cliente. Registra a abertura no servidor (/api/revista-abrir, que lê cidade/UF/IP reais) e mostra a revista com o leitor público de sempre, sem trocar o endereço: se o cliente repassar o link, a abertura continua ligada a ele (e o vendedor vê \"out …"
   },
   "src/pages/magazine/editorPersistence.ts": {
    "path": "src/pages/magazine/editorPersistence.ts",
@@ -630623,32 +629235,27 @@
   },
   "src/pages/magazine/useMagazinePublish.ts": {
    "path": "src/pages/magazine/useMagazinePublish.ts",
-   "lines": 159,
+   "lines": 82,
    "exports": [
     "interface UseMagazinePublishArgs",
     "interface UseMagazinePublishState",
     "function useMagazinePublish"
    ],
    "errors": [
-    "Falha ao publicar a revista.",
-    "Não é possível publicar ainda.",
-    "Revista publicada, mas sem link público."
+    "Falha ao finalizar a revista.",
+    "Não é possível finalizar ainda."
    ],
    "rule_comments": [
-    "misturando 5 caminhos de UX (validação, exceção, RLS silent-fail, sucesso",
-    "U4 — publishFn resolve null → toast.error (RLS/permissão).",
-    "Injetável para simular ausência de clipboard / permissão negada."
+    "U4 — publishFn resolve null → toast.error (RLS/permissão)."
    ],
+   "doc": "useMagazinePublish — fluxo do botão \"Finalizar\" da revista (status `published` no banco), isolado da página para cada desfecho ser testado sem montar o editor. Contratos testados em `useMagazinePublish.test.ts`: U1 — publishable=false → toast.error, não chama publishFn. U2 — reentrada enquanto está …",
    "hooks": [
     "useMagazinePublish"
-   ],
-   "side_effects": [
-    "publish("
    ]
   },
   "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx": {
    "path": "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx",
-   "lines": 214,
+   "lines": 212,
    "is_test": true,
    "rule_comments": [
     "`MagazineEditorPage` tinha dois `useMemo` (paginacao e validacao do passo) DEPOIS dos"
@@ -630663,6 +629270,16 @@
     "sobrevive a branding null",
     "sobrevive a content null",
     "sobrevive a revista inexistente (early-return de "
+   ]
+  },
+  "src/pages/magazine/__tests__/MagazineListPage.equipe.test.tsx": {
+   "path": "src/pages/magazine/__tests__/MagazineListPage.equipe.test.tsx",
+   "lines": 80,
+   "is_test": true,
+   "doc": "Sem o link público, a equipe continua abrindo, editando, duplicando e excluindo a revista finalizada, tudo dentro do sistema.",
+   "tests": [
+    "MagazineListPage — revista finalizada",
+    "abre a revista dentro do sistema e mantém as ações da equipe"
    ]
   },
   "src/pages/magazine/__tests__/applyTemplateGuard.test.ts": {
@@ -630724,7 +629341,7 @@
   },
   "src/pages/magazine/__tests__/pagination.property.test.ts": {
    "path": "src/pages/magazine/__tests__/pagination.property.test.ts",
-   "lines": 152,
+   "lines": 150,
    "is_test": true,
    "doc": "paginateMagazine — property-based fuzz. Gera 100+ revistas aleatórias (fast-check) e verifica invariantes universais.",
    "tests": [
@@ -630735,7 +629352,7 @@
   },
   "src/pages/magazine/__tests__/pagination.test.ts": {
    "path": "src/pages/magazine/__tests__/pagination.test.ts",
-   "lines": 488,
+   "lines": 486,
    "is_test": true,
    "doc": "paginateMagazine — Comprehensive test suite PhD-level coverage: edge cases, null safety, boundary conditions, sorting. Simulated scenarios: 100+ failure modes, 60+ test cases",
    "tests": [
@@ -630794,15 +629411,15 @@
   },
   "src/pages/magazine/__tests__/publishAwait.regression.test.ts": {
    "path": "src/pages/magazine/__tests__/publishAwait.regression.test.ts",
-   "lines": 189,
+   "lines": 185,
    "is_test": true,
    "rule_comments": [
-    "deve refletir o resultado do update (status=published, publicToken populado)."
+    "deve refletir o resultado do update (status=published, publishedAt preenchido)."
    ],
-   "doc": "Regression: MagazineEditor.publish() precisa ser await'ed e o estado final deve refletir o resultado do update (status=published, publicToken populado). Bug histórico: o handler `publish` do editor chamava `editor.publish()` sem `await`, então o `updated?.publicToken` era `undefined` e o toast/clipb …",
+   "doc": "Regression: MagazineEditor.publish() precisa ser await'ed e o estado final deve refletir o resultado do update (status=published, publishedAt preenchido). Bug histórico: o handler `publish` do editor chamava `editor.publish()` sem `await`, então `updated` ainda era `undefined` e o toast silenciava. …",
    "tests": [
     "publish() — contrato async e estado final",
-    "resolve com Magazine atualizada (status=published, publicToken != null)",
+    "resolve com Magazine atualizada (status=published, publishedAt != null)",
     "estado do hook reflete o resultado após await",
     "sem await, estado ainda está pendente ANTES da microtask flush (regressão)",
     "respeita latência do service (delay 50ms) e ainda entrega estado final",
@@ -630814,7 +629431,7 @@
   },
   "src/pages/magazine/__tests__/stepValidation.matrix.test.ts": {
    "path": "src/pages/magazine/__tests__/stepValidation.matrix.test.ts",
-   "lines": 140,
+   "lines": 142,
    "is_test": true,
    "rule_comments": [
     "que afetam validação/progresso. Garante que o fix \"templateId sem título",
@@ -630831,7 +629448,7 @@
   },
   "src/pages/magazine/__tests__/stepValidation.test.ts": {
    "path": "src/pages/magazine/__tests__/stepValidation.test.ts",
-   "lines": 264,
+   "lines": 262,
    "is_test": true,
    "rule_comments": [
     "PhD-level coverage: null inputs, all steps, business rules."
@@ -630876,7 +629493,7 @@
   },
   "src/pages/magazine/__tests__/useMagazineEditor.staleRef.test.ts": {
    "path": "src/pages/magazine/__tests__/useMagazineEditor.staleRef.test.ts",
-   "lines": 662,
+   "lines": 657,
    "is_test": true,
    "rule_comments": [
     "* Tests the CRITICAL FIX: magazineRef.current must be updated immediately",
@@ -630937,21 +629554,19 @@
   },
   "src/pages/magazine/__tests__/useMagazinePublish.test.ts": {
    "path": "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
-   "lines": 192,
+   "lines": 130,
    "is_test": true,
    "rule_comments": [
     "segunda chamada em pleno vôo — não deve disparar novo publishFn"
    ],
-   "doc": "Testes unitários do hook `useMagazinePublish`. Cobrem os 8 contratos (U1..U8) documentados no cabeçalho do hook.",
+   "doc": "Testes unitários do hook `useMagazinePublish`. Cobrem os 8 contratos (U1..U6) documentados no cabeçalho do hook.",
    "tests": [
     "useMagazinePublish",
     "U1 — publishable=false → toast.error e não chama publishFn",
     "U3 — publishFn lança → toast.error com error.message",
     "U4 — publishFn resolve null → toast.error (RLS silent-fail)",
-    "U5 — publishFn resolve sem publicToken → toast.warning",
-    "U6 — token + clipboard OK → toast.success + link",
-    "U7 — token + clipboard falha → toast.success com fallback",
-    "U8 — publishing volta a false mesmo com exceção",
+    "U5 — sucesso: confirma a finalização sem link nenhum",
+    "U6 — publishing volta a false mesmo com exceção",
     "U2 — chamadas concorrentes: segunda vira no-op enquanto a primeira está em voo"
    ],
    "side_effects": [
@@ -631049,90 +629664,15 @@
    ],
    "doc": "MagazinePageRenderer — renderiza uma página aplicando o template, as CSS variables de branding e as fontes do template."
   },
-  "src/pages/magazine/components/MagazineRecipientActions.tsx": {
-   "path": "src/pages/magazine/components/MagazineRecipientActions.tsx",
-   "lines": 88,
-   "exports": [
-    "function useMagazineRecipientDialogs",
-    "function MagazinePublishedMenuItems"
-   ],
-   "params": [
-    {
-     "name": "WHO_PARAM",
-     "value": "'quem-abriu'"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "published",
-     "kind": "compara"
-    }
-   ],
-   "doc": "Ações de revista publicada no menu da lista: \"Ver pública\", \"Enviar para cliente\" e \"Quem abriu\" — mais os dois diálogos, num hook para a MagazineListPage não crescer. O aviso de abertura leva a `/magazine?quem-abriu=<id>`, que abre \"Quem abriu\" sozinho.",
-   "hooks": [
-    "useMagazineRecipientDialogs"
-   ]
-  },
-  "src/pages/magazine/components/MagazineRecipientsDialog.tsx": {
-   "path": "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-   "lines": 274,
-   "exports": [
-    "interface RecipientsTarget",
-    "function describePlace",
-    "function MagazineRecipientsDialog"
-   ],
-   "errors": [
-    "Não foi possível copiar o link.",
-    "Não foi possível desativar este link."
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "celular",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "tablet",
-     "kind": "compara"
-    }
-   ],
-   "doc": "\"Quem abriu\" — por contato: quantas vezes abriu, primeira/última vez, até que página leu, cidade/UF, aparelho e aviso de \"outro aparelho\" (link repassado). IP e navegador completos aparecem só para admin (a RLS não devolve essas linhas ao vendedor)."
-  },
-  "src/pages/magazine/components/MagazineSendToClientDialog.tsx": {
-   "path": "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-   "lines": 187,
-   "exports": [
-    "function recipientErrorMessage",
-    "function buildWhatsAppMessage",
-    "function MagazineSendToClientDialog"
-   ],
-   "errors": [
-    "Não foi possível copiar. Selecione o link e copie manualmente.",
-    "O navegador bloqueou a abertura do WhatsApp. Copie o link."
-   ],
-   "doc": "\"Enviar para cliente\" — gera o link da revista só daquele contato (o vendedor passa a ver quem abriu, quantas vezes e de onde) e abre o WhatsApp já com a mensagem.",
-   "calc_fns": [
-    {
-     "name": "generate",
-     "params": "",
-     "body": "if (!magazine || !selection?.contactId || !selection.contactName) return; setBusy(true); try { const link = await createRecipientLink(magazine.id, { companyId: selection.companyId, companyName: selection.companyName, contactId: selection.contactId, contactName: selection.contactName, contactPhone: selection.contactPhone ?? null, contactEmail: selection.contactEmail ?? null, }); setUrl(buildRecipientUrl(link)); if (link.reused) toast.info('Este contato já tinha um link desta revista — é o mesmo.' …"
-    }
-   ],
-   "side_effects": [
-    "sendWhatsApp"
-   ]
-  },
   "src/pages/magazine/components/MagazineStatsCards.tsx": {
    "path": "src/pages/magazine/components/MagazineStatsCards.tsx",
-   "lines": 207,
+   "lines": 192,
    "exports": [
     "interface MagazineCounts",
     "function MagazineStatsCards",
     "function MagazineStatsCardsError"
    ],
-   "doc": "MagazineStatsCards — KPI strip do módulo Magazine. Padrão idêntico ao NoveltyStatsCards (useCountUp + Card + hover glow + scale-fade-in escalonado). 5 variantes mapeadas para o esquema de cor semântico do design system. Props: counts — objeto com all/draft/published/archived/views isLoading — exibe …"
+   "doc": "MagazineStatsCards — KPI strip do módulo Magazine. Padrão idêntico ao NoveltyStatsCards (useCountUp + Card + hover glow + scale-fade-in escalonado). Variantes mapeadas para o esquema de cor semântico do design system. Props: counts — objeto com all/draft/published/archived isLoading — exibe skeleton …"
   },
   "src/pages/magazine/components/PagesRail.tsx": {
    "path": "src/pages/magazine/components/PagesRail.tsx",
@@ -631148,21 +629688,6 @@
    "lines": 360,
    "exports": [
     "function PreviewSidebar"
-   ]
-  },
-  "src/pages/magazine/components/PublicMagazineToc.tsx": {
-   "path": "src/pages/magazine/components/PublicMagazineToc.tsx",
-   "lines": 101,
-   "exports": [
-    "const PublicMagazineToc"
-   ],
-   "doc": "PublicMagazineToc — drawer com miniaturas de todas as páginas para navegação rápida no viewer público. Baseado no Sheet lateral (shadcn). A11y: cada thumb é um `<button>` com aria-current=\"page\" quando ativo. ul não precisa de role=\"list\" explícito — o elemento já carrega o papel implícito (jsx-a11y …"
-  },
-  "src/pages/magazine/components/PublicMagazineUnavailable.tsx": {
-   "path": "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
-   "lines": 22,
-   "exports": [
-    "function PublicMagazineUnavailable"
    ]
   },
   "src/pages/magazine/components/SaveAsTemplateDialog.tsx": {
@@ -631209,7 +629734,7 @@
   },
   "src/pages/magazine/components/__tests__/EditorHero.test.tsx": {
    "path": "src/pages/magazine/components/__tests__/EditorHero.test.tsx",
-   "lines": 227,
+   "lines": 225,
    "is_test": true,
    "rule_comments": [
     "mínimo explícito o flex item do h1 pode colapsar para 0px e ficar"
@@ -631262,7 +629787,7 @@
   },
   "src/pages/magazine/components/__tests__/PreviewSidebar.empty.test.tsx": {
    "path": "src/pages/magazine/components/__tests__/PreviewSidebar.empty.test.tsx",
-   "lines": 93,
+   "lines": 91,
    "is_test": true,
    "rule_comments": [
     "Título e instrução legíveis (não são apenas ícones aria-hidden)"
@@ -631276,7 +629801,7 @@
   },
   "src/pages/magazine/components/__tests__/StructuredPagesEditor.test.tsx": {
    "path": "src/pages/magazine/components/__tests__/StructuredPagesEditor.test.tsx",
-   "lines": 140,
+   "lines": 138,
    "is_test": true,
    "tests": [
     "StructuredPagesEditor",
@@ -631303,7 +629828,7 @@
   },
   "src/pages/magazine/components/steps/ContentStep.test.tsx": {
    "path": "src/pages/magazine/components/steps/ContentStep.test.tsx",
-   "lines": 116,
+   "lines": 114,
    "is_test": true,
    "doc": "ContentStep — unit tests (B5) Cobertura: render com dados padrão, null content guard, toggle dispara onChange, acessibilidade semântica (fieldset/legend/label).",
    "tests": [
@@ -631423,7 +629948,7 @@
   },
   "src/pages/magazine/components/steps/__tests__/DesignStep.test.tsx": {
    "path": "src/pages/magazine/components/steps/__tests__/DesignStep.test.tsx",
-   "lines": 87,
+   "lines": 75,
    "is_test": true,
    "rule_comments": [
     "* Garante que a galeria de templates renderiza apenas metadados (nome,",
@@ -631673,48 +630198,6 @@
     "useMagazineGoldImport"
    ]
   },
-  "src/pages/magazine/hooks/useMagazineReaderState.ts": {
-   "path": "src/pages/magazine/hooks/useMagazineReaderState.ts",
-   "lines": 472,
-   "exports": [
-    "function getOrCreateFingerprint",
-    "interface MagazineReaderState",
-    "function useMagazineReaderState"
-   ],
-   "tables": [
-    {
-     "table": "magazine_reader_state",
-     "op": "ref"
-    }
-   ],
-   "env": [
-    "VITE_SUPABASE_URL"
-   ],
-   "params": [
-    {
-     "name": "DEBOUNCE_MS",
-     "value": "600"
-    },
-    {
-     "name": "MAX_BOOKMARKS",
-     "value": "500"
-    },
-    {
-     "name": "REMOTE_TIMEOUT_MS",
-     "value": "4000"
-    }
-   ],
-   "rule_comments": [
-    "A edge recusa GET desde E090 (\"fingerprint não deve trafegar em query"
-   ],
-   "hooks": [
-    "useMagazineReaderState"
-   ],
-   "side_effects": [
-    "notifyRemoteDisabled"
-   ],
-   "uses_service_role": true
-  },
   "src/pages/magazine/hooks/useMagazineUserTemplates.ts": {
    "path": "src/pages/magazine/hooks/useMagazineUserTemplates.ts",
    "lines": 37,
@@ -631778,64 +630261,6 @@
     "sem sessão → não chama edge, não marca migrated",
     "extrai request_id do header quando o body não é JSON válido"
    ]
-  },
-  "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts": {
-   "path": "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-   "lines": 420,
-   "is_test": true,
-   "tables": [
-    {
-     "table": "magazine_reader_state",
-     "op": "ref"
-    }
-   ],
-   "params": [
-    {
-     "name": "SEEDS",
-     "value": "100"
-    }
-   ],
-   "rule_comments": [
-    "5. Limite MAX_BOOKMARKS = 500",
-    "Não deve gerar chamada remota"
-   ],
-   "tests": [
-    "useMagazineReaderState — hidratação inicial",
-    "estado zerado quando localStorage vazio",
-    "lê bookmarks + lastPage válidos do localStorage",
-    "sobrevive a JSON corrompido em bookmarks",
-    "filtra valores não-finitos e negativos",
-    "token undefined → estado neutro sem erro",
-    "useMagazineReaderState — API pública (validação de input)",
-    "toggleBookmark rejeita índices inválidos",
-    "setLastPage rejeita índices inválidos",
-    "setLastPage aceita float, converte para floor",
-    "toggleBookmark é idempotente (toggle 2x = zero)",
-    "respeita MAX_BOOKMARKS = 500",
-    "useMagazineReaderState — persistência local",
-    "grava bookmarks em localStorage ordenados",
-    "grava lastPageIndex em localStorage",
-    "clearBookmarks zera o localStorage",
-    "useMagazineReaderState — fallback quando edge falha",
-    "503 dispara toast + persiste flag remote-disabled",
-    "401 (token inválido/expirado) → copy contextual ",
-    "toast é one-shot: 2 mounts consecutivos → 1 toast",
-    "erro de rede (throw) NÃO persiste flag (transitório)",
-    "sem remote-disabled, funciona 100% local (writes seguem no localStorage)",
-    "useMagazineReaderState — fingerprint",
-    "gera fingerprint no primeiro uso e reusa em re-renders",
-    "preserva fingerprint pré-existente",
-    "useMagazineReaderState — contrato HTTP da leitura",
-    "lê por POST com token e fingerprint no corpo — a edge recusa GET (405)",
-    "useMagazineReaderState — merge de estado remoto",
-    "união de bookmarks (local ∪ remoto)",
-    "lastPage: adota remoto se estiver à frente",
-    "lastPage: mantém local se remoto atrás (offline avançou)",
-    "remoto com bookmarks null/lastPageIndex null não quebra",
-    "useMagazineReaderState — fuzz de race conditions (100 sequências)",
-    "sequência aleatória de 20 ações não perde persistência local"
-   ],
-   "uses_service_role": true
   },
   "src/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage.tsx": {
    "path": "src/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage.tsx",
@@ -631963,7 +630388,7 @@
   },
   "src/pages/magazine/templates-gallery/mockMagazine.ts": {
    "path": "src/pages/magazine/templates-gallery/mockMagazine.ts",
-   "lines": 250,
+   "lines": 248,
    "exports": [
     "function buildMockMagazine",
     "function buildMockPage"
@@ -632765,7 +631190,7 @@
   },
   "src/pages/products/FavoritesPage.tsx": {
    "path": "src/pages/products/FavoritesPage.tsx",
-   "lines": 894,
+   "lines": 887,
    "exports": [
     "function FavoritesPage"
    ],
@@ -634169,6 +632594,13 @@
     "cleanup no unmount remove listeners e timer"
    ]
   },
+  "src/pages/public/LinkIndisponivelPage.tsx": {
+   "path": "src/pages/public/LinkIndisponivelPage.tsx",
+   "lines": 22,
+   "exports": [
+    "function LinkIndisponivelPage"
+   ]
+  },
   "src/pages/quotes/FollowUpsPage.tsx": {
    "path": "src/pages/quotes/FollowUpsPage.tsx",
    "lines": 260,
@@ -635158,7 +633590,7 @@
   },
   "src/pages/quotes/quote-view/QuoteActionHandlers.ts": {
    "path": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-   "lines": 68,
+   "lines": 62,
    "exports": [
     "function formatCurrency",
     "function calcPersTotal",
@@ -635384,7 +633816,7 @@
   },
   "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts": {
    "path": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-   "lines": 82,
+   "lines": 68,
    "is_test": true,
    "doc": "Testes — QuoteActionHandlers Invariantes testadas: - formatCurrency: formata valor em BRL - calcPersTotal: retorna total_cost diretamente (sem recalcular por qty) - formatCNPJ: formata 14 dígitos corretamente - buildWhatsAppUrl: link de proposta não promete aprovação pública (FT-022)",
    "tests": [
@@ -635396,9 +633828,7 @@
     "formata 14 dígitos no padrão CNPJ",
     "retorna o valor original quando nao tem 14 digitos",
     "buildWhatsAppUrl",
-    "usa o rótulo ",
-    "não promete aprovação: /orcamentos/:id é rota protegida",
-    "sem link, monta mensagem sem a seção de link",
+    "não manda link nem promete aprovação ao cliente",
     "sem telefone cai no seletor de contato do wa.me"
    ]
   },
@@ -636646,7 +635076,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 345,
+   "lines": 333,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -636806,7 +635236,7 @@
   },
   "src/routes/public-routes.tsx": {
    "path": "src/routes/public-routes.tsx",
-   "lines": 95,
+   "lines": 78,
    "exports": [
     "const publicRoutes"
    ],
@@ -636864,31 +635294,25 @@
     },
     {
      "path": "/revista-publica/:token",
-     "component": "PublicMagazineView",
+     "component": "LinkIndisponivelPage",
      "guard": "",
      "roles": []
     },
     {
      "path": "/r/:code",
-     "component": "RecipientMagazineView",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/kit/:token",
-     "component": "PublicKitPage",
+     "component": "LinkIndisponivelPage",
      "guard": "",
      "roles": []
     },
     {
      "path": "/colecao-publica/:token",
-     "component": "PublicCollectionPage",
+     "component": "LinkIndisponivelPage",
      "guard": "",
      "roles": []
     },
     {
      "path": "/magazine/print",
-     "component": "MagazineErrorBoundary",
+     "component": "LinkIndisponivelPage",
      "guard": "",
      "roles": []
     },
@@ -637183,29 +635607,14 @@
     "An account switch on the same URL must not keep the previous user's draft."
    ]
   },
-  "src/routes/__tests__/kit-publico-public.integration.test.tsx": {
-   "path": "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-   "lines": 54,
+  "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx": {
+   "path": "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx",
+   "lines": 49,
    "is_test": true,
-   "role_checks": [
-    "public"
-   ],
-   "doc": "Prova que `/kit/:token` é uma rota PÚBLICA (não exige login). `kit_share_tokens` existia em produção com schema completo, policy de vendedor e três gatilhos, mas nenhuma rota consumia o token: todo link gerado caía em página não encontrada, e `src/lib/rbac/route-matrix.public.ts` declarava `/kit/:to …",
+   "doc": "Revista e coleção não abrem mais por link público: cada endereço antigo mostra o aviso, sem login e sem consultar nada.",
    "tests": [
-    "publicRoutes — kit compartilhado por token",
-    "/kit/:token renderiza o kit sem autenticação",
-    "a matriz de rotas públicas e a árvore de rotas concordam sobre /kit/:token"
-   ]
-  },
-  "src/routes/__tests__/magazine-print-public.integration.test.tsx": {
-   "path": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-   "lines": 65,
-   "is_test": true,
-   "doc": "Prova que `/magazine/print` é uma rota PÚBLICA (não exige login). ACH-046: o link de impressão gerado em PublicMagazineView abre `/magazine/print?token=…`. Se a rota ficar dentro do ProtectedRoute, o cliente anônimo é redirecionado para /auth e não imprime o catálogo. Este teste trava a rota em `pub …",
-   "tests": [
-    "publicRoutes — impressão de revista sem login (ACH-046)",
-    "/magazine/print renderiza a tela de impressão sem autenticação",
-    "/magazine/print continua envolvida pelo MagazineErrorBoundary"
+    "publicRoutes — endereços de link público antigos",
+    "%s mostra o aviso e nada do material"
    ]
   },
   "src/routes/__tests__/quote-templates-route.integration.test.tsx": {
@@ -637577,127 +635986,6 @@
    ],
    "doc": "Parâmetros globais do frete (`public.freight_settings`) — linha única. A tabela é um singleton com chave booleana travada em `true` (migration 20261119213100_create_freight_settings.sql) e só tem policy de SELECT e de UPDATE. Por isso salvar é sempre `update(...).eq('id', true)`: `upsert` e `insert` …"
   },
-  "src/services/magazinePublicViewClient.ts": {
-   "path": "src/services/magazinePublicViewClient.ts",
-   "lines": 59,
-   "exports": [
-    "interface PublicViewPayload",
-    "function callPublicView"
-   ],
-   "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ]
-  },
-  "src/services/magazineRecipientService.ts": {
-   "path": "src/services/magazineRecipientService.ts",
-   "lines": 189,
-   "exports": [
-    "type MagazineRecipientLink",
-    "type MagazineRecipientOpen",
-    "interface MagazineRecipientContact",
-    "interface CreatedRecipientLink",
-    "const RECIPIENT_VANITY_DOMAIN",
-    "function buildRecipientUrl",
-    "function createRecipientLink",
-    "function revokeRecipientLink",
-    "interface RecipientLinkWithOpens",
-    "function listRecipientLinks",
-    "type RecipientOpenResult",
-    "function openRecipientLink",
-    "function reportRecipientProgress"
-   ],
-   "tables": [
-    {
-     "table": "magazine_recipient_links",
-     "op": "select"
-    },
-    {
-     "table": "magazine_recipient_opens",
-     "op": "select"
-    },
-    {
-     "table": "magazine_recipient_open_network",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "magazine_recipient_links": [
-     "magazine_id"
-    ],
-    "magazine_recipient_opens": [
-     "magazine_id"
-    ],
-    "magazine_recipient_open_network": [
-     "ip",
-     "open_id",
-     "user_agent"
-    ]
-   },
-   "rpc": [
-    "magazine_recipient_link_create",
-    "magazine_recipient_link_revoke",
-    "magazine_recipient_progress"
-   ],
-   "env": [
-    "VITE_REVISTA_LINK_SUBDOMINIO"
-   ],
-   "errors": [
-    "Resposta inválida ao gerar o link."
-   ],
-   "params": [
-    {
-     "name": "RECIPIENT_VANITY_DOMAIN",
-     "value": "'promogifts.com.br'"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "unavailable",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "invalid",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "compara"
-    }
-   ],
-   "doc": "Link da revista por cliente (contato do CRM) — criação, listagem de aberturas, revogação e o lado público (abertura via /api/revista-abrir + progresso de página). Banco: migration 20261223180000_revista_link_por_cliente.sql (aplicada em produção fora do fluxo do workflow; conferida em 2026-12-14 — v …",
-   "pagination": [
-    "1000"
-   ]
-  },
   "src/services/magazineService.errors.ts": {
    "path": "src/services/magazineService.errors.ts",
    "lines": 23,
@@ -637708,7 +635996,7 @@
   },
   "src/services/magazineService.ts": {
    "path": "src/services/magazineService.ts",
-   "lines": 813,
+   "lines": 760,
    "exports": [
     "type MagazineMetadataPatch",
     "function productToSnapshot",
@@ -638730,37 +637018,6 @@
     "não faz DML nem RPC para batch vazio"
    ]
   },
-  "src/services/__tests__/magazineEdgeContract.test.ts": {
-   "path": "src/services/__tests__/magazineEdgeContract.test.ts",
-   "lines": 282,
-   "is_test": true,
-   "rule_comments": [
-    "Mock env — deve rodar ANTES do import do service"
-   ],
-   "doc": "magazineService.getPublicByToken — contract tests contra a edge magazine-public-view. 60+ cenários (HTTP status, timeout, headers, tokens). Objetivo: garantir que a leitura pública: - JAMAIS envia Authorization header (não é o mesmo que apikey) - propaga X-Request-Id - retorna null em qualquer erro …",
-   "tests": [
-    "magazineService.getPublicByToken — happy path",
-    "retorna Magazine ordenada por position",
-    "encoda o token e chama endpoint correto",
-    "NUNCA envia Authorization header",
-    "propaga X-Request-Id",
-    "preserva token no publicToken do resultado",
-    "normaliza branding/content faltantes com defaults",
-    "magazineService.getPublicByToken — HTTP errors",
-    "HTTP %i → retorna null (não crasha)",
-    "magazineService.getPublicByToken — network/timeout/malformed",
-    "fetch throw → retorna null",
-    "AbortError → retorna null",
-    "body inválido (JSON malformado) → retorna null",
-    "body vazio → retorna null",
-    "magazineService.getPublicByToken — token fuzz (30 casos)",
-    "token %j nunca crasha e chama a edge com token URL-encoded",
-    "loadPublicByToken separa link inválido de falha momentânea",
-    "HTTP %i → null (link inválido)",
-    "HTTP %i → unavailable (tentar de novo)",
-    "sem rede → unavailable"
-   ]
-  },
   "src/services/__tests__/magazineListPagination.test.ts": {
    "path": "src/services/__tests__/magazineListPagination.test.ts",
    "lines": 70,
@@ -638776,8 +637033,7 @@
    "is_test": true,
    "rule_comments": [
     "* Contrato invariante que TODO cenário deve preservar:",
-    "INV-2: token pré-existente não pode ter sido sobrescrito (a menos que trigger buggada)",
-    "INV-5: quando o BD tem token válido, pelo menos uma execução deve retornar Magazine com esse token"
+    "INV-2: token pré-existente não pode ter sido sobrescrito (a menos que trigger buggada)"
    ],
    "calc_fns": [
     {
@@ -638797,16 +637053,16 @@
   },
   "src/services/__tests__/magazinePublishTrigger.test.ts": {
    "path": "src/services/__tests__/magazinePublishTrigger.test.ts",
-   "lines": 172,
+   "lines": 162,
    "is_test": true,
-   "rule_comments": [
-    "nenhum fallback client-side (crypto.getRandomValues NÃO deve ser"
-   ],
+   "doc": "magazineService.publish — contrato com `magazine_publish_v2`. A revista não tem link público: finalizar é só congelar o conteúdo. A tela depende do status confirmado pelo banco, nunca do token que ele ainda guarda. 1) `magazine_publish_v2` confirma → publish() resolve com status `published`. 2) O to …",
    "tests": [
-    "publish() — contrato pós-trigger tg_magazines_on_publish",
-    "recebe public_token vindo do BD (trigger BEFORE UPDATE)",
-    "NÃO usa fallback client-side (crypto.getRandomValues não é chamado)",
-    "regressão: se a trigger sumir, bloqueia a publicação sem link público"
+    "publish() — finalizar a revista",
+    "resolve com o status confirmado pelo banco e sem token na tela",
+    "o cliente não gera token (crypto.getRandomValues não é chamado)",
+    "finaliza mesmo quando o banco não emite token",
+    "banco recusa: falha explícita e a revista segue rascunho",
+    "banco responde sem mudar o status: não vira falso sucesso"
    ],
    "side_effects": [
     "publish("
@@ -639918,7 +638174,7 @@
   },
   "src/tests/orphan-mounts.test.ts": {
    "path": "src/tests/orphan-mounts.test.ts",
-   "lines": 534,
+   "lines": 512,
    "is_test": true,
    "rpc": [
     "save_custom_kit_atomic"
@@ -639966,9 +638222,6 @@
     "os cartões de saúde por fornecedor continuam montados em /admin/status",
     "a seção de observabilidade monta PipelineHealthCards",
     "o barril de cartões cobre Medallion, raspagem por fornecedor e automação",
-    "a revista pública usa o estado de leitor que sincroniza entre aparelhos",
-    "PublicMagazineView consome useMagazineReaderState, não o hook só-local",
-    "o hook fala com as edges e não com a tabela magazine_reader_state",
     "o diálogo de categoria mostra cores e atributos vinculados",
     "CategoriesManager monta CategoryCatalogDetails com id e slug da categoria",
     "o painel lê a paleta e os atributos pelos hooks de catálogo",
@@ -640415,7 +638668,7 @@
   },
   "src/types/magazine.ts": {
    "path": "src/types/magazine.ts",
-   "lines": 408,
+   "lines": 400,
    "exports": [
     "type MagazineTemplateId",
     "const MAGAZINE_CATEGORIES",
@@ -676621,26 +674874,6 @@
     "aceita só https + host liberado + project id numérico"
    ]
   },
-  "tests/api/vercel-revista-abrir.test.ts": {
-   "path": "tests/api/vercel-revista-abrir.test.ts",
-   "lines": 224,
-   "is_test": true,
-   "env": [
-    "VITE_SUPABASE_URL"
-   ],
-   "tests": [
-    "POST /api/revista-abrir",
-    "recusa método diferente de POST",
-    "recusa código fora do formato sem chamar o banco",
-    "responde 503 quando o banco configurado não é o canônico",
-    "repassa cidade, IP, aparelho e slug para a RPC e devolve o token",
-    "usa o primeiro IP do x-forwarded-for quando não há x-real-ip",
-    "link inexistente → 404 e revista despublicada → 410",
-    "erro do banco → 502 e falha de rede → 502 sem vazar detalhes",
-    "parseUserAgent",
-    "reconhece celular, tablet, computador e desconhecido"
-   ]
-  },
   "tests/api/vercel-sitemap.test.ts": {
    "path": "tests/api/vercel-sitemap.test.ts",
    "lines": 182,
@@ -678826,7 +677059,7 @@
   },
   "tests/components/kit-builder/BoxSelector.test.tsx": {
    "path": "tests/components/kit-builder/BoxSelector.test.tsx",
-   "lines": 144,
+   "lines": 148,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent(/mínimo não pode ser maior/i);\n  });\n\n  it("
@@ -678834,7 +677067,7 @@
    "tests": [
     "BoxSelector",
     "restaura a preferência de lista de caixas depois de remontar",
-    "keeps the commercial exit visible when no catalog box is available",
+    "explica o motivo e o que ajustar quando nenhuma caixa está disponível",
     "explains an invalid dimension range instead of looking like an empty result",
     "shows a compatibility explanation and selects a verified compatible box through an explicit action",
     "does not allow an incompatible box to be selected",
@@ -678843,7 +677076,7 @@
   },
   "tests/components/kit-builder/DashboardAndManagement.test.tsx": {
    "path": "tests/components/kit-builder/DashboardAndManagement.test.tsx",
-   "lines": 159,
+   "lines": 129,
    "is_test": true,
    "params": [
     {
@@ -678862,11 +677095,7 @@
     "sorts kits by price ascending",
     "sorts kits by date descending",
     "searches kits by name",
-    "selects multiple kits for comparison (max 3)",
-    "Kit Share Flow Logic",
-    "creates share token structure",
-    "generates shareable URL",
-    "validates token expiry"
+    "selects multiple kits for comparison (max 3)"
    ]
   },
   "tests/components/kit-builder/FavoriteToggleButton.test.tsx": {
@@ -682339,12 +680568,9 @@
   },
   "tests/e2e/kit-builder-flow.test.ts": {
    "path": "tests/e2e/kit-builder-flow.test.ts",
-   "lines": 375,
+   "lines": 350,
    "is_test": true,
    "doc": "Comprehensive E2E tests for Kit Builder flows Covers full user journeys through the kit assembly wizard",
-   "temporal": [
-    "const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);"
-   ],
    "tests": [
     "Kit Builder E2E Flow - Box Selection",
     "validates box selection is required before adding items",
@@ -682390,10 +680616,6 @@
     "Kit Builder E2E Flow - Comparison",
     "compares unit costs across kits",
     "identifies differences between kits",
-    "Kit Builder E2E Flow - Share Token",
-    "generates token structure",
-    "validates token expiry",
-    "marks token as viewed",
     "Kit Builder E2E Flow - Reset",
     "resets all state correctly"
    ]
@@ -691943,17 +690165,17 @@
   },
   "tests/magazine/MagazineStatsCards.test.tsx": {
    "path": "tests/magazine/MagazineStatsCards.test.tsx",
-   "lines": 163,
+   "lines": 160,
    "is_test": true,
-   "doc": "MagazineStatsCards — testes unitários. Cobre: 1. Render de skeleton quando isLoading=true (5 placeholders) 2. Render nulo quando counts.all === 0 (empty state — componente não exibe nada) 3. Render dos 5 cards com counts reais (labels, valores, aria-label da section) 4. Pluralização: \"Publicada\" vs …",
+   "doc": "MagazineStatsCards — testes unitários. Cobre: 1. Render de skeleton quando isLoading=true (5 placeholders) 2. Render nulo quando counts.all === 0 (empty state — componente não exibe nada) 3. Render dos 4 cards com counts reais (labels, valores, aria-label da section) 4. Pluralização: \"Finalizada\" vs …",
    "tests": [
     "MagazineStatsCards — skeleton",
-    "exibe 5 skeletons quando isLoading=true",
+    "exibe 4 skeletons quando isLoading=true",
     "não exibe nenhum label real quando isLoading=true",
     "MagazineStatsCards — empty state",
     "retorna null quando counts.all === 0 e não está carregando",
     "MagazineStatsCards — cards normais",
-    "exibe os 5 labels corretos",
+    "exibe os 4 labels corretos",
     "exibe os valores corretos",
     "MagazineStatsCards — pluralização",
     "usa ",
@@ -691964,8 +690186,8 @@
     "formata 1234 como ",
     "formata 0 como ",
     "MagazineStatsCardsError",
-    "exibe 5 placeholders de erro",
-    "exibe 5 travões (—) como valor"
+    "exibe 4 placeholders de erro",
+    "exibe 4 travões (—) como valor"
    ]
   },
   "tests/magazine/helpers.test.ts": {
@@ -692013,7 +690235,7 @@
   },
   "tests/magazine/layout-step-rings.test.tsx": {
    "path": "tests/magazine/layout-step-rings.test.tsx",
-   "lines": 154,
+   "lines": 152,
    "is_test": true,
    "rule_comments": [
     "Base do handle não deve pintar rings — o ring só aparece com foco."
@@ -692047,35 +690269,9 @@
    ],
    "uses_service_role": true
   },
-  "tests/magazine/magazine-recipient-link.test.tsx": {
-   "path": "tests/magazine/magazine-recipient-link.test.tsx",
-   "lines": 120,
-   "is_test": true,
-   "routes": [
-    {
-     "path": "/r/:code",
-     "component": "RecipientMagazineView",
-     "guard": "",
-     "roles": []
-    }
-   ],
-   "tests": [
-    "buildRecipientUrl",
-    "sem subdomínio usa <origem>/r/<código>",
-    "com subdomínio usa o nome da empresa",
-    "textos do envio e do painel",
-    "mensagem do WhatsApp usa o primeiro nome e o link",
-    "erros do banco viram mensagens para o vendedor, sem vazar o texto técnico",
-    "local: cidade/UF, país estrangeiro entre parênteses e falta de dado",
-    "RecipientMagazineView (/r/:code)",
-    "código fora do formato mostra indisponível sem chamar o servidor",
-    "abre a revista com o token devolvido e repassa o slug do endereço",
-    "link desativado mostra mensagem para pedir novo link"
-   ]
-  },
   "tests/magazine/pdf-export.test.tsx": {
    "path": "tests/magazine/pdf-export.test.tsx",
-   "lines": 251,
+   "lines": 248,
    "is_test": true,
    "routes": [
     {
@@ -692104,7 +690300,7 @@
   },
   "tests/magazine/preview-and-highlight.test.tsx": {
    "path": "tests/magazine/preview-and-highlight.test.tsx",
-   "lines": 248,
+   "lines": 246,
    "is_test": true,
    "doc": "Onda 1 — testes de interação do preview do editor Magazine. Cobre: - Zoom do PreviewSidebar (Fit → 150% → 200% → 300%) com wrapper width dinâmico - Botão Fit reseta zoom para 1x - Botões diminuir/aumentar desabilitam nos extremos - Highlight bidirecional LayoutStep ↔ miniaturas do preview: ao passar …",
    "tests": [
@@ -692120,7 +690316,7 @@
   },
   "tests/magazine/preview-focus-ring-collision.test.tsx": {
    "path": "tests/magazine/preview-focus-ring-collision.test.tsx",
-   "lines": 202,
+   "lines": 200,
    "is_test": true,
    "rule_comments": [
     "* Complementa `preview-ring-collision.test.tsx`, que valida apenas classes"
@@ -692136,7 +690332,7 @@
   },
   "tests/magazine/preview-ring-breakpoints.test.tsx": {
    "path": "tests/magazine/preview-ring-breakpoints.test.tsx",
-   "lines": 228,
+   "lines": 226,
    "is_test": true,
    "tests": [
     "PreviewSidebar — snapshots de rings por breakpoint",
@@ -692146,7 +690342,7 @@
   },
   "tests/magazine/preview-ring-collision.test.tsx": {
    "path": "tests/magazine/preview-ring-collision.test.tsx",
-   "lines": 255,
+   "lines": 253,
    "is_test": true,
    "rule_comments": [
     "Outras páginas com highlight: apenas âmbar.",
@@ -692165,7 +690361,7 @@
   },
   "tests/magazine/preview-ring-edge-cases.test.tsx": {
    "path": "tests/magazine/preview-ring-edge-cases.test.tsx",
-   "lines": 232,
+   "lines": 230,
    "is_test": true,
    "rule_comments": [
     "\"aleatório\" deve emergir.",
@@ -692193,7 +690389,7 @@
   },
   "tests/magazine/preview-ring-fuzz.test.tsx": {
    "path": "tests/magazine/preview-ring-fuzz.test.tsx",
-   "lines": 224,
+   "lines": 222,
    "is_test": true,
    "errors": [
     "P1 falhou em ${failures.length}/${RUNS} execuções. Reproduções:\\n${failures.slice(0, 5).join(",
@@ -692222,7 +690418,7 @@
   },
   "tests/magazine/preview-zoom-a11y.test.tsx": {
    "path": "tests/magazine/preview-zoom-a11y.test.tsx",
-   "lines": 196,
+   "lines": 194,
    "is_test": true,
    "rule_comments": [
     "- No estado limite, o botão fica `disabled` e continua exposto."
@@ -692240,7 +690436,7 @@
   },
   "tests/magazine/preview-zoom-shortcuts.test.tsx": {
    "path": "tests/magazine/preview-zoom-shortcuts.test.tsx",
-   "lines": 180,
+   "lines": 178,
    "is_test": true,
    "doc": "Atalhos de teclado do zoom do PreviewSidebar. Contratos: - `+`/`=` aumenta um passo; `-`/`_` diminui; `0` reseta para Fit. - Atalhos são ignorados quando o foco está em INPUT/TEXTAREA/SELECT ou em elemento contentEditable — protege a digitação em outras áreas do editor (título, form fields, drawer d …",
    "tests": [
@@ -692253,7 +690449,7 @@
   },
   "tests/magazine/regression-2026-07-15.test.tsx": {
    "path": "tests/magazine/regression-2026-07-15.test.tsx",
-   "lines": 200,
+   "lines": 198,
    "is_test": true,
    "errors": [
     "Comentário // órfão em JSX children (linha ${i + 1}): ${cur}"
@@ -692289,7 +690485,7 @@
   },
   "tests/magazine/browser/main.tsx": {
    "path": "tests/magazine/browser/main.tsx",
-   "lines": 149,
+   "lines": 146,
    "routes": [
     {
      "path": "/magazine",
@@ -692323,7 +690519,7 @@
   },
   "tests/magazine/browser/verify.mjs": {
    "path": "tests/magazine/browser/verify.mjs",
-   "lines": 201,
+   "lines": 200,
    "navigates": [
     "/magazine",
     "/magazine/audit-magazine"
@@ -693144,7 +691340,7 @@
   },
   "tests/pages/quote-view/root-quote-helpers.test.ts": {
    "path": "tests/pages/quote-view/root-quote-helpers.test.ts",
-   "lines": 200,
+   "lines": 195,
    "is_test": true,
    "tests": [
     "root quote synchronization (Promo Champions)",
@@ -702268,10 +700464,141 @@
   }
  },
  "git": {
-  "sha": "f5016fad18ffefdf6b39843aff61de5c7b3dd396",
+  "sha": "e9acbfb7e52adf2a159afd186e415b2a1a2ac29b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "e9acbfb",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(revista): o Gifts nao tem link publico — resgata a entrega que estava so no disco (#6158)",
+    "files": [
+     ".lovable/memory/features/collections-public-share-system.md",
+     ".lovable/memory/features/collections-roadmap.md",
+     ".lovable/memory/features/kit-library-system.md",
+     ".lovable/memory/features/quote-system-master-spec.md",
+     ".migration-refs-baseline.json",
+     ".security/edge-functions-verify-jwt-false-allowlist.json",
+     "README.md",
+     "api/revista-abrir.ts",
+     "artifacts/route-test-matrix.json",
+     "docs/ARQUITETURA_ECOSSISTEMA_PROMO.md",
+     "docs/FUNCIONALIDADES_E_FERRAMENTAS.md",
+     "docs/MAGAZINE_MODULE.md",
+     "docs/RUNBOOK_CONNECTIONS.md",
+     "docs/SECURITY-DEFINER-PATTERN.md",
+     "docs/contexto/regras/manual/regras.md",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "e2e/flows/magazine-header-align.spec.ts",
+     "e2e/flows/magazine-publish-smoke.spec.ts",
+     "e2e/flows/magazine-smoke.spec.ts",
+     "e2e/magazine/magazine-ring-focus.spec.ts",
+     "e2e/magazine/magazine-viewer.spec.ts",
+     "e2e/protected-routes.spec.ts",
+     "e2e/routes/_catalog.ts",
+     "e2e/routes/public/colecao-publica.spec.ts",
+     "e2e/routes/public/kit-publico.spec.ts",
+     "src/components/admin/connections/__tests__/OrfaosOrcamentosPaineis.test.tsx",
+     "src/components/admin/mockup-creditos/MockupCreditosPanel.tsx",
+     "src/components/collections/CollectionDetailHeader.tsx",
+     "src/components/collections/__tests__/CollectionDetailHeader.test.tsx",
+     "src/components/favorites/FavoriteListsSidebar.tsx",
+     "src/components/favorites/FavoritesViewHeader.tsx",
+     "src/components/kit-builder/BoxSelector.tsx",
+     "src/components/kit-builder/BoxSelector.types.ts",
+     "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx",
+     "src/components/kit-library/KitCard.tsx",
+     "src/components/kit-library/ShareKitDialog.tsx",
+     "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
+     "src/hooks/collections/useCollections.ts",
+     "src/hooks/collections/useExternalCollections.ts",
+     "src/hooks/favorites/useFavoriteLists.ts",
+     "src/hooks/favorites/useFavoritesPageState.ts",
+     "src/hooks/kits/usePublicKit.ts",
+     "src/lib/feature-flags.ts",
+     "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
+     "src/lib/kit-builder/commercial-inquiry.ts",
+     "src/lib/magazine-status-config.ts",
+     "src/lib/rbac/route-matrix.cobertura.test.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/lib/security/magazine-guard.ts",
+     "src/lib/webhook-events-catalog.ts",
+     "src/lib/webhook-events-payload-samples.ts",
+     "src/pages/collections/CollectionDetailPage.tsx",
+     "src/pages/kit-builder/KitBuilderPage.tsx",
+     "src/pages/kit-builder/KitLibraryPage.tsx",
+     "src/pages/kits/PublicKitPage.tsx",
+     "src/pages/kits/__tests__/PublicKitPage.test.tsx",
+     "src/pages/magazine/MagazineEditorPage.tsx",
+     "src/pages/magazine/MagazineListPage.tsx",
+     "src/pages/magazine/MagazinePrintPage.tsx",
+     "src/pages/magazine/PublicMagazineView.tsx",
+     "src/pages/magazine/RecipientMagazineView.tsx",
+     "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx",
+     "src/pages/magazine/__tests__/MagazineListPage.equipe.test.tsx",
+     "src/pages/magazine/__tests__/pagination.property.test.ts",
+     "src/pages/magazine/__tests__/pagination.test.ts",
+     "src/pages/magazine/__tests__/publishAwait.regression.test.ts",
+     "src/pages/magazine/__tests__/stepValidation.matrix.test.ts",
+     "src/pages/magazine/__tests__/stepValidation.test.ts",
+     "src/pages/magazine/__tests__/useMagazineEditor.staleRef.test.ts",
+     "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
+     "src/pages/magazine/components/MagazineRecipientActions.tsx",
+     "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
+     "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
+     "src/pages/magazine/components/MagazineStatsCards.tsx",
+     "src/pages/magazine/components/PublicMagazineToc.tsx",
+     "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
+     "src/pages/magazine/components/__tests__/EditorHero.test.tsx",
+     "src/pages/magazine/components/__tests__/PreviewSidebar.empty.test.tsx",
+     "src/pages/magazine/components/__tests__/StructuredPagesEditor.test.tsx",
+     "src/pages/magazine/components/steps/ContentStep.test.tsx",
+     "src/pages/magazine/components/steps/__tests__/DesignStep.test.tsx",
+     "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
+     "src/pages/magazine/hooks/useMagazineReaderState.ts",
+     "src/pages/magazine/templates-gallery/mockMagazine.ts",
+     "src/pages/magazine/useMagazinePublish.ts",
+     "src/pages/products/FavoritesPage.tsx",
+     "src/pages/public/LinkIndisponivelPage.tsx",
+     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+     "src/pages/quotes/quote-view/useQuoteViewData.ts",
+     "src/routes/__tests__/kit-publico-public.integration.test.tsx",
+     "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx",
+     "src/routes/__tests__/magazine-print-public.integration.test.tsx",
+     "src/routes/lazy-pages.ts",
+     "src/routes/public-routes.tsx",
+     "src/services/__tests__/magazineEdgeContract.test.ts",
+     "src/services/__tests__/magazinePublish.fuzz.test.ts",
+     "src/services/__tests__/magazinePublishTrigger.test.ts",
+     "src/services/magazinePublicViewClient.ts",
+     "src/services/magazineRecipientService.ts",
+     "src/services/magazineService.ts",
+     "src/tests/orphan-mounts.test.ts",
+     "src/types/magazine.ts",
+     "tests/api/vercel-revista-abrir.test.ts",
+     "tests/components/kit-builder/BoxSelector.test.tsx",
+     "tests/components/kit-builder/DashboardAndManagement.test.tsx",
+     "tests/e2e/kit-builder-flow.test.ts",
+     "tests/magazine/MagazineStatsCards.test.tsx",
+     "tests/magazine/browser/main.tsx",
+     "tests/magazine/browser/verify.mjs",
+     "tests/magazine/layout-step-rings.test.tsx",
+     "tests/magazine/magazine-recipient-link.test.tsx",
+     "tests/magazine/pdf-export.test.tsx",
+     "tests/magazine/preview-and-highlight.test.tsx",
+     "tests/magazine/preview-focus-ring-collision.test.tsx",
+     "tests/magazine/preview-ring-breakpoints.test.tsx",
+     "tests/magazine/preview-ring-collision.test.tsx",
+     "tests/magazine/preview-ring-edge-cases.test.tsx",
+     "tests/magazine/preview-ring-fuzz.test.tsx",
+     "tests/magazine/preview-zoom-a11y.test.tsx",
+     "tests/magazine/preview-zoom-shortcuts.test.tsx",
+     "tests/magazine/regression-2026-07-15.test.tsx",
+     "tests/pages/quote-view/root-quote-helpers.test.ts"
+    ]
+   },
    {
     "sha": "f5016fa",
     "date": "2026-12-30",
@@ -702698,16 +701025,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "7cb61ed",
-    "date": "2026-12-29",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates (#6085)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -702717,11 +701034,19 @@
    ],
    [
     "package-lock.json",
-    6
+    5
    ],
    [
     "package.json",
-    6
+    5
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    3
+   ],
+   [
+    "src/lib/rbac/route-matrix.ts",
+    3
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -702730,6 +701055,38 @@
    [
     ".github/workflows/deploy-gates.yml",
     3
+   ],
+   [
+    "e2e/routes/_catalog.ts",
+    2
+   ],
+   [
+    "src/components/kit-library/ShareKitDialog.tsx",
+    2
+   ],
+   [
+    "src/lib/webhook-events-catalog.ts",
+    2
+   ],
+   [
+    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+    2
+   ],
+   [
+    "src/routes/__tests__/magazine-print-public.integration.test.tsx",
+    2
+   ],
+   [
+    "src/routes/lazy-pages.ts",
+    2
+   ],
+   [
+    "src/routes/public-routes.tsx",
+    2
+   ],
+   [
+    "src/tests/orphan-mounts.test.ts",
+    2
    ],
    [
     ".security/anon-tables-baseline.json",
@@ -702750,46 +701107,6 @@
    [
     "src/pages/quotes/QuoteViewPage.tsx",
     2
-   ],
-   [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
-    2
-   ],
-   [
-    "src/lib/rbac/route-matrix.ts",
-    2
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    2
-   ],
-   [
-    "docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql",
-    1
-   ],
-   [
-    "docs/arquivo/20261227100000_kit_publico_por_token.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270103121000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261229120000_align_product_variants_colunas_de_reposicao_replay.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261229120000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
-    1
    ]
   ]
  }

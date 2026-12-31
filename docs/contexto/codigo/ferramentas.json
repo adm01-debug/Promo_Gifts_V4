@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6202)",
+   "TypeScript (6178)",
    "SQL (4303)",
    "Markdown (1762)",
    "JavaScript (485)",
@@ -3765,7 +3765,7 @@
   {
    "arquivo": "README.md",
    "titulo": "🎁 Promo Brindes — Plataforma de Vendas de Brindes Promocionais",
-   "linhas": 842
+   "linhas": 841
   },
   {
    "arquivo": "RECOVERY_PLAN.md",
@@ -3850,7 +3850,7 @@
   {
    "arquivo": "docs/ARQUITETURA_ECOSSISTEMA_PROMO.md",
    "titulo": "Arquitetura do ecossistema Promo Brindes",
-   "linhas": 97
+   "linhas": 96
   },
   {
    "arquivo": "docs/AUDITORIA-BACKEND-2026-05-25.md",
@@ -4105,7 +4105,7 @@
   {
    "arquivo": "docs/FUNCIONALIDADES_E_FERRAMENTAS.md",
    "titulo": "📋 Inventário Completo de Funcionalidades e Ferramentas",
-   "linhas": 1284
+   "linhas": 1274
   },
   {
    "arquivo": "docs/HANDOFF-2026-05-07-SESSAO-NOITE.md",
@@ -4170,7 +4170,7 @@
   {
    "arquivo": "docs/MAGAZINE_MODULE.md",
    "titulo": "Magazine Module — Architecture & Engineering Reference",
-   "linhas": 199
+   "linhas": 201
   },
   {
    "arquivo": "docs/MAGIC_UP_AUDITORIA_2026-10-08.md",
@@ -4395,7 +4395,7 @@
   {
    "arquivo": "docs/RUNBOOK_CONNECTIONS.md",
    "titulo": "🔌 Runbook — Módulo `/admin/conexoes`",
-   "linhas": 261
+   "linhas": 260
   },
   {
    "arquivo": "docs/RUNBOOK_QUOTE_NUMBER_HARDENING.md",
@@ -4845,7 +4845,6 @@
    "VITE_GOTRUE_CAPTCHA",
    "VITE_NAV_METRICS_SAMPLE_RATE",
    "VITE_PUBLIC_URL",
-   "VITE_REVISTA_LINK_SUBDOMINIO",
    "VITE_SENTRY_DSN",
    "VITE_SENTRY_ENVIRONMENT",
    "VITE_SHOW_DEV_INFRA_MESSAGES",
@@ -4960,7 +4959,6 @@
    "VITE_GOTRUE_CAPTCHA",
    "VITE_NAV_METRICS_SAMPLE_RATE",
    "VITE_PUBLIC_URL",
-   "VITE_REVISTA_LINK_SUBDOMINIO",
    "VITE_SHOW_DEV_INFRA_MESSAGES",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_TURNSTILE_SITE_KEY",
@@ -5058,15 +5056,15 @@
   "hosts_externos": [
    {
     "host": "doufsxqlfjyuvxuezpln.supabase.co",
-    "arquivos": 65
+    "arquivos": 64
    },
    {
     "host": "wa.me",
-    "arquivos": 25
+    "arquivos": 21
    },
    {
     "host": "www.promogifts.com.br",
-    "arquivos": 21
+    "arquivos": 19
    },
    {
     "host": "cdn.test",
@@ -5097,11 +5095,11 @@
     "arquivos": 9
    },
    {
-    "host": "example.test",
-    "arquivos": 8
+    "host": "edge-contract.invalid",
+    "arquivos": 7
    },
    {
-    "host": "edge-contract.invalid",
+    "host": "example.test",
     "arquivos": 7
    },
    {
@@ -5209,10 +5207,6 @@
     "arquivos": 3
    },
    {
-    "host": "pqpdolkaeqlyzpdpbizo.supabase.co",
-    "arquivos": 3
-   },
-   {
     "host": "x.test",
     "arquivos": 3
    },
@@ -5234,10 +5228,6 @@
    },
    {
     "host": "app.lovable.app",
-    "arquivos": 2
-   },
-   {
-    "host": "app.test",
     "arquivos": 2
    },
    {
@@ -5297,6 +5287,10 @@
     "arquivos": 2
    },
    {
+    "host": "pqpdolkaeqlyzpdpbizo.supabase.co",
+    "arquivos": 2
+   },
+   {
     "host": "spotgifts.com.br",
     "arquivos": 2
    },
@@ -5337,10 +5331,6 @@
     "arquivos": 1
    },
    {
-    "host": "acai-cia-ltda.promogifts.com.br",
-    "arquivos": 1
-   },
-   {
     "host": "ai-kill-switch-contract.invalid",
     "arquivos": 1
    },
@@ -5366,6 +5356,10 @@
    },
    {
     "host": "app.local",
+    "arquivos": 1
+   },
+   {
+    "host": "app.test",
     "arquivos": 1
    },
    {
@@ -5765,10 +5759,6 @@
     "arquivos": 1
    },
    {
-    "host": "web.whatsapp.com",
-    "arquivos": 1
-   },
-   {
     "host": "webhook-contract-supabase.invalid",
     "arquivos": 1
    },
@@ -5901,7 +5891,7 @@
    },
    {
     "papel": "button",
-    "ocorrencias": 41
+    "ocorrencias": 40
    },
    {
     "papel": "group",
@@ -5984,10 +5974,6 @@
     "ocorrencias": 10
    },
    {
-    "papel": "progressbar",
-    "ocorrencias": 9
-   },
-   {
     "papel": "seller",
     "ocorrencias": 9
    },
@@ -6012,7 +5998,7 @@
     "ocorrencias": 7
    },
    {
-    "papel": "public",
+    "papel": "progressbar",
     "ocorrencias": 7
    },
    {
@@ -6032,6 +6018,10 @@
     "ocorrencias": 6
    },
    {
+    "papel": "public",
+    "ocorrencias": 6
+   },
+   {
     "papel": "columnheader",
     "ocorrencias": 5
    },
@@ -6041,7 +6031,7 @@
    },
    {
     "papel": "slider",
-    "ocorrencias": 5
+    "ocorrencias": 4
    },
    {
     "papel": "alertdialog",
@@ -6316,7 +6306,6 @@
    "/forgot-password-confirmation",
    "/inteligencia-comercial",
    "/kit-builder",
-   "/kit/:token",
    "/magazine",
    "/magazine/:id",
    "/magazine/:id/print",

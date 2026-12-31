@@ -26559,7 +26559,7 @@
     "kit_id->custom_kits"
    ],
    "criada_em": "20260522114122_lote_c_02_kit_share_tokens.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
     "trg_dispatch_webhook_kit_share",
@@ -26567,7 +26567,7 @@
     "trg_validate_kit_share_token_status"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "kit_templates": {
    "colunas": {
@@ -27445,11 +27445,11 @@
     "magazine_id->magazines"
    ],
    "criada_em": "20261223180000_revista_link_por_cliente.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "magazine_recipient_open_network": {
    "colunas": {
@@ -27502,11 +27502,11 @@
     "open_id->magazine_recipient_opens"
    ],
    "criada_em": "20261223180000_revista_link_por_cliente.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "magazine_recipient_opens": {
    "colunas": {
@@ -27647,11 +27647,11 @@
     "link_id->magazine_recipient_links"
    ],
    "criada_em": "20261223180000_revista_link_por_cliente.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "magazine_templates": {
    "colunas": {},
@@ -63720,21 +63720,6 @@
   },
   {
    "nome": "magazine_reactivate_v2",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "magazine_recipient_link_create",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "magazine_recipient_link_revoke",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "magazine_recipient_progress",
    "definida": true,
    "usada_em": 1
   },

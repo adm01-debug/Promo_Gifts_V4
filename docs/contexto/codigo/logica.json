@@ -1,15 +1,15 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 454,
+ "total": 450,
  "por_camada": {
-  "api": 5,
+  "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 351,
+  "lib": 350,
   "python": 15,
-  "services": 28,
+  "services": 26,
   "stores": 9,
   "utils": 35
  },
@@ -86,33 +86,6 @@
    "externos": [
     "node:crypto"
    ],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": true
-  },
-  {
-   "arquivo": "api/revista-abrir.ts",
-   "camada": "api",
-   "exports": [
-    "DeviceType",
-    "ParsedUserAgent",
-    "handler",
-    "parseUserAgent"
-   ],
-   "export_default": "handler",
-   "linhas": 189,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "externos": [],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
@@ -882,7 +855,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 527,
+   "usado_por": 525,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -898,7 +871,6 @@
     "components/intelligence",
     "components/inventory",
     "components/kit-builder",
-    "components/kit-library",
     "components/layout",
     "components/mockup",
     "components/pricing",
@@ -1132,7 +1104,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 60,
+   "usado_por": 59,
    "usado_por_modulos": [
     "components/admin",
     "components/cart",
@@ -4706,7 +4678,7 @@
     "setFeatureFlag"
    ],
    "export_default": null,
-   "linhas": 208,
+   "linhas": 207,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4872,7 +4844,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 53,
+   "usado_por": 52,
    "usado_por_modulos": [
     "components/admin",
     "components/bi",
@@ -4892,7 +4864,6 @@
     "lib/kit-builder",
     "pages/collections",
     "pages/crm",
-    "pages/kits",
     "pages/orders",
     "pages/products",
     "pages/tools"
@@ -6184,33 +6155,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/kit-builder/commercial-inquiry.ts",
-   "camada": "lib",
-   "exports": [
-    "CommercialInquiryInput",
-    "CommercialInquiryItem",
-    "CommercialInquiryReason",
-    "buildCommercialInquiryMessage",
-    "buildCommercialInquiryUrl"
-   ],
-   "export_default": null,
-   "linhas": 57,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "components/kit-builder"
-   ],
-   "coberto_por_testes": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/lib/kit-builder/dimension-input.ts",
    "camada": "lib",
    "exports": [
@@ -6322,7 +6266,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 55,
+   "coberto_por_testes": 54,
    "orfao": false
   },
   {
@@ -7107,7 +7051,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 343,
+   "usado_por": 342,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -9392,7 +9336,7 @@
     "RBAC_ROUTES"
    ],
    "export_default": null,
-   "linhas": 1372,
+   "linhas": 1363,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9411,7 +9355,7 @@
     "lib/rbac",
     "pages/admin"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -9688,7 +9632,7 @@
     "validateTitle"
    ],
    "export_default": null,
-   "linhas": 124,
+   "linhas": 119,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -10320,7 +10264,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 104,
+   "usado_por": 103,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10333,7 +10277,6 @@
     "hooks/crm",
     "hooks/gravacao",
     "hooks/intelligence",
-    "hooks/kits",
     "hooks/mockup",
     "hooks/products",
     "hooks/security",
@@ -11030,7 +10973,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 20,
+   "usado_por": 19,
    "usado_por_modulos": [
     "components/admin",
     "hooks/admin",
@@ -11399,7 +11342,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 686,
+   "usado_por": 685,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -11665,7 +11608,7 @@
     "isLegacyEvent"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 83,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -11690,7 +11633,7 @@
     "listSampledEvents"
    ],
    "export_default": null,
-   "linhas": 154,
+   "linhas": 141,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -11921,80 +11864,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/services/magazinePublicViewClient.ts",
-   "camada": "services",
-   "exports": [
-    "PublicViewPayload",
-    "callPublicView"
-   ],
-   "export_default": null,
-   "linhas": 59,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [
-    "magazine-public-view"
-   ],
-   "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "services"
-   ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/services/magazineRecipientService.ts",
-   "camada": "services",
-   "exports": [
-    "CreatedRecipientLink",
-    "MagazineRecipientContact",
-    "MagazineRecipientLink",
-    "MagazineRecipientOpen",
-    "RECIPIENT_VANITY_DOMAIN",
-    "RecipientLinkWithOpens",
-    "RecipientOpenResult",
-    "buildRecipientUrl",
-    "createRecipientLink",
-    "listRecipientLinks",
-    "openRecipientLink",
-    "reportRecipientProgress",
-    "revokeRecipientLink"
-   ],
-   "export_default": null,
-   "linhas": 189,
-   "tabelas": [
-    "magazine_recipient_links",
-    "magazine_recipient_open_network",
-    "magazine_recipient_opens"
-   ],
-   "rpcs": [
-    "magazine_recipient_link_create",
-    "magazine_recipient_link_revoke",
-    "magazine_recipient_progress"
-   ],
-   "edges": [],
-   "env": [
-    "VITE_REVISTA_LINK_SUBDOMINIO"
-   ],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 3,
-   "usado_por_modulos": [
-    "pages/magazine"
-   ],
-   "coberto_por_testes": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/services/magazineService.errors.ts",
    "camada": "services",
    "exports": [
@@ -12028,7 +11897,7 @@
     "productToSnapshot"
    ],
    "export_default": null,
-   "linhas": 813,
+   "linhas": 760,
    "tabelas": [
     "magazine_items",
     "magazines"
@@ -12054,11 +11923,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 7,
+   "usado_por": 6,
    "usado_por_modulos": [
     "pages/magazine"
    ],
-   "coberto_por_testes": 11,
+   "coberto_por_testes": 10,
    "orfao": false
   },
   {

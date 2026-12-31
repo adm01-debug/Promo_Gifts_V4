@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f5016fad18` · branch `main` · 2026-12-31 00:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e9acbfb7e5` · branch `main` · 2026-12-31 02:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `medallion_coverage_snapshots` | Snapshots de cobertura de enriquecimento por fornecedor e camada Bronze/Silver/Gold, incluindo percentuais de atributos preenchidos para acompanhar a qualidade do pipeline. | 13 colunas | migration |
 | `mfa_exemptions` | Usuários supervisor+ que ainda não cadastraram MFA e por isso continuam  | 4 colunas | migration |
 | `mockup_approval_links` | Links tokenizados para revisão/aprovação de um job de mockup por cliente, com validade, limites de uso, acessos e decisão. | 11 colunas | migration |
-| … +739 linhas — lista completa em `context.json` | | | |
+| … +737 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -350,10 +350,6 @@
 |---|---|---|
 | status | valor `not_ready` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/ready.ts` |
 | status | valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/kit-library/KitLibraryStats.tsx`<br>`compara:src/lib/kit-builder/persistence.ts`<br>`compara:src/pages/kit-builder/KitLibraryPage.tsx`<br>`escreve:api/ready.ts` |
-| status | valor `method_not_allowed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
-| status | valor `not_configured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
-| status | valor `upstream_error` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
-| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:api/revista-abrir.ts`<br>`compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts`<br>`compara:src/lib/quotes/quote-lifecycle-errors.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`compara:src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`compara:src/hooks/mockup/mockupGenerationService.ts`<br>`compara:src/hooks/mockup/mockupGeneratorModel.ts` |
 | status | valor `step_up_error` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`compara:src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`compara:src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`compara:src/pages/admin/DevChallengeExamplesPage.tsx` |
 | status | valor `APROVADO` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
@@ -383,6 +379,7 @@
 | status | valor `violations` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitFitsValidation.ts`<br>`escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts` |
 | status | valor `changed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/kit-builder/revalidation-messages.ts`<br>`compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitPriceValidation.ts` |
 | status | valor `volumes_demais` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/freight/planFreight.ts`<br>`escreve:src/lib/freight/packSingleProduct.ts` |
+| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts`<br>`compara:src/lib/quotes/quote-lifecycle-errors.ts`<br>`compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/quoteService.ts`<br>`escreve:src/lib/pricing/supplierCostTier.ts` |
 | status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `confirming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/auth/SSOCallbackPage.tsx` |
@@ -648,7 +645,10 @@
 | coluna | coluna `quantity` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `sale_multiplier` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources` |  |
-| … +304 linhas — lista completa em `context.json` | | |
+| coluna | coluna `area_maxima_texto` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
+| coluna | coluna `ativo` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
+| coluna | coluna `cobra_por_cor` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
+| … +295 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

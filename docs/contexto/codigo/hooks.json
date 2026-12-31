@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 807,
+ "total": 804,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -9307,7 +9307,7 @@
    "hooks_exportados": [
     "useCollections"
    ],
-   "linhas": 735,
+   "linhas": 723,
    "dominio": "hooks/collections",
    "tabelas": [
     "collection_items",
@@ -9339,7 +9339,7 @@
     "useExternalCollections",
     "useExternalCollectionsManager"
    ],
-   "linhas": 270,
+   "linhas": 267,
    "dominio": "hooks/collections",
    "tabelas": [],
    "rpcs": [],
@@ -10333,7 +10333,7 @@
     "useFavoriteTrash",
     "useLegacyFavoritesMigration"
    ],
-   "linhas": 620,
+   "linhas": 574,
    "dominio": "hooks/favorites",
    "tabelas": [
     "favorite_items",
@@ -10463,7 +10463,7 @@
    "hooks_exportados": [
     "useFavoritesPageState"
    ],
-   "linhas": 331,
+   "linhas": 332,
    "dominio": "hooks/favorites",
    "tabelas": [],
    "rpcs": [],
@@ -12469,27 +12469,6 @@
     "src/hooks/kit-builder/index.ts"
    ],
    "coberto_por_testes": 1
-  },
-  {
-   "arquivo": "src/hooks/kits/usePublicKit.ts",
-   "hooks_exportados": [
-    "useMarkKitViewed",
-    "usePublicKit"
-   ],
-   "linhas": 131,
-   "dominio": "hooks/kits",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useEffect"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/kits/PublicKitPage.tsx"
-   ],
-   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/legal/useConsentGate.ts",
@@ -18394,27 +18373,6 @@
    "coberto_por_testes": 3
   },
   {
-   "arquivo": "src/pages/magazine/components/MagazineRecipientActions.tsx",
-   "hooks_exportados": [
-    "useMagazineRecipientDialogs"
-   ],
-   "linhas": 88,
-   "dominio": "pages/magazine",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useEffect",
-    "useSearchParams"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/magazine/MagazineListPage.tsx"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/pages/magazine/hooks/useBluePremiumTheme.ts",
    "hooks_exportados": [
     "useBluePremiumTheme"
@@ -18499,29 +18457,6 @@
    "coberto_por_testes": 1
   },
   {
-   "arquivo": "src/pages/magazine/hooks/useMagazineReaderState.ts",
-   "hooks_exportados": [
-    "useMagazineReaderState"
-   ],
-   "linhas": 472,
-   "dominio": "pages/magazine",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useCallback",
-    "useEffect",
-    "useMemo"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/pages/magazine/PublicMagazineView.tsx",
-    "src/pages/magazine/RecipientMagazineView.tsx"
-   ],
-   "coberto_por_testes": 1
-  },
-  {
    "arquivo": "src/pages/magazine/hooks/useMagazineUserTemplates.ts",
    "hooks_exportados": [
     "useMagazineUserTemplates"
@@ -18558,10 +18493,8 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/magazine/PublicMagazineView.tsx"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -18581,10 +18514,8 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/magazine/PublicMagazineView.tsx"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -18660,7 +18591,7 @@
    "hooks_exportados": [
     "useMagazinePublish"
    ],
-   "linhas": 159,
+   "linhas": 82,
    "dominio": "pages/magazine",
    "tabelas": [],
    "rpcs": [],

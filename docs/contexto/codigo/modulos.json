@@ -5,15 +5,14 @@
  "modulos": [
   {
    "modulo": "api",
-   "arquivos": 5,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 848,
+   "linhas": 659,
    "itens_menu": [],
    "telas": [
     "/api/health",
     "/api/monitoring",
     "/api/ready",
-    "/api/revista-abrir",
     "/api/sitemap"
    ],
    "rotas_http": [],
@@ -237,7 +236,7 @@
    "modulo": "components/admin",
    "arquivos": 417,
    "testes": 86,
-   "linhas": 89893,
+   "linhas": 89892,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3931,8 +3930,8 @@
   {
    "modulo": "components/collections",
    "arquivos": 17,
-   "testes": 1,
-   "linhas": 3316,
+   "testes": 2,
+   "linhas": 3306,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6769,7 +6768,7 @@
    "modulo": "components/favorites",
    "arquivos": 13,
    "testes": 3,
-   "linhas": 1839,
+   "linhas": 1832,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9308,8 +9307,8 @@
   {
    "modulo": "components/kit-builder",
    "arquivos": 55,
-   "testes": 13,
-   "linhas": 11469,
+   "testes": 12,
+   "linhas": 11445,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9852,13 +9851,13 @@
   },
   {
    "modulo": "components/kit-library",
-   "arquivos": 10,
-   "testes": 5,
-   "linhas": 1164,
+   "arquivos": 9,
+   "testes": 4,
+   "linhas": 948,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 9,
+   "componentes": 8,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -9901,7 +9900,6 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
-    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "profiles",
@@ -9944,9 +9942,7 @@
    ],
    "diretos": {
     "edges": [],
-    "tabelas": [
-     "kit_share_tokens"
-    ],
+    "tabelas": [],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -9956,13 +9952,11 @@
    "depende_de_modulos": [
     "components/ui",
     "hooks/kit-builder",
-    "integrations/supabase",
     "lib",
     "lib/kit-builder"
    ],
    "pacotes_externos": [
-    "lucide-react",
-    "sonner"
+    "lucide-react"
    ]
   },
   {
@@ -10660,7 +10654,6 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
-    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -12243,7 +12236,6 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
-    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -14915,7 +14907,6 @@
     "pages/collections",
     "pages/dev",
     "pages/filters",
-    "pages/magazine",
     "pages/products"
    ],
    "depende_de_modulos": [
@@ -17671,6 +17662,7 @@
     "pages/mockups",
     "pages/orders",
     "pages/products",
+    "pages/public",
     "pages/quotes",
     "pages/system",
     "pages/tools"
@@ -18330,7 +18322,6 @@
     "pages/dev",
     "pages/freight",
     "pages/kit-builder",
-    "pages/kits",
     "pages/magazine",
     "pages/magic-up",
     "pages/mockups",
@@ -20275,7 +20266,7 @@
    "modulo": "hooks/collections",
    "arquivos": 5,
    "testes": 2,
-   "linhas": 1416,
+   "linhas": 1401,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -21903,7 +21894,7 @@
    "modulo": "hooks/favorites",
    "arquivos": 10,
    "testes": 1,
-   "linhas": 1679,
+   "linhas": 1634,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -23402,56 +23393,6 @@
     "canvas-confetti",
     "react-router-dom",
     "sonner"
-   ]
-  },
-  {
-   "modulo": "hooks/kits",
-   "arquivos": 1,
-   "testes": 0,
-   "linhas": 131,
-   "itens_menu": [],
-   "telas": [],
-   "rotas_http": [],
-   "componentes": 0,
-   "hooks_locais": [
-    "useMarkKitViewed",
-    "usePublicKit"
-   ],
-   "hooks_definidos": [
-    "useMarkKitViewed",
-    "usePublicKit"
-   ],
-   "edges": [],
-   "tabelas": [],
-   "rpcs": [],
-   "buckets": [],
-   "canais_realtime": [],
-   "env": [
-    "DEV",
-    "MODE",
-    "PROD",
-    "VITE_SENTRY_DSN",
-    "VITE_SENTRY_ENVIRONMENT",
-    "VITE_SUPABASE_ANON_KEY",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL",
-    "VITE_VERCEL_GIT_COMMIT_SHA"
-   ],
-   "flags": [],
-   "papeis": [],
-   "diretos": {
-    "edges": [],
-    "tabelas": [],
-    "rpcs": []
-   },
-   "importado_por_outros_modulos": [
-    "pages/kits"
-   ],
-   "depende_de_modulos": [
-    "lib"
-   ],
-   "pacotes_externos": [
-    "@tanstack/react-query"
    ]
   },
   {
@@ -26651,7 +26592,6 @@
     "components/intelligence",
     "components/inventory",
     "components/kit-builder",
-    "components/kit-library",
     "components/layout",
     "components/mockup",
     "components/pricing",
@@ -26729,7 +26669,7 @@
    "modulo": "lib",
    "arquivos": 65,
    "testes": 1,
-   "linhas": 9578,
+   "linhas": 9552,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -27394,7 +27334,6 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
-    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -27716,7 +27655,6 @@
     "hooks/intelligence",
     "hooks/inventory",
     "hooks/kit-builder",
-    "hooks/kits",
     "hooks/mockup",
     "hooks/products",
     "hooks/quotes",
@@ -27752,7 +27690,6 @@
     "pages/crm",
     "pages/dev",
     "pages/kit-builder",
-    "pages/kits",
     "pages/magazine",
     "pages/magic-up",
     "pages/mockups",
@@ -29765,9 +29702,9 @@
   },
   {
    "modulo": "lib/kit-builder",
-   "arquivos": 23,
-   "testes": 17,
-   "linhas": 2875,
+   "arquivos": 22,
+   "testes": 16,
+   "linhas": 2818,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30934,7 +30871,7 @@
    "modulo": "lib/rbac",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 1435,
+   "linhas": 1426,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30969,7 +30906,7 @@
    "modulo": "lib/security",
    "arquivos": 13,
    "testes": 15,
-   "linhas": 1782,
+   "linhas": 1777,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -35432,16 +35369,14 @@
    "modulo": "pages/collections",
    "arquivos": 7,
    "testes": 0,
-   "linhas": 1977,
+   "linhas": 1950,
    "itens_menu": [
-    "Colecao publica por token",
     "Coleções",
     "Coleções",
     "Coleções · Promo",
     "Coleções Personalizadas"
    ],
    "telas": [
-    "/colecao-publica/:token",
     "/colecoes",
     "/colecoes/:id",
     "/colecoes/promo/:slug"
@@ -37009,7 +36944,7 @@
    "modulo": "pages/kit-builder",
    "arquivos": 5,
    "testes": 3,
-   "linhas": 1859,
+   "linhas": 1843,
    "itens_menu": [
     "Meus Kits"
    ],
@@ -37393,7 +37328,6 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
-    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -37545,84 +37479,24 @@
    ]
   },
   {
-   "modulo": "pages/kits",
-   "arquivos": 1,
-   "testes": 1,
-   "linhas": 241,
-   "itens_menu": [
-    "Kit publico por token"
-   ],
-   "telas": [
-    "/kit/:token"
-   ],
-   "rotas_http": [],
-   "componentes": 1,
-   "hooks_locais": [
-    "useMarkKitViewed",
-    "usePublicKit"
-   ],
-   "hooks_definidos": [],
-   "edges": [],
-   "tabelas": [],
-   "rpcs": [],
-   "buckets": [],
-   "canais_realtime": [],
-   "env": [
-    "DEV",
-    "MODE",
-    "PROD",
-    "VITE_SENTRY_DSN",
-    "VITE_SENTRY_ENVIRONMENT",
-    "VITE_SUPABASE_ANON_KEY",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL",
-    "VITE_VERCEL_GIT_COMMIT_SHA"
-   ],
-   "flags": [],
-   "papeis": [],
-   "diretos": {
-    "edges": [],
-    "tabelas": [],
-    "rpcs": []
-   },
-   "importado_por_outros_modulos": [
-    "routes"
-   ],
-   "depende_de_modulos": [
-    "components/ui",
-    "hooks/kits",
-    "lib"
-   ],
-   "pacotes_externos": [
-    "lucide-react",
-    "react-router-dom"
-   ]
-  },
-  {
    "modulo": "pages/magazine",
-   "arquivos": 72,
+   "arquivos": 64,
    "testes": 28,
-   "linhas": 14693,
+   "linhas": 12643,
    "itens_menu": [
     "Magazine",
     "Magazine",
     "Magazine · Print",
-    "Magazine · Print",
-    "Magazine · Templates",
-    "Revista digital enviada ao cliente (link por cliente)",
-    "Revista Publica"
+    "Magazine · Templates"
    ],
    "telas": [
     "/magazine",
     "/magazine/:id",
     "/magazine/:id/print",
-    "/magazine/print",
-    "/magazine/templates",
-    "/r/:code",
-    "/revista-publica/:token"
+    "/magazine/templates"
    ],
    "rotas_http": [],
-   "componentes": 48,
+   "componentes": 41,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -37658,8 +37532,6 @@
     "useMagazineGoldImport",
     "useMagazineProductFavorites",
     "useMagazinePublish",
-    "useMagazineReaderState",
-    "useMagazineRecipientDialogs",
     "useMagazineUserTemplates",
     "useMediaQuery",
     "useMountedRef",
@@ -37713,12 +37585,10 @@
     "useWorkspaceNotifications"
    ],
    "hooks_definidos": [
-    "useMagazineRecipientDialogs",
     "useBluePremiumTheme",
     "useInitialEditorStep",
     "useMagazineBookmarks",
     "useMagazineGoldImport",
-    "useMagazineReaderState",
     "useMagazineUserTemplates",
     "usePageZoom",
     "usePresentationMode",
@@ -37728,17 +37598,13 @@
     "useMagazinePublish"
    ],
    "edges": [
-    "magazine-import-local",
-    "magazine-public-view"
+    "magazine-import-local"
    ],
    "tabelas": [
     "categories",
     "frontend_telemetry",
     "kill_switch_hits",
     "magazine_items",
-    "magazine_recipient_links",
-    "magazine_recipient_open_network",
-    "magazine_recipient_opens",
     "magazine_templates",
     "magazines",
     "profiles",
@@ -37758,9 +37624,6 @@
     "magazine_duplicate_v2",
     "magazine_publish_v2",
     "magazine_reactivate_v2",
-    "magazine_recipient_link_create",
-    "magazine_recipient_link_revoke",
-    "magazine_recipient_progress",
     "magazine_remove_items_v2",
     "magazine_reorder_items_v2",
     "magazine_restore_v2",
@@ -37781,7 +37644,6 @@
     "PROD",
     "VITE_GOTRUE_CAPTCHA",
     "VITE_PUBLIC_URL",
-    "VITE_REVISTA_LINK_SUBDOMINIO",
     "VITE_SENTRY_DSN",
     "VITE_SENTRY_ENVIRONMENT",
     "VITE_SHOW_DEV_INFRA_MESSAGES",
@@ -37803,7 +37665,6 @@
     "link",
     "listbox",
     "menu",
-    "progressbar",
     "radio",
     "radiogroup",
     "slider",
@@ -37823,7 +37684,6 @@
     "routes"
    ],
    "depende_de_modulos": [
-    "components/products",
     "components/seo",
     "components/shared",
     "components/ui",
@@ -37843,7 +37703,6 @@
     "@dnd-kit/utilities",
     "@tanstack/react-query",
     "date-fns",
-    "framer-motion",
     "lucide-react",
     "react-router-dom",
     "sonner"
@@ -38820,7 +38679,7 @@
    "modulo": "pages/products",
    "arquivos": 34,
    "testes": 31,
-   "linhas": 8644,
+   "linhas": 8637,
    "itens_menu": [
     "Carrinhos",
     "Carrinhos",
@@ -39469,10 +39328,56 @@
    ]
   },
   {
+   "modulo": "pages/public",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 22,
+   "itens_menu": [
+    "Colecao publica por token",
+    "Magazine · Print",
+    "Revista digital enviada ao cliente (link por cliente)",
+    "Revista Publica"
+   ],
+   "telas": [
+    "/colecao-publica/:token",
+    "/magazine/print",
+    "/r/:code",
+    "/revista-publica/:token"
+   ],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_PUBLIC_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "routes"
+   ],
+   "depende_de_modulos": [
+    "components/seo"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
    "modulo": "pages/quotes",
    "arquivos": 25,
    "testes": 47,
-   "linhas": 4863,
+   "linhas": 4857,
    "itens_menu": [
     "Follow-ups",
     "Gestão de Orçamentos",
@@ -41121,7 +41026,7 @@
    "modulo": "routes",
    "arquivos": 10,
    "testes": 3,
-   "linhas": 1292,
+   "linhas": 1263,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -41494,13 +41399,10 @@
     "useMagazineGoldImport",
     "useMagazineProductFavorites",
     "useMagazinePublish",
-    "useMagazineReaderState",
-    "useMagazineRecipientDialogs",
     "useMagazineUserTemplates",
     "useMagicUpGeneration",
     "useMagicUpState",
     "useMappingSuppliers",
-    "useMarkKitViewed",
     "useMarketIntelligenceMacro",
     "useMarketingOptions",
     "useMaterialFilter",
@@ -41572,7 +41474,6 @@
     "usePackagingCoverage",
     "usePackagingGaps",
     "usePackagingHealth",
-    "usePageZoom",
     "usePasswordBreachCheck",
     "usePasswordResetRequests",
     "usePersonalizationManager",
@@ -41587,7 +41488,6 @@
     "usePrecoCalculation",
     "usePrefetchOnHover",
     "usePrefetchProduct",
-    "usePresentationMode",
     "usePreservedMockupResult",
     "usePriceHistory",
     "usePriceSimulator",
@@ -41668,9 +41568,7 @@
     "usePromoSales90dByProduct",
     "usePromoSalesRanking",
     "usePropertyDefinitionOptions",
-    "usePublicCollection",
     "usePublicContract",
-    "usePublicKit",
     "usePublicationHolds",
     "usePublicoAlvoOptions",
     "usePulseBarStatus",
@@ -41943,7 +41841,6 @@
     "expert-chat",
     "image-proxy",
     "magazine-import-local",
-    "magazine-public-view",
     "materials-api",
     "mcp-keys-update",
     "mcp-server",
@@ -42026,14 +41923,10 @@
     "kit_comments",
     "kit_component_types",
     "kit_quote_requests",
-    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
     "magazine_items",
-    "magazine_recipient_links",
-    "magazine_recipient_open_network",
-    "magazine_recipient_opens",
     "magazine_templates",
     "magazines",
     "magic_up_brand_kits",
@@ -42273,9 +42166,6 @@
     "magazine_duplicate_v2",
     "magazine_publish_v2",
     "magazine_reactivate_v2",
-    "magazine_recipient_link_create",
-    "magazine_recipient_link_revoke",
-    "magazine_recipient_progress",
     "magazine_remove_items_v2",
     "magazine_reorder_items_v2",
     "magazine_restore_v2",
@@ -42322,7 +42212,6 @@
     "VITE_AUTH_DEBUG",
     "VITE_GOTRUE_CAPTCHA",
     "VITE_PUBLIC_URL",
-    "VITE_REVISTA_LINK_SUBDOMINIO",
     "VITE_SENTRY_DSN",
     "VITE_SENTRY_ENVIRONMENT",
     "VITE_SHOW_DEV_INFRA_MESSAGES",
@@ -42420,11 +42309,11 @@
     "pages/dev",
     "pages/freight",
     "pages/kit-builder",
-    "pages/kits",
     "pages/magazine",
     "pages/mockups",
     "pages/orders",
     "pages/products",
+    "pages/public",
     "pages/quotes",
     "pages/system",
     "pages/tools",
@@ -42439,7 +42328,7 @@
   {
    "modulo": "routes/__tests__",
    "arquivos": 0,
-   "testes": 3,
+   "testes": 2,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -42498,9 +42387,9 @@
   },
   {
    "modulo": "services",
-   "arquivos": 28,
+   "arquivos": 26,
    "testes": 0,
-   "linhas": 4532,
+   "linhas": 4231,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -42556,7 +42445,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "magazine-public-view",
     "materials-api"
    ],
    "tabelas": [
@@ -42567,9 +42455,6 @@
     "frontend_telemetry",
     "kill_switch_hits",
     "magazine_items",
-    "magazine_recipient_links",
-    "magazine_recipient_open_network",
-    "magazine_recipient_opens",
     "magazine_templates",
     "magazines",
     "order_items",
@@ -42605,9 +42490,6 @@
     "magazine_duplicate_v2",
     "magazine_publish_v2",
     "magazine_reactivate_v2",
-    "magazine_recipient_link_create",
-    "magazine_recipient_link_revoke",
-    "magazine_recipient_progress",
     "magazine_remove_items_v2",
     "magazine_reorder_items_v2",
     "magazine_restore_v2",
@@ -42628,7 +42510,6 @@
     "MODE",
     "PROD",
     "VITE_GOTRUE_CAPTCHA",
-    "VITE_REVISTA_LINK_SUBDOMINIO",
     "VITE_SENTRY_DSN",
     "VITE_SENTRY_ENVIRONMENT",
     "VITE_SHOW_DEV_INFRA_MESSAGES",
@@ -42643,7 +42524,6 @@
    ],
    "diretos": {
     "edges": [
-     "magazine-public-view",
      "materials-api"
     ],
     "tabelas": [
@@ -42652,9 +42532,6 @@
      "freight_settings",
      "frontend_telemetry",
      "magazine_items",
-     "magazine_recipient_links",
-     "magazine_recipient_open_network",
-     "magazine_recipient_opens",
      "magazine_templates",
      "magazines",
      "order_items",
@@ -42686,9 +42563,6 @@
      "magazine_duplicate_v2",
      "magazine_publish_v2",
      "magazine_reactivate_v2",
-     "magazine_recipient_link_create",
-     "magazine_recipient_link_revoke",
-     "magazine_recipient_progress",
      "magazine_remove_items_v2",
      "magazine_reorder_items_v2",
      "magazine_restore_v2",
@@ -42750,7 +42624,7 @@
   {
    "modulo": "services/__tests__",
    "arquivos": 0,
-   "testes": 30,
+   "testes": 29,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -42942,7 +42816,7 @@
    "modulo": "types",
    "arquivos": 19,
    "testes": 0,
-   "linhas": 3530,
+   "linhas": 3522,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

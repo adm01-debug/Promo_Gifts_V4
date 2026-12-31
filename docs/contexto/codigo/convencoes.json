@@ -3,29 +3,29 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (151)",
+   "src/pages (148)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1112)",
-   "src/pages (248)",
+   "src/components (1111)",
+   "src/pages (241)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (456)",
+   "src/hooks (455)",
    "recovery/src-legacy (196)",
    "src/components (87)"
   ],
   "servicos_logica": [
-   "src/lib (351)",
+   "src/lib (350)",
    "src/utils (35)",
-   "src/services (28)"
+   "src/services (26)"
   ],
   "testes": [
-   "tests/ (1174)",
-   "co-localizado (__tests__) (1159)",
-   "e2e/ (643)"
+   "tests/ (1172)",
+   "co-localizado (__tests__) (1154)",
+   "e2e/ (640)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 43,
  "extensao_componentes": [
-  ".tsx (1481)"
+  ".tsx (1473)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(revista): o Gifts nao tem link publico — resgata a entrega que estava so no disco (#6158)",
    "chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)",
    "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)",
    "chore(db): rollback da 20270103121000 e recibo honesto (sem os merges antigos) (#6159)",
-   "chore(db): recibo da 20261229120000 e rollback que nao derruba colunas (#6160)",
-   "fix(orcamentos): envio sem contato do Singu fica visivel na fila (E229) (#6153)"
+   "chore(db): recibo da 20261229120000 e rollback que nao derruba colunas (#6160)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
