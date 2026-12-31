@@ -19,6 +19,7 @@ import type {
   KitType,
 } from '@/lib/kit-builder';
 import { logger } from '@/lib/logger';
+import { ehConflitoDeVersao } from '@/lib/db/eh-conflito-de-versao';
 import {
   buildKitPersistencePayload,
   persistCustomKitAtomically,
@@ -227,7 +228,7 @@ export function useKitAutoSave(
         setIsConflictError(false);
       }
     } catch (err) {
-      const isConflict = (err as { code?: string })?.code === '40001';
+      const isConflict = ehConflitoDeVersao(err);
       logger.warn('[auto-save] Failed:', err);
       setIsConflictError(isConflict);
       setAutoSaveError(
