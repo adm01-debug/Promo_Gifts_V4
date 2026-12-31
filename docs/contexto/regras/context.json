@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cd4bb4a2f9e3a96ea39cfa565b913a3bc1574f6c",
+  "sha": "15276950487f524d02748b8e1b7e4c0443a0b23e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 10:49 UTC",
-  "files_total": 13348,
-  "code_files": 11013,
-  "code_lines": 1575517
+  "generated_at": "2026-12-31 10:54 UTC",
+  "files_total": 13353,
+  "code_files": 11017,
+  "code_lines": 1578172
  },
  "version": "1.3.2",
- "facts_hash": "334b66f06e53f152",
+ "facts_hash": "d288df1f74ad3001",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4317,
+   ".sql": 4321,
    ".ts": 3739,
    ".tsx": 2446,
    ".mjs": 478,
@@ -43845,6 +43845,635 @@
     "comment": "Conteudo do orcamento que ja passou na conferencia de preco ao finalizar.",
     "origin": "migration"
    },
+   "sourced_item_settings": {
+    "columns": [
+     {
+      "name": "singleton",
+      "type": "boolean primary key default true check (singleton)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "cost_entry",
+      "type": "text not null default 'liberados' check (cost_entry in ('liberados', 'todos'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "photo_above",
+      "type": "numeric(12, 2) not null default 3500 check (photo_above >= 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "min_similar",
+      "type": "integer not null default 8 check (min_similar between 0 and 30)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "cost_valid_days",
+      "type": "integer not null default 60 check (cost_valid_days between 1 and 365)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "confirm_tolerance_percent",
+      "type": "numeric(5, 2) not null default 10 check (confirm_tolerance_percent between 0 and 100)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "floor_discount_percent",
+      "type": "numeric(5, 2) not null default 10 check (floor_discount_percent between 0 and 100)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "purchase_hours",
+      "type": "integer not null default 8 check (purchase_hours between 1 and 200)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "updated_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "comment": "Item fora do catalogo: acima de que valor pede foto, quantos parecidos bastam, validade do custo, folga na confirmacao, piso e prazo de Compras.",
+    "origin": "migration"
+   },
+   "sourced_item_cost_sellers": {
+    "columns": [
+     {
+      "name": "user_id",
+      "type": "uuid primary key references auth.users(id) on delete cascade",
+      "fk": "users.id on delete cascade",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "allowed",
+      "type": "boolean not null default true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "updated_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "comment": "Quem o administrador liberou para digitar custo. Nasce vazia. Desliga-se com allowed = false; cada mudanca fica em admin_audit_log.",
+    "origin": "migration"
+   },
+   "sourced_items": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid primary key default gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "organization_id",
+      "type": "uuid not null references public.organizations(id) on delete restrict",
+      "fk": "organizations.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "name",
+      "type": "text not null check (char_length(btrim(name)) between 3 and 200)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "name_key",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "category_id",
+      "type": "uuid references public.categories(id) on delete set null",
+      "fk": "categories.id on delete set null",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "catalog_product_id",
+      "type": "uuid references public.products(id) on delete set null",
+      "fk": "products.id on delete set null",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean not null default true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     }
+    ],
+    "constraints": [
+     "unique (organization_id, name_key)"
+    ],
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "sourced_item_costs": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid primary key default gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "item_id",
+      "type": "uuid not null references public.sourced_items(id) on delete restrict",
+      "fk": "sourced_items.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "source",
+      "type": "text not null check (source in ('vendedor', 'compras'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "crm_supplier_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "supplier_name",
+      "type": "text check (char_length(supplier_name) <= 200)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "entered_cost",
+      "type": "numeric(14, 4) not null check (entered_cost > 0 and entered_cost <> 'NaN')",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "unit",
+      "type": "text not null default 'peca' check (unit in ('peca', 'duzia', 'cento', 'milheiro', 'lote'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "pieces_per_unit",
+      "type": "integer not null default 1 check (pieces_per_unit between 1 and 1000000)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "unit_cost",
+      "type": "numeric(14, 4) generated always as (round(entered_cost / pieces_per_unit, 4)) stored",
+      "fk": "",
+      "generated": "round(entered_cost / pieces_per_unit, 4)",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "quantity",
+      "type": "integer not null check (quantity > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "engraving_included",
+      "type": "boolean not null default false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "freight_included",
+      "type": "boolean",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "ipi_included",
+      "type": "boolean",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "photo_path",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "photo_hash",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "valid_until",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "lead_business_days",
+      "type": "integer check (lead_business_days between 0 and 365)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "supply_quote_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "confirmed_by",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "note",
+      "type": "text check (char_length(note) <= 1000)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "informed_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "informed_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     }
+    ],
+    "constraints": [
+     "constraint sourced_item_costs_fornecedor check (crm_supplier_id is not null or nullif(btrim(supplier_name), '') is not null)",
+     "constraint sourced_item_costs_custo_minimo check (round(entered_cost / pieces_per_unit, 4) > 0)"
+    ],
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "sourced_item_requests": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid primary key default gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "quote_id",
+      "type": "uuid not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "quote_item_id",
+      "type": "uuid not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "item_id",
+      "type": "uuid not null references public.sourced_items(id) on delete restrict",
+      "fk": "sourced_items.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "revision",
+      "type": "integer not null check (revision > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "description",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "quantity",
+      "type": "integer not null check (quantity > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "engraving",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "crm_supplier_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "supplier_name",
+      "type": "text check (char_length(supplier_name) <= 200)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "photo_path",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "respond_by",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "note",
+      "type": "text check (char_length(note) <= 1000)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "status",
+      "type": "text not null default 'aberta' check (status in ('aberta', 'respondida', 'sem_fornecedor', 'cancelada'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "requested_by",
+      "type": "uuid default auth.uid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "requested_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "closed_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     }
+    ],
+    "constraints": [
+     "unique (quote_item_id, revision)"
+    ],
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "quote_item_decisions": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint generated always as identity primary key",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "quote_id",
+      "type": "uuid not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "quote_item_id",
+      "type": "uuid not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "item_id",
+      "type": "uuid references public.sourced_items(id) on delete restrict",
+      "fk": "sourced_items.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "cost_id",
+      "type": "uuid references public.sourced_item_costs(id) on delete restrict",
+      "fk": "sourced_item_costs.id on delete restrict",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "step",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "price_status",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "low_cost",
+      "type": "numeric(14, 4)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "center_cost",
+      "type": "numeric(14, 4)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "high_cost",
+      "type": "numeric(14, 4)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "similar_count",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "unit_cost",
+      "type": "numeric(14, 4)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "unit_price",
+      "type": "numeric(12, 2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "quantity",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "group_total",
+      "type": "numeric(14, 2)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "photo_repeated",
+      "type": "boolean not null default false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "decided_for",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     },
+     {
+      "name": "decided_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "entity_versions": {
     "columns": [
      {
@@ -51803,6 +52432,106 @@
     "using": "",
     "check": "seller_id = (select auth.uid())",
     "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql"
+   },
+   {
+    "name": "sourced_item_settings_ler",
+    "table": "sourced_item_settings",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_supervisor_or_above((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_settings_alterar",
+    "table": "sourced_item_settings",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_cost_sellers_ler",
+    "table": "sourced_item_cost_sellers",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (select auth.uid()) or public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_cost_sellers_criar",
+    "table": "sourced_item_cost_sellers",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_cost_sellers_alterar",
+    "table": "sourced_item_cost_sellers",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_items_ler",
+    "table": "sourced_items",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.user_is_org_member(organization_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_costs_ler",
+    "table": "sourced_item_costs",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_supervisor_or_above((select auth.uid())) or (source = 'vendedor' and informed_by = (select auth.uid()) and (select public.fn_pode_informar_custo()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_requests_ler",
+    "table": "sourced_item_requests",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "exists (select 1 from public.quotes q where q.id = quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "quote_item_decisions_ler",
+    "table": "quote_item_decisions",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_supervisor_or_above((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "cotacoes_de_item_ler",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'cotacoes-de-item' and (split_part(name, '/', 1) = (select auth.uid())::text or public.is_supervisor_or_above((select auth.uid())))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
    },
    {
     "name": "Public can view reactions for public collections",
@@ -72373,6 +73102,57 @@
      "seller_discount_limits"
     ]
    },
+   "fn_pode_informar_custo": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select auth.uid() is not null and ( is_supervisor_or_above(auth.uid()) or (select cost_entry = 'todos' from sourced_item_settings) or exists (select 1 from sourced_item_cost_sellers where user_id = auth.uid() and allowed));",
+    "raises": [],
+    "tables": [
+     "sourced_item_cost_sellers",
+     "sourced_item_settings"
+    ]
+   },
+   "fn_quote_motivos_texto": {
+    "args": "p_motivos text[]",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "select coalesce(string_agg(case m when 'item_manual' then 'item digitado à mão' when 'item_diferente_do_catalogo' then 'nome ou código diferente do catálogo' when 'gravacao_abaixo_da_tabela' then 'gravação abaixo do menor preço da tabela' when 'gravacao_sem_custo' then 'gravação sem custo' when 'gravacao_fora_da_tabela' then 'gravação fora da tabela oficial' else m end, ', ' order by n), '') from unnest(p_motivos) with ordinality t(m, n);",
+    "raises": [],
+    "tables": [
+     "unnest"
+    ]
+   },
+   "fn_quote_motivos_de_aprovacao": {
+    "args": "p_quote_id uuid",
+    "returns": "text[]",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_regras public.quote_commercial_rules%rowtype; v_motivos text[] := '{}'; v_codigo text; v_area uuid; v_preco jsonb; r record; begin select * into v_regras from public.quote_commercial_rules limit 1; select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}') into v_motivos from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x join public.quote_items i on i.id = x.item_id where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao'; for r in select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_cou …",
+    "raises": [],
+    "tables": [
+     "fn_quote_itens_fora_do_catalogo",
+     "nullif",
+     "print_area_techniques",
+     "quote_commercial_rules",
+     "quote_item_personalizations",
+     "quote_items",
+     "tabela_preco_gravacao_oficial",
+     "unnest",
+     "v_area",
+     "v_codigo",
+     "v_motivos",
+     "v_regras"
+    ]
+   },
    "update_saved_filters_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -89370,6 +90150,46 @@
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
+    "name": "sourced_item_costs_item_idx",
+    "table": "sourced_item_costs",
+    "columns": "item_id, informed_at desc",
+    "unique": false,
+    "where": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_costs_cotacao_idx",
+    "table": "sourced_item_costs",
+    "columns": "supply_quote_id",
+    "unique": true,
+    "where": "where supply_quote_id is not null",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_requests_quote_idx",
+    "table": "sourced_item_requests",
+    "columns": "quote_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_requests_uma_aberta_idx",
+    "table": "sourced_item_requests",
+    "columns": "quote_item_id",
+    "unique": true,
+    "where": "where status = 'aberta'",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "quote_item_decisions_quote_idx",
+    "table": "quote_item_decisions",
+    "columns": "quote_id, decided_at desc",
+    "unique": false,
+    "where": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
     "name": "idx_saved_filters_user_id",
     "table": "saved_filters",
     "columns": "user_id",
@@ -105210,6 +106030,10 @@
    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
+   "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
+   "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
+   "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+   "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
    "supabase/baseline/20270102145000_baseline_schema.sql",
    "supabase/cron/cron-config.sql",
    "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -124793,6 +125617,222 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_pode_informar_custo",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_pode_informar_custo",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update",
+    "object": "sourced_item_cost_sellers",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_multiplicador",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_preco",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_texto_de_busca",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_texto_de_busca",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_produtos_parecidos",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_faixa_de_custo",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_avaliar",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_confirmacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_confirmacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_catalogo_parecidos",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_catalogo_parecidos",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_foto",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_salvar",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_salvar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_items_fora",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_itens_fora_no_fim",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_abrir_cotacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_pedir_cotacao",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_pedir_cotacao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_responder_cotacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_responder_cotacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_fecha_cotacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "update",
+    "object": "sourced_item_settings",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update",
+    "object": "sourced_item_cost_sellers",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -178133,6 +179173,106 @@
     "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
    },
    {
+    "function": "fn_item_fora_foto",
+    "msg": "A foto do orçamento do fornecedor não foi encontrada. Envie de novo.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Você não tem acesso a esta empresa.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "O item fora do catálogo ainda não foi ligado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Escreva o nome do item (de 3 a 200 letras).",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Informe a quantidade.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "O custo é informado por Compras. Peça a cotação deste item.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Falta o multiplicador geral de preço na tabela de markup.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Diga quantas peças vêm no lote.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Informe um custo maior que zero.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Informe o fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_items_fora",
+    "msg": "O custo de \"%\" não é deste item. Refaça o item.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_items_fora",
+    "msg": "O nome de \"%\" mudou. Para outro item, comece de novo.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_items_fora",
+    "msg": "%",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_itens_fora_no_fim",
+    "msg": "%",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_itens_fora_no_fim",
+    "msg": "Os itens fora do catálogo sem foto somam mais do que o limite. Anexe a foto do orçamento do fornecedor de \"%\".",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_pedir_cotacao",
+    "msg": "Item não encontrado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_pedir_cotacao",
+    "msg": "Só item fora do catálogo vai para cotação.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_pedir_cotacao",
+    "msg": "Este orçamento já foi encerrado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_responder_cotacao",
+    "msg": "Pedido de cotação não encontrado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_responder_cotacao",
+    "msg": "Resposta de cotação incompleta: %.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
     "function": "calculate_personalization_price",
     "msg": "Tecnica nao disponivel para este produto",
     "src": "supabase/migrations/20250103070000_complete_catalog_structure.sql"
@@ -183607,11 +184747,18 @@
    "table:engraving_supply_rules": "Quando o fornecedor entrega o produto ja gravado. Vence a regra mais especifica: produto e tecnica, produto, grupo e tecnica, grupo, fornecedor e tecnica, fornecedor.",
    "column:quote_items.engraving_terms": "O que o fornecedor grava neste item, guardado na hora: tecnicas aceitas, limites e prazo dele. A regra pode mudar depois; o item nao.",
    "column:quote_item_personalizations.supplier_engraved": "Esta gravacao ja vem do fornecedor (gravacao_externa no kit de eventos).",
-   "column:quote_commercial_rules.manual_item_mode": "Item digitado a mao: livre, ou pede_aprovacao para finalizar.",
+   "column:quote_commercial_rules.manual_item_mode": "Item fora do catalogo: livre, pede_aprovacao para finalizar, ou automatico (preco calculado pelo custo).",
    "column:quote_commercial_rules.catalog_name_mode": "Item do catalogo com nome ou codigo diferente: livre, ou pede_aprovacao para finalizar.",
    "column:quote_commercial_rules.engraving_price_mode": "Gravacao de graca, fora da tabela ou abaixo do menor preco dela: livre, ou pede_aprovacao para finalizar.",
    "table:quote_price_checks": "Conteudo do orcamento que ja passou na conferencia de preco ao finalizar.",
    "column:discount_approval_requests.reasons": "Por que o pedido existe, alem do desconto: item_manual, item_diferente_do_catalogo, gravacao_sem_custo, gravacao_fora_da_tabela, gravacao_abaixo_da_tabela.",
+   "table:sourced_item_settings": "Item fora do catalogo: acima de que valor pede foto, quantos parecidos bastam, validade do custo, folga na confirmacao, piso e prazo de Compras.",
+   "column:sourced_item_settings.cost_entry": "liberados: so digita custo quem o administrador liberou em sourced_item_cost_sellers; os demais pedem cotacao a Compras. todos: qualquer vendedor.",
+   "table:sourced_item_cost_sellers": "Quem o administrador liberou para digitar custo. Nasce vazia. Desliga-se com allowed = false; cada mudanca fica em admin_audit_log.",
+   "column:sourced_items.catalog_product_id": "Produto do catalogo equivalente, quando o vendedor escolheu outro fornecedor para o mesmo item.",
+   "column:quote_item_decisions.group_total": "Valor comparado com o limite de foto: soma de todos os itens fora do catalogo do orcamento que estao sem foto.",
+   "column:quote_item_decisions.photo_repeated": "A mesma foto ja serviu de prova para outro item.",
+   "column:quote_items.price_status": "So em item fora do catalogo. a_confirmar = vai ao cliente sem valor, ate Compras responder.",
    "column:saved_filters.entity_type": "Tipo de entidade (ex: produtos, pedidos, colaboradores)",
    "column:saved_filters.filters": "Configuração do filtro em JSON",
    "column:saved_filters.is_default": "Se true, este filtro é aplicado automaticamente ao abrir a página",
@@ -199483,8 +200630,8 @@
   },
   {
    "module": "supabase/arquivo",
-   "files": 9,
-   "lines": 3696,
+   "files": 13,
+   "lines": 6351,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -199499,7 +200646,11 @@
     "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql",
     "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
     "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
-    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql"
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql"
    ]
   },
   {
@@ -208150,6 +209301,7 @@
     "auth.identities",
     "auth.sessions",
     "auth.mfa_factors",
+    "sourced_item_cost_sellers",
     "user_sessions",
     "product_reviews",
     "client_notes",
@@ -208723,6 +209875,7 @@
    "push_subscriptions",
    "quote_approval_tokens",
    "quote_drafts",
+   "quote_item_decisions",
    "quote_number_counters",
    "quote_price_checks",
    "quote_versions",
@@ -208759,6 +209912,11 @@
    "sm_worker_partitions",
    "smoke_test_runs",
    "smoke_tests_runs",
+   "sourced_item_cost_sellers",
+   "sourced_item_costs",
+   "sourced_item_requests",
+   "sourced_item_settings",
+   "sourced_items",
    "spot_catalog_absent_log",
    "spot_typecode_map",
    "step_up_challenges",
@@ -222608,6 +223766,26 @@
     "value": "supervisor"
    },
    {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "value": "coordenador"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "value": "supervisor"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    "value": "supervisor"
+   },
+   {
     "file": "supabase/functions/_shared/crm-seller-identity.ts",
     "value": "r"
    },
@@ -229707,6 +230885,14 @@
    },
    {
     "file": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+    "text": "into v_regras from public.quote_commercial_rules limit 1;"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "text": "into v_regras from public.quote_commercial_rules limit 1;"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
     "text": "into v_regras from public.quote_commercial_rules limit 1;"
    },
    {
@@ -252380,6 +253566,316 @@
     "rule": "checked_at timestamptz not null default now()"
    },
    {
+    "table": "sourced_item_settings",
+    "column": "singleton",
+    "rule": "PK; default true; CHECK singleton"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "cost_entry",
+    "rule": "default 'liberados'; CHECK cost_entry in ('liberados', 'todos')"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "photo_above",
+    "rule": "default 3500; CHECK photo_above >= 0"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "min_similar",
+    "rule": "default 8; CHECK min_similar between 0 and 30"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "cost_valid_days",
+    "rule": "default 60; CHECK cost_valid_days between 1 and 365"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "confirm_tolerance_percent",
+    "rule": "default 10; CHECK confirm_tolerance_percent between 0 and 100"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "floor_discount_percent",
+    "rule": "default 10; CHECK floor_discount_percent between 0 and 100"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "purchase_hours",
+    "rule": "default 8; CHECK purchase_hours between 1 and 200"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "updated_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "sourced_item_settings",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "sourced_item_cost_sellers",
+    "column": "user_id",
+    "rule": "PK; FK → users.id on delete cascade"
+   },
+   {
+    "table": "sourced_item_cost_sellers",
+    "column": "allowed",
+    "rule": "default true"
+   },
+   {
+    "table": "sourced_item_cost_sellers",
+    "column": "updated_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "sourced_item_cost_sellers",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "sourced_items",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "sourced_items",
+    "column": "organization_id",
+    "rule": "obrigatório; FK → organizations.id on delete restrict"
+   },
+   {
+    "table": "sourced_items",
+    "column": "name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "sourced_items",
+    "column": "name_key",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "sourced_items",
+    "column": "category_id",
+    "rule": "FK → categories.id on delete set null"
+   },
+   {
+    "table": "sourced_items",
+    "column": "catalog_product_id",
+    "rule": "FK → products.id on delete set null"
+   },
+   {
+    "table": "sourced_items",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "sourced_items",
+    "column": "created_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "sourced_items",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "sourced_items",
+    "column": "(tabela)",
+    "rule": "unique (organization_id, name_key)"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "item_id",
+    "rule": "obrigatório; FK → sourced_items.id on delete restrict"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "source",
+    "rule": "obrigatório; CHECK source in ('vendedor', 'compras')"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "supplier_name",
+    "rule": "CHECK char_length(supplier_name) <= 200"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "entered_cost",
+    "rule": "obrigatório; CHECK entered_cost > 0 and entered_cost <> 'NaN'"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "unit",
+    "rule": "default 'peca'; CHECK unit in ('peca', 'duzia', 'cento', 'milheiro', 'lote')"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "pieces_per_unit",
+    "rule": "default 1; CHECK pieces_per_unit between 1 and 1000000"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "unit_cost",
+    "rule": "CALCULADA = round(entered_cost / pieces_per_unit, 4)"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "quantity",
+    "rule": "obrigatório; CHECK quantity > 0"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "engraving_included",
+    "rule": "default false"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "lead_business_days",
+    "rule": "CHECK lead_business_days between 0 and 365"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "note",
+    "rule": "CHECK char_length(note) <= 1000"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "informed_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "informed_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "(tabela)",
+    "rule": "constraint sourced_item_costs_fornecedor check (crm_supplier_id is not null or nullif(btrim(supplier_name), '') is not null)"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "(tabela)",
+    "rule": "constraint sourced_item_costs_custo_minimo check (round(entered_cost / pieces_per_unit, 4) > 0)"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "quote_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "quote_item_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "item_id",
+    "rule": "obrigatório; FK → sourced_items.id on delete restrict"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "revision",
+    "rule": "obrigatório; CHECK revision > 0"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "description",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "quantity",
+    "rule": "obrigatório; CHECK quantity > 0"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "supplier_name",
+    "rule": "CHECK char_length(supplier_name) <= 200"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "note",
+    "rule": "CHECK char_length(note) <= 1000"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "status",
+    "rule": "default 'aberta'; CHECK status in ('aberta', 'respondida', 'sem_fornecedor', 'cancelada')"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "requested_by",
+    "rule": "default auth.uid()"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "requested_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "sourced_item_requests",
+    "column": "(tabela)",
+    "rule": "unique (quote_item_id, revision)"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "quote_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "quote_item_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "item_id",
+    "rule": "FK → sourced_items.id on delete restrict"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "cost_id",
+    "rule": "FK → sourced_item_costs.id on delete restrict"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "step",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "price_status",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "photo_repeated",
+    "rule": "default false"
+   },
+   {
+    "table": "quote_item_decisions",
+    "column": "decided_at",
+    "rule": "default now()"
+   },
+   {
     "table": "entity_versions",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -271546,6 +273042,18 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "field": "status",
+    "value": "approved",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    "field": "status",
+    "value": "approved",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/_shared/ai-usage.ts",
     "field": "status",
     "value": "success",
@@ -280230,6 +281738,10 @@
    {
     "file": "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
     "line": "where status = 'pending' and started_at > now() - interval '50 minutes') then"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "line": "where v.source = 'vendedor' and v.informed_by = p_seller and v.informed_at > now() - interval '90 days'"
    },
    {
     "file": "supabase/functions/_shared/external-db-cache.ts",
@@ -397290,6 +398802,106 @@
     "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql"
    },
    {
+    "name": "sourced_item_settings_ler",
+    "table": "sourced_item_settings",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_supervisor_or_above((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_settings_alterar",
+    "table": "sourced_item_settings",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_cost_sellers_ler",
+    "table": "sourced_item_cost_sellers",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (select auth.uid()) or public.is_admin((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_cost_sellers_criar",
+    "table": "sourced_item_cost_sellers",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_cost_sellers_alterar",
+    "table": "sourced_item_cost_sellers",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin((select auth.uid()))",
+    "check": "public.is_admin((select auth.uid()))",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_items_ler",
+    "table": "sourced_items",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.user_is_org_member(organization_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_costs_ler",
+    "table": "sourced_item_costs",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_supervisor_or_above((select auth.uid())) or (source = 'vendedor' and informed_by = (select auth.uid()) and (select public.fn_pode_informar_custo()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "sourced_item_requests_ler",
+    "table": "sourced_item_requests",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "exists (select 1 from public.quotes q where q.id = quote_id)",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "quote_item_decisions_ler",
+    "table": "quote_item_decisions",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_supervisor_or_above((select auth.uid()))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "name": "cotacoes_de_item_ler",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'cotacoes-de-item' and (split_part(name, '/', 1) = (select auth.uid())::text or public.is_supervisor_or_above((select auth.uid())))",
+    "check": "",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
     "name": "Public can view reactions for public collections",
     "table": "archive.collection_item_reactions",
     "cmd": "SELECT",
@@ -417858,6 +419470,57 @@
      "seller_discount_limits"
     ]
    },
+   "fn_pode_informar_custo": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select auth.uid() is not null and ( is_supervisor_or_above(auth.uid()) or (select cost_entry = 'todos' from sourced_item_settings) or exists (select 1 from sourced_item_cost_sellers where user_id = auth.uid() and allowed));",
+    "raises": [],
+    "tables": [
+     "sourced_item_cost_sellers",
+     "sourced_item_settings"
+    ]
+   },
+   "fn_quote_motivos_texto": {
+    "args": "p_motivos text[]",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "select coalesce(string_agg(case m when 'item_manual' then 'item digitado à mão' when 'item_diferente_do_catalogo' then 'nome ou código diferente do catálogo' when 'gravacao_abaixo_da_tabela' then 'gravação abaixo do menor preço da tabela' when 'gravacao_sem_custo' then 'gravação sem custo' when 'gravacao_fora_da_tabela' then 'gravação fora da tabela oficial' else m end, ', ' order by n), '') from unnest(p_motivos) with ordinality t(m, n);",
+    "raises": [],
+    "tables": [
+     "unnest"
+    ]
+   },
+   "fn_quote_motivos_de_aprovacao": {
+    "args": "p_quote_id uuid",
+    "returns": "text[]",
+    "lang": "plpgsql",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_regras public.quote_commercial_rules%rowtype; v_motivos text[] := '{}'; v_codigo text; v_area uuid; v_preco jsonb; r record; begin select * into v_regras from public.quote_commercial_rules limit 1; select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}') into v_motivos from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x join public.quote_items i on i.id = x.item_id where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao'; for r in select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_cou …",
+    "raises": [],
+    "tables": [
+     "fn_quote_itens_fora_do_catalogo",
+     "nullif",
+     "print_area_techniques",
+     "quote_commercial_rules",
+     "quote_item_personalizations",
+     "quote_items",
+     "tabela_preco_gravacao_oficial",
+     "unnest",
+     "v_area",
+     "v_codigo",
+     "v_motivos",
+     "v_regras"
+    ]
+   },
    "update_saved_filters_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -432671,6 +434334,106 @@
     "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
    },
    {
+    "function": "fn_item_fora_foto",
+    "msg": "A foto do orçamento do fornecedor não foi encontrada. Envie de novo.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Você não tem acesso a esta empresa.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "O item fora do catálogo ainda não foi ligado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Escreva o nome do item (de 3 a 200 letras).",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Informe a quantidade.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "O custo é informado por Compras. Peça a cotação deste item.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Falta o multiplicador geral de preço na tabela de markup.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Diga quantas peças vêm no lote.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Informe um custo maior que zero.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_salvar",
+    "msg": "Informe o fornecedor.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_items_fora",
+    "msg": "O custo de \"%\" não é deste item. Refaça o item.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_items_fora",
+    "msg": "O nome de \"%\" mudou. Para outro item, comece de novo.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_items_fora",
+    "msg": "%",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_itens_fora_no_fim",
+    "msg": "%",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_quote_itens_fora_no_fim",
+    "msg": "Os itens fora do catálogo sem foto somam mais do que o limite. Anexe a foto do orçamento do fornecedor de \"%\".",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_pedir_cotacao",
+    "msg": "Item não encontrado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_pedir_cotacao",
+    "msg": "Só item fora do catálogo vai para cotação.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_pedir_cotacao",
+    "msg": "Este orçamento já foi encerrado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_responder_cotacao",
+    "msg": "Pedido de cotação não encontrado.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "function": "fn_item_fora_responder_cotacao",
+    "msg": "Resposta de cotação incompleta: %.",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
     "function": "calculate_personalization_price",
     "msg": "Tecnica nao disponivel para este produto",
     "src": "supabase/migrations/20250103070000_complete_catalog_structure.sql"
@@ -436311,6 +438074,11 @@
     "table": "tabela_preco_gravacao_oficial",
     "column": "nome_grupo",
     "expr": "grupo_tecnica"
+   },
+   {
+    "table": "sourced_item_costs",
+    "column": "unit_cost",
+    "expr": "round(entered_cost / pieces_per_unit, 4)"
    }
   ],
   "db_views": {
@@ -439085,6 +440853,35 @@
      "type": "text"
     },
     {
+     "table": "sourced_item_requests",
+     "column": "status",
+     "enum": "",
+     "allowed": [
+      "aberta",
+      "cancelada",
+      "respondida",
+      "sem_fornecedor"
+     ],
+     "default": "aberta",
+     "type": "text not null default 'aberta' check (status in ('aberta', 'respondida', 'sem_fornecedor', 'cancelada'))"
+    },
+    {
+     "table": "quote_item_decisions",
+     "column": "step",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "text not null"
+    },
+    {
+     "table": "quote_item_decisions",
+     "column": "price_status",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "text not null"
+    },
+    {
      "table": "reward_redemptions",
      "column": "status",
      "enum": "",
@@ -440256,6 +442053,8 @@
       "compara:src/pages/quotes/QuotesListPage.tsx",
       "compara:src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts",
       "compara:supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+      "compara:supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+      "compara:supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
       "compara:supabase/functions/expert-chat/index.ts",
       "compara:supabase/functions/process-scheduled-reports/index.ts",
       "compara:supabase/migrations/20260612125858_fix_convert_quote_to_order_fulfillment_status.sql",
@@ -441865,6 +443664,7 @@
    "can_view_all_sales",
    "coordenador_ve_orcamento",
    "current_user_role",
+   "fn_pode_informar_custo",
    "fn_product_active_for_rls",
    "foldername",
    "get_user_org_ids",
@@ -446413,6 +448213,15 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "quote_item_decisions": {
+    "rls": "não encontrado",
+    "SELECT": [
+     "authenticated: public.is_supervisor_or_above((select auth.uid()))"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "quote_item_personalizations": {
     "rls": "enabled",
     "SELECT": [
@@ -446988,6 +448797,57 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "sourced_item_cost_sellers": {
+    "rls": "não encontrado",
+    "SELECT": [
+     "authenticated: user_id = (select auth.uid()) or public.is_admin((select auth.uid()))"
+    ],
+    "INSERT": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "UPDATE": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "DELETE": []
+   },
+   "sourced_item_costs": {
+    "rls": "não encontrado",
+    "SELECT": [
+     "authenticated: public.is_supervisor_or_above((select auth.uid())) or (source = 'vendedor' and informed_by = (select auth.uid()) and (select "
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "sourced_item_requests": {
+    "rls": "não encontrado",
+    "SELECT": [
+     "authenticated: exists (select 1 from public.quotes q where q.id = quote_id)"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "sourced_item_settings": {
+    "rls": "não encontrado",
+    "SELECT": [
+     "authenticated: public.is_supervisor_or_above((select auth.uid()))"
+    ],
+    "INSERT": [],
+    "UPDATE": [
+     "authenticated: public.is_admin((select auth.uid()))"
+    ],
+    "DELETE": []
+   },
+   "sourced_items": {
+    "rls": "não encontrado",
+    "SELECT": [
+     "authenticated: public.user_is_org_member(organization_id)"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "spot_catalog_absent_log": {
     "rls": "enabled",
     "SELECT": [
@@ -447096,6 +448956,7 @@
    "storage.objects": {
     "rls": "não encontrado",
     "SELECT": [
+     "authenticated: bucket_id = 'cotacoes-de-item' and (split_part(name, '/', 1) = (select auth.uid())::text or public.is_supervisor_or_above((se",
      "public: bucket_id = 'personalization-images'",
      "authenticated: bucket_id = 'component-media' AND owner = auth.uid()",
      "authenticated: bucket_id = 'personalization-images' AND owner = auth.uid()",
@@ -449316,6 +451177,8 @@
    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
+   "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+   "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
    "supabase/cron/cron-config.sql",
    "supabase/functions/_shared/ai-router/index.ts",
    "supabase/functions/_shared/ai-usage.ts",
@@ -450687,6 +452550,7 @@
    "fn_pkc_guard_not_sellable",
    "fn_pn_set_updated_at",
    "fn_pn_sync_products_is_new",
+   "fn_pode_informar_custo",
    "fn_populate_all_products_seo",
    "fn_populate_novelties_from_supplier",
    "fn_preco_venda_do_item",
@@ -450710,6 +452574,7 @@
    "fn_quote_children_enforce_parent_immutability",
    "fn_quote_items_catalog_price",
    "fn_quote_items_gravacao",
+   "fn_quote_motivos_de_aprovacao",
    "fn_quotes_enforce_immutability",
    "fn_quotes_recalc_subtotal_from_items",
    "fn_quotes_validate_discount",
@@ -466010,6 +467875,222 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_pode_informar_custo",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_pode_informar_custo",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update",
+    "object": "sourced_item_cost_sellers",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_multiplicador",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_preco",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_texto_de_busca",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_texto_de_busca",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_produtos_parecidos",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_faixa_de_custo",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_avaliar",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_confirmacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_confirmacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_catalogo_parecidos",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_catalogo_parecidos",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_foto",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_salvar",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_salvar",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_items_fora",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_itens_fora_no_fim",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_abrir_cotacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_pedir_cotacao",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_pedir_cotacao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_responder_cotacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_item_fora_responder_cotacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_item_fora_fecha_cotacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "update",
+    "object": "sourced_item_settings",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update",
+    "object": "sourced_item_cost_sellers",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -519558,6 +521639,7 @@
    "material_types",
    "product_materials",
    "user_organizations",
+   "sourced_items",
    "_deprecated_silver_products_20260606",
    "product_specifications",
    "attribute_equivalences"
@@ -520067,6 +522149,10 @@
    ],
    [
     "engraving_supply_rules",
+    "is_active"
+   ],
+   [
+    "sourced_items",
     "is_active"
    ],
    [
@@ -521615,6 +523701,21 @@
    ],
    "engraving_supply_rules_history": [],
    "quote_price_checks": [],
+   "sourced_item_settings": [
+    "updated_at",
+    "updated_by"
+   ],
+   "sourced_item_cost_sellers": [
+    "updated_at",
+    "updated_by"
+   ],
+   "sourced_items": [
+    "created_at",
+    "created_by"
+   ],
+   "sourced_item_costs": [],
+   "sourced_item_requests": [],
+   "quote_item_decisions": [],
    "entity_versions": [],
    "user_sessions": [],
    "product_reviews": [
@@ -522561,6 +524662,21 @@
     "engraving_supply_rules",
     "price_percent",
     "numeric(6,"
+   ],
+   [
+    "sourced_item_settings",
+    "cost_entry",
+    "text"
+   ],
+   [
+    "sourced_item_settings",
+    "cost_valid_days",
+    "integer"
+   ],
+   [
+    "quote_item_decisions",
+    "price_status",
+    "text"
    ],
    [
     "user_points",
@@ -526518,6 +528634,8 @@
    "`webhook_delivery_metrics_y2026m06.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`auth.mfa_factors.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`cron.job_run_details.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`quote_item_decisions.step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`quote_item_decisions.price_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`reward_redemptions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sync_jobs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`bitrix_deals.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -526527,7 +528645,7 @@
    "`quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "162/615 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
+   "166/621 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -644144,6 +646262,56 @@
    ],
    "uses_service_role": true
   },
+  "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
+   "lines": 49
+  },
+  "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
+   "lines": 23
+  },
+  "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+   "lines": 1730,
+   "status_values": [
+    {
+     "field": "status",
+     "value": "approved",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "admin",
+    "coordenador",
+    "supervisor"
+   ],
+   "rule_comments": [
+    "into v_regras from public.quote_commercial_rules limit 1;"
+   ],
+   "temporal": [
+    "where v.source = 'vendedor' and v.informed_by = p_seller and v.informed_at > now() - interval '90 days'"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+   "lines": 853,
+   "status_values": [
+    {
+     "field": "status",
+     "value": "approved",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "admin",
+    "supervisor"
+   ],
+   "rule_comments": [
+    "into v_regras from public.quote_commercial_rules limit 1;"
+   ],
+   "uses_service_role": true
+  },
   "supabase/cron/cron-config.sql": {
    "path": "supabase/cron/cron-config.sql",
    "lines": 127,
@@ -703690,10 +705858,23 @@
   }
  },
  "git": {
-  "sha": "cd4bb4a2f9e3a96ea39cfa565b913a3bc1574f6c",
+  "sha": "15276950487f524d02748b8e1b7e4c0443a0b23e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1527695",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)",
+    "files": [
+     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
+     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
+     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+     "supabase/arquivo/banco-orcamento-lote3-20261231/LEIA.md"
+    ]
+   },
    {
     "sha": "cd4bb4a",
     "date": "2026-12-31",
@@ -704166,84 +706347,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "d946cd6",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "refactor(revista): telas sem link publico — orcamento, kit, colecao e revista (#6133)",
-    "files": [
-     ".orphan-labels-baseline.json",
-     "bundle-size-baseline.json",
-     "e2e/flows/p0/03-quote-blocked.spec.ts",
-     "e2e/flows/p0/README.md",
-     "e2e/routes/_catalog.ts",
-     "e2e/routes/public/approve.spec.ts",
-     "src/components/admin/connections/secretImpactMap.ts",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/components/quotes/QuoteApprovalCard.tsx",
-     "src/components/quotes/QuoteApprovalLinkButton.tsx",
-     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-     "src/components/quotes/QuoteClientInfo.tsx",
-     "src/components/quotes/QuoteSignaturePad.tsx",
-     "src/components/quotes/QuotesConfigurableList.tsx",
-     "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
-     "src/components/quotes/__tests__/QuotesFunnelChart.test.tsx",
-     "src/hooks/common/useTransactionalEmail.ts",
-     "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts",
-     "src/hooks/quotes/__tests__/useFollowUpReminders.test.ts",
-     "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
-     "src/hooks/quotes/__tests__/useQuoteFunnel.test.ts",
-     "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
-     "src/hooks/quotes/index.ts",
-     "src/hooks/quotes/useFollowUpReminders.ts",
-     "src/hooks/quotes/usePublicQuoteApproval.ts",
-     "src/hooks/quotes/useQuoteFunnel.ts",
-     "src/hooks/quotes/useQuotePublicPortal.ts",
-     "src/hooks/quotes/useQuoteViewedMap.ts",
-     "src/lib/quotes/champions-ownership.ts",
-     "src/lib/quotes/quotesLifecycleCall.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/lib/webhook-events-catalog.ts",
-     "src/pages/public/QuoteApprovalPage.tsx",
-     "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-     "src/pages/quotes/FollowUpsPage.tsx",
-     "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/pages/quotes/__tests__/FollowUpsPage.test.tsx",
-     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-     "src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts",
-     "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-     "src/routes/lazy-pages.ts",
-     "src/routes/public-routes.tsx",
-     "src/tests/orphan-mounts.test.ts",
-     "supabase/EDGE_FUNCTIONS_INVENTARIO.json",
-     "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
-     "supabase/functions/_shared/edge-authz-manifest.ts",
-     "supabase/functions/notify-quote-client-response/index.test.ts",
-     "supabase/functions/notify-quote-client-response/index.ts",
-     "supabase/functions/notify-quote-client-response/index_test.ts",
-     "supabase/functions/quote-followup-reminders/index.ts",
-     "supabase/functions/quotes-lifecycle/index.ts",
-     "supabase/functions/send-transactional-email/index.ts",
-     "supabase/functions/send-transactional-email/index_test.ts",
-     "supabase/functions/tests/contract-envelope_test.ts",
-     "tests/contracts/webhook-schemas.ts",
-     "tests/e2e/quotes-flow.test.ts",
-     "tests/edge-functions/live/descriptors.ts",
-     "tests/hooks/useQuoteFunnel.test.ts",
-     "tests/types/quote-types.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     9
-   ],
-   [
-    "src/tests/orphan-mounts.test.ts",
-    3
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -704262,39 +706371,15 @@
     2
    ],
    [
+    "src/tests/orphan-mounts.test.ts",
+    2
+   ],
+   [
     ".security/edge-functions-verify-jwt-false-allowlist.json",
     2
    ],
    [
-    "e2e/routes/_catalog.ts",
-    2
-   ],
-   [
     "src/components/kit-library/ShareKitDialog.tsx",
-    2
-   ],
-   [
-    "src/lib/rbac/route-matrix.ts",
-    2
-   ],
-   [
-    "src/lib/webhook-events-catalog.ts",
-    2
-   ],
-   [
-    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    2
-   ],
-   [
-    "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-    2
-   ],
-   [
-    "src/routes/lazy-pages.ts",
-    2
-   ],
-   [
-    "src/routes/public-routes.tsx",
     2
    ],
    [
@@ -704314,8 +706399,36 @@
     2
    ],
    [
-    "src/pages/quotes/QuoteViewPage.tsx",
-    2
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
+    1
+   ],
+   [
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
+    1
+   ],
+   [
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
+    1
+   ],
+   [
+    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/arquivo/banco-orcamento-lote3-20261231/LEIA.md",
+    1
+   ],
+   [
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
+    1
+   ],
+   [
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+    1
    ]
   ]
  }

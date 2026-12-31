@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd4bb4a2f9` · branch `main` · 2026-12-31 10:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1527695048` · branch `main` · 2026-12-31 10:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -395,6 +395,16 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `engraving_supply_rules` | engraving_supply_rules_alterar | UPDATE | authenticated | permissive | `public.is_admin((select auth.uid()))` | `public.is_admin((select auth.uid()))` |
 | `engraving_supply_rules_history` | engraving_supply_rules_history_ler | SELECT | authenticated | permissive | `public.is_admin((select auth.uid()))` |  |
 | `discount_approval_requests` | dar_insert_scope | INSERT | authenticated | permissive |  | `seller_id = (select auth.uid())` |
+| `sourced_item_settings` | sourced_item_settings_ler | SELECT | authenticated | permissive | `public.is_supervisor_or_above((select auth.uid()))` |  |
+| `sourced_item_settings` | sourced_item_settings_alterar | UPDATE | authenticated | permissive | `public.is_admin((select auth.uid()))` | `public.is_admin((select auth.uid()))` |
+| `sourced_item_cost_sellers` | sourced_item_cost_sellers_ler | SELECT | authenticated | permissive | `user_id = (select auth.uid()) or public.is_admin((select auth.uid()))` |  |
+| `sourced_item_cost_sellers` | sourced_item_cost_sellers_criar | INSERT | authenticated | permissive |  | `public.is_admin((select auth.uid()))` |
+| `sourced_item_cost_sellers` | sourced_item_cost_sellers_alterar | UPDATE | authenticated | permissive | `public.is_admin((select auth.uid()))` | `public.is_admin((select auth.uid()))` |
+| `sourced_items` | sourced_items_ler | SELECT | authenticated | permissive | `public.user_is_org_member(organization_id)` |  |
+| `sourced_item_costs` | sourced_item_costs_ler | SELECT | authenticated | permissive | `public.is_supervisor_or_above((select auth.uid())) or (source = 'vendedor' and informed_by = (select auth.uid()) and (select public.fn_pode_informar_custo()))` |  |
+| `sourced_item_requests` | sourced_item_requests_ler | SELECT | authenticated | permissive | `exists (select 1 from public.quotes q where q.id = quote_id)` |  |
+| `quote_item_decisions` | quote_item_decisions_ler | SELECT | authenticated | permissive | `public.is_supervisor_or_above((select auth.uid()))` |  |
+| `storage.objects` | cotacoes_de_item_ler | SELECT | authenticated | permissive | `bucket_id = 'cotacoes-de-item' and (split_part(name, '/', 1) = (select auth.uid())::text or public.is_supervisor_or_above((select auth.uid())))` |  |
 | `archive.collection_item_reactions` | Public can view reactions for public collections | SELECT | public | permissive | `((EXISTS ( SELECT 1 FROM "public"."collections" "c" WHERE (("c"."id" = "collection_item_reactions"."collection_id") AND ("c"."is_public" = true) AND ("c"."share_token" IS NOT NULL) AND (("c"."share_expires_at" IS NULL) OR ("c"."share_expires_at" > "now"()))))) OR (EXISTS ( SELECT 1 FROM "public"."co …` |  |
 | `archive.collection_item_reactions` | Service role inserts reactions | INSERT | public | permissive |  | `false` |
 | `archive.comparison_reactions` | anyone_read_comparison_reactions | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."user_comparisons" "uc" WHERE (("uc"."id" = "comparison_reactions"."comparison_id") AND ("uc"."is_public" = true) AND (("uc"."share_expires_at" IS NULL) OR ("uc"."share_expires_at" > "now"())))))` |  |
@@ -499,17 +509,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `product_similarity_groups` | psg_public_read | SELECT | public | permissive | `true` |  |
 | `product_similarity_group_members` | psgm_public_read | SELECT | public | permissive | `true` |  |
 | `personalization_techniques` | pt_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| `personalization_techniques` | pt_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
-| `personalization_techniques` | pt_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
-| `ramo_atividade` | ra_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| `ramo_atividade` | ra_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
-| `ramo_atividade` | ra_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
-| `ramo_atividade_filho` | raf_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| `ramo_atividade_filho` | raf_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
-| `ramo_atividade_filho` | raf_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
-| `binding_colors` | ref_select_public | SELECT | public | permissive | `true` |  |
-| `binding_types` | ref_select_public | SELECT | public | permissive | `true` |  |
-| … +717 linhas — lista completa em `context.json` | | | | | | |
+| … +727 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -815,7 +815,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_f3c_locked_fields` | `acao` | default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz') |
 | `_bkp_f4a_pca_criadas_20261209190000` | `id` | PK |
 | `_bkp_f4a_pca_criadas_20261209190000` | `product_id` | obrigatório |
-| … +4419 linhas — lista completa em `context.json` | | |
+| … +4481 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1143,6 +1143,26 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_exige_segundo_fator` | Confirme o segundo fator para continuar. | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql` |
 | `fn_quote_itens_a_conferir` | Orçamento não encontrado ou fora do seu acesso. | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql` |
 | `fn_dar_motivos` | Este orçamento não precisa de aprovação. | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql` |
+| `fn_item_fora_foto` | A foto do orçamento do fornecedor não foi encontrada. Envie de novo. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | Você não tem acesso a esta empresa. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | O item fora do catálogo ainda não foi ligado. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | Escreva o nome do item (de 3 a 200 letras). | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | Informe a quantidade. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | O custo é informado por Compras. Peça a cotação deste item. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | Falta o multiplicador geral de preço na tabela de markup. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | Diga quantas peças vêm no lote. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | Informe um custo maior que zero. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_salvar` | Informe o fornecedor. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_quote_items_fora` | O custo de "%" não é deste item. Refaça o item. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_quote_items_fora` | O nome de "%" mudou. Para outro item, comece de novo. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_quote_items_fora` | % | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_quote_itens_fora_no_fim` | % | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_quote_itens_fora_no_fim` | Os itens fora do catálogo sem foto somam mais do que o limite. Anexe a foto do orçamento do fornecedor de "%". | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_pedir_cotacao` | Item não encontrado. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_pedir_cotacao` | Só item fora do catálogo vai para cotação. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_pedir_cotacao` | Este orçamento já foi encerrado. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_responder_cotacao` | Pedido de cotação não encontrado. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `fn_item_fora_responder_cotacao` | Resposta de cotação incompleta: %. | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
 | `calculate_personalization_price` | Tecnica nao disponivel para este produto | `supabase/migrations/20250103070000_complete_catalog_structure.sql` |
 | `charge_credits_for_job` | Saldo insuficiente. Necessário: R$ %, Disponível: R$ % | `supabase/migrations/20250103090000_mockup_ai_complete.sql` |
 | `prevent_role_self_update` | Only admins can change roles | `supabase/migrations/20260326193116_2c55f931-6722-4778-bff4-71f5b4c39752.sql` |
@@ -1407,27 +1427,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_remove_items_v2` | magazine_item_ids_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_remove_items_v2` | magazine_item_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_reorder_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_reorder_items_v2` | magazine_item_ids_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_reorder_items_v2` | magazine_reorder_requires_complete_item_set | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_update_item_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_update_item_v2` | magazine_item_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_publish_v2` | magazine_publication_invariant_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_publish_v2` | magazine_not_publishable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_unpublish_v2` | magazine_not_unpublishable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_archive_v2` | magazine_not_archivable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_reactivate_v2` | magazine_not_reactivatable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_duplicate_v2` | magazine_auth_required | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_duplicate_v2` | magazine_idempotency_key_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_duplicate_v2` | magazine_title_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_duplicate_v2` | magazine_idempotency_key_reused | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_duplicate_v2` | magazine_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_duplicate_v2` | magazine_forbidden | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_duplicate_v2` | magazine_edit_conflict | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_import_local_v2` | magazine_auth_required | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_import_local_v2` | magazine_import_idempotency_key_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +432 linhas — lista completa em `context.json` | | |
+| … +452 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1534,6 +1534,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `webhook_delivery_metrics_y2026m06` | `http_status` | **livre (sem enum/CHECK)** |  |
 | `auth.mfa_factors` | `status` | **livre (sem enum/CHECK)** |  |
 | `cron.job_run_details` | `status` | **livre (sem enum/CHECK)** |  |
+| `sourced_item_requests` | `status` | `aberta`, `cancelada`, `respondida`, `sem_fornecedor` | `aberta` |
+| `quote_item_decisions` | `step` | **livre (sem enum/CHECK)** |  |
+| `quote_item_decisions` | `price_status` | **livre (sem enum/CHECK)** |  |
 | `reward_redemptions` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `sync_jobs` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `bitrix_deals` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -1789,7 +1792,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `aligned` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `all` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/connections/ConnectionsOverviewFilters.tsx`<br>`src/components/admin/connections/WebhookOutboxPanel.tsx`<br>… +15 |
 | `status` | `already_applied` | escreve | `supabase/functions/crm-callback-reprocess/index.ts` |
-| `status` | `approved` | compara, escreve | `recovery/block04_functions.sql`<br>`recovery/full-public-schema.sql`<br>`recovery/patches/D4.2_quote_advanced/functions.sql`<br>`recovery/src-legacy/src/components/quotes/QuoteRowQuickActions.tsx`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>… +29 |
+| `status` | `approved` | compara, escreve | `recovery/block04_functions.sql`<br>`recovery/full-public-schema.sql`<br>`recovery/patches/D4.2_quote_advanced/functions.sql`<br>`recovery/src-legacy/src/components/quotes/QuoteRowQuickActions.tsx`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>… +31 |
 | `status` | `archived` | compara, escreve | `src/components/kit-library/KitCard.tsx`<br>`src/lib/kit-builder/persistence.ts`<br>`src/pages/kit-builder/KitLibraryPage.tsx`<br>`src/pages/magazine/MagazineEditorPage.tsx`<br>`src/pages/magazine/pg.ts`<br>… +2 |
 | `status` | `atencao` | compara | `_resgate/2026-12-14/SecurityLevelsCard.tsx`<br>`_resgate/2026-12-14/SecurityLevelsCard2.tsx`<br>`src/components/infrastructure/SecurityLevelsCard.tsx` |
 | `status` | `available` | compara | `src/components/kit-builder/KitSummary.tsx` |
@@ -3398,6 +3401,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supplier_replenishment_events` | `fulfillment_ratio` | `CASE WHEN actual_quantity IS NULL OR promised_quantity = 0 THEN NULL ELSE LEAST(1.0, actual_quantity::numeric / promised_quantity::numeric) END` |
 | `tabela_preco_gravacao_oficial` | `codigo` | `codigo_tabela` |
 | `tabela_preco_gravacao_oficial` | `nome_grupo` | `grupo_tecnica` |
+| `sourced_item_costs` | `unit_cost` | `round(entered_cost / pieces_per_unit, 4)` |
 
 ### G.2 Views (consultas derivadas)
 
@@ -6664,7 +6668,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `gcTime: 15 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
 | `staleTime: 30 * 60 * 1000,` | `src/hooks/admin/useBackendTable.ts` |
-| … +634 linhas — lista completa em `context.json` | |
+| … +635 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7239,6 +7243,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supervisor` | `supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql` |
 | `admin` | `supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql` |
 | `supervisor` | `supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql` |
+| `admin` | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `coordenador` | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `supervisor` | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql` |
+| `admin` | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql` |
+| `supervisor` | `supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql` |
 | `r` | `supabase/functions/_shared/crm-seller-identity.ts` |
 | `null` | `supabase/functions/_shared/roles.ts` |
 | `system` | `supabase/functions/_shared/ai-router/anthropic-native.ts` |
@@ -8092,4 +8101,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1817 linhas — lista completa em `context.json` | |
+| … +1819 linhas — lista completa em `context.json` | |

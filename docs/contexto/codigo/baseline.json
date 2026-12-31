@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cd4bb4a2f9e3a96ea39cfa565b913a3bc1574f6c",
+  "commit": "15276950487f524d02748b8e1b7e4c0443a0b23e",
   "branch": "main",
-  "data_commit": "2026-12-31T07:47:26-03:00",
+  "data_commit": "2026-12-31T07:52:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "15276950",
+    "data": "2026-12-31",
+    "assunto": "chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)"
+   },
    {
     "sha": "cd4bb4a2",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "4c1f089c",
     "data": "2026-12-30",
     "assunto": "fix(security+ci): baselines de anon e de tamanho rebaseados na main (#6145)"
-   },
-   {
-    "sha": "7cb55275",
-    "data": "2026-12-30",
-    "assunto": "fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)"
    }
   ],
-  "arquivos_mudados_7d": 842,
+  "arquivos_mudados_7d": 847,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 89
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 90
+    "mudancas": 89
    },
    {
     "arquivo": "package.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13415,
+  "arquivos_total": 13420,
   "arquivos_codigo": 6699,
   "linhas_codigo": 1215078,
   "rotas": 177,
@@ -331,7 +331,7 @@
   "testes": 3219,
   "workflows": 97,
   "scripts": 310,
-  "docs_md": 1764
+  "docs_md": 1765
  },
  "por_pasta": {
   ".github/scripts": {
