@@ -39,18 +39,31 @@ begin
      and a.uses_default_antes = false
      and l.uses_default = true
      and l.max_discount_percent is not distinct from a.padrao_gravado;
+
+  -- Quem foi mexido por pessoa depois da migration (d=7) tem o valor dela
+  -- preservado, mas o flag nao pode ficar em true: com true, o gatilho volta a
+  -- gravar o padrao no proximo ajuste. Excecao propria = uses_default false.
+  update public.seller_discount_limits l
+     set uses_default = false
+    from public.seller_discount_limits_antes_20270103100000 a
+   where a.user_id = l.user_id
+     and a.uses_default_antes = false
+     and l.uses_default = true
+     and l.max_discount_percent is distinct from a.padrao_gravado;
   get diagnostics v_voltou = row_count;
   raise notice 'E223: % limite(s) de desconto voltaram ao valor de antes', v_voltou;
 
-  -- approval_required_above: volta o valor de antes de quem continua nulo.
-  -- Nao sobrescreve teto definido por pessoa depois da migration: se ela gravou
-  -- um teto, o campo nao esta nulo e a linha nao e tocada.
+  -- approval_required_above: volta o valor de antes de quem continua com o que a
+  -- migration pos. Sem a tabela de parametros, a foto guarda padrao_gravado = 0
+  -- (nao 10); por isso o caso "ainda nulo" e checado primeiro. Teto definido por
+  -- pessoa depois da migration (20) fica como ela deixou.
   update public.seller_discount_limits l
      set approval_required_above = a.approval_required_above_antes
     from public.seller_discount_limits_antes_20270103100000 a
    where a.user_id = l.user_id
      and a.approval_required_above_antes is not null
-     and l.approval_required_above is null;
+     and (l.approval_required_above is null
+          or l.approval_required_above is not distinct from a.approval_required_above_antes);
   get diagnostics v_voltou = row_count;
   raise notice 'E223: % teto(s) de aprovacao voltaram ao valor de antes', v_voltou;
 end $$;

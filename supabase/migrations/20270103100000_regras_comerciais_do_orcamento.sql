@@ -172,6 +172,19 @@ $function$;
 -- approval_required_above = 10 nao retornava (ficava nulo). Nada e apagado;
 -- a tabela de apoio e preenchida com a foto do que havia antes da mudanca.
 -- ---------------------------------------------------------------------------
+-- Só quando a tabela ja existe (o desfazer pode ter removido; ela volta no
+-- bloco 7 da migration). O desconto de quem nao segue padrao e uma excecao.
+do $$
+begin
+  if to_regclass('public.quote_commercial_rules') is not null then
+    insert into public.quote_commercial_rules (singleton) values (true)
+    on conflict do nothing;
+  end if;
+end $$;
+
+alter table public.seller_discount_limits
+  add column if not exists uses_default boolean not null default false;
+
 create table if not exists public.seller_discount_limits_antes_20270103100000 (
   user_id                     uuid primary key,
   max_discount_percent        numeric,
@@ -189,15 +202,26 @@ alter table public.seller_discount_limits_antes_20270103100000 enable row level 
 
 -- Quem nunca teve valor definido por uma pessoa (0% automatico) passa ao padrao geral.
 -- Valor escolhido por alguem (5%, 10%, 100%) fica como excecao.
-insert into public.seller_discount_limits_antes_20270103100000
-  (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes, padrao_gravado)
-select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above,
-       (select r.default_discount_percent from public.quote_commercial_rules r limit 1)
-  from public.seller_discount_limits l
- where not l.uses_default
-   and l.max_discount_percent = 0
-   and l.notes like 'Limite criado automaticamente quando user virou vendedor (A1-2)%'
-on conflict (user_id) do nothing;
+do $$
+declare
+  v_padrao numeric := 0;
+begin
+  -- tabela de parametros pode ter saido no desfazer anterior: sem ela, padrao 0
+  if to_regclass('public.quote_commercial_rules') is not null then
+    select r.default_discount_percent into v_padrao
+      from public.quote_commercial_rules r limit 1;
+    v_padrao := coalesce(v_padrao, 0);
+  end if;
+
+  insert into public.seller_discount_limits_antes_20270103100000
+    (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes, padrao_gravado)
+  select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above, v_padrao
+    from public.seller_discount_limits l
+   where not l.uses_default
+     and l.max_discount_percent = 0
+     and l.notes like 'Limite criado automaticamente quando user virou vendedor (A1-2)%'
+  on conflict (user_id) do nothing;
+end $$;
 
 update public.seller_discount_limits
    set uses_default = true
@@ -210,13 +234,23 @@ update public.seller_discount_limits
 alter table public.seller_discount_limits alter column approval_required_above drop default;
 
 -- mesma foto acima ja guardou este campo; guarda agora quem so cai nesta segunda regra
-insert into public.seller_discount_limits_antes_20270103100000
-  (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes, padrao_gravado)
-select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above,
-       (select r.default_discount_percent from public.quote_commercial_rules r limit 1)
-  from public.seller_discount_limits l
- where l.approval_required_above = 10
-on conflict (user_id) do nothing;
+do $$
+declare
+  v_padrao numeric := 0;
+begin
+  if to_regclass('public.quote_commercial_rules') is not null then
+    select r.default_discount_percent into v_padrao
+      from public.quote_commercial_rules r limit 1;
+    v_padrao := coalesce(v_padrao, 0);
+  end if;
+
+  insert into public.seller_discount_limits_antes_20270103100000
+    (user_id, max_discount_percent, uses_default_antes, approval_required_above_antes, padrao_gravado)
+  select l.user_id, l.max_discount_percent, l.uses_default, l.approval_required_above, v_padrao
+    from public.seller_discount_limits l
+   where l.approval_required_above = 10
+  on conflict (user_id) do nothing;
+end $$;
 
 update public.seller_discount_limits
    set approval_required_above = null
