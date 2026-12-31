@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3490,
+ "migrations": 3493,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -299,6 +299,7 @@
   "acesso_auditar",
   "acesso_chefe_id",
   "acesso_meu_colaborador_id",
+  "acesso_meu_time_id",
   "acesso_meus_papeis",
   "acesso_minha_conta_id",
   "acesso_pode",
@@ -1624,6 +1625,7 @@
   "parse_unit_from_string",
   "parse_xbz_dimensions",
   "permanent_delete_record",
+  "pode_ler_arquivo_de_personalizacao",
   "populate_import_staging",
   "populate_media_from_products",
   "prevent_category_loops",
@@ -9153,7 +9155,25 @@
      "tipo": "permissive"
     },
     {
+     "nome": "admin_audit_log_read_scoped",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "admin_audit_log_read_v3",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "admin_audit_log_select_policy",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "admin_audit_log_select_self",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -53838,12 +53858,6 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can upload personalization images",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Authenticated users can upload to art-files",
      "comando": "insert",
      "para": "authenticated",
@@ -53851,12 +53865,6 @@
     },
     {
      "nome": "Authenticated users can view mockup assets",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Authenticated users can view personalization images",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -53948,6 +53956,12 @@
     {
      "nome": "Owner direct read supplier-logos",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "personalization_images_owner_insert",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },

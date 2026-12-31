@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1527695048` · branch `main` · 2026-12-31 10:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c9f9688258` · branch `main` · 2026-12-31 11:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -509,7 +509,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `product_similarity_groups` | psg_public_read | SELECT | public | permissive | `true` |  |
 | `product_similarity_group_members` | psgm_public_read | SELECT | public | permissive | `true` |  |
 | `personalization_techniques` | pt_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| … +727 linhas — lista completa em `context.json` | | | | | | |
+| … +737 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -7311,6 +7311,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `manager` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `admin` | `supabase/migrations/20261223180000_revista_link_por_cliente.sql` |
+| `coordenador` | `supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 

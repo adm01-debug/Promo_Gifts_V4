@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1527695048` · branch `main` · 2026-12-31 10:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c9f9688258` · branch `main` · 2026-12-31 11:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -10,7 +10,7 @@
 - Tabelas de perfil/permissão: `organization_members`, `permissions`, `product_group_members`, `product_similarity_group_members`, `role_migration_batches`, `role_migration_items`, `role_permissions`, `roles`, `user_roles`
 - Colunas de perfil: `acesso_papeis.papel` (text not null check (length(btrim(papel)) between 1 and 120)), `ai_usage_quotas.role` (public.app_role USING role::public.app_role USING role::public.app_role NOT NULL UNIQUE), `profiles.role` (text CHECK (role IN ('admin','manager','sales','seller'))), `conversation_event_history.role` ("text" NOT NULL), `expert_messages.role` (text NOT NULL DEFAULT 'user'), `role_permissions.role` (app_role NOT NULL), `tarefa_papeis_vagos.papel` (text not null), `user_roles.role` (text NOT NULL), `client_contacts.role` (TEXT)
 - Claims do JWT usados em políticas/funções: `aal`, `role`, `user_metadata`
-- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `06`): `acesso_meu_colaborador_id`, `can_access_quote`, `can_approve_discount`, `can_view_all_sales`, `coordenador_ve_orcamento`, `current_user_role`, `fn_pode_informar_custo`, `fn_product_active_for_rls`, `foldername`, `get_user_org_ids`, `has_org_role`, `has_role`, `is_admin`, `is_admin_or_above`, `is_admin_strict`, `is_coord_or_above`, `is_dev`, `is_kit_collaborator`, `is_kit_owner`, `is_manager_or_admin`, `is_org_owner_or_admin`, `is_supervisor_or_above`, `jwt`, `org_has_any_members`, `role`, `tarefas_meu_colaborador_id`, `tarefas_pode`, `tarefas_pode_na_tarefa`, `tarefas_pode_ver_quadro`, `uid`, `user_is_org_member`
+- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `06`): `acesso_meu_colaborador_id`, `can_access_quote`, `can_approve_discount`, `can_view_all_sales`, `can_view_audit_logs`, `coordenador_ve_orcamento`, `current_user_role`, `fn_pode_informar_custo`, `fn_product_active_for_rls`, `foldername`, `get_user_org_ids`, `has_org_role`, `has_role`, `is_admin`, `is_admin_or_above`, `is_admin_strict`, `is_coord_or_above`, `is_dev`, `is_kit_collaborator`, `is_kit_owner`, `is_manager_or_admin`, `is_org_owner_or_admin`, `is_supervisor_or_above`, `jwt`, `org_has_any_members`, `role`, `tarefas_meu_colaborador_id`, `tarefas_pode`, `tarefas_pode_na_tarefa`, `tarefas_pode_ver_quadro`, `uid`, `user_is_org_member`
 
 ## Configuração de auth (supabase/config.toml)
 
@@ -81,9 +81,9 @@
 | `acesso_auditoria` | enabled | authenticated: false<br>service_role: true | service_role: true | service_role: true | service_role: true |
 | `acesso_delegacao` | enabled | authenticated: para_colaborador = public.acesso_meu_colaborador_id() or de_colaborador = public.acesso_meu_colaborador_id()<br>service_role: true | service_role: true | service_role: true | service_role: true |
 | `acesso_papeis` | enabled | service_role: true<br>authenticated: colaborador_id = public.tarefas_meu_colaborador_id() | service_role: true | service_role: true | service_role: true |
-| `acesso_usuario` | enabled | authenticated: time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_<br>service_role: true<br>authenticated: auth_user_id = auth.uid() | service_role: true | authenticated: user_id = auth.uid() or auth_user_id = auth.uid()<br>service_role: true | service_role: true |
+| `acesso_usuario` | enabled | service_role: true<br>authenticated: auth_user_id = auth.uid()<br>authenticated: time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_ | service_role: true | authenticated: user_id = auth.uid() or auth_user_id = auth.uid()<br>service_role: true | service_role: true |
 | `achievements` | enabled | — | — | — | — |
-| `admin_audit_log` | enabled | authenticated: is_admin_strict(auth.uid()) OR is_dev(auth.uid()) | authenticated: is_admin_strict(auth.uid()) OR is_dev(auth.uid()) | — | — |
+| `admin_audit_log` | enabled | authenticated: (select auth.jwt() ->> 'role') = any (array['admin', 'dev', 'supervisor'])<br>authenticated: (select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid()))<br>authenticated: (select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid())) or user_id = (select auth.uid())<br>authenticated: user_id = (select auth.uid())<br>authenticated: (select public.can_view_audit_logs(auth.uid()))<br>authenticated: (select public.is_admin_strict(auth.uid())) and ( (select public.is_dev(auth.uid())) or exists ( select 1 from public.organiz | authenticated: is_admin_strict(auth.uid()) OR is_dev(auth.uid()) | — | — |
 | `admin_audit_log_y2025m12` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `admin_audit_log_y2026m01` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `admin_audit_log_y2026m02` | enabled | — | — | — | — |
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1192 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1194 arquivo(s)
 
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/_shared/rate-limiter.ts`
 - `supabase/functions/_shared/security.ts`
 - `supabase/functions/_shared/token-revocation.ts`
-- … +1042 (lista completa em `context.json`)
+- … +1044 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1302,7 +1302,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated, anon | select | `archive.color_analysis_staging`, `archive.import_staging_images`, `archive.scraper_images_staging`, `archive.sm_images_staging`, `archive.xbz_gallery_staging`, `color_analysis_staging`, `import_staging_images`, `scraper_images_staging`, `sm_images_staging`, `xbz_gallery_staging`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence` … +4 |
 | grant | authenticated, anon, service_role | select | `archive.v_import_staging_by_product`, `archive.v_import_staging_progress` |
 | grant | authenticated, service_role | all | `user_roles`, `order_items`, `admin_audit_log` |
-| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `registrar_envio_orcamento`, `current_aal`, `require_mfa_for_role`, `fn_margens_fornecedor`, `quote_vendedores`, `is_gestao_comercial`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_motivos_texto`, `fn_pode_informar_custo` … +234 |
+| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `registrar_envio_orcamento`, `current_aal`, `require_mfa_for_role`, `fn_margens_fornecedor`, `quote_vendedores`, `is_gestao_comercial`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_motivos_texto`, `fn_pode_informar_custo` … +236 |
 | grant | authenticated, service_role | insert, update, delete | `quote_approval_tokens`, `kit_share_tokens` |
 | grant | authenticated, service_role | select | `vw_products_min_quantity`, `v_mfa_pendencias`, `engraving_supply_rules_history`, `vw_system_health_quick`, `vw_system_health_quick`, `mv_supplier_reliability`, `mv_supplier_reliability`, `mv_stock_velocity`, `vw_products_min_quantity` |
 | grant | authenticated, service_role | select, insert | `admin_audit_log` |
@@ -1391,7 +1391,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated, anon | select | `mv_stock_rupture_alert`, `mv_ema_kpi_by_level` |
 | revoke | public | all | `seed_discount_test_users`, `cleanup_discount_test_data`, `search_products_semantic`, `audit_rls_coverage`, `audit_rls_matrix`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `mcp_kv_get`, `mcp_kv_set`, `v_site_products_public`, `fn_admin_mockup_credits_painel`, `fn_admin_mockup_credits_ajustar` … +23 |
 | revoke | public | execute | `public` |
-| revoke | public, anon | all | `registrar_envio_orcamento`, `vw_products_min_quantity`, `is_gestao_comercial`, `quote_vendedores`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_itens_a_conferir`, `fn_quote_motivos_texto`, `fn_pode_informar_custo`, `fn_texto_de_busca`, `fn_catalogo_parecidos` … +54 |
+| revoke | public, anon | all | `registrar_envio_orcamento`, `vw_products_min_quantity`, `is_gestao_comercial`, `quote_vendedores`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_itens_a_conferir`, `fn_quote_motivos_texto`, `fn_pode_informar_custo`, `fn_texto_de_busca`, `fn_catalogo_parecidos` … +56 |
 | revoke | public, anon | execute | `is_admin`, `is_admin`, `is_admin_strict`, `can_view_all_sales`, `can_manage_quotes`, `revoke_all_user_tokens`, `is_seller_only`, `can_view_audit_logs`, `is_manager_or_admin` |
 | revoke | public, anon, authenticated | all | `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino`, `evento_fila_saude`, `quote_client_sends`, `fn_engraving_rule_confere`, `fn_engraving_rule_historico`, `fn_gravacao_do_fornecedor` … +163 |
 | revoke | public, anon, authenticated | execute | `audit_rls_matrix`, `cleanup_expired_collection_trash`, `sync_external_connections_from_credentials`, `cron_invoke_edge`, `get_platform_failure_metrics`, `repair_ownership_orphans`, `revoke_all_user_tokens`, `sync_external_connections_from_credentials`, `set_quote_sent_at`, `prevent_non_admin_quote_item_price_change` |

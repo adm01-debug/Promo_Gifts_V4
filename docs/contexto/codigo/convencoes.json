@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)",
    "chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)",
    "chore(db): arquiva as duas migrations do lote 2 que mudam hash e trancam pessoas (#6175)",
    "chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)",
-   "feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)",
-   "fix(tests): remove as duas copias duplicadas do teste de validade do orcamento (#6170)"
+   "feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

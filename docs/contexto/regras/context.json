@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "15276950487f524d02748b8e1b7e4c0443a0b23e",
+  "sha": "c9f96882582b007a3abf8b79aff1fb1b203dc760",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 10:54 UTC",
-  "files_total": 13353,
-  "code_files": 11017,
-  "code_lines": 1578172
+  "generated_at": "2026-12-31 11:04 UTC",
+  "files_total": 13359,
+  "code_files": 11023,
+  "code_lines": 1578382
  },
  "version": "1.3.2",
- "facts_hash": "d288df1f74ad3001",
+ "facts_hash": "74d13330a33e2b31",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4321,
+   ".sql": 4327,
    ".ts": 3739,
    ".tsx": 2446,
    ".mjs": 478,
@@ -55504,16 +55504,6 @@
     "src": "supabase/migrations/20260526140856_740ac9ec-3238-4350-90d5-a1967cd027b4.sql"
    },
    {
-    "name": "admin_audit_log_read_admin_v5",
-    "table": "admin_audit_log",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "is_admin_strict(auth.uid()) OR is_dev(auth.uid())",
-    "check": "",
-    "src": "supabase/migrations/20260526140856_740ac9ec-3238-4350-90d5-a1967cd027b4.sql"
-   },
-   {
     "name": "admin_audit_log_insert_admin_v5",
     "table": "admin_audit_log",
     "cmd": "INSERT",
@@ -58584,16 +58574,6 @@
     "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
    },
    {
-    "name": "personalization_images_owner_select",
-    "table": "storage.objects",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "bucket_id = 'personalization-images' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text",
-    "check": "",
-    "src": "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql"
-   },
-   {
     "name": "personalization_images_staff_select",
     "table": "storage.objects",
     "cmd": "SELECT",
@@ -58722,16 +58702,6 @@
     "using": "user_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql"
-   },
-   {
-    "name": "acesso_usuario_ler_time",
-    "table": "acesso_usuario",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_id = auth.uid() limit 1)",
-    "check": "",
-    "src": "supabase/migrations/20261231100000_promo_acessos.sql"
    },
    {
     "name": "acesso_usuario_atualizar_proprio",
@@ -59162,6 +59132,76 @@
     "using": "public.has_role((SELECT auth.uid()), 'admin'::public.app_role)",
     "check": "public.has_role((SELECT auth.uid()), 'admin'::public.app_role)",
     "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+   },
+   {
+    "name": "Admins can view audit logs",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.jwt() ->> 'role') = any (array['admin', 'dev', 'supervisor'])",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_read_admin_v5",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_read_v3",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid())) or user_id = (select auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_select_self",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (select auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "Devs can read audit logs",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.can_view_audit_logs(auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_read_scoped",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.is_admin_strict(auth.uid())) and ( (select public.is_dev(auth.uid())) or exists ( select 1 from public.organization_members om_me join public.organization_members om_target on om_me.organization_id = om_target.organization_id where om_me.user_id = (select auth.uid()) and om_target.use …",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "personalization_images_owner_insert",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'personalization-images' and ( (storage.foldername(name))[1] = (select auth.uid())::text or ((storage.foldername(name))[1] = 'verified' and (storage.foldername(name))[2] = (select auth.uid())::text) or public.is_supervisor_or_above((select auth.uid())) )",
+    "src": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql"
    },
    {
     "name": "acesso_usuario_ler_proprio",
@@ -60622,6 +60662,66 @@
     "using": "true",
     "check": "",
     "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "acesso_usuario_ler_time",
+    "table": "acesso_usuario",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_id = auth.uid() limit 1)",
+    "check": "",
+    "src": "supabase/rollbacks/20270103202000_rollback.sql"
+   },
+   {
+    "name": "personalization_images_owner_select",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'personalization-images' and (storage.foldername(name))[1] = (select auth.uid())::text",
+    "check": "",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Acesso de leitura para usuários autenticados em personalizatio",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'personalization-images'",
+    "check": "",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Authenticated users can view personalization images",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'personalization-images'",
+    "check": "",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Acesso de inserção para usuários autenticados em personaliza",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'personalization-images'",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Authenticated users can upload personalization images",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'personalization-images'",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -109527,6 +109627,9 @@
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
    "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
+   "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
+   "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
+   "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -110025,6 +110128,9 @@
    "supabase/rollbacks/20270103121000_rollback.sql",
    "supabase/rollbacks/20270103140000_rollback.sql",
    "supabase/rollbacks/20270103182000_rollback.sql",
+   "supabase/rollbacks/20270103202000_rollback.sql",
+   "supabase/rollbacks/20270103204000_rollback.sql",
+   "supabase/rollbacks/20270103205800_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
@@ -174773,6 +174879,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "acesso_meu_time_id",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "acesso_meu_time_id",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pode_ler_arquivo_de_personalizacao",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_ler_arquivo_de_personalizacao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "registrar_envio_orcamento",
     "objkind": "function",
     "roles": "public, anon",
@@ -200913,8 +201051,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3487,
-   "lines": 302640,
+   "files": 3490,
+   "lines": 302785,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201028,8 +201166,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 496,
-   "lines": 40048,
+   "files": 499,
+   "lines": 40113,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -224036,6 +224174,10 @@
    {
     "file": "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
     "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
+    "value": "coordenador"
    },
    {
     "file": "tests/edge-functions/live/_live-client.ts",
@@ -401872,16 +402014,6 @@
     "src": "supabase/migrations/20260526140856_740ac9ec-3238-4350-90d5-a1967cd027b4.sql"
    },
    {
-    "name": "admin_audit_log_read_admin_v5",
-    "table": "admin_audit_log",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "is_admin_strict(auth.uid()) OR is_dev(auth.uid())",
-    "check": "",
-    "src": "supabase/migrations/20260526140856_740ac9ec-3238-4350-90d5-a1967cd027b4.sql"
-   },
-   {
     "name": "admin_audit_log_insert_admin_v5",
     "table": "admin_audit_log",
     "cmd": "INSERT",
@@ -404952,16 +405084,6 @@
     "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
    },
    {
-    "name": "personalization_images_owner_select",
-    "table": "storage.objects",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "bucket_id = 'personalization-images' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text",
-    "check": "",
-    "src": "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql"
-   },
-   {
     "name": "personalization_images_staff_select",
     "table": "storage.objects",
     "cmd": "SELECT",
@@ -405090,16 +405212,6 @@
     "using": "user_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql"
-   },
-   {
-    "name": "acesso_usuario_ler_time",
-    "table": "acesso_usuario",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_id = auth.uid() limit 1)",
-    "check": "",
-    "src": "supabase/migrations/20261231100000_promo_acessos.sql"
    },
    {
     "name": "acesso_usuario_atualizar_proprio",
@@ -405530,6 +405642,76 @@
     "using": "public.has_role((SELECT auth.uid()), 'admin'::public.app_role)",
     "check": "public.has_role((SELECT auth.uid()), 'admin'::public.app_role)",
     "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+   },
+   {
+    "name": "Admins can view audit logs",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.jwt() ->> 'role') = any (array['admin', 'dev', 'supervisor'])",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_read_admin_v5",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_read_v3",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid())) or user_id = (select auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_select_self",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (select auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "Devs can read audit logs",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.can_view_audit_logs(auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "admin_audit_log_read_scoped",
+    "table": "admin_audit_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select public.is_admin_strict(auth.uid())) and ( (select public.is_dev(auth.uid())) or exists ( select 1 from public.organization_members om_me join public.organization_members om_target on om_me.organization_id = om_target.organization_id where om_me.user_id = (select auth.uid()) and om_target.use …",
+    "check": "",
+    "src": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql"
+   },
+   {
+    "name": "personalization_images_owner_insert",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'personalization-images' and ( (storage.foldername(name))[1] = (select auth.uid())::text or ((storage.foldername(name))[1] = 'verified' and (storage.foldername(name))[2] = (select auth.uid())::text) or public.is_supervisor_or_above((select auth.uid())) )",
+    "src": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql"
    },
    {
     "name": "acesso_usuario_ler_proprio",
@@ -406990,6 +407172,66 @@
     "using": "true",
     "check": "",
     "src": "supabase/rollbacks/20270102151000_rollback.sql"
+   },
+   {
+    "name": "acesso_usuario_ler_time",
+    "table": "acesso_usuario",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_id = auth.uid() limit 1)",
+    "check": "",
+    "src": "supabase/rollbacks/20270103202000_rollback.sql"
+   },
+   {
+    "name": "personalization_images_owner_select",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'personalization-images' and (storage.foldername(name))[1] = (select auth.uid())::text",
+    "check": "",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Acesso de leitura para usuários autenticados em personalizatio",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'personalization-images'",
+    "check": "",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Authenticated users can view personalization images",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'personalization-images'",
+    "check": "",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Acesso de inserção para usuários autenticados em personaliza",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'personalization-images'",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "Authenticated users can upload personalization images",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'personalization-images'",
+    "src": "supabase/rollbacks/20270103205800_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -443662,6 +443904,7 @@
    "can_access_quote",
    "can_approve_discount",
    "can_view_all_sales",
+   "can_view_audit_logs",
    "coordenador_ve_orcamento",
    "current_user_role",
    "fn_pode_informar_custo",
@@ -444181,9 +444424,9 @@
    "acesso_usuario": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_",
      "service_role: true",
-     "authenticated: auth_user_id = auth.uid()"
+     "authenticated: auth_user_id = auth.uid()",
+     "authenticated: time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_"
     ],
     "INSERT": [
      "service_role: true"
@@ -444206,7 +444449,12 @@
    "admin_audit_log": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: is_admin_strict(auth.uid()) OR is_dev(auth.uid())"
+     "authenticated: (select auth.jwt() ->> 'role') = any (array['admin', 'dev', 'supervisor'])",
+     "authenticated: (select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid()))",
+     "authenticated: (select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid())) or user_id = (select auth.uid())",
+     "authenticated: user_id = (select auth.uid())",
+     "authenticated: (select public.can_view_audit_logs(auth.uid()))",
+     "authenticated: (select public.is_admin_strict(auth.uid())) and ( (select public.is_dev(auth.uid())) or exists ( select 1 from public.organiz"
     ],
     "INSERT": [
      "authenticated: is_admin_strict(auth.uid()) OR is_dev(auth.uid())"
@@ -448962,22 +449210,27 @@
      "authenticated: bucket_id = 'personalization-images' AND owner = auth.uid()",
      "authenticated: bucket_id = 'product-videos' AND owner = auth.uid()",
      "authenticated: bucket_id = 'supplier-logos' AND owner = auth.uid()",
-     "authenticated: bucket_id = 'personalization-images' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text",
      "authenticated: bucket_id = 'personalization-images' AND public.is_supervisor_or_above((SELECT auth.uid()))",
      "public: bucket_id = 'art-files' AND name IS NOT NULL AND length(name) > 0",
      "public: bucket_id = 'component-media'::text",
      "authenticated: bucket_id = 'mockup-assets' AND name IS NOT NULL AND length(name) > 0",
      "public: (bucket_id = 'art-files'::text) AND (name ~~ 'quotes/%'::text)",
      "public: bucket_id = 'avatars' and name is not null and length(name) > 0",
-     "authenticated: bucket_id = 'art-files'"
+     "authenticated: bucket_id = 'art-files'",
+     "authenticated: bucket_id = 'personalization-images' and (storage.foldername(name))[1] = (select auth.uid())::text",
+     "authenticated: bucket_id = 'personalization-images'",
+     "authenticated: bucket_id = 'personalization-images'"
     ],
     "INSERT": [
      "public: bucket_id = 'personalization-images' AND has_role(auth.uid(), 'admin'::app_role)",
      "authenticated: bucket_id = 'avatars'",
      "authenticated: bucket_id = 'mockup-assets' AND (SELECT auth.uid())::text = (storage.foldername(name))[1]",
      "authenticated: bucket_id = 'art-files' AND owner = (SELECT auth.uid())",
+     "authenticated: bucket_id = 'personalization-images' and ( (storage.foldername(name))[1] = (select auth.uid())::text or ((storage.foldername(",
      "public: bucket_id = 'mockup-assets' AND (auth.uid())::text = (storage.foldername(name))[1]",
-     "authenticated, service_role: bucket_id = 'recibos-entrega'::text"
+     "authenticated, service_role: bucket_id = 'recibos-entrega'::text",
+     "authenticated: bucket_id = 'personalization-images'",
+     "authenticated: bucket_id = 'personalization-images'"
     ],
     "UPDATE": [
      "public: bucket_id = 'personalization-images' AND has_role(auth.uid(), 'admin'::app_role)",
@@ -452071,6 +452324,8 @@
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
    "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
+   "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
+   "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -517027,6 +517282,38 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "acesso_meu_time_id",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "acesso_meu_time_id",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pode_ler_arquivo_de_personalizacao",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_ler_arquivo_de_personalizacao",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql"
    },
    {
     "kind": "revoke",
@@ -676041,6 +676328,23 @@
    "lines": 43,
    "uses_service_role": true
   },
+  "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql": {
+   "path": "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
+   "lines": 31,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql": {
+   "path": "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
+   "lines": 40
+  },
+  "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql": {
+   "path": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
+   "lines": 74,
+   "role_checks": [
+    "coordenador"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql": {
    "path": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "lines": 151,
@@ -678216,6 +678520,18 @@
   "supabase/rollbacks/20270103182000_rollback.sql": {
    "path": "supabase/rollbacks/20270103182000_rollback.sql",
    "lines": 14
+  },
+  "supabase/rollbacks/20270103202000_rollback.sql": {
+   "path": "supabase/rollbacks/20270103202000_rollback.sql",
+   "lines": 18
+  },
+  "supabase/rollbacks/20270103204000_rollback.sql": {
+   "path": "supabase/rollbacks/20270103204000_rollback.sql",
+   "lines": 23
+  },
+  "supabase/rollbacks/20270103205800_rollback.sql": {
+   "path": "supabase/rollbacks/20270103205800_rollback.sql",
+   "lines": 24
   },
   "supabase/rollbacks/20270104090000_rollback.sql": {
    "path": "supabase/rollbacks/20270104090000_rollback.sql",
@@ -705858,10 +706174,25 @@
   }
  },
  "git": {
-  "sha": "15276950487f524d02748b8e1b7e4c0443a0b23e",
+  "sha": "c9f96882582b007a3abf8b79aff1fb1b203dc760",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c9f9688",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
+     "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
+     "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
+     "supabase/rollbacks/20270103202000_rollback.sql",
+     "supabase/rollbacks/20270103204000_rollback.sql",
+     "supabase/rollbacks/20270103205800_rollback.sql"
+    ]
+   },
    {
     "sha": "1527695",
     "date": "2026-12-31",
@@ -706335,35 +706666,15 @@
      ".github/workflows/lighthouse.yml",
      "scripts/check-workflow-contracts.allowlist.json"
     ]
-   },
-   {
-    "sha": "8160008",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.30.2 (#6102)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    10
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    3
-   ],
-   [
-    "package-lock.json",
-    3
-   ],
-   [
-    "package.json",
     3
    ],
    [
@@ -706383,6 +706694,14 @@
     2
    ],
    [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
     ".github/workflows/deploy-gates.yml",
     2
    ],
@@ -706399,35 +706718,35 @@
     2
    ],
    [
+    "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20270103202000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20270103204000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20270103205800_rollback.sql",
+    1
+   ],
+   [
     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
     1
    ],
    [
     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote3-20261231/LEIA.md",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
-    1
-   ],
-   [
-    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
     1
    ]
   ]
