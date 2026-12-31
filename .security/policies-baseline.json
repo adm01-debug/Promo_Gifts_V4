@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-29T17:11:05.000Z",
+  "generated_at": "2026-12-31T12:45:19.796Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "1e8f0f6e83709d5b02c54a7094df6ab4c2cfbb995eb9d125e14bb9541c4f67c3",
+  "sha256": "efd9220009c1d2525733db8925ef9e8ed34e195bea83b525dbc67aa54d377d82",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -7953,7 +7953,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
+      "qual": "( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)",
       "with_check": ""
     },
     {
@@ -7963,7 +7963,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
+      "qual": "( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)",
       "with_check": ""
     },
     {
