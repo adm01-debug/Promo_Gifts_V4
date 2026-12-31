@@ -2,9 +2,10 @@
 -- Devolve o banco ao estado anterior: sem a tabela de parametros, sem os gatilhos de
 -- validade/pedido minimo e sem o aviso de margem.
 --
--- E223 (31/12/2026) — o desfazer dos DADOS passou a ser verdadeiro: a migration guarda
--- a foto das linhas que muda em public.seller_discount_limits_antes_20270103100000
--- (max_discount_percent, uses_default, approval_required_above). Aqui a linha volta ao
+-- E223 (31/12/2026) — o desfazer dos DADOS passou a ser verdadeiro: a migration
+-- 20270103095000 (roda ANTES desta, entre o baseline e a 20270103100000) guarda a foto
+-- das linhas que esta migration muda em public.seller_discount_limits_antes_20270103100000
+-- (max_discount_percent, approval_required_above_antes, notes_antes). Aqui a linha volta ao
 -- valor guardado, e so onde ninguem mexeu depois (o valor atual tem que ser exatamente
 -- o que a migration gravou). Quem foi alterado depois fica como esta: nao se inventa
 -- informacao nem se sobrescreve decisao de pessoa.
@@ -16,6 +17,10 @@ begin;
 --    restaurado). O resto dos gatilhos vem depois da restauracao.
 drop trigger if exists trg_seller_discount_limit_default on public.seller_discount_limits;
 
+-- 1b) padrao gravado na foto (coluna padrao_gravado nao existe: a foto e da 095000,
+--     que roda antes da 100000). Hoje o unico padrao e 10 (default da tabela).
+select set_config('e223.padrao_gravado', '10', true);
+
 -- 2) desfazer os DADOS pela foto guardada --------------------------------------
 do $$
 declare
@@ -26,37 +31,30 @@ begin
     return;
   end if;
 
-  -- max_discount_percent/uses_default: volta ao valor de antes quem AINDA tem o
-  -- valor que a migration pos. Comparar so o `uses_default` nao serve: toda linha
-  -- ativa o gatilho, e uma pessoa que mandou reaplicar o padrao deixaria o flag
-  -- em true com outro valor. Valor ja diferente do pos-migration = alguem mexeu
-  -- de proposito; fica como esta.
+  -- max_discount_percent/uses_default: a 20270103100000 virou uses_default = true
+  -- em quem tinha 0% automatico (notas 'Limite criado automaticamente ... (A1-2)')
+  -- e o gatilho trg_seller_discount_limit_default (ja removido acima) levou o
+  -- max_discount_percent ao padrao geral (10). Volta o valor de antes so para quem
+  -- AINDA tem o valor que a migration pos (10 = padrao). Se passou a 7 (escolhido
+  -- por uma pessoa depois), fica como esta e o flag volta a false para a excecao
+  -- nao ser reescrita pelo gatilho no proximo ajuste. A foto guarda o padrao em
+  -- max_discount_percent (0% de antes) e o estado anterior em notes_antes; como
+  -- a 100000 e reaplicavel e o gatilho grava o padrao (10), o valor pos-migration
+  -- coincide com o padrao geral.
   update public.seller_discount_limits l
      set max_discount_percent = a.max_discount_percent,
-         uses_default = a.uses_default_antes
+         uses_default = false
     from public.seller_discount_limits_antes_20270103100000 a
    where a.user_id = l.user_id
-     and a.uses_default_antes = false
-     and l.uses_default = true
-     and l.max_discount_percent is not distinct from a.padrao_gravado;
+     and a.notes_antes like 'Limite criado automaticamente quando user virou vendedor (A1-2)%'
+     and l.max_discount_percent = coalesce(nullif(current_setting('e223.padrao_gravado', true), '')::numeric, 10); -- ainda no valor que a migration pos (10; ver bloco 2a)
 
-  -- Quem foi mexido por pessoa depois da migration (d=7) tem o valor dela
-  -- preservado, mas o flag nao pode ficar em true: com true, o gatilho volta a
-  -- gravar o padrao no proximo ajuste. Excecao propria = uses_default false.
-  update public.seller_discount_limits l
-     set uses_default = false
-    from public.seller_discount_limits_antes_20270103100000 a
-   where a.user_id = l.user_id
-     and a.uses_default_antes = false
-     and l.uses_default = true
-     and l.max_discount_percent is distinct from a.padrao_gravado;
   get diagnostics v_voltou = row_count;
   raise notice 'E223: % limite(s) de desconto voltaram ao valor de antes', v_voltou;
 
   -- approval_required_above: volta o valor de antes de quem continua com o que a
-  -- migration pos. Sem a tabela de parametros, a foto guarda padrao_gravado = 0
-  -- (nao 10); por isso o caso "ainda nulo" e checado primeiro. Teto definido por
-  -- pessoa depois da migration (20) fica como ela deixou.
+  -- migration pos (null). Teto definido por pessoa depois da migration (20) fica
+  -- como ela deixou.
   update public.seller_discount_limits l
      set approval_required_above = a.approval_required_above_antes
     from public.seller_discount_limits_antes_20270103100000 a
