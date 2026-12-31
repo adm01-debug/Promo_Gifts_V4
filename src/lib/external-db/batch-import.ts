@@ -4,6 +4,7 @@
  */
 import { dbInvoke } from '@/lib/db/postgrest';
 import { logger } from '@/lib/logger';
+import { untypedRpc } from '@/lib/supabase-untyped';
 
 export type ImportMode = 'insert' | 'upsert';
 
@@ -94,11 +95,20 @@ export function sanitizeImportRow(row: ImportRow): Record<string, unknown> {
   return out;
 }
 
-const temCusto = (row: { cost_price?: unknown }): boolean => Number(row.cost_price) > 0;
+/**
+ * Em upsert o custo vai por RPC: ON CONFLICT DO UPDATE exige SELECT na coluna gravada e
+ * `products.cost_price` não é legível pelo usuário logado. Linha sem custo não apaga o atual.
+ */
+async function gravarCustos(rows: ImportRow[]): Promise<void> {
+  const itens = rows
+    .filter((r) => Number(r.cost_price) > 0)
+    .map((r) => ({ sku: r.sku, cost_price: Number(r.cost_price) }));
+  if (itens.length === 0) return;
+  const { error } = await untypedRpc('fn_gravar_custo_importado', { p_itens: itens });
+  if (error) throw error;
+}
 
-/** Em upsert, linha sem custo sai sem a coluna: enviar nulo apagaria o custo já gravado. */
-function semCustoVazio(row: Record<string, unknown>): Record<string, unknown> {
-  if (temCusto(row)) return row;
+function semCusto(row: Record<string, unknown>): Record<string, unknown> {
   const { cost_price: _custo, ...resto } = row;
   return resto;
 }
@@ -168,16 +178,14 @@ export async function executeBatchImport(
 ): Promise<BatchImportResult> {
   // Um pedido de upsert/insert em lote exige as mesmas chaves em todas as linhas. Lotes são
   // faixas contíguas da planilha: abre-se um novo quando a presença de `ships_separately`
-  // (ou de custo, em upsert) muda ou o lote chega a CHUNK_SIZE. Assim a ordem da planilha
-  // vale entre pedidos.
+  // muda ou o lote chega a CHUNK_SIZE. Assim a ordem da planilha vale entre pedidos.
   const chunks: ImportRow[][] = [];
   for (const row of rows) {
     const atual = chunks[chunks.length - 1];
     const mesmaForma =
       atual !== undefined &&
       atual.length < CHUNK_SIZE &&
-      (atual[0].ships_separately !== undefined) === (row.ships_separately !== undefined) &&
-      (mode !== 'upsert' || temCusto(atual[0]) === temCusto(row));
+      (atual[0].ships_separately !== undefined) === (row.ships_separately !== undefined);
     if (mesmaForma) atual.push(row);
     else chunks.push([row]);
   }
@@ -211,7 +219,7 @@ export async function executeBatchImport(
         // sanitizeImportRow folds the phantom image_url AND injects organization_id (RLS).
         data: chunk
           .map(sanitizeImportRow)
-          .map((row) => (mode === 'upsert' ? semCustoVazio(row) : row)) as unknown as Record<
+          .map((row) => (mode === 'upsert' ? semCusto(row) : row)) as unknown as Record<
           string,
           unknown
         >,
@@ -241,6 +249,19 @@ export async function executeBatchImport(
         });
       }
 
+      if (mode === 'upsert') {
+        try {
+          await gravarCustos(chunk);
+        } catch (err) {
+          logger.error(`[batch-import] Custo do chunk ${chunkIndex} não gravado:`, err);
+          result.errors.push({
+            chunkIndex,
+            startRow: i + 1,
+            endRow: i + chunk.length,
+            message: 'Produtos gravados, mas o preço de custo não foi atualizado',
+          });
+        }
+      }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido';
       logger.error(`[batch-import] Chunk ${chunkIndex} failed:`, err);
