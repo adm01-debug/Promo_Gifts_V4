@@ -55,9 +55,23 @@ export function validateDiscount(
 }
 
 /**
+ * Desconto da linha, em reais, já sem markup. O percentual do item tem
+ * precedência sobre o valor (mesma regra do desconto do orçamento) e incide
+ * sobre quantidade × preço + gravações do próprio item. É o que
+ * fn_quote_items_calc_subtotal desconta em quote_items.subtotal.
+ */
+export function calculateItemDiscount(item: QuoteItem, base: number): number {
+  const percent = Math.max(0, Math.min(100, item.discount_percentage || 0));
+  if (percent > 0) return round2(Math.min(base, (base * percent) / 100));
+  const amount = Math.max(0, item.discount_amount || 0);
+  return round2(Math.min(base, amount));
+}
+
+/**
  * Subtotal com markup = soma das MESMAS linhas que o cliente vê (unit_price e
- * personalizações com markup arredondado ao centavo, × quantidade). SSOT usado
- * por calculateQuoteTotals (persistido) e pelo resumo do builder (exibido).
+ * personalizações com markup arredondado ao centavo, × quantidade), menos o
+ * desconto da linha. SSOT usado por calculateQuoteTotals (persistido) e pelo
+ * resumo do builder (exibido).
  */
 export function calculateMarkedSubtotal(items: QuoteItem[], markupPercent: number): number {
   const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100;
@@ -68,19 +82,24 @@ export function calculateMarkedSubtotal(items: QuoteItem[], markupPercent: numbe
         (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor),
         0,
       );
-      return unit * item.quantity + pers;
+      const bruto = unit * item.quantity + pers;
+      const desconto = calculateItemDiscount(item, bruto);
+      return round2(bruto - desconto);
     }),
   );
 }
 
 export function calculateQuoteTotals(quote: Partial<Quote>, items: QuoteItem[]) {
+  // O desconto da linha entra no subtotal: o total do orçamento é sempre a soma
+  // do que cada linha vale (fn_quote_items_calc_subtotal), nunca um bruto à parte.
   const realSubtotal = items.reduce((sum, item) => {
     const baseTotal = item.quantity * item.unit_price;
     const persTotal = (item.personalizations || []).reduce(
       (pSum, p) => pSum + (p.total_cost || 0),
       0,
     );
-    return sum + baseTotal + persTotal;
+    const bruto = baseTotal + persTotal;
+    return sum + round2(bruto - calculateItemDiscount(item, bruto));
   }, 0);
 
   // BUG-NAN-GUARD FIX: NaN item prices (data corruption, API response gap) cause
@@ -269,9 +288,15 @@ export function buildItemsInsertPayload(
     discount_amount: round2(item.discount_amount ?? 0),
     // BUG-B FIX: include personalization costs in item subtotal so that external
     // systems (N8N, Bitrix24, reports) receive correct per-item totals.
+    // O desconto da linha é descontado aqui (fn_quote_items_calc_subtotal refaz a
+    // mesma conta no banco): subtotal do item é sempre calculado, nunca aceito da tela.
     subtotal: round2(
-      item.unit_price * item.quantity +
-        (item.personalizations || []).reduce((s, p) => s + (p.total_cost || 0), 0),
+      (() => {
+        const bruto =
+          item.unit_price * item.quantity +
+          (item.personalizations || []).reduce((s, p) => s + (p.total_cost || 0), 0);
+        return bruto - calculateItemDiscount(item, bruto);
+      })(),
     ),
     color_name: item.color_name,
     color_hex: item.color_hex,
