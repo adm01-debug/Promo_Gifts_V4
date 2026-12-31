@@ -1,0 +1,14 @@
+-- 20261227100000: o Gifts NAO tem link publico (decisao do dono; ver a #6147 e a #6158).
+--
+-- Este arquivo existe com o corpo VAZIO por um motivo operacional: a migration
+-- original (get_kit_public_by_token / mark_kit_viewed com EXECUTE para anon) foi
+-- arquivada em docs/arquivo/20261227100000_kit_publico_por_token.sql, mas a versao
+-- 20261227100000 continua listada no baseline supabase/baseline/20270102145000_*.
+-- O gate E40 (scripts/drift-baseline.mjs, findEditedSnapshotMigrations) falha com
+-- 'existe no baseline, sumiu do repositorio' quando a versao some da pasta.
+--
+-- Consequencia para quem for reaplicar o banco do zero: esta versao nao cria nada,
+-- entao as duas RPCs acima nao existem. E o estado desejado: nenhuma porta publica.
+-- Nao apague este arquivo; apague quando o baseline for rotacionado.
+
+-- Rollback: docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql (historico).
