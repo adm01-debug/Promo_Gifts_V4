@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c06deeb75845b379e7eeefe31125f1360b5607b3",
+  "commit": "be15a04b3929674226ec3af94bd34eefaa10e444",
   "branch": "main",
-  "data_commit": "2026-12-30T19:56:36-03:00",
+  "data_commit": "2026-12-30T20:56:56-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "be15a04b",
+    "data": "2026-12-30",
+    "assunto": "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)"
+   },
    {
     "sha": "c06deeb7",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "b52c1a7d",
     "data": "2026-12-29",
     "assunto": "ci(fila): limita testes de PRs que so receberam a main (#5986)"
-   },
-   {
-    "sha": "4217ecb6",
-    "data": "2026-12-29",
-    "assunto": "ci(fila): resgate da #5986 com registro no ledger de conflitos (#6101)"
    }
   ],
   "arquivos_mudados_7d": 728,
@@ -203,15 +203,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",

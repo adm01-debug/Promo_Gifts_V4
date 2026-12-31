@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "c06deeb75845b379e7eeefe31125f1360b5607b3",
+  "sha": "be15a04b3929674226ec3af94bd34eefaa10e444",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-30 23:04 UTC",
+  "generated_at": "2026-12-31 00:01 UTC",
   "files_total": 13348,
   "code_files": 11016,
   "code_lines": 1576587
@@ -702332,10 +702332,20 @@
   }
  },
  "git": {
-  "sha": "c06deeb75845b379e7eeefe31125f1360b5607b3",
+  "sha": "be15a04b3929674226ec3af94bd34eefaa10e444",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "be15a04",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "c06deeb",
     "date": "2026-12-30",
@@ -702768,17 +702778,6 @@
      "supabase/functions/notify-quote-client-response/index.ts",
      "supabase/functions/run-workflow/index.ts"
     ]
-   },
-   {
-    "sha": "159c34d",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "ci: rodada de commit já substituído para de ocupar a fila (#6014)",
-    "files": [
-     ".github/workflows/codeql.yml",
-     ".github/workflows/deploy-gates.yml",
-     ".github/workflows/p0-suites.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -702788,15 +702787,15 @@
    ],
    [
     "package-lock.json",
-    5
+    6
    ],
    [
     "package.json",
-    5
+    6
    ],
    [
     ".github/workflows/deploy-gates.yml",
-    4
+    3
    ],
    [
     ".security/anon-tables-baseline.json",

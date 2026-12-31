@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c06deeb75845b379e7eeefe31125f1360b5607b3` (2026-12-30T19:56:36-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be15a04b3929674226ec3af94bd34eefaa10e444` (2026-12-30T20:56:56-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -727,16 +727,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59648 nós · 101934 arestas · 3264 comunidades · grafo do commit `c06deeb7`
+- 59648 nós · 101934 arestas · 3264 comunidades · grafo do commit `be15a04b`
 - comunidades maiores: ref_integrations (803), vitest (712), ref_components (708), lucide-react (556), ref_hooks (553), @tanstack/react-query (492), react (474), ref_node_child_process (457), ref_node_fs (442), react-router-dom (440), ref_types (420), ref_utils (411)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (93)
-- package.json (26)
-- package-lock.json (23)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (15)
+- package.json (27)
+- package-lock.json (24)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (14)
 - docs/coordenacao/conflitos-semanticos.md (12)
 - src/integrations/supabase/types.ts (12)
 - audit/supabase-reference-catalog.temporary.json (11)
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.30.2](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.1...gifts-store-v1.30.2) (2026-12-29)
 
 ## Últimos commits
+- 2026-12-30 `be15a04b` chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)
 - 2026-12-30 `c06deeb7` chore(db): rollback da 20270103121000 e recibo honesto (sem os merges antigos) (#6159)
 - 2026-12-30 `550c2771` chore(db): recibo da 20261229120000 e rollback que nao derruba colunas (#6160)
 - 2026-12-30 `576fce73` fix(orcamentos): envio sem contato do Singu fica visivel na fila (E229) (#6153)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `0fb8e1cb` fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)
 - 2026-12-29 `de76ec75` fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)
 - 2026-12-29 `ef8d5284` fix(ci): Gate Final para de ficar orfao e Lighthouse sai do run dos gates (#6128)
-- 2026-12-29 `8160008c` chore(main): release gifts-store 1.30.2 (#6102)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

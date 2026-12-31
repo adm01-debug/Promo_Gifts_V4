@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): js-yaml 4.3.3 fecha o advisory GHSA-2xrw-5p2q-h55j (#6161)",
    "chore(db): rollback da 20270103121000 e recibo honesto (sem os merges antigos) (#6159)",
    "chore(db): recibo da 20261229120000 e rollback que nao derruba colunas (#6160)",
    "fix(orcamentos): envio sem contato do Singu fica visivel na fila (E229) (#6153)",
-   "fix(db): resgata 1 migration e 5 rollbacks perdidos em entregas fechadas sem merge (#6151)",
-   "fix(orcamentos): conserta ordem dos hooks do aviso de margem e completa o desfazer das regras comerciais (#6156)"
+   "fix(db): resgata 1 migration e 5 rollbacks perdidos em entregas fechadas sem merge (#6151)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
