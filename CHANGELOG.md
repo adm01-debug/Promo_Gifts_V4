@@ -5,6 +5,36 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
+
+
+### Features
+
+* **catalogo:** retira o link publico e mantem a vitrine so para quem entra ([#6131](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6131)) ([2f92e58](https://github.com/adm01-debug/Promo_Gifts_V4/commit/2f92e5879b88ea868700f4b4804c7bb9ee39fe27))
+* mostra preco de venda por variante no seletor de cor do orcamento ([#6171](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6171)) ([67c3b7b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/67c3b7b2d01981f3b2988d771d9ef5de648c89af))
+* **orcamentos:** Enviar ao cliente ligado ao registro do envio ([#6146](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6146)) ([9849ccd](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9849ccdb8ff3bab5264fcad75293031590b33d3a))
+* **orcamento:** tela e avisos das regras comerciais (E267) ([#6148](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6148)) ([1340305](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1340305af0a09f850fc2819d315fb7da98e0aed8))
+* **revista:** o Gifts nao tem link publico — resgata a entrega que estava so no disco ([#6158](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6158)) ([e9acbfb](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e9acbfb7e52adf2a159afd186e415b2a1a2ac29b))
+
+
+### Bug Fixes
+
+* **auth:** sair encerra so o aparelho atual e a tela de login mostra a espera do servidor ([#6130](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6130)) ([de76ec7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/de76ec7502b6b60f910b9fcda8a75e1db7e40c7f))
+* **ci:** Gate Final para de ficar orfao e Lighthouse sai do run dos gates ([#6128](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6128)) ([ef8d528](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ef8d52840b36a8d1f8747d4de39c8ddb0d805263))
+* **db:** fn_custos_visiveis nao libera custo para quem chega pela API ([#6163](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6163)) ([6c22687](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6c22687e9a4d657df497ce0c53bbbb15b608238f))
+* **db:** resgata 1 migration e 5 rollbacks perdidos em entregas fechadas sem merge ([#6151](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6151)) ([1e261ae](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1e261ae1c0578319fb20220fcdec6bc03e5e12d7))
+* **db:** versiona as 3 views que so existiam no banco (drift) ([#6162](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6162)) ([3e24997](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3e24997e541be79b12c722484d43e04a7004d009))
+* **deps:** minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 ([#6143](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6143)) ([0fb8e1c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0fb8e1cb63823617fee9c0e580c91274c7d6fa4f))
+* **drift:** manifesto do baseline acompanha o corpo vazio da 20261227100000 ([#6169](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6169)) ([d772c19](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d772c19f7d6571b24fa7aa982bf27b8c695c827e))
+* **drift:** mantem a versao 20261227100000 no repositorio sem corpo, para o E40 voltar a passar ([#6168](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6168)) ([96b0309](https://github.com/adm01-debug/Promo_Gifts_V4/commit/96b0309ceb654172a7f4ba497279bd3b5bcdff49))
+* **orcamentos:** conserta ordem dos hooks do aviso de margem e completa o desfazer das regras comerciais ([#6156](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6156)) ([e3ac6ad](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e3ac6adaea50f4eb0c6fff103daa8e60e54d5b3e))
+* **orcamentos:** envio sem contato do Singu fica visivel na fila (E229) ([#6153](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6153)) ([576fce7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/576fce7399910042b45d11afcc35f2d5e9d19bca))
+* **security+ci:** baselines de anon e de tamanho rebaseados na main ([#6145](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6145)) ([4c1f089](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4c1f089c2f7c6c711632e8c3051a4abfe5b3551f))
+* **security:** contrato das views de compras e do catalogo reflete o grant anon retirado ([#6155](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6155)) ([c8fd225](https://github.com/adm01-debug/Promo_Gifts_V4/commit/c8fd225ff8c77cafec29c628f250df48c1d642c6))
+* **seguranca:** documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt ([#6166](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6166)) ([f0cca6d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f0cca6dd4475c8f97c2c6b868ddf8493c72d608f))
+* **tests:** remove as duas copias duplicadas do teste de validade do orcamento ([#6170](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6170)) ([17ba768](https://github.com/adm01-debug/Promo_Gifts_V4/commit/17ba768a17a1be9050659a17e1b96ce87f4c8676))
+* **typecheck:** devolve o schema gerado a types.ts para o Gate 1 voltar a passar ([#6142](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6142)) ([7cb5527](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7cb55275b20a0f2b8fc7aa6721c09105f7f5fcfc))
+
 ## [1.30.2](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.1...gifts-store-v1.30.2) (2026-12-29)
 
 

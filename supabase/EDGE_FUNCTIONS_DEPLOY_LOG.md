@@ -1118,6 +1118,7 @@ manualmente, no mesmo dia, com o método `emergência-MCP`.
 | 2026-12-25T18:43:17.485Z | `validate-access` | 301 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-25T18:43:17.516Z | `verify-2fa-token` | 207 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-29T00:38:22.860Z | `crm-callback-alerts` | 95 | `22504659d630f223ada0dc3fc1093064e6bf0508` | 52158688927 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-31T03:33:10.143Z | `magazine-public-react` | 60 | `e8135847af1f17359f29f44353ecc5fa912b76b8` | 52891917535 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 
 ## Retro-registro (casos anteriores a este ledger, E67)
 
