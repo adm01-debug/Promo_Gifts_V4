@@ -29,6 +29,13 @@ test.describe('Floating Buttons Visual Stability', () => {
       const scrollToTop = page.locator(Sel.app.layout.scrollToTop);
       const quickActionFAB = page.locator('button[aria-label="Ações rápidas"], button[aria-label="Fechar menu"]');
 
+      // Abaixo de 1024px o FAB flutuante (E028) fica oculto: só existe o "+"
+      // da barra inferior (aria-label="Abrir menu de ações").
+      if (vp.width < 1024) {
+        await expect(quickActionFAB).not.toBeVisible();
+        return;
+      }
+
       // 1. Initial state (only FAB visible)
       await expect(quickActionFAB).toBeVisible();
       await expect(scrollToTop).not.toBeVisible();

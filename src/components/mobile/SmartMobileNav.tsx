@@ -11,10 +11,12 @@ import {
   ShoppingCart,
   Calculator,
   FolderOpen,
+  Bot,
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { m as motion, AnimatePresence } from 'framer-motion';
+import { useOracleVoiceBridge } from '@/stores/oracleVoiceBridge';
 
 interface NavItem {
   icon: typeof Home;
@@ -38,6 +40,7 @@ const quickActions: NavItem[] = [
   { icon: Wand2, label: 'Mockup', href: '/mockup-generator' },
   { icon: Calculator, label: 'Simulador', href: '/simulador' },
   { icon: FolderOpen, label: 'Coleções', href: '/colecoes' },
+  { icon: Bot, label: 'Flow', href: '__open_expert__' },
 ];
 
 export const SmartMobileNav = forwardRef<HTMLDivElement>((_props, _ref) => {
@@ -79,6 +82,10 @@ export const SmartMobileNav = forwardRef<HTMLDivElement>((_props, _ref) => {
 
   const handleQuickAction = (href: string) => {
     setFabOpen(false);
+    if (href === '__open_expert__') {
+      useOracleVoiceBridge.getState().openOracle();
+      return;
+    }
     navigate(href);
   };
 
