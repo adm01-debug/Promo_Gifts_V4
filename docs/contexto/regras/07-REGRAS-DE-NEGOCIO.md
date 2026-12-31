@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17ba768a17` · branch `main` · 2026-12-31 08:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `67c3b7b2d0` · branch `main` · 2026-12-31 09:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4534,6 +4534,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return typeof value === 'number' && Number.isInteger(value) && value > 1 ? value : null;
   ```
+- **toPrices(row: SalePriceRow | undefined)** — `src/hooks/products/useVariantSalePrices.ts`
+  ```
+  if (!row) return EMPTY; // A view exp?e sale_price_N (pre?o) e min_qty_N (tiragem); buildSupplierCostTiers // l? o par (cost_price_N, min_qty_N), ent?o remapeamos pre?o -> cost na entrada. const asTiers: SupplierTierSource = { cost_price_1: row.sale_price_1, cost_price_2: row.sale_price_2, cost_price_3: row.sale_price_3, cost_price_4: row.sale_price_4, cost_price_5: row.sale_price_5, min_qty_1: row.min_qty_1, min_qty_2: row.min_qty_2, min_qty_3: row.min_qty_3, min_qty_4: row.min_qty_4, min_qty_5 …
+  ```
 - **calculateColorSummary(variants: VariantWithStock[], stockEntries: StockEntry[],)** — `src/hooks/products/useVariantSupplierSources.ts`
   ```
   const colorMap = new Map<string, ColorSummary>(); // Agregar estoque atual por cor for (const v of variants) { const name = v.color_name || 'Sem cor'; const existing = colorMap.get(name); if (existing) { existing.currentStock += v.stock_quantity || 0; } else { colorMap.set(name, { name, hex: v.color_hex, thumbnail: v.selected_thumbnail, currentStock: v.stock_quantity || 0, incomingTotal: 0, incomingCount: 0, }); } } // Agregar previsões de reposição por cor for (const entry of stockEntries) { co …
@@ -6660,7 +6664,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `gcTime: 15 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
 | `staleTime: 30 * 60 * 1000,` | `src/hooks/admin/useBackendTable.ts` |
-| … +627 linhas — lista completa em `context.json` | |
+| … +628 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7297,7 +7301,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27985 testes em 2866 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27990 testes em 2867 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7601,7 +7605,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2566 linhas — lista completa em `context.json` | | |
+| … +2567 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8082,4 +8086,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1814 linhas — lista completa em `context.json` | |
+| … +1815 linhas — lista completa em `context.json` | |

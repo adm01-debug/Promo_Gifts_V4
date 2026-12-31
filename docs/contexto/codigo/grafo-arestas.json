@@ -12898,6 +12898,7 @@
    "src/hooks/products/useSupplierSalesRanking.ts",
    "src/hooks/products/useSupplierTrust.ts",
    "src/hooks/products/useSuppliers.ts",
+   "src/hooks/products/useVariantSalePrices.ts",
    "src/hooks/products/useVariantStock.ts",
    "src/hooks/products/useVariantSupplierSources.ts",
    "src/hooks/products/useVideoVariantLinks.ts",
@@ -13410,6 +13411,11 @@
   "src/hooks/products/useVariantSaleMultiplier.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/telemetry/structuredLogger.ts"
+  ],
+  "src/hooks/products/useVariantSalePrices.ts": [
+   "src/integrations/supabase/gold-relations.ts",
+   "src/lib/db/postgrest.ts",
+   "src/lib/pricing/supplierCostTier.ts"
   ],
   "src/hooks/products/useVariantStock.ts": [
    "src/hooks/stock/stockFetcher.ts",

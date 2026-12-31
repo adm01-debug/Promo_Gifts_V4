@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "17ba768a17a1be9050659a17e1b96ce87f4c8676",
+  "commit": "67c3b7b2d01981f3b2988d771d9ef5de648c89af",
   "branch": "main",
-  "data_commit": "2026-12-31T05:40:59-03:00",
+  "data_commit": "2026-12-31T06:18:22-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "67c3b7b2",
+    "data": "2026-12-31",
+    "assunto": "feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)"
+   },
    {
     "sha": "17ba768a",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "de76ec75",
     "data": "2026-12-29",
     "assunto": "fix(auth): sair encerra so o aparelho atual e a tela de login mostra a espera do servidor (#6130)"
-   },
-   {
-    "sha": "ef8d5284",
-    "data": "2026-12-29",
-    "assunto": "fix(ci): Gate Final para de ficar orfao e Lighthouse sai do run dos gates (#6128)"
    }
   ],
-  "arquivos_mudados_7d": 827,
+  "arquivos_mudados_7d": 831,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 211
+    "mudancas": 213
    },
    {
     "pasta": "src/components/products",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 169
+    "mudancas": 171
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13402,
-  "arquivos_codigo": 6697,
-  "linhas_codigo": 1214864,
+  "arquivos_total": 13404,
+  "arquivos_codigo": 6699,
+  "linhas_codigo": 1215078,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 225,
   "modulos": 203,
   "componentes": 1476,
-  "hooks": 805,
+  "hooks": 806,
   "edge_functions": 118,
   "tabelas": 660,
   "migrations": 3490,
   "cron_jobs": 195,
-  "testes": 3218,
+  "testes": 3219,
   "workflows": 97,
   "scripts": 310,
   "docs_md": 1762
@@ -2011,8 +2011,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1779,
-   "linhas": 334890
+   "arquivos": 1780,
+   "linhas": 334994
   },
   "src/config": {
    "arquivos": 1,
@@ -2035,8 +2035,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 760,
-   "linhas": 123312
+   "arquivos": 761,
+   "linhas": 123422
   },
   "src/integrations": {
    "arquivos": 11,

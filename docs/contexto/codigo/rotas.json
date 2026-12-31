@@ -366,6 +366,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -700,6 +701,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -833,7 +835,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 594
+   "arquivos_puxados": 596
   },
   {
    "protegida": false,
@@ -1503,6 +1505,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -1789,6 +1792,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -1890,7 +1894,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 441
+   "arquivos_puxados": 443
   },
   {
    "protegida": false,
@@ -2261,6 +2265,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -2565,6 +2570,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -2680,7 +2686,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 536
+   "arquivos_puxados": 537
   },
   {
    "protegida": false,
@@ -3521,6 +3527,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVariationTypeOptions",
     "useVideoVariantLinks",
@@ -3906,6 +3913,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVariationTypeOptions",
     "useVideoVariantLinks",
@@ -4068,7 +4076,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 684
+   "arquivos_puxados": 686
   },
   {
    "protegida": true,
@@ -4431,6 +4439,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoTypes",
     "useVideoValidationMap",
@@ -4766,6 +4775,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoTypes",
     "useVideoValidationMap",
@@ -4909,7 +4919,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 645
+   "arquivos_puxados": 647
   },
   {
    "protegida": true,
@@ -5545,6 +5555,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -5871,6 +5882,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -6014,7 +6026,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 606
+   "arquivos_puxados": 608
   },
   {
    "protegida": true,
@@ -6363,6 +6375,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -6650,6 +6663,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -6753,7 +6767,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 454
+   "arquivos_puxados": 456
   },
   {
    "protegida": true,
@@ -7633,6 +7647,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -7919,6 +7934,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -8020,7 +8036,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 443
+   "arquivos_puxados": 445
   },
   {
    "protegida": true,
@@ -8348,6 +8364,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -8645,6 +8662,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -8750,7 +8768,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 449
+   "arquivos_puxados": 451
   },
   {
    "protegida": true,
@@ -12108,6 +12126,7 @@
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
     "useUserManagement",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -12434,6 +12453,7 @@
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
     "useUserManagement",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -12561,7 +12581,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 589
+   "arquivos_puxados": 590
   },
   {
    "protegida": true,
@@ -12994,6 +13014,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -13285,6 +13306,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -13387,7 +13409,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 448
+   "arquivos_puxados": 450
   },
   {
    "protegida": true,
@@ -13703,6 +13725,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoQueueStats",
     "useVideoVariantLinks",
@@ -13990,6 +14013,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoQueueStats",
     "useVideoVariantLinks",
@@ -14093,7 +14117,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 444
+   "arquivos_puxados": 446
   },
   {
    "protegida": true,
@@ -14719,6 +14743,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -15006,6 +15031,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -15107,7 +15133,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 445
+   "arquivos_puxados": 447
   },
   {
    "protegida": false,
@@ -15511,6 +15537,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -15801,6 +15828,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -15904,7 +15932,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 464
+   "arquivos_puxados": 466
   },
   {
    "protegida": false,
@@ -16229,6 +16257,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -16521,6 +16550,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -16624,7 +16654,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 474
+   "arquivos_puxados": 476
   },
   {
    "protegida": false,
@@ -16945,6 +16975,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -17235,6 +17266,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -17338,7 +17370,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 461
+   "arquivos_puxados": 463
   },
   {
    "protegida": false,
@@ -17799,6 +17831,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -18097,6 +18130,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -18206,7 +18240,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 469
+   "arquivos_puxados": 471
   },
   {
    "protegida": false,
@@ -18559,6 +18593,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -18880,6 +18915,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -19000,7 +19036,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 544
+   "arquivos_puxados": 546
   },
   {
    "protegida": false,
@@ -19421,6 +19457,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -19716,6 +19753,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -19824,7 +19862,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 480
+   "arquivos_puxados": 482
   },
   {
    "protegida": false,
@@ -20287,6 +20325,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -20589,6 +20628,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -20707,7 +20747,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 551
+   "arquivos_puxados": 552
   },
   {
    "protegida": false,
@@ -21069,6 +21109,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -21368,6 +21409,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -21477,7 +21519,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 475
+   "arquivos_puxados": 477
   },
   {
    "protegida": false,
@@ -21846,6 +21888,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -22183,6 +22226,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -22313,7 +22357,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 576
+   "arquivos_puxados": 578
   },
   {
    "protegida": false,
@@ -22629,6 +22673,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -22915,6 +22960,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -23016,7 +23062,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 441
+   "arquivos_puxados": 443
   },
   {
    "protegida": false,
@@ -23367,6 +23413,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -23689,6 +23736,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -23811,7 +23859,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 551
+   "arquivos_puxados": 553
   },
   {
    "protegida": false,
@@ -24142,6 +24190,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -24442,6 +24491,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -24552,7 +24602,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 492
+   "arquivos_puxados": 494
   },
   {
    "protegida": false,
@@ -24877,6 +24927,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -25172,6 +25223,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -25278,7 +25330,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 453
+   "arquivos_puxados": 455
   },
   {
    "protegida": false,
@@ -25663,6 +25715,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -25996,6 +26049,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -26127,7 +26181,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 584
+   "arquivos_puxados": 586
   },
   {
    "protegida": false,
@@ -26520,6 +26574,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -26829,6 +26884,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -26939,7 +26995,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 494
+   "arquivos_puxados": 496
   },
   {
    "protegida": false,
@@ -27851,6 +27907,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -28137,6 +28194,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -28244,7 +28302,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 464
+   "arquivos_puxados": 466
   },
   {
    "protegida": false,
@@ -28560,6 +28618,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -28846,6 +28905,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -28947,7 +29007,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 446
+   "arquivos_puxados": 448
   },
   {
    "protegida": false,
@@ -29431,6 +29491,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -29728,6 +29789,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -29838,7 +29900,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 499
+   "arquivos_puxados": 501
   },
   {
    "protegida": false,
@@ -30154,6 +30216,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -30440,6 +30503,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -30541,7 +30605,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 444
+   "arquivos_puxados": 446
   },
   {
    "protegida": false,
@@ -30912,6 +30976,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -31232,6 +31297,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -31354,7 +31420,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 538
+   "arquivos_puxados": 540
   },
   {
    "protegida": false,
@@ -31745,6 +31811,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -32102,6 +32169,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -32240,7 +32308,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 716
+   "arquivos_puxados": 717
   },
   {
    "protegida": false,
@@ -32597,6 +32665,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -32921,6 +32990,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -33046,7 +33116,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 614
+   "arquivos_puxados": 615
   },
   {
    "protegida": false,
@@ -33423,6 +33493,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -33764,6 +33835,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -33895,7 +33967,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 630
+   "arquivos_puxados": 631
   },
   {
    "protegida": false,
@@ -34230,6 +34302,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -34533,6 +34606,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -34646,7 +34720,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 528
+   "arquivos_puxados": 529
   },
   {
    "protegida": false,
@@ -35015,6 +35089,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -35317,6 +35392,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -35430,7 +35506,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 525
+   "arquivos_puxados": 526
   },
   {
    "protegida": false,
@@ -35821,6 +35897,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -36178,6 +36255,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -36316,7 +36394,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 716
+   "arquivos_puxados": 717
   },
   {
    "protegida": false,
@@ -36691,6 +36769,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -37032,6 +37111,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -37163,7 +37243,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 630
+   "arquivos_puxados": 631
   },
   {
    "protegida": false,
@@ -37766,6 +37846,7 @@
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
     "useVariantSaleMultiplier",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -38108,6 +38189,7 @@
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
     "useVariantSaleMultiplier",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -38240,7 +38322,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 605
+   "arquivos_puxados": 606
   },
   {
    "protegida": false,
@@ -38600,6 +38682,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -38933,6 +39016,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -39064,7 +39148,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 584
+   "arquivos_puxados": 586
   },
   {
    "protegida": false,
@@ -39523,6 +39607,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -39810,6 +39895,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -39913,7 +39999,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 443
+   "arquivos_puxados": 445
   },
   {
    "protegida": false,
@@ -40265,6 +40351,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -40587,6 +40674,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -40712,7 +40800,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 547
+   "arquivos_puxados": 549
   },
   {
    "protegida": false,
@@ -41346,6 +41434,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -41656,6 +41745,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -41773,7 +41863,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 554
+   "arquivos_puxados": 555
   },
   {
    "protegida": false,
@@ -42089,6 +42179,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -42375,6 +42466,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent"
@@ -42476,7 +42568,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 465
+   "arquivos_puxados": 467
   },
   {
    "protegida": false,
@@ -42812,6 +42904,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVirtualizer",
@@ -43117,6 +43210,7 @@
     "useUpdateSegmento",
     "useUpsertFreshnessOverride",
     "useUrlBoolean",
+    "useVariantSalePrices",
     "useVariantStock",
     "useVideoVariantLinks",
     "useVoiceAgent",
@@ -43230,7 +43324,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 481
+   "arquivos_puxados": 483
   },
   {
    "protegida": false,

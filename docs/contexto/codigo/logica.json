@@ -967,8 +967,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
+    "hooks/products",
     "hooks/stock",
     "integrations/supabase",
     "lib/db"
@@ -3380,7 +3381,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 84,
+   "usado_por": 85,
    "usado_por_modulos": [
     "components/admin",
     "components/expert",
@@ -8470,9 +8471,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "components/products",
+    "hooks/products",
     "services"
    ],
    "coberto_por_testes": 1,
