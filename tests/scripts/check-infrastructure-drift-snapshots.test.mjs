@@ -38,7 +38,7 @@ function uniqueSorted(rows, key) {
   const names = rows.map((row) => row[key]);
   return (
     new Set(names).size === names.length &&
-    names.every((name, index) => !index || names[index - 1] < name)
+    names.every((name, index) => !index || names[index - 1].localeCompare(name, 'en') < 0)
   );
 }
 

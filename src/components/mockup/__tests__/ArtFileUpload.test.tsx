@@ -36,8 +36,9 @@ import { ArtFileUpload, validateArtFile } from '../ArtFileUpload';
 import { AreaCard } from '../AreaCard';
 
 const MB = 1024 * 1024;
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
 function fileOf(name: string, type: string, bytes: number): File {
-  const f = new File(['x'], name, { type });
+  const f = new File([PNG, 'x'], name, { type });
   Object.defineProperty(f, 'size', { value: bytes });
   return f;
 }
@@ -158,12 +159,12 @@ describe('AreaCard — seletor de logo', () => {
     expect(onLogoUpload).not.toHaveBeenCalled();
   });
 
-  it('PNG de 11 MB no seletor é recusado; PNG de 1 MB passa', () => {
+  it('PNG de 11 MB no seletor é recusado; PNG de 1 MB passa', async () => {
     const { input, onLogoUpload } = setup();
     fireEvent.change(input, { target: { files: [fileOf('l.png', 'image/png', 11 * MB)] } });
     expect(toastError).toHaveBeenCalledWith('Arquivo muito grande. Tamanho máximo: 10 MB.');
     expect(onLogoUpload).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { files: [fileOf('l.png', 'image/png', MB)] } });
-    expect(onLogoUpload).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onLogoUpload).toHaveBeenCalledTimes(1));
   });
 });

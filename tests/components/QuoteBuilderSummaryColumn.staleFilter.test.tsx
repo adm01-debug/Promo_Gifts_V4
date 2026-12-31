@@ -16,6 +16,9 @@ import { QuoteBuilderSummaryColumn } from "@/components/quotes/QuoteBuilderSumma
 import type { QuoteItem } from "@/hooks/quotes";
 
 // O componente importa toast (sonner) — silenciamos para não poluir o stdout.
+vi.mock("@/hooks/quotes/useCommercialRules", () => ({
+  useCommercialRules: () => ({ rules: {}, query: { isSuccess: false } }),
+}));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));

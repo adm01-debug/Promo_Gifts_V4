@@ -123,7 +123,7 @@ describe('invokeExternalDb uses the actual native REST implementation', () => {
     expect(result).toEqual({ records: [{ id: 'new-1', name: 'Test' }], count: 1 });
     expect(requestedTables()).toEqual(['products']);
     expect(builder.insert).toHaveBeenCalledExactlyOnceWith({ name: 'Test' });
-    expect(builder.select).toHaveBeenCalledExactlyOnceWith();
+    expect(builder.select).toHaveBeenCalledExactlyOnceWith('id, sku, name, updated_at');
     expect(switchQuery.select).toHaveBeenCalledWith('enabled, legacy_message, rollout_percentage');
     expect(switchQuery.eq).toHaveBeenCalledWith('switch_name', 'edge_external_db_bridge');
   });
@@ -183,7 +183,7 @@ describe('invokeExternalDbDelete retains scoped native mutations', () => {
     expect(requestedTables()).toEqual(['products']);
     expect(builder.delete).toHaveBeenCalledExactlyOnceWith();
     expect(builder.eq).toHaveBeenCalledExactlyOnceWith('id', 'del-1');
-    expect(builder.select).toHaveBeenCalledExactlyOnceWith();
+    expect(builder.select).toHaveBeenCalledExactlyOnceWith('id, sku, name, updated_at');
     const denied = enqueue({ data: null, count: null, error: { message: 'RLS denied' } });
     await expect(invokeExternalDbDelete('products', 'other-owner')).rejects.toThrow('RLS denied');
     expect(denied.eq).toHaveBeenCalledExactlyOnceWith('id', 'other-owner');

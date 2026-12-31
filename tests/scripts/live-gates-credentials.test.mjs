@@ -103,7 +103,8 @@ describe('check-migration-receipts --gate', () => {
     expect(run(S, { ...live, MOCK_ROWS: '[]' }).status).toBe(0);
   });
 
-  it('com credencial e API fora do ar (500): inconclusivo', () => {
-    expect(run(S, { ...live, MOCK_STATUS: '500' }).status).toBe(2);
+  it('com credencial e API fora do ar (500): estático; com REQUIRE_LIVE, inconclusivo', () => {
+    expect(run(S, { ...live, MOCK_STATUS: '500' }).status).toBe(0);
+    expect(run(S, { ...live, MOCK_STATUS: '500', REQUIRE_LIVE: '1' }).status).toBe(2);
   });
 });
