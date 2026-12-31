@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 08:22 UTC
+
+- **functions** alterado (1): `public.is_supervisor_or_above(_user_id uuid)`
+
 ## 2026-12-31 03:20 UTC
 
 - **functions** alterado (3): `public.magazine_recipient_link_create(p_magazine_id uuid, p_crm_company_id text, p_company_name text, p_crm_contact_id text, p_contact_name text, p_contact_phone text, p_contact_email text)`, `public.magazine_recipient_link_revoke(p_link_id uuid)`, `public.magazine_recipient_progress(p_code text, p_open_id uuid, p_page_index integer)`
