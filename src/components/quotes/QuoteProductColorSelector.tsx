@@ -22,8 +22,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { ArrowLeft, Package, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCdnUrl } from '@/utils/image-utils';
-import { useExternalVariantStock, type ExternalVariantStock } from '@/hooks/products';
-import { useVariantSalePrices } from '@/hooks/products';
+import {
+  useExternalVariantStock,
+  useVariantSalePrices,
+  type ExternalVariantStock,
+} from '@/hooks/products';
 
 interface QuoteProductColorSelectorProps {
   product: {
@@ -215,7 +218,7 @@ export function QuoteProductColorSelector({
                     </span>
                   )}
                 </div>
-                {price?.minSalePrice != null && (
+                {price?.minSalePrice ? (
                   <p
                     className="mt-0.5 text-[10px] font-semibold text-foreground"
                     data-testid="quote-variant-price"
@@ -228,7 +231,7 @@ export function QuoteProductColorSelector({
                       currency: 'BRL',
                     }).format(price.baseSalePrice ?? price.minSalePrice)}
                   </p>
-                )}
+                ) : null}
               </div>
             </button>
           );

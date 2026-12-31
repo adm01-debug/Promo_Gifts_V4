@@ -7,6 +7,7 @@ import {
   type SupplierCostTier,
   type SupplierTierSource,
 } from '@/lib/pricing/supplierCostTier';
+import type { GoldVariantSalePricesRow } from '@/integrations/supabase/gold-relations';
 
 /**
  * Faixas de pre?o de VENDA por variante (o que o vendedor cobra), sem custo.
@@ -37,7 +38,7 @@ const EMPTY: VariantSalePrices = {
   tiers: [],
 };
 
-type SalePriceRow = SupplierTierSource & { variant_id: string };
+type SalePriceRow = GoldVariantSalePricesRow;
 
 function toPrices(row: SalePriceRow | undefined): VariantSalePrices {
   if (!row) return EMPTY;
