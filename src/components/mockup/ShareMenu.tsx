@@ -9,10 +9,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
-import { Share2, Download, Link2, Mail, MessageCircle, FileText } from 'lucide-react';
+import { Share2, Download, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import { resolveMockupAssetUrl } from '@/lib/mockup-storage';
 
@@ -31,20 +30,10 @@ export function ShareMenu({ mockupUrl, productName, techniqueName, className }: 
   const fileName = `mockup-${productName?.replace(/\s+/g, '-') || 'produto'}`;
 
   // L131: `mockup-assets` é privado — a URL recebida pode estar vencida (histórico
-  // aberto há dias). Link compartilhado fora do app precisa ser reemitido agora,
-  // com a validade cheia, ou quem receber abre uma página de erro.
+  // aberto há dias). A reemissão deve ser usada só para exibir/baixar dentro do app.
+  // E739: Gifts não tem link público; nada de copiar/enviar URL fora do app.
   const freshShareUrl = async (): Promise<string> =>
     (await resolveMockupAssetUrl(mockupUrl)) ?? mockupUrl;
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(await freshShareUrl());
-      toast.success('Link copiado!');
-    } catch (err: unknown) {
-      logger.error('[ShareMenu] Falha ao copiar link:', err);
-      toast.error('Erro ao copiar link');
-    }
-  };
 
   const handleDownloadPNG = async () => {
     try {
@@ -102,20 +91,6 @@ export function ShareMenu({ mockupUrl, productName, techniqueName, className }: 
     }
   };
 
-  const handleWhatsApp = async () => {
-    const text = `Confira o mockup${productName ? `: ${productName}` : ''}${techniqueName ? ` (${techniqueName})` : ''}\n${await freshShareUrl()}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-  };
-
-  const handleEmail = async () => {
-    const subject = encodeURIComponent(`Mockup${productName ? `: ${productName}` : ''}`);
-    const link = await freshShareUrl();
-    const body = encodeURIComponent(
-      `Olá,\n\nSegue o mockup do produto${productName ? ` ${productName}` : ''}${techniqueName ? ` com técnica ${techniqueName}` : ''}:\n\n${link}\n\nAtenciosamente`,
-    );
-    window.open(`mailto:?subject=${subject}&body=${body}`);
-  };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -124,18 +99,6 @@ export function ShareMenu({ mockupUrl, productName, techniqueName, className }: 
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel>Compartilhar</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleCopyLink} className="cursor-pointer">
-          <Link2 className="mr-2 h-4 w-4" aria-hidden="true" /> Copiar link
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleWhatsApp} className="cursor-pointer">
-          <MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" /> WhatsApp
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleEmail} className="cursor-pointer">
-          <Mail className="mr-2 h-4 w-4" aria-hidden="true" /> Email
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuLabel>Baixar</DropdownMenuLabel>
         <DropdownMenuItem onClick={handleDownloadPNG} className="cursor-pointer">
           <Download className="mr-2 h-4 w-4" aria-hidden="true" /> Download PNG
