@@ -437,6 +437,7 @@
     "fn_get_supplier_mappings",
     "fn_get_supplier_reliability",
     "fn_global_search",
+    "fn_gravar_custo_importado",
     "fn_insights_cache_count",
     "fn_list_deactivation_requests",
     "fn_log_search_analytics",
