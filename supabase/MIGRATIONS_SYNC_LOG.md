@@ -3773,3 +3773,4 @@ que já está na main desde a #6040. A versão `20270101000100` já está ocupad
 
 Nenhum dos arquivos resgatados concede `EXECUTE` a `anon` — a regra "sem link público" segue valendo.
 
+| `20270103130000` | `20270103130000_total_do_orcamento_linha_a_linha.sql` | `83548e74f84e41335bf6deb0b8b43900326a3443a30d40042d503783e76b0caa` | pendente ? aplicar via `db-apply-migration.yml` (`version=20270103130000`): 8 rotinas do total do orcamento linha a linha, com rollback par. Entrega sozinha porque mexe em dinheiro; vai para segundo teste. |
