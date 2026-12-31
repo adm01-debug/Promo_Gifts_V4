@@ -34,14 +34,15 @@ const DISABLED: ExternalProviders = { google: false };
 
 function isCacheEntry(value: unknown): value is CacheEntry {
   if (typeof value !== 'object' || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  const providers = candidate.providers;
+  const candidate: object = value;
+  const fetchedAt = 'fetchedAt' in candidate ? candidate.fetchedAt : undefined;
+  const providers = 'providers' in candidate ? candidate.providers : undefined;
   return (
-    typeof candidate.fetchedAt === 'number' &&
+    typeof fetchedAt === 'number' &&
     typeof providers === 'object' &&
     providers !== null &&
     'google' in providers &&
-    typeof (providers as Record<string, unknown>).google === 'boolean'
+    typeof providers.google === 'boolean'
   );
 }
 
@@ -83,8 +84,15 @@ export async function fetchExternalProviders(): Promise<ExternalProviders> {
       signal: controller.signal,
     });
     if (!response.ok) return DISABLED;
-    const body = (await response.json()) as { external?: Record<string, unknown> };
-    const providers: ExternalProviders = { google: body?.external?.google === true };
+    const body: unknown = await response.json();
+    const external =
+      typeof body === 'object' && body !== null && 'external' in body ? body.external : null;
+    const google =
+      typeof external === 'object' &&
+      external !== null &&
+      'google' in external &&
+      external.google === true;
+    const providers: ExternalProviders = { google };
     writeCache(providers);
     return providers;
   } catch {
