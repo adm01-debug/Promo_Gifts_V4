@@ -5,6 +5,17 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.30.2](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.1...gifts-store-v1.30.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** re-semeia a linha-sentinela da esteira no replay do drift ([#6132](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6132)) ([8959224](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8959224467453e188c6c8969fa1e08da467966f0))
+* **db:** recibo da migration 20270102145100 sai do pendente ([#6104](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6104)) ([b0340b4](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b0340b451fee479b358fc2c37375d96e0a9bfbac))
+* **e2e:** PR não faz login real nas suítes que faltavam ([#6117](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6117)) ([f68cdd0](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f68cdd0430bea6bdde801cf89bf0fe2ec32e55c7))
+* **gate:** E055 não pode falhar toda PR por token live inválido ([#6116](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6116)) ([3888bb8](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3888bb84e02a0fd8febc28870de2e7712a85336d))
+* **rbac:** remove rotas CRM duplicadas (resgate da [#6094](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6094)) ([#6099](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6099)) ([6fa00bb](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6fa00bbfb243b36fd2ae029c9645d8b0adf34985))
+
 ## [1.30.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.0...gifts-store-v1.30.1) (2026-12-29)
 
 

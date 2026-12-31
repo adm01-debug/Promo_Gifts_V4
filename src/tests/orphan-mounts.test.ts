@@ -94,31 +94,7 @@ describe('componentes prontos continuam montados', () => {
   });
 });
 
-describe('portal público de aprovação de orçamento continua ligado', () => {
-  it('a rota /aprovar/:token existe e é preguiçosa', () => {
-    const rotas = ler('src/routes/public-routes.tsx');
-    expect(rotas).toContain('path="/aprovar/:token"');
-    expect(rotas).toContain('<QuoteApprovalPage />');
-    // O portal só existe se o link público for emitido do orçamento.
-    expect(ler('src/routes/lazy-pages.ts')).toContain("import('@/pages/public/QuoteApprovalPage')");
-  });
-
-  it('a página usa o card de aprovação e o pad de assinatura', () => {
-    const pagina = ler('src/pages/public/QuoteApprovalPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteApprovalCard'");
-    expect(pagina).toContain('<QuoteApprovalCard');
-    expect(pagina).toContain("from '@/components/quotes/QuoteSignaturePad'");
-    expect(pagina).toContain('<QuoteSignaturePad');
-  });
-
-  it('o orçamento emite o link de aprovação ao lado dos dados do cliente', () => {
-    const cliente = ler('src/components/quotes/QuoteClientInfo.tsx');
-    expect(cliente).toContain("from './QuoteApprovalLinkButton'");
-    expect(cliente).toContain('<QuoteApprovalLinkButton');
-    // Sem as props o botão não renderiza (guard interno `quoteId &&`).
-    expect(ler('src/pages/quotes/QuoteViewPage.tsx')).toContain('quoteId={quote.id}');
-  });
-
+describe('visualização do orçamento', () => {
   it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
     // O banner existia e só a lista mostrava expiração; quem abre o orçamento
     // fechava sem saber que ele vence em N dias.
@@ -238,28 +214,6 @@ describe('os cartões de saúde por fornecedor continuam montados em /admin/stat
     expect(ler('src/components/system/AutomationStatsCard.tsx')).toContain(
       'useAutomationStats(supplierId)',
     );
-  });
-});
-
-describe('a revista pública usa o estado de leitor que sincroniza entre aparelhos', () => {
-  it('PublicMagazineView consome useMagazineReaderState, não o hook só-local', () => {
-    const tela = ler('src/pages/magazine/PublicMagazineView.tsx');
-    expect(tela).toContain(
-      "import { useMagazineReaderState } from './hooks/useMagazineReaderState'",
-    );
-    expect(tela).toContain('useMagazineReaderState(token)');
-    expect(tela).not.toContain('useMagazineBookmarks');
-    // a última página passa pelo hook (que grava local e sincroniza), não por localStorage.setItem
-    expect(tela).toContain('setLastPage(safeIdx)');
-    expect(tela).toContain('setPageIdx(Math.min(lastPageIndex, total - 1))');
-  });
-
-  it('o hook fala com as edges e não com a tabela magazine_reader_state', () => {
-    const hook = ler('src/pages/magazine/hooks/useMagazineReaderState.ts');
-    expect(hook).toContain('magazine-reader-state-read');
-    expect(hook).toContain('magazine-reader-state-write');
-    // sem import do client: a tabela magazine_reader_state só é tocada pelas edges
-    expect(hook).not.toContain('@/integrations/supabase/client');
   });
 });
 

@@ -47,10 +47,6 @@ import {
   calculateTotalItemsVolume,
   getKitItemLineId,
 } from '@/lib/kit-builder';
-import {
-  buildCommercialInquiryMessage,
-  buildCommercialInquiryUrl,
-} from '@/lib/kit-builder/commercial-inquiry';
 import { BoxComparisonDialog } from './BoxComparisonDialog';
 import type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
 export type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
@@ -62,7 +58,6 @@ export function BoxSelector({
   allBoxes,
   selectedBox,
   kitItems = [],
-  kitName,
   isLoading,
   filters,
   onFiltersChange,
@@ -514,29 +509,12 @@ export function BoxSelector({
       </div>
 
       {hasNoCompatibleBox && (
-        <div className="flex flex-col items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-4">
           <p className="text-sm">
             {recommendations.length === 0
-              ? 'Nenhuma caixa está disponível com os filtros atuais. Ajuste os filtros, reveja os itens ou fale com o time comercial.'
-              : 'Nenhuma caixa atende à composição atual. Ajuste as quantidades do kit ou fale com o time comercial.'}
+              ? 'Nenhuma caixa está disponível com os filtros atuais. Ajuste os filtros ou reveja os itens.'
+              : 'Nenhuma caixa atende à composição atual. Ajuste as quantidades do kit ou reveja os itens.'}
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="flex-shrink-0"
-            onClick={() => {
-              // Antes navegava para /orcamentos sem nada do kit: o cliente caía numa
-              // lista vazia e precisava remontar tudo. Agora leva a composição.
-              const message = buildCommercialInquiryMessage({
-                kitName,
-                items: kitItems.map((item) => ({ name: item.name, quantity: item.quantity })),
-                reason: recommendations.length === 0 ? 'no-boxes-available' : 'no-compatible-box',
-              });
-              window.open(buildCommercialInquiryUrl(message), '_blank', 'noopener,noreferrer');
-            }}
-          >
-            Falar com o comercial
-          </Button>
         </div>
       )}
 

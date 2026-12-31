@@ -118,6 +118,33 @@ describe('evaluateLoginGate', () => {
     expect(log.warned).toContain('login_blocked_server');
   });
 
+  it('bloqueio com blocked_until leva os segundos restantes do servidor (tela mostra a espera certa)', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2030-01-01T11:55:00Z'));
+    try {
+      mockInvokeEdge.mockResolvedValue({
+        data: {
+          allowed: false,
+          reason: 'too_many_failed_attempts',
+          blocked_until: '2030-01-01T12:00:00Z',
+        },
+        error: null,
+      });
+      const block = await evaluateLoginGate(makeLog(), 'a@b.com');
+      expect(block?.waitSeconds).toBe(300);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('bloqueio sem blocked_until não inventa espera', async () => {
+    mockInvokeEdge.mockResolvedValue({
+      data: { allowed: false, reason: 'login_blocked' },
+      error: null,
+    });
+    expect((await evaluateLoginGate(makeLog(), 'a@b.com'))?.waitSeconds).toBeUndefined();
+  });
+
   it('allowed=false + security_check_error_fail_closed → 403 (decisão fail-closed da RPC)', async () => {
     mockInvokeEdge.mockResolvedValue({
       data: { allowed: false, reason: 'security_check_error_fail_closed' },

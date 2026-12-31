@@ -3129,6 +3129,22 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-migration-grants-lib",
+      "kind": "legacy",
+      "files": [
+        "scripts/lib/migration-grants.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "tests/scripts/migration-grants.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Biblioteca pura do leitor de GRANTs, consumida por scripts/check-public-views-drift.mjs e pelo replay em .github/workflows/anon-column-grant-replay.yml; não tem entrada própria, o teste unitário cobre. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-ff0304e980f15455",
       "kind": "legacy",
       "files": [

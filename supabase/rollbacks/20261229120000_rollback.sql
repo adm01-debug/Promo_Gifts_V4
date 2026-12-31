@@ -1,0 +1,11 @@
+-- Rollback da 20261229120000_align_product_variants_colunas_de_reposicao_replay.sql
+--
+-- Nao faz nada de proposito: em producao as colunas next_quantity_1..3 e
+-- next_date_1..3 de public.product_variants existem antes desta migration
+-- (aplicadas out-of-band), e analytics.mv_product_cards, a constraint
+-- chk_pv_next_quantities_nonneg e as funcoes de reposicao dependem delas.
+-- Derruba-las aqui quebraria o banco.
+--
+-- Em banco de replay, desfazer exige recriar do zero: o objeto nasce antes desta
+-- migration.
+SELECT 1;

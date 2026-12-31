@@ -40,8 +40,6 @@ const magazine: Magazine = {
   items: [],
   pageOrder: null,
   status: 'draft',
-  publicToken: null,
-  viewCount: 0,
   publishedAt: null,
   archivedAt: null,
   createdAt: new Date().toISOString(),
@@ -52,11 +50,7 @@ describe('DesignStep — sem miniaturas', () => {
   it('renderiza cards de template sem <img> nem role="img"', () => {
     render(
       <MemoryRouter>
-        <DesignStep
-          magazine={magazine}
-          onChange={() => {}}
-          onCategoryChange={() => {}}
-        />
+        <DesignStep magazine={magazine} onChange={() => {}} onCategoryChange={() => {}} />
       </MemoryRouter>,
     );
 
@@ -71,16 +65,10 @@ describe('DesignStep — sem miniaturas', () => {
   it('não renderiza o rodapé antigo "as miniaturas usam produtos de amostra"', () => {
     render(
       <MemoryRouter>
-        <DesignStep
-          magazine={magazine}
-          onChange={() => {}}
-          onCategoryChange={() => {}}
-        />
+        <DesignStep magazine={magazine} onChange={() => {}} onCategoryChange={() => {}} />
       </MemoryRouter>,
     );
 
-    expect(
-      screen.queryByText(/miniaturas usam produtos de amostra/i),
-    ).toBeNull();
+    expect(screen.queryByText(/miniaturas usam produtos de amostra/i)).toBeNull();
   });
 });
