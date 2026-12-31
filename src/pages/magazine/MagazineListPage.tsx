@@ -13,7 +13,6 @@ import {
   Clock3,
   Copy,
   ExternalLink,
-  Eye,
   LayoutGrid,
   LayoutTemplate,
   List,
@@ -69,10 +68,6 @@ import { MagazineCardThumbnail } from './components/MagazineCardThumbnail';
 import { useMagazineGoldImport } from './hooks/useMagazineGoldImport';
 import { useBluePremiumTheme } from './hooks/useBluePremiumTheme';
 import { MagazineStatsCards } from './components/MagazineStatsCards';
-import {
-  MagazinePublishedMenuItems,
-  useMagazineRecipientDialogs,
-} from './components/MagazineRecipientActions';
 import { getTemplate } from './components/templates/TemplateRegistry';
 import {
   PG_BTN,
@@ -91,7 +86,7 @@ import {
 } from './pg';
 
 type StatusFilter = 'all' | 'archived' | 'draft' | 'published';
-type SortField = 'name' | 'updated' | 'views';
+type SortField = 'name' | 'updated';
 type SortDir = 'asc' | 'desc';
 type ViewMode = 'grid' | 'list';
 const MAGAZINES_RENDER_BATCH = 48;
@@ -99,7 +94,7 @@ const MAGAZINES_RENDER_BATCH = 48;
 const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
   { id: 'all', label: 'Todas' },
   { id: 'draft', label: 'Rascunhos' },
-  { id: 'published', label: 'Publicadas' },
+  { id: 'published', label: 'Finalizadas' },
   { id: 'archived', label: 'Arquivadas' },
 ];
 
@@ -148,7 +143,6 @@ export default function MagazineListPage() {
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [view, setView] = useState<ViewMode>('grid');
   const [pendingDelete, setPendingDelete] = useState<Magazine | null>(null);
-  const recipients = useMagazineRecipientDialogs(magazines);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const loadSequence = useRef(0);
@@ -195,11 +189,8 @@ export default function MagazineListPage() {
   }, [user?.id]);
 
   const counts = useMemo(() => {
-    const c = { all: magazines.length, draft: 0, published: 0, archived: 0, views: 0 };
-    for (const m of magazines) {
-      c[m.status] += 1;
-      c.views += m.viewCount ?? 0;
-    }
+    const c = { all: magazines.length, draft: 0, published: 0, archived: 0 };
+    for (const m of magazines) c[m.status] += 1;
     return c;
   }, [magazines]);
 
@@ -224,8 +215,6 @@ export default function MagazineListPage() {
       switch (sortField) {
         case 'name':
           return a.title.localeCompare(b.title, 'pt-BR') * dir;
-        case 'views':
-          return ((a.viewCount ?? 0) - (b.viewCount ?? 0)) * dir;
         default:
           return a.updatedAt.localeCompare(b.updatedAt) * dir;
       }
@@ -375,7 +364,7 @@ export default function MagazineListPage() {
                 Magazine
               </h1>
               <p className="mt-1 text-[13px] text-muted-foreground">
-                Crie catálogos personalizados para clientes e compartilhe por link ou PDF.
+                Crie catálogos personalizados para clientes e envie em PDF.
               </p>
             </div>
           </div>
@@ -456,7 +445,6 @@ export default function MagazineListPage() {
               <SelectContent className="pg-module rounded-lg border-border">
                 <SelectItem value="updated">Mais recentes</SelectItem>
                 <SelectItem value="name">Nome</SelectItem>
-                <SelectItem value="views">Visualizações</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -544,7 +532,7 @@ export default function MagazineListPage() {
                     <MagazineCardThumbnail magazine={m} />
                     <span className={cn(pgStatusBadge(m.status), 'absolute right-2 top-2')}>
                       {m.status === 'published'
-                        ? 'Publicada'
+                        ? 'Finalizada'
                         : m.status === 'draft'
                           ? 'Rascunho'
                           : 'Arquivada'}
@@ -573,10 +561,6 @@ export default function MagazineListPage() {
                       {getTemplate(m.templateId).name}
                     </p>
                     <div className="mt-2 flex items-center gap-3">
-                      <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                        <Eye className="h-3 w-3" />
-                        {(m.viewCount ?? 0).toLocaleString('pt-BR')}
-                      </span>
                       <span className="ml-auto flex items-center gap-1 text-[11px] text-muted-foreground">
                         <Clock3 className="h-3 w-3" />
                         {formatDistanceToNow(new Date(m.updatedAt), {
@@ -605,11 +589,6 @@ export default function MagazineListPage() {
                           <DropdownMenuItem onClick={() => handleDuplicate(m)}>
                             <Copy className="mr-2 h-3.5 w-3.5" /> Duplicar
                           </DropdownMenuItem>
-                          <MagazinePublishedMenuItems
-                            magazine={m}
-                            onSend={recipients.openSend}
-                            onWho={recipients.openWho}
-                          />
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
@@ -620,7 +599,7 @@ export default function MagazineListPage() {
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
-                      {m.status === 'published' && m.publicToken ? (
+                      {m.status === 'published' ? (
                         <Button asChild variant="secondary" className="h-9 min-w-0 flex-1">
                           <a
                             href={`/magazine/${m.id}/print`}
@@ -647,17 +626,12 @@ export default function MagazineListPage() {
           </div>
         ) : (
           <div className={cn(PG_PANEL, 'overflow-hidden')}>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-2.5 md:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] md:gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-2.5 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:gap-4">
               <SortButton field="name" current={sortField} dir={sortDir} onClick={setSortField}>
                 Título
               </SortButton>
               <span className="hidden w-20 text-right text-[12px] font-medium text-muted-foreground md:block">
                 Status
-              </span>
-              <span className="hidden md:block">
-                <SortButton field="views" current={sortField} dir={sortDir} onClick={setSortField}>
-                  Views
-                </SortButton>
               </span>
               <span className="hidden md:block">
                 <SortButton
@@ -674,7 +648,7 @@ export default function MagazineListPage() {
             {visibleMagazines.map((m) => (
               <div
                 key={m.id}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3 last:border-0 hover:bg-card-elevated md:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] md:gap-4"
+                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3 last:border-0 hover:bg-card-elevated md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:gap-4"
                 data-testid={`magazine-card-${m.id}`}
               >
                 <button
@@ -707,14 +681,10 @@ export default function MagazineListPage() {
                   )}
                 >
                   {m.status === 'published'
-                    ? 'Publicada'
+                    ? 'Finalizada'
                     : m.status === 'draft'
                       ? 'Rascunho'
                       : 'Arquivada'}
-                </span>
-                <span className="hidden w-16 items-center justify-end gap-1 text-[12px] tabular-nums text-muted-foreground md:flex">
-                  <Eye className="h-3 w-3" aria-hidden />
-                  {(m.viewCount ?? 0).toLocaleString('pt-BR')}
                 </span>
                 <span className="hidden w-28 text-right text-[12px] text-muted-foreground md:block">
                   {formatDistanceToNow(new Date(m.updatedAt), { addSuffix: true, locale: ptBR })}
@@ -737,11 +707,6 @@ export default function MagazineListPage() {
                     <DropdownMenuItem onClick={() => handleDuplicate(m)}>
                       <Copy className="mr-2 h-3.5 w-3.5" /> Duplicar
                     </DropdownMenuItem>
-                    <MagazinePublishedMenuItems
-                      magazine={m}
-                      onSend={recipients.openSend}
-                      onWho={recipients.openWho}
-                    />
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       className="text-destructive focus:text-destructive"
@@ -779,9 +744,7 @@ export default function MagazineListPage() {
               A revista <strong>{pendingDelete?.title}</strong> será excluída. Você pode desfazer
               essa ação por alguns segundos após confirmar.
               {pendingDelete?.status === 'published' && (
-                <span className="mt-1 block text-warning">
-                  Esta revista está publicada e ficará inacessível imediatamente.
-                </span>
+                <span className="mt-1 block text-warning">Esta revista já está finalizada.</span>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -797,7 +760,6 @@ export default function MagazineListPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {recipients.dialogs}
     </>
   );
 }

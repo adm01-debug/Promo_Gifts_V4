@@ -222,12 +222,7 @@ export const magazineProductSnapshotSchema = z
 
 /** Tipos persistentes de página no formato estruturado v2. */
 export type MagazineStructuredPageKind =
-  | 'back-cover'
-  | 'contact'
-  | 'cover'
-  | 'institutional'
-  | 'products'
-  | 'section';
+  'back-cover' | 'contact' | 'cover' | 'institutional' | 'products' | 'section';
 
 /**
  * Definição persistida em `magazines.page_order`.
@@ -345,9 +340,6 @@ export interface Magazine {
    * para renderização, mas sem permitir novas edições sem reativar).
    */
   status: 'archived' | 'draft' | 'published';
-  publicToken: string | null;
-  /** Read-only — managed by DB triggers/cron, not writable from the client. */
-  viewCount: number;
   publishedAt: string | null;
   archivedAt: string | null;
   createdAt: string;

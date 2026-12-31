@@ -1,10 +1,9 @@
 /**
  * Regression: MagazineEditor.publish() precisa ser await'ed e o estado final
- * deve refletir o resultado do update (status=published, publicToken populado).
+ * deve refletir o resultado do update (status=published, publishedAt preenchido).
  *
  * Bug histórico: o handler `publish` do editor chamava `editor.publish()` sem
- * `await`, então o `updated?.publicToken` era `undefined` e o toast/clipboard
- * silenciava. Este teste trava o contrato assíncrono.
+ * `await`, então `updated` ainda era `undefined` e o toast silenciava. Este teste trava o contrato assíncrono.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
@@ -48,8 +47,6 @@ const BASE: Magazine = {
   ],
   pageOrder: null,
   status: 'draft',
-  publicToken: null,
-  viewCount: 0,
   publishedAt: null,
   archivedAt: null,
   createdAt: '2026-07-12T00:00:00Z',
@@ -70,13 +67,13 @@ vi.mock('@/services/magazineService', () => ({
     }),
     publish: vi.fn(async () => {
       if (publishResolveDelayMs > 0) {
-        await new Promise<void>((r) => { setTimeout(r, publishResolveDelayMs); });
+        await new Promise<void>((r) => {
+          setTimeout(r, publishResolveDelayMs);
+        });
       }
       const updated: Magazine = {
         ...store,
         status: 'published',
-        publicToken: 'tok_xyz',
-        viewCount: 0,
         publishedAt: '2026-07-12T12:00:00Z',
         archivedAt: null,
       };
@@ -116,7 +113,7 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks());
 
 describe('publish() — contrato async e estado final', () => {
-  it('resolve com Magazine atualizada (status=published, publicToken != null)', async () => {
+  it('resolve com Magazine atualizada (status=published, publishedAt != null)', async () => {
     const { result } = await renderLoaded();
 
     let returned: Magazine | null = null;
@@ -126,7 +123,7 @@ describe('publish() — contrato async e estado final', () => {
 
     expect(returned).not.toBeNull();
     expect(returned!.status).toBe('published');
-    expect(returned!.publicToken).toBe('tok_xyz');
+    expect(returned!.publishedAt).toBe('2026-07-12T12:00:00Z');
   });
 
   it('estado do hook reflete o resultado após await', async () => {
@@ -137,7 +134,6 @@ describe('publish() — contrato async e estado final', () => {
     });
 
     expect(result.current.magazine?.status).toBe('published');
-    expect(result.current.magazine?.publicToken).toBe('tok_xyz');
     expect(result.current.magazine?.publishedAt).toBe('2026-07-12T12:00:00Z');
   });
 
@@ -152,14 +148,14 @@ describe('publish() — contrato async e estado final', () => {
 
     // Antes de flush, estado permanece draft — prova que o resultado só chega via await
     expect(result.current.magazine?.status).toBe('draft');
-    expect(result.current.magazine?.publicToken).toBeNull();
+    expect(result.current.magazine?.publishedAt).toBeNull();
 
     // Ao aguardar, estado atualiza
     await act(async () => {
       await promise;
     });
     expect(result.current.magazine?.status).toBe('published');
-    expect(result.current.magazine?.publicToken).toBe('tok_xyz');
+    expect(result.current.magazine?.publishedAt).toBe('2026-07-12T12:00:00Z');
   });
 
   it('respeita latência do service (delay 50ms) e ainda entrega estado final', async () => {
@@ -171,7 +167,7 @@ describe('publish() — contrato async e estado final', () => {
     });
     await p;
 
-    expect(result.current.magazine?.publicToken).toBe('tok_xyz');
+    expect(result.current.magazine?.publishedAt).toBe('2026-07-12T12:00:00Z');
   });
 
   it('idempotência: chamar publish() duas vezes seguidas não corrompe estado', async () => {
@@ -183,6 +179,6 @@ describe('publish() — contrato async e estado final', () => {
     });
 
     expect(result.current.magazine?.status).toBe('published');
-    expect(result.current.magazine?.publicToken).toBe('tok_xyz');
+    expect(result.current.magazine?.publishedAt).toBe('2026-07-12T12:00:00Z');
   });
 });
