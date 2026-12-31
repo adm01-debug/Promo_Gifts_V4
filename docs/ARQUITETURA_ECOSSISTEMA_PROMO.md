@@ -45,9 +45,8 @@ Promo Gifts V4                Promo Champions V2.1         Promo Finance V2
   `{ event, correlation_key, payload }` assinado com `PROMO_CHAMPIONS_WEBHOOK_SECRET`.
 - Receptor: `receive-quote-sync` no Champions. Grava `quotes_inbound`, deduplica em
   `webhook_inbound_dedupe`, audita em `webhook_inbound_log`.
-- **Resposta do cliente:** `notify-quote-client-response` publica
-  `quote.approved` / `quote.rejected` logo após o cliente responder ao link
-  público (`/aprovacao/:token`) — mesmo contrato HMAC.
+- **Resposta do cliente:** registrada no Champions; o status volta ao Gifts por
+  `receive-crm-callback`.
 
 ### Champions → Supply
 - `supply-dispatch` monta `{ event, correlation_key, payload }`, assina com
@@ -76,7 +75,7 @@ e devem morrer — não criar funcionalidade nova nelas.
 ## 4. Variáveis de ambiente dos contratos
 | Segredo | Onde é lido |
 |---|---|
-| `PROMO_CHAMPIONS_WEBHOOK_SECRET` | Gifts (`quote-sync-promo-champions`, `notify-quote-client-response`) e Supply (`receive-os-sync`) |
+| `PROMO_CHAMPIONS_WEBHOOK_SECRET` | Gifts (`quote-sync-promo-champions`) e Supply (`receive-os-sync`) |
 | `PROMOGIFTS_WEBHOOK_SECRET` | Champions (`receive-quote-sync`) |
 | `PROMO_DESIGN_WEBHOOK_SECRET` | Supply (`receive-os-sync`) |
 | `CHAMPIONS_WEBHOOK_URL` / `CHAMPIONS_WEBHOOK_SECRET` | Design (`integration-dispatcher`) |

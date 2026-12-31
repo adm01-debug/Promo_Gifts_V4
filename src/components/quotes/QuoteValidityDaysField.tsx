@@ -23,7 +23,7 @@ interface QuoteValidityDaysFieldProps {
 export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFieldProps) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground" htmlFor="quote-validity-days">
+      <Label className="text-xs text-muted-foreground">
         <span className="mr-1">📅</span>Validade | Proposta
       </Label>
       <Select
@@ -33,10 +33,7 @@ export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFie
           onChange(val, format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'))
         }
       >
-        <SelectTrigger
-          id="quote-validity-days"
-          className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none"
-        >
+        <SelectTrigger className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none">
           <SelectValue placeholder="Selecione" />
         </SelectTrigger>
         <SelectContent>

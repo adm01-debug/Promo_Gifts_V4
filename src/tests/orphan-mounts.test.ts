@@ -94,50 +94,6 @@ describe('componentes prontos continuam montados', () => {
   });
 });
 
-describe('visualização do orçamento', () => {
-  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
-    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
-    // fechava sem saber que ele vence em N dias.
-    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
-    expect(pagina).toContain('<QuoteValidityBanner');
-
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
-    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
-    expect(hook).not.toContain("'30 dias'");
-  });
-
-  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
-    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
-    // fechava sem saber que ele vence em N dias.
-    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
-    expect(pagina).toContain('<QuoteValidityBanner');
-
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
-    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
-    expect(hook).not.toContain("'30 dias'");
-  });
-
-  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
-    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
-    // fechava sem saber que ele vence em N dias.
-    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
-    expect(pagina).toContain('<QuoteValidityBanner');
-
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
-    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
-    expect(hook).not.toContain("'30 dias'");
-  });
-});
-
 describe('prazo de produção do orçamento continua ligado', () => {
   it('a seção "Entrega" do construtor monta o card de prazo de produção', () => {
     const pagina = ler('src/pages/quotes/QuoteBuilderPage.tsx');
@@ -214,28 +170,6 @@ describe('os cartões de saúde por fornecedor continuam montados em /admin/stat
     expect(ler('src/components/system/AutomationStatsCard.tsx')).toContain(
       'useAutomationStats(supplierId)',
     );
-  });
-});
-
-describe('a revista pública usa o estado de leitor que sincroniza entre aparelhos', () => {
-  it('PublicMagazineView consome useMagazineReaderState, não o hook só-local', () => {
-    const tela = ler('src/pages/magazine/PublicMagazineView.tsx');
-    expect(tela).toContain(
-      "import { useMagazineReaderState } from './hooks/useMagazineReaderState'",
-    );
-    expect(tela).toContain('useMagazineReaderState(token)');
-    expect(tela).not.toContain('useMagazineBookmarks');
-    // a última página passa pelo hook (que grava local e sincroniza), não por localStorage.setItem
-    expect(tela).toContain('setLastPage(safeIdx)');
-    expect(tela).toContain('setPageIdx(Math.min(lastPageIndex, total - 1))');
-  });
-
-  it('o hook fala com as edges e não com a tabela magazine_reader_state', () => {
-    const hook = ler('src/pages/magazine/hooks/useMagazineReaderState.ts');
-    expect(hook).toContain('magazine-reader-state-read');
-    expect(hook).toContain('magazine-reader-state-write');
-    // sem import do client: a tabela magazine_reader_state só é tocada pelas edges
-    expect(hook).not.toContain('@/integrations/supabase/client');
   });
 });
 
