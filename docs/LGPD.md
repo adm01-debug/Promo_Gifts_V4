@@ -14,7 +14,7 @@
 
 ## Direitos do titular
 
-- **Eliminação/anonimização:** edge `anonymize-user` (self-service) — substitui PII em `auth.users`/`profiles`, bane a conta, expurga `login_attempts`, `consent_logs` e endereços. Pendências viram linhas `anonymize_user.*` em `admin_audit_log` com SQL de reparo.
+- **Eliminação/anonimização:** edge `anonymize-user` (sem botão no menu) — substitui PII em `auth.users`/`profiles`, bane a conta, expurga `login_attempts`, `consent_logs` e endereços. Pendências viram linhas `anonymize_user.*` em `admin_audit_log` com SQL de reparo.
 - **Acesso/correção:** via suporte; exportação manual por admin.
 - **Revogação de consentimento:** `consent_logs` registra a revogação (append-only).
 
