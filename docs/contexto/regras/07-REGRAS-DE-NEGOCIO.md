@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1dd31f2942` · branch `main` · 2026-12-31 10:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd4bb4a2f9` · branch `main` · 2026-12-31 10:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -354,7 +354,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `conversation_audit_logs` | Usuários podem ver seus próprios logs de conversa | SELECT | authenticated | permissive | `(auth.uid() = user_id)` |  |
 | `admin_audit_log_old` | admin_audit_log_select_policy | SELECT | authenticated | permissive | `public.is_supervisor_or_above(auth.uid())` |  |
 | `discount_approval_requests` | dar_delete_scope | DELETE | authenticated | permissive | `public.can_view_all_sales()` |  |
-| `discount_approval_requests` | dar_insert_scope | INSERT | authenticated | permissive |  | `((seller_id = auth.uid()) OR public.can_view_all_sales())` |
 | `discount_approval_requests` | dar_select_scope | SELECT | authenticated | permissive | `(public.can_view_all_sales() OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR (seller_id = auth.uid()))` |  |
 | `discount_approval_requests` | dar_update_scope | UPDATE | authenticated | permissive | `(public.can_view_all_sales() OR public.has_role(auth.uid(), 'supervisor'::public.app_role))` | `(public.can_view_all_sales() OR public.has_role(auth.uid(), 'supervisor'::public.app_role))` |
 | `order_item_personalizations` | order_item_p_select_scope | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM (public.order_items oi JOIN public.orders o ON ((o.id = oi.order_id))) WHERE ((oi.id = order_item_personalizations.order_item_id) AND ((o.seller_id = auth.uid()) OR public.can_view_all_sales()))))` |  |
@@ -395,6 +394,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `engraving_supply_rules` | engraving_supply_rules_criar | INSERT | authenticated | permissive |  | `public.is_admin((select auth.uid()))` |
 | `engraving_supply_rules` | engraving_supply_rules_alterar | UPDATE | authenticated | permissive | `public.is_admin((select auth.uid()))` | `public.is_admin((select auth.uid()))` |
 | `engraving_supply_rules_history` | engraving_supply_rules_history_ler | SELECT | authenticated | permissive | `public.is_admin((select auth.uid()))` |  |
+| `discount_approval_requests` | dar_insert_scope | INSERT | authenticated | permissive |  | `seller_id = (select auth.uid())` |
 | `archive.collection_item_reactions` | Public can view reactions for public collections | SELECT | public | permissive | `((EXISTS ( SELECT 1 FROM "public"."collections" "c" WHERE (("c"."id" = "collection_item_reactions"."collection_id") AND ("c"."is_public" = true) AND ("c"."share_token" IS NOT NULL) AND (("c"."share_expires_at" IS NULL) OR ("c"."share_expires_at" > "now"()))))) OR (EXISTS ( SELECT 1 FROM "public"."co …` |  |
 | `archive.collection_item_reactions` | Service role inserts reactions | INSERT | public | permissive |  | `false` |
 | `archive.comparison_reactions` | anyone_read_comparison_reactions | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."user_comparisons" "uc" WHERE (("uc"."id" = "comparison_reactions"."comparison_id") AND ("uc"."is_public" = true) AND (("uc"."share_expires_at" IS NULL) OR ("uc"."share_expires_at" > "now"())))))` |  |
@@ -815,7 +815,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_f3c_locked_fields` | `acao` | default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz') |
 | `_bkp_f4a_pca_criadas_20261209190000` | `id` | PK |
 | `_bkp_f4a_pca_criadas_20261209190000` | `product_id` | obrigatório |
-| … +4415 linhas — lista completa em `context.json` | | |
+| … +4419 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -855,6 +855,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | trg_engraving_rule_historico | AFTER INSERT OR UPDATE | `engraving_supply_rules` | `fn_engraving_rule_historico` |  |
 | trg_segundo_fator | BEFORE INSERT OR UPDATE | `engraving_supply_rules` | `fn_exige_segundo_fator` |  |
 | trg_quote_items_gravacao | BEFORE INSERT OR UPDATE | `quote_items` | `fn_quote_items_gravacao` |  |
+| trg_segundo_fator | BEFORE UPDATE OF STATUS | `discount_approval_requests` | `fn_exige_segundo_fator` |  |
 | set_magic_up_public_shares_updated_at | BEFORE UPDATE | `archive.magic_up_public_shares` | `set_magic_up_updated_at` |  |
 | set_updated_at_trigger | BEFORE UPDATE | `archive.push_subscriptions` | `set_updated_at` |  |
 | set_updated_at_trigger | BEFORE UPDATE | `archive.user_filter_presets` | `set_updated_at` |  |
@@ -1120,8 +1121,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_collections_updated_at | BEFORE UPDATE | `collections` | `update_updated_at_column` |  |
 | trg_validate_quote_status | BEFORE INSERT OR UPDATE | `quotes` | `validate_status_fields` |  |
 | trg_validate_order_status | BEFORE INSERT OR UPDATE | `orders` | `validate_status_fields` |  |
-| trg_validate_kit_status | BEFORE INSERT OR UPDATE | `custom_kits` | `validate_status_fields` |  |
-| … +216 linhas — lista completa em `context.json` | | | | |
+| … +217 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1140,6 +1140,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_quote_items_gravacao` | Diga por que a gravação não será a do fornecedor. | `supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql` |
 | `fn_quote_items_gravacao` | Item digitado à mão não tem gravação do fornecedor. | `supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql` |
 | `fn_quote_items_gravacao` | O preço de "%" com esta gravação é %. Atualize o item antes de salvar. | `supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql` |
+| `fn_exige_segundo_fator` | Confirme o segundo fator para continuar. | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql` |
+| `fn_quote_itens_a_conferir` | Orçamento não encontrado ou fora do seu acesso. | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql` |
+| `fn_dar_motivos` | Este orçamento não precisa de aprovação. | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql` |
 | `calculate_personalization_price` | Tecnica nao disponivel para este produto | `supabase/migrations/20250103070000_complete_catalog_structure.sql` |
 | `charge_credits_for_job` | Saldo insuficiente. Necessário: R$ %, Disponível: R$ % | `supabase/migrations/20250103090000_mockup_ai_complete.sql` |
 | `prevent_role_self_update` | Only admins can change roles | `supabase/migrations/20260326193116_2c55f931-6722-4778-bff4-71f5b4c39752.sql` |
@@ -1424,10 +1427,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_duplicate_v2` | magazine_edit_conflict | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_import_local_v2` | magazine_auth_required | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_import_local_v2` | magazine_import_idempotency_key_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_import_local_v2` | magazine_import_payload_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_import_local_v2` | magazine_import_idempotency_ambiguous | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| `magazine_import_local_v2` | magazine_import_idempotency_key_reused | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +429 linhas — lista completa em `context.json` | | |
+| … +432 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -7727,6 +7727,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `publish(` | `src/pages/magazine/useMagazineEditor.ts` |
 | `.add('ring-2'` | `src/pages/mockups/MockupGenerator.tsx` |
 | `publish(` | `src/services/magazineService.ts` |
+| `notify_discount_approval_request` | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql` |
+| `notify_discount_approval_request` | `supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql` |
 | `notify` | `supabase/functions/_shared/edge-authz-manifest.ts` |
 | `notifyAdmins` | `supabase/functions/connections-health-check/index.ts` |
 | `enqueue(` | `supabase/functions/mcp-server/request_scope_test.ts` |
@@ -8090,4 +8092,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1816 linhas — lista completa em `context.json` | |
+| … +1817 linhas — lista completa em `context.json` | |

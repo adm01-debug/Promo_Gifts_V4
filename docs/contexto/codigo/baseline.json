@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1dd31f2942fe897d5de634e36e4af7c14b46d431",
+  "commit": "cd4bb4a2f9e3a96ea39cfa565b913a3bc1574f6c",
   "branch": "main",
-  "data_commit": "2026-12-31T07:19:34-03:00",
+  "data_commit": "2026-12-31T07:47:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cd4bb4a2",
+    "data": "2026-12-31",
+    "assunto": "chore(db): arquiva as duas migrations do lote 2 que mudam hash e trancam pessoas (#6175)"
+   },
    {
     "sha": "1dd31f29",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "7cb55275",
     "data": "2026-12-30",
     "assunto": "fix(typecheck): devolve o schema gerado a types.ts para o Gate 1 voltar a passar (#6142)"
-   },
-   {
-    "sha": "0fb8e1cb",
-    "data": "2026-12-30",
-    "assunto": "fix(deps): minimatch 11.0.31 fecha o advisory que derrubava o Gate 0.5 (#6143)"
    }
   ],
-  "arquivos_mudados_7d": 837,
+  "arquivos_mudados_7d": 842,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "mudancas": 90
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "mudancas": 90
    },
    {
     "arquivo": "package.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13410,
+  "arquivos_total": 13415,
   "arquivos_codigo": 6699,
   "linhas_codigo": 1215078,
   "rotas": 177,
@@ -331,7 +331,7 @@
   "testes": 3219,
   "workflows": 97,
   "scripts": 310,
-  "docs_md": 1763
+  "docs_md": 1764
  },
  "por_pasta": {
   ".github/scripts": {

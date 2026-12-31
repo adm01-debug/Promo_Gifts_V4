@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1dd31f2942fe897d5de634e36e4af7c14b46d431",
+  "sha": "cd4bb4a2f9e3a96ea39cfa565b913a3bc1574f6c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 10:20 UTC",
-  "files_total": 13343,
-  "code_files": 11009,
-  "code_lines": 1574290
+  "generated_at": "2026-12-31 10:49 UTC",
+  "files_total": 13348,
+  "code_files": 11013,
+  "code_lines": 1575517
  },
  "version": "1.3.2",
- "facts_hash": "210cd8b27593aee6",
+ "facts_hash": "334b66f06e53f152",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4313,
+   ".sql": 4317,
    ".ts": 3739,
    ".tsx": 2446,
    ".mjs": 478,
@@ -43814,6 +43814,37 @@
     "comment": "",
     "origin": "migration"
    },
+   "quote_price_checks": {
+    "columns": [
+     {
+      "name": "quote_id",
+      "type": "uuid primary key references public.quotes(id) on delete cascade",
+      "fk": "quotes.id on delete cascade",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+     },
+     {
+      "name": "snapshot_hash",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+     },
+     {
+      "name": "by_management",
+      "type": "boolean not null default false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+     }
+    ],
+    "constraints": [
+     "checked_at timestamptz not null default now()"
+    ],
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+    "comment": "Conteudo do orcamento que ja passou na conferencia de preco ao finalizar.",
+    "origin": "migration"
+   },
    "entity_versions": {
     "columns": [
      {
@@ -51364,16 +51395,6 @@
     "src": "recovery/full-public-schema.sql"
    },
    {
-    "name": "dar_insert_scope",
-    "table": "discount_approval_requests",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "((seller_id = auth.uid()) OR public.can_view_all_sales())",
-    "src": "recovery/full-public-schema.sql"
-   },
-   {
     "name": "dar_select_scope",
     "table": "discount_approval_requests",
     "cmd": "SELECT",
@@ -51772,6 +51793,16 @@
     "using": "public.is_admin((select auth.uid()))",
     "check": "",
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "dar_insert_scope",
+    "table": "discount_approval_requests",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "seller_id = (select auth.uid())",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql"
    },
    {
     "name": "Public can view reactions for public collections",
@@ -60390,6 +60421,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_segundo_fator",
+    "when": "BEFORE UPDATE OF STATUS",
+    "table": "discount_approval_requests",
+    "function": "fn_exige_segundo_fator",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
    },
    {
     "name": "set_magic_up_public_shares_updated_at",
@@ -72287,28 +72327,50 @@
     "raises": [],
     "tables": []
    },
-   "fn_quote_motivos_de_aprovacao": {
-    "args": "p_quote_id uuid",
-    "returns": "text[]",
+   "fn_exige_segundo_fator": {
+    "args": "",
+    "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_regras public.quote_commercial_rules%rowtype; v_motivos text[] := '{}'; v_codigo text; v_area uuid; v_preco jsonb; r record; begin select * into v_regras from public.quote_commercial_rules limit 1; select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}') into v_motivos from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x join public.quote_items i on i.id = x.item_id where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao'; for r in select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_cou …",
-    "raises": [],
+    "body": "begin if not public.require_mfa_for_role() then raise exception 'Confirme o segundo fator para continuar.' using errcode = '42501', hint = 'segundo_fator'; end if; return null; end;",
+    "raises": [
+     "Confirme o segundo fator para continuar."
+    ],
+    "tables": []
+   },
+   "request_discount_approval_transactional": {
+    "args": "_quote_id uuid, _seller_notes text DEFAULT NULL::text",
+    "returns": "discount_approval_requests",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261207160000_reforca_alcada_desconto_no_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _responsible_id uuid; _q public.quotes; _max_allowed numeric; _snapshot text; _existing public.discount_approval_requests; _result public.discount_approval_requests; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória.' USING ERRCODE = '42501'; END IF; SELECT * INTO _q FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado.' USING ERRCODE = 'P0002'; END IF; IF _q.seller_id IS DISTINCT FROM _uid AND _q.created_by IS DISTINCT FROM _uid THEN RAISE EXCEPTION 'Somente o vendedor responsável ou criador pode solicitar aprovação.' USING ERRCODE = '42501'; END IF; IF _q.status NOT IN ('draft', ' …",
+    "raises": [
+     "Autenticação obrigatória.",
+     "Orçamento não encontrado.",
+     "Somente o vendedor responsável ou criador pode solicitar aprovação.",
+     "Status do orçamento não permite solicitar aprovação: %",
+     "Orçamento sem vendedor responsável.",
+     "Vendedor responsável sem limite de desconto cadastrado.",
+     "O desconto real não excede a alçada do vendedor responsável.",
+     "Já existe solicitação pendente para outro snapshot/percentual/vendedor."
+    ],
     "tables": [
-     "fn_quote_itens_fora_do_catalogo",
-     "nullif",
-     "print_area_techniques",
-     "quote_commercial_rules",
-     "quote_item_personalizations",
-     "quote_items",
-     "tabela_preco_gravacao_oficial",
-     "unnest",
-     "v_area",
-     "v_codigo",
-     "v_motivos",
-     "v_regras"
+     "_existing",
+     "_max_allowed",
+     "_q",
+     "_responsible_id",
+     "_result",
+     "_snapshot",
+     "_uid",
+     "admin_audit_log",
+     "discount_approval_requests",
+     "quote_history",
+     "quotes",
+     "seller_discount_limits"
     ]
    },
    "update_saved_filters_updated_at": {
@@ -83276,39 +83338,6 @@
      "tags",
      "tech_filter",
      "v_category_uuid"
-    ]
-   },
-   "request_discount_approval_transactional": {
-    "args": "_quote_id uuid, _seller_notes text DEFAULT NULL::text",
-    "returns": "discount_approval_requests",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261207160000_reforca_alcada_desconto_no_servidor.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _uid uuid := auth.uid(); _responsible_id uuid; _q public.quotes; _max_allowed numeric; _snapshot text; _existing public.discount_approval_requests; _result public.discount_approval_requests; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória.' USING ERRCODE = '42501'; END IF; SELECT * INTO _q FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado.' USING ERRCODE = 'P0002'; END IF; IF _q.seller_id IS DISTINCT FROM _uid AND _q.created_by IS DISTINCT FROM _uid THEN RAISE EXCEPTION 'Somente o vendedor responsável ou criador pode solicitar aprovação.' USING ERRCODE = '42501'; END IF; IF _q.status NOT IN ('draft', ' …",
-    "raises": [
-     "Autenticação obrigatória.",
-     "Orçamento não encontrado.",
-     "Somente o vendedor responsável ou criador pode solicitar aprovação.",
-     "Status do orçamento não permite solicitar aprovação: %",
-     "Orçamento sem vendedor responsável.",
-     "Vendedor responsável sem limite de desconto cadastrado.",
-     "O desconto real não excede a alçada do vendedor responsável.",
-     "Já existe solicitação pendente para outro snapshot/percentual/vendedor."
-    ],
-    "tables": [
-     "_existing",
-     "_max_allowed",
-     "_q",
-     "_responsible_id",
-     "_result",
-     "_snapshot",
-     "_uid",
-     "admin_audit_log",
-     "discount_approval_requests",
-     "quote_history",
-     "quotes",
-     "seller_discount_limits"
     ]
    },
    "update_quote_with_discount_approval_transactional": {
@@ -105177,6 +105206,10 @@
    "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
    "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
    "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+   "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql",
+   "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
+   "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+   "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
    "supabase/baseline/20270102145000_baseline_schema.sql",
    "supabase/cron/cron-config.sql",
    "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -109816,6 +109849,7 @@
    "engraving_supply_settings": "enabled",
    "engraving_supply_rules": "enabled",
    "engraving_supply_rules_history": "enabled",
+   "quote_price_checks": "enabled",
    "entity_versions": "enabled",
    "bitrix_clients": "enabled",
    "bitrix_deals": "enabled",
@@ -124631,6 +124665,134 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "require_mfa_for_role",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "require_mfa_for_role",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_exige_segundo_fator",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_price_checks",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "quote_price_checks",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_marcar_conferido",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_texto_sem_enfeite",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_texto_sem_enfeite",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_itens_fora_do_catalogo",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_itens_a_conferir",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_itens_a_conferir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_menor_preco_de_gravacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_motivos_de_aprovacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_motivos_texto",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_motivos_texto",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_dar_motivos",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
    },
    {
     "kind": "revoke",
@@ -177956,6 +178118,21 @@
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
    },
    {
+    "function": "fn_exige_segundo_fator",
+    "msg": "Confirme o segundo fator para continuar.",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "function": "fn_quote_itens_a_conferir",
+    "msg": "Orçamento não encontrado ou fora do seu acesso.",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "function": "fn_dar_motivos",
+    "msg": "Este orçamento não precisa de aprovação.",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
     "function": "calculate_personalization_price",
     "msg": "Tecnica nao disponivel para este produto",
     "src": "supabase/migrations/20250103070000_complete_catalog_structure.sql"
@@ -183430,6 +183607,11 @@
    "table:engraving_supply_rules": "Quando o fornecedor entrega o produto ja gravado. Vence a regra mais especifica: produto e tecnica, produto, grupo e tecnica, grupo, fornecedor e tecnica, fornecedor.",
    "column:quote_items.engraving_terms": "O que o fornecedor grava neste item, guardado na hora: tecnicas aceitas, limites e prazo dele. A regra pode mudar depois; o item nao.",
    "column:quote_item_personalizations.supplier_engraved": "Esta gravacao ja vem do fornecedor (gravacao_externa no kit de eventos).",
+   "column:quote_commercial_rules.manual_item_mode": "Item digitado a mao: livre, ou pede_aprovacao para finalizar.",
+   "column:quote_commercial_rules.catalog_name_mode": "Item do catalogo com nome ou codigo diferente: livre, ou pede_aprovacao para finalizar.",
+   "column:quote_commercial_rules.engraving_price_mode": "Gravacao de graca, fora da tabela ou abaixo do menor preco dela: livre, ou pede_aprovacao para finalizar.",
+   "table:quote_price_checks": "Conteudo do orcamento que ja passou na conferencia de preco ao finalizar.",
+   "column:discount_approval_requests.reasons": "Por que o pedido existe, alem do desconto: item_manual, item_diferente_do_catalogo, gravacao_sem_custo, gravacao_fora_da_tabela, gravacao_abaixo_da_tabela.",
    "column:saved_filters.entity_type": "Tipo de entidade (ex: produtos, pedidos, colaboradores)",
    "column:saved_filters.filters": "Configuração do filtro em JSON",
    "column:saved_filters.is_default": "Se true, este filtro é aplicado automaticamente ao abrir a página",
@@ -199301,8 +199483,8 @@
   },
   {
    "module": "supabase/arquivo",
-   "files": 5,
-   "lines": 2469,
+   "files": 9,
+   "lines": 3696,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -199313,7 +199495,11 @@
     "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
     "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
     "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
-    "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+    "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql",
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+    "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql"
    ]
   },
   {
@@ -208148,7 +208334,8 @@
     "produto_ramo_atividade"
    ],
    "quotes": [
-    "quote_versions"
+    "quote_versions",
+    "quote_price_checks"
    ],
    "ramo_atividade": [
     "ramo_atividade_filho",
@@ -208537,6 +208724,7 @@
    "quote_approval_tokens",
    "quote_drafts",
    "quote_number_counters",
+   "quote_price_checks",
    "quote_versions",
    "ramo_atividade",
    "ramo_atividade_filho",
@@ -229515,6 +229703,10 @@
    },
    {
     "file": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "text": "into v_regras from public.quote_commercial_rules limit 1;"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
     "text": "into v_regras from public.quote_commercial_rules limit 1;"
    },
    {
@@ -252166,6 +252358,26 @@
     "table": "engraving_supply_rules_history",
     "column": "new_data",
     "rule": "obrigatório"
+   },
+   {
+    "table": "quote_price_checks",
+    "column": "quote_id",
+    "rule": "PK; FK → quotes.id on delete cascade"
+   },
+   {
+    "table": "quote_price_checks",
+    "column": "snapshot_hash",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "quote_price_checks",
+    "column": "by_management",
+    "rule": "default false"
+   },
+   {
+    "table": "quote_price_checks",
+    "column": "(tabela)",
+    "rule": "checked_at timestamptz not null default now()"
    },
    {
     "table": "entity_versions",
@@ -394976,6 +395188,14 @@
     "call": "publish("
    },
    {
+    "file": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+    "call": "notify_discount_approval_request"
+   },
+   {
+    "file": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
+    "call": "notify_discount_approval_request"
+   },
+   {
     "file": "supabase/functions/_shared/edge-authz-manifest.ts",
     "call": "notify"
    },
@@ -396660,16 +396880,6 @@
     "src": "recovery/full-public-schema.sql"
    },
    {
-    "name": "dar_insert_scope",
-    "table": "discount_approval_requests",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "((seller_id = auth.uid()) OR public.can_view_all_sales())",
-    "src": "recovery/full-public-schema.sql"
-   },
-   {
     "name": "dar_select_scope",
     "table": "discount_approval_requests",
     "cmd": "SELECT",
@@ -397068,6 +397278,16 @@
     "using": "public.is_admin((select auth.uid()))",
     "check": "",
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "dar_insert_scope",
+    "table": "discount_approval_requests",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "seller_id = (select auth.uid())",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql"
    },
    {
     "name": "Public can view reactions for public collections",
@@ -405686,6 +405906,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "name": "trg_segundo_fator",
+    "when": "BEFORE UPDATE OF STATUS",
+    "table": "discount_approval_requests",
+    "function": "fn_exige_segundo_fator",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
    },
    {
     "name": "set_magic_up_public_shares_updated_at",
@@ -417583,28 +417812,50 @@
     "raises": [],
     "tables": []
    },
-   "fn_quote_motivos_de_aprovacao": {
-    "args": "p_quote_id uuid",
-    "returns": "text[]",
+   "fn_exige_segundo_fator": {
+    "args": "",
+    "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_regras public.quote_commercial_rules%rowtype; v_motivos text[] := '{}'; v_codigo text; v_area uuid; v_preco jsonb; r record; begin select * into v_regras from public.quote_commercial_rules limit 1; select v_motivos || coalesce(array_agg(case when i.product_id is null then 'item_manual' else 'item_diferente_do_catalogo' end), '{}') into v_motivos from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x join public.quote_items i on i.id = x.item_id where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao'; for r in select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_cou …",
-    "raises": [],
+    "body": "begin if not public.require_mfa_for_role() then raise exception 'Confirme o segundo fator para continuar.' using errcode = '42501', hint = 'segundo_fator'; end if; return null; end;",
+    "raises": [
+     "Confirme o segundo fator para continuar."
+    ],
+    "tables": []
+   },
+   "request_discount_approval_transactional": {
+    "args": "_quote_id uuid, _seller_notes text DEFAULT NULL::text",
+    "returns": "discount_approval_requests",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261207160000_reforca_alcada_desconto_no_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _responsible_id uuid; _q public.quotes; _max_allowed numeric; _snapshot text; _existing public.discount_approval_requests; _result public.discount_approval_requests; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória.' USING ERRCODE = '42501'; END IF; SELECT * INTO _q FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado.' USING ERRCODE = 'P0002'; END IF; IF _q.seller_id IS DISTINCT FROM _uid AND _q.created_by IS DISTINCT FROM _uid THEN RAISE EXCEPTION 'Somente o vendedor responsável ou criador pode solicitar aprovação.' USING ERRCODE = '42501'; END IF; IF _q.status NOT IN ('draft', ' …",
+    "raises": [
+     "Autenticação obrigatória.",
+     "Orçamento não encontrado.",
+     "Somente o vendedor responsável ou criador pode solicitar aprovação.",
+     "Status do orçamento não permite solicitar aprovação: %",
+     "Orçamento sem vendedor responsável.",
+     "Vendedor responsável sem limite de desconto cadastrado.",
+     "O desconto real não excede a alçada do vendedor responsável.",
+     "Já existe solicitação pendente para outro snapshot/percentual/vendedor."
+    ],
     "tables": [
-     "fn_quote_itens_fora_do_catalogo",
-     "nullif",
-     "print_area_techniques",
-     "quote_commercial_rules",
-     "quote_item_personalizations",
-     "quote_items",
-     "tabela_preco_gravacao_oficial",
-     "unnest",
-     "v_area",
-     "v_codigo",
-     "v_motivos",
-     "v_regras"
+     "_existing",
+     "_max_allowed",
+     "_q",
+     "_responsible_id",
+     "_result",
+     "_snapshot",
+     "_uid",
+     "admin_audit_log",
+     "discount_approval_requests",
+     "quote_history",
+     "quotes",
+     "seller_discount_limits"
     ]
    },
    "update_saved_filters_updated_at": {
@@ -428574,39 +428825,6 @@
      "v_category_uuid"
     ]
    },
-   "request_discount_approval_transactional": {
-    "args": "_quote_id uuid, _seller_notes text DEFAULT NULL::text",
-    "returns": "discount_approval_requests",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261207160000_reforca_alcada_desconto_no_servidor.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _uid uuid := auth.uid(); _responsible_id uuid; _q public.quotes; _max_allowed numeric; _snapshot text; _existing public.discount_approval_requests; _result public.discount_approval_requests; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória.' USING ERRCODE = '42501'; END IF; SELECT * INTO _q FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado.' USING ERRCODE = 'P0002'; END IF; IF _q.seller_id IS DISTINCT FROM _uid AND _q.created_by IS DISTINCT FROM _uid THEN RAISE EXCEPTION 'Somente o vendedor responsável ou criador pode solicitar aprovação.' USING ERRCODE = '42501'; END IF; IF _q.status NOT IN ('draft', ' …",
-    "raises": [
-     "Autenticação obrigatória.",
-     "Orçamento não encontrado.",
-     "Somente o vendedor responsável ou criador pode solicitar aprovação.",
-     "Status do orçamento não permite solicitar aprovação: %",
-     "Orçamento sem vendedor responsável.",
-     "Vendedor responsável sem limite de desconto cadastrado.",
-     "O desconto real não excede a alçada do vendedor responsável.",
-     "Já existe solicitação pendente para outro snapshot/percentual/vendedor."
-    ],
-    "tables": [
-     "_existing",
-     "_max_allowed",
-     "_q",
-     "_responsible_id",
-     "_result",
-     "_snapshot",
-     "_uid",
-     "admin_audit_log",
-     "discount_approval_requests",
-     "quote_history",
-     "quotes",
-     "seller_discount_limits"
-    ]
-   },
    "update_quote_with_discount_approval_transactional": {
     "args": "\"_quote_id\" \"uuid\", \"_quote_patch\" \"jsonb\", \"_items\" \"jsonb\", \"_expected_version\" integer DEFAULT NULL::integer, \"_seller_notes\" \"text\" DEFAULT NULL::\"text\"",
     "returns": "?",
@@ -432436,6 +432654,21 @@
     "function": "fn_quote_items_gravacao",
     "msg": "O preço de \"%\" com esta gravação é %. Atualize o item antes de salvar.",
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "function": "fn_exige_segundo_fator",
+    "msg": "Confirme o segundo fator para continuar.",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "function": "fn_quote_itens_a_conferir",
+    "msg": "Orçamento não encontrado ou fora do seu acesso.",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "function": "fn_dar_motivos",
+    "msg": "Este orçamento não precisa de aprovação.",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
    },
    {
     "function": "calculate_personalization_price",
@@ -443728,7 +443961,7 @@
      "authenticated: requesting_user_id = auth.uid()"
     ],
     "INSERT": [
-     "authenticated: ((seller_id = auth.uid()) OR public.can_view_all_sales())",
+     "authenticated: seller_id = (select auth.uid())",
      "authenticated: requesting_user_id = auth.uid()"
     ],
     "UPDATE": [
@@ -446219,6 +446452,13 @@
     ]
    },
    "quote_number_counters": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "quote_price_checks": {
     "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
@@ -449073,6 +449313,9 @@
    "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
    "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
    "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
+   "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
+   "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+   "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
    "supabase/cron/cron-config.sql",
    "supabase/functions/_shared/ai-router/index.ts",
    "supabase/functions/_shared/ai-usage.ts",
@@ -450342,6 +450585,7 @@
    "fn_enrich_pen_categories",
    "fn_enrich_properties_batch",
    "fn_ensure_seller_discount_limit",
+   "fn_exige_segundo_fator",
    "fn_expire_novelties",
    "fn_expire_novelties_with_stats",
    "fn_expire_overdue_quotes",
@@ -450466,7 +450710,6 @@
    "fn_quote_children_enforce_parent_immutability",
    "fn_quote_items_catalog_price",
    "fn_quote_items_gravacao",
-   "fn_quote_motivos_de_aprovacao",
    "fn_quotes_enforce_immutability",
    "fn_quotes_recalc_subtotal_from_items",
    "fn_quotes_validate_discount",
@@ -465639,6 +465882,134 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "require_mfa_for_role",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "require_mfa_for_role",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_exige_segundo_fator",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_price_checks",
+    "objkind": "table",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "quote_price_checks",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_marcar_conferido",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_texto_sem_enfeite",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_texto_sem_enfeite",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_itens_fora_do_catalogo",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_itens_a_conferir",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_itens_a_conferir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_menor_preco_de_gravacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_motivos_de_aprovacao",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_motivos_texto",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_motivos_texto",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_dar_motivos",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql"
    },
    {
     "kind": "revoke",
@@ -521243,6 +521614,7 @@
     "updated_by"
    ],
    "engraving_supply_rules_history": [],
+   "quote_price_checks": [],
    "entity_versions": [],
    "user_sessions": [],
    "product_reviews": [
@@ -526155,7 +526527,7 @@
    "`quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "162/614 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
+   "162/615 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -643744,6 +644116,34 @@
    ],
    "uses_service_role": true
   },
+  "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql",
+   "lines": 41
+  },
+  "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
+   "lines": 79,
+   "uses_service_role": true
+  },
+  "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+   "lines": 703,
+   "rule_comments": [
+    "into v_regras from public.quote_commercial_rules limit 1;"
+   ],
+   "side_effects": [
+    "notify_discount_approval_request"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql": {
+   "path": "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
+   "lines": 404,
+   "side_effects": [
+    "notify_discount_approval_request"
+   ],
+   "uses_service_role": true
+  },
   "supabase/cron/cron-config.sql": {
    "path": "supabase/cron/cron-config.sql",
    "lines": 127,
@@ -703290,10 +703690,23 @@
   }
  },
  "git": {
-  "sha": "1dd31f2942fe897d5de634e36e4af7c14b46d431",
+  "sha": "cd4bb4a2f9e3a96ea39cfa565b913a3bc1574f6c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cd4bb4a",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(db): arquiva as duas migrations do lote 2 que mudam hash e trancam pessoas (#6175)",
+    "files": [
+     "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_rollback.sql",
+     "supabase/arquivo/banco-orcamento-lote2-20261231/20270103211000_segundo_fator_nas_acoes_sensiveis.sql",
+     "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_preco_livre_pede_aprovacao.sql",
+     "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
+     "supabase/arquivo/banco-orcamento-lote2-20261231/LEIA.md"
+    ]
+   },
    {
     "sha": "1dd31f2",
     "date": "2026-12-31",
@@ -703820,15 +704233,6 @@
      "tests/edge-functions/live/descriptors.ts",
      "tests/hooks/useQuoteFunnel.test.ts",
      "tests/types/quote-types.test.ts"
-    ]
-   },
-   {
-    "sha": "8959224",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(ci): re-semeia a linha-sentinela da esteira no replay do drift (#6132)",
-    "files": [
-     "scripts/drift-baseline.mjs"
     ]
    }
   ],
