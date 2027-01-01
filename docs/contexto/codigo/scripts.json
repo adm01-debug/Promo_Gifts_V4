@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 310,
+ "total": 311,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -2187,9 +2187,18 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/e2e-lab-seed.sql",
+   "descricao": null,
+   "linhas": 50,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": true
+  },
+  {
    "arquivo": "scripts/e2e-mock-auth-setup.mjs",
    "descricao": "* Gera um `e2e/.auth/storageState.json` SINTÉTICO para rodar specs E2E",
-   "linhas": 119,
+   "linhas": 133,
    "env": [
     "E2E_BASE_URL"
    ],

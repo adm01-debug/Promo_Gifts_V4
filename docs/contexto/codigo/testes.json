@@ -5,10 +5,10 @@
   "vitest",
   "playwright"
  ],
- "total": 3226,
+ "total": 3229,
  "por_tipo": {
   "contrato": 83,
-  "e2e": 682,
+  "e2e": 685,
   "pytest": 19,
   "qa": 17,
   "unit": 2425
@@ -20,11 +20,11 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1157
+   "arquivos": 1158
   },
   {
    "padrao": "e2e/",
-   "arquivos": 640
+   "arquivos": 642
   },
   {
    "padrao": "co-localizado (*.test)",
@@ -1083,11 +1083,11 @@
   {
    "arquivo": "e2e/fixtures/test-base.ts",
    "tipo": "e2e",
-   "linhas": 468,
+   "linhas": 500,
    "testa": [
     "src/lib/legal/consent-versions.ts"
    ],
-   "casos": 6
+   "casos": 7
   },
   {
    "arquivo": "e2e/fixtures/test-user.ts",
@@ -2464,7 +2464,7 @@
   {
    "arquivo": "e2e/helpers/auth.ts",
    "tipo": "e2e",
-   "linhas": 396,
+   "linhas": 442,
    "testa": [],
    "casos": 5
   },
@@ -2641,7 +2641,7 @@
   {
    "arquivo": "e2e/helpers/mock-auth.ts",
    "tipo": "e2e",
-   "linhas": 125,
+   "linhas": 192,
    "testa": [],
    "casos": 0
   },
@@ -2791,6 +2791,20 @@
    "linhas": 122,
    "testa": [],
    "casos": 6
+  },
+  {
+   "arquivo": "e2e/mock-network-isolation-guard.spec.ts",
+   "tipo": "e2e",
+   "linhas": 18,
+   "testa": [],
+   "casos": 2
+  },
+  {
+   "arquivo": "e2e/mock-network-isolation.spec.ts",
+   "tipo": "e2e",
+   "linhas": 41,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "e2e/mockup-generate.spec.ts",
@@ -4239,6 +4253,13 @@
    "linhas": 84,
    "testa": [],
    "casos": 4
+  },
+  {
+   "arquivo": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+   "tipo": "e2e",
+   "linhas": 61,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "e2e/scripts/detect-flaky.mjs",

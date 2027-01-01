@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "29e4ced008ee9703529acfa83c5f0c007500947d",
+  "commit": "61c01ae460d7edb3712f95dfdafb003aa7cb17ee",
   "branch": "main",
-  "data_commit": "2027-01-01T08:25:54-03:00",
+  "data_commit": "2027-01-01T13:14:06-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "61c01ae4",
+    "data": "2027-01-01",
+    "assunto": "test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)"
+   },
    {
     "sha": "29e4ced0",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "67c3b7b2",
     "data": "2026-12-31",
     "assunto": "feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)"
-   },
-   {
-    "sha": "17ba768a",
-    "data": "2026-12-31",
-    "assunto": "fix(tests): remove as duas copias duplicadas do teste de validade do orcamento (#6170)"
    }
   ],
-  "arquivos_mudados_7d": 920,
+  "arquivos_mudados_7d": 913,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 79
+    "mudancas": 78
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13475,
-  "arquivos_codigo": 6740,
-  "linhas_codigo": 1218027,
+  "arquivos_total": 13479,
+  "arquivos_codigo": 6743,
+  "linhas_codigo": 1218306,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,9 +328,9 @@
   "tabelas": 660,
   "migrations": 3495,
   "cron_jobs": 195,
-  "testes": 3226,
+  "testes": 3229,
   "workflows": 97,
-  "scripts": 310,
+  "scripts": 311,
   "docs_md": 1767
  },
  "por_pasta": {
@@ -560,7 +560,7 @@
   },
   "e2e/fixtures": {
    "arquivos": 10,
-   "linhas": 1637
+   "linhas": 1669
   },
   "e2e/flows": {
    "arquivos": 186,
@@ -584,7 +584,7 @@
   },
   "e2e/helpers": {
    "arquivos": 40,
-   "linhas": 5579
+   "linhas": 5692
   },
   "e2e/initial-load.spec.ts": {
    "arquivos": 1,
@@ -621,6 +621,14 @@
   "e2e/mobile-responsiveness.spec.ts": {
    "arquivos": 1,
    "linhas": 122
+  },
+  "e2e/mock-network-isolation-guard.spec.ts": {
+   "arquivos": 1,
+   "linhas": 18
+  },
+  "e2e/mock-network-isolation.spec.ts": {
+   "arquivos": 1,
+   "linhas": 41
   },
   "e2e/mockup-generate.spec.ts": {
    "arquivos": 1,
@@ -851,8 +859,8 @@
    "linhas": 5074
   },
   "e2e/scripts": {
-   "arquivos": 3,
-   "linhas": 325
+   "arquivos": 4,
+   "linhas": 386
   },
   "e2e/sidebar-logo.spec.ts": {
    "arquivos": 1,
@@ -1604,7 +1612,7 @@
   },
   "scripts/e2e-mock-auth-setup.mjs": {
    "arquivos": 1,
-   "linhas": 119
+   "linhas": 133
   },
   "scripts/e2e-smoke-coverage-doc.mjs": {
    "arquivos": 1,
@@ -3528,7 +3536,9 @@
    "TrendsPage",
    "UnsavedChangesDialog"
   ],
-  "scripts_orfaos": [],
+  "scripts_orfaos": [
+   "scripts/e2e-lab-seed.sql"
+  ],
   "env_usadas_nao_declaradas": [
    "CI",
    "DEV",

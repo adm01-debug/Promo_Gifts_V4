@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "29e4ced008ee9703529acfa83c5f0c007500947d",
+  "sha": "61c01ae460d7edb3712f95dfdafb003aa7cb17ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-01 11:27 UTC",
-  "files_total": 13408,
-  "code_files": 11070,
-  "code_lines": 1582379
+  "generated_at": "2027-01-01 16:15 UTC",
+  "files_total": 13412,
+  "code_files": 11074,
+  "code_lines": 1582708
  },
  "version": "1.3.2",
- "facts_hash": "ba4bf621f16d574d",
+ "facts_hash": "82a5d6088332844e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,8 +1215,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4333,
-   ".ts": 3771,
+   ".sql": 4334,
+   ".ts": 3774,
    ".tsx": 2454,
    ".mjs": 478,
    ".py": 35,
@@ -198479,8 +198479,8 @@
   },
   {
    "module": "e2e",
-   "files": 641,
-   "lines": 77991,
+   "files": 644,
+   "lines": 78256,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -198497,7 +198497,7 @@
     "quickview-dataset.ts: FIXTURE_PRODUCT, PRODUCT_DETAIL_ROUTE, PRODUCT_IMAGES_ROUTE, PRODUCT_VARIANTS_ROUTE, PRODUCT_VIDEOS_ROUTE, installQuickViewDataset",
     "selectors.ts: TID, TID_PREFIX, PageSlug, Sel",
     "stock-rupture-fixture.ts: FX_PRODUCTS, FX_VARIANTS, FX_SUPPLIER_SOURCES, installRuptureFixture",
-    "test-base.ts: skipIfQuarantined, E2eResources, test, authSetupProducedNoSession, requireAuth, requireLiveDatabaseAuth",
+    "test-base.ts: skipIfQuarantined, E2eResources, test, authStorageHasSyntheticSession, authSetupProducedNoSession, requireAuth",
     "test-user.ts: getTestUserEmail, getTestUserPassword, getTestPrefix, e2eScope, e2eName, isE2eName",
     "_mocks.ts: mockEdgeFunctionFailure, mockExternalDbOffline, mockCrmBridgeOffline, mockAllEdgeFunctions5xx, mockSessionExpired",
     "analytics.ts: AnalyticsEvent, readAnalyticsEvents, readAnalyticsEventNames, resetAnalyticsBuffer, assertEventOrder, WaitForEventSequenceOptions",
@@ -198606,6 +198606,8 @@
     "e2e/market-intelligence-tooltips.spec.ts",
     "e2e/matrix-automated.spec.ts",
     "e2e/mobile-responsiveness.spec.ts",
+    "e2e/mock-network-isolation-guard.spec.ts",
+    "e2e/mock-network-isolation.spec.ts",
     "e2e/mockup-generate.spec.ts",
     "e2e/navigation.spec.ts",
     "e2e/notifications.spec.ts",
@@ -198632,9 +198634,7 @@
     "e2e/product-out-of-stock-carousel.spec.ts",
     "e2e/product-quick-actions.spec.ts",
     "e2e/products-module.spec.ts",
-    "e2e/products-postgrest-load.spec.ts",
-    "e2e/promoflix-player.spec.ts",
-    "e2e/protected-routes.spec.ts"
+    "e2e/products-postgrest-load.spec.ts"
    ]
   },
   {
@@ -198963,8 +198963,8 @@
   },
   {
    "module": "scripts",
-   "files": 327,
-   "lines": 72010,
+   "files": 328,
+   "lines": 72074,
    "tables": [
     "a",
     "b",
@@ -206911,6 +206911,7 @@
     "e2e/flows/06c-kit-box-first-quote.spec.ts"
    ],
    "E2E_BASE_URL": [
+    "e2e/helpers/auth.ts",
     "e2e/helpers/dev-only-route.ts",
     "playwright.config.ts",
     "scripts/e2e-mock-auth-setup.mjs",
@@ -206957,6 +206958,10 @@
     "tests/config/playwright-config-smoke.test.ts",
     "tests/config/playwright-trace-secrets.test.ts"
    ],
+   "E2E_LAB_SUPABASE": [
+    "e2e/helpers/mock-auth.ts",
+    "e2e/scripts/__tests__/mock-production-guard.test.ts"
+   ],
    "E2E_MANAGER_EMAIL": [
     "e2e/helpers/auth.ts"
    ],
@@ -206971,7 +206976,6 @@
     "e2e/flows/23-rocket-animation-snapshot.spec.ts",
     "e2e/flows/26-session-watchdog.spec.ts",
     "e2e/flows/27-logout-flow.spec.ts",
-    "e2e/helpers/auth.ts",
     "e2e/helpers/mock-auth.ts",
     "e2e/helpers/quotes-status-seed.ts",
     "e2e/product-card-click.spec.ts",
@@ -216316,6 +216320,10 @@
    {
     "file": "e2e/helpers/magazine-cleanup.ts",
     "msg": "[magazine-cleanup] não excluiu a revista ${magazineId}: ${lastError}"
+   },
+   {
+    "file": "e2e/helpers/mock-auth.ts",
+    "msg": "[E193] ${violations.length} requisi??o(?es) ao Supabase de produ??o em E2E_MOCK_AUTH: "
    },
    {
     "file": "e2e/helpers/nav.ts",
@@ -286467,6 +286475,22 @@
     "name": "cards de produto têm tamanho mínimo tocável (44px)"
    },
    {
+    "file": "e2e/mock-network-isolation-guard.spec.ts",
+    "name": "E193 guarda anti-producao (fixture auto) @e193"
+   },
+   {
+    "file": "e2e/mock-network-isolation-guard.spec.ts",
+    "name": "a fixture registra a violacao e falha o teste ao final"
+   },
+   {
+    "file": "e2e/mock-network-isolation.spec.ts",
+    "name": "E193 guarda anti-producao @e193"
+   },
+   {
+    "file": "e2e/mock-network-isolation.spec.ts",
+    "name": "requisicao forcada ao Supabase de producao e bloqueada"
+   },
+   {
     "file": "e2e/mockup-generate.spec.ts",
     "name": "Mockup Generator"
    },
@@ -293909,6 +293933,30 @@
    {
     "file": "e2e/scripts/__tests__/generate-fixtures.test.ts",
     "name": "deve processar corretamente rotas com múltiplos parâmetros"
+   },
+   {
+    "file": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    "name": "e2e mock ? producao bloqueada"
+   },
+   {
+    "file": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    "name": "reconhece o host de producao do catalogo"
+   },
+   {
+    "file": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    "name": "nao bloqueia o laboratorio local"
+   },
+   {
+    "file": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    "name": "falha o teste quando houve trafego para producao"
+   },
+   {
+    "file": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    "name": "fixture liga a guarda e verifica as violacoes no fim do teste"
+   },
+   {
+    "file": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    "name": "guarda so liga quando a aplicacao aponta para o Supabase local"
    },
    {
     "file": "e2e/ui/alert-dialog-visual.spec.ts",
@@ -531509,6 +531557,32 @@
     "cards de produto têm tamanho mínimo tocável (44px)"
    ]
   },
+  "e2e/mock-network-isolation-guard.spec.ts": {
+   "path": "e2e/mock-network-isolation-guard.spec.ts",
+   "lines": 18,
+   "is_test": true,
+   "rule_comments": [
+    "${PRODUCTION_HOSTS[0]}/rest/v1/products?select=id&limit=1`;"
+   ],
+   "doc": "E193 - prova de que a fixture auto derruba o teste quando o host de producao e tocado (o afterEach chama assertNoProductionTraffic).",
+   "tests": [
+    "E193 guarda anti-producao (fixture auto) @e193",
+    "a fixture registra a violacao e falha o teste ao final"
+   ]
+  },
+  "e2e/mock-network-isolation.spec.ts": {
+   "path": "e2e/mock-network-isolation.spec.ts",
+   "lines": 41,
+   "is_test": true,
+   "rule_comments": [
+    "${PRODUCTION_HOST}/rest/v1/products?select=id&limit=1`;"
+   ],
+   "doc": "E193 - prova negativa da guarda anti-producao. Em E2E_MOCK_AUTH=1, toda requisicao para o Supabase de producao precisa ser abortada no navegador e derrubar o teste. Este spec forca a chamada e prova que ela nao alcanca a rede. O bloqueio e provado aqui com a fixture auto (que derruba o teste ao fina …",
+   "tests": [
+    "E193 guarda anti-producao @e193",
+    "requisicao forcada ao Supabase de producao e bloqueada"
+   ]
+  },
   "e2e/mockup-generate.spec.ts": {
    "path": "e2e/mockup-generate.spec.ts",
    "lines": 24,
@@ -534760,11 +534834,12 @@
   },
   "e2e/fixtures/test-base.ts": {
    "path": "e2e/fixtures/test-base.ts",
-   "lines": 468,
+   "lines": 500,
    "exports": [
     "function skipIfQuarantined",
     "interface E2eResources",
     "const test",
+    "function authStorageHasSyntheticSession",
     "function authSetupProducedNoSession",
     "function requireAuth",
     "function requireLiveDatabaseAuth",
@@ -539172,7 +539247,7 @@
   },
   "e2e/helpers/auth.ts": {
    "path": "e2e/helpers/auth.ts",
-   "lines": 396,
+   "lines": 442,
    "exports": [
     "interface LoginCreds",
     "type Role",
@@ -539188,11 +539263,11 @@
     "CI",
     "E2E_ADMIN_EMAIL",
     "E2E_ADMIN_PASSWORD",
+    "E2E_BASE_URL",
     "E2E_DEV_EMAIL",
     "E2E_DEV_PASSWORD",
     "E2E_MANAGER_EMAIL",
     "E2E_MANAGER_PASSWORD",
-    "E2E_MOCK_AUTH",
     "E2E_SELLER_EMAIL",
     "E2E_SELLER_PASSWORD",
     "E2E_USER_EMAIL",
@@ -539766,13 +539841,22 @@
   },
   "e2e/helpers/mock-auth.ts": {
    "path": "e2e/helpers/mock-auth.ts",
-   "lines": 125,
+   "lines": 192,
    "exports": [
+    "const PRODUCTION_HOSTS",
+    "function isLaboratory",
+    "function isProductionUrl",
+    "function installProductionGuard",
+    "function assertNoProductionTraffic",
     "function isMockAuthEnabled",
     "function installMockAuth"
    ],
    "env": [
+    "E2E_LAB_SUPABASE",
     "E2E_MOCK_AUTH"
+   ],
+   "errors": [
+    "[E193] ${violations.length} requisi??o(?es) ao Supabase de produ??o em E2E_MOCK_AUTH: "
    ],
    "params": [
     {
@@ -542387,6 +542471,23 @@
     "não deve conter URLs duplicadas dentro do mesmo papel",
     "deve garantir que todas as URLs começam com ",
     "deve processar corretamente rotas com múltiplos parâmetros"
+   ]
+  },
+  "e2e/scripts/__tests__/mock-production-guard.test.ts": {
+   "path": "e2e/scripts/__tests__/mock-production-guard.test.ts",
+   "lines": 61,
+   "is_test": true,
+   "env": [
+    "E2E_LAB_SUPABASE"
+   ],
+   "doc": "E193 ? guarda anti-producao do e2e mock. O modo mock (E2E_MOCK_AUTH=1) nunca pode alcançar o Supabase de producao. Este teste fixa o detector e prova que a fixture liga a guarda e falha o teste quando houve trafego para o host real.",
+   "tests": [
+    "e2e mock ? producao bloqueada",
+    "reconhece o host de producao do catalogo",
+    "nao bloqueia o laboratorio local",
+    "falha o teste quando houve trafego para producao",
+    "fixture liga a guarda e verifica as violacoes no fim do teste",
+    "guarda so liga quando a aplicacao aponta para o Supabase local"
    ]
   },
   "e2e/ui/alert-dialog-visual.spec.ts": {
@@ -555800,9 +555901,13 @@
    ],
    "doc": "!/usr/bin/env node"
   },
+  "scripts/e2e-lab-seed.sql": {
+   "path": "scripts/e2e-lab-seed.sql",
+   "lines": 50
+  },
   "scripts/e2e-mock-auth-setup.mjs": {
    "path": "scripts/e2e-mock-auth-setup.mjs",
-   "lines": 119,
+   "lines": 133,
    "env": [
     "E2E_BASE_URL"
    ],
@@ -707153,10 +707258,26 @@
   }
  },
  "git": {
-  "sha": "29e4ced008ee9703529acfa83c5f0c007500947d",
+  "sha": "61c01ae460d7edb3712f95dfdafb003aa7cb17ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "61c01ae",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)",
+    "files": [
+     "e2e/fixtures/test-base.ts",
+     "e2e/helpers/auth.ts",
+     "e2e/helpers/mock-auth.ts",
+     "e2e/mock-network-isolation-guard.spec.ts",
+     "e2e/mock-network-isolation.spec.ts",
+     "e2e/scripts/__tests__/mock-production-guard.test.ts",
+     "scripts/e2e-lab-seed.sql",
+     "scripts/e2e-mock-auth-setup.mjs"
+    ]
+   },
    {
     "sha": "29e4ced",
     "date": "2027-01-01",
@@ -707545,15 +707666,6 @@
     "files": [
      "supabase/migrations/20261227100000_kit_publico_por_token.sql"
     ]
-   },
-   {
-    "sha": "f0cca6d",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): documenta eventos-inbox e eventos-despachante na allowlist de verify_jwt (#6166)",
-    "files": [
-     ".security/edge-functions-verify-jwt-false-allowlist.json"
-    ]
    }
   ],
   "hot_files": [
@@ -707576,6 +707688,38 @@
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
     2
+   ],
+   [
+    "e2e/fixtures/test-base.ts",
+    1
+   ],
+   [
+    "e2e/helpers/auth.ts",
+    1
+   ],
+   [
+    "e2e/helpers/mock-auth.ts",
+    1
+   ],
+   [
+    "e2e/mock-network-isolation-guard.spec.ts",
+    1
+   ],
+   [
+    "e2e/mock-network-isolation.spec.ts",
+    1
+   ],
+   [
+    "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    1
+   ],
+   [
+    "scripts/e2e-lab-seed.sql",
+    1
+   ],
+   [
+    "scripts/e2e-mock-auth-setup.mjs",
+    1
    ],
    [
     "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
@@ -707603,38 +707747,6 @@
    ],
    [
     "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/mockup/__tests__/mockup-audit.test.ts",
-    1
-   ],
-   [
-    "docs/LGPD.md",
-    1
-   ],
-   [
-    "e2e/flows/35-floating-buttons-stability.spec.ts",
-    1
-   ],
-   [
-    "e2e/flows/p0/critical-audit-validation.spec.ts",
-    1
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "src/components/inventory/risk/RupturePanelEma.tsx",
-    1
-   ],
-   [
-    "src/components/layout/Header.tsx",
-    1
-   ],
-   [
-    "src/components/mobile/SmartMobileNav.tsx",
     1
    ]
   ]
