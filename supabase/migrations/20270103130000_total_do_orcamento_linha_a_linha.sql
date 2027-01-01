@@ -220,8 +220,8 @@ begin
      and personalization_cost is distinct from _custo;
 
   if not found then
-    perform public.fn_quote_recalcular_se_fechou(i.quote_id)
-       from public.quote_items i where i.id = _quote_item_id;
+    perform public.fn_quote_recalcular_se_fechou(q.computed_quote_id)
+       from (select i.quote_id as computed_quote_id from public.quote_items i where i.id = _quote_item_id) q;
   end if;
   return coalesce(new, old);
 end;
@@ -337,7 +337,7 @@ as $$
 declare
   v_acrescimo numeric := least(50, greatest(0, coalesce(new.negotiation_markup_percent, 0)));
   v_desconto  numeric;
-  v_real      numeric;
+  v_real      numeric := null;
   v_itens     numeric;
   v_desconto_linhas numeric;
   v_pct       numeric;
@@ -351,7 +351,7 @@ begin
   v_desconto_linhas := round(coalesce(v_soma.desconto_linhas_apresentado, 0), 2);
 
   if v_itens > 0 and v_soma.subtotal_apresentado = coalesce(new.subtotal, 0) then
-    v_real := v_soma.subtotal_real;
+    v_real := coalesce(v_soma.subtotal_real, 0);
   end if;
   new.real_subtotal := coalesce(v_real, new.real_subtotal, new.subtotal);
 
@@ -409,11 +409,14 @@ begin
       raise exception 'Desconto de % nao permitido: o maximo e 50 por cento.', new.discount_percent
         using errcode = '23514';
     end if;
-    if coalesce(new.discount_percent, 0) > 10 then
+    -- a decisao do gestor (aprovado/recusado) fica gravada; so volta a pending se o desconto subir
+    if coalesce(new.discount_percent, 0) > 10
+       and coalesce(new.discount_approval_status, '') not in ('approved', 'pending', 'rejected')
+       and coalesce(new.discount_percent, 0) > coalesce(old.discount_percent, 0) then
       update public.quotes
          set discount_approval_status = 'pending'
        where id = new.id
-         and coalesce(discount_approval_status, '') not in ('approved', 'pending');
+         and coalesce(discount_approval_status, '') not in ('approved', 'pending', 'rejected');
     end if;
   end if;
   return null;

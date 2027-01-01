@@ -240,9 +240,10 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
     # 6a. anon/authenticated nao executam a soma de itens; service_role executa.
     c = db.conn(True)
     k = c.cursor()
-        has_function_privilege('anon', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE'),
-        has_function_privilege('authenticated', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE'),
-        has_function_privilege('service_role', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE')")
+    k.execute("select "
+        "has_function_privilege('anon', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE'), "
+        "has_function_privilege('authenticated', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE'), "
+        "has_function_privilege('service_role', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE')")
     pa, pb, ps = k.fetchone()
     c.close()
     add('anon e authenticated nao executam fn_quote_somar_itens; service_role executa',
@@ -326,15 +327,15 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
     q_two = '00000000-0000-0000-0000-0000000002f1'
     r = scenario(db, ADMIN, [
         f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total, negotiation_markup_percent) "
-        f"values ('{q_two}', 'ORC-TG', 'Cliente J', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 0, 0, 10)",
+        f"values ('00000000-0000-0000-0000-0000000002f9', 'ORC-TG', 'Cliente J', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 0, 0, 10)",
         "insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal, has_personalization, personalization_cost) "
-        "values ('10000000-0000-0000-0000-0000000002f1', '00000000-0000-0000-0000-0000000002f1', 'Caneca G', 'Azul', 1, 0, 0, true, 20.12)",
+        "values ('10000000-0000-0000-0000-0000000002f1', '00000000-0000-0000-0000-0000000002f9', 'Caneca G', 'Azul', 1, 0, 0, true, 20.12)",
         "insert into public.quote_item_personalizations (quote_item_id, technique_name, total_cost, setup_cost, unit_cost, colors_count, positions_count, area_cm2) "
         "values ('10000000-0000-0000-0000-0000000002f1', 'Gravacao A', 10.06, 0, 10.06, 1, 1, 10)",
         "insert into public.quote_item_personalizations (quote_item_id, technique_name, total_cost, setup_cost, unit_cost, colors_count, positions_count, area_cm2) "
         "values ('10000000-0000-0000-0000-0000000002f1', 'Gravacao B', 10.06, 0, 10.06, 1, 1, 10)",
-    ], [q_two])
-    row = r.get(q_two[-4:]) or []
+    ], ['00000000-0000-0000-0000-0000000002f9'])
+    row = r.get('02f9') or []
     add('duas gravacoes de 10,06 com acrescimo de 10% fecham em 22,14',
         r.get('recusado') is None and len(row) == 8 and near(row[1], 22.14),
         json.dumps(r, ensure_ascii=False))
