@@ -30,6 +30,12 @@ const STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`;
 // Em modo simulado local (ex.: Copilot_MockLab em 127.0.0.1), o supabase-js
 // deriva a chave de storage do host da URL (sb-127-auth-token). A chave
 // canônica acima fica para os testes que a referenciam diretamente.
+// `?.trim() || ...` (em vez de `??`) trata também string vazia/whitespace
+// como "não fornecida" — CI costuma exportar a env var vazia (não unset)
+// quando a var não está configurada, e isso não deve derrubar o script
+// com um stack trace cru de `new URL("")`.
+const BASE_URL = process.env.E2E_BASE_URL?.trim() || "http://localhost:8080";
+const OUT = path.resolve(ROOT, "e2e/.auth/storageState.json");
 const LOCAL_STORAGE_KEY = (() => {
   try {
     const host = new URL(BASE_URL).hostname;
@@ -38,12 +44,6 @@ const LOCAL_STORAGE_KEY = (() => {
     return STORAGE_KEY;
   }
 })();
-// `?.trim() || ...` (em vez de `??`) trata também string vazia/whitespace
-// como "não fornecida" — CI costuma exportar a env var vazia (não unset)
-// quando a var não está configurada, e isso não deve derrubar o script
-// com um stack trace cru de `new URL("")`.
-const BASE_URL = process.env.E2E_BASE_URL?.trim() || "http://localhost:8080";
-const OUT = path.resolve(ROOT, "e2e/.auth/storageState.json");
 
 // JWT sintético (header.payload.signature em base64url) — NUNCA será
 // validado por um servidor real. Serve apenas para o cliente Supabase JS
