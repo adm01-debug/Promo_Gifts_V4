@@ -184,10 +184,6 @@ export const test = base.extend<Fixtures>({
       }
 
       await installMockAuth(page);
-      // E193 ? guarda anti-produ??o: aborts o host real e falha o teste no fim
-      // se ele foi tocado. Registrada antes das rotas de dados, que respondem
-      // localmente e nunca dependem desta.
-      const productionViolations = await installProductionGuard(page);
       await page.route(
         (url) =>
           url.hostname.endsWith('.supabase.co') &&
@@ -254,6 +250,11 @@ export const test = base.extend<Fixtures>({
           socket.onMessage(() => {});
         },
       );
+
+      // E193 — guarda anti-produção registrada DEPOIS das rotas de dados:
+      // no Playwright a rota mais recente vence, então ela precisa ficar por
+      // cima das rotas amplas acima para abortar o host real.
+      const productionViolations = await installProductionGuard(page);
 
       await use();
       assertNoProductionTraffic(productionViolations);

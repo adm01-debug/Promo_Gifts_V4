@@ -311,6 +311,7 @@ export async function loginAs(page: Page, role: Role = "user"): Promise<void> {
       test.skip(true, "E2E_MOCK_AUTH=1 sem storageState mock ? rode `node scripts/e2e-mock-auth-setup.mjs`");
       return;
     }
+    await injectSyntheticSession(page);
     await gotoAndSettle(page, "/");
     await dismissOnboardingTour(page);
     return;
