@@ -1,4 +1,6 @@
--- Total do orcamento calculado no banco com a mesma conta da tela.
+MISS        and (q.subtotal is distinct from s.subtotal_apresenta MISS          real_subtotal = case when _q.status in ('approved', MISS   select s.subtotal_real, s.subtotal_apresentado into _real, MISS   _desc       numeric(12,2);
+begin
+  select * into _q from p OK      where q.id = _quote_id and s.itens  -- Total do orcamento calculado no banco com a mesma conta da tela.
 --
 -- Rollback: supabase/rollbacks/20270103130000_rollback.sql
 --
@@ -39,7 +41,11 @@ as $$
                 then round(i.linha_bruto * least(100, greatest(0, i.discount_percentage)) / 100.0, 2)
                 else greatest(0, coalesce(i.discount_amount, 0)) end as desconto_real,
            i.linha_bruto as produto_real,
-           i.quantity * round(i.unit_price * fator.f, 2) + round(coalesce(i.personalization_cost, 0) * fator.f, 2) as produto
+           i.quantity * round(i.unit_price * fator.f, 2) + coalesce(
+             (select round(sum(round(p.total_cost * fator.f, 2)), 2)
+                from public.quote_item_personalizations p
+               where p.quote_item_id = i.id),
+             round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as produto
       from (
         select i.*, coalesce(i.quantity, 0) * coalesce(i.unit_price, 0) + coalesce(i.personalization_cost, 0) as linha_bruto
           from public.quote_items i
@@ -75,6 +81,7 @@ declare
   _linha      record;
   _bruto      numeric(12,2);
   _desc       numeric(12,2);
+  _desc_linhas numeric(12,2);
 begin
   select * into _q from public.quotes where id = _quote_id;
   -- orcamento fechado com a conta certa fica como esta; fechado com total de antes e refeito (aprovou junto
@@ -83,7 +90,8 @@ begin
     return;
   end if;
 
-  select s.subtotal_real, s.subtotal_apresentado into _real, _subtotal
+  select s.subtotal_real, s.subtotal_apresentado, s.desconto_linhas_apresentado
+    into _real, _subtotal, _desc_linhas
     from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
   if _q.status in ('approved', 'converted')
      and _q.subtotal is not distinct from round(coalesce(_subtotal, 0), 2) then
@@ -134,12 +142,14 @@ begin
                       then _q.total else _esperado end,
          real_subtotal = case when _q.status in ('approved', 'converted')
                               then _q.real_subtotal else _real end,
+         line_discount_amount = coalesce(_desc_linhas, 0),
          updated_at = now()
    where id = _quote_id
      and (subtotal is distinct from _subtotal
        or discount_amount is distinct from _desconto
        or total is distinct from _esperado
-       or (_q.status not in ('approved', 'converted') and real_subtotal is distinct from _real));
+       or (_q.status not in ('approved', 'converted') and real_subtotal is distinct from _real)
+       or line_discount_amount is distinct from coalesce(_desc_linhas, 0));
 end;
 $$;
 revoke all on function public.fn_quote_recalcular_totais(uuid) from public, anon, authenticated;
@@ -163,8 +173,8 @@ begin
       from public.quotes q
      cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
      where q.id = _quote_id and s.itens > 0
-       and (q.subtotal is distinct from s.subtotal_apresentado
-         or q.real_subtotal is distinct from s.subtotal_real
+       and q.subtotal is not distinct from s.subtotal_apresentado
+       and (q.real_subtotal is distinct from s.subtotal_real
          or q.line_discount_amount is distinct from s.desconto_linhas_apresentado)
   ) then
     perform public.fn_quote_recalcular_totais(_quote_id);
@@ -281,15 +291,23 @@ begin
      cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
      where q.id = _quote_id
        and (q.subtotal is distinct from s.subtotal_apresentado
-         or q.real_subtotal is distinct from s.subtotal_real)
+         or q.real_subtotal is distinct from s.subtotal_real
+         or q.line_discount_amount is distinct from s.desconto_linhas_apresentado)
   ) then
     perform public.fn_quote_recalcular_totais(_quote_id);
   end if;
   -- Desconto que so existe na linha (nao muda coluna do cabecalho): a marca do desconto e derivada no UPDATE
-  -- de quotes. So forca o UPDATE quando ha linha com desconto, senao toda edicao de item passaria pela
-  -- trava do vendedor.
+  -- de quotes. Forca o UPDATE quando ha linha com desconto ou quando o desconto de linha ja gravado no
+  -- cabecalho nao fecha com a soma das linhas (inclusive ao tirar o ultimo desconto de linha), senao o
+  -- cabecalho guarda um desconto de linha que nao existe mais.
   if exists (select 1 from public.quote_items i where i.quote_id = _quote_id
-              and (coalesce(i.discount_percentage, 0) > 0 or coalesce(i.discount_amount, 0) > 0)) then
+              and (coalesce(i.discount_percentage, 0) > 0 or coalesce(i.discount_amount, 0) > 0))
+     or exists (
+    select 1 from public.quotes q
+     cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
+     where q.id = _quote_id
+       and q.line_discount_amount is distinct from s.desconto_linhas_apresentado
+  ) then
     update public.quotes set updated_at = now() where id = _quote_id;
   end if;
   return null;
@@ -346,20 +364,30 @@ begin
   v_desconto := v_desconto + v_desconto_linhas;
 
   -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado
-  v_pct := case when coalesce(new.subtotal, 0) > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
+  -- (o desconto das linhas entra no numerador; a base e o subtotal real, como antes da vigencia desta mudana)
+  v_pct := case when coalesce(new.real_subtotal, 0) > 0
+                 then round((new.real_subtotal - (new.subtotal - v_desconto)) / new.real_subtotal * 100, 2)
+                 else 0 end;
   new.real_discount_percent := greatest(0, coalesce(v_pct, 0));
 
   -- a trava do desconto compara o percentual efetivo com o limite do vendedor, mas so roda no UPDATE do
   -- cabecalho: o desconto que so existe na linha muda real_subtotal/real_discount_percent aqui, no BEFORE, antes
   -- de trg_quotes_validate_discount (ordem alfabetica dos gatilhos) e e visto pela trava. A marca pending vale
   -- para orcamento fechado (aprovou junto com a mudanca do item) e para rascunho que ja passou do limite.
+  -- pending so no INSERT ou quando o desconto sobe sem decisao no mesmo UPDATE: a decisao do gestor
+  -- (approved/rejected) e uma edicao posterior de orcamento ja aprovado ficam gravadas
   if new.real_discount_percent > 10
-     and new.status not in ('approved', 'converted') then
+     and new.status not in ('approved', 'converted')
+     and (tg_op = 'INSERT'
+       or (new.discount_approval_status is not distinct from old.discount_approval_status
+           and new.real_discount_percent > coalesce(old.real_discount_percent, 0))) then
     new.discount_approval_status := 'pending';
   end if;
   return new;
 end;
-$$;grant execute on function public.fn_quote_somar_itens(uuid, numeric) to anon, authenticated, service_role;
+$$;
+-- so o dono (gatilhos SECURITY DEFINER) e o service_role chamam a soma: ela nao confere dono nem organizacao
+grant execute on function public.fn_quote_somar_itens(uuid, numeric) to service_role;
 revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
 -- a funcao ja era executavel por anon/authenticated em producao; revogar calava o vendedor ao salvar
 grant execute on function public.fn_quotes_calc_real_values() to anon, authenticated, service_role;
