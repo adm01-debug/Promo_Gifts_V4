@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 12:22 UTC
+
+- **functions** alterado (1): `public.fn_quotes_calc_real_values()`
+
 ## 2027-01-01 04:19 UTC
 
 - **colunas** adicionado (9): `public.magazine_public_view_events_2027_04.id`, `public.magazine_public_view_events_2027_04.ip_hash`, `public.magazine_public_view_events_2027_04.magazine_id`, `public.magazine_public_view_events_2027_04.page_index`, `public.magazine_public_view_events_2027_04.referer_host`, `public.magazine_public_view_events_2027_04.session_id`, `public.magazine_public_view_events_2027_04.token_hash`, `public.magazine_public_view_events_2027_04.user_agent_hash`, `public.magazine_public_view_events_2027_04.viewed_at`

@@ -194567,9 +194567,13 @@
             {
               "file": "supabase/migrations/20260618103742_drop_orphaned_validate_quote_real_discount.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
