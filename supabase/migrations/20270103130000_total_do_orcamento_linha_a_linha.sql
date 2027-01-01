@@ -20,6 +20,8 @@ alter table public.quotes
 comment on column public.quotes.line_discount_amount is
   'Desconto das linhas, com acrescimo, na conta que vira total. Conferido no fim da transacao.';
 
+-- a soma dos itens ganhou duas colunas: troca a funcao, nao altera a existente
+drop function if exists public.fn_quote_somar_itens(uuid, numeric);
 create or replace function public.fn_quote_somar_itens(_quote_id uuid, _acrescimo numeric)
 returns table (itens bigint, subtotal_real numeric, subtotal_apresentado numeric,
                desconto_linhas_real numeric, desconto_linhas_apresentado numeric)
@@ -300,7 +302,8 @@ begin
 
   -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado
   v_pct := case when new.subtotal > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
-  new.real_discount_percent := coalesce(v_pct, 0);
+  -- desconto negativo nao existe: vira zero (a trava de desconto compara este numero com o limite do vendedor)
+  new.real_discount_percent := greatest(0, coalesce(v_pct, 0));
   return new;
 end;
 $$;
@@ -320,6 +323,19 @@ as $$
 begin
   if exists (select 1 from public.quote_items i where i.quote_id = new.id) then
     perform public.fn_quote_recalcular_totais(new.id);
+  end if;
+  -- a trava do desconto so dispara em INSERT/UPDATE: confere aqui a regra do desconto sobre o total conferido
+  if coalesce(new.discount_percent, 0) > 0 and new.subtotal > 0 then
+    if new.discount_percent > 50 then
+      raise exception 'Desconto de % nao permitido: o maximo e 50 por cento.', new.discount_percent
+        using errcode = '23514';
+    end if;
+    if coalesce(new.discount_percent, 0) > 10 then
+      update public.quotes
+         set discount_approval_status = 'pending'
+       where id = new.id
+         and coalesce(discount_approval_status, '') not in ('approved', 'pending');
+    end if;
   end if;
   return null;
 end;

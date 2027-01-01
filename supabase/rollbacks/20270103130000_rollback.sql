@@ -97,7 +97,45 @@ drop trigger if exists trg_quotes_desconto_coerente on public.quotes;
 create constraint trigger trg_quotes_desconto_coerente
   after insert or update of subtotal, discount_percent, discount_amount on public.quotes
   deferrable initially deferred
-  for each row execute function public.fn_quotes_desconto_coerente();
+  for each row when (coalesce(new.discount_percent, 0) > 0 or coalesce(new.discount_amount, 0) > 0)
+  execute function public.fn_quotes_desconto_coerente();
+
+-- no fim da transacao, a taxa do desconto e a do subtotal ja sao as definitivas: regrava o desconto com ela.
+-- fn_quotes_validate_discount so dispara em INSERT/UPDATE, entao a correcao passa limpa.
+create or replace function public.fn_quotes_desconto_fecha()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  update public.quotes q
+     set discount_amount = case
+           when coalesce(q.discount_percent, 0) > 0 then round(q.subtotal * q.discount_percent / 100.0, 2)
+           else least(q.subtotal, greatest(0, coalesce(q.discount_amount, 0))) end
+   where q.id = new.id
+     and q.discount_amount is distinct from case
+           when coalesce(q.discount_percent, 0) > 0 then round(q.subtotal * q.discount_percent / 100.0, 2)
+           else least(q.subtotal, greatest(0, coalesce(q.discount_amount, 0))) end;
+
+  -- regra do dono: acima de 10% pede aprovacao, no cabecalho ou na linha
+  if coalesce(new.real_discount_percent, 0) > 10 or coalesce(new.discount_percent, 0) > 10 then
+    update public.quotes
+       set discount_approval_status = 'pending'
+     where id = new.id
+       and coalesce(discount_approval_status, '') not in ('approved', 'pending');
+  end if;
+  return null;
+end;
+$$;
+revoke all on function public.fn_quotes_desconto_fecha() from public, anon, authenticated;
+
+drop trigger if exists trg_quotes_desconto_fecha on public.quotes;
+create constraint trigger trg_quotes_desconto_fecha
+  after insert or update of subtotal, discount_percent, discount_amount on public.quotes
+  deferrable initially deferred
+  for each row when (coalesce(new.discount_percent, 0) > 0 or coalesce(new.discount_amount, 0) > 0)
+  execute function public.fn_quotes_desconto_fecha();
 
 CREATE OR REPLACE FUNCTION public.fn_quotes_recalc_subtotal_from_items()
  RETURNS trigger
@@ -266,6 +304,22 @@ revoke all on function public.fn_quote_items_calc_subtotal() from public;
 grant all on function public.fn_quote_items_calc_subtotal() to service_role, authenticated;
 revoke all on function public.fn_quotes_recalc_subtotal_from_items() from public;
 grant all on function public.fn_quotes_recalc_subtotal_from_items() to service_role, authenticated;
+-- o gatilho que chama esta funcao so dispara em INSERT/UPDATE; ao apagar o ultimo item ele nao rodava e o
+-- orcamento continuava cobrando
+drop trigger if exists trg_quotes_recalc_from_items on public.quote_items;
+create trigger trg_quotes_recalc_from_items
+  after insert or update or delete on public.quote_items
+  for each row execute function public.fn_quotes_recalc_subtotal_from_items();
 -- a coluna de conferencia nasce na migration e some no desfazer (os valores das funcoes antigas ja voltaram acima)
 alter table public.quotes drop column if exists line_discount_amount;
+drop trigger if exists trg_quotes_espera_os_itens on public.quotes;
+drop trigger if exists trg_quotes_desconto_coerente on public.quotes;
+drop trigger if exists trg_quotes_desconto_fecha on public.quotes;
+drop function if exists public.fn_quotes_espera_os_itens();
+drop function if exists public.fn_quotes_desconto_coerente();
+drop function if exists public.fn_quotes_desconto_fecha();
+drop trigger if exists trg_quotes_recalc_from_items on public.quote_items;
+create trigger trg_quotes_recalc_from_items
+  after insert or delete or update on public.quote_items
+  for each row execute function public.fn_quotes_recalc_subtotal_from_items();
 commit;
