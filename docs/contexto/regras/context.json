@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d70ed94a73c70abe62a5f9bd09f55f811bfdc517",
+  "sha": "0acd2875cfbba9b581cf3eb44fb4f3e74579378e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-01 00:41 UTC",
-  "files_total": 13403,
-  "code_files": 11065,
-  "code_lines": 1580708
+  "generated_at": "2027-01-01 01:21 UTC",
+  "files_total": 13405,
+  "code_files": 11067,
+  "code_lines": 1580761
  },
  "version": "1.3.2",
- "facts_hash": "2755ea9291217838",
+ "facts_hash": "cc8b1b5b936428ce",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4329,
+   ".sql": 4331,
    ".ts": 3771,
    ".tsx": 2454,
    ".mjs": 478,
@@ -60644,26 +60644,6 @@
     "src": "supabase/rollbacks/20270102151000_rollback.sql"
    },
    {
-    "name": "pad_authenticated_read",
-    "table": "produtos_padronizacao",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/rollbacks/20270102151000_rollback.sql"
-   },
-   {
-    "name": "pad_var_authenticated_read",
-    "table": "produtos_padronizacao_variantes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/rollbacks/20270102151000_rollback.sql"
-   },
-   {
     "name": "acesso_usuario_ler_time",
     "table": "acesso_usuario",
     "cmd": "SELECT",
@@ -60722,6 +60702,26 @@
     "using": "",
     "check": "bucket_id = 'personalization-images'",
     "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "pad_authenticated_read",
+    "table": "produtos_padronizacao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))",
+    "check": "",
+    "src": "supabase/rollbacks/20270104152000_rollback.sql"
+   },
+   {
+    "name": "pad_var_authenticated_read",
+    "table": "produtos_padronizacao_variantes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))",
+    "check": "",
+    "src": "supabase/rollbacks/20270104152000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -109631,6 +109631,7 @@
    "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
    "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
+   "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -110134,6 +110135,7 @@
    "supabase/rollbacks/20270103204000_rollback.sql",
    "supabase/rollbacks/20270103205800_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
+   "supabase/rollbacks/20270104152000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -201058,8 +201060,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3490,
-   "lines": 302785,
+   "files": 3491,
+   "lines": 302821,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201173,8 +201175,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 501,
-   "lines": 40204,
+   "files": 502,
+   "lines": 40221,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -407306,26 +407308,6 @@
     "src": "supabase/rollbacks/20270102151000_rollback.sql"
    },
    {
-    "name": "pad_authenticated_read",
-    "table": "produtos_padronizacao",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/rollbacks/20270102151000_rollback.sql"
-   },
-   {
-    "name": "pad_var_authenticated_read",
-    "table": "produtos_padronizacao_variantes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/rollbacks/20270102151000_rollback.sql"
-   },
-   {
     "name": "acesso_usuario_ler_time",
     "table": "acesso_usuario",
     "cmd": "SELECT",
@@ -407384,6 +407366,26 @@
     "using": "",
     "check": "bucket_id = 'personalization-images'",
     "src": "supabase/rollbacks/20270103205800_rollback.sql"
+   },
+   {
+    "name": "pad_authenticated_read",
+    "table": "produtos_padronizacao",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))",
+    "check": "",
+    "src": "supabase/rollbacks/20270104152000_rollback.sql"
+   },
+   {
+    "name": "pad_var_authenticated_read",
+    "table": "produtos_padronizacao_variantes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))",
+    "check": "",
+    "src": "supabase/rollbacks/20270104152000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -448461,7 +448463,7 @@
    "produtos_padronizacao": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: true"
+     "authenticated: (SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))"
     ],
     "INSERT": [],
     "UPDATE": [],
@@ -448471,7 +448473,7 @@
     "rls": "enabled",
     "SELECT": [
      "service_role: true",
-     "authenticated: true"
+     "authenticated: (SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))"
     ],
     "INSERT": [
      "service_role: true"
@@ -676820,6 +676822,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql": {
+   "path": "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
+   "lines": 36
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -679015,6 +679021,10 @@
     "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    ],
    "uses_service_role": true
+  },
+  "supabase/rollbacks/20270104152000_rollback.sql": {
+   "path": "supabase/rollbacks/20270104152000_rollback.sql",
+   "lines": 17
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -706673,10 +706683,21 @@
   }
  },
  "git": {
-  "sha": "d70ed94a73c70abe62a5f9bd09f55f811bfdc517",
+  "sha": "0acd2875cfbba9b581cf3eb44fb4f3e74579378e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0acd287",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(db): devolve leitura da prata para supervisor+ (pad_authenticated_read e pad_var_authenticated_read) (#6220)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
+     "supabase/rollbacks/20270104152000_rollback.sql"
+    ]
+   },
    {
     "sha": "d70ed94",
     "date": "2026-12-31",
@@ -707072,143 +707093,12 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "e9acbfb",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(revista): o Gifts nao tem link publico — resgata a entrega que estava so no disco (#6158)",
-    "files": [
-     ".lovable/memory/features/collections-public-share-system.md",
-     ".lovable/memory/features/collections-roadmap.md",
-     ".lovable/memory/features/kit-library-system.md",
-     ".lovable/memory/features/quote-system-master-spec.md",
-     ".migration-refs-baseline.json",
-     ".security/edge-functions-verify-jwt-false-allowlist.json",
-     "README.md",
-     "api/revista-abrir.ts",
-     "artifacts/route-test-matrix.json",
-     "docs/ARQUITETURA_ECOSSISTEMA_PROMO.md",
-     "docs/FUNCIONALIDADES_E_FERRAMENTAS.md",
-     "docs/MAGAZINE_MODULE.md",
-     "docs/RUNBOOK_CONNECTIONS.md",
-     "docs/SECURITY-DEFINER-PATTERN.md",
-     "docs/contexto/regras/manual/regras.md",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "e2e/flows/magazine-header-align.spec.ts",
-     "e2e/flows/magazine-publish-smoke.spec.ts",
-     "e2e/flows/magazine-smoke.spec.ts",
-     "e2e/magazine/magazine-ring-focus.spec.ts",
-     "e2e/magazine/magazine-viewer.spec.ts",
-     "e2e/protected-routes.spec.ts",
-     "e2e/routes/_catalog.ts",
-     "e2e/routes/public/colecao-publica.spec.ts",
-     "e2e/routes/public/kit-publico.spec.ts",
-     "src/components/admin/connections/__tests__/OrfaosOrcamentosPaineis.test.tsx",
-     "src/components/admin/mockup-creditos/MockupCreditosPanel.tsx",
-     "src/components/collections/CollectionDetailHeader.tsx",
-     "src/components/collections/__tests__/CollectionDetailHeader.test.tsx",
-     "src/components/favorites/FavoriteListsSidebar.tsx",
-     "src/components/favorites/FavoritesViewHeader.tsx",
-     "src/components/kit-builder/BoxSelector.tsx",
-     "src/components/kit-builder/BoxSelector.types.ts",
-     "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx",
-     "src/components/kit-library/KitCard.tsx",
-     "src/components/kit-library/ShareKitDialog.tsx",
-     "src/components/kit-library/__tests__/ShareKitDialog.test.tsx",
-     "src/hooks/collections/useCollections.ts",
-     "src/hooks/collections/useExternalCollections.ts",
-     "src/hooks/favorites/useFavoriteLists.ts",
-     "src/hooks/favorites/useFavoritesPageState.ts",
-     "src/hooks/kits/usePublicKit.ts",
-     "src/lib/feature-flags.ts",
-     "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
-     "src/lib/kit-builder/commercial-inquiry.ts",
-     "src/lib/magazine-status-config.ts",
-     "src/lib/rbac/route-matrix.cobertura.test.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/lib/security/magazine-guard.ts",
-     "src/lib/webhook-events-catalog.ts",
-     "src/lib/webhook-events-payload-samples.ts",
-     "src/pages/collections/CollectionDetailPage.tsx",
-     "src/pages/kit-builder/KitBuilderPage.tsx",
-     "src/pages/kit-builder/KitLibraryPage.tsx",
-     "src/pages/kits/PublicKitPage.tsx",
-     "src/pages/kits/__tests__/PublicKitPage.test.tsx",
-     "src/pages/magazine/MagazineEditorPage.tsx",
-     "src/pages/magazine/MagazineListPage.tsx",
-     "src/pages/magazine/MagazinePrintPage.tsx",
-     "src/pages/magazine/PublicMagazineView.tsx",
-     "src/pages/magazine/RecipientMagazineView.tsx",
-     "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx",
-     "src/pages/magazine/__tests__/MagazineListPage.equipe.test.tsx",
-     "src/pages/magazine/__tests__/pagination.property.test.ts",
-     "src/pages/magazine/__tests__/pagination.test.ts",
-     "src/pages/magazine/__tests__/publishAwait.regression.test.ts",
-     "src/pages/magazine/__tests__/stepValidation.matrix.test.ts",
-     "src/pages/magazine/__tests__/stepValidation.test.ts",
-     "src/pages/magazine/__tests__/useMagazineEditor.staleRef.test.ts",
-     "src/pages/magazine/__tests__/useMagazinePublish.test.ts",
-     "src/pages/magazine/components/MagazineRecipientActions.tsx",
-     "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-     "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-     "src/pages/magazine/components/MagazineStatsCards.tsx",
-     "src/pages/magazine/components/PublicMagazineToc.tsx",
-     "src/pages/magazine/components/PublicMagazineUnavailable.tsx",
-     "src/pages/magazine/components/__tests__/EditorHero.test.tsx",
-     "src/pages/magazine/components/__tests__/PreviewSidebar.empty.test.tsx",
-     "src/pages/magazine/components/__tests__/StructuredPagesEditor.test.tsx",
-     "src/pages/magazine/components/steps/ContentStep.test.tsx",
-     "src/pages/magazine/components/steps/__tests__/DesignStep.test.tsx",
-     "src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts",
-     "src/pages/magazine/hooks/useMagazineReaderState.ts",
-     "src/pages/magazine/templates-gallery/mockMagazine.ts",
-     "src/pages/magazine/useMagazinePublish.ts",
-     "src/pages/products/FavoritesPage.tsx",
-     "src/pages/public/LinkIndisponivelPage.tsx",
-     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-     "src/pages/quotes/quote-view/useQuoteViewData.ts",
-     "src/routes/__tests__/kit-publico-public.integration.test.tsx",
-     "src/routes/__tests__/links-publicos-encerrados.integration.test.tsx",
-     "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-     "src/routes/lazy-pages.ts",
-     "src/routes/public-routes.tsx",
-     "src/services/__tests__/magazineEdgeContract.test.ts",
-     "src/services/__tests__/magazinePublish.fuzz.test.ts",
-     "src/services/__tests__/magazinePublishTrigger.test.ts",
-     "src/services/magazinePublicViewClient.ts",
-     "src/services/magazineRecipientService.ts",
-     "src/services/magazineService.ts",
-     "src/tests/orphan-mounts.test.ts",
-     "src/types/magazine.ts",
-     "tests/api/vercel-revista-abrir.test.ts",
-     "tests/components/kit-builder/BoxSelector.test.tsx",
-     "tests/components/kit-builder/DashboardAndManagement.test.tsx",
-     "tests/e2e/kit-builder-flow.test.ts",
-     "tests/magazine/MagazineStatsCards.test.tsx",
-     "tests/magazine/browser/main.tsx",
-     "tests/magazine/browser/verify.mjs",
-     "tests/magazine/layout-step-rings.test.tsx",
-     "tests/magazine/magazine-recipient-link.test.tsx",
-     "tests/magazine/pdf-export.test.tsx",
-     "tests/magazine/preview-and-highlight.test.tsx",
-     "tests/magazine/preview-focus-ring-collision.test.tsx",
-     "tests/magazine/preview-ring-breakpoints.test.tsx",
-     "tests/magazine/preview-ring-collision.test.tsx",
-     "tests/magazine/preview-ring-edge-cases.test.tsx",
-     "tests/magazine/preview-ring-fuzz.test.tsx",
-     "tests/magazine/preview-zoom-a11y.test.tsx",
-     "tests/magazine/preview-zoom-shortcuts.test.tsx",
-     "tests/magazine/regression-2026-07-15.test.tsx",
-     "tests/pages/quote-view/root-quote-helpers.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    5
    ],
    [
     "docs/auditoria-branches-261231.md",
@@ -707220,10 +707110,6 @@
    ],
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
-    2
-   ],
-   [
-    "src/pages/magazine/__tests__/pagination.property.test.ts",
     2
    ],
    [
@@ -707251,16 +707137,12 @@
     2
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
-    2
+    "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
+    1
    ],
    [
-    "src/tests/orphan-mounts.test.ts",
-    2
-   ],
-   [
-    ".security/edge-functions-verify-jwt-false-allowlist.json",
-    2
+    "supabase/rollbacks/20270104152000_rollback.sql",
+    1
    ],
    [
     "supabase/baseline/drift-allowlist.txt",
@@ -707284,6 +707166,14 @@
    ],
    [
     "e2e/flows/35-floating-buttons-stability.spec.ts",
+    1
+   ],
+   [
+    "e2e/flows/p0/critical-audit-validation.spec.ts",
+    1
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
     1
    ]
   ]

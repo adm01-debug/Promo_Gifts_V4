@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d70ed94a73c70abe62a5f9bd09f55f811bfdc517",
+  "commit": "0acd2875cfbba9b581cf3eb44fb4f3e74579378e",
   "branch": "main",
-  "data_commit": "2026-12-31T21:36:46-03:00",
+  "data_commit": "2026-12-31T22:20:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0acd2875",
+    "data": "2026-12-31",
+    "assunto": "fix(db): devolve leitura da prata para supervisor+ (pad_authenticated_read e pad_var_authenticated_read) (#6220)"
+   },
    {
     "sha": "d70ed94a",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "d772c19f",
     "data": "2026-12-31",
     "assunto": "fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)"
-   },
-   {
-    "sha": "3e24997e",
-    "data": "2026-12-31",
-    "assunto": "fix(db): versiona as 3 views que so existiam no banco (drift) (#6162)"
    }
   ],
-  "arquivos_mudados_7d": 930,
+  "arquivos_mudados_7d": 932,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 213
+    "mudancas": 210
    },
    {
     "pasta": "src/components/products",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 78
+    "mudancas": 79
    },
    {
     "arquivo": "package.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13470,
+  "arquivos_total": 13472,
   "arquivos_codigo": 6739,
   "linhas_codigo": 1217313,
   "rotas": 177,
@@ -326,7 +326,7 @@
   "hooks": 809,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3493,
+  "migrations": 3494,
   "cron_jobs": 195,
   "testes": 3225,
   "workflows": 97,
