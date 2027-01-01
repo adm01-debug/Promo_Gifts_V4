@@ -69,7 +69,12 @@ import {
   createE2eSupplier,
   createE2eTechnique,
 } from '../helpers/e2e-resources';
-import { installMockAuth, isMockAuthEnabled } from '../helpers/mock-auth';
+import {
+  assertNoProductionTraffic,
+  installMockAuth,
+  installProductionGuard,
+  isMockAuthEnabled,
+} from '../helpers/mock-auth';
 import { CONSENT_VERSIONS } from '../../src/lib/legal/consent-versions';
 
 interface CreateOpts {
@@ -246,7 +251,13 @@ export const test = base.extend<Fixtures>({
         },
       );
 
+      // E193 — guarda anti-produção registrada DEPOIS das rotas de dados:
+      // no Playwright a rota mais recente vence, então ela precisa ficar por
+      // cima das rotas amplas acima para abortar o host real.
+      const productionViolations = await installProductionGuard(page);
+
       await use();
+      assertNoProductionTraffic(productionViolations);
     },
     { auto: true },
   ],
@@ -309,6 +320,27 @@ export const test = base.extend<Fixtures>({
 });
 
 export { expect };
+
+/**
+ * Verdadeiro quando o storageState sintético do modo mock tem a sessão que o
+ * app realmente consome: a chave `sb-<host>-auth-token` do host servido pelo
+ * laboratório (ex.: `sb-127-auth-token` em http://127.0.0.1). A chave canônica
+ * de produção sozinha não autentica o app em mock: o supabase-js deriva o nome
+ * da chave do host da URL configurada.
+ */
+export function authStorageHasSyntheticSession(): boolean {
+  try {
+    const state = JSON.parse(fs.readFileSync(STORAGE_STATE, 'utf-8')) as {
+      origins?: { localStorage?: { name?: string; value?: string }[] }[];
+    };
+    const wanted = /^sb-[a-z0-9.-]+-auth-token$/;
+    return (state.origins ?? [])
+      .flatMap((origin) => origin.localStorage ?? [])
+      .some((entry) => wanted.test(entry.name ?? '') && !!entry.value);
+  } catch {
+    return false;
+  }
+}
 
 /** Valida o storageState exato do projeto canônico.
  *
