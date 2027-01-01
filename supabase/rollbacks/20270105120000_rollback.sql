@@ -1,7 +1,7 @@
--- Desfaz 20270105120000_pg_temp_nas_mudancas_do_orcamento.sql: cada funcao volta a ter o
--- SET search_path que a producao tem hoje (sem pg_temp). Reaplicavel.
+-- Desfaz 20270105120000_pg_temp_nas_mudancas_do_orcamento.sql: cada funcao volta ao
+-- SET search_path que ela tem hoje na main (sem pg_temp). Reaplicavel.
 --
--- Rollback: este arquivo nao tem desfazer (e o proprio desfazer).
+-- Rollback: este arquivo e o proprio desfazer.
 
 begin;
 
@@ -146,46 +146,6 @@ begin
 end;
 $$;
 
-create or replace function public.fn_ensure_seller_discount_limit()
-returns trigger
-language plpgsql
-security definer
-set search_path to 'public'
-as $function$
-begin
-  if new.role = 'vendedor'::public.app_role then
-    insert into public.seller_discount_limits (user_id, max_discount_percent, uses_default, set_by, notes)
-    values (
-      new.user_id,
-      0,
-      true,
-      coalesce(new.granted_by, new.user_id),
-      'Limite criado automaticamente quando user virou vendedor (A1-2). Segue o padrao geral.'
-    )
-    on conflict (user_id) do nothing;
-  end if;
-  return new;
-end;
-$function$;
-
--- Quem nunca teve valor definido por uma pessoa (0% automatico) passa ao padrao geral.
--- Valor escolhido por alguem (5%, 10%, 100%) fica como excecao.
-update public.seller_discount_limits
-   set uses_default = true
- where not uses_default
-   and max_discount_percent = 0
-   and notes like 'Limite criado automaticamente quando user virou vendedor (A1-2)%';
-
--- O 10 gravado por padrao em approval_required_above virava "bloqueado mesmo com aprovacao"
--- na tela. A decisao do dono e aprovacao sem teto: o campo volta a ser opcional.
-alter table public.seller_discount_limits alter column approval_required_above drop default;
-update public.seller_discount_limits
-   set approval_required_above = null
- where approval_required_above = 10;
-
--- ---------------------------------------------------------------------------
--- Validade da proposta: no maximo 7 dias corridos
--- ---------------------------------------------------------------------------
 create or replace function public.fn_quotes_max_validity()
 returns trigger
 language plpgsql
