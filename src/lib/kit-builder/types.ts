@@ -244,6 +244,7 @@ export type KitValidationCode =
   | 'personalization_dimension_exceeded'
   | 'personalization_incomplete'
   | 'personalization_price_pending'
+  | 'personalization_sublimacao_peca_branca'
   | 'price_unknown'
   | 'volume_exceeded'
   | 'weight_exceeded';

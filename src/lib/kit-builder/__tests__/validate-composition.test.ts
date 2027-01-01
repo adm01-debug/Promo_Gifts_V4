@@ -264,4 +264,82 @@ describe('getKitValidationErrors (adaptador string[])', () => {
       'Aguarde o preço da personalização antes de revisar ou criar o orçamento',
     ]);
   });
+
+  describe('E575 - sublimação só em peça branca', () => {
+    const personalizacaoSublimacao = (): KitPersonalization => ({
+      box: { enabled: false },
+      items: {
+        'item:base': {
+          enabled: true,
+          techniqueId: 't-sub',
+          techniqueName: 'Sublimação',
+          techniqueCode: 'SUBL-01',
+          positionCode: 'FRENTE',
+          colors: 1,
+          estimatedPrice: 2,
+          pricedQuantity: 1,
+          totalPrice: 2,
+        },
+      },
+    });
+    const comCor = (colorName?: string) =>
+      input({
+        items: [item({ selectedColor: colorName ? { name: colorName } : undefined })],
+        personalization: personalizacaoSublimacao(),
+      });
+
+    it('acusa item colorido com sublimação', () => {
+      const issues = getKitValidationIssues(comCor('Azul'));
+      expect(issues).toContainEqual(
+        expect.objectContaining({
+          code: 'personalization_sublimacao_peca_branca',
+          category: 'personalizacao',
+          target: 'personalization',
+          lineId: 'item:base',
+        }),
+      );
+      expect(issues.find((i) => i.code === 'personalization_sublimacao_peca_branca')?.message).toContain(
+        'Sublimação só pode ser vendida em peça branca. Escolha a variante branca ou outra gravação.',
+      );
+    });
+
+    it('aceita peça branca com sublimação', () => {
+      expect(codes(comCor('Branco'))).not.toContain('personalization_sublimacao_peca_branca');
+    });
+
+    it('recusa quando o item não informa cor', () => {
+      expect(codes(comCor(undefined))).toContain('personalization_sublimacao_peca_branca');
+    });
+
+    it('sublimação desligada não gera pendência', () => {
+      const personalization: KitPersonalization = {
+        box: { enabled: false },
+        items: { 'item:base': { enabled: false, techniqueId: 't-sub', techniqueName: 'Sublimação' } },
+      };
+      expect(
+        codes({ items: [item({ selectedColor: { name: 'Azul' } })], personalization }),
+      ).not.toContain('personalization_sublimacao_peca_branca');
+    });
+
+    it('técnica que não é sublimação em peça colorida continua válida', () => {
+      const personalization: KitPersonalization = {
+        box: { enabled: false },
+        items: {
+          'item:base': {
+            enabled: true,
+            techniqueId: 't-laser',
+            techniqueName: 'Laser',
+            positionCode: 'FRENTE',
+            colors: 1,
+            estimatedPrice: 2,
+            pricedQuantity: 1,
+            totalPrice: 2,
+          },
+        },
+      };
+      expect(
+        codes({ items: [item({ selectedColor: { name: 'Azul' } })], personalization }),
+      ).not.toContain('personalization_sublimacao_peca_branca');
+    });
+  });
 });

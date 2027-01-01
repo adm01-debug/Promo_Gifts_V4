@@ -104,6 +104,11 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
 import { formatProductPrice } from '@/lib/format';
+import {
+  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
+  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+  validarSublimacaoEmPecaBranca,
+} from '@/lib/personalization/sublimacao-so-branca';
 
 interface PersonalizationConfigProps {
   box: KitBox | null;
@@ -243,6 +248,8 @@ interface ItemPersonalizationCardProps {
   kitQuantity: number;
   showInlinePreview?: boolean;
   dimensoes?: MedidasProdutoCm;
+  /** E575 - cor da variante do item; sublimação só é permitida em peça branca. Caixa não tem cor (isBox). */
+  variantColorName?: string | null;
 }
 
 function ItemPersonalizationCard({
@@ -255,6 +262,7 @@ function ItemPersonalizationCard({
   kitQuantity,
   showInlinePreview = true,
   dimensoes,
+  variantColorName,
 }: ItemPersonalizationCardProps) {
   const [isOpen, setIsOpen] = useState(personalization.enabled);
 
@@ -362,9 +370,15 @@ function ItemPersonalizationCard({
     const tech = techniques.find(
       (candidate) => `${candidate.technique_id}:${candidate.location_code}` === selectionId,
     );
-    if (tech) {
-      onChange(reconcilePersonalizationForTechnique(personalization, tech));
+    if (!tech) return;
+    // E575: sublimação só em peça branca (caixa não tem cor e é isenta).
+    if (!isBox && !validarSublimacaoEmPecaBranca(tech, variantColorName).permitido) {
+      toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+        id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+      });
+      return;
     }
+    onChange(reconcilePersonalizationForTechnique(personalization, tech));
   };
 
   const handleColorsChange = (colors: number) => {
@@ -593,17 +607,25 @@ function ItemPersonalizationCard({
                           (personalization.positionCode || personalization.position)
                             ? `${personalization.techniqueId}:${personalization.positionCode || personalization.position}`
                             : '');
+                        const bloqueada =
+                          !isBox &&
+                          !validarSublimacaoEmPecaBranca(tech, variantColorName).permitido;
                         return (
                           <button
                             key={value}
                             type="button"
                             aria-pressed={selected}
+                            aria-disabled={bloqueada}
+                            disabled={bloqueada}
+                            title={bloqueada ? MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA : undefined}
                             onClick={() => handleTechniqueChange(value)}
                             className={cn(
                               'flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-colors',
-                              selected
-                                ? 'border-primary bg-primary/10 ring-1 ring-primary/40'
-                                : 'hover:bg-muted/60',
+                              bloqueada
+                                ? 'cursor-not-allowed opacity-50'
+                                : selected
+                                  ? 'border-primary bg-primary/10 ring-1 ring-primary/40'
+                                  : 'hover:bg-muted/60',
                             )}
                           >
                             <span className="flex items-center gap-1.5 text-sm font-medium">
@@ -1164,6 +1186,8 @@ interface PersonalizationTarget {
   onChange: (config: KitItemPersonalization) => void;
   isBox: boolean;
   quantity: number;
+  /** E575 - cor da variante do item (caixa = undefined → isenta). */
+  variantColorName?: string | null;
 }
 
 /** Read-only projection of the left-hand target list — no new domain data. */
@@ -1279,6 +1303,7 @@ export function PersonalizationConfig({
             onChange: onBoxPersonalizationChange,
             isBox: true,
             quantity: kitQuantity,
+            variantColorName: null,
           },
         ]
       : []),
@@ -1295,6 +1320,7 @@ export function PersonalizationConfig({
         onChange: (config: KitItemPersonalization) => onItemPersonalizationChange(lineId, config),
         isBox: false,
         quantity: item.quantity * kitQuantity,
+        variantColorName: item.selectedColor?.name ?? null,
       };
     }),
   ];
@@ -1472,6 +1498,7 @@ export function PersonalizationConfig({
                 kitQuantity={activeTarget.quantity}
                 showInlinePreview={false}
                 dimensoes={activeTarget.dimensoes}
+                variantColorName={activeTarget.variantColorName}
               />
             </div>
 

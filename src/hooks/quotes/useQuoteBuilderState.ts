@@ -50,6 +50,11 @@ import { useQuoteValidUntil } from './useQuoteBuilderState.validity';
 import { useQuoteValidityDays } from './useCommercialRules';
 import { trackQuoteHandoff } from '@/lib/telemetry/quoteHandoffTelemetry';
 import { useQuoteDeliveryHandlers } from './useQuoteDeliveryHandlers';
+import {
+  findSublimacaoEmPecaColorida,
+  mensagemSublimacaoComNomes,
+  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+} from '@/lib/personalization/sublimacao-so-branca';
 
 import {
   syncValidityDaysFromDate,
@@ -706,6 +711,14 @@ export function useQuoteBuilderState() {
       }
       isSavingRef.current = true;
       try {
+        // E575: sublimação só em peça branca (vale para rascunho e envio; nada é persistido).
+        const sublimacaoInvalida = findSublimacaoEmPecaColorida(items);
+        if (sublimacaoInvalida.length > 0) {
+          toast.error(mensagemSublimacaoComNomes(sublimacaoInvalida.map((i) => i.product_name || i.product_sku || i.product_id)), {
+            id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+          });
+          return;
+        }
         if (
           blockIfDiscountBeyondApproval({
             status,

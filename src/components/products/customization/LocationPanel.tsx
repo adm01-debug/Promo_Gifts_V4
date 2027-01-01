@@ -20,6 +20,11 @@ import { TechniqueCard } from './TechniqueCard';
 import { ConfigurationPanelV6 } from './ConfigurationPanelV6';
 import { useTrackedTimeout } from './useTrackedTimeout';
 import { cn } from '@/lib/utils';
+import {
+  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
+  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+  validarSublimacaoEmPecaBranca,
+} from '@/lib/personalization/sublimacao-so-branca';
 import type {
   TechniqueOption,
   GravacaoLocation,
@@ -34,6 +39,8 @@ interface LocationPanelProps {
   confirmedPersonalization?: PersonalizationItem;
   /** Identificador do produto — usado para chave de persistência do rascunho. */
   productId?: string;
+  /** E575 - nome da cor da variante; sublimação só é permitida em peça branca. */
+  variantColorName?: string | null;
   onPriceCalculated: (
     locationCode: string,
     techniqueId: string,
@@ -184,6 +191,7 @@ export function LocationPanel({
   quantity,
   confirmedPersonalization,
   productId,
+  variantColorName,
   onPriceCalculated,
 }: LocationPanelProps) {
   const storageKey = useMemo(
@@ -206,13 +214,15 @@ export function LocationPanel({
   const [selectedTechnique, setSelectedTechnique] = useState<TechniqueOption | null>(() => {
     const techId = confirmedPersonalization?.techniqueId ?? initialDraft?.techniqueId;
     if (!techId) return null;
-    return location.options.find((t) => t.technique_id === techId) ?? null;
+    const found = location.options.find((t) => t.technique_id === techId) ?? null;
+    if (found && !validarSublimacaoEmPecaBranca(found, variantColorName).permitido) return null;
+    return found;
   });
 
   // Picker fechado por padrão se já existe técnica selecionada
   const [isPickerOpen, setIsPickerOpen] = useState<boolean>(() => {
-    if (confirmedPersonalization) return false;
-    if (initialDraft?.techniqueId) return initialDraft.pickerOpen ?? false;
+    if (confirmedPersonalization && selectedTechnique) return false;
+    if (initialDraft?.techniqueId && selectedTechnique) return initialDraft.pickerOpen ?? false;
     return true;
   });
 
@@ -305,6 +315,14 @@ export function LocationPanel({
         return;
       }
 
+      // E575: sublimação em variante não branca é recusada na hora da escolha.
+      if (!validarSublimacaoEmPecaBranca(technique, variantColorName).permitido) {
+        toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+          id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+        });
+        return;
+      }
+
       setClampNotice(null);
 
       // Variáveis para foco automático
@@ -379,7 +397,7 @@ export function LocationPanel({
       }, 50);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: see comment above
-    [selectedTechnique, toast, reduceMotion, scheduleTrackedTimeout],
+    [selectedTechnique, toast, reduceMotion, scheduleTrackedTimeout, variantColorName],
   );
 
   const handlePriceCalculated = useCallback(
@@ -544,14 +562,19 @@ export function LocationPanel({
                     {grupo.replace('_', ' ')}
                   </p>
                 )}
-                {techs.map((t) => (
-                  <TechniqueCard
-                    key={t.technique_id}
-                    technique={t}
-                    isSelected={selectedTechnique?.technique_id === t.technique_id}
-                    onSelect={handleSelectTechnique}
-                  />
-                ))}
+                {techs.map((t) => {
+                  const bloqueada = !validarSublimacaoEmPecaBranca(t, variantColorName).permitido;
+                  return (
+                    <TechniqueCard
+                      key={t.technique_id}
+                      technique={t}
+                      isSelected={selectedTechnique?.technique_id === t.technique_id}
+                      disabled={bloqueada}
+                      disabledReason={bloqueada ? MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA : undefined}
+                      onSelect={handleSelectTechnique}
+                    />
+                  );
+                })}
               </div>
             ))}
           </div>
