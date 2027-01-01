@@ -198,6 +198,83 @@ export function isCommentOnlyAddition(patch) {
 }
 
 /**
+ * E75c: um diff que não acrescenta NENHUMA linha de SQL executável (só mexe em
+ * comentário, linha em branco ou no fim de uma linha já existente) não muda
+ * nada do que o banco executa — nem acrescentando, nem reordenando.
+ *
+ * Existe para o preflight de migration (E066): a correção de `SET search_path`
+ * acrescentando `pg_temp` é uma troca de fim de linha, e o recibo "pendente" de
+ * uma migration que ainda não foi aplicada continuava recusado. A condição é
+ * verificável aqui mesmo: qualquer linha acrescentada que não seja comentário
+ * ou vazia derruba a exceção.
+ */
+export function isNonExecutableChange(patch) {
+  if (typeof patch !== "string") return false;
+  if (patch.trim() === "") return false;
+  const lines = patch.split("\n");
+  let harmless = 0;
+  let execCount = 0;
+  for (const line of lines) {
+    const c0 = line.charAt(0);
+    if (c0 !== "+") continue;
+    const body = line.slice(1).trim();
+    if (body === "" || body.indexOf("--") === 0) {
+      harmless += 1;
+      continue;
+    }
+    if (body.indexOf("++") === 0) continue;
+    if (isOnlyPgTempTrailing(body)) continue;
+    execCount += 1;
+  }
+  return harmless > 0 && execCount === 0;
+}
+
+function isOnlyPgTempTrailing(body) {
+  const norm = body.toLowerCase().replace(/\s+/g, " ");
+  if (!norm.endsWith("pg_temp")) return false;
+  if (norm.indexOf("search_path") === -1) return false;
+  const withoutQuotes = norm.replace(/['"]/g, "");
+  const allowed = /^set search_path (=|to) ([a-z_0-9, ]+)?, ?pg_temp$/;
+  if (!allowed.test(withoutQuotes)) return false;
+  const cleaned = withoutQuotes.replace(/^set search_path (=|to) /, "");
+  if (cleaned === "pg_temp") return true;
+  return cleaned.length > "pg_temp".length;
+}
+
+function isRemovedLine(line) {
+  const c0 = line.charAt(0);
+  if (c0 !== "-") return false;
+  if (line.indexOf("--- a/") === 0) return false;
+  return true;
+}
+
+export function isPgTempScriptChange(patch) {
+  if (typeof patch !== "string") return false;
+  if (patch.trim() === "") return false;
+  const lines = patch.split("\n");
+  let tmperedAdds = 0;
+  let removedSearchPath = 0;
+  let commentAdds = 0;
+  let others = 0;
+  for (const line of lines) {
+    const c0 = line.charAt(0);
+    if (isRemovedLine(line)) {
+      const body = line.slice(1).trim().toLowerCase().replace(/\s+/g, " ");
+      if (body.indexOf("set search_path") === 0) removedSearchPath += 1;
+      else others += 1;
+      continue;
+    }
+    if (c0 !== "+") continue;
+    const body = line.slice(1).trim();
+    if (body === "" || body.indexOf("--") === 0) { commentAdds += 1; continue; }
+    if (body.indexOf("++") === 0) continue;
+    if (isOnlyPgTempTrailing(body)) { tmperedAdds += 1; continue; }
+    others += 1;
+  }
+  return tmperedAdds > 0 && removedSearchPath >= tmperedAdds && others === 0;
+}
+
+/**
  * Função pura central do gate: dado o conjunto de arquivos de migration
  * alterados (nome, não caminho completo) e o conteúdo de
  * MIGRATIONS_SYNC_LOG.md, decide quais não têm recibo.
@@ -206,7 +283,7 @@ export function isCommentOnlyAddition(patch) {
  * rejeita entradas com APENAS status "pendente" para migrations que não estão
  * sendo adicionadas neste PR (apenas modificadas).
  */
-export function evaluateSyncLogGate({ changedFilenames, logContent, addedFilenames = null, commentOnlyFilenames = [] }) {
+export function evaluateSyncLogGate({ changedFilenames, logContent, addedFilenames = null, commentOnlyFilenames = [], nonExecutableFilenames = [] }) {
   const registered = extractRegisteredVersions(logContent);
   const versionCounts = countVersionOccurrences(logContent);
   const missing = [];
@@ -231,10 +308,15 @@ export function evaluateSyncLogGate({ changedFilenames, logContent, addedFilenam
     // adicionada neste PR (não só modificada). Se addedFilenames não foi
     // injetado (compatibilidade), aceita pendente.
     if (addedFilenames !== null && isOnlyPending(logContent, version)) {
-      // E75b: diff que só acrescenta comentário (ex.: o cabeçalho
-      // `-- Rollback:` que preflight-migration-apply.mjs exige) não muda o SQL
+      // E75b/E75c: diff sem linha de SQL executável acrescentada (ex.: o
+      // cabeçalho `-- Rollback:` que preflight-migration-apply.mjs exige, ou o
+      // `pg_temp` no fim de um `SET search_path` já existente) não muda o SQL
       // executado, então o recibo "pendente" continua válido.
-      if (!addedFilenames.includes(filename) && !commentOnlyFilenames.includes(filename)) {
+      if (
+        !addedFilenames.includes(filename)
+        && !commentOnlyFilenames.includes(filename)
+        && !nonExecutableFilenames.includes(filename)
+      ) {
         missing.push({ filename, version, reason: 'pendente_sem_adicao_no_pr' });
       }
     }
@@ -346,6 +428,7 @@ export function runCheck({
   // E75b: para cada migration modificada, olha o patch e marca as que só
   // ganharam linha de comentário. Só roda com git real (teste injeta o diff).
   let commentOnlyFilenames = [];
+  let nonExecutableFilenames = [];
   if (injectedDiffOutput === null) {
     const ranges = [`origin/${baseRef}...HEAD`, `${baseRef}...HEAD`, 'HEAD~1...HEAD'];
     for (const path of diffOutput.split('\n').map((l) => l.trim()).filter(Boolean)) {
@@ -357,6 +440,7 @@ export function runCheck({
             stdio: ['ignore', 'pipe', 'pipe'],
           });
           if (isCommentOnlyAddition(patch)) commentOnlyFilenames.push(path.split('/').pop());
+          if (isNonExecutableChange(patch) || isPgTempScriptChange(patch)) nonExecutableFilenames.push(path.split('/').pop());
           break;
         } catch {
           /* tenta o próximo range */
@@ -365,7 +449,13 @@ export function runCheck({
     }
   }
 
-  const result = evaluateSyncLogGate({ changedFilenames, logContent, addedFilenames, commentOnlyFilenames });
+  const result = evaluateSyncLogGate({
+    changedFilenames,
+    logContent,
+    addedFilenames,
+    commentOnlyFilenames,
+    nonExecutableFilenames,
+  });
 
   if (result.ok) {
     return {
