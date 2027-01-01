@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   assertNoProductionTraffic,
+  isLaboratory,
   isProductionUrl,
   PRODUCTION_HOSTS,
 } from '../../helpers/mock-auth';
@@ -41,5 +42,19 @@ describe('e2e mock ? producao bloqueada', () => {
     const base = readFileSync(path.join(ROOT, 'e2e/fixtures/test-base.ts'), 'utf8');
     expect(base).toContain('await installProductionGuard(page)');
     expect(base).toContain('assertNoProductionTraffic(productionViolations)');
+  });
+  it('guarda so liga quando a aplicacao aponta para o Supabase local', () => {
+    const antes = process.env.E2E_LAB_SUPABASE;
+    try {
+      delete process.env.E2E_LAB_SUPABASE;
+      expect(isLaboratory()).toBe(false);
+      process.env.E2E_LAB_SUPABASE = 'http://127.0.0.1:8198';
+      expect(isLaboratory()).toBe(true);
+      process.env.E2E_LAB_SUPABASE = 'https://doufsxqlfjyuvxuezpln.supabase.co';
+      expect(isLaboratory()).toBe(false);
+    } finally {
+      if (antes === undefined) delete process.env.E2E_LAB_SUPABASE;
+      else process.env.E2E_LAB_SUPABASE = antes;
+    }
   });
 });
