@@ -99,10 +99,8 @@ begin
   select s.subtotal_real, s.subtotal_apresentado, s.itens into _real, _soma_apresentada, _itens
     from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
 
-  -- rascunho sem itens: nada a recalcular ate o primeiro item chegar; com itens a soma manda no subtotal
-  if coalesce(_itens, 0) > 0 then
-    _subtotal := _soma_apresentada;
-  end if;
+  -- a soma manda no subtotal, inclusive sem itens (oracamento vazio e subtotal zero, nunca nulo)
+  _subtotal := coalesce(_soma_apresentada, 0);
 
   -- a gravacao lancada em quote_item_personalizations e a que fica na tabela a parte: o subtotal do item passa a
   -- sair dela (mesma regra do item avulso, com o desconto do item)
@@ -138,7 +136,7 @@ begin
                     else greatest(0, coalesce(_q.discount_amount, 0)) end;
   -- so o frete pre-negociado entra no total
   _frete := case when _q.shipping_type = 'fob_pre' then greatest(0, coalesce(_q.shipping_cost, 0)) else 0 end;
-  _esperado := _subtotal - _desconto + _frete;
+  _esperado := greatest(0, _subtotal - _desconto) + _frete;
 
   -- cabecalho e itens na mesma transacao: a soma dos itens manda no subtotal e no total (o cabecalho chegou
   -- antes dos itens); num orcamento fechado o total de antes nao e regravado, mas o real e o desconto efetivo

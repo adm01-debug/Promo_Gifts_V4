@@ -43,9 +43,52 @@ insert into auth.users (id, email, raw_user_meta_data, created_at, updated_at) v
   ('{ADMIN}', 'admin@teste.local', '{{}}', now(), now()),
   ('{SELLER}', 'vendedor@teste.local', '{{}}', now(), now())
 on conflict (id) do nothing;
+update auth.users set email = 'admin@teste.local', raw_user_meta_data = '{{}}', updated_at = now() where id = '{ADMIN}';
+update auth.users set email = 'vendedor@teste.local', raw_user_meta_data = '{{}}', updated_at = now() where id = '{SELLER}';
 insert into public.organizations (id, name, slug) values ('{ORG}', 'Organizacao de teste', 'org-testes') on conflict (id) do nothing;
-insert into public.profiles (user_id, organization_id, role) values ('{ADMIN}', '{ORG}', 'admin'), ('{SELLER}', '{ORG}', 'sales') on conflict (user_id) do update set organization_id = excluded.organization_id, role = excluded.role;
-insert into public.user_roles (user_id, role) values ('{ADMIN}', 'admin') on conflict (user_id, role) do nothing;
+-- a base viva pode ter orcamentos apontando para estes usuarios: os vinculos antigos saem com triggers
+-- desligados, so no fixture, e voltam ao normal no fim do bloco
+do $fx$
+declare
+  v_org_id uuid;
+  v_bootstrap uuid;
+begin
+  -- a base viva tem dados de exemplo: o dono de quem veio o papel e um usuario que ja existe, e a org do
+  -- orcamento e a org desses usuarios
+  select id into v_org_id from public.organizations
+   where id = (select organization_id from public.profiles where organization_id is not null limit 1)
+   limit 1;
+  if v_org_id is null then
+    select id into v_org_id from public.organizations order by created_at nulls last, id limit 1;
+  end if;
+  if v_org_id is null then
+    insert into public.organizations (id, name, slug) values ('{ORG}', 'Organizacao de teste', 'org-testes');
+    v_org_id := '{ORG}';
+  end if;
+  set local session_replication_role = replica;
+  delete from public.user_roles where user_id in ('{ADMIN}', '{SELLER}');
+  delete from public.profiles where user_id in ('{ADMIN}', '{SELLER}');
+  begin
+    insert into public.profiles (user_id, organization_id, role) values ('{ADMIN}', v_org_id, 'admin'), ('{SELLER}', v_org_id, 'sales');
+  exception when unique_violation then
+    update public.profiles set organization_id = v_org_id where user_id in ('{ADMIN}', '{SELLER}');
+  end;
+  -- a RLS de quotes/quote_items usa user_organizations: sem o vinculo o vendedor nao enxerga o orcamento
+  -- e o update nao estoura, so afeta zero linhas
+  delete from public.user_organizations where user_id in ('{ADMIN}', '{SELLER}');
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_organizations' and column_name = 'user_id') then
+    insert into public.user_organizations (user_id, organization_id, role, created_at, updated_at) values ('{ADMIN}', v_org_id, 'owner', now(), now()), ('{SELLER}', v_org_id, 'member', now(), now());
+  end if;
+  select granted_by into v_bootstrap from public.user_roles where granted_by is not null limit 1;
+  if v_bootstrap is null then
+    select id into v_bootstrap from auth.users where id not in ('{ADMIN}', '{SELLER}') order by created_at nulls last, id limit 1;
+  end if;
+  -- o papel fica em public.user_roles; a coluna antiga role de profiles e so dos fixtures
+  update public.profiles set organization_id = v_org_id where user_id in ('{ADMIN}', '{SELLER}');
+  insert into public.user_roles (user_id, role, granted_by) values ('{ADMIN}', 'admin', coalesce(v_bootstrap, '{ADMIN}')), ('{SELLER}', 'vendedor', coalesce(v_bootstrap, '{ADMIN}'))
+  on conflict (user_id, role) do nothing;
+  set local session_replication_role = origin;
+end $fx$;
 insert into public.seller_discount_limits (user_id, max_discount_percent, approval_required_above) values ('{SELLER}', 10, null) on conflict (user_id) do update set max_discount_percent = excluded.max_discount_percent, approval_required_above = excluded.approval_required_above;
 delete from public.seller_discount_limits where user_id = '{ADMIN}';
 
@@ -136,6 +179,8 @@ def scenario(db: Db, who: str, sqls: list[str], quote_ids: list[str]):
     try:
         k = c.cursor()
         k.execute("select set_config('request.jwt.claim.sub', %s, true)", (who,))
+        k.execute("select set_config('request.jwt.claims', %s, true)",
+                  (json.dumps({'sub': who, 'role': 'authenticated'}),))
         try:
             for s in sqls:
                 k.execute(s)
@@ -178,7 +223,8 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         and near(row[4], 400) and near(row[5], 25) and near(row[6], 100)
     add('item alterado + aprovacao na mesma transacao: total acompanha a linha', ok, json.dumps(r, ensure_ascii=False))
 
-    # 2. Desconto so no item passa pela trava do vendedor: limite 10%.
+    # 2. Desconto so no item passa pela trava do vendedor: limite 10%. O desconto efetivo e calculado pela
+    # migration, entao basta mexer na linha; quem barra e a trava que ve o percentual acima do limite.
     r50 = scenario(db, SELLER, [
         "update public.quote_items set discount_percentage = 50 where id = '10000000-0000-0000-0000-0000000001f2'",
     ], [Q_SELLER])
@@ -428,6 +474,86 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
             c2.execute(f"delete from public.quote_items where id in ('{i1}', '{i2}')")
             c2.execute(f"delete from public.quotes where id in ('{q_fix}', '{q_dst}')")
             c2.execute("set session_replication_role = origin")
+
+    # 6j. Apagar o unico item de orcamento aberto, com desconto em percentual e frete fob_pre: subtotal 0,
+    # total igual ao frete e nenhum nulo.
+    q_j = '00000000-0000-0000-0000-0000000003a1'
+    i_j = '10000000-0000-0000-0000-0000000003a1'
+    c = db.conn(False)
+    try:
+        k = c.cursor()
+        k.execute("select set_config('request.jwt.claim.sub', %s, true)", (ADMIN,))
+        k.execute(f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total, "
+                  f"discount_percent, discount_amount, shipping_type, shipping_cost) "
+                  f"values ('{q_j}', 'ORC-TJ', 'Cliente P', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 90, 10, 10, 'fob_pre', 25)")
+        k.execute("insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+                  f"values ('{i_j}', '{q_j}', 'Item J', 'Azul', 1, 100, 100)")
+        k.execute(f"delete from public.quote_items where id = '{i_j}'")
+        k.execute('set constraints all immediate')
+        k.execute("select subtotal, discount_amount, total from public.quotes where id = %s", (q_j,))
+        row = k.fetchone()
+    finally:
+        c.rollback()
+        c.close()
+    add('apagar o unico item com desconto em percentual: subtotal 0, total igual ao frete e nada nulo',
+        all(v is not None for v in row) and near(row[0], 0) and near(row[1], 0) and near(row[2], 25),
+        json.dumps({'subtotal': None if row[0] is None else float(row[0]), 'desconto': None if row[1] is None else float(row[1]),
+                    'total': None if row[2] is None else float(row[2])}, ensure_ascii=False))
+
+    # 6k. O mesmo com desconto em valor: a linha cai a zero e o total nao fica negativo. O desconto de
+    # cabecalho em valor fica como estava (quem zerou foi o item, nao o desconto).
+    q_k = '00000000-0000-0000-0000-0000000003a2'
+    i_k = '10000000-0000-0000-0000-0000000003a2'
+    c = db.conn(False)
+    try:
+        k = c.cursor()
+        k.execute("select set_config('request.jwt.claim.sub', %s, true)", (ADMIN,))
+        k.execute(f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+                  f"values ('{q_k}', 'ORC-TK', 'Cliente Q', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100)")
+        k.execute("insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+                  f"values ('{i_k}', '{q_k}', 'Item K', 'Azul', 1, 100, 100)")
+        k.execute(f"update public.quotes set discount_amount = 100 where id = '{q_k}'")
+        k.execute(f"delete from public.quote_items where id = '{i_k}'")
+        k.execute('set constraints all immediate')
+        k.execute("select subtotal, discount_amount, total from public.quotes where id = %s", (q_k,))
+        row = k.fetchone()
+    finally:
+        c.rollback()
+        c.close()
+    add('apagar o unico item com desconto em valor: subtotal 0, total 0 e nada nulo',
+        all(v is not None for v in row) and near(row[0], 0) and near(row[1], 100) and near(row[2], 0),
+        json.dumps({'subtotal': None if row[0] is None else float(row[0]), 'desconto': None if row[1] is None else float(row[1]),
+                    'total': None if row[2] is None else float(row[2])}, ensure_ascii=False))
+
+    # 6l. Mover o unico item para outro orcamento: o de origem fica vazio (0/0/0) e o destino recebe o valor.
+    q_l = '00000000-0000-0000-0000-0000000003a3'
+    i_l = '10000000-0000-0000-0000-0000000003a3'
+    q_ld = '00000000-0000-0000-0000-0000000003a4'
+    c = db.conn(False)
+    try:
+        k = c.cursor()
+        k.execute("select set_config('request.jwt.claim.sub', %s, true)", (ADMIN,))
+        k.execute(f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total, "
+                  f"discount_percent, discount_amount) "
+                  f"values ('{q_l}', 'ORC-TL', 'Cliente R', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 90, 10, 10)")
+        k.execute(f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+                  f"values ('{q_ld}', 'ORC-TLD', 'Cliente S', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 0, 0)")
+        k.execute("insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+                  f"values ('{i_l}', '{q_l}', 'Item L', 'Azul', 1, 100, 100)")
+        k.execute(f"update public.quote_items set quote_id = '{q_ld}' where id = '{i_l}'")
+        k.execute('set constraints all immediate')
+        rows = {}
+        for qid in (q_l, q_ld):
+            k.execute("select subtotal, discount_amount, total from public.quotes where id = %s", (qid,))
+            rows[qid[-4:]] = [None if v is None else float(v) for v in k.fetchone()]
+    finally:
+        c.rollback()
+        c.close()
+    add('mover o unico item para outro orcamento: origem 0/0/0, destino 100/0/100 e nada nulo',
+        all(v is not None for v in rows['03a3']) and all(v is not None for v in rows['03a4'])
+        and near(rows['03a3'][0], 0) and near(rows['03a3'][1], 0) and near(rows['03a3'][2], 0)
+        and near(rows['03a4'][0], 100) and near(rows['03a4'][1], 0) and near(rows['03a4'][2], 100),
+        json.dumps(rows, ensure_ascii=False))
 
     return res
 
