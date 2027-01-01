@@ -284,6 +284,42 @@ function createNetworkLog(page: Page) {
  * `storageState` quando já existe sessão. Marca o teste como `skip` se as
  * variáveis de ambiente não estiverem configuradas.
  */
+
+/**
+ * E193 - em E2E_MOCK_AUTH o projeto publico (chromium-public) nao recebe o
+ * storageState do auth.setup. Injeta a sessao sintetica (localStorage +
+ * cookie sentinela) na origem corrente antes do primeiro goto, para o app
+ * reconhecer o usuario ficticio do banco descartavel.
+ */
+async function injectSyntheticSession(page: Page): Promise<void> {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const storagePath = path.resolve(process.cwd(), "e2e/.auth/storageState.json");
+  const state = JSON.parse(fs.readFileSync(storagePath, "utf-8")) as {
+    cookies?: { name?: string; value?: string; domain?: string }[];
+    origins?: { origin?: string; localStorage?: { name?: string; value?: string }[] }[];
+  };
+  const origin = new URL(process.env.E2E_BASE_URL || "http://127.0.0.1:8199").origin;
+  const originEntry = (state.origins ?? []).find((o) => o.origin === origin);
+  const entries = originEntry?.localStorage ?? [];
+  if (entries.length === 0) return;
+  await page.addInitScript((items: { name?: string; value?: string }[]) => {
+    for (const item of items) {
+      if (item.name && item.value) window.localStorage.setItem(item.name, item.value);
+    }
+  }, entries);
+  const sentinel = (state.cookies ?? []).find((c) => c.name === "e2e-mock-auth");
+  if (sentinel) {
+    await page.context().addCookies([
+      {
+        name: sentinel.name ?? "e2e-mock-auth",
+        value: sentinel.value ?? "1",
+        domain: new URL(origin).hostname,
+        path: "/",
+      },
+    ]);
+  }
+}
 export async function loginAs(page: Page, role: Role = "user"): Promise<void> {
   // Projetos autenticados dependem do storageState do auth.setup. Fora de CI,
   // quando o setup degrada ele grava `{cookies: [], origins: []}`; a? cada spec
