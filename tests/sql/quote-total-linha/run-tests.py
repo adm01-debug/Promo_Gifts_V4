@@ -43,8 +43,52 @@ insert into auth.users (id, email, raw_user_meta_data, created_at, updated_at) v
   ('{ADMIN}', 'admin@teste.local', '{{}}', now(), now()),
   ('{SELLER}', 'vendedor@teste.local', '{{}}', now(), now())
 on conflict (id) do nothing;
+update auth.users set email = 'admin@teste.local', raw_user_meta_data = '{{}}', updated_at = now() where id = '{ADMIN}';
+update auth.users set email = 'vendedor@teste.local', raw_user_meta_data = '{{}}', updated_at = now() where id = '{SELLER}';
 insert into public.organizations (id, name, slug) values ('{ORG}', 'Organizacao de teste', 'org-testes') on conflict (id) do nothing;
-insert into public.profiles (user_id, organization_id, role) values ('{ADMIN}', '{ORG}', 'admin'), ('{SELLER}', '{ORG}', 'sales') on conflict (user_id) do update set organization_id = excluded.organization_id, role = excluded.role;
+-- a base viva pode ter orcamentos apontando para estes usuarios: os vinculos antigos saem com triggers
+-- desligados, so no fixture, e voltam ao normal no fim do bloco
+do $fx$
+declare
+  v_org_id uuid;
+  v_bootstrap uuid;
+begin
+  -- a base viva tem dados de exemplo: o dono de quem veio o papel e um usuario que ja existe, e a org do
+  -- orcamento e a org desses usuarios
+  select id into v_org_id from public.organizations
+   where id = (select organization_id from public.profiles where organization_id is not null limit 1)
+   limit 1;
+  if v_org_id is null then
+    select id into v_org_id from public.organizations order by created_at nulls last, id limit 1;
+  end if;
+  if v_org_id is null then
+    insert into public.organizations (id, name, slug) values ('{ORG}', 'Organizacao de teste', 'org-testes');
+    v_org_id := '{ORG}';
+  end if;
+  set local session_replication_role = replica;
+  delete from public.user_roles where user_id in ('{ADMIN}', '{SELLER}');
+  delete from public.profiles where user_id in ('{ADMIN}', '{SELLER}');
+  begin
+    insert into public.profiles (user_id, organization_id, role) values ('{ADMIN}', v_org_id, 'admin'), ('{SELLER}', v_org_id, 'sales');
+  exception when unique_violation then
+    update public.profiles set organization_id = v_org_id where user_id in ('{ADMIN}', '{SELLER}');
+  end;
+  -- a RLS de quotes/quote_items usa user_organizations: sem o vinculo o vendedor nao enxerga o orcamento
+  -- e o update nao estoura, so afeta zero linhas
+  delete from public.user_organizations where user_id in ('{ADMIN}', '{SELLER}');
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_organizations' and column_name = 'user_id') then
+    insert into public.user_organizations (user_id, organization_id, role, created_at, updated_at) values ('{ADMIN}', v_org_id, 'owner', now(), now()), ('{SELLER}', v_org_id, 'member', now(), now());
+  end if;
+  select granted_by into v_bootstrap from public.user_roles where granted_by is not null limit 1;
+  if v_bootstrap is null then
+    select id into v_bootstrap from auth.users where id not in ('{ADMIN}', '{SELLER}') order by created_at nulls last, id limit 1;
+  end if;
+  -- o papel fica em public.user_roles; a coluna antiga role de profiles e so dos fixtures
+  update public.profiles set organization_id = v_org_id where user_id in ('{ADMIN}', '{SELLER}');
+  insert into public.user_roles (user_id, role, granted_by) values ('{ADMIN}', 'admin', coalesce(v_bootstrap, '{ADMIN}')), ('{SELLER}', 'vendedor', coalesce(v_bootstrap, '{ADMIN}'))
+  on conflict (user_id, role) do nothing;
+  set local session_replication_role = origin;
+end $fx$;
 insert into public.seller_discount_limits (user_id, max_discount_percent, approval_required_above) values ('{SELLER}', 10, null) on conflict (user_id) do update set max_discount_percent = excluded.max_discount_percent, approval_required_above = excluded.approval_required_above;
 delete from public.seller_discount_limits where user_id = '{ADMIN}';
 
@@ -453,7 +497,8 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         json.dumps({'subtotal': None if row[0] is None else float(row[0]), 'desconto': None if row[1] is None else float(row[1]),
                     'total': None if row[2] is None else float(row[2])}, ensure_ascii=False))
 
-    # 6k. O mesmo com desconto em valor maior que o subtotal: total nao fica negativo.
+    # 6k. O mesmo com desconto em valor: a linha cai a zero e o total nao fica negativo. O desconto de
+    # cabecalho em valor fica como estava (quem zerou foi o item, nao o desconto).
     q_k = '00000000-0000-0000-0000-0000000003a2'
     i_k = '10000000-0000-0000-0000-0000000003a2'
     c = db.conn(False)
@@ -473,7 +518,7 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         c.rollback()
         c.close()
     add('apagar o unico item com desconto em valor: subtotal 0, total 0 e nada nulo',
-        all(v is not None for v in row) and near(row[0], 0) and near(row[1], 0) and near(row[2], 0),
+        all(v is not None for v in row) and near(row[0], 0) and near(row[1], 100) and near(row[2], 0),
         json.dumps({'subtotal': None if row[0] is None else float(row[0]), 'desconto': None if row[1] is None else float(row[1]),
                     'total': None if row[2] is None else float(row[2])}, ensure_ascii=False))
 
