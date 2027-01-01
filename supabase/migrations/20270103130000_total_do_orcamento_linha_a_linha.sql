@@ -23,7 +23,7 @@ as $$
   with fator as (
     select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f
   ), linhas as (
-    select i.quantity * i.unit_price as produto_real,
+    select coalesce(i.subtotal, i.quantity * i.unit_price) as produto_real,
            i.quantity * round(i.unit_price * fator.f, 2) as produto,
            coalesce(g.real, i.personalization_cost, 0) as gravacao_real,
            coalesce(g.apresentada, round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as gravacao
