@@ -70,6 +70,7 @@ set search_path = pg_catalog, public, pg_temp
 as $$
 declare
   _q          public.quotes%rowtype;
+  _itens      bigint;
   _real       numeric(12,2);
   _subtotal   numeric(12,2);
   _desconto   numeric(12,2);
@@ -94,8 +95,14 @@ begin
     return;
   end if;
 
-  select s.subtotal_real, s.subtotal_apresentado into _real, _subtotal
+  select s.subtotal_real, s.subtotal_apresentado, s.itens into _real, _subtotal, _itens
     from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
+
+  -- cabecalho gravado antes dos itens (rascunho sem itens): o real e o desconto de agora estao certos, nada a
+  -- recalcular ate o primeiro item chegar
+  if coalesce(_itens, 0) = 0 then
+    return;
+  end if;
 
   -- a gravacao lancada em quote_item_personalizations e a que fica na tabela a parte: o subtotal do item passa a
   -- sair dela (mesma regra do item avulso, com o desconto do item)
@@ -124,8 +131,8 @@ begin
     end if;
   end loop;
   -- o percentual tem prioridade sobre o valor, como na tela. O desconto pertence ao subtotal gravado do
-  -- orcamento: o real (base sem acrescimo) e o subtotal daqui sao a mesma gravacao lida em bases diferentes,
-  -- e reconstruir o real pelo subtotal x fator mudaria o centavo do desconto e marcaria pending sem motivo
+  -- orcamento (a soma dos itens, ja com o acrescimo): reconstruir o desconto pela soma real x fator mudaria
+  -- o centavo e marcaria pending sem motivo
   _subtotal := coalesce(_q.subtotal, 0);
   _desconto := case when coalesce(_q.discount_percent, 0) > 0
                     then round(_subtotal * least(100, greatest(0, _q.discount_percent)) / 100.0, 2)
@@ -140,8 +147,7 @@ begin
   update public.quotes
      set subtotal = _subtotal,
          discount_amount = _desconto,
-         total = case when _q.status in ('approved', 'converted') and _q.total is not distinct from _esperado
-                      then _q.total else _esperado end,
+         total = _esperado,
          real_subtotal = case when _q.status in ('approved', 'converted')
                               then _q.real_subtotal else _real end,
          updated_at = now()
