@@ -555,6 +555,46 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         and near(rows['03a4'][0], 100) and near(rows['03a4'][1], 0) and near(rows['03a4'][2], 100),
         json.dumps(rows, ensure_ascii=False))
 
+    # 6m. Orcamento aberto gravado com o subtotal certo e o total errado (o cabecalho chegou antes dos
+    # itens): o fim da transacao confere total e desconto e corrige o que veio errado do cliente.
+    q_m = '00000000-0000-0000-0000-0000000003a5'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+        f"values ('{q_m}', 'ORC-TM', 'Cliente T', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 50)",
+        f"insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+        f"values ('10000000-0000-0000-0000-0000000003a5', '{q_m}', 'Item M', 'Azul', 1, 100, 100)",
+    ], [q_m])
+    row = r.get(q_m[-4:]) or []
+    add('orcamento aberto com subtotal certo e total errado: total confere com a conta',
+        r.get('recusado') is None and len(row) == 8 and near(row[1], 100) and near(row[2], 0) and near(row[3], 100),
+        json.dumps(r, ensure_ascii=False))
+
+    # 6n. Frete fob_pre fora do total enviado pelo cliente: o total confere com subtotal - desconto + frete.
+    q_n = '00000000-0000-0000-0000-0000000003a6'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total, "
+        f"shipping_type, shipping_cost) values ('{q_n}', 'ORC-TN', 'Cliente U', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100, 'fob_pre', 30)",
+        f"insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+        f"values ('10000000-0000-0000-0000-0000000003a6', '{q_n}', 'Item N', 'Azul', 1, 100, 100)",
+    ], [q_n])
+    row = r.get(q_n[-4:]) or []
+    add('orcamento aberto com frete pre-negociado: total inclui o frete',
+        r.get('recusado') is None and len(row) == 8 and near(row[1], 100) and near(row[3], 130),
+        json.dumps(r, ensure_ascii=False))
+
+    # 6o. discount_percent 10 com discount_amount 0: o desconto efetivo e 10 e o total e 90.
+    q_o = '00000000-0000-0000-0000-0000000003a7'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total, "
+        f"discount_percent, discount_amount) values ('{q_o}', 'ORC-TO', 'Cliente V', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100, 10, 0)",
+        f"insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+        f"values ('10000000-0000-0000-0000-0000000003a7', '{q_o}', 'Item O', 'Azul', 1, 100, 100)",
+    ], [q_o])
+    row = r.get(q_o[-4:]) or []
+    add('orcamento aberto com percentual 10 e valor 0: desconto 10 e total 90',
+        r.get('recusado') is None and len(row) == 8 and near(row[1], 100) and near(row[2], 10) and near(row[3], 90),
+        json.dumps(r, ensure_ascii=False))
+
     return res
 
 

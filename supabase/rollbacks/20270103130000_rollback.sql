@@ -196,8 +196,14 @@ BEGIN
   -- Alinhado ao frontend (calculateQuoteTotals): cif/fob/null não somam.
   _ship_value := CASE WHEN _ship_type = 'fob_pre' THEN _ship_cost ELSE 0 END;
 
-  -- TOTAL final
-  _new_total := _new_subtotal - _disc_value + _ship_value;
+  -- TOTAL final: o desconto nao reduz o total abaixo de zero
+  _new_total := GREATEST(0, _new_subtotal - _disc_value) + _ship_value;
+
+  -- orcamento sem itens nao tem o que recalcular: o total e o desconto ja gravados ficam (editar subtotal
+  -- a mao continua valendo). Com itens, a conta e sempre conferida e so grava quando ha diferenca.
+  IF NOT EXISTS (SELECT 1 FROM public.quote_items WHERE quote_id = _quote_id) THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
 
   -- UPDATE apenas se mudou (evita loop com trigger BEFORE em quotes)
   UPDATE public.quotes
@@ -290,6 +296,81 @@ $function$
 drop function if exists public.fn_quote_recalcular_se_fechou(uuid);
 drop function if exists public.fn_quote_recalcular_totais(uuid);
 drop function if exists public.fn_quote_somar_itens(uuid, numeric);
+
+-- a funcao antiga chamava fn_quote_recalcular_se_fechou (que a migration criou e o desfazer apaga): o desfazer
+-- devolve o corpo de producao sem essa chamada, para o desfazer nao quebrar a gravacao de itens
+CREATE OR REPLACE FUNCTION public.fn_quotes_recalc_subtotal_from_items()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  _quote_id uuid;
+  _quote_status text;
+  _markup numeric;
+  _disc_amount_db numeric;
+  _disc_pct numeric;
+  _ship_type text;
+  _ship_cost numeric;
+  _real_subtotal numeric(12,2);
+  _new_subtotal numeric(12,2);
+  _ship_value numeric(12,2);
+  _disc_value numeric(12,2);
+  _new_total numeric(12,2);
+BEGIN
+  _quote_id := COALESCE(NEW.quote_id, OLD.quote_id);
+  IF _quote_id IS NULL THEN RETURN COALESCE(NEW, OLD); END IF;
+
+  SELECT
+    status,
+    LEAST(50, GREATEST(0, COALESCE(negotiation_markup_percent, 0))),
+    COALESCE(discount_amount, 0),
+    COALESCE(discount_percent, 0),
+    shipping_type,
+    COALESCE(shipping_cost, 0)
+  INTO _quote_status, _markup, _disc_amount_db, _disc_pct, _ship_type, _ship_cost
+  FROM public.quotes WHERE id = _quote_id;
+
+  IF _quote_status IN ('approved', 'converted') THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
+
+  SELECT COALESCE(SUM(quantity * unit_price + COALESCE(personalization_cost, 0)), 0)
+  INTO _real_subtotal
+  FROM public.quote_items
+  WHERE quote_id = _quote_id;
+
+  _new_subtotal := ROUND(_real_subtotal * (1 + _markup / 100.0), 2);
+
+  IF _disc_pct > 0 THEN
+    _disc_value := ROUND(_new_subtotal * (_disc_pct / 100.0), 2);
+  ELSE
+    _disc_value := _disc_amount_db;
+  END IF;
+
+  _ship_value := CASE WHEN _ship_type = 'fob_pre' THEN _ship_cost ELSE 0 END;
+
+  _new_total := GREATEST(0, _new_subtotal - _disc_value) + _ship_value;
+
+  IF NOT EXISTS (SELECT 1 FROM public.quote_items WHERE quote_id = _quote_id) THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
+
+  UPDATE public.quotes
+  SET subtotal = _new_subtotal,
+      total = _new_total,
+      discount_amount = _disc_value,
+      updated_at = now()
+  WHERE id = _quote_id
+    AND (subtotal IS DISTINCT FROM _new_subtotal
+      OR total IS DISTINCT FROM _new_total
+      OR discount_amount IS DISTINCT FROM _disc_value);
+
+  RETURN COALESCE(NEW, OLD);
+END;
+$function$
+;
 
 -- a migration revogava EXECUTE de anon/authenticated; o desfazer devolve como estava em producao (conferido no
 -- baseline de 20270102145000): fn_quote_items_calc_subtotal e fn_quotes_recalc_subtotal_from_items eram de

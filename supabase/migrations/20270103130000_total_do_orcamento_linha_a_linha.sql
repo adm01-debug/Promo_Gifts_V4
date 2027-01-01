@@ -171,25 +171,21 @@ security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
 begin
-  if exists (
-    select 1
-      from public.quotes q
-     cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
-     where q.id = _quote_id and s.itens > 0
-       and q.status not in ('approved', 'converted')
-       and q.subtotal is not distinct from s.subtotal_apresentado
-       and (q.real_subtotal is distinct from s.subtotal_real
-         or q.line_discount_amount is distinct from s.desconto_linhas_apresentado
-         or q.real_discount_percent is distinct from
-            greatest(0, case when coalesce(q.real_subtotal, 0) > 0
-                             then round((case when coalesce(q.discount_percent, 0) > 0
-                                   then round(q.subtotal * least(100, greatest(0, q.discount_percent)) / 100.0, 2)
-                                   else greatest(0, coalesce(q.discount_amount, 0)) end + coalesce(s.desconto_linhas_apresentado, 0))
-                                   / q.real_subtotal * 100, 2)
-                             else 0 end))
-  ) then
-    perform public.fn_quote_recalcular_totais(_quote_id);
-  end if;
+  -- Com itens e aberto, a conta e sempre refeita no fim da transacao; a funcao so grava quando ha diferenca.
+  -- Comparar so o subtotal deixava passar total e desconto errados quando o cabecalho ja batia com os itens.
+  perform public.fn_quote_recalcular_totais(_quote_id);
+  -- Desconto do cabecalho mudou na conta (cliente mandou percentual x valor errado): grava o desconto novo,
+  -- que forca a trava de percentual e de valor do vendedor (so dispara quando essas colunas mudam).
+  update public.quotes q
+     set discount_amount = case when coalesce(q.discount_percent, 0) > 0
+                                then round(coalesce(q.subtotal, 0) * least(100, greatest(0, q.discount_percent)) / 100.0, 2)
+                                else q.discount_amount end,
+         updated_at = now()
+   where q.id = _quote_id
+     and q.status not in ('approved', 'converted')
+     and q.discount_amount is distinct from case when coalesce(q.discount_percent, 0) > 0
+                                                 then round(coalesce(q.subtotal, 0) * least(100, greatest(0, q.discount_percent)) / 100.0, 2)
+                                                 else q.discount_amount end;
 end;
 $$;
 revoke all on function public.fn_quote_recalcular_se_fechou(uuid) from public, anon, authenticated;
@@ -249,6 +245,7 @@ declare
   _real     numeric(12,2);
   _subtotal numeric(12,2);
   _desconto numeric(12,2);
+  _desconto_antes numeric(12,2);
   _frete    numeric(12,2);
   _linha_desc numeric(12,2);
 begin
@@ -290,25 +287,16 @@ begin
     return null;
   end if;
 
-  -- ou item com subtotal fora da conta (desconto negativo gravado pelo gatilho antigo): a linha e regravada pelo
-  -- recalculo, mesmo que a soma do cabecalho ja ignore o negativo.
-  if exists (select 1 from public.quote_items i where i.quote_id = _quote_id
-              and i.subtotal is distinct from greatest(0, round(coalesce(i.quantity, 0) * coalesce(i.unit_price, 0)
-                + coalesce(i.personalization_cost, 0)
-                - case when coalesce(i.discount_percentage, 0) > 0
-                       then round((coalesce(i.quantity, 0) * coalesce(i.unit_price, 0) + coalesce(i.personalization_cost, 0))
-                                  * least(100, greatest(0, i.discount_percentage)) / 100.0, 2)
-                       else greatest(0, coalesce(i.discount_amount, 0)) end, 2)))
-     or exists (
-    select 1
-      from public.quotes q
-     cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
-     where q.id = _quote_id
-       and (q.subtotal is distinct from s.subtotal_apresentado
-         or q.real_subtotal is distinct from s.subtotal_real
-        or q.line_discount_amount is distinct from s.desconto_linhas_apresentado)
-  ) then
-    perform public.fn_quote_recalcular_totais(_quote_id);
+  -- No fim da transacao a conta e sempre refeita; a funcao so grava quando ha diferenca. Com o subtotal do
+  -- cabecalho ja batendo com os itens, total e desconto enviados errados (discount_percent 10 com
+  -- discount_amount 0, por exemplo) passavam sem comparacao.
+  select discount_amount into _desconto_antes from public.quotes where id = _quote_id;
+  perform public.fn_quote_recalcular_totais(_quote_id);
+  -- Trava do desconto do vendedor: com o desconto mudado na conta, o desconto novo e gravado no cabecalho;
+  -- esse UPDATE forca a trava de percentual e de valor (ela so dispara quando discount_amount muda).
+  select * into _q from public.quotes where id = _quote_id;
+  if found and _q.discount_amount is distinct from _desconto_antes then
+    update public.quotes set discount_amount = _q.discount_amount where id = _quote_id;
   end if;
   -- Desconto que so existe na linha (nao muda coluna do cabecalho): a marca do desconto e derivada no UPDATE
   -- de quotes. So forca o UPDATE quando ha linha com desconto, senao toda edicao de item passaria pela
