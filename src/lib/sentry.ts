@@ -10,6 +10,7 @@
 import type * as SentryNS from '@sentry/react';
 
 import { logger } from '@/lib/logger';
+import { resolverTunnelSentry } from '@/lib/sentryTunnel';
 import {
   criarTetoPorSessao,
   limparSpan,
@@ -257,24 +258,6 @@ export function getSentryConfigStatus(): SentryConfigStatus {
   return { configured: true, reason: null };
 }
 
-/**
- * O túnel resolve o envio de eventos da tela: o host de ingest não libera CORS
- * para nenhuma origem, nem para preview *.vercel.app (medido em 01/01/2027).
- * Com o envio direto o erro da tela nunca chega ao painel.
- *
- * Em produção o túnel é a mesma origem (pi/monitoring.ts da Vercel). Em
- * desenvolvimento o Vite não serve pi/, então só se liga o túnel com
- * VITE_SENTRY_TUNNEL_URL apontando para uma função Vercel ativa (ex.: a URL
- * de preview). Sem essa variável o dev segue direto, como era antes.
- */
-function resolverTunnelSentry(): string | undefined {
-  if (import.meta.env.PROD) return '/api/monitoring';
-  const url = (import.meta.env.VITE_SENTRY_TUNNEL_URL as string | undefined)?.trim();
-  return url && /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app(?:\/|$)/i.test(url)
-    ? url.replace(/\/$/, '') + '/api/monitoring'
-    : undefined;
-}
-
 function shouldLoadSentry(): boolean {
   const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
   const status = getSentryConfigStatus();
@@ -326,7 +309,7 @@ async function loadSentry(): Promise<SentryModule | null> {
         // não a serve (nenhum proxy/middleware em vite.config.ts), então apontar
         // o túnel em dev mandaria todo envelope para um 404 — pior que o envio
         // direto, que ao menos tenta. Em dev segue direto, como era antes.
-        tunnel: resolverTunnelSentry(),
+        tunnel: resolverTunnelSentry({ PROD: import.meta.env.PROD, VITE_SENTRY_TUNNEL_URL: import.meta.env.VITE_SENTRY_TUNNEL_URL }),
         tracesSampleRate: import.meta.env.PROD ? 0.1 : 0,
         // Sem gravação de tela: o Sentry é serviço externo e a regra da casa é
         // que nenhuma informação de pessoa sai do sistema (dono, 25/12/2026).
