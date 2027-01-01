@@ -23,7 +23,7 @@ as $$
   with fator as (
     select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f
   ), linhas as (
-    select i.quantity * i.unit_price as produto_real,
+    select coalesce(i.subtotal, i.quantity * i.unit_price) as produto_real,
            i.quantity * round(i.unit_price * fator.f, 2) as produto,
            coalesce(g.real, i.personalization_cost, 0) as gravacao_real,
            coalesce(g.apresentada, round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as gravacao
@@ -59,12 +59,18 @@ declare
   _frete      numeric(12,2);
 begin
   select * into _q from public.quotes where id = _quote_id;
-  if not found or _q.status in ('approved', 'converted') then
+  -- orcamento fechado com a conta certa fica como esta; fechado com total de antes e refeito (aprovou junto
+  -- com a mudanca do item); o resto e sempre recalculado
+  if not found then
     return;
   end if;
 
   select s.subtotal_real, s.subtotal_apresentado into _real, _subtotal
     from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
+  if _q.status in ('approved', 'converted')
+     and _q.subtotal is not distinct from round(coalesce(_subtotal, 0), 2) then
+    return;
+  end if;
 
   -- o percentual tem prioridade sobre o valor, como na tela
   _desconto := case when coalesce(_q.discount_percent, 0) > 0
@@ -164,17 +170,49 @@ set search_path = pg_catalog, public, pg_temp
 as $$
 declare
   _quote_id uuid;
+  _q        public.quotes%rowtype;
+  _real     numeric(12,2);
+  _subtotal numeric(12,2);
+  _desconto numeric(12,2);
+  _frete    numeric(12,2);
 begin
   if tg_table_name = 'quote_items' then
+    -- item que muda de orcamento deixa o de origem com o total de antes: os dois lados sao recalculados
     _quote_id := coalesce(new.quote_id, old.quote_id);
+    if tg_op = 'UPDATE' and old.quote_id is distinct from new.quote_id then
+      perform public.fn_quote_recalcular_totais(old.quote_id);
+    end if;
   else
     select i.quote_id into _quote_id
       from public.quote_items i
      where i.id = coalesce(new.quote_item_id, old.quote_item_id);
   end if;
-  if _quote_id is not null then
-    perform public.fn_quote_recalcular_totais(_quote_id);
+  if _quote_id is null then
+    return null;
   end if;
+
+  -- Item alterado e aprovacao na mesma transacao: no momento da aprovacao a soma dos itens ainda nao fechava,
+  -- e a aprovacao fecha o orcamento para fn_quote_recalcular_totais. Aqui, com a transacao inteira na mao,
+  -- os numeros da conta sao conferidos com o que esta gravado, e so na divergencia o valor e refeito (nao
+  -- reescreve orcamento fechado que ja esta certo; fn_quotes_enforce_immutability segue barrando o resto).
+  select * into _q from public.quotes where id = _quote_id;
+  if found and _q.status in ('approved', 'converted') then
+    select s.subtotal_real, s.subtotal_apresentado into _real, _subtotal
+      from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
+    _desconto := case when coalesce(_q.discount_percent, 0) > 0
+                      then round(_subtotal * _q.discount_percent / 100.0, 2)
+                      else coalesce(_q.discount_amount, 0) end;
+    _frete := case when _q.shipping_type = 'fob_pre' then greatest(0, coalesce(_q.shipping_cost, 0)) else 0 end;
+    if _q.subtotal is distinct from _subtotal
+       or _q.discount_amount is distinct from _desconto
+       or _q.total is distinct from _subtotal - _desconto + _frete
+       or _q.real_subtotal is distinct from _real then
+      perform public.fn_quote_recalcular_totais(_quote_id);
+    end if;
+    return null;
+  end if;
+
+  perform public.fn_quote_recalcular_totais(_quote_id);
   return null;
 end;
 $$;
@@ -202,6 +240,9 @@ declare
   v_acrescimo numeric := least(50, greatest(0, coalesce(new.negotiation_markup_percent, 0)));
   v_desconto  numeric;
   v_real      numeric;
+  v_itens     numeric;
+  v_desconto_linhas numeric;
+  v_pct       numeric;
 begin
   -- A soma dos itens so vale quando fecha com o subtotal desta linha. Ao salvar, o cabecalho novo chega antes
   -- dos itens novos: comparar com os itens antigos acusaria desconto que nao existe.
@@ -218,13 +259,22 @@ begin
                      then round(new.subtotal * new.discount_percent / 100.0, 2)
                      else coalesce(new.discount_amount, 0) end;
 
-  new.real_discount_percent := case when new.real_subtotal > 0
-    then round((new.real_subtotal - (new.subtotal - v_desconto)) / new.real_subtotal * 100, 2)
-    else 0 end;
+  select s.itens, s.subtotal_apresentado - s.subtotal_real into v_itens, v_desconto_linhas
+    from public.fn_quote_somar_itens(new.id, v_acrescimo) s;
+  v_desconto := v_desconto + greatest(0, coalesce(v_desconto_linhas, 0));
+
+  -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado
+  v_pct := case when new.subtotal > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
+  new.real_discount_percent := coalesce(v_pct, 0);
   return new;
 end;
 $$;
+-- a soma dos itens roda dentro de fn_quotes_calc_real_values (BEFORE UPDATE em quotes) com os
+-- privilegios de quem chamou o UPDATE; sem EXECUTE o vendedor nao tem o real_discount_percent recalculado
+grant execute on function public.fn_quote_somar_itens(uuid, numeric) to anon, authenticated, service_role;
 revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
+-- a funcao ja era executavel por anon/authenticated em producao; revogar calava o vendedor ao salvar
+grant execute on function public.fn_quotes_calc_real_values() to anon, authenticated, service_role;
 
 create or replace function public.fn_quotes_recalc_from_header()
 returns trigger

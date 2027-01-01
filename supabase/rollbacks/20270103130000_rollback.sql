@@ -165,5 +165,18 @@ drop function if exists public.fn_quote_recalcular_se_fechou(uuid);
 drop function if exists public.fn_quote_recalcular_totais(uuid);
 drop function if exists public.fn_quote_somar_itens(uuid, numeric);
 
-revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
+-- a migration revogava EXECUTE de anon/authenticated; o desfazer devolve como estava em producao (conferido no
+-- baseline de 20270102145000): fn_quote_items_calc_subtotal e fn_quotes_recalc_subtotal_from_items eram de
+-- service_role + authenticated; fn_quotes_calc_real_values era de service_role + authenticated + anon.
+drop trigger if exists trg_quotes_calc_real_values on public.quotes;
+create trigger trg_quotes_calc_real_values
+  before insert or update of subtotal, discount_amount, negotiation_markup_percent
+  on public.quotes
+  for each row execute function public.fn_quotes_calc_real_values();
+revoke all on function public.fn_quotes_calc_real_values() from public;
+grant all on function public.fn_quotes_calc_real_values() to service_role, authenticated, anon;
+revoke all on function public.fn_quote_items_calc_subtotal() from public;
+grant all on function public.fn_quote_items_calc_subtotal() to service_role, authenticated;
+revoke all on function public.fn_quotes_recalc_subtotal_from_items() from public;
+grant all on function public.fn_quotes_recalc_subtotal_from_items() to service_role, authenticated;
 commit;
