@@ -321,17 +321,11 @@ export const test = base.extend<Fixtures>({
 
 export { expect };
 
-/** Valida o storageState exato do projeto canônico.
- *
- * Cookies arbitrários não provam autenticação Supabase. Em modo real exigimos
- * o storage key canônico e um JWT vigente, com subject/audience/issuer
- * coerentes. Em mock aceitamos somente a sentinela gerada pelo script oficial.
- */
 /**
- * Verdadeiro quando o storageState sint?tico do modo mock tem a sess?o que o
+ * Verdadeiro quando o storageState sintético do modo mock tem a sessão que o
  * app realmente consome: a chave `sb-<host>-auth-token` do host servido pelo
- * laborat?rio (ex.: `sb-127-auth-token` em http://127.0.0.1). A chave can?nica
- * de produ??o sozinha n?o autentica o app em mock ? o supabase-js deriva o nome
+ * laboratório (ex.: `sb-127-auth-token` em http://127.0.0.1). A chave canônica
+ * de produção sozinha não autentica o app em mock: o supabase-js deriva o nome
  * da chave do host da URL configurada.
  */
 export function authStorageHasSyntheticSession(): boolean {
@@ -348,6 +342,12 @@ export function authStorageHasSyntheticSession(): boolean {
   }
 }
 
+/** Valida o storageState exato do projeto canônico.
+ *
+ * Cookies arbitrários não provam autenticação Supabase. Em modo real exigimos
+ * o storage key canônico e um JWT vigente, com subject/audience/issuer
+ * coerentes. Em mock aceitamos somente a sentinela gerada pelo script oficial.
+ */
 function authStorageHasSession(mockMode: boolean): boolean {
   try {
     const raw = fs.readFileSync(STORAGE_STATE, 'utf-8');
