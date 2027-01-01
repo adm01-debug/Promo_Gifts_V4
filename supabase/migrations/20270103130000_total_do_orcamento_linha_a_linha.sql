@@ -73,6 +73,7 @@ declare
   _itens      bigint;
   _real       numeric(12,2);
   _subtotal   numeric(12,2);
+  _soma_apresentada numeric(12,2);
   _desconto   numeric(12,2);
   _frete      numeric(12,2);
   _soma_item  numeric(12,2);
@@ -95,13 +96,12 @@ begin
     return;
   end if;
 
-  select s.subtotal_real, s.subtotal_apresentado, s.itens into _real, _subtotal, _itens
+  select s.subtotal_real, s.subtotal_apresentado, s.itens into _real, _soma_apresentada, _itens
     from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
 
-  -- cabecalho gravado antes dos itens (rascunho sem itens): o real e o desconto de agora estao certos, nada a
-  -- recalcular ate o primeiro item chegar
-  if coalesce(_itens, 0) = 0 then
-    return;
+  -- rascunho sem itens: nada a recalcular ate o primeiro item chegar; com itens a soma manda no subtotal
+  if coalesce(_itens, 0) > 0 then
+    _subtotal := _soma_apresentada;
   end if;
 
   -- a gravacao lancada em quote_item_personalizations e a que fica na tabela a parte: o subtotal do item passa a
@@ -133,7 +133,6 @@ begin
   -- o percentual tem prioridade sobre o valor, como na tela. O desconto pertence ao subtotal gravado do
   -- orcamento (a soma dos itens, ja com o acrescimo): reconstruir o desconto pela soma real x fator mudaria
   -- o centavo e marcaria pending sem motivo
-  _subtotal := coalesce(_q.subtotal, 0);
   _desconto := case when coalesce(_q.discount_percent, 0) > 0
                     then round(_subtotal * least(100, greatest(0, _q.discount_percent)) / 100.0, 2)
                     else greatest(0, coalesce(_q.discount_amount, 0)) end;
@@ -382,24 +381,36 @@ begin
   new.line_discount_amount := v_desconto_linhas;
   v_desconto := v_desconto + v_desconto_linhas;
 
-  -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado
-  -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal real (base sem o acrescimo),
-  -- como antes desta vigencia: acrescimo nao aumenta o desconto efetivo
-  v_pct := case when coalesce(new.real_subtotal, 0) > 0
-                 then round((new.real_subtotal - (new.subtotal - v_desconto)) / new.real_subtotal * 100, 2)
+  -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado, para a
+  -- conferencia de desconto e para a trava do vendedor: o desconto do item tambem conta na aprovacao
+  v_pct := case when coalesce(new.subtotal, 0) > 0
+                 then round(v_desconto / new.subtotal * 100, 2)
                  else 0 end;
   new.real_discount_percent := greatest(0, coalesce(v_pct, 0));
+  -- guarda o desconto sem a parte de linha para o gatilho adiado nao somar duas vezes
+  new.line_discount_amount := v_desconto_linhas;
 
   -- a trava do desconto compara o percentual efetivo com o limite do vendedor, mas so roda no UPDATE do
   -- cabecalho: o desconto que so existe na linha muda real_subtotal/real_discount_percent aqui, no BEFORE, antes
   -- de trg_quotes_validate_discount (ordem alfabetica dos gatilhos) e e visto pela trava. A marca pending vale
   -- para orcamento fechado (aprovou junto com a mudanca do item) e para rascunho que ja passou do limite.
+  -- Subir o desconto efetivo (inclusive por acrescimo ou por desconto de linha) exige nova aprovacao; reduzir
+  -- ou manter nao marca. Aprovar esta marca (approved) e nao mexe-la: a aprovacao fecha o orcamento e a marca
+  -- existe para travar a mudanca seguinte. Mudanca de desconto nunca apaga uma aprovacao ja dada, e um
+  -- rascunho com desconto acima do limite nunca deixa de ficar pendente.
   if new.real_discount_percent > 10
      and new.status not in ('approved', 'converted')
      and (tg_op = 'INSERT'
-          or (new.discount_approval_status is not distinct from old.discount_approval_status
-              and new.real_discount_percent > coalesce(old.real_discount_percent, 0))) then
-    new.discount_approval_status := 'pending';
+          or new.real_discount_percent > coalesce(old.real_discount_percent, 0)) then
+    if coalesce(new.discount_approval_status, '') <> 'approved' then
+      new.discount_approval_status := 'pending';
+    end if;
+  elsif tg_op = 'UPDATE'
+        and new.discount_approval_status is not distinct from old.discount_approval_status then
+    -- nada de novo a aprovar (desconto caiu ou ficou igual): a marca anterior nao fica presa
+    if new.discount_approval_status = 'pending' and new.real_discount_percent <= 10 then
+      new.discount_approval_status := null;
+    end if;
   end if;
   -- fechou agora (aprovado ou convertido nesta transacao): o recalc do fim da transacao pode refazer a conta.
   -- Fechado em transacao anterior, o total fica como esta: editar item nao regrava valor de orcamento fechado.
