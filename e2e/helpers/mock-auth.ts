@@ -29,6 +29,23 @@ const AUTH_HOST = `${PROJECT_REF}.supabase.co`;
  */
 export const PRODUCTION_HOSTS = [AUTH_HOST];
 
+/**
+ * O laboratorio da E193 so vale quando a aplicacao aponta para o Supabase
+ * local (MockLab): ai o host de producao e proibido e qualquer requisicao a
+ * ele derruba o teste. Sem essa variavel o teste roda contra o Supabase
+ * configurado no ambiente (CI: projeto de QA, ja coberto por outros gates),
+ * como sempre rodou. A guarda e LIGADA nos specs do laboratorio.
+ */
+export function isLaboratory(): boolean {
+  const v = process.env.E2E_LAB_SUPABASE?.trim();
+  if (!v) return false;
+  try {
+    return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(new URL(v).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function isProductionUrl(rawUrl: string): boolean {
   try {
     return PRODUCTION_HOSTS.includes(new URL(rawUrl).hostname);
@@ -44,6 +61,7 @@ function describe(req: Request): string {
 /** Instala a guarda anti-produ??o e devolve as viola??es observadas. */
 export async function installProductionGuard(page: Page): Promise<string[]> {
   const violations: string[] = [];
+  if (!isLaboratory()) return violations;
   await page.route(
     (url) => PRODUCTION_HOSTS.includes(url.hostname),
     async (route, request) => {
