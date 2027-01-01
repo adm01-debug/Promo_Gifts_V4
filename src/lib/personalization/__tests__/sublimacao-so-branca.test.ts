@@ -33,7 +33,7 @@ describe('E575 - sublimação só em peça branca', () => {
     it('identifica pelo grupo (com e sem acento)', () => {
       expect(isTecnicaSublimacao({ grupoTecnica: 'SUBLIMACAO' })).toBe(true);
       expect(isTecnicaSublimacao({ grupoTecnica: 'Sublimação' })).toBe(true);
-      expect(isTecnicaSublimacao({ grupo_tecnica: 'sub' + 'limacao' })).toBe(true);
+      expect(isTecnicaSublimacao({ grupo_tecnica: 'Sublimacao' })).toBe(true);
     });
 
     it('identifica pelo código', () => {
@@ -76,10 +76,10 @@ describe('E575 - sublimação só em peça branca', () => {
   });
 
   describe('findSublimacaoEmPecaColorida', () => {
-    const item = (color_name: string | null, technique_name = 'Sublimação') => ({
+    const item = (colorName: string | null, techniqueName = 'Sublimação') => ({
       product_name: 'Caneca',
-      color_name,
-      personalizations: [{ technique_id: 't1', technique_name }],
+      color_name: colorName,
+      personalizations: [{ technique_id: 't1', technique_name: techniqueName }],
     });
 
     it('acha apenas itens com sublimação em peça não branca', () => {

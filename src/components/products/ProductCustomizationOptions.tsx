@@ -224,7 +224,7 @@ export function ProductCustomizationOptions({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [quantity, productId, initialPersonalizations.length, calculatePrice]);
+  }, [quantity, productId, initialPersonalizations.length, calculatePrice, variantColorName]);
 
   // Refs for scrolling and offset calculation
   const stickyHeaderRef = useRef<HTMLDivElement>(null);
