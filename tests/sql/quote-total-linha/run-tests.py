@@ -406,6 +406,25 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         and near(row[5], 0) and row[7] is None,
         json.dumps(r, ensure_ascii=False))
 
+    # 6g2. Vendedor com limite de 10%, cabecalho de 2.000 com desconto de R$ 150 (7,5%) e dois itens de
+    # 1.000 gravados um por vez na mesma transacao: no meio da gravacao a soma ainda nao fecha, o desconto
+    # nao e comparado com o primeiro item e a gravacao inteira sai com 7,5% e total 1.850, sem pending.
+    q_parc = '00000000-0000-0000-0000-0000000002a5'
+    r = scenario(db, SELLER, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, "
+        f"subtotal, total, discount_amount) values ('{q_parc}', 'ORC-TP', 'Cliente P', '{ORG}', 'draft', '{SELLER}', "
+        f"'{SELLER}', 2000, 1850, 150)",
+        "insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+        f"values ('10000000-0000-0000-0000-0000000002a5', '{q_parc}', 'Item P1', 'Azul', 1, 1000, 1000)",
+        "insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+        f"values ('10000000-0000-0000-0000-0000000002a6', '{q_parc}', 'Item P2', 'Azul', 1, 1000, 1000)",
+    ], [q_parc])
+    row = r.get(q_parc[-4:]) or []
+    add('vendedor com dois itens de 1.000 na mesma transacao grava o desconto permitido de 7,5%',
+        r.get('recusado') is None and len(row) == 8 and near(row[1], 2000) and near(row[2], 150)
+        and near(row[3], 1850) and near(row[5], 7.5) and row[7] is None,
+        json.dumps(r, ensure_ascii=False))
+
     # 6h. Criar sem itens com acrescimo de 20%, subtotal 1.200 e desconto de R$ 180: o real e 1.000, o efetivo
     # nao passa de zero e nada fica pending.
     q_mk2 = '00000000-0000-0000-0000-0000000002a2'

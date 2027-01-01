@@ -171,8 +171,20 @@ security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
 begin
-  -- Com itens e aberto, a conta e sempre refeita no fim da transacao; a funcao so grava quando ha diferenca.
-  -- Comparar so o subtotal deixava passar total e desconto errados quando o cabecalho ja batia com os itens.
+  -- No meio da gravacao a conta so e refeita quando a soma dos itens fecha com o subtotal do cabecalho.
+  -- Recalcular a cada item comparava o desconto do orcamento inteiro com o primeiro item (R$ 150 sobre dois
+  -- itens de R$ 1.000 virava 15%) e a trava do vendedor recusava desconto permitido. Sem itens ou com a
+  -- soma ainda aberta, sai aqui; o fim da transacao (fn_quotes_recalc_no_fim) confere sempre e fecha a conta.
+  if not exists (
+    select 1
+      from public.quotes q
+      cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
+     where q.id = _quote_id
+       and s.itens > 0
+       and s.subtotal_apresentado is not distinct from q.subtotal
+  ) then
+    return;
+  end if;
   perform public.fn_quote_recalcular_totais(_quote_id);
   -- Desconto do cabecalho mudou na conta (cliente mandou percentual x valor errado): grava o desconto novo,
   -- que forca a trava de percentual e de valor do vendedor (so dispara quando essas colunas mudam).
