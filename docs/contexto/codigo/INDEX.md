@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `61c01ae460d7edb3712f95dfdafb003aa7cb17ee` (2027-01-01T13:14:06-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d524a72d30246dd7c7fb29c3b05b450ee9dafebf` (2027-01-01T14:25:27-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6228), SQL (4334), Markdown (1767), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (35)
+- linguagens: TypeScript (6230), SQL (4334), Markdown (1767), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (35)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13479 |
-| arquivos_codigo | 6743 |
-| linhas_codigo | 1218306 |
+| arquivos_total | 13481 |
+| arquivos_codigo | 6745 |
+| linhas_codigo | 1218773 |
 | rotas | 177 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 660 |
 | migrations | 3495 |
 | cron_jobs | 195 |
-| testes | 3229 |
+| testes | 3230 |
 | workflows | 97 |
 | scripts | 311 |
 | docs_md | 1767 |
@@ -698,7 +698,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: ElevenLabs, Sentry, Supabase, react-query, zod
-- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, edge.test, fixture.invalid, api.supabase.com, edge.local, edge-contract.invalid, example.test, x.supabase.co, ai.gateway.lovable.dev, api.ipify.org
+- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, edge.test, fixture.invalid, api.supabase.com, edge.local, x.supabase.co, edge-contract.invalid, example.test, ai.gateway.lovable.dev, api.ipify.org
 - webhooks recebidos: ai-recommendations, asia-ingestion, backfill-image-dimensions, check-login, ci-vitality-monitor, cleanup-notifications, cleanup-novelties, collections-watcher, comparison-price-watcher, connections-auto-test, connections-health-check, crm-callback-alerts, crm-callback-reprocess, crm-db-bridge, e2e-cleanup, eventos-despachante, eventos-inbox, external-db-inspect, favorites-watcher, get-visitor-info, image-proxy, log-login-attempt, magazine-import-local, magazine-public-react, magazine-public-view, magazine-reader-state-read, magazine-reader-state-write, mcp-server, ownership-audit, process-queue, process-scheduled-reports, quote-followup-reminders, receive-crm-callback, send-digest, send-notification, send-scheduled-reports, sync-external-db, webhook-dispatcher, webhook-inbound
 - env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, PROMO_EVENTOS_CRON_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, QUOTE_SYNC_API_KEY, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, WEBHOOK_DISPATCHER_SECRET
 
@@ -726,8 +726,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59689 nós · 102098 arestas · 3299 comunidades · grafo do commit `61c01ae4`
-- comunidades maiores: vitest (1060), ref_components (916), ref_integrations (781), ref_lib (564), ref_hooks (532), @tanstack/react-query (523), ref_types (456), react-router-dom (449), ref_node_fs (449), ref_node_child_process (443), sonner (435), react (397)
+- 59708 nós · 102147 arestas · 3189 comunidades · grafo do commit `d524a72d`
+- comunidades maiores: vitest (733), react (625), @testing-library/react (570), ref_hooks (568), ref_node_child_process (538), react-router-dom (511), ref_node_fs (505), ref_components (491), nav.ts (368), ref_pages (355), ref_utils (351), concludeCheck (342)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
 
 ## Últimos commits
+- 2027-01-01 `d524a72d` fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)
 - 2027-01-01 `61c01ae4` test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)
 - 2027-01-01 `29e4ced0` chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)
 - 2026-12-31 `cda4773d` chore(drift): tira da allowlist as 4 linhas temporarias da prata (pos 20270104152000) (#6222)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `635173e8` fix(quotes): limites de desconto volta a funcionar e o selo de margem para de enganar (#6205)
 - 2026-12-31 `cc792fd6` fix(quotes): "Enviar ao cliente" volta a mandar o orçamento, não só registrar (#6204)
 - 2026-12-31 `f916278e` fix(docs): relatório de branches não cita mais caminho de migration inexistente (#6195)
-- 2026-12-31 `c7dc67ec` fix(security): lista de policies acompanha a regra que está em produção (#6189)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

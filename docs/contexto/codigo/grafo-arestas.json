@@ -18546,12 +18546,14 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/dispatcher-auth.ts",
+   "supabase/functions/_shared/error-reporter.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/_shared/dispatcher-auth.ts": [
    "supabase/functions/_shared/roles.ts"
   ],
   "supabase/functions/_shared/error-response.ts": [
+   "supabase/functions/_shared/error-reporter.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/_shared/external-fetch.ts": [
@@ -18600,6 +18602,7 @@
    "supabase/functions/_shared/security.ts"
   ],
   "supabase/functions/_shared/structured-logger.ts": [
+   "supabase/functions/_shared/error-reporter.ts",
    "supabase/functions/_shared/log-safety.ts",
    "supabase/functions/_shared/request-id.ts"
   ],

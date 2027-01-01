@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6228)",
+   "TypeScript (6230)",
    "SQL (4334)",
    "Markdown (1767)",
    "JavaScript (485)",
@@ -5105,15 +5105,15 @@
     "arquivos": 9
    },
    {
+    "host": "x.supabase.co",
+    "arquivos": 8
+   },
+   {
     "host": "edge-contract.invalid",
     "arquivos": 7
    },
    {
     "host": "example.test",
-    "arquivos": 7
-   },
-   {
-    "host": "x.supabase.co",
     "arquivos": 7
    },
    {
@@ -5297,6 +5297,10 @@
     "arquivos": 2
    },
    {
+    "host": "o4511422295179264.ingest.de.sentry.io",
+    "arquivos": 2
+   },
+   {
     "host": "pqpdolkaeqlyzpdpbizo.supabase.co",
     "arquivos": 2
    },
@@ -5362,6 +5366,10 @@
    },
    {
     "host": "api.x.com",
+    "arquivos": 1
+   },
+   {
+    "host": "app.exemplo",
     "arquivos": 1
    },
    {
@@ -5622,10 +5630,6 @@
    },
    {
     "host": "new.cdn.com",
-    "arquivos": 1
-   },
-   {
-    "host": "o4511422295179264.ingest.de.sentry.io",
     "arquivos": 1
    },
    {

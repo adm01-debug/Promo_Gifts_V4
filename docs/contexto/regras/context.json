@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "61c01ae460d7edb3712f95dfdafb003aa7cb17ee",
+  "sha": "d524a72d30246dd7c7fb29c3b05b450ee9dafebf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-01 16:15 UTC",
-  "files_total": 13412,
-  "code_files": 11074,
-  "code_lines": 1582708
+  "generated_at": "2027-01-01 17:27 UTC",
+  "files_total": 13414,
+  "code_files": 11076,
+  "code_lines": 1583175
  },
  "version": "1.3.2",
- "facts_hash": "82a5d6088332844e",
+ "facts_hash": "8e0cba62ac9ad789",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,7 +1216,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4334,
-   ".ts": 3774,
+   ".ts": 3776,
    ".tsx": 2454,
    ".mjs": 478,
    ".py": 35,
@@ -200967,8 +200967,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 353,
-   "lines": 62375,
+   "files": 355,
+   "lines": 62842,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -201074,6 +201074,7 @@
     "delivery-metrics.ts: DeliveryMetric, MetricsClient, endpointHost, redactUrls, recordDeliveryMetric",
     "dispatcher-auth.ts: DispatcherAuthMode, CronAuthMode, DispatcherAuthOk, DispatcherAuthErr, DispatcherAuthResult, CronAuthOk",
     "edge-authz-manifest.ts: AuthzCategory, AuthzEntry, EDGE_AUTHZ_MANIFEST",
+    "error-reporter.ts: EdgeErrorContext, EdgeEnvReader, resolveEdgeSentryDsn, mascararTextoEdge, mascararValorEdge, semQueryStringEdge",
     "error-response.ts: SafeErrorOptions, safeErrorResponse",
     "external-db-aliases.ts: isTechniqueTableAlias, isTechniqueVarianteAlias, isCustomizationPriceTablesAlias, sanitizeExternalWriteData, mapPriceTableFiltersToExternal, mapPriceTableOrderByToExternal",
     "external-db-cache.ts: getCached, setCache",
@@ -201094,8 +201095,7 @@
     "roles.ts: APP_ROLES, AppRole, ROLE_RANK, roleRank",
     "security.ts: SECURITY_EVENT_TABLE, SecurityEventRow, SecurityEventClient, buildSecurityEventRow, writeSecurityEvent, logSecurityEvent",
     "ssrf-guard.ts: isBlockedIPv4, isBlockedIPv6, isBlockedHostname, SsrfVerdict, SsrfOptions, assertSafeFetchTarget",
-    "structured-logger.ts: LogLevel, StructuredLoggerInit, StructuredLogger, createStructuredLogger",
-    "supabase-client-adapter.ts: ServiceClient, CompatibleSupabaseClient, assertServiceClient, castSupabaseClient, castRpcResult"
+    "structured-logger.ts: LogLevel, StructuredLoggerInit, StructuredLogger, createStructuredLogger"
    ],
    "docs": [
     "ai-credentials.ts: supabase/functions/_shared/ai-credentials.ts SSOT para resolução da credencial de IA (LOVABLE_API_KEY) em edge functions. Problema que este módulo resolve -------------------------------- Várias edges liam `Deno.env.get('LOVABLE_API_KEY')` direto e, quando a chave não estava provisionada no projeto …",
@@ -201153,6 +201153,8 @@
     "supabase/functions/_shared/dispatcher-auth.test.ts",
     "supabase/functions/_shared/dispatcher-auth.ts",
     "supabase/functions/_shared/edge-authz-manifest.ts",
+    "supabase/functions/_shared/error-reporter.test.ts",
+    "supabase/functions/_shared/error-reporter.ts",
     "supabase/functions/_shared/error-response.ts",
     "supabase/functions/_shared/external-db-aliases.ts",
     "supabase/functions/_shared/external-db-cache.ts",
@@ -201205,9 +201207,7 @@
     "supabase/functions/_shared/contracts/versioning.ts",
     "supabase/functions/_shared/contracts/schemas/bi-copilot.ts",
     "supabase/functions/_shared/contracts/schemas/block-ip-temporarily.ts",
-    "supabase/functions/_shared/contracts/schemas/check-login.ts",
-    "supabase/functions/_shared/contracts/schemas/e2e-cleanup.ts",
-    "supabase/functions/_shared/contracts/schemas/force-global-logout.ts"
+    "supabase/functions/_shared/contracts/schemas/check-login.ts"
    ]
   },
   {
@@ -260838,6 +260838,11 @@
     "value": "500"
    },
    {
+    "file": "supabase/functions/_shared/error-reporter.ts",
+    "name": "PROFUNDIDADE_MAXIMA",
+    "value": "6"
+   },
+   {
     "file": "supabase/functions/_shared/external-db-cache.ts",
     "name": "DEFAULT_TTL_MS",
     "value": "10"
@@ -273693,6 +273698,24 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/_shared/error-reporter.ts",
+    "field": "tipo",
+    "value": "Unknown",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.ts",
+    "field": "tipo",
+    "value": "Unknown",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.ts",
+    "field": "type",
+    "value": "event",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/_shared/external-db-telemetry.ts",
     "field": "status",
     "value": "ok",
@@ -273787,6 +273810,12 @@
     "field": "status",
     "value": "error",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/structured-logger.ts",
+    "field": "status",
+    "value": "number",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/_shared/ai-router/anthropic-native.ts",
@@ -279665,6 +279694,12 @@
     "body": "if (name) { CACHE.delete(name); METRICS.invalidations_single += 1; for (const [canonical] of Object.entries(ALIASES)) { if (canonical === name) CACHE.delete(canonical); } } else { CACHE.clear(); METRICS.invalidations_full += 1; }"
    },
    {
+    "file": "supabase/functions/_shared/error-reporter.ts",
+    "name": "mascararValorEdge",
+    "params": "valor: unknown, profundidade = 0",
+    "body": "if (typeof valor === \"string\") return mascararTextoEdge(valor); if (valor === null || typeof valor !== \"object\") return valor; if (profundidade >= PROFUNDIDADE_MAXIMA) return \"[cortado]\"; if (Array.isArray(valor)) return valor.map((item) => mascararValorEdge(item, profundidade + 1)); const saida: Record<string, unknown> = {}; for (const [chave, item] of Object.entries(valor)) { saida[chave] = mascararValorEdge(item, profundidade + 1); } return saida;"
+   },
+   {
     "file": "supabase/functions/_shared/external-db-aliases.ts",
     "name": "isCustomizationPriceTablesAlias",
     "params": "table: string",
@@ -282213,6 +282248,10 @@
    {
     "file": "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
     "line": "where v.source = 'vendedor' and v.informed_by = p_seller and v.informed_at > now() - interval '90 days'"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.ts",
+    "line": "const timer = setTimeout(() => ctrl.abort(), 3000);"
    },
    {
     "file": "supabase/functions/_shared/external-db-cache.ts",
@@ -345621,6 +345660,54 @@
    {
     "file": "supabase/functions/_shared/dispatcher-auth.test.ts",
     "name": "authorizeCron: bearer com SERVICE_ROLE_KEY nao autentica cron (401)"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "texto livre: e-mail, CPF e telefone mascarados; resto da frase legível"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "limites: CPF e telefone com e sem pontuação, +55 colado, objeto aninhado e texto longo"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "erro de banco: Failing row contains não aparece; chave do Postgres também não"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "token JWT, link público e arquivo do Storage mascarados"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "vazio: sem mensagem, nulo ou indefinido não quebra a barreira"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "evento: fonte é a edge (fn, event, path sem query string), sem DSN e sem dado fictício"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "sem DSN: não envia nada e não lança"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "com DSN: envia um envelope ao mesmo projeto da tela, todo texto mascarado, DSN fora do corpo"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "Sentry ou rede fora: não lança e devolve null"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "repetido e simultâneo: nenhum dado, sem mistura de contexto"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "sem permissão: token da requisição não entra no evento"
+   },
+   {
+    "file": "supabase/functions/_shared/error-reporter.test.ts",
+    "name": "mesmas regras do lado da tela (paridade com sentryPrivacidade)"
    },
    {
     "file": "supabase/functions/_shared/external-db-telemetry.test.ts",
@@ -442465,6 +442552,7 @@
      "event": [
       "escreve:src/lib/telemetry/navigationMetrics.ts",
       "escreve:src/utils/performance-budget.ts",
+      "escreve:supabase/functions/_shared/error-reporter.ts",
       "escreve:supabase/functions/crm-callback-alerts/index.ts"
      ],
      "longtask": [
@@ -442804,6 +442892,7 @@
       "compara:supabase/functions/_shared/auth.ts",
       "compara:supabase/functions/_shared/connection-test-runner.ts",
       "compara:supabase/functions/_shared/createEdge.ts",
+      "compara:supabase/functions/_shared/structured-logger.ts",
       "compara:supabase/functions/app-vitals-ingest/index.ts",
       "compara:supabase/functions/mockup-assistant/index.ts",
       "compara:supabase/functions/visual-search/index.ts"
@@ -444186,6 +444275,9 @@
      ],
      "Aleatória": [
       "compara:src/utils/pixMask.ts"
+     ],
+     "Unknown": [
+      "escreve:supabase/functions/_shared/error-reporter.ts"
      ],
      "tipo_invalido": [
       "escreve:supabase/functions/_shared/promo-tarefas/eventos.ts"
@@ -648149,7 +648241,7 @@
   },
   "supabase/functions/_shared/createEdge.ts": {
    "path": "supabase/functions/_shared/createEdge.ts",
-   "lines": 164,
+   "lines": 174,
    "exports": [
     "type EdgeRole",
     "type EdgeConfig",
@@ -648481,9 +648573,81 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/_shared/error-reporter.test.ts": {
+   "path": "supabase/functions/_shared/error-reporter.test.ts",
+   "lines": 197,
+   "is_test": true,
+   "errors": [
+    "network down"
+   ],
+   "doc": "Testes do ponto único de erro das Edge Functions (E159). Rodar: deno test --allow-env supabase/functions/_shared/error-reporter.test.ts",
+   "tests": [
+    "texto livre: e-mail, CPF e telefone mascarados; resto da frase legível",
+    "limites: CPF e telefone com e sem pontuação, +55 colado, objeto aninhado e texto longo",
+    "erro de banco: Failing row contains não aparece; chave do Postgres também não",
+    "token JWT, link público e arquivo do Storage mascarados",
+    "vazio: sem mensagem, nulo ou indefinido não quebra a barreira",
+    "evento: fonte é a edge (fn, event, path sem query string), sem DSN e sem dado fictício",
+    "sem DSN: não envia nada e não lança",
+    "com DSN: envia um envelope ao mesmo projeto da tela, todo texto mascarado, DSN fora do corpo",
+    "Sentry ou rede fora: não lança e devolve null",
+    "repetido e simultâneo: nenhum dado, sem mistura de contexto",
+    "sem permissão: token da requisição não entra no evento",
+    "mesmas regras do lado da tela (paridade com sentryPrivacidade)"
+   ]
+  },
+  "supabase/functions/_shared/error-reporter.ts": {
+   "path": "supabase/functions/_shared/error-reporter.ts",
+   "lines": 221,
+   "exports": [
+    "interface EdgeErrorContext",
+    "type EdgeEnvReader",
+    "function resolveEdgeSentryDsn",
+    "function mascararTextoEdge",
+    "function mascararValorEdge",
+    "function semQueryStringEdge",
+    "function montarEventoEdge",
+    "function setEdgeErrorTransportForTests",
+    "const __ultimoEnvio",
+    "function reportEdgeError"
+   ],
+   "params": [
+    {
+     "name": "PROFUNDIDADE_MAXIMA",
+     "value": "6"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "Unknown",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "Unknown",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "event",
+     "kind": "escreve"
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "mascararValorEdge",
+     "params": "valor: unknown, profundidade = 0",
+     "body": "if (typeof valor === \"string\") return mascararTextoEdge(valor); if (valor === null || typeof valor !== \"object\") return valor; if (profundidade >= PROFUNDIDADE_MAXIMA) return \"[cortado]\"; if (Array.isArray(valor)) return valor.map((item) => mascararValorEdge(item, profundidade + 1)); const saida: Record<string, unknown> = {}; for (const [chave, item] of Object.entries(valor)) { saida[chave] = mascararValorEdge(item, profundidade + 1); } return saida;"
+    }
+   ],
+   "temporal": [
+    "const timer = setTimeout(() => ctrl.abort(), 3000);"
+   ]
+  },
   "supabase/functions/_shared/error-response.ts": {
    "path": "supabase/functions/_shared/error-response.ts",
-   "lines": 59,
+   "lines": 82,
    "exports": [
     "interface SafeErrorOptions",
     "function safeErrorResponse"
@@ -649287,7 +649451,7 @@
   },
   "supabase/functions/_shared/structured-logger.ts": {
    "path": "supabase/functions/_shared/structured-logger.ts",
-   "lines": 173,
+   "lines": 189,
    "exports": [
     "type LogLevel",
     "interface StructuredLoggerInit",
@@ -649298,6 +649462,13 @@
     {
      "name": "LogLevel",
      "values": "debug | info | warn | error"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "number",
+     "kind": "compara"
     }
    ]
   },
@@ -707258,10 +707429,23 @@
   }
  },
  "git": {
-  "sha": "61c01ae460d7edb3712f95dfdafb003aa7cb17ee",
+  "sha": "d524a72d30246dd7c7fb29c3b05b450ee9dafebf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "d524a72",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)",
+    "files": [
+     "supabase/functions/_shared/createEdge.ts",
+     "supabase/functions/_shared/error-reporter.test.ts",
+     "supabase/functions/_shared/error-reporter.ts",
+     "supabase/functions/_shared/error-response.ts",
+     "supabase/functions/_shared/structured-logger.ts"
+    ]
+   },
    {
     "sha": "61c01ae",
     "date": "2027-01-01",
@@ -707657,15 +707841,6 @@
      "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
      "supabase/rollbacks/20270102120100_rollback.sql"
     ]
-   },
-   {
-    "sha": "96b0309",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(drift): mantem a versao 20261227100000 no repositorio sem corpo, para o E40 voltar a passar (#6168)",
-    "files": [
-     "supabase/migrations/20261227100000_kit_publico_por_token.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -707688,6 +707863,26 @@
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
     2
+   ],
+   [
+    "supabase/functions/_shared/createEdge.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/error-reporter.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/error-reporter.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/error-response.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/structured-logger.ts",
+    1
    ],
    [
     "e2e/fixtures/test-base.ts",
@@ -707727,26 +707922,6 @@
    ],
    [
     "supabase/rollbacks/20270103130000_rollback.sql",
-    1
-   ],
-   [
-    "tests/sql/quote-total-linha/run-tests.py",
-    1
-   ],
-   [
-    "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270104152000_rollback.sql",
-    1
-   ],
-   [
-    "src/components/mockup/ShareMenu.tsx",
-    1
-   ],
-   [
-    "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
     1
    ]
   ]

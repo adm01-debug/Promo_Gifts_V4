@@ -106,6 +106,8 @@
   "supabase/functions/_shared/dispatcher-auth.test.ts",
   "supabase/functions/_shared/dispatcher-auth.ts",
   "supabase/functions/_shared/edge-authz-manifest.ts",
+  "supabase/functions/_shared/error-reporter.test.ts",
+  "supabase/functions/_shared/error-reporter.ts",
   "supabase/functions/_shared/error-response.ts",
   "supabase/functions/_shared/external-db-aliases.ts",
   "supabase/functions/_shared/external-db-cache.ts",

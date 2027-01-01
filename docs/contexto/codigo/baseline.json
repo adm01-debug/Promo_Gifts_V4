@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "61c01ae460d7edb3712f95dfdafb003aa7cb17ee",
+  "commit": "d524a72d30246dd7c7fb29c3b05b450ee9dafebf",
   "branch": "main",
-  "data_commit": "2027-01-01T13:14:06-03:00",
+  "data_commit": "2027-01-01T14:25:27-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "d524a72d",
+    "data": "2027-01-01",
+    "assunto": "fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)"
+   },
    {
     "sha": "61c01ae4",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "1dd31f29",
     "data": "2026-12-31",
     "assunto": "chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)"
-   },
-   {
-    "sha": "67c3b7b2",
-    "data": "2026-12-31",
-    "assunto": "feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)"
    }
   ],
-  "arquivos_mudados_7d": 913,
+  "arquivos_mudados_7d": 859,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 150
+    "mudancas": 155
    },
    {
     "pasta": "src/pages/admin",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13479,
-  "arquivos_codigo": 6743,
-  "linhas_codigo": 1218306,
+  "arquivos_total": 13481,
+  "arquivos_codigo": 6745,
+  "linhas_codigo": 1218773,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 660,
   "migrations": 3495,
   "cron_jobs": 195,
-  "testes": 3229,
+  "testes": 3230,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1767
@@ -2095,8 +2095,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 353,
-   "linhas": 62375
+   "arquivos": 355,
+   "linhas": 62842
   },
   "tailwind.config.ts": {
    "arquivos": 1,

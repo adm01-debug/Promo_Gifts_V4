@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3229,
+ "total": 3230,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2425
+  "unit": 2426
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 194
+   "arquivos": 195
   },
   {
    "padrao": "outro",
@@ -17009,6 +17009,15 @@
    "casos": 13
   },
   {
+   "arquivo": "supabase/functions/_shared/error-reporter.test.ts",
+   "tipo": "unit",
+   "linhas": 197,
+   "testa": [
+    "supabase/functions/_shared/error-reporter.ts"
+   ],
+   "casos": 13
+  },
+  {
    "arquivo": "supabase/functions/_shared/external-db-telemetry.test.ts",
    "tipo": "unit",
    "linhas": 55,
@@ -29398,6 +29407,7 @@
   "supabase/functions/_shared/delivery-metrics.ts": 1,
   "supabase/functions/_shared/dispatcher-auth.ts": 2,
   "supabase/functions/_shared/edge-authz-manifest.ts": 5,
+  "supabase/functions/_shared/error-reporter.ts": 1,
   "supabase/functions/_shared/external-db-telemetry.ts": 1,
   "supabase/functions/_shared/external-fetch.ts": 1,
   "supabase/functions/_shared/freightQuoteContract.ts": 1,
