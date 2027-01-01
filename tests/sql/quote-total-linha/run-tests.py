@@ -46,6 +46,9 @@ on conflict (id) do nothing;
 insert into public.organizations (id, name, slug) values ('{ORG}', 'Organizacao de teste', 'org-testes') on conflict (id) do nothing;
 insert into public.profiles (user_id, organization_id, role) values ('{ADMIN}', '{ORG}', 'admin'), ('{SELLER}', '{ORG}', 'sales') on conflict (user_id) do update set organization_id = excluded.organization_id, role = excluded.role;
 
+delete from public.quote_items where id in ('10000000-0000-0000-0000-0000000001c1','10000000-0000-0000-0000-0000000001c4','10000000-0000-0000-0000-0000000001a3','10000000-0000-0000-0000-0000000001b3','10000000-0000-0000-0000-0000000001f2');
+delete from public.quotes where id in ('{Q_CEN1}','{Q_CEN3B}','{Q_CEN4}','{Q_SELLER}');
+
 insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) values
   ('{Q_CEN1}', 'ORC-T1', 'Cliente A', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100),
   ('{Q_CEN3B}', 'ORC-T3B', 'Cliente B', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 1.68, 1.68),
@@ -58,6 +61,10 @@ insert into public.quote_items (id, quote_id, product_name, color_name, quantity
   ('10000000-0000-0000-0000-0000000001a3', '{Q_CEN4}', 'Copo A', 'Azul', 1, 200, 200),
   ('10000000-0000-0000-0000-0000000001b3', '{Q_CEN4}', 'Copo B', 'Azul', 1, 200, 200),
   ('10000000-0000-0000-0000-0000000001f2', '{Q_SELLER}', 'Camiseta', 'Azul', 1, 100, 100);
+delete from public.quote_item_personalizations where quote_item_id = '10000000-0000-0000-0000-0000000001c4';
+insert into public.quote_item_personalizations (quote_item_id, technique_name, total_cost, setup_cost, unit_cost, colors_count, positions_count, area_cm2)
+values ('10000000-0000-0000-0000-0000000001c4', 'Gravacao teste', 0.68, 0, 0.68, 1, 1, 10);
+update public.quote_items set personalization_cost = 0.68, has_personalization = true where id = '10000000-0000-0000-0000-0000000001c4';
 """
 
 
@@ -155,13 +162,16 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
     def add(name, ok, detail):
         res.append((name, bool(ok), detail))
 
-    # 1. Item 50% no orcamento de 400 + aprovacao na mesma transacao: o total tem de acompanhar a linha.
+    # 1. Item 50% no orcamento de 400 + aprovacao na mesma transacao (mesma porta do Champions):
+    # o orcamento aprovado tem de acompanhar a linha (400 -> 300, desconto 100).
     r = scenario(db, ADMIN, [
+        f"update public.quotes set status = 'sent' where id = '{Q_CEN4}'",
         "update public.quote_items set discount_percentage = 50 where id = '10000000-0000-0000-0000-0000000001a3'",
-        f"update public.quotes set status = 'approved' where id = '{Q_CEN4}'",
+        f"select * from public.fn_apply_crm_callback('{Q_CEN4}', 'approved', now(), 'Cliente C', null, null, null)",
+        f"select * from public.fn_apply_crm_callback('{Q_CEN4}', 'order_created', now(), null, null, null, null)",
     ], [Q_CEN4])
     row = r.get(Q_CEN4[-4:]) or []
-    ok = r.get('recusado') is None and len(row) == 8 and row[0] == 'approved' and near(row[1], 400) \
+    ok = r.get('recusado') is None and len(row) == 8 and row[0] == 'converted' and near(row[1], 400) \
         and near(row[4], 400) and near(row[5], 25) and near(row[6], 100)
     add('item alterado + aprovacao na mesma transacao: total acompanha a linha', ok, json.dumps(r, ensure_ascii=False))
 
@@ -190,7 +200,8 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
     ], [Q_CEN4])
     rowneg = rneg.get(Q_CEN4[-4:]) or []
     add('desconto negativo no item nao aumenta a linha',
-        rneg.get('recusado') is None and len(rowneg) == 8 and near(rowneg[5], 25) and near(rowneg[6], 100),
+        rneg.get('recusado') is None and len(rowneg) == 8 and near(rowneg[1], 400) and near(rowneg[3], 400)
+        and near(rowneg[5], 0) and near(rowneg[6], 0),
         json.dumps(rneg, ensure_ascii=False))
     c = db.conn(False)
     k = c.cursor()
@@ -210,8 +221,8 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
     ], [Q_CEN4, Q_CEN1])
     o, d = rmov.get(Q_CEN4[-4:]) or [], rmov.get(Q_CEN1[-4:]) or []
     add('item muda de orcamento: origem fica com 200 e destino com 300',
-        rmov.get('recusado') is None and len(o) == 8 and len(d) == 8 and near(o[1], 200) and near(o[2], 200)
-        and near(d[1], 300) and near(d[2], 300), json.dumps(rmov, ensure_ascii=False))
+        rmov.get('recusado') is None and len(o) == 8 and len(d) == 8 and near(o[1], 200) and near(o[4], 200)
+        and near(d[1], 300) and near(d[4], 300), json.dumps(rmov, ensure_ascii=False))
 
     # 5. Duas gravacoes de R$ 0,335 com acrescimo 10%: a soma gravada e a do total (1,49), nao o arredondado de fora.
     rmag = scenario(db, ADMIN, [

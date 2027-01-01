@@ -92,11 +92,18 @@ begin
 
   -- a gravacao lancada em quote_item_personalizations e a que fica na tabela a parte: o subtotal do item passa a
   -- sair dela (mesma regra do item avulso, com o desconto do item)
+  -- Desconto negativo nao e desconto: o item com valor negativo e regravado com o subtotal certo (o gatilho do
+  -- item nao recebe valor negativo).
+  -- O loop desfaz o estrago de um desconto negativo gravado no item (gatilho antigo deixava o subtotal
+  -- maior que a conta); qualquer item divergente e regravado com a mesma conta da soma.
+  -- O loop regrava o subtotal de TODO item divergente (inclusive sem gravacao propria): um desconto
+  -- negativo gravado no item (gatilho antigo) inflava a linha e a soma ignorava o negativo; a conta da
+  -- linha passa a ser a mesma da soma.
   for _linha in
     select i.id, i.quantity, i.unit_price, i.personalization_cost, i.discount_percentage, i.discount_amount,
            i.subtotal, sum(p.total_cost) as gravacao
       from public.quote_items i
-      join public.quote_item_personalizations p on p.quote_item_id = i.id
+      left join public.quote_item_personalizations p on p.quote_item_id = i.id
      where i.quote_id = _quote_id
      group by i.id
   loop
@@ -109,7 +116,6 @@ begin
       update public.quote_items set subtotal = _soma_item where id = _linha.id;
     end if;
   end loop;
-
   -- o percentual tem prioridade sobre o valor, como na tela
   _desconto := case when coalesce(_q.discount_percent, 0) > 0
                     then round(_subtotal * _q.discount_percent / 100.0, 2)
@@ -260,8 +266,16 @@ begin
     return null;
   end if;
 
-  -- orcamento aberto com o total ainda so no cabecalho da tela: nao regrava os valores do cabecalho
-  if exists (
+  -- ou item com subtotal fora da conta (desconto negativo gravado pelo gatilho antigo): a linha e regravada pelo
+  -- recalculo, mesmo que a soma do cabecalho ja ignore o negativo.
+  if exists (select 1 from public.quote_items i where i.quote_id = _quote_id
+              and i.subtotal is distinct from greatest(0, round(coalesce(i.quantity, 0) * coalesce(i.unit_price, 0)
+                + coalesce(i.personalization_cost, 0)
+                - case when coalesce(i.discount_percentage, 0) > 0
+                       then round((coalesce(i.quantity, 0) * coalesce(i.unit_price, 0) + coalesce(i.personalization_cost, 0))
+                                  * least(100, greatest(0, i.discount_percentage)) / 100.0, 2)
+                       else greatest(0, coalesce(i.discount_amount, 0)) end, 2)))
+     or exists (
     select 1
       from public.quotes q
      cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
