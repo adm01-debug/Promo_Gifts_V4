@@ -17,10 +17,59 @@
  *     if (isMockAuthEnabled()) await installMockAuth(page);
  *   });
  */
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 
 const PROJECT_REF = "doufsxqlfjyuvxuezpln";
 const AUTH_HOST = `${PROJECT_REF}.supabase.co`;
+
+/**
+ * Hosts de produ??o que o modo mock NUNCA pode alcan?ar. Qualquer requisi??o
+ * para eles falha no pr?prio navegador e derruba o teste (E193) ? antes, uma
+ * URL trocada no ambiente podia vazar leitura para o banco real sem barulho.
+ */
+export const PRODUCTION_HOSTS = [AUTH_HOST];
+
+export function isProductionUrl(rawUrl: string): boolean {
+  try {
+    return PRODUCTION_HOSTS.includes(new URL(rawUrl).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function describe(req: Request): string {
+  return `${req.method()} ${req.url().slice(0, 160)}`;
+}
+
+/** Instala a guarda anti-produ??o e devolve as viola??es observadas. */
+export async function installProductionGuard(page: Page): Promise<string[]> {
+  const violations: string[] = [];
+  await page.route(
+    (url) => PRODUCTION_HOSTS.includes(url.hostname),
+    async (route, request) => {
+      violations.push(describe(request));
+      await route.abort("blockedbyclient");
+    },
+  );
+  await page.routeWebSocket(
+    (url) => PRODUCTION_HOSTS.includes(url.hostname),
+    async (ws) => {
+      violations.push(`WS ${ws.url().slice(0, 160)}`);
+      await ws.close({ code: 1008, reason: "e2e mock: producao bloqueada" });
+    },
+  );
+  return violations;
+}
+
+/** Falha o teste quando alguma requisi??o chegou ? produ??o em modo mock. */
+export function assertNoProductionTraffic(violations: string[]): void {
+  if (violations.length > 0) {
+    throw new Error(
+      `[E193] ${violations.length} requisi??o(?es) ao Supabase de produ??o em E2E_MOCK_AUTH: ` +
+        violations.slice(0, 5).join(" | "),
+    );
+  }
+}
 
 export function isMockAuthEnabled(): boolean {
   return process.env.E2E_MOCK_AUTH === "1" || process.env.E2E_MOCK_AUTH === "true";

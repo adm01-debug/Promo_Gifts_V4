@@ -19,8 +19,9 @@
 import { expect, type Page, type Request } from "@playwright/test";
 
 import { Sel } from "../fixtures/selectors";
-import { authSetupProducedNoSession, test } from "../fixtures/test-base";
+import { authSetupProducedNoSession, authStorageHasSyntheticSession, test } from "../fixtures/test-base";
 import { rewriteCiSharedIpLockout } from "./ci-auth-lockout";
+import { isMockAuthEnabled } from "./mock-auth";
 import { gotoAndSettle, waitForRouteIdle } from "./nav";
 import { clickTestId } from "./waits";
 
@@ -284,26 +285,34 @@ function createNetworkLog(page: Page) {
  * variáveis de ambiente não estiverem configuradas.
  */
 export async function loginAs(page: Page, role: Role = "user"): Promise<void> {
-  // E015: smoke público sem creds reais — salta testes autenticados imediatamente
-  // para evitar timeout de 75s × N testes em CI com E2E_MOCK_AUTH=1.
-  if (process.env.E2E_MOCK_AUTH === "1") {
-    test.skip(true, "E2E_MOCK_AUTH=1 — smoke público, teste autenticado ignorado");
-    return;
-  }
-
   // Projetos autenticados dependem do storageState do auth.setup. Fora de CI,
-  // quando o setup degrada ele grava `{cookies: [], origins: []}`; aí cada spec
-  // ainda tentava o mesmo login pela tela e queimava até 150 s antes de falhar.
-  // Com sessão ausente, pula na hora. Em CI o próprio setup lança (E21), então
-  // este caminho não é alcançado lá. Token vencido durante a suíte NÃO entra
-  // aqui: o navegador renova a sessão e o login via UI segue valendo.
+  // quando o setup degrada ele grava `{cookies: [], origins: []}`; a? cada spec
+  // ainda tentava o mesmo login pela tela e queimava at? 150 s antes de falhar.
+  // Com sess?o ausente, pula na hora. Em CI o pr?prio setup lan?a (E21), ent?o
+  // este caminho n?o ? alcan?ado l?. Token vencido durante a su?te N?O entra
+  // aqui: o navegador renova a sess?o e o login via UI segue valendo.
   const projectName = test.info().project.name;
   const usesSetupStorage =
     projectName === "chromium-smoke" ||
     projectName.endsWith("-authed") ||
     projectName.startsWith("mobile-");
   if (usesSetupStorage && authSetupProducedNoSession()) {
-    test.skip(true, "Auth setup não produziu sessão — spec autenticado pulado");
+    test.skip(true, "Auth setup n?o produziu sess?o ? spec autenticado pulado");
+    return;
+  }
+
+  // E193: com autentica??o mock (E2E_MOCK_AUTH=1) a sess?o vem do storageState
+  // sint?tico gerado pelo `auth.setup`; n?o existe credencial real para o login
+  // via UI e a su?te roda com o usu?rio fict?cio no banco descart?vel. S? pula
+  // se a sess?o mock n?o existir ? antes o skip era incondicional e escondia
+  // todos os specs autenticados (pulado n?o ? verde).
+  if (isMockAuthEnabled()) {
+    if (!authStorageHasSyntheticSession()) {
+      test.skip(true, "E2E_MOCK_AUTH=1 sem storageState mock ? rode `node scripts/e2e-mock-auth-setup.mjs`");
+      return;
+    }
+    await gotoAndSettle(page, "/");
+    await dismissOnboardingTour(page);
     return;
   }
 

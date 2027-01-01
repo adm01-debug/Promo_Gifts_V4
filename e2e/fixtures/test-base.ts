@@ -69,7 +69,12 @@ import {
   createE2eSupplier,
   createE2eTechnique,
 } from '../helpers/e2e-resources';
-import { installMockAuth, isMockAuthEnabled } from '../helpers/mock-auth';
+import {
+  assertNoProductionTraffic,
+  installMockAuth,
+  installProductionGuard,
+  isMockAuthEnabled,
+} from '../helpers/mock-auth';
 import { CONSENT_VERSIONS } from '../../src/lib/legal/consent-versions';
 
 interface CreateOpts {
@@ -179,6 +184,10 @@ export const test = base.extend<Fixtures>({
       }
 
       await installMockAuth(page);
+      // E193 ? guarda anti-produ??o: aborts o host real e falha o teste no fim
+      // se ele foi tocado. Registrada antes das rotas de dados, que respondem
+      // localmente e nunca dependem desta.
+      const productionViolations = await installProductionGuard(page);
       await page.route(
         (url) =>
           url.hostname.endsWith('.supabase.co') &&
@@ -247,6 +256,7 @@ export const test = base.extend<Fixtures>({
       );
 
       await use();
+      assertNoProductionTraffic(productionViolations);
     },
     { auto: true },
   ],
@@ -316,6 +326,27 @@ export { expect };
  * o storage key canônico e um JWT vigente, com subject/audience/issuer
  * coerentes. Em mock aceitamos somente a sentinela gerada pelo script oficial.
  */
+/**
+ * Verdadeiro quando o storageState sint?tico do modo mock tem a sess?o que o
+ * app realmente consome: a chave `sb-<host>-auth-token` do host servido pelo
+ * laborat?rio (ex.: `sb-127-auth-token` em http://127.0.0.1). A chave can?nica
+ * de produ??o sozinha n?o autentica o app em mock ? o supabase-js deriva o nome
+ * da chave do host da URL configurada.
+ */
+export function authStorageHasSyntheticSession(): boolean {
+  try {
+    const state = JSON.parse(fs.readFileSync(STORAGE_STATE, 'utf-8')) as {
+      origins?: { localStorage?: { name?: string; value?: string }[] }[];
+    };
+    const wanted = /^sb-[a-z0-9.-]+-auth-token$/;
+    return (state.origins ?? [])
+      .flatMap((origin) => origin.localStorage ?? [])
+      .some((entry) => wanted.test(entry.name ?? '') && !!entry.value);
+  } catch {
+    return false;
+  }
+}
+
 function authStorageHasSession(mockMode: boolean): boolean {
   try {
     const raw = fs.readFileSync(STORAGE_STATE, 'utf-8');
