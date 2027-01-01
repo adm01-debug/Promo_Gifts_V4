@@ -12,6 +12,93 @@ drop trigger if exists trg_quotes_recalc_no_fim on public.quote_items;
 drop trigger if exists trg_quotes_recalc_no_fim on public.quote_item_personalizations;
 drop function if exists public.fn_quotes_recalc_no_fim();
 
+-- orcamento gravado em duas partes (cabecalho e depois itens): quando a soma dos itens vai mudar, o subtotal e o
+-- desconto do cabecalho esperam a transacao inteira. Total igual ao que ja esta gravado nao muda a linha.
+create or replace function public.fn_quotes_espera_os_itens()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  _q        public.quotes%rowtype;
+  _real     numeric(12,2);
+  _subtotal numeric(12,2);
+  _desconto numeric(12,2);
+  _pct      numeric(5,2);
+  _tem_item boolean;
+begin
+  select * into _q from public.quotes where id = new.id;
+  if not found or _q.status in ('approved', 'converted') then
+    return null;
+  end if;
+  select coalesce(sum(coalesce(i.subtotal, i.quantity * i.unit_price) + coalesce(i.personalization_cost, 0)), 0),
+         count(*) > 0
+    into _real, _tem_item
+    from public.quote_items i where i.quote_id = new.id;
+  if not _tem_item then
+    return null;
+  end if;
+  _subtotal := case when coalesce(_q.negotiation_markup_percent, 0) > 0
+                    then _real * (1 + coalesce(_q.negotiation_markup_percent, 0) / 100.0) else _real end;
+  _desconto := case when coalesce(_q.discount_percent, 0) > 0
+                    then round(_subtotal * _q.discount_percent / 100.0, 2)
+                    else coalesce(_q.discount_amount, 0) end;
+  _pct := case when _subtotal > 0 and coalesce(_q.discount_percent, 0) = 0 and coalesce(_q.discount_amount, 0) > 0
+               then least(100, round(_q.discount_amount / _subtotal * 100, 2)) else _q.discount_percent end;
+  update public.quotes
+     set subtotal = _subtotal,
+         real_subtotal = _real,
+         discount_amount = _desconto,
+         discount_percent = _pct,
+         updated_at = now()
+   where id = new.id
+     and (subtotal is distinct from _subtotal
+       or real_subtotal is distinct from _real
+       or discount_amount is distinct from _desconto
+       or discount_percent is distinct from _pct);
+  return null;
+end;
+$$;
+revoke all on function public.fn_quotes_espera_os_itens() from public, anon, authenticated;
+
+drop trigger if exists trg_quotes_espera_os_itens on public.quotes;
+create constraint trigger trg_quotes_espera_os_itens
+  after insert or update of subtotal, discount_percent, discount_amount on public.quotes
+  deferrable initially deferred
+  for each row execute function public.fn_quotes_espera_os_itens();
+
+-- a travas de desconto conferem no fim da transacao; se um dos lados do desconto foi preenchido e o outro nao,
+-- alinha os dois. Valor igual ao que ja esta gravado nao e alteracao nenhuma.
+create or replace function public.fn_quotes_desconto_coerente()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  _pct numeric(5,2);
+  _val numeric(12,2);
+begin
+  _pct := nullif(coalesce(new.discount_percent, 0), 0);
+  _val := nullif(coalesce(new.discount_amount, 0), 0);
+  if _pct is not null and _val is null then
+    new.discount_amount := round(coalesce(new.subtotal, 0) * _pct / 100.0, 2);
+  elsif _val is not null and _pct is null then
+    new.discount_percent := case when coalesce(new.subtotal, 0) > 0
+                                 then least(100, round(_val / new.subtotal * 100, 2)) else 0 end;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.fn_quotes_desconto_coerente() from public, anon, authenticated;
+
+drop trigger if exists trg_quotes_desconto_coerente on public.quotes;
+create constraint trigger trg_quotes_desconto_coerente
+  after insert or update of subtotal, discount_percent, discount_amount on public.quotes
+  deferrable initially deferred
+  for each row execute function public.fn_quotes_desconto_coerente();
+
 CREATE OR REPLACE FUNCTION public.fn_quotes_recalc_subtotal_from_items()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -179,4 +266,6 @@ revoke all on function public.fn_quote_items_calc_subtotal() from public;
 grant all on function public.fn_quote_items_calc_subtotal() to service_role, authenticated;
 revoke all on function public.fn_quotes_recalc_subtotal_from_items() from public;
 grant all on function public.fn_quotes_recalc_subtotal_from_items() to service_role, authenticated;
+-- a coluna de conferencia nasce na migration e some no desfazer (os valores das funcoes antigas ja voltaram acima)
+alter table public.quotes drop column if exists line_discount_amount;
 commit;

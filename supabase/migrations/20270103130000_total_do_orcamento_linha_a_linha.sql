@@ -13,8 +13,16 @@
 -- Sem acrescimo a conta e a de antes. Nao regrava orcamento existente; aprovado e convertido seguem intocados.
 -- Reaplicavel.
 
+-- Desconto que veio das linhas (percentual ou valor do item), gravado no cabecalho na mesma conta do total: e o
+-- que deixa o gatilho do fim da transacao saber se, depois de o item mudar, o total gravado ainda fecha.
+alter table public.quotes
+  add column if not exists line_discount_amount numeric(12,2) not null default 0;
+comment on column public.quotes.line_discount_amount is
+  'Desconto das linhas, com acrescimo, na conta que vira total. Conferido no fim da transacao.';
+
 create or replace function public.fn_quote_somar_itens(_quote_id uuid, _acrescimo numeric)
-returns table (itens bigint, subtotal_real numeric, subtotal_apresentado numeric)
+returns table (itens bigint, subtotal_real numeric, subtotal_apresentado numeric,
+               desconto_linhas_real numeric, desconto_linhas_apresentado numeric)
 language sql
 stable
 security definer
@@ -23,7 +31,11 @@ as $$
   with fator as (
     select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f
   ), linhas as (
-    select coalesce(i.subtotal, i.quantity * i.unit_price) as produto_real,
+    -- desconto de linha e o desconto do proprio item (percentual ou valor), nao a diferenca entre
+    -- apresentado e real: essa diferenca e o acrescimo, que nao e desconto
+    select round(i.quantity * i.unit_price * least(100, greatest(0, coalesce(i.discount_percentage, 0))) / 100.0, 2)
+             + coalesce(i.discount_amount, 0) as desconto_item,
+           coalesce(i.subtotal, i.quantity * i.unit_price) as produto_real,
            i.quantity * round(i.unit_price * fator.f, 2) as produto,
            coalesce(g.real, i.personalization_cost, 0) as gravacao_real,
            coalesce(g.apresentada, round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as gravacao
@@ -38,12 +50,14 @@ as $$
   )
   select count(*),
          round(coalesce(sum(produto_real + gravacao_real), 0), 2),
-         round(coalesce(sum(produto + gravacao), 0), 2)
-    from linhas;
+         round(coalesce(sum(produto + gravacao), 0), 2),
+         round(coalesce(sum(coalesce(desconto_item, 0)), 0), 2),
+         round(coalesce(sum(round(coalesce(desconto_item, 0) * fator.f, 2)), 0), 2)
+    from linhas cross join fator;
 $$;
 revoke all on function public.fn_quote_somar_itens(uuid, numeric) from public, anon, authenticated;
 comment on function public.fn_quote_somar_itens(uuid, numeric) is
-  'Soma dos itens do orcamento, sem e com acrescimo, arredondando linha a linha como a tela.';
+  'Soma dos itens do orcamento, sem e com acrescimo, arredondando linha a linha como a tela, e o desconto dos itens.';
 
 create or replace function public.fn_quote_recalcular_totais(_quote_id uuid)
 returns void
@@ -79,7 +93,15 @@ begin
   -- so o frete pre-negociado entra no total
   _frete := case when _q.shipping_type = 'fob_pre' then greatest(0, coalesce(_q.shipping_cost, 0)) else 0 end;
 
-  update public.quotes
+  -- cabecalho e itens na mesma transacao: a soma dos itens manda no subtotal (o cabecalho chegou antes dos itens);
+  -- fn_quotes_recalc_from_header so roda com tudo gravado e confere se o desconto do cabecalho fecha com o novo subtotal
+  if _q.status not in ('approved', 'converted') and _real is not null then
+    update public.quotes
+       set real_subtotal = _real,
+           updated_at = now()
+     where id = _quote_id
+       and real_subtotal is distinct from _real;
+  end if;  update public.quotes
      set subtotal = _subtotal,
          discount_amount = _desconto,
          total = _subtotal - _desconto + _frete,
@@ -112,6 +134,7 @@ begin
       from public.quotes q
      cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
      where q.id = _quote_id and s.itens > 0 and s.subtotal_apresentado = q.subtotal
+       and s.desconto_linhas_apresentado is not distinct from q.line_discount_amount
   ) then
     perform public.fn_quote_recalcular_totais(_quote_id);
   end if;
@@ -212,7 +235,17 @@ begin
     return null;
   end if;
 
-  perform public.fn_quote_recalcular_totais(_quote_id);
+  -- orcamento aberto com o total ainda so no cabecalho da tela: nao regrava os valores do cabecalho
+  if exists (
+    select 1
+      from public.quotes q
+     cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
+     where q.id = _quote_id
+       and (q.subtotal is distinct from s.subtotal_apresentado
+         or q.real_subtotal is distinct from s.subtotal_real)
+  ) then
+    perform public.fn_quote_recalcular_totais(_quote_id);
+  end if;
   return null;
 end;
 $$;
@@ -259,9 +292,11 @@ begin
                      then round(new.subtotal * new.discount_percent / 100.0, 2)
                      else coalesce(new.discount_amount, 0) end;
 
-  select s.itens, s.subtotal_apresentado - s.subtotal_real into v_itens, v_desconto_linhas
-    from public.fn_quote_somar_itens(new.id, v_acrescimo) s;
-  v_desconto := v_desconto + greatest(0, coalesce(v_desconto_linhas, 0));
+  -- a taxa de agora, para o gatilho do fim da transacao saber o desconto de linha vigente
+  new.line_discount_amount := round(coalesce((select s.desconto_linhas_apresentado
+                                                from public.fn_quote_somar_itens(new.id, v_acrescimo) s), 0), 2);
+
+  v_desconto := v_desconto + greatest(0, coalesce(new.line_discount_amount, 0));
 
   -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado
   v_pct := case when new.subtotal > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
