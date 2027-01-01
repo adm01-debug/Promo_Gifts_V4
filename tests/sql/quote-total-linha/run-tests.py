@@ -45,6 +45,9 @@ insert into auth.users (id, email, raw_user_meta_data, created_at, updated_at) v
 on conflict (id) do nothing;
 insert into public.organizations (id, name, slug) values ('{ORG}', 'Organizacao de teste', 'org-testes') on conflict (id) do nothing;
 insert into public.profiles (user_id, organization_id, role) values ('{ADMIN}', '{ORG}', 'admin'), ('{SELLER}', '{ORG}', 'sales') on conflict (user_id) do update set organization_id = excluded.organization_id, role = excluded.role;
+insert into public.user_roles (user_id, role) values ('{ADMIN}', 'admin') on conflict (user_id, role) do nothing;
+insert into public.seller_discount_limits (user_id, max_discount_percent, approval_required_above) values ('{SELLER}', 10, null) on conflict (user_id) do update set max_discount_percent = excluded.max_discount_percent, approval_required_above = excluded.approval_required_above;
+delete from public.seller_discount_limits where user_id = '{ADMIN}';
 
 delete from public.quote_items where id in ('10000000-0000-0000-0000-0000000001c1','10000000-0000-0000-0000-0000000001c4','10000000-0000-0000-0000-0000000001a3','10000000-0000-0000-0000-0000000001b3','10000000-0000-0000-0000-0000000001f2');
 delete from public.quotes where id in ('{Q_CEN1}','{Q_CEN3B}','{Q_CEN4}','{Q_SELLER}');
@@ -232,6 +235,109 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
     add('item 1,00 + gravacao 0,68 com acrescimo 10% fecha em 1,85',
         rmag.get('recusado') is None and len(rowm) == 8 and near(rowm[1], 1.85) and near(rowm[4], 1.68),
         json.dumps(rmag, ensure_ascii=False))
+
+    # 6. Consertos da conferencia (20270103130000).
+    # 6a. anon/authenticated nao executam a soma de itens; service_role executa.
+    c = db.conn(True)
+    k = c.cursor()
+        has_function_privilege('anon', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE'),
+        has_function_privilege('authenticated', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE'),
+        has_function_privilege('service_role', 'public.fn_quote_somar_itens(uuid, numeric)', 'EXECUTE')")
+    pa, pb, ps = k.fetchone()
+    c.close()
+    add('anon e authenticated nao executam fn_quote_somar_itens; service_role executa',
+        pa is False and pb is False and ps is True, f'anon={pa} authenticated={pb} service_role={ps}')
+
+    # 6b. Gestor aprova 15% e a decisao fica gravada; editar depois mantem aprovado.
+    q_new = '00000000-0000-0000-0000-0000000002b1'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+        f"values ('{q_new}', 'ORC-TA', 'Cliente F', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100)",
+        "update public.quotes set discount_percent = 15 where id = '00000000-0000-0000-0000-0000000002b1'",
+        "update public.quotes set discount_approval_status = 'approved' where id = '00000000-0000-0000-0000-0000000002b1'",
+        "update public.quotes set notes = 'observacao depois da aprovacao' where id = '00000000-0000-0000-0000-0000000002b1'",
+    ], [q_new])
+    row = r.get(q_new[-4:]) or []
+    add('15% aprovado pelo gestor fica aprovado depois de editar',
+        r.get('recusado') is None and len(row) == 8 and row[7] == 'approved' and near(row[5], 15),
+        json.dumps(r, ensure_ascii=False))
+    q_rej = '00000000-0000-0000-0000-0000000002b2'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+        f"values ('{q_rej}', 'ORC-TR', 'Cliente G', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100)",
+        "update public.quotes set discount_percent = 15 where id = '00000000-0000-0000-0000-0000000002b2'",
+        "update public.quotes set discount_approval_status = 'rejected' where id = '00000000-0000-0000-0000-0000000002b2'",
+        "update public.quotes set notes = 'observacao depois da recusa' where id = '00000000-0000-0000-0000-0000000002b2'",
+    ], [q_rej])
+    row = r.get(q_rej[-4:]) or []
+    add('15% recusado pelo gestor fica recusado depois de editar',
+        r.get('recusado') is None and len(row) == 8 and row[7] == 'rejected',
+        json.dumps(r, ensure_ascii=False))
+    r_sub = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+        f"values ('{q_rej}', 'ORC-TR', 'Cliente G', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100)",
+        "update public.quotes set discount_percent = 15 where id = '00000000-0000-0000-0000-0000000002b2'",
+        "update public.quotes set discount_percent = 16 where id = '00000000-0000-0000-0000-0000000002b2'",
+    ], [q_rej])
+    row = r_sub.get(q_rej[-4:]) or []
+    add('desconto que sobe de 15% para 16% volta a pending',
+        r_sub.get('recusado') is None and len(row) == 8 and row[7] == 'pending',
+        json.dumps(r_sub, ensure_ascii=False))
+
+    # 6c. Cabecalho de 2.000 com 150 de desconto e dois itens de 1.000 inseridos um a um: nao marca pending.
+    q_two = '00000000-0000-0000-0000-0000000002c1'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+        f"values ('{q_two}', 'ORC-T2', 'Cliente H', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 0, 0)",
+        "update public.quotes set discount_amount = 150 where id = '00000000-0000-0000-0000-0000000002c1'",
+        "insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+        "values ('10000000-0000-0000-0000-0000000002c1', '00000000-0000-0000-0000-0000000002c1', 'Item 1', 'Azul', 1, 1000, 1000)",
+        "insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) "
+        "values ('10000000-0000-0000-0000-0000000002c2', '00000000-0000-0000-0000-0000000002c1', 'Item 2', 'Azul', 1, 1000, 1000)",
+    ], [q_two])
+    row = r.get(q_two[-4:]) or []
+    add('dois itens de 1.000 com desconto de cabecalho de 150: pending nao fica marcado',
+        r.get('recusado') is None and len(row) == 8 and row[7] is None and near(row[1], 2000) and near(row[5], 7.5),
+        json.dumps(r, ensure_ascii=False))
+
+    # 6d. Real de 1.000 com acrescimo de 20% e desconto de 15%: pela base real da 15% e marca pending.
+    q_mk = '00000000-0000-0000-0000-0000000002d1'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
+        f"values ('{q_mk}', 'ORC-TM', 'Cliente I', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100)",
+        "update public.quotes set discount_percent = 15, negotiation_markup_percent = 20 where id = '00000000-0000-0000-0000-0000000002d1'",
+    ], [q_mk])
+    row = r.get(q_mk[-4:]) or []
+    add('acrescimo de 20% com desconto de 15% grava o desconto efetivo de 15% e marca pending',
+        r.get('recusado') is None and len(row) == 8 and near(row[5], 15) and row[7] == 'pending',
+        json.dumps(r, ensure_ascii=False))
+
+    # 6e. Tirar o ultimo desconto de linha zera o desconto de linha e o percentual efetivo no cabecalho.
+    r = scenario(db, ADMIN, [
+        "update public.quote_items set discount_percentage = 50 where id = '10000000-0000-0000-0000-0000000001a3'",
+        "update public.quote_items set discount_percentage = 0 where id = '10000000-0000-0000-0000-0000000001a3'",
+    ], [Q_CEN4])
+    row = r.get(Q_CEN4[-4:]) or []
+    add('tirar o ultimo desconto de linha zera line_discount_amount e real_discount_percent',
+        r.get('recusado') is None and len(row) == 8 and near(row[1], 400) and near(row[5], 0) and near(row[6], 0),
+        json.dumps(r, ensure_ascii=False))
+
+    # 6f. Duas gravacoes de 10,06 com acrescimo de 10%: cada uma arredonda com o acrescimo (11,07 + 11,07 = 22,14).
+    q_two = '00000000-0000-0000-0000-0000000002f1'
+    r = scenario(db, ADMIN, [
+        f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total, negotiation_markup_percent) "
+        f"values ('{q_two}', 'ORC-TG', 'Cliente J', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 0, 0, 10)",
+        "insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal, has_personalization, personalization_cost) "
+        "values ('10000000-0000-0000-0000-0000000002f1', '00000000-0000-0000-0000-0000000002f1', 'Caneca G', 'Azul', 1, 0, 0, true, 20.12)",
+        "insert into public.quote_item_personalizations (quote_item_id, technique_name, total_cost, setup_cost, unit_cost, colors_count, positions_count, area_cm2) "
+        "values ('10000000-0000-0000-0000-0000000002f1', 'Gravacao A', 10.06, 0, 10.06, 1, 1, 10)",
+        "insert into public.quote_item_personalizations (quote_item_id, technique_name, total_cost, setup_cost, unit_cost, colors_count, positions_count, area_cm2) "
+        "values ('10000000-0000-0000-0000-0000000002f1', 'Gravacao B', 10.06, 0, 10.06, 1, 1, 10)",
+    ], [q_two])
+    row = r.get(q_two[-4:]) or []
+    add('duas gravacoes de 10,06 com acrescimo de 10% fecham em 22,14',
+        r.get('recusado') is None and len(row) == 8 and near(row[1], 22.14),
+        json.dumps(r, ensure_ascii=False))
 
     return res
 
