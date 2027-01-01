@@ -95,7 +95,7 @@ function drawHeaderCliente(doc: jsPDF, cliente: string, y: number): void {
     segunda = abreviarLinha(doc, linhasTexto.slice(1).join(' '), CLIENTE_LARGURA_MAX);
   }
 
-  doc.text(${prefixo}, 14, y);
+  doc.text(`${prefixo}${primeira}`, 14, y);
 
   if (segunda) {
     doc.text(segunda, 14, y + 4.2);
