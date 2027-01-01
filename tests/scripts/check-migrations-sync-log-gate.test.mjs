@@ -17,6 +17,7 @@ import {
   extractMigrationVersion,
   extractRegisteredVersions,
   isCommentOnlyAddition,
+  isNonExecutableChange,
   resolveBaseRef,
   runCheck,
 } from '../../scripts/check-migrations-sync-log-gate.mjs';
@@ -244,6 +245,70 @@ describe('isCommentOnlyAddition', () => {
   it('não confunde o cabeçalho "+++" do próprio diff com linha acrescentada', () => {
     const patch = ['--- a/x.sql', '+++ b/x.sql'].join('\n');
     expect(isCommentOnlyAddition(patch)).toBe(false);
+  });
+});
+
+// ─── E75c: diff que não acrescenta linha executável ─────────────────────────
+
+describe('isNonExecutableChange', () => {
+  const header = [
+    '--- a/supabase/migrations/20270103110000_x.sql',
+    '+++ b/supabase/migrations/20270103110000_x.sql',
+    '@@ -28,1 +28,1 @@',
+  ];
+
+  it('aceita troca de fim de linha de um SET search_path existente (pg_temp do preflight)', () => {
+    expect(isNonExecutableChange([header[0], header[1], '@@ -27 +27 @@ security definer', "-set search_path = ''", "+set search_path = '', pg_temp"].join('\n'))).toBe(true);
+  });
+
+  it('aceita acréscimo de só comentário e linha em branco', () => {
+    expect(isNonExecutableChange([header[0], header[1], '@@ -0,0 +1,2 @@', '+-- Rollback: supabase/rollbacks/x.sql', '+'].join('\n'))).toBe(true);
+  });
+
+  it('recusa quando acrescenta SQL executável', () => {
+    expect(isNonExecutableChange([...header, "-set search_path = ''", "+set search_path = '', pg_temp", '+grant select on public.x to authenticated;'].join('\n'))).toBe(false);
+  });
+
+  it('recusa patch vazio ou inválido', () => {
+    expect(isNonExecutableChange('')).toBe(false);
+    expect(isNonExecutableChange('   ')).toBe(false);
+    expect(isNonExecutableChange(null)).toBe(false);
+  });
+});
+
+describe('evaluateSyncLogGate com nonExecutableFilenames (E75c)', () => {
+  const version = '20270103110000';
+  const filename = `${version}_envio_orcamento_com_cadencia.sql`;
+  const pending = `| \`${version}\` | hash | pendente — aplicar via db-apply-migration.yml |`;
+
+  it('aceita recibo pendente quando o diff não acrescenta linha executável', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      nonExecutableFilenames: [filename],
+      logContent: pending,
+    }).ok).toBe(true);
+  });
+
+  it('segue recusando quando a migration não está na lista', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      nonExecutableFilenames: ['outra_migration.sql'],
+      logContent: pending,
+    })).toMatchObject({
+      ok: false,
+      missing: [{ filename, version, reason: 'pendente_sem_adicao_no_pr' }],
+    });
+  });
+
+  it('mantém o recibo de migration já aplicada válido', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      nonExecutableFilenames: [filename],
+      logContent: `| \`${version}\` | hash | aplicada em 2027-01-01 |`,
+    }).ok).toBe(true);
   });
 });
 

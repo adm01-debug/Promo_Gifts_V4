@@ -13898,11 +13898,11 @@
     },
     {
       "name": "20270103100000_regras_comerciais_do_orcamento.sql",
-      "sha256": "d78e44bf40b0d4b7b8286af39a788f460a9a0f7923268f805e25f2d4e787906b"
+      "sha256": "0491f5c2c5f33085c9d66b87c0d2846b586f8801ed9cab271f1aae45d6d4c2b0"
     },
     {
       "name": "20270103110000_envio_orcamento_com_cadencia.sql",
-      "sha256": "141f4a36c87bf5b75b648327262444f7840a2608b0690cca4483a594e3bda74e"
+      "sha256": "d167b4c5e4a91b97dd78399b760316f3e9c3036f977b9e04b2b79d8632d5d98d"
     },
     {
       "name": "20270103120000_mfa_pendencias_legivel_pela_tela.sql",
@@ -13910,7 +13910,7 @@
     },
     {
       "name": "20270103121000_category_external_aliases.sql",
-      "sha256": "38cf57643bb957acd0f43c383611483c1c2eee6391553a7473aa322c7df498ef"
+      "sha256": "c6860958c4da31e8100b19e11a6385633a8321be8effdcd29934a1ed0061c8f7"
     }
   ]
 }
