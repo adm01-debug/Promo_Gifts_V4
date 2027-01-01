@@ -843,8 +843,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.produto_ramo_atividade | pra_update_admin | UPDATE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.produto_ramo_atividade | produto_ramo_atividade_public_read | SELECT | PERMISSIVE | anon, authenticated | `true` |  |
 | public.produtos_categoria_pendencias | pcp_select_admin | SELECT | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT auth.uid() AS uid))` |  |
-| public.produtos_padronizacao | pad_authenticated_read | SELECT | PERMISSIVE | authenticated | `( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)` |  |
-| public.produtos_padronizacao_variantes | pad_var_authenticated_read | SELECT | PERMISSIVE | authenticated | `( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)` |  |
+| public.produtos_padronizacao | pad_authenticated_read | SELECT | PERMISSIVE | authenticated | `is_supervisor_or_above(( SELECT auth.uid() AS uid))` |  |
+| public.produtos_padronizacao_variantes | pad_var_authenticated_read | SELECT | PERMISSIVE | authenticated | `is_supervisor_or_above(( SELECT auth.uid() AS uid))` |  |
 | public.produtos_padronizacao_variantes | pad_var_service_all | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.produtos_site_padronizacao | produtos_site_padronizacao_auth_read | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.profiles | profiles_insert | INSERT | PERMISSIVE | authenticated |  | `((( SELECT auth.uid() AS uid) = user_id) AND (( SELECT auth.uid() AS uid) = id))` |

@@ -3488,3 +3488,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270102150000 | [suppliers_leitura_por_coluna](migrations/20270102150000_suppliers_leitura_por_coluna.sql) | 1 |
 | 20270102151000 | [sem_link_publico_e_leitura_do_catalogo](migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql) | 40 |
 | 20270103140000 | [fn_custos_visiveis_fecha_para_logado](migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql) | 5 |
+| 20270104152000 | [prata_leitura_so_supervisor](migrations/20270104152000_prata_leitura_so_supervisor.sql) | 5 |

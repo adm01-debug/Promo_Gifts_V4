@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 02:22 UTC
+
+- **functions** alterado (1): `public.is_supervisor_or_above(_user_id uuid)`
+- **migrations** adicionado (1): `20270104152000_prata_leitura_so_supervisor`
+- **policies (RLS)** alterado (2): `public.produtos_padronizacao.pad_authenticated_read`, `public.produtos_padronizacao_variantes.pad_var_authenticated_read`
+
 ## 2026-12-31 17:30 UTC
 
 - **functions** alterado (1): `public.fn_custos_visiveis()`

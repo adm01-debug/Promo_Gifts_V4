@@ -217379,7 +217379,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 71,
+          "code_total_files": 72,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -290013,6 +290013,12 @@
         "statements": 5,
         "statements_sha": "331df733437f0842",
         "version": "20270103140000"
+      },
+      {
+        "name": "prata_leitura_so_supervisor",
+        "statements": 5,
+        "statements_sha": "3081aa69dd09da67",
+        "version": "20270104152000"
       }
     ],
     "policies": [
@@ -300112,7 +300118,7 @@
         ],
         "schema": "public",
         "table": "produtos_padronizacao",
-        "using": "( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)",
+        "using": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
@@ -300124,7 +300130,7 @@
         ],
         "schema": "public",
         "table": "produtos_padronizacao_variantes",
-        "using": "( SELECT is_admin_or_above(( SELECT auth.uid() AS uid)) AS is_admin_or_above)",
+        "using": "is_supervisor_or_above(( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
