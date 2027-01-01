@@ -35,81 +35,8 @@ import {
   WHITE,
 } from './kitPdfPrimitives';
 import { drawFooter } from './kitPdfFooter';
+import { drawHeaderCliente, resolverClientePdf } from './kitPdfCliente';
 
-/** Largura útil do cabeçalho (A4 210mm menos 14mm de margem de cada lado). */
-const CLIENTE_LARGURA_MAX = 182;
-
-/**
- * Nome do cliente para o cabeçalho (E747). Devolve null quando não há nome
- * preenchido — aí o campo não aparece no PDF.
- */
-export function resolverClientePdf(cliente?: string | null): string | null {
-  const nome = (cliente ?? '').replace(/\s+/g, ' ').trim();
-  return nome.length > 0 ? nome : null;
-}
-
-interface KitPdfOptions {
-  kitState: KitState;
-  kitQuantity: number;
-  /** Defaults to `kitState.name` when omitted. */
-  kitName?: string;
-  orgName?: string;
-  /** Plano de volumes do frete, quando calculado: entra no PDF como total ao cliente. */
-  freightPlan?: FreightPlan | null;
-  /**
-   * Cliente escolhido na tela do kit (nome e/ou empresa). Só o nome vai para o
-   * cabeçalho; vazio ou só espaços não imprime o campo (E747).
-   */
-  clientLabel?: string | null;
-}
-
-/**
- * Linha "Cliente: <nome>" no rodapé da barra do cabeçalho. O nome é quebrado
- * em até duas linhas na largura útil para não invadir a margem nem o resto do
- * documento; o nome longo demais é abreviado com reticências.
- */
-function drawHeaderCliente(doc: jsPDF, cliente: string, y: number): void {
-  // Largura útil do A4 (210mm - 2x14mm de margem). O prefixo conta no limite da
-  // primeira linha para o texto nunca invadir a margem direita.
-  // A medição usa a mesma fonte com que o nome é impresso (o cabeçalho acima
-  // deixou fonte/tamanho de outros textos).
-  setText(doc, WHITE);
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'normal');
-  const prefixo = 'Cliente: ';
-  const prefixoLargura = doc.getTextWidth(prefixo);
-  const primeiraLargura = Math.max(40, CLIENTE_LARGURA_MAX - prefixoLargura);
-  const linhas = doc.splitTextToSize(cliente, primeiraLargura);
-  const linhasTexto: string[] = Array.isArray(linhas) ? linhas : [String(linhas)];
-
-  // O nome inteiro entra pelo que couber: até 2 linhas; o que passar disso
-  // (ou ficar mais largo que a largura útil) é abreviado com reticências.
-  let primeira = linhasTexto[0] ?? '';
-  let segunda = linhasTexto[1] ?? '';
-  const longo = linhasTexto.length > 1 &&
-    linhasTexto.slice(1).some((linha) => doc.getTextWidth(linha) > CLIENTE_LARGURA_MAX);
-  if (longo || linhasTexto.length > 2) {
-    if (doc.getTextWidth(primeira) > primeiraLargura) {
-      primeira = abreviarLinha(doc, primeira, primeiraLargura);
-    }
-    segunda = abreviarLinha(doc, linhasTexto.slice(1).join(' '), CLIENTE_LARGURA_MAX);
-  }
-
-  doc.text(`${prefixo}${primeira}`, 14, y);
-
-  if (segunda) {
-    doc.text(segunda, 14, y + 4.2);
-  }
-}
-
-/** Corta a linha na largura dada mantendo o máximo de texto + reticências. */
-function abreviarLinha(doc: jsPDF, texto: string, largura: number): string {
-  let cortada = texto;
-  while (cortada.length > 1 && doc.getTextWidth(`${cortada}…`) > largura) {
-    cortada = cortada.slice(0, -1);
-  }
-  return `${cortada.trimEnd()}…`;
-}
 function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: KitIdentity): number {
   const accent = hexToRgb(identity?.color) ?? PRIMARY;
 
@@ -489,6 +416,8 @@ function drawFreightSummary(
   doc.text(clientText, 14, y);
   return y + 8;
 }
+
+export { resolverClientePdf } from './kitPdfCliente';
 
 export function generateKitPDF(options: KitPdfOptions): Blob {
   const { kitState, kitQuantity } = options;
