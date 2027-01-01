@@ -104,6 +104,20 @@ describe('api/monitoring sobre HTTP real', () => {
     expect(res.status).toBe(200);
   });
 
+  it('devolve 202 quando o envio já tinha saído do navegador e o host recusa a entrega', async () => {
+    // Medido em 01/01/2027: em dev/teste o SDK ainda tenta sem túnel e o POST
+    // direto ao ingest morre em 403 "Cors". O túnel já entregou o mesmo envelope
+    // e não precisa acordar o SDK de novo por causa desse envio órfão.
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('{"detail":"event submission rejected with_reason: Cors"}', { status: 403 }),
+    );
+
+    const res = await post(porta, ENVELOPE);
+
+    expect(res.status).toBe(202);
+    expect(res.body).toContain('recusado');
+  });
+
   it('não trava: POST sem corpo responde 400 em vez de esperar evento que não vem', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
