@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0acd2875cfbba9b581cf3eb44fb4f3e74579378e",
+  "commit": "cda4773dbfef9cb503abf571d3c170f5bb7d0f7a",
   "branch": "main",
-  "data_commit": "2026-12-31T22:20:20-03:00",
+  "data_commit": "2026-12-31T23:15:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cda4773d",
+    "data": "2026-12-31",
+    "assunto": "chore(drift): tira da allowlist as 4 linhas temporarias da prata (pos 20270104152000) (#6222)"
+   },
    {
     "sha": "0acd2875",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "6c22687e",
     "data": "2026-12-31",
     "assunto": "fix(db): fn_custos_visiveis nao libera custo para quem chega pela API (#6163)"
-   },
-   {
-    "sha": "d772c19f",
-    "data": "2026-12-31",
-    "assunto": "fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)"
    }
   ],
   "arquivos_mudados_7d": 932,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 210
+    "mudancas": 205
    },
    {
     "pasta": "src/components/products",

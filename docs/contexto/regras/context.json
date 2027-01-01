@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "0acd2875cfbba9b581cf3eb44fb4f3e74579378e",
+  "sha": "cda4773dbfef9cb503abf571d3c170f5bb7d0f7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-01 01:21 UTC",
+  "generated_at": "2027-01-01 02:16 UTC",
   "files_total": 13405,
   "code_files": 11067,
   "code_lines": 1580761
@@ -706683,10 +706683,19 @@
   }
  },
  "git": {
-  "sha": "0acd2875cfbba9b581cf3eb44fb4f3e74579378e",
+  "sha": "cda4773dbfef9cb503abf571d3c170f5bb7d0f7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cda4773",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(drift): tira da allowlist as 4 linhas temporarias da prata (pos 20270104152000) (#6222)",
+    "files": [
+     "supabase/baseline/drift-allowlist.txt"
+    ]
+   },
    {
     "sha": "0acd287",
     "date": "2026-12-31",
@@ -707084,25 +707093,20 @@
      "src/pages/admin/SellerDiscountLimitRow.tsx",
      "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
     ]
-   },
-   {
-    "sha": "e813584",
-    "date": "2026-12-31",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20270102151000 (#6154)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
+    4
    ],
    [
     "docs/auditoria-branches-261231.md",
     3
+   ],
+   [
+    "supabase/baseline/drift-allowlist.txt",
+    2
    ],
    [
     "supabase/baseline/20270102145000_ledger_versions.json",
@@ -707142,10 +707146,6 @@
    ],
    [
     "supabase/rollbacks/20270104152000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/baseline/drift-allowlist.txt",
     1
    ],
    [
