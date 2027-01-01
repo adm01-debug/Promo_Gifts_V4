@@ -280,14 +280,14 @@ declare
   v_pct       numeric;
 begin
   -- A soma dos itens so vale quando fecha com o subtotal desta linha. Ao salvar, o cabecalho novo chega antes
-  -- dos itens novos: comparar com os itens antigos acusaria desconto que nao existe.
+  -- dos itens novos: comparar com os itens antigos acusaria desconto que nao existe. O real so e a soma quando
+  -- o apresentado bate: gravacao lancada em tabela a parte pode fazer a conta do item e a da soma divergirem.
   if tg_op = 'UPDATE' then
     select s.subtotal_real into v_real
       from public.fn_quote_somar_itens(new.id, v_acrescimo) s
      where s.itens > 0 and s.subtotal_apresentado = new.subtotal;
   end if;
-  new.real_subtotal := coalesce(v_real,
-    case when v_acrescimo > 0 then round(new.subtotal / (1 + v_acrescimo / 100.0), 2) else new.subtotal end);
+  new.real_subtotal := coalesce(v_real, new.real_subtotal, new.subtotal);
 
   -- desconto efetivo derivado no servidor: o percentual tem precedencia sobre o valor
   v_desconto := case when coalesce(new.discount_percent, 0) > 0
@@ -304,11 +304,16 @@ begin
   v_pct := case when new.subtotal > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
   -- desconto negativo nao existe: vira zero (a trava de desconto compara este numero com o limite do vendedor)
   new.real_discount_percent := greatest(0, coalesce(v_pct, 0));
+
+  -- a trava do desconto compara o percentual do cabecalho com o limite do vendedor; desconto que so existe na
+  -- linha nao chega ao gatilho do fim da transacao, entao a marca de aprovacao pendente entra aqui, antes da
+  -- trava (a ordem dos gatilhos BEFORE e alfabetica: trg_quotes_calc_real_values < trg_quotes_validate_discount)
+  if new.real_discount_percent > 10 then
+    new.discount_approval_status := coalesce(nullif(new.discount_approval_status, 'approved'), 'pending');
+  end if;
   return new;
 end;
 $$;
--- a soma dos itens roda dentro de fn_quotes_calc_real_values (BEFORE UPDATE em quotes) com os
--- privilegios de quem chamou o UPDATE; sem EXECUTE o vendedor nao tem o real_discount_percent recalculado
 grant execute on function public.fn_quote_somar_itens(uuid, numeric) to anon, authenticated, service_role;
 revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
 -- a funcao ja era executavel por anon/authenticated em producao; revogar calava o vendedor ao salvar
@@ -342,7 +347,46 @@ end;
 $$;
 revoke all on function public.fn_quotes_recalc_from_header() from public, anon, authenticated;
 
--- no fim da transacao: a tela grava o cabecalho antes dos itens
+create or replace function public.fn_quotes_recalc_from_header()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  if exists (select 1 from public.quote_items i where i.quote_id = new.id) then
+    perform public.fn_quote_recalcular_totais(new.id);
+  end if;
+  -- a trava do desconto so dispara em INSERT/UPDATE: confere aqui a regra do desconto sobre o total conferido
+  if coalesce(new.discount_percent, 0) > 0 and new.subtotal > 0 then
+    if new.discount_percent > 50 then
+      raise exception 'Desconto de % nao permitido: o maximo e 50 por cento.', new.discount_percent
+        using errcode = '23514';
+    end if;
+    if coalesce(new.discount_percent, 0) > 10 then
+      update public.quotes
+         set discount_approval_status = 'pending'
+       where id = new.id
+         and coalesce(discount_approval_status, '') not in ('approved', 'pending');
+    end if;
+  end if;
+  return null;
+end;
+$$;
+revoke all on function public.fn_quotes_recalc_from_header() from public, anon, authenticated;
+
+drop trigger if exists trg_quotes_calc_real_values on public.quotes;
+create trigger trg_quotes_calc_real_values
+  before insert or update of subtotal, total, discount_amount, negotiation_markup_percent, real_discount_percent
+  on public.quotes
+  for each row execute function public.fn_quotes_calc_real_values();
+-- a conta do desconto da linha (fn_quote_recalcular_totais) passa por aqui antes da trava do desconto,
+-- independente da coluna que mudou
+drop trigger if exists trg_quotes_recalc_real_values on public.quotes;
+create trigger trg_quotes_recalc_real_values
+  before update on public.quotes
+  for each row execute function public.fn_quotes_calc_real_values();
+
 drop trigger if exists trg_quotes_recalc_from_header on public.quotes;
 create constraint trigger trg_quotes_recalc_from_header
   after update of subtotal, total, discount_percent, discount_amount, negotiation_markup_percent,

@@ -7,6 +7,7 @@ begin;
 -- Nao regrava orcamento.
 
 drop trigger if exists trg_quotes_recalc_from_header on public.quotes;
+drop trigger if exists trg_quotes_recalc_real_values on public.quotes;
 drop function if exists public.fn_quotes_recalc_from_header();
 drop trigger if exists trg_quotes_recalc_no_fim on public.quote_items;
 drop trigger if exists trg_quotes_recalc_no_fim on public.quote_item_personalizations;
