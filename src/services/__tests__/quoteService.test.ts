@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { quoteService } from '@/services/quoteService';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
+
+vi.mock('@/lib/supabase-untyped', () => ({
+  untypedRpc: vi.fn().mockResolvedValue({ data: null, error: null }),
+}));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -69,5 +74,16 @@ describe('quoteService', () => {
     expect(quote?.id).toBe('q-1');
     expect(quote?.items).toHaveLength(1);
     expect(quote?.items?.[0].personalizations).toHaveLength(1);
+  });
+  it('registrarEnvioAoCliente nao lanca quando o banco responde sem evento (funcao ausente ou marcador)', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (untypedRpc as any).mockResolvedValueOnce({
+      data: null,
+      error: { code: 'PGRST202', message: 'Could not find the function public.registrar_envio_orcamento' },
+    });
+    await expect(quoteService.registrarEnvioAoCliente('q-1', 'email')).resolves.toBeUndefined();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (untypedRpc as any).mockResolvedValueOnce({ data: 'sem_destino_ativo', error: null });
+    await expect(quoteService.registrarEnvioAoCliente('q-1', 'whatsapp')).resolves.toBeUndefined();
   });
 });
