@@ -25,7 +25,7 @@ import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
-import { exportKitPdf } from '@/utils/kitPdfGenerator';
+import { exportKitPdf, resolverClientePdf } from '@/utils/kitPdfGenerator';
 import type { FreightPlan } from '@/lib/freight';
 import { formatCurrency, getKitItemLineId, type KitItem } from '@/lib/kit-builder';
 import { summarizeReplacementPrice } from '@/lib/kit-builder/replace-item';
@@ -83,7 +83,18 @@ export default function KitBuilderPage() {
   );
 
   const handleExportPDF = (freightPlan?: FreightPlan | null) => {
-    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, freightPlan });
+    // O PDF mostra o nome do cliente escolhido; a empresa só entra se o nome
+    // não estiver preenchido (E747).
+    const clientLabel =
+      resolverClientePdf(state.quoteClient?.client_name) ??
+      resolverClientePdf(state.quoteClient?.client_company) ??
+      undefined;
+    exportKitPdf({
+      kitState: state.kitState,
+      kitQuantity: state.kitQuantity,
+      freightPlan,
+      clientLabel,
+    });
   };
 
   // Restore unsaved edits from beforeunload backup once hydration finishes.

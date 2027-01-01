@@ -50,7 +50,7 @@ const { autoTableMock, jsPdfCtorMock, docStub, textCalls } = vi.hoisted(() => {
 vi.mock('jspdf', () => ({ default: jsPdfCtorMock }));
 vi.mock('jspdf-autotable', () => ({ default: autoTableMock }));
 
-const { generateKitPDF } = await import('@/utils/kitPdfGenerator');
+const { generateKitPDF, resolverClientePdf } = await import('@/utils/kitPdfGenerator');
 
 function makeItem(overrides: Partial<KitItem> = {}): KitItem {
   return {
@@ -265,6 +265,130 @@ describe('generateKitPDF', () => {
 
     const printed = textCalls.flat().map((v) => JSON.stringify(v));
     expect(printed.some((t) => t.includes('Volumes para transporte'))).toBe(false);
+  });
+
+  it('não quebra sem plano de frete (comportamento atual)', () => {
+    expect(() =>
+      generateKitPDF({ kitState: makeState({ items: [makeItem()] }), kitQuantity: 1 }),
+    ).not.toThrow();
+    const printed = textCalls.flat().map((v) => JSON.stringify(v));
+    expect(printed.some((t) => t.includes('Volumes para transporte'))).toBe(false);
+  });
+});
+
+/** Textos impressos fora das tabelas (cabeçalho, KPIs, avisos...). */
+function printedTexts(): string[] {
+  return textCalls
+    .flat()
+    .flatMap((v) => (Array.isArray(v) ? v : [v]))
+    .filter((v): v is string => typeof v === 'string');
+}
+
+describe('E747 — nome do cliente no PDF do kit', () => {
+  it('com cliente escolhido imprime "Cliente: <nome>" no cabeçalho', () => {
+    generateKitPDF({
+      kitState: makeState({ box: makeBox(), items: [makeItem()] }),
+      kitQuantity: 1,
+      clientLabel: 'Cliente Teste E747',
+    });
+
+    const textos = printedTexts();
+    const linha = textos.find((t) => t.includes('Cliente Teste E747'));
+    expect(linha).toBe('Cliente: Cliente Teste E747');
+    // A linha do cliente é desenhada no cabeçalho (y ≈ 33mm, dentro da barra azul).
+    expect(textCalls.filter((c) => c[0] === 'Cliente: Cliente Teste E747').length).toBe(1);
+  });
+
+  it('sem cliente não imprime nome nem rótulo "Cliente:"', () => {
+    generateKitPDF({
+      kitState: makeState({ box: makeBox(), items: [makeItem()] }),
+      kitQuantity: 1,
+    });
+
+    const impresso = printedTexts().join('\n');
+    expect(impresso).toContain('Kit Teste');
+    expect(impresso).not.toContain('Cliente:');
+    expect(/undefined|null/.test(impresso)).toBe(false);
+  });
+
+  it.each(['', '   ', '\t\n', null, undefined])(
+    'nome em branco (%j) omite o campo',
+    (clientLabel) => {
+      generateKitPDF({
+        kitState: makeState({ box: makeBox(), items: [makeItem()] }),
+        kitQuantity: 1,
+        clientLabel,
+      });
+
+      const impresso = printedTexts().join('\n');
+      expect(impresso).not.toContain('Cliente:');
+      expect(/undefined|null/.test(impresso)).toBe(false);
+      expect(resolverClientePdf(clientLabel)).toBeNull();
+    },
+  );
+
+  it('nome com 120 caracteres, acentos, "&" e "ç" sai em até 2 linhas dentro da largura útil', () => {
+    const nome = `Açaí & Companhia — Cliente Teste E747 ${'ç'.repeat(90)}`;
+    expect(nome.length).toBeGreaterThanOrEqual(120);
+
+    // Stub que mede como o jsPDF real: ~2,1mm por caractere para limitar a linha.
+    const splitOriginal = docStub.splitTextToSize.getMockImplementation();
+    docStub.splitTextToSize.mockImplementation((text: string, size: number) => {
+      const maxChars = Math.floor(size / 2.1);
+      const partes: string[] = [];
+      for (let i = 0; i < text.length; i += maxChars) partes.push(text.slice(i, i + maxChars));
+      return partes;
+    });
+    try {
+      generateKitPDF({
+        kitState: makeState({ box: makeBox(), items: [makeItem()] }),
+        kitQuantity: 1,
+        clientLabel: nome,
+      });
+    } finally {
+      docStub.splitTextToSize.mockImplementation(splitOriginal);
+    }
+
+    const textos = printedTexts();
+    // Largura útil = 182mm (A4 210 - 2x14mm de margem) menos o prefixo medido pelo stub (20).
+    expect(docStub.splitTextToSize).toHaveBeenCalledWith(nome, 162);
+    const primeira = textos.find((t) => t.startsWith('Cliente: '));
+    expect(primeira).toBeDefined();
+    expect(primeira).toContain('Açaí & Companhia — Cliente Teste E747');
+    // O nome completo quebrado em 2 linhas, sem passar da largura útil.
+    expect(primeira!.length).toBeLessThanOrEqual('Cliente: '.length + 87);
+    expect(resolverClientePdf(nome)).toBe(nome.replace(/\s+/g, ' ').trim());
+  });
+
+  it('nome maior que duas linhas é abreviado com reticências na segunda linha', () => {
+    // O corte mede o texto com getTextWidth: stub responde 20 para tudo, então
+    // qualquer largura de segunda linha (> 182mm) dispara a abreviação.
+    const splitOriginal = docStub.splitTextToSize.getMockImplementation();
+    docStub.splitTextToSize.mockImplementation((text: string) => {
+      const partes: string[] = [];
+      for (let i = 0; i < text.length; i += 40) partes.push(text.slice(i, i + 40));
+      return partes.slice(0, 6);
+    });
+    const w0 = docStub.getTextWidth.getMockImplementation();
+    docStub.getTextWidth.mockImplementation((txt: string) =>
+      String(txt).trim() === 'Cliente:' ? 20 : 200);
+    try {
+      generateKitPDF({
+        kitState: makeState({ box: makeBox(), items: [makeItem()] }),
+        kitQuantity: 1,
+        clientLabel: ['Cliente Teste E747', ...Array(20).fill('longo')].join(' '),
+      });
+    } finally {
+      docStub.getTextWidth.mockImplementation(w0);
+      docStub.splitTextToSize.mockImplementation(splitOriginal);
+    }
+    const textos = printedTexts();
+    const inicio = textos.findIndex((t) => t.startsWith('Cliente: '));
+    expect(inicio).toBeGreaterThanOrEqual(0);
+    expect(textos[inicio + 1].endsWith('…')).toBe(true);
+    expect(textos[inicio + 1].startsWith('Cliente: ')).toBe(false);
+    expect(textos.filter((t) => t.startsWith('Cliente: ')).length).toBe(1);
+    expect(textos[inicio + 1].length).toBeLessThanOrEqual(41);
   });
 
   it('não quebra sem plano de frete (comportamento atual)', () => {
