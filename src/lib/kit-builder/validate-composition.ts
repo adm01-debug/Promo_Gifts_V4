@@ -7,6 +7,11 @@ import {
   type KitValidationIssue,
 } from './types';
 import { hasKnownKitPrice, hasKnownKitPrices } from './pricing-availability';
+import {
+  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
+  isPecaBranca,
+  isTecnicaSublimacao,
+} from '@/lib/personalization/sublimacao-so-branca';
 
 interface KitValidationInput {
   /**
@@ -141,6 +146,29 @@ export function getKitValidationIssues({
       category: 'personalizacao',
       message: outOfLimitPersonalization.dimensionIssue,
       target: 'personalization',
+    });
+  }
+
+  // E575: sublimação só em peça branca. Caixa não tem cor (isenta).
+  const sublimacaoEmPecaColorida = selectedItems.filter((item) => {
+    const config = personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id];
+    return (
+      config?.enabled &&
+      isTecnicaSublimacao({
+        techniqueId: config.techniqueId,
+        techniqueName: config.techniqueName,
+        techniqueCode: config.techniqueCode,
+      }) &&
+      !isPecaBranca(item.selectedColor?.name)
+    );
+  });
+  for (const item of sublimacaoEmPecaColorida) {
+    issues.push({
+      code: 'personalization_sublimacao_peca_branca',
+      category: 'personalizacao',
+      message: `${item.name}: ${MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA}`,
+      target: 'personalization',
+      lineId: getKitItemLineId(item),
     });
   }
 

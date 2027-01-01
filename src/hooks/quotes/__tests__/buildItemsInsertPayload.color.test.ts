@@ -55,4 +55,78 @@ describe('buildItemsInsertPayload — cor obrigatória', () => {
       ),
     ).toThrow(/Squeeze Premium/);
   });
+
+  describe('E575 - sublimação só em peça branca', () => {
+    const comTecnica = (technique_id: string, technique_name: string) =>
+      baseItem({
+        personalizations: [
+          {
+            location_code: 'FRENTE',
+            location_name: 'Frente',
+            technique_id,
+            technique_name,
+            colors_count: 1,
+            positions_count: 1,
+            width_cm: 10,
+            height_cm: 10,
+            personalized_quantity: 2,
+            setup_cost: 0,
+            unit_cost: 1,
+            total_cost: 2,
+          },
+        ] as unknown as QuoteItem['personalizations'],
+      });
+
+    it('lança erro com a mensagem fixa: item azul com sublimação', () => {
+      expect(() =>
+        buildItemsInsertPayload(
+          [comTecnica('t-1', 'Sublimação')],
+          'q',
+        ),
+      ).toThrow('Sublimação só pode ser vendida em peça branca. Escolha a variante branca ou outra gravação.');
+    });
+
+    it('lista o produto irregular no erro', () => {
+      expect(() =>
+        buildItemsInsertPayload(
+          [baseItem({ product_name: 'Garrafa Inox 500ml', color_name: 'Preto', personalizations: comTecnica('t-1', 'Sublimação Full Color').personalizations })],
+          'q',
+        ),
+      ).toThrow(/Garrafa Inox 500ml/);
+    });
+
+    it('recusa também quando a técnica é identificada pelo código', () => {
+      expect(() =>
+        buildItemsInsertPayload(
+          [baseItem({ color_name: 'Cinza', personalizations: [{ location_code: 'X', technique_id: 't-9', technique_name: 'SUBL-01' }] as unknown as QuoteItem['personalizations'] })],
+          'q',
+        ),
+      ).toThrow(/Sublimação só pode ser vendida em peça branca/);
+    });
+
+    it('aceita sublimação em peça branca', () => {
+      const [row] = buildItemsInsertPayload(
+        [baseItem({ color_name: 'Branco', personalizations: comTecnica('t-1', 'Sublimação').personalizations })],
+        'q',
+      );
+      expect(row.color_name).toBe('Branco');
+    });
+
+    it('aceita outra técnica em peça colorida', () => {
+      const [row] = buildItemsInsertPayload(
+        [baseItem({ color_name: 'Azul', personalizations: comTecnica('t-2', 'Laser').personalizations })],
+        'q',
+      );
+      expect(row.color_name).toBe('Azul');
+    });
+
+    it('recusa peça sem cor informada com sublimação (não vira exceção de cor)', () => {
+      expect(() =>
+        buildItemsInsertPayload(
+          [baseItem({ color_name: '   ', personalizations: comTecnica('t-1', 'Sublimação').personalizations })],
+          'q',
+        ),
+      ).toThrow(/peça branca/);
+    });
+  });
 });

@@ -1,4 +1,10 @@
 import { getKitValidationIssues } from '@/lib/kit-builder/validate-composition';
+import {
+  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
+  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+  isPecaBranca,
+  isTecnicaSublimacao,
+} from '@/lib/personalization/sublimacao-so-branca';
 /**
  * Kit Builder Hook
  * Gerencia o estado completo do montador de kits
@@ -441,6 +447,22 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       const currentItem = selectedItems.find((candidate) => getKitItemLineId(candidate) === itemId);
       if (!currentItem) return;
       const previousLineId = getKitItemLineId(currentItem);
+      // E575: item com sublimação só pode ficar em peça branca; trocar para cor não branca é bloqueado.
+      const currentConfig = personalization.items[previousLineId] ?? personalization.items[currentItem.id];
+      if (
+        currentConfig &&
+        isTecnicaSublimacao({
+          techniqueId: currentConfig.techniqueId,
+          techniqueName: currentConfig.techniqueName,
+          techniqueCode: currentConfig.techniqueCode,
+        }) &&
+        !isPecaBranca(variantData.color.name)
+      ) {
+        toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+          id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+        });
+        return;
+      }
       const nextLineId = `${currentItem.id}:${variantData.id}`;
       const hasExistingTarget = selectedItems.some(
         (candidate) =>
@@ -489,16 +511,37 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         return { ...prev, items: { ...items, [nextLineId]: config } };
       });
     },
-    [selectedItems],
+    [selectedItems, personalization.items],
   );
 
-  const updateItemColor = useCallback((itemId: string, color: { name: string; hex?: string }) => {
-    setSelectedItems((prev) =>
-      prev.map((item) =>
-        getKitItemLineId(item) === itemId ? { ...item, selectedColor: color } : item,
-      ),
-    );
-  }, []);
+  const updateItemColor = useCallback(
+    (itemId: string, color: { name: string; hex?: string }) => {
+      const currentItem = selectedItems.find((candidate) => getKitItemLineId(candidate) === itemId);
+      const currentConfig = currentItem
+        ? (personalization.items[itemId] ?? personalization.items[currentItem.id])
+        : undefined;
+      if (
+        currentConfig &&
+        isTecnicaSublimacao({
+          techniqueId: currentConfig.techniqueId,
+          techniqueName: currentConfig.techniqueName,
+          techniqueCode: currentConfig.techniqueCode,
+        }) &&
+        !isPecaBranca(color.name)
+      ) {
+        toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+          id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+        });
+        return;
+      }
+      setSelectedItems((prev) =>
+        prev.map((item) =>
+          getKitItemLineId(item) === itemId ? { ...item, selectedColor: color } : item,
+        ),
+      );
+    },
+    [selectedItems, personalization.items],
+  );
 
   const toggleOptionalItem = useCallback((itemId: string, optionalItem?: KitItem) => {
     setSelectedItems((prev) => {

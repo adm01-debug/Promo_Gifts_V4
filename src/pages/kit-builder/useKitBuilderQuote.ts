@@ -16,6 +16,11 @@ import {
   type KitState,
 } from '@/lib/kit-builder';
 import { KIT_UNPRICED_PERSONALIZATION_MESSAGE } from '@/lib/kit-builder/pricing-availability';
+import {
+  isPecaBranca,
+  isTecnicaSublimacao,
+  mensagemSublimacaoComNomes,
+} from '@/lib/personalization/sublimacao-so-branca';
 import { roundMoney } from '@/lib/kit-builder/money';
 import type { Json } from '@/integrations/supabase/types';
 import { newRequestId } from '@/lib/telemetry/requestId';
@@ -174,6 +179,25 @@ export function useKitBuilderQuote() {
       const pricing = calculateTotalKitPrice(boxRef, itemsRef, personRef, kitQuantity);
       if (!pricing.personalizationPriced) {
         throw new KitQuoteValidationError(KIT_UNPRICED_PERSONALIZATION_MESSAGE);
+      }
+      // E575: sublimação só em peça branca (caixa não tem cor e é isenta).
+      const sublimacaoInvalida = itemsRef
+        .filter((item) => {
+          const lineId = getKitItemLineId(item);
+          const config = personRef?.items?.[lineId] ?? personRef?.items?.[item.id];
+          return (
+            config?.enabled &&
+            isTecnicaSublimacao({
+              techniqueId: config.techniqueId,
+              techniqueName: config.techniqueName,
+              techniqueCode: config.techniqueCode,
+            }) &&
+            !isPecaBranca(item.selectedColor?.name)
+          );
+        })
+        .map((item) => item.name || item.sku || item.id);
+      if (sublimacaoInvalida.length > 0) {
+        throw new KitQuoteValidationError(mensagemSublimacaoComNomes(sublimacaoInvalida));
       }
       const quotePayload = {
         seller_id: user.id,

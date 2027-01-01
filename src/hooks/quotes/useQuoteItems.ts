@@ -2,6 +2,12 @@ import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { type QuoteItem, type QuoteItemPersonalization } from '@/hooks/quotes';
 import { type ExternalVariantStock } from '@/hooks/products';
+import {
+  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
+  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+  isPecaBranca,
+  isTecnicaSublimacao,
+} from '@/lib/personalization/sublimacao-so-branca';
 
 interface Product {
   id: string;
@@ -150,9 +156,22 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
 
   const handlePersonalizationsChange = useCallback(
     (index: number, personalizations: QuoteItemPersonalization[]) => {
-      setItems((prev) =>
-        prev.map((item, idx) => (idx === index ? { ...item, personalizations } : item)),
-      );
+      setItems((prev) => {
+        // E575: sublimação só em peça branca; rede de segurança contra gravação silenciosa.
+        const currentItem = prev[index];
+        if (currentItem === undefined || isPecaBranca(currentItem.color_name)) {
+          return prev.map((item, idx) => (idx === index ? { ...item, personalizations } : item));
+        }
+        const aceitas = personalizations.filter(
+          (p) => !isTecnicaSublimacao({ techniqueId: p.technique_id, techniqueName: p.technique_name }),
+        );
+        if (aceitas.length !== personalizations.length) {
+          toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+            id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+          });
+        }
+        return prev.map((item, idx) => (idx === index ? { ...item, personalizations: aceitas } : item));
+      });
     },
     [],
   );

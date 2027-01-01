@@ -12,10 +12,18 @@ import { useCallback, useEffect, useRef } from 'react';
 import { ProductCustomizationOptions } from '@/components/products/ProductCustomizationOptions';
 import type { QuoteItemPersonalization } from '@/hooks/quotes';
 import type { PersonalizationItem, CustomizationPriceResponseV6 } from '@/types/customization';
+import { toast } from 'sonner';
+import {
+  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
+  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+  validarSublimacaoEmPecaBranca,
+} from '@/lib/personalization/sublimacao-so-branca';
 
 interface QuoteProductCustomizationProps {
   productId: string;
   quantity: number;
+  /** E575 - nome da cor da variante do item; sublimação só é permitida em peça branca. */
+  colorName?: string | null;
   existingPersonalizations?: QuoteItemPersonalization[];
   onPersonalizationsChange: (personalizations: QuoteItemPersonalization[]) => void;
   layout?: 'auto' | 'stacked';
@@ -24,6 +32,7 @@ interface QuoteProductCustomizationProps {
 export function QuoteProductCustomization({
   productId,
   quantity,
+  colorName,
   existingPersonalizations = [],
   onPersonalizationsChange,
   layout = 'auto',
@@ -43,9 +52,27 @@ export function QuoteProductCustomization({
       const updated = personalizationsRef.current.filter(
         (p) => !p.location_code || emittedCodes.has(p.location_code),
       );
+      let sublimacaoRecusada = false;
 
       items.forEach((item) => {
         if (!item.price?.success) return;
+
+        // E575: sublimação só em peça branca; recusa não persiste a personalização.
+        const permissao = validarSublimacaoEmPecaBranca(
+          {
+            techniqueId: item.techniqueId,
+            techniqueName: item.techniqueName,
+            techniqueCode: item.codigoTabela,
+            grupoTecnica: item.grupoTecnica,
+          },
+          colorName,
+        );
+        if (!permissao.permitido) {
+          sublimacaoRecusada = true;
+          const idx = updated.findIndex((m) => m.location_code === item.locationCode);
+          if (idx >= 0) updated.splice(idx, 1);
+          return;
+        }
 
         const newP: QuoteItemPersonalization = {
           technique_id: item.techniqueId,
@@ -77,8 +104,13 @@ export function QuoteProductCustomization({
 
       personalizationsRef.current = updated;
       onPersonalizationsChange(updated);
+      if (sublimacaoRecusada) {
+        toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+          id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+        });
+      }
     },
-    [quantity, onPersonalizationsChange],
+    [quantity, onPersonalizationsChange, colorName],
   );
 
   if (!productId) {
@@ -98,12 +130,13 @@ export function QuoteProductCustomization({
         productId={productId}
         quantity={quantity}
         layout={layout}
+        variantColorName={colorName}
         initialPersonalizations={existingPersonalizations.map((p) => ({
           locationCode: p.location_code || '',
           locationName: p.location_name || '',
           techniqueId: p.technique_id,
           techniqueName: p.technique_name || '',
-          codigoTabela: '', // Not strictly needed for UI persistence if techniqueId matches
+          codigoTabela: '',
           grupoTecnica: '',
           width: p.width_cm,
           height: p.height_cm,

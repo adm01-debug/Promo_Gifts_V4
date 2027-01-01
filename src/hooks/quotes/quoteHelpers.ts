@@ -4,6 +4,10 @@
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { roundMoney, sumMoney } from '@/lib/money';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
+import {
+  findSublimacaoEmPecaColorida,
+  mensagemSublimacaoComNomes,
+} from '@/lib/personalization/sublimacao-so-branca';
 
 /**
  * Hard limit on negotiation markup (%). Attempting to exceed this is a user
@@ -235,6 +239,16 @@ export function buildItemsInsertPayload(
   // FIX-E06: silently drop items with quantity < 1 before persisting; they indicate
   // a UI state that was never cleared and would create zero-value rows in the DB.
   const validItems = filterPersistableQuoteItems(items);
+
+  // E575: sublimação só em peça branca, antes de qualquer POST.
+  const sublimacaoEmPecaColorida = findSublimacaoEmPecaColorida(validItems);
+  if (sublimacaoEmPecaColorida.length > 0) {
+    throw new Error(
+      mensagemSublimacaoComNomes(
+        sublimacaoEmPecaColorida.map((i) => i.product_name || i.product_sku || i.product_id),
+      ),
+    );
+  }
 
   // Cor é obrigatória ao salvar/enviar orçamento. Bloqueia no front-end antes do
   // request, evitando POST inválido e mensagem genérica do backend.

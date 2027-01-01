@@ -20,6 +20,12 @@ import { cn } from '@/lib/utils';
 import { useProductCustomizationOptions } from '@/hooks/products/useProductCustomizationOptions';
 import { useCustomizationPriceCalculator } from '@/hooks/simulation/useCustomizationPrice';
 import { LocationPanel } from './customization/LocationPanel';
+import {
+  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
+  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+  validarSublimacaoEmPecaBranca,
+} from '@/lib/personalization/sublimacao-so-branca';
+import { toast } from 'sonner';
 import type {
   CustomizationPriceResponseV6,
   GravacaoLocation,
@@ -37,6 +43,8 @@ interface ProductCustomizationOptionsProps {
    * 'stacked': fluxo vertical single-column compacto (drawer estreito).
    */
   layout?: 'auto' | 'stacked';
+  /** E575 - nome da cor da variante do item; sublimação só é permitida em peça branca. */
+  variantColorName?: string | null;
 }
 
 /** Detecta se um local é "CIRCULAR/360°" (mutuamente exclusivo com locais planos). */
@@ -57,6 +65,7 @@ export function ProductCustomizationOptions({
   initialPersonalizations = [],
   onSelectionChange,
   layout = 'auto',
+  variantColorName,
 }: ProductCustomizationOptionsProps) {
   const stacked = layout === 'stacked';
   const { data: options, isLoading, isError, error, refetch } = useProductCustomizationOptions(productId);
@@ -133,15 +142,34 @@ export function ProductCustomizationOptions({
   // Initialize from initialPersonalizations
   useEffect(() => {
     if (!hasInitialized.current && initialPersonalizations.length > 0) {
+      let blocked = false;
       initialPersonalizations.forEach((item) => {
         if (item.locationCode) {
+          const check = validarSublimacaoEmPecaBranca(
+            {
+              techniqueId: item.techniqueId,
+              techniqueName: item.techniqueName,
+              techniqueCode: item.codigoTabela,
+              grupoTecnica: item.grupoTecnica,
+            },
+            variantColorName,
+          );
+          if (!check.permitido) {
+            blocked = true;
+            return;
+          }
           pricesRef.current.set(item.locationCode, item);
         }
       });
+      if (blocked) {
+        toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+          id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+        });
+      }
       hasInitialized.current = true;
       forceTick((n) => n + 1);
     }
-  }, [initialPersonalizations, productId]);
+  }, [initialPersonalizations, productId, variantColorName]);
 
   const { calculatePrice } = useCustomizationPriceCalculator();
   const onSelectionChangeRef = useRef(onSelectionChange);
@@ -174,6 +202,15 @@ export function ProductCustomizationOptions({
       results.forEach(({ item, price }) => {
         const current = pricesRef.current.get(item.locationCode);
         if (!price || current?.techniqueId !== item.techniqueId) return;
+        const check = validarSublimacaoEmPecaBranca(
+          { techniqueId: item.techniqueId, techniqueName: item.techniqueName, grupoTecnica: item.grupoTecnica },
+          variantColorName,
+        );
+        if (!check.permitido) {
+          pricesRef.current.delete(item.locationCode);
+          changed = true;
+          return;
+        }
         pricesRef.current.set(item.locationCode, { ...current, price });
         changed = true;
       });
@@ -222,7 +259,19 @@ export function ProductCustomizationOptions({
       const location = options?.locations.find((l) => l.location_code === locationCode);
       const technique = location?.options.find((t) => t.technique_id === techniqueId);
 
-      if (price && technique) {
+      const permissao = technique
+        ? validarSublimacaoEmPecaBranca(
+            {
+              techniqueId: technique.technique_id,
+              techniqueName: technique.tecnica_nome,
+              techniqueCode: technique.codigo_tabela,
+              grupoTecnica: technique.grupo_tecnica,
+            },
+            variantColorName,
+          )
+        : null;
+
+      if (price && technique && permissao?.permitido) {
         pricesRef.current.set(locationCode, {
           locationCode,
           locationName: location?.location_name || locationCode,
@@ -238,13 +287,18 @@ export function ProductCustomizationOptions({
         });
       } else {
         pricesRef.current.delete(locationCode);
+        if (permissao && !permissao.permitido) {
+          toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
+            id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
+          });
+        }
       }
 
       forceTick((n) => n + 1);
       const items = Array.from(pricesRef.current.values());
       onSelectionChange?.(items);
     },
-    [options, onSelectionChange],
+    [options, onSelectionChange, variantColorName],
   );
 
   const locations = options?.locations ?? [];
@@ -624,6 +678,7 @@ export function ProductCustomizationOptions({
                 quantity={quantity}
                 productId={productId}
                 confirmedPersonalization={pricesRef.current.get(currentLocation.location_code)}
+                variantColorName={variantColorName}
                 onPriceCalculated={handlePriceCalculated}
               />
             </div>
