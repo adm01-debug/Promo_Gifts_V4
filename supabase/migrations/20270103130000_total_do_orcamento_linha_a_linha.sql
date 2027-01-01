@@ -210,6 +210,7 @@ declare
   v_real      numeric;
   v_itens     numeric;
   v_desconto_linhas numeric;
+  v_pct       numeric;
 begin
   -- A soma dos itens so vale quando fecha com o subtotal desta linha. Ao salvar, o cabecalho novo chega antes
   -- dos itens novos: comparar com os itens antigos acusaria desconto que nao existe.
@@ -226,17 +227,19 @@ begin
                      then round(new.subtotal * new.discount_percent / 100.0, 2)
                      else coalesce(new.discount_amount, 0) end;
 
-  -- o desconto do item ja vem descontado no subtotal apresentado; entra aqui para a alçada enxergar
-  select s.itens, s.subtotal_apresentado - s.subtotal_real into v_itens, v_desconto_linhas
-    from public.fn_quote_somar_itens(new.id, v_acrescimo) s;
-  v_desconto := v_desconto + greatest(0, coalesce(v_desconto_linhas, 0));
-
-  new.real_discount_percent := case when new.real_subtotal > 0
-    then round((new.real_subtotal - (new.subtotal - v_desconto)) / new.real_subtotal * 100, 2)
-    else 0 end;
+  -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado
+  v_pct := case when new.subtotal > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
+  new.real_discount_percent := v_pct;
   return new;
 end;
 $$;
+-- o gatilho antigo so disparava em subtotal/discount_amount/negotiation_markup_percent; o recalculo dos itens
+-- grava real_subtotal, entao o percentual efetivo ficava velho. Alarga a lista para enxergar o recalc completo.
+drop trigger if exists trg_quotes_calc_real_values on public.quotes;
+create trigger trg_quotes_calc_real_values
+  before insert or update of subtotal, discount_amount, negotiation_markup_percent, real_subtotal, real_discount_percent
+  on public.quotes
+  for each row execute function public.fn_quotes_calc_real_values();
 revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
 -- a funcao ja era executavel por anon/authenticated em producao; revogar calava o vendedor ao salvar
 grant execute on function public.fn_quotes_calc_real_values() to anon, authenticated, service_role;
