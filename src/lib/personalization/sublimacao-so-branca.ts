@@ -97,7 +97,7 @@ export function findSublimacaoEmPecaColorida<T extends ItemComPersonalizacaoSubl
         validarSublimacaoEmPecaBranca(
           { techniqueId: p.technique_id, techniqueName: p.technique_name },
           item.color_name,
-        ).permitido === false,
+        ).permitido,
       ),
   );
 }

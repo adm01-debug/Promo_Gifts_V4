@@ -57,14 +57,14 @@ describe('buildItemsInsertPayload — cor obrigatória', () => {
   });
 
   describe('E575 - sublimação só em peça branca', () => {
-    const comTecnica = (technique_id: string, technique_name: string) =>
+    const comTecnica = (techniqueId: string, techniqueName: string) =>
       baseItem({
         personalizations: [
           {
             location_code: 'FRENTE',
             location_name: 'Frente',
-            technique_id,
-            technique_name,
+            technique_id: techniqueId,
+            technique_name: techniqueName,
             colors_count: 1,
             positions_count: 1,
             width_cm: 10,

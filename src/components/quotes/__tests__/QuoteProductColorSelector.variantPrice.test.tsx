@@ -107,7 +107,6 @@ describe('QuoteProductColorSelector — preço por variante', () => {
     });
 
     it('bloqueia cor nao branca e mostra o aviso', async () => {
-      const { fireEvent } = await import('@testing-library/react');
       const onSelect = vi.fn();
       useExternalVariantStock.mockReturnValue({
         data: [variant({ id: 'v-azul', color_name: 'Azul' })],
@@ -123,7 +122,6 @@ describe('QuoteProductColorSelector — preço por variante', () => {
     });
 
     it('permite variante branca', async () => {
-      const { fireEvent } = await import('@testing-library/react');
       const onSelect = vi.fn();
       const branca = variant({ id: 'v-branca', color_name: 'Branco' });
       useExternalVariantStock.mockReturnValue({ data: [branca], isLoading: false });
@@ -135,7 +133,6 @@ describe('QuoteProductColorSelector — preço por variante', () => {
     });
 
     it('sem tecnica de sublimacao nao bloqueia cor', async () => {
-      const { fireEvent } = await import('@testing-library/react');
       useProductCustomizationOptions.mockReturnValue({ data: undefined });
       const onSelect = vi.fn();
       const azul = variant({ color_name: 'Azul' });
