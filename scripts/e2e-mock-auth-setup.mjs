@@ -27,6 +27,17 @@ const ROOT = path.resolve(__dirname, "..");
 // SSOT do projeto Supabase (mesmo valor em src/integrations/supabase/client.ts).
 const PROJECT_REF = "doufsxqlfjyuvxuezpln";
 const STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`;
+// Em modo simulado local (ex.: Copilot_MockLab em 127.0.0.1), o supabase-js
+// deriva a chave de storage do host da URL (sb-127-auth-token). A chave
+// canônica acima fica para os testes que a referenciam diretamente.
+const LOCAL_STORAGE_KEY = (() => {
+  try {
+    const host = new URL(BASE_URL).hostname;
+    return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host) ? `sb-${host.split(".")[0]}-auth-token` : STORAGE_KEY;
+  } catch {
+    return STORAGE_KEY;
+  }
+})();
 // `?.trim() || ...` (em vez de `??`) trata também string vazia/whitespace
 // como "não fornecida" — CI costuma exportar a env var vazia (não unset)
 // quando a var não está configurada, e isso não deve derrubar o script
@@ -102,6 +113,9 @@ const storageState = {
       origin: BASE_URL,
       localStorage: [
         { name: STORAGE_KEY, value: JSON.stringify(session) },
+        ...(LOCAL_STORAGE_KEY !== STORAGE_KEY
+          ? [{ name: LOCAL_STORAGE_KEY, value: JSON.stringify(session) }]
+          : []),
         { name: "e2e-mock-auth", value: "1" },
       ],
     },
