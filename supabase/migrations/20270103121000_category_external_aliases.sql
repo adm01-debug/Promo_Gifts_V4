@@ -1,3 +1,4 @@
+-- Rollback: supabase/rollbacks/20270103121000_rollback.sql
 -- Resolução de categoria por chave externa, sem depender de categories.bitrix_id.
 --
 -- Contexto: product-webhook recebia `category_id` numérico do Bitrix e só sabia

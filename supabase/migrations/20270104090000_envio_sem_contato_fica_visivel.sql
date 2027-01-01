@@ -23,7 +23,7 @@ create or replace function public.registrar_envio_orcamento(p_quote_id uuid, p_c
 returns uuid
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   v_uid     uuid := auth.uid();

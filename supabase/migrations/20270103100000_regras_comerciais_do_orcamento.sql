@@ -56,7 +56,7 @@ create or replace function public.fn_quote_commercial_rules_stamp()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 begin
   new.updated_by := coalesce(auth.uid(), new.updated_by);
@@ -91,7 +91,7 @@ create or replace function public.fn_seller_discount_limit_default()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   v_padrao numeric;
@@ -122,7 +122,7 @@ create or replace function public.fn_propagate_default_discount()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 begin
   update public.seller_discount_limits
@@ -145,7 +145,7 @@ create or replace function public.fn_ensure_seller_discount_limit()
 returns trigger
 language plpgsql
 security definer
-set search_path to 'public'
+set search_path to 'public', pg_temp
 as $function$
 begin
   if new.role = 'vendedor'::public.app_role then
@@ -184,7 +184,7 @@ update public.seller_discount_limits
 create or replace function public.fn_quotes_max_validity()
 returns trigger
 language plpgsql
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   c_dias    constant integer := 7;
@@ -242,7 +242,7 @@ create or replace function public.fn_quotes_min_order()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   v_regra  public.quote_commercial_rules%rowtype;
@@ -305,7 +305,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   v_quote     public.quotes%rowtype;
