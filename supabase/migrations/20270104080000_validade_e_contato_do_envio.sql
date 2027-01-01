@@ -68,12 +68,12 @@ revoke all on function public.fn_quotes_max_validity() from public, anon, authen
 
 -- 2) envio sem contato do Singu registra a falha certa ------------------------------------------
 create or replace function public.enviar_orcamento_ao_cliente(
-  p_quote_id uuid,
-  p_canais text[] default array['email'],
-  p_ref text default null,
-  p_cadencia_id text default null,
-  p_validade date default null,
-  p_simular boolean default false
+  p_quote_id      uuid,
+  p_canais        text[],
+  p_cadencia_id   text default null,
+  p_cadencia_nome text default null,
+  p_validade      date default null,
+  p_simular       boolean default false
 )
 returns jsonb
 language plpgsql
@@ -88,8 +88,8 @@ declare
   v_canal  text;
   v_envio  uuid;
   v_envios uuid[] := '{}';
-  v_cad    text;
-  v_nome   text;
+  v_cad    text := p_cadencia_id;
+  v_nome   text := p_cadencia_nome;
   v_evento text;
 begin
   if v_uid is null then
