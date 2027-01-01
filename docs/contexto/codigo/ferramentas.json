@@ -4,13 +4,13 @@
  "stack": {
   "linguagens": [
    "TypeScript (6225)",
-   "SQL (4331)",
+   "SQL (4333)",
    "Markdown (1767)",
    "JavaScript (485)",
    "JSON (173)",
    "YAML (125)",
    "Shell (36)",
-   "Python (34)"
+   "Python (35)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -4936,6 +4936,7 @@
    "PGREPLAY_DIR",
    "PGREPLAY_PORT",
    "PGREPLAY_SOCK",
+   "PROMO_TEST_DB_URL",
    "PSQL_BIN",
    "REPO_ROOT",
    "REQUIRE_LIVE",

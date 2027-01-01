@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cda4773dbfef9cb503abf571d3c170f5bb7d0f7a",
+  "sha": "29e4ced008ee9703529acfa83c5f0c007500947d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-01 02:16 UTC",
-  "files_total": 13405,
-  "code_files": 11067,
-  "code_lines": 1580761
+  "generated_at": "2027-01-01 11:27 UTC",
+  "files_total": 13408,
+  "code_files": 11070,
+  "code_lines": 1582379
  },
  "version": "1.3.2",
- "facts_hash": "cc8b1b5b936428ce",
+ "facts_hash": "ba4bf621f16d574d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,11 +1215,11 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4331,
+   ".sql": 4333,
    ".ts": 3771,
    ".tsx": 2454,
    ".mjs": 478,
-   ".py": 34,
+   ".py": 35,
    ".js": 7
   },
   "monorepo_packages": [],
@@ -62719,15 +62719,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "trg_quotes_recalc_from_items",
-    "when": "AFTER INSERT OR DELETE OR UPDATE",
-    "table": "quote_items",
-    "function": "fn_quotes_recalc_subtotal_from_items",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "trg_quotes_sync_seller",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "quotes",
@@ -65507,6 +65498,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/rollbacks/20261220190001_rollback.sql"
+   },
+   {
+    "name": "trg_quotes_recalc_from_items",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "quote_items",
+    "function": "fn_quotes_recalc_subtotal_from_items",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
    },
    {
     "name": "trigger_update_notification_updated_at",
@@ -74876,7 +74876,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _quote_item_id uuid; _new_personalization_cost numeric(12,2); BEGIN _quote_item_id := COALESCE(NEW.quote_item_id, OLD.quote_item_id); SELECT COALESCE(SUM(total_cost), 0) INTO _new_personalization_cost FROM public.quote_item_personalizations WHERE quote_item_id = _quote_item_id; UPDATE public.quote_items SET personalization_cost = _new_personalization_cost, has_personalization = (_new_personalization_cost > 0), updated_at = now() WHERE id = _quote_item_id AND personalization_cost IS DISTINCT FROM _new_personalization_cost; RETURN COALESCE(NEW, OLD); END;",
@@ -74920,7 +74920,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260618140100_harden_calc_real_values_derive_discount.sql",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE v_markup numeric; v_effective_discount numeric; BEGIN v_markup := LEAST(50, GREATEST(0, COALESCE(NEW.negotiation_markup_percent, 0))); IF v_markup > 0 THEN NEW.real_subtotal := ROUND(NEW.subtotal / (1 + v_markup / 100.0), 2); ELSE NEW.real_subtotal := NEW.subtotal; END IF; IF COALESCE(NEW.discount_percent, 0) > 0 THEN v_effective_discount := ROUND(NEW.subtotal * NEW.discount_percent / 100.0, 2); ELSE v_effective_discount := COALESCE(NEW.discount_amount, 0); END IF; IF NEW.real_subtotal > 0 THEN NEW.real_discount_percent := ROUND( ((NEW.real_subtotal - (NEW.subtotal - v_effective_discount)) / NEW.real_subtotal) * 100, 2 ); ELSE NEW.real_discount_percent := 0; END IF; RETURN NEW; END",
@@ -74948,7 +74948,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260617215943_fix_recalc_freight_only_fob_pre.sql",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _quote_id uuid; _quote_status text; _markup numeric; _disc_amount_db numeric; _disc_pct numeric; _ship_type text; _ship_cost numeric; _real_subtotal numeric(12,2); _new_subtotal numeric(12,2); _ship_value numeric(12,2); _disc_value numeric(12,2); _new_total numeric(12,2); BEGIN _quote_id := COALESCE(NEW.quote_id, OLD.quote_id); IF _quote_id IS NULL THEN RETURN COALESCE(NEW, OLD); END IF; SELECT status, LEAST(50, GREATEST(0, COALESCE(negotiation_markup_percent, 0))), COALESCE(discount_amount, 0), COALESCE(discount_percent, 0), shipping_type, COALESCE(shipping_cost, 0) INTO _quote_status, _markup, _disc_amount_db, _disc_pct, _ship_type, _ship_cost FROM public.quotes WHERE id = _quote_i …",
@@ -109626,6 +109626,7 @@
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
+   "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
    "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
    "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
    "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
@@ -110129,6 +110130,7 @@
    "supabase/rollbacks/20270103110000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
    "supabase/rollbacks/20270103121000_rollback.sql",
+   "supabase/rollbacks/20270103130000_rollback.sql",
    "supabase/rollbacks/20270103140000_rollback.sql",
    "supabase/rollbacks/20270103182000_rollback.sql",
    "supabase/rollbacks/20270103202000_rollback.sql",
@@ -174867,6 +174869,78 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quote_somar_itens",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_recalcular_totais",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_recalcular_se_fechou",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_recalc_no_fim",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_somar_itens",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_somar_itens",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_recalc_from_header",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_custos_visiveis",
     "objkind": "function",
     "roles": "PUBLIC, anon",
@@ -178923,6 +178997,78 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quotes_espera_os_itens",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_desconto_coerente",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_desconto_fecha",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "service_role, authenticated, anon",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_items_calc_subtotal",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "fn_quote_items_calc_subtotal",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_recalc_subtotal_from_items",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "fn_quotes_recalc_subtotal_from_items",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "registrar_envio_orcamento",
     "objkind": "function",
     "roles": "public, anon",
@@ -182170,6 +182316,11 @@
     "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
    },
    {
+    "function": "fn_quotes_recalc_from_header",
+    "msg": "Desconto de % nao permitido: o maximo e 50 por cento.",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
     "function": "eventos_publicar",
     "msg": "chave_negocio_obrigatoria: %",
     "src": "supabase/promo-tarefas/promo_eventos_modelo.sql"
@@ -185059,6 +185210,7 @@
    "table:category_external_aliases": "Mapeia chave de categoria de sistema externo (ex.: nome vindo do n8n) para categories.id. Substitui o lookup por categories.bitrix_id no product-webhook.",
    "column:category_external_aliases.source": "Origem da chave externa, ex.: bitrix_category, n8n, erp_interno.",
    "column:category_external_aliases.external_key": "Chave como chega no payload (nome da categoria, código ou id numérico em texto).",
+   "column:quotes.line_discount_amount": "Desconto das linhas, com acrescimo, na conta que vira total. Conferido no fim da transacao.",
    "table:_bkp_product_data_archive_20261209120000": "Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar."
   },
   "types_file": ""
@@ -201060,8 +201212,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3491,
-   "lines": 302821,
+   "files": 3492,
+   "lines": 303321,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201175,8 +201327,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 502,
-   "lines": 40221,
+   "files": 503,
+   "lines": 40625,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -201351,8 +201503,8 @@
   },
   {
    "module": "tests",
-   "files": 1254,
-   "lines": 198372,
+   "files": 1255,
+   "lines": 199086,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -207334,6 +207486,9 @@
    ],
    "PROMO_EVENTOS_WEBHOOK_SECRETS": [
     "supabase/functions/eventos-inbox/index.ts"
+   ],
+   "PROMO_TEST_DB_URL": [
+    "tests/sql/quote-total-linha/run-tests.py"
    ],
    "PROPOSAL_FIXTURE_ID": [
     "scripts/qa/generate-proposal-pdf.mjs"
@@ -223627,6 +223782,10 @@
     "msg": "fixture.sql failed: "
    },
    {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "msg": "PostgreSQL descartavel nao subiu em 60s"
+   },
+   {
     "file": "tests/sql/spot-catalog-sync/run-tests.py",
     "msg": "Imagem/daemon PostgreSQL 17 indisponivel: "
    },
@@ -232451,6 +232610,10 @@
     "text": ") e passa a dar permission denied."
    },
    {
+    "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+    "text": "no fim da transacao recalcula sempre, e as travas de desconto conferem o valor final."
+   },
+   {
     "file": "supabase/rollbacks/20261206233000_rollback.sql",
     "text": ") DESC LIMIT 1"
    },
@@ -232717,6 +232880,66 @@
    {
     "file": "tests/sql/quote-discount-invariant/run-tests.py",
     "text": "Nao e dupla aplicacao — e o mesmo desconto expresso nas duas formas."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "o orcamento aprovado tem de acompanhar a linha (400 -> 300, desconto 100)."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "2. Desconto so no item passa pela trava do vendedor: limite 10%. O desconto efetivo e calculado pela"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "migration, entao basta mexer na linha; quem barra e a trava que ve o percentual acima do limite."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "3. Desconto negativo no item nao aumenta a linha."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "6c. Cabecalho de 2.000 com 150 de desconto e dois itens de 1.000 inseridos um a um: nao marca pending."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "6d. Subtotal 100 com acrescimo de 20% e desconto de 15%: o desconto cabe no acrescimo, efetivo 0, sem pending."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "6e. Tirar o ultimo desconto de linha zera o desconto de linha e o percentual efetivo no cabecalho."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "nao existe desconto; real acompanha o subtotal reduzido e nao fica pending."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "6g2. Vendedor com limite de 10%, cabecalho de 2.000 com desconto de R$ 150 (7,5%) e dois itens de"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "1.000 gravados um por vez na mesma transacao: no meio da gravacao a soma ainda nao fecha, o desconto"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "6h. Criar sem itens com acrescimo de 20%, subtotal 1.200 e desconto de R$ 180: o real e 1.000, o efetivo"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "desconto nem total."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "6j. Apagar o unico item de orcamento aberto, com desconto em percentual e frete fob_pre: subtotal 0,"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "6k. O mesmo com desconto em valor: a linha cai a zero e o total nao fica negativo. O desconto de"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "text": "cabecalho em valor fica como estava (quem zerou foi o item, nao o desconto)."
    },
    {
     "file": "tests/utils/deterministicTime.ts",
@@ -284552,6 +284775,38 @@
    {
     "file": "tests/sql/quote-discount-invariant/run-tests.py",
     "line": "# Cenario real: vendedor digita 10% de desconto e adiciona as linhas."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# 1. Item 50% no orcamento de 400 + aprovacao na mesma transacao (mesma porta do Champions):"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# 2. Desconto so no item passa pela trava do vendedor: limite 10%. O desconto efetivo e calculado pela"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# 5. Duas gravacoes de R$ 0,335 com acrescimo 10%: a soma gravada e a do total (1,49), nao o arredondado de fora."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# 6b. Gestor aprova 15% e a decisao fica gravada; editar depois mantem aprovado."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# 6d. Subtotal 100 com acrescimo de 20% e desconto de 15%: o desconto cabe no acrescimo, efetivo 0, sem pending."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# 6f. Duas gravacoes de 10,06 com acrescimo de 10%: cada uma arredonda com o acrescimo (11,07 + 11,07 = 22,14)."
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# 6h. Criar sem itens com acrescimo de 20%, subtotal 1.200 e desconto de R$ 180: o real e 1.000, o efetivo"
+   },
+   {
+    "file": "tests/sql/quote-total-linha/run-tests.py",
+    "line": "# nao e comparado com o primeiro item e a gravacao inteira sai com 7,5% e total 1.850, sem pending."
    }
   ],
   "tests": [
@@ -409383,15 +409638,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "trg_quotes_recalc_from_items",
-    "when": "AFTER INSERT OR DELETE OR UPDATE",
-    "table": "quote_items",
-    "function": "fn_quotes_recalc_subtotal_from_items",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "trg_quotes_sync_seller",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "quotes",
@@ -412171,6 +412417,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/rollbacks/20261220190001_rollback.sql"
+   },
+   {
+    "name": "trg_quotes_recalc_from_items",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "quote_items",
+    "function": "fn_quotes_recalc_subtotal_from_items",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
    },
    {
     "name": "trigger_update_notification_updated_at",
@@ -421540,7 +421795,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _quote_item_id uuid; _new_personalization_cost numeric(12,2); BEGIN _quote_item_id := COALESCE(NEW.quote_item_id, OLD.quote_item_id); SELECT COALESCE(SUM(total_cost), 0) INTO _new_personalization_cost FROM public.quote_item_personalizations WHERE quote_item_id = _quote_item_id; UPDATE public.quote_items SET personalization_cost = _new_personalization_cost, has_personalization = (_new_personalization_cost > 0), updated_at = now() WHERE id = _quote_item_id AND personalization_cost IS DISTINCT FROM _new_personalization_cost; RETURN COALESCE(NEW, OLD); END;",
@@ -421584,7 +421839,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260618140100_harden_calc_real_values_derive_discount.sql",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE v_markup numeric; v_effective_discount numeric; BEGIN v_markup := LEAST(50, GREATEST(0, COALESCE(NEW.negotiation_markup_percent, 0))); IF v_markup > 0 THEN NEW.real_subtotal := ROUND(NEW.subtotal / (1 + v_markup / 100.0), 2); ELSE NEW.real_subtotal := NEW.subtotal; END IF; IF COALESCE(NEW.discount_percent, 0) > 0 THEN v_effective_discount := ROUND(NEW.subtotal * NEW.discount_percent / 100.0, 2); ELSE v_effective_discount := COALESCE(NEW.discount_amount, 0); END IF; IF NEW.real_subtotal > 0 THEN NEW.real_discount_percent := ROUND( ((NEW.real_subtotal - (NEW.subtotal - v_effective_discount)) / NEW.real_subtotal) * 100, 2 ); ELSE NEW.real_discount_percent := 0; END IF; RETURN NEW; END",
@@ -421612,7 +421867,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260617215943_fix_recalc_freight_only_fob_pre.sql",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _quote_id uuid; _quote_status text; _markup numeric; _disc_amount_db numeric; _disc_pct numeric; _ship_type text; _ship_cost numeric; _real_subtotal numeric(12,2); _new_subtotal numeric(12,2); _ship_value numeric(12,2); _disc_value numeric(12,2); _new_total numeric(12,2); BEGIN _quote_id := COALESCE(NEW.quote_id, OLD.quote_id); IF _quote_id IS NULL THEN RETURN COALESCE(NEW, OLD); END IF; SELECT status, LEAST(50, GREATEST(0, COALESCE(negotiation_markup_percent, 0))), COALESCE(discount_amount, 0), COALESCE(discount_percent, 0), shipping_type, COALESCE(shipping_cost, 0) INTO _quote_status, _markup, _disc_amount_db, _disc_pct, _ship_type, _ship_cost FROM public.quotes WHERE id = _quote_i …",
@@ -437585,6 +437840,11 @@
     "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
    },
    {
+    "function": "fn_quotes_recalc_from_header",
+    "msg": "Desconto de % nao permitido: o maximo e 50 por cento.",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
     "function": "eventos_publicar",
     "msg": "chave_negocio_obrigatoria: %",
     "src": "supabase/promo-tarefas/promo_eventos_modelo.sql"
@@ -452480,6 +452740,7 @@
    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
    "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
    "supabase/migrations/20270103121000_category_external_aliases.sql",
+   "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
    "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
    "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
    "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
@@ -452549,6 +452810,7 @@
    "supabase/rollbacks/20270102145100_rollback.sql",
    "supabase/rollbacks/20270102151000_rollback.sql",
    "supabase/rollbacks/20270103120000_rollback.sql",
+   "supabase/rollbacks/20270103130000_rollback.sql",
    "supabase/rollbacks/20270103140000_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
@@ -452651,6 +452913,7 @@
    "tests/sql/quote-send-client/fixture.sql",
    "tests/sql/quote-status-transitions/fixture.sql",
    "tests/sql/quote-status-transitions/run-tests.py",
+   "tests/sql/quote-total-linha/run-tests.py",
    "tests/sql/quote_discount_amount_threshold_test.sql",
    "tests/sql/spot-catalog-sync/assert.sql",
    "tests/sql/spot-catalog-sync/fixture.sql",
@@ -517427,6 +517690,78 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quote_somar_itens",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_recalcular_totais",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_recalcular_se_fechou",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_recalc_no_fim",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_somar_itens",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_somar_itens",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_recalc_from_header",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_custos_visiveis",
     "objkind": "function",
     "roles": "PUBLIC, anon",
@@ -521479,6 +521814,78 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20270103120000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_espera_os_itens",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_desconto_coerente",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_desconto_fecha",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "fn_quotes_calc_real_values",
+    "objkind": "function",
+    "roles": "service_role, authenticated, anon",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_items_calc_subtotal",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "fn_quote_items_calc_subtotal",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_recalc_subtotal_from_items",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "fn_quotes_recalc_subtotal_from_items",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/rollbacks/20270103130000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -676792,6 +677199,14 @@
    "lines": 76,
    "uses_service_role": true
   },
+  "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql": {
+   "path": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+   "lines": 500,
+   "rule_comments": [
+    "no fim da transacao recalcula sempre, e as travas de desconto conferem o valor final."
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql": {
    "path": "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
    "lines": 43,
@@ -678992,6 +679407,11 @@
   "supabase/rollbacks/20270103121000_rollback.sql": {
    "path": "supabase/rollbacks/20270103121000_rollback.sql",
    "lines": 6
+  },
+  "supabase/rollbacks/20270103130000_rollback.sql": {
+   "path": "supabase/rollbacks/20270103130000_rollback.sql",
+   "lines": 404,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20270103140000_rollback.sql": {
    "path": "supabase/rollbacks/20270103140000_rollback.sql",
@@ -704298,6 +704718,56 @@
    "doc": "!/usr/bin/env python3",
    "uses_service_role": true
   },
+  "tests/sql/quote-total-linha/run-tests.py": {
+   "path": "tests/sql/quote-total-linha/run-tests.py",
+   "lines": 714,
+   "exports": [
+    "class Db",
+    "def split_statements",
+    "def apply_file",
+    "def scenario",
+    "def near",
+    "def check_cases",
+    "def run_against",
+    "def run_in_container",
+    "def main"
+   ],
+   "env": [
+    "PROMO_TEST_DB_URL"
+   ],
+   "errors": [
+    "PostgreSQL descartavel nao subiu em 60s"
+   ],
+   "rule_comments": [
+    "o orcamento aprovado tem de acompanhar a linha (400 -> 300, desconto 100).",
+    "2. Desconto so no item passa pela trava do vendedor: limite 10%. O desconto efetivo e calculado pela",
+    "migration, entao basta mexer na linha; quem barra e a trava que ve o percentual acima do limite.",
+    "3. Desconto negativo no item nao aumenta a linha.",
+    "6c. Cabecalho de 2.000 com 150 de desconto e dois itens de 1.000 inseridos um a um: nao marca pending.",
+    "6d. Subtotal 100 com acrescimo de 20% e desconto de 15%: o desconto cabe no acrescimo, efetivo 0, sem pending.",
+    "6e. Tirar o ultimo desconto de linha zera o desconto de linha e o percentual efetivo no cabecalho.",
+    "nao existe desconto; real acompanha o subtotal reduzido e nao fica pending.",
+    "6g2. Vendedor com limite de 10%, cabecalho de 2.000 com desconto de R$ 150 (7,5%) e dois itens de",
+    "1.000 gravados um por vez na mesma transacao: no meio da gravacao a soma ainda nao fecha, o desconto",
+    "6h. Criar sem itens com acrescimo de 20%, subtotal 1.200 e desconto de R$ 180: o real e 1.000, o efetivo",
+    "desconto nem total.",
+    "6j. Apagar o unico item de orcamento aberto, com desconto em percentual e frete fob_pre: subtotal 0,",
+    "6k. O mesmo com desconto em valor: a linha cai a zero e o total nao fica negativo. O desconto de",
+    "cabecalho em valor fica como estava (quem zerou foi o item, nao o desconto)."
+   ],
+   "doc": "!/usr/bin/env python3",
+   "percents": [
+    "# 1. Item 50% no orcamento de 400 + aprovacao na mesma transacao (mesma porta do Champions):",
+    "# 2. Desconto so no item passa pela trava do vendedor: limite 10%. O desconto efetivo e calculado pela",
+    "# 5. Duas gravacoes de R$ 0,335 com acrescimo 10%: a soma gravada e a do total (1,49), nao o arredondado de fora.",
+    "# 6b. Gestor aprova 15% e a decisao fica gravada; editar depois mantem aprovado.",
+    "# 6d. Subtotal 100 com acrescimo de 20% e desconto de 15%: o desconto cabe no acrescimo, efetivo 0, sem pending.",
+    "# 6f. Duas gravacoes de 10,06 com acrescimo de 10%: cada uma arredonda com o acrescimo (11,07 + 11,07 = 22,14).",
+    "# 6h. Criar sem itens com acrescimo de 20%, subtotal 1.200 e desconto de R$ 180: o real e 1.000, o efetivo",
+    "# nao e comparado com o primeiro item e a gravacao inteira sai com 7,5% e total 1.850, sem pending."
+   ],
+   "uses_service_role": true
+  },
   "tests/sql/spot-catalog-sync/assert.sql": {
    "path": "tests/sql/spot-catalog-sync/assert.sql",
    "lines": 414,
@@ -706683,10 +707153,22 @@
   }
  },
  "git": {
-  "sha": "cda4773dbfef9cb503abf571d3c170f5bb7d0f7a",
+  "sha": "29e4ced008ee9703529acfa83c5f0c007500947d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "29e4ced",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+     "supabase/rollbacks/20270103130000_rollback.sql",
+     "tests/sql/quote-total-linha/run-tests.py"
+    ]
+   },
    {
     "sha": "cda4773",
     "date": "2026-12-31",
@@ -707072,33 +707554,12 @@
     "files": [
      ".security/edge-functions-verify-jwt-false-allowlist.json"
     ]
-   },
-   {
-    "sha": "1340305",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(orcamento): tela e avisos das regras comerciais (E267) (#6148)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/admin/CommercialRulesCard.tsx",
-     "src/components/admin/DiscountApprovalQueue.tsx",
-     "src/components/admin/DiscountMarginAlert.tsx",
-     "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
-     "src/components/quotes/MinOrderNotice.tsx",
-     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-     "src/components/quotes/QuoteTemplateForm.tsx",
-     "src/components/quotes/QuoteValidityDaysField.tsx",
-     "src/hooks/quotes/useCommercialRules.ts",
-     "src/pages/admin/DiscountRequestDetailPage.tsx",
-     "src/pages/admin/SellerDiscountLimitRow.tsx",
-     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    5
    ],
    [
     "docs/auditoria-branches-261231.md",
@@ -707117,28 +707578,16 @@
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    2
+    "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+    1
    ],
    [
-    "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-    2
+    "supabase/rollbacks/20270103130000_rollback.sql",
+    1
    ],
    [
-    "src/components/quotes/QuoteTemplateForm.tsx",
-    2
-   ],
-   [
-    "src/components/quotes/QuoteValidityDaysField.tsx",
-    2
-   ],
-   [
-    "src/pages/admin/SellerDiscountLimitRow.tsx",
-    2
-   ],
-   [
-    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-    2
+    "tests/sql/quote-total-linha/run-tests.py",
+    1
    ],
    [
     "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
@@ -707174,6 +707623,18 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
+    1
+   ],
+   [
+    "src/components/inventory/risk/RupturePanelEma.tsx",
+    1
+   ],
+   [
+    "src/components/layout/Header.tsx",
+    1
+   ],
+   [
+    "src/components/mobile/SmartMobileNav.tsx",
     1
    ]
   ]

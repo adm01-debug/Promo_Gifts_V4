@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cda4773dbf` · branch `main` · 2027-01-01 02:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29e4ced008` · branch `main` · 2027-01-01 11:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1195 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1198 arquivo(s)
 
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/_shared/rate-limiter.ts`
 - `supabase/functions/_shared/security.ts`
 - `supabase/functions/_shared/token-revocation.ts`
-- … +1045 (lista completa em `context.json`)
+- … +1048 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1281,7 +1281,7 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated | insert | `password_reset_requests` |
 | grant | anon, authenticated | select | `v_products_public`, `v_products_public`, `v_suppliers_public`, `system_settings`, `video_sim_results`, `product_novelties`, `v_product_active_badge`, `v_product_active_badge`, `v_product_active_badge`, `v_products_public`, `v_catalog_stats`, `mv_product_leaf_category`, `mv_product_leaf_category`, `v_catalog_stats`, `category_ancestors` … +29 |
 | grant | anon, authenticated | usage, select | `kill_switch_hits_id_seq` |
-| grant | anon, authenticated, service_role | execute | `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `fn_super_filtro_product_ids`, `fn_super_filtro_product_ids`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_super_filtro_product_ids`, `get_sitemap_public` … +17 |
+| grant | anon, authenticated, service_role | execute | `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `fn_super_filtro_product_ids`, `fn_super_filtro_product_ids`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_super_filtro_product_ids`, `get_sitemap_public` … +18 |
 | grant | anon, authenticated, service_role | select | `system_kill_switches`, `vw_product_novelties_active`, `vw_novelties_home_highlights`, `vw_novelties_home_highlights`, `v_variant_sale_prices_public`, `v_products_min_price`, `v_print_area_techniques_public`, `v_product_properties_public`, `v_product_compositions_public`, `v_kit_component_media_public`, `v_tags_public`, `v_product_tags_public`, `v_personalization_techniques_public`, `v_color_nuances_public`, `v_kit_component_print_areas_public` … +8 |
 | grant | anon, service_role | execute | `fn_dequeue_ai_enrichment`, `fn_save_ai_enrichment_results`, `fn_enqueue_ai_enrichment`, `fn_enqueue_ai_enrichment`, `fn_dequeue_ai_enrichment`, `fn_dequeue_ai_enrichment`, `fn_save_ai_enrichment_results`, `fn_dequeue_ai_enrichment`, `get_quote_public_by_token`, `sign_quote_public`, `mark_quote_viewed`, `submit_quote_response` |
 | grant | anon, service_role | select | `vw_ai_enrichment_status` |
@@ -1317,7 +1317,7 @@ Middleware matcher (Next.js): nenhum
 | grant | postgres, service_role, authenticated | execute | `fn_categories_health_check` |
 | grant | service_role | all | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `quote_client_sends`, `mfa_exemptions`, `quote_price_checks`, `user_roles`, `order_items`, `admin_audit_log`, `admin_audit_log` … +82 |
 | grant | service_role | all privileges | `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation` |
-| grant | service_role | execute | `increment_webhook_dedupe_hit`, `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `get_edge_invoke_summary`, `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino` … +330 |
+| grant | service_role | execute | `increment_webhook_dedupe_hit`, `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `get_edge_invoke_summary`, `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino` … +331 |
 | grant | service_role | select | `evento_fila_saude`, `slow_queries_view`, `v_ai_function_routing_effective`, `v_ai_function_routing_effective`, `archive`, `v_product_images_quality_gap`, `v_product_images_quality_gap`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_ai_function_routing_effective` … +19 |
 | grant | service_role | select, insert | `crm_seller_identity_links` |
 | grant | service_role | select, insert, delete | `webhook_request_nonces`, `app_vitals`, `consent_logs` |
@@ -1326,7 +1326,9 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | select, insert, update, delete, references, trigger, truncate | `v_products_public` |
 | grant | service_role | select, update | `engraving_supply_settings` |
 | grant | service_role | usage | `evento_publicacao_falha_id_seq`, `acesso_auditoria_id_seq`, `evento_publicacao_falha_id_seq`, `evento_publicacao_falha_id_seq` |
+| grant | service_role, authenticated | all | `fn_quote_items_calc_subtotal`, `fn_quotes_recalc_subtotal_from_items` |
 | grant | service_role, authenticated | execute | `record_mcp_access_violation`, `fn_sm_pipeline_health`, `fn_expire_novelties`, `fn_check_schema_signature_drift` |
+| grant | service_role, authenticated, anon | all | `fn_quotes_calc_real_values` |
 | grant | service_role, postgres | execute | `increment_webhook_stats`, `fn_supplier_freshness_check`, `fn_alerta_estoque_spot_parado`, `fn_alerta_estoque_fornecedor_parado` |
 | revoke | PUBLIC | all | `classification_audit.apply_high_confidence_suggestions`, `_can_act_on_behalf_of_others`, `_get_user_primary_role`, `acesso_auditar`, `acesso_chefe_id`, `acesso_meu_colaborador_id`, `acesso_meus_papeis`, `acesso_minha_conta_id`, `acesso_pode`, `acesso_tem_papel`, `acquire_ai_quota`, `admin_active_sessions`, `admin_execute_role_migration_batch`, `admin_health_check_gravacao`, `admin_recurring_errors_last_hour` … +5141 |
 | revoke | PUBLIC | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `get_edge_function_secret`, `create_organization_with_owner`, `get_quote_token_by_value`, `submit_quote_response`, `get_public_schema_signatures`, `public`, `check_webhook_dedup`, `process_notifications_queue`, `process_notifications_queue`, `process_notifications_queue` … +54 |
@@ -1389,11 +1391,11 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated, anon | insert, update | `step_up_challenges`, `step_up_tokens`, `step_up_audit_log` |
 | revoke | authenticated, anon | insert, update, delete | `mfa_exemptions`, `mfa_exemptions` |
 | revoke | authenticated, anon | select | `mv_stock_rupture_alert`, `mv_ema_kpi_by_level` |
-| revoke | public | all | `seed_discount_test_users`, `cleanup_discount_test_data`, `search_products_semantic`, `audit_rls_coverage`, `audit_rls_matrix`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `mcp_kv_get`, `mcp_kv_set`, `v_site_products_public`, `fn_admin_mockup_credits_painel`, `fn_admin_mockup_credits_ajustar` … +23 |
+| revoke | public | all | `seed_discount_test_users`, `cleanup_discount_test_data`, `search_products_semantic`, `audit_rls_coverage`, `audit_rls_matrix`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `mcp_kv_get`, `mcp_kv_set`, `v_site_products_public`, `fn_admin_mockup_credits_painel`, `fn_admin_mockup_credits_ajustar` … +26 |
 | revoke | public | execute | `public` |
 | revoke | public, anon | all | `registrar_envio_orcamento`, `vw_products_min_quantity`, `is_gestao_comercial`, `quote_vendedores`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_itens_a_conferir`, `fn_quote_motivos_texto`, `fn_pode_informar_custo`, `fn_texto_de_busca`, `fn_catalogo_parecidos` … +56 |
 | revoke | public, anon | execute | `is_admin`, `is_admin`, `is_admin_strict`, `can_view_all_sales`, `can_manage_quotes`, `revoke_all_user_tokens`, `is_seller_only`, `can_view_audit_logs`, `is_manager_or_admin` |
-| revoke | public, anon, authenticated | all | `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino`, `evento_fila_saude`, `quote_client_sends`, `fn_engraving_rule_confere`, `fn_engraving_rule_historico`, `fn_gravacao_do_fornecedor` … +163 |
+| revoke | public, anon, authenticated | all | `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino`, `evento_fila_saude`, `quote_client_sends`, `fn_engraving_rule_confere`, `fn_engraving_rule_historico`, `fn_gravacao_do_fornecedor` … +173 |
 | revoke | public, anon, authenticated | execute | `audit_rls_matrix`, `cleanup_expired_collection_trash`, `sync_external_connections_from_credentials`, `cron_invoke_edge`, `get_platform_failure_metrics`, `repair_ownership_orphans`, `revoke_all_user_tokens`, `sync_external_connections_from_credentials`, `set_quote_sent_at`, `prevent_non_admin_quote_item_price_change` |
 | revoke | public, anon, authenticated | select | `included_packaging_techniques`, `supplier_packagings` |
 | revoke | public, anon, authenticated, service_role | all | `engraving_supply_settings` |

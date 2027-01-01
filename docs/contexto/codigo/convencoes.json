@@ -23,7 +23,7 @@
    "src/services (26)"
   ],
   "testes": [
-   "tests/ (1176)",
+   "tests/ (1177)",
    "co-localizado (__tests__) (1157)",
    "e2e/ (640)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)",
    "chore(drift): tira da allowlist as 4 linhas temporarias da prata (pos 20270104152000) (#6222)",
    "fix(db): devolve leitura da prata para supervisor+ (pad_authenticated_read e pad_var_authenticated_read) (#6220)",
    "fix(db): tira 20270102120000 das listas do baseline 20270102145000 (E40) (#6219)",
-   "fix(mockup): menu de compartilhar do mockup sem link público (E739) (#6218)",
-   "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)"
+   "fix(mockup): menu de compartilhar do mockup sem link público (E739) (#6218)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

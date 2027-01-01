@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3494,
+ "migrations": 3495,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -1022,6 +1022,9 @@
   "fn_quote_commercial_rules_stamp",
   "fn_quote_items_assert_moq",
   "fn_quote_items_calc_subtotal",
+  "fn_quote_recalcular_se_fechou",
+  "fn_quote_recalcular_totais",
+  "fn_quote_somar_itens",
   "fn_quotes_assert_status_transition",
   "fn_quotes_block_champions_owned_status",
   "fn_quotes_block_delete_protected",
@@ -1029,6 +1032,8 @@
   "fn_quotes_enforce_immutability",
   "fn_quotes_max_validity",
   "fn_quotes_min_order",
+  "fn_quotes_recalc_from_header",
+  "fn_quotes_recalc_no_fim",
   "fn_quotes_recalc_subtotal_from_items",
   "fn_quotes_sync_seller",
   "fn_quotes_validate_discount",
@@ -3849,6 +3854,13 @@
    "evento": "update of status",
    "tabela": "quotes",
    "funcao": "fn_notify_champions_on_quote_status"
+  },
+  {
+   "nome": "trg_quotes_recalc_real_values",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "quotes",
+   "funcao": "fn_quotes_calc_real_values"
   },
   {
    "nome": "trg_quotes_validate_discount_amount",
@@ -47667,6 +47679,13 @@
      "default": null,
      "ref": null
     },
+    "line_discount_amount": {
+     "tipo": "numeric(12,2)",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
     "negotiation_markup_percent": {
      "tipo": "numeric(5,2)",
      "nn": true,
@@ -48134,6 +48153,7 @@
     "trg_quotes_block_delete_protected",
     "trg_quotes_increment_version",
     "trg_quotes_notify_champions",
+    "trg_quotes_recalc_real_values",
     "trg_quotes_validate_discount_amount",
     "trg_quotes_version",
     "trg_set_quote_sent_at",

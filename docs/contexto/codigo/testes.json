@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 3225,
+ "total": 3226,
  "por_tipo": {
   "contrato": 83,
   "e2e": 682,
-  "pytest": 18,
+  "pytest": 19,
   "qa": 17,
   "unit": 2425
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1176
+   "arquivos": 1177
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -27130,6 +27130,13 @@
    "arquivo": "tests/sql/quote-status-transitions/run-tests.py",
    "tipo": "pytest",
    "linhas": 258,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "tests/sql/quote-total-linha/run-tests.py",
+   "tipo": "pytest",
+   "linhas": 714,
    "testa": [],
    "casos": 0
   },

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cda4773dbfef9cb503abf571d3c170f5bb7d0f7a",
+  "commit": "29e4ced008ee9703529acfa83c5f0c007500947d",
   "branch": "main",
-  "data_commit": "2026-12-31T23:15:12-03:00",
+  "data_commit": "2027-01-01T08:25:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "29e4ced0",
+    "data": "2027-01-01",
+    "assunto": "chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)"
+   },
    {
     "sha": "cda4773d",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "17ba768a",
     "data": "2026-12-31",
     "assunto": "fix(tests): remove as duas copias duplicadas do teste de validade do orcamento (#6170)"
-   },
-   {
-    "sha": "6c22687e",
-    "data": "2026-12-31",
-    "assunto": "fix(db): fn_custos_visiveis nao libera custo para quem chega pela API (#6163)"
    }
   ],
-  "arquivos_mudados_7d": 932,
+  "arquivos_mudados_7d": 920,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13472,
-  "arquivos_codigo": 6739,
-  "linhas_codigo": 1217313,
+  "arquivos_total": 13475,
+  "arquivos_codigo": 6740,
+  "linhas_codigo": 1218027,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 809,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3494,
+  "migrations": 3495,
   "cron_jobs": 195,
-  "testes": 3225,
+  "testes": 3226,
   "workflows": 97,
   "scripts": 310,
   "docs_md": 1767
@@ -2303,8 +2303,8 @@
    "linhas": 37
   },
   "tests/sql": {
-   "arquivos": 15,
-   "linhas": 3547
+   "arquivos": 16,
+   "linhas": 4261
   },
   "tests/ssot": {
    "arquivos": 8,

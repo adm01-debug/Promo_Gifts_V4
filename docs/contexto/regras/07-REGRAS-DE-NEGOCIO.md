@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cda4773dbf` · branch `main` · 2027-01-01 02:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29e4ced008` · branch `main` · 2027-01-01 11:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1018,7 +1018,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | trg_qip_updated_at | BEFORE UPDATE | `quote_item_personalizations` | `fn_set_updated_at` |  |
 | trg_quote_items_parent_immutable | BEFORE INSERT OR DELETE OR UPDATE | `quote_items` | `fn_quote_children_enforce_parent_immutability` |  |
 | trg_quotes_immutability | BEFORE UPDATE | `quotes` | `fn_quotes_enforce_immutability` |  |
-| trg_quotes_recalc_from_items | AFTER INSERT OR DELETE OR UPDATE | `quote_items` | `fn_quotes_recalc_subtotal_from_items` |  |
 | trg_quotes_sync_seller | BEFORE INSERT OR UPDATE | `quotes` | `fn_quotes_sync_seller` |  |
 | trg_quotes_validate_discount | BEFORE INSERT OR UPDATE | `quotes` | `fn_quotes_validate_discount` |  |
 | trg_reader_state_updated_at | BEFORE UPDATE | `magazine_reader_state` | `update_updated_at_column` |  |
@@ -1121,6 +1120,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_collections_updated_at | BEFORE UPDATE | `collections` | `update_updated_at_column` |  |
 | trg_validate_quote_status | BEFORE INSERT OR UPDATE | `quotes` | `validate_status_fields` |  |
 | trg_validate_order_status | BEFORE INSERT OR UPDATE | `orders` | `validate_status_fields` |  |
+| trg_validate_kit_status | BEFORE INSERT OR UPDATE | `custom_kits` | `validate_status_fields` |  |
 | … +217 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
@@ -1427,7 +1427,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_remove_items_v2` | magazine_item_ids_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_remove_items_v2` | magazine_item_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_reorder_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +452 linhas — lista completa em `context.json` | | |
+| … +453 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -6067,6 +6067,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `// callEdge) + 20% de margem — um valor fixo menor que esse budget corta a` | `tests/edge-functions/live/_live-suite.ts` |
 | `capacidade útil = volume interno * 0.75 e o item precisa caber nas dimensões em alguma` | `tests/sql/kit-fit-parity/run-tests.py` |
 | `# Cenario real: vendedor digita 10% de desconto e adiciona as linhas.` | `tests/sql/quote-discount-invariant/run-tests.py` |
+| `# 1. Item 50% no orcamento de 400 + aprovacao na mesma transacao (mesma porta do Champions):` | `tests/sql/quote-total-linha/run-tests.py` |
+| `# 2. Desconto so no item passa pela trava do vendedor: limite 10%. O desconto efetivo e calculado pela` | `tests/sql/quote-total-linha/run-tests.py` |
+| `# 5. Duas gravacoes de R$ 0,335 com acrescimo 10%: a soma gravada e a do total (1,49), nao o arredondado de fora.` | `tests/sql/quote-total-linha/run-tests.py` |
+| `# 6b. Gestor aprova 15% e a decisao fica gravada; editar depois mantem aprovado.` | `tests/sql/quote-total-linha/run-tests.py` |
+| `# 6d. Subtotal 100 com acrescimo de 20% e desconto de 15%: o desconto cabe no acrescimo, efetivo 0, sem pending.` | `tests/sql/quote-total-linha/run-tests.py` |
+| `# 6f. Duas gravacoes de 10,06 com acrescimo de 10%: cada uma arredonda com o acrescimo (11,07 + 11,07 = 22,14).` | `tests/sql/quote-total-linha/run-tests.py` |
+| `# 6h. Criar sem itens com acrescimo de 20%, subtotal 1.200 e desconto de R$ 180: o real e 1.000, o efetivo` | `tests/sql/quote-total-linha/run-tests.py` |
+| `# nao e comparado com o primeiro item e a gravacao inteira sai com 7,5% e total 1.850, sem pending.` | `tests/sql/quote-total-linha/run-tests.py` |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -7182,7 +7190,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1608 linhas — lista completa em `context.json` | |
+| … +1609 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -8114,4 +8122,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1830 linhas — lista completa em `context.json` | |
+| … +1846 linhas — lista completa em `context.json` | |
