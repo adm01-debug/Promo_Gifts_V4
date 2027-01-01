@@ -381,34 +381,36 @@ begin
   new.line_discount_amount := v_desconto_linhas;
   v_desconto := v_desconto + v_desconto_linhas;
 
-  -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o valor real do orcamento (subtotal
-  -- dividido pelo acrescimo, como a tela mostra), para a conferencia de desconto e para a trava do vendedor:
-  -- o desconto do item tambem conta na aprovacao. Desconto que cabe no acrescimo nao e desconto: nunca negativo.
+  -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado, para a
+  -- conferencia de desconto e para a trava do vendedor: o desconto do item tambem conta na aprovacao.
+  -- Desconto que cabe no acrescimo nao e desconto: o efetivo nunca fica negativo.
   v_pct := case when coalesce(v_real, 0) > 0
-                then round(v_desconto / v_real * 100, 2)
+                then round(v_desconto / v_real * 100, 2) - v_acrescimo
                 else 0 end;
   new.real_discount_percent := greatest(0, coalesce(v_pct, 0));
   -- guarda o desconto sem a parte de linha para o gatilho adiado nao somar duas vezes
   new.line_discount_amount := v_desconto_linhas;
 
-  -- a trava do desconto compara o percentual efetivo com o limite do vendedor, mas so roda no UPDATE do
-  -- cabecalho: o desconto que so existe na linha muda real_subtotal/real_discount_percent aqui, no BEFORE, antes
-  -- de trg_quotes_validate_discount (ordem alfabetica dos gatilhos) e e visto pela trava. A marca pending vale
-  -- para orcamento fechado (aprovou junto com a mudanca do item) e para rascunho que ja passou do limite.
-  -- Subir o desconto efetivo (inclusive por acrescimo ou por desconto de linha) exige nova aprovacao; reduzir
-  -- ou manter nao marca. Aprovar esta marca (approved) e nao mexe-la: a aprovacao fecha o orcamento e a marca
-  -- existe para travar a mudanca seguinte. Mudanca de desconto nunca apaga uma aprovacao ja dada, e um
-  -- rascunho com desconto acima do limite nunca deixa de ficar pendente.
+  -- A marca pending e a solicitacao de aprovacao do gestor: vale para orcamento fechado (aprovou junto com a
+  -- mudanca do item) e para rascunho que ja passou do limite. Subir o desconto efetivo (inclusive por acrescimo
+  -- ou por desconto de linha) exige nova aprovacao; reduzir ou manter nao marca. Aprovar esta marca (approved)
+  -- nao a mexe: a aprovacao fecha o orcamento e a marca existe para travar a mudanca seguinte. Mudanca de
+  -- desconto nunca apaga uma aprovacao ou recusa ja dada. O rascunho novo acima do limite nao vira pending
+  -- aqui: trg_quotes_validate_discount aplica a trava do vendedor (23514) em vez de deixar passar.
   if new.real_discount_percent > 10
      and new.status not in ('approved', 'converted')
      and (tg_op = 'INSERT'
           or new.real_discount_percent > coalesce(old.real_discount_percent, 0)) then
-    if coalesce(new.discount_approval_status, '') <> 'approved' then
+    -- rascunho criado ou alterado que nao passa pela trava (sem vendedor ou gestor): a solicitacao nasce aqui.
+    -- Vendedor com limite e recusado por trg_quotes_validate_discount (23514) antes de gravar pending.
+    if coalesce(new.discount_approval_status, '') <> 'approved'
+       and coalesce(new.discount_approval_status, '') <> 'rejected'
+       and new.discount_approval_status is not distinct from (case when tg_op = 'UPDATE' then old.discount_approval_status else null end) then
       new.discount_approval_status := 'pending';
     end if;
   elsif tg_op = 'UPDATE'
         and new.discount_approval_status is not distinct from old.discount_approval_status then
-    -- nada de novo a aprovar (desconto caiu ou ficou igual): a marca anterior nao fica presa
+    -- desconto caiu para dentro do limite: a marca anterior nao fica presa
     if new.discount_approval_status = 'pending' and new.real_discount_percent <= 10 then
       new.discount_approval_status := null;
     end if;

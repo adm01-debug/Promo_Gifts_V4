@@ -301,7 +301,7 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         r.get('recusado') is None and len(row) == 8 and row[7] is None and near(row[1], 2000) and near(row[5], 7.5),
         json.dumps(r, ensure_ascii=False))
 
-    # 6d. Real de 1.000 com acrescimo de 20% e desconto de 15%: pela base real da 15% e marca pending.
+    # 6d. Subtotal 100 com acrescimo de 20% e desconto de 15%: o desconto cabe no acrescimo, efetivo 0, sem pending.
     q_mk = '00000000-0000-0000-0000-0000000002d1'
     r = scenario(db, ADMIN, [
         f"insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) "
@@ -309,8 +309,8 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         "update public.quotes set discount_percent = 15, negotiation_markup_percent = 20 where id = '00000000-0000-0000-0000-0000000002d1'",
     ], [q_mk])
     row = r.get(q_mk[-4:]) or []
-    add('acrescimo de 20% com desconto de 15% grava o desconto efetivo de 15% e marca pending',
-        r.get('recusado') is None and len(row) == 8 and near(row[5], 15) and row[7] == 'pending',
+    add('acrescimo de 20% com desconto de 15% nao passa de zero e nao marca pending',
+        r.get('recusado') is None and len(row) == 8 and near(row[5], 0) and row[7] is None,
         json.dumps(r, ensure_ascii=False))
 
     # 6e. Tirar o ultimo desconto de linha zera o desconto de linha e o percentual efetivo no cabecalho.
@@ -369,9 +369,9 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
         f"'{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 1200, 1020, 20, 180)",
     ], [q_mk2])
     row = r.get(q_mk2[-4:]) or []
-    add('criar com acrescimo de 20% e desconto de R$ 180: real 1.000, efetivo 15 e pending (trava do vendedor)',
-        r.get('recusado') is None and len(row) == 8 and near(row[4], 1000) and near(row[5], 15)
-        and row[7] == 'pending',
+    add('criar com acrescimo de 20% e desconto de R$ 180: real 1.000, efetivo 0 e nada pending',
+        r.get('recusado') is None and len(row) == 8 and near(row[4], 1000) and near(row[5], 0)
+        and row[7] is None,
         json.dumps(r, ensure_ascii=False))
 
     # 6i. Orcamento aprovado numa transacao anterior: editar, apagar ou mover item nao regrava subtotal,
