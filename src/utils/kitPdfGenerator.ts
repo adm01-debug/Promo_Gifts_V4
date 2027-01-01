@@ -36,6 +36,18 @@ import {
 } from './kitPdfPrimitives';
 import { drawFooter } from './kitPdfFooter';
 
+/** Largura útil do cabeçalho (A4 210mm menos 14mm de margem de cada lado). */
+const CLIENTE_LARGURA_MAX = 182;
+
+/**
+ * Nome do cliente para o cabeçalho (E747). Devolve null quando não há nome
+ * preenchido — aí o campo não aparece no PDF.
+ */
+export function resolverClientePdf(cliente?: string | null): string | null {
+  const nome = (cliente ?? '').replace(/\s+/g, ' ').trim();
+  return nome.length > 0 ? nome : null;
+}
+
 interface KitPdfOptions {
   kitState: KitState;
   kitQuantity: number;
@@ -44,6 +56,43 @@ interface KitPdfOptions {
   orgName?: string;
   /** Plano de volumes do frete, quando calculado: entra no PDF como total ao cliente. */
   freightPlan?: FreightPlan | null;
+  /**
+   * Cliente escolhido na tela do kit (nome e/ou empresa). Só o nome vai para o
+   * cabeçalho; vazio ou só espaços não imprime o campo (E747).
+   */
+  clientLabel?: string | null;
+}
+
+/**
+ * Linha "Cliente: <nome>" no rodapé da barra do cabeçalho. O nome é quebrado
+ * em até duas linhas na largura útil para não invadir a margem nem o resto do
+ * documento; o nome longo demais é abreviado com reticências.
+ */
+function drawHeaderCliente(doc: jsPDF, cliente: string, y: number): void {
+  // Largura útil do A4 (210mm - 2x14mm de margem). O prefixo conta no limite da
+  // primeira linha para o texto nunca invadir a margem direita.
+  const prefixo = 'Cliente: ';
+  const prefixoLargura = doc.getTextWidth(prefixo);
+  const linhas = doc.splitTextToSize(cliente, Math.max(40, CLIENTE_LARGURA_MAX - prefixoLargura));
+  const exibidas: string[] = (Array.isArray(linhas) ? linhas : [String(linhas)]).slice(0, 2);
+  if (exibidas.length === 2) {
+    const segunda = exibidas[1];
+    if (doc.getTextWidth(segunda) > CLIENTE_LARGURA_MAX) {
+      let cortada = segunda;
+      while (cortada.length > 1 && doc.getTextWidth(`${cortada}…`) > CLIENTE_LARGURA_MAX) {
+        cortada = cortada.slice(0, -1);
+      }
+      exibidas[1] = `${cortada.trimEnd()}…`;
+    }
+  }
+  setText(doc, WHITE);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  let linhaY = y;
+  exibidas.forEach((linha, indice) => {
+    doc.text(indice === 0 ? `${prefixo}${linha}` : linha, 14, linhaY);
+    linhaY += 4.2;
+  });
 }
 
 function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: KitIdentity): number {
@@ -432,6 +481,10 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
   let y = drawHeader(doc, kitName, options.orgName, kitState.identity);
+  const clientePdf = resolverClientePdf(options.clientLabel);
+  if (clientePdf) {
+    drawHeaderCliente(doc, clientePdf, y - 11);
+  }
 
   // KPI cards
   y = drawKpiCards(doc, kitState, kitQuantity, y);
