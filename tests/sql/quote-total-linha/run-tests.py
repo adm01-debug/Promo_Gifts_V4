@@ -31,35 +31,33 @@ LABEL = 'codex.quote-total-linha-test'
 
 ADMIN = '00000000-0000-0000-0000-000000000001'
 SELLER = '00000000-0000-0000-0000-0000000000f1'
-Q_CEN1 = '00000000-0000-0000-0000-0000000000c1'
-Q_CEN3B = '00000000-0000-0000-0000-0000000000c4'
-Q_CEN4 = '00000000-0000-0000-0000-0000000000c3'
-Q_CEN5A = '00000000-0000-0000-0000-0000000000c5'
-Q_SELLER = '00000000-0000-0000-0000-0000000000f2'
-ORG = '00000000-0000-0000-0000-00000000aa01'
+Q_CEN1 = '00000000-0000-0000-0000-0000000001c1'
+Q_CEN3B = '00000000-0000-0000-0000-0000000001c4'
+Q_CEN4 = '00000000-0000-0000-0000-0000000001c3'
+Q_CEN5A = '00000000-0000-0000-0000-0000000001c5'
+Q_SELLER = '00000000-0000-0000-0000-0000000001f2'
+ORG = '00000000-0000-0000-0000-0000000000aa'
 
 FIXTURE = f"""
 insert into auth.users (id, email, raw_user_meta_data, created_at, updated_at) values
   ('{ADMIN}', 'admin@teste.local', '{{}}', now(), now()),
   ('{SELLER}', 'vendedor@teste.local', '{{}}', now(), now())
 on conflict (id) do nothing;
-insert into public.organizations (id, name) values ('{ORG}', 'Organizacao de teste') on conflict (id) do nothing;
-insert into public.profiles (user_id, organization_id) values ('{ADMIN}', '{ORG}'), ('{SELLER}', '{ORG}') on conflict (user_id) do nothing;
+insert into public.organizations (id, name, slug) values ('{ORG}', 'Organizacao de teste', 'org-testes') on conflict (id) do nothing;
+insert into public.profiles (user_id, organization_id, role) values ('{ADMIN}', '{ORG}', 'admin'), ('{SELLER}', '{ORG}', 'sales') on conflict (user_id) do update set organization_id = excluded.organization_id, role = excluded.role;
 
 insert into public.quotes (id, quote_number, client_name, organization_id, status, seller_id, created_by, subtotal, total) values
   ('{Q_CEN1}', 'ORC-T1', 'Cliente A', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 100, 100),
   ('{Q_CEN3B}', 'ORC-T3B', 'Cliente B', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 1.68, 1.68),
   ('{Q_CEN4}', 'ORC-T4', 'Cliente C', '{ORG}', 'draft', '{ADMIN}', '{ADMIN}', 400, 400),
-  ('{Q_CEN5A}', 'ORC-T5A', 'Cliente D', '{ORG}', 'approved', '{ADMIN}', '{ADMIN}', 300, 300),
-  ('{Q_SELLER}', 'ORC-TV', 'Cliente E', '{ORG}', 'draft', '{SELLER}', '{SELLER}', 100, 100);
+    ('{Q_SELLER}', 'ORC-TV', 'Cliente E', '{ORG}', 'draft', '{SELLER}', '{SELLER}', 100, 100);
 
-insert into public.quote_items (id, quote_id, product_name, quantity, unit_price, subtotal) values
-  ('10000000-0000-0000-0000-0000000000c1', '{Q_CEN1}', 'Caneca', 10, 10, 100),
-  ('10000000-0000-0000-0000-0000000000c4', '{Q_CEN3B}', 'Chaveiro', 1, 1, 1),
-  ('10000000-0000-0000-0000-0000000000a3', '{Q_CEN4}', 'Copo A', 1, 200, 200),
-  ('10000000-0000-0000-0000-0000000000b3', '{Q_CEN4}', 'Copo B', 1, 200, 200),
-  ('10000000-0000-0000-0000-0000000000c5', '{Q_CEN5A}', 'Kit', 1, 300, 300),
-  ('10000000-0000-0000-0000-0000000000f2', '{Q_SELLER}', 'Camiseta', 1, 100, 100);
+insert into public.quote_items (id, quote_id, product_name, color_name, quantity, unit_price, subtotal) values
+  ('10000000-0000-0000-0000-0000000001c1', '{Q_CEN1}', 'Caneca', 'Azul', 10, 10, 100),
+  ('10000000-0000-0000-0000-0000000001c4', '{Q_CEN3B}', 'Chaveiro', 'Azul', 1, 1, 1),
+  ('10000000-0000-0000-0000-0000000001a3', '{Q_CEN4}', 'Copo A', 'Azul', 1, 200, 200),
+  ('10000000-0000-0000-0000-0000000001b3', '{Q_CEN4}', 'Copo B', 'Azul', 1, 200, 200),
+  ('10000000-0000-0000-0000-0000000001f2', '{Q_SELLER}', 'Camiseta', 'Azul', 1, 100, 100);
 """
 
 
@@ -159,7 +157,7 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
 
     # 1. Item 50% no orcamento de 400 + aprovacao na mesma transacao: o total tem de acompanhar a linha.
     r = scenario(db, ADMIN, [
-        "update public.quote_items set discount_percentage = 50 where id = '10000000-0000-0000-0000-0000000000a3'",
+        "update public.quote_items set discount_percentage = 50 where id = '10000000-0000-0000-0000-0000000001a3'",
         f"update public.quotes set status = 'approved' where id = '{Q_CEN4}'",
     ], [Q_CEN4])
     row = r.get(Q_CEN4[-4:]) or []
@@ -169,26 +167,26 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
 
     # 2. Desconto so no item passa pela trava do vendedor: limite 10%.
     r50 = scenario(db, SELLER, [
-        "update public.quote_items set discount_percentage = 50 where id = '10000000-0000-0000-0000-0000000000f2'",
+        "update public.quote_items set discount_percentage = 50 where id = '10000000-0000-0000-0000-0000000001f2'",
     ], [Q_SELLER])
     add('vendedor (limite 10%) com item a 50% e recusado',
         'recusado' in r50 and 'limite' in r50['recusado'], json.dumps(r50, ensure_ascii=False))
     r5 = scenario(db, SELLER, [
-        "update public.quote_items set discount_percentage = 5 where id = '10000000-0000-0000-0000-0000000000f2'",
+        "update public.quote_items set discount_percentage = 5 where id = '10000000-0000-0000-0000-0000000001f2'",
     ], [Q_SELLER])
     row5 = r5.get(Q_SELLER[-4:]) or []
     add('vendedor com item a 5% e aceito e grava o percentual efetivo',
         r5.get('recusado') is None and len(row5) == 8 and near(row5[5], 5) and near(row5[6], 5),
         json.dumps(r5, ensure_ascii=False))
     rval = scenario(db, SELLER, [
-        "update public.quote_items set discount_amount = 30 where id = '10000000-0000-0000-0000-0000000000f2'",
+        "update public.quote_items set discount_amount = 30 where id = '10000000-0000-0000-0000-0000000001f2'",
     ], [Q_SELLER])
     add('vendedor com desconto de valor no item acima do limite e recusado',
         'recusado' in rval and 'limite' in rval['recusado'], json.dumps(rval, ensure_ascii=False))
 
     # 3. Desconto negativo no item nao aumenta a linha.
     rneg = scenario(db, ADMIN, [
-        "update public.quote_items set discount_amount = -50 where id = '10000000-0000-0000-0000-0000000000a3'",
+        "update public.quote_items set discount_amount = -50 where id = '10000000-0000-0000-0000-0000000001a3'",
     ], [Q_CEN4])
     rowneg = rneg.get(Q_CEN4[-4:]) or []
     add('desconto negativo no item nao aumenta a linha',
@@ -197,9 +195,9 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
     c = db.conn(False)
     k = c.cursor()
     k.execute("select set_config('request.jwt.claim.sub', %s, true)", (ADMIN,))
-    k.execute("update public.quote_items set discount_amount = -50 where id = '10000000-0000-0000-0000-0000000000a3'")
+    k.execute("update public.quote_items set discount_amount = -50 where id = '10000000-0000-0000-0000-0000000001a3'")
     k.execute('set constraints all immediate')
-    k.execute("select subtotal from public.quote_items where id = '10000000-0000-0000-0000-0000000000a3'")
+    k.execute("select subtotal from public.quote_items where id = '10000000-0000-0000-0000-0000000001a3'")
     sub = float(k.fetchone()[0])
     c.rollback()
     c.close()
@@ -207,8 +205,8 @@ def check_cases(db: Db) -> list[tuple[str, bool, str]]:
 
     # 4. Item que muda de orcamento: origem e destino recalculados.
     rmov = scenario(db, ADMIN, [
-        "update public.quote_items set quote_id = '00000000-0000-0000-0000-0000000000c1' "
-        "where id = '10000000-0000-0000-0000-0000000000a3'",
+        "update public.quote_items set quote_id = '00000000-0000-0000-0000-0000000001c1' "
+        "where id = '10000000-0000-0000-0000-0000000001a3'",
     ], [Q_CEN4, Q_CEN1])
     o, d = rmov.get(Q_CEN4[-4:]) or [], rmov.get(Q_CEN1[-4:]) or []
     add('item muda de orcamento: origem fica com 200 e destino com 300',

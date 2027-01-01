@@ -277,7 +277,8 @@ begin
   if exists (select 1 from public.quote_items i where i.quote_id = _quote_id
               and (coalesce(i.discount_percentage, 0) > 0 or coalesce(i.discount_amount, 0) > 0)) then
     update public.quotes set updated_at = now() where id = _quote_id;
-  end if;  return null;
+  end if;
+  return null;
 end;
 $$;
 revoke all on function public.fn_quotes_recalc_no_fim() from public, anon, authenticated;
