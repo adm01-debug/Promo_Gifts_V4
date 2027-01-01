@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "579bc359fa4ef414c0da0bd6b575b9cc2f6a4460",
+  "commit": "d70ed94a73c70abe62a5f9bd09f55f811bfdc517",
   "branch": "main",
-  "data_commit": "2026-12-31T19:10:49-03:00",
+  "data_commit": "2026-12-31T21:36:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "d70ed94a",
+    "data": "2026-12-31",
+    "assunto": "fix(db): tira 20270102120000 das listas do baseline 20270102145000 (E40) (#6219)"
+   },
    {
     "sha": "579bc359",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "3e24997e",
     "data": "2026-12-31",
     "assunto": "fix(db): versiona as 3 views que so existiam no banco (drift) (#6162)"
-   },
-   {
-    "sha": "96b0309c",
-    "data": "2026-12-31",
-    "assunto": "fix(drift): mantem a versao 20261227100000 no repositorio sem corpo, para o E40 voltar a passar (#6168)"
    }
   ],
   "arquivos_mudados_7d": 930,
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 79
+    "mudancas": 78
    },
    {
     "arquivo": "package.json",

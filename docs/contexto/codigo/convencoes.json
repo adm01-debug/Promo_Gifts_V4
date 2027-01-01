@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): tira 20270102120000 das listas do baseline 20270102145000 (E40) (#6219)",
    "fix(mockup): menu de compartilhar do mockup sem link público (E739) (#6218)",
    "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)",
    "chore(docs): reauditoria das branches excluídas, 14 devolvidas e 2 rollbacks recuperados (#6215)",
-   "chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)",
-   "fix(edge): falha no retorno do Champions avisa no sino (#6184)"
+   "chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

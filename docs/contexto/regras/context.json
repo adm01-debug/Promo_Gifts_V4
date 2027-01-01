@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "579bc359fa4ef414c0da0bd6b575b9cc2f6a4460",
+  "sha": "d70ed94a73c70abe62a5f9bd09f55f811bfdc517",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-31 22:28 UTC",
+  "generated_at": "2027-01-01 00:41 UTC",
   "files_total": 13403,
   "code_files": 11065,
   "code_lines": 1580708
@@ -706673,10 +706673,21 @@
   }
  },
  "git": {
-  "sha": "579bc359fa4ef414c0da0bd6b575b9cc2f6a4460",
+  "sha": "d70ed94a73c70abe62a5f9bd09f55f811bfdc517",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "d70ed94",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(db): tira 20270102120000 das listas do baseline 20270102145000 (E40) (#6219)",
+    "files": [
+     "supabase/baseline/20270102145000_ledger_versions.json",
+     "supabase/baseline/20270102145000_migration_hashes.json",
+     "supabase/baseline/drift-allowlist.txt"
+    ]
+   },
    {
     "sha": "579bc35",
     "date": "2026-12-31",
@@ -707192,35 +707203,31 @@
      "tests/magazine/regression-2026-07-15.test.tsx",
      "tests/pages/quote-view/root-quote-helpers.test.ts"
     ]
-   },
-   {
-    "sha": "f5016fa",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(db): arquiva a migration do kit publico que concedia EXECUTE a anon (#6147)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/arquivo/20261227100000_kit_publico_por_token.rollback.sql",
-     "docs/arquivo/20261227100000_kit_publico_por_token.sql",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
+    4
    ],
    [
     "docs/auditoria-branches-261231.md",
     3
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    3
+    "supabase/baseline/20270102145000_ledger_versions.json",
+    2
+   ],
+   [
+    "supabase/baseline/20270102145000_migration_hashes.json",
+    2
    ],
    [
     "src/pages/magazine/__tests__/pagination.property.test.ts",
+    2
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
     2
    ],
    [
@@ -707256,6 +707263,10 @@
     2
    ],
    [
+    "supabase/baseline/drift-allowlist.txt",
+    1
+   ],
+   [
     "src/components/mockup/ShareMenu.tsx",
     1
    ],
@@ -707273,18 +707284,6 @@
    ],
    [
     "e2e/flows/35-floating-buttons-stability.spec.ts",
-    1
-   ],
-   [
-    "e2e/flows/p0/critical-audit-validation.spec.ts",
-    1
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "src/components/inventory/risk/RupturePanelEma.tsx",
     1
    ]
   ]
