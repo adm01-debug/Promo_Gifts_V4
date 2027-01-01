@@ -123,9 +123,12 @@ begin
       update public.quote_items set subtotal = _soma_item where id = _linha.id;
     end if;
   end loop;
-  -- o percentual tem prioridade sobre o valor, como na tela
+  -- o percentual tem prioridade sobre o valor, como na tela. O desconto pertence ao subtotal gravado do
+  -- orcamento: o real (base sem acrescimo) e o subtotal daqui sao a mesma gravacao lida em bases diferentes,
+  -- e reconstruir o real pelo subtotal x fator mudaria o centavo do desconto e marcaria pending sem motivo
+  _subtotal := coalesce(_q.subtotal, 0);
   _desconto := case when coalesce(_q.discount_percent, 0) > 0
-                    then round(_subtotal * _q.discount_percent / 100.0, 2)
+                    then round(_subtotal * least(100, greatest(0, _q.discount_percent)) / 100.0, 2)
                     else greatest(0, coalesce(_q.discount_amount, 0)) end;
   -- so o frete pre-negociado entra no total
   _frete := case when _q.shipping_type = 'fob_pre' then greatest(0, coalesce(_q.shipping_cost, 0)) else 0 end;
