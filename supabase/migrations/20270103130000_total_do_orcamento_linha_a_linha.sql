@@ -33,28 +33,25 @@ as $$
   with fator as (
     select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f
   ), linhas as (
-    -- desconto de linha e o desconto do proprio item (percentual ou valor), nao a diferenca entre
-    -- apresentado e real: essa diferenca e o acrescimo, que nao e desconto
-    select round(i.quantity * i.unit_price * least(100, greatest(0, coalesce(i.discount_percentage, 0))) / 100.0, 2)
-             + coalesce(i.discount_amount, 0) as desconto_item,
-           coalesce(i.subtotal, i.quantity * i.unit_price) as produto_real,
-           i.quantity * round(i.unit_price * fator.f, 2) as produto,
-           coalesce(g.real, i.personalization_cost, 0) as gravacao_real,
-           coalesce(g.apresentada, round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as gravacao
-      from public.quote_items i
+    -- mesma conta do gatilho do item (fn_quote_items_calc_subtotal): o desconto do percentual e sobre a linha
+    -- inteira (produto + gravacao), o desconto em valor e o campo discount_amount; nao existe desconto negativo
+    select case when coalesce(i.discount_percentage, 0) > 0
+                then round(i.linha_bruto * least(100, greatest(0, i.discount_percentage)) / 100.0, 2)
+                else greatest(0, coalesce(i.discount_amount, 0)) end as desconto_real,
+           i.linha_bruto as produto_real,
+           i.quantity * round(i.unit_price * fator.f, 2) + round(coalesce(i.personalization_cost, 0) * fator.f, 2) as produto
+      from (
+        select i.*, coalesce(i.quantity, 0) * coalesce(i.unit_price, 0) + coalesce(i.personalization_cost, 0) as linha_bruto
+          from public.quote_items i
+         where i.quote_id = _quote_id
+      ) i
      cross join fator
-      left join lateral (
-        select sum(p.total_cost) as real, sum(round(p.total_cost * fator.f, 2)) as apresentada
-          from public.quote_item_personalizations p
-         where p.quote_item_id = i.id
-      ) g on true
-     where i.quote_id = _quote_id
   )
   select count(*),
-         round(coalesce(sum(produto_real + gravacao_real), 0), 2),
-         round(coalesce(sum(produto + gravacao), 0), 2),
-         round(coalesce(sum(coalesce(desconto_item, 0)), 0), 2),
-         round(coalesce(sum(round(coalesce(desconto_item, 0) * fator.f, 2)), 0), 2)
+         round(coalesce(sum(produto_real), 0), 2),
+         round(coalesce(sum(produto), 0), 2),
+         round(coalesce(sum(desconto_real), 0), 2),
+         round(coalesce(sum(round(desconto_real * fator.f, 2)), 0), 2)
     from linhas cross join fator;
 $$;
 revoke all on function public.fn_quote_somar_itens(uuid, numeric) from public, anon, authenticated;
@@ -73,6 +70,11 @@ declare
   _subtotal   numeric(12,2);
   _desconto   numeric(12,2);
   _frete      numeric(12,2);
+  _soma_item  numeric(12,2);
+  _esperado   numeric(12,2);
+  _linha      record;
+  _bruto      numeric(12,2);
+  _desc       numeric(12,2);
 begin
   select * into _q from public.quotes where id = _quote_id;
   -- orcamento fechado com a conta certa fica como esta; fechado com total de antes e refeito (aprovou junto
@@ -88,31 +90,50 @@ begin
     return;
   end if;
 
+  -- a gravacao lancada em quote_item_personalizations e a que fica na tabela a parte: o subtotal do item passa a
+  -- sair dela (mesma regra do item avulso, com o desconto do item)
+  for _linha in
+    select i.id, i.quantity, i.unit_price, i.personalization_cost, i.discount_percentage, i.discount_amount,
+           i.subtotal, sum(p.total_cost) as gravacao
+      from public.quote_items i
+      join public.quote_item_personalizations p on p.quote_item_id = i.id
+     where i.quote_id = _quote_id
+     group by i.id
+  loop
+    _bruto := coalesce(_linha.quantity, 0) * coalesce(_linha.unit_price, 0) + coalesce(_linha.gravacao, _linha.personalization_cost, 0);
+    _desc  := case when coalesce(_linha.discount_percentage, 0) > 0
+                   then round(_bruto * least(100, greatest(0, _linha.discount_percentage)) / 100.0, 2)
+                   else greatest(0, coalesce(_linha.discount_amount, 0)) end;
+    _soma_item := greatest(0, round(_bruto - _desc, 2));
+    if _linha.subtotal is distinct from _soma_item then
+      update public.quote_items set subtotal = _soma_item where id = _linha.id;
+    end if;
+  end loop;
+
   -- o percentual tem prioridade sobre o valor, como na tela
   _desconto := case when coalesce(_q.discount_percent, 0) > 0
                     then round(_subtotal * _q.discount_percent / 100.0, 2)
-                    else coalesce(_q.discount_amount, 0) end;
+                    else greatest(0, coalesce(_q.discount_amount, 0)) end;
   -- so o frete pre-negociado entra no total
   _frete := case when _q.shipping_type = 'fob_pre' then greatest(0, coalesce(_q.shipping_cost, 0)) else 0 end;
+  _esperado := _subtotal - _desconto + _frete;
 
-  -- cabecalho e itens na mesma transacao: a soma dos itens manda no subtotal (o cabecalho chegou antes dos itens);
-  -- fn_quotes_recalc_from_header so roda com tudo gravado e confere se o desconto do cabecalho fecha com o novo subtotal
-  if _q.status not in ('approved', 'converted') and _real is not null then
-    update public.quotes
-       set real_subtotal = _real,
-           updated_at = now()
-     where id = _quote_id
-       and real_subtotal is distinct from _real;
-  end if;  update public.quotes
+  -- cabecalho e itens na mesma transacao: a soma dos itens manda no subtotal e no total (o cabecalho chegou
+  -- antes dos itens); num orcamento fechado o total de antes nao e regravado, mas o real e o desconto efetivo
+  -- sao, para a conferencia de desconto enxergar o que o item mudou
+  update public.quotes
      set subtotal = _subtotal,
          discount_amount = _desconto,
-         total = _subtotal - _desconto + _frete,
+         total = case when _q.status in ('approved', 'converted') and _q.total is not distinct from _esperado
+                      then _q.total else _esperado end,
+         real_subtotal = case when _q.status in ('approved', 'converted')
+                              then _q.real_subtotal else _real end,
          updated_at = now()
    where id = _quote_id
      and (subtotal is distinct from _subtotal
        or discount_amount is distinct from _desconto
-       or total is distinct from _subtotal - _desconto + _frete
-       or real_subtotal is distinct from _real);
+       or total is distinct from _esperado
+       or (_q.status not in ('approved', 'converted') and real_subtotal is distinct from _real));
 end;
 $$;
 revoke all on function public.fn_quote_recalcular_totais(uuid) from public, anon, authenticated;
@@ -135,8 +156,10 @@ begin
     select 1
       from public.quotes q
      cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
-     where q.id = _quote_id and s.itens > 0 and s.subtotal_apresentado = q.subtotal
-       and s.desconto_linhas_apresentado is not distinct from q.line_discount_amount
+     where q.id = _quote_id and s.itens > 0
+       and (q.subtotal is distinct from s.subtotal_apresentado
+         or q.real_subtotal is distinct from s.subtotal_real
+         or q.line_discount_amount is distinct from s.desconto_linhas_apresentado)
   ) then
     perform public.fn_quote_recalcular_totais(_quote_id);
   end if;
@@ -278,43 +301,44 @@ declare
   v_itens     numeric;
   v_desconto_linhas numeric;
   v_pct       numeric;
+  v_soma      record;
 begin
   -- A soma dos itens so vale quando fecha com o subtotal desta linha. Ao salvar, o cabecalho novo chega antes
   -- dos itens novos: comparar com os itens antigos acusaria desconto que nao existe. O real so e a soma quando
   -- o apresentado bate: gravacao lancada em tabela a parte pode fazer a conta do item e a da soma divergirem.
-  if tg_op = 'UPDATE' then
-    select s.subtotal_real into v_real
-      from public.fn_quote_somar_itens(new.id, v_acrescimo) s
-     where s.itens > 0 and s.subtotal_apresentado = new.subtotal;
+  select * into v_soma from public.fn_quote_somar_itens(new.id, v_acrescimo);
+  v_itens := coalesce(v_soma.itens, 0);
+  v_desconto_linhas := round(coalesce(v_soma.desconto_linhas_apresentado, 0), 2);
+
+  if v_itens > 0 and v_soma.subtotal_apresentado = coalesce(new.subtotal, 0) then
+    v_real := v_soma.subtotal_real;
   end if;
   new.real_subtotal := coalesce(v_real, new.real_subtotal, new.subtotal);
 
-  -- desconto efetivo derivado no servidor: o percentual tem precedencia sobre o valor
+  -- desconto efetivo derivado no servidor: o percentual tem precedencia sobre o valor; nao existe desconto negativo
   v_desconto := case when coalesce(new.discount_percent, 0) > 0
-                     then round(new.subtotal * new.discount_percent / 100.0, 2)
-                     else coalesce(new.discount_amount, 0) end;
+                     then round(new.subtotal * least(100, greatest(0, new.discount_percent)) / 100.0, 2)
+                     else greatest(0, coalesce(new.discount_amount, 0)) end;
 
   -- a taxa de agora, para o gatilho do fim da transacao saber o desconto de linha vigente
-  new.line_discount_amount := round(coalesce((select s.desconto_linhas_apresentado
-                                                from public.fn_quote_somar_itens(new.id, v_acrescimo) s), 0), 2);
-
-  v_desconto := v_desconto + greatest(0, coalesce(new.line_discount_amount, 0));
+  new.line_discount_amount := v_desconto_linhas;
+  v_desconto := v_desconto + v_desconto_linhas;
 
   -- o percentual efetivo e o desconto total (cabecalho + linhas) sobre o subtotal apresentado
-  v_pct := case when new.subtotal > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
-  -- desconto negativo nao existe: vira zero (a trava de desconto compara este numero com o limite do vendedor)
+  v_pct := case when coalesce(new.subtotal, 0) > 0 then least(100, round(v_desconto / new.subtotal * 100, 2)) else 0 end;
   new.real_discount_percent := greatest(0, coalesce(v_pct, 0));
 
-  -- a trava do desconto compara o percentual do cabecalho com o limite do vendedor; desconto que so existe na
-  -- linha nao chega ao gatilho do fim da transacao, entao a marca de aprovacao pendente entra aqui, antes da
-  -- trava (a ordem dos gatilhos BEFORE e alfabetica: trg_quotes_calc_real_values < trg_quotes_validate_discount)
-  if new.real_discount_percent > 10 then
-    new.discount_approval_status := coalesce(nullif(new.discount_approval_status, 'approved'), 'pending');
+  -- a trava do desconto compara o percentual efetivo com o limite do vendedor, mas so roda no UPDATE do
+  -- cabecalho: o desconto que so existe na linha muda real_subtotal/real_discount_percent aqui, no BEFORE, antes
+  -- de trg_quotes_validate_discount (ordem alfabetica dos gatilhos) e e visto pela trava. A marca pending vale
+  -- para orcamento fechado (aprovou junto com a mudanca do item) e para rascunho que ja passou do limite.
+  if new.real_discount_percent > 10
+     and (new.status in ('approved', 'converted') or coalesce(new.discount_approval_status, '') <> 'pending') then
+    new.discount_approval_status := 'pending';
   end if;
   return new;
 end;
-$$;
-grant execute on function public.fn_quote_somar_itens(uuid, numeric) to anon, authenticated, service_role;
+$$;grant execute on function public.fn_quote_somar_itens(uuid, numeric) to anon, authenticated, service_role;
 revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
 -- a funcao ja era executavel por anon/authenticated em producao; revogar calava o vendedor ao salvar
 grant execute on function public.fn_quotes_calc_real_values() to anon, authenticated, service_role;
@@ -377,11 +401,12 @@ revoke all on function public.fn_quotes_recalc_from_header() from public, anon, 
 
 drop trigger if exists trg_quotes_calc_real_values on public.quotes;
 create trigger trg_quotes_calc_real_values
-  before insert or update of subtotal, total, discount_amount, negotiation_markup_percent, real_discount_percent
+  before insert or update of subtotal, total, discount_percent, discount_amount, negotiation_markup_percent,
+                             real_discount_percent, real_subtotal, status, discount_approval_status
   on public.quotes
   for each row execute function public.fn_quotes_calc_real_values();
--- a conta do desconto da linha (fn_quote_recalcular_totais) passa por aqui antes da trava do desconto,
--- independente da coluna que mudou
+-- o desconto do item muda real_subtotal/real_discount_percent pelo recalculo, sem tocar nas colunas do UPDATE OF
+-- acima: a conta do desconto precisa passar aqui, no BEFORE, antes de trg_quotes_validate_discount
 drop trigger if exists trg_quotes_recalc_real_values on public.quotes;
 create trigger trg_quotes_recalc_real_values
   before update on public.quotes
