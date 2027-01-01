@@ -1,0 +1,11 @@
+import jspdf from 'file:///home/joaquim_ataides/projetos/Promo_Gifts_V4/node_modules/jspdf/dist/jspdf.node.min.js';
+const doc = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+const nome = 'Cliente Teste E747 ' + 'longo '.repeat(20);
+const l = doc.splitTextToSize(nome.trim(), 182 - doc.getTextWidth('Cliente: '));
+console.log('prefixo mm', doc.getTextWidth('Cliente: '), 'linhas', l.length);
+for (const x of l) console.log(JSON.stringify(x), 'largura mm', doc.getTextWidth(x).toFixed(1));
+const nome2 = 'Cliente Teste E747 ' + 'ç'.repeat(150);
+const l2 = doc.splitTextToSize(nome2, 182 - doc.getTextWidth('Cliente: '));
+console.log('gigante linhas', l2.length);
+for (const x of l2) console.log(x.length, 'largura mm', doc.getTextWidth(x).toFixed(1));

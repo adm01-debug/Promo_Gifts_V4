@@ -361,34 +361,35 @@ describe('E747 — nome do cliente no PDF do kit', () => {
   });
 
   it('nome maior que duas linhas é abreviado com reticências na segunda linha', () => {
+    // O corte mede o texto com getTextWidth: stub responde 20 para tudo, então
+    // qualquer largura de segunda linha (> 182mm) dispara a abreviação.
     const splitOriginal = docStub.splitTextToSize.getMockImplementation();
     docStub.splitTextToSize.mockImplementation((text: string) => {
       const partes: string[] = [];
       for (let i = 0; i < text.length; i += 40) partes.push(text.slice(i, i + 40));
       return partes.slice(0, 6);
     });
-    const textoLongo = `Cliente Teste E747 ${'longo '.repeat(20)}`.trim();
+    const w0 = docStub.getTextWidth.getMockImplementation();
+    docStub.getTextWidth.mockImplementation(() => 200);
     try {
-      // Acima da largura: cada linha medida pelos 182mm reais (o stub devolve 20).
-      docStub.getTextWidth.mockImplementation((t: string) => (t === 'Cliente: ' ? 15 : t.endsWith('…') ? 200 : t.length * 2.1));
       generateKitPDF({
         kitState: makeState({ box: makeBox(), items: [makeItem()] }),
         kitQuantity: 1,
-        clientLabel: textoLongo,
+        clientLabel: `Cliente Teste E747 ${'longo '.repeat(20)}`.trim(),
       });
     } finally {
+      docStub.getTextWidth.mockImplementation(w0);
       docStub.splitTextToSize.mockImplementation(splitOriginal);
-      docStub.getTextWidth.mockImplementation(() => 20);
     }
 
-    // A segunda linha é a continuação (sem prefixo) e termina com o corte.
+    // A segunda linha é a continuação (sem prefixo) abreviada com o corte.
     const textos = printedTexts();
-    // O texto é desenhado em até 2 linhas do cabeçalho (a 1ª começa com o nome).
     const inicio = textos.findIndex((t) => t.startsWith('Cliente: Cliente Teste E747 longo'));
     expect(inicio).toBeGreaterThanOrEqual(0);
     expect(textos[inicio + 1].endsWith('…')).toBe(true);
     expect(textos[inicio + 1].startsWith('Cliente: ')).toBe(false);
     expect(textos.filter((t) => t.startsWith('Cliente: ')).length).toBe(1);
+    expect(textos[inicio + 1].length).toBeLessThanOrEqual(41);
   });
 
   it('repetido: duas gerações do mesmo kit trazem o nome uma vez em cada, igual', () => {

@@ -71,30 +71,45 @@ interface KitPdfOptions {
 function drawHeaderCliente(doc: jsPDF, cliente: string, y: number): void {
   // Largura útil do A4 (210mm - 2x14mm de margem). O prefixo conta no limite da
   // primeira linha para o texto nunca invadir a margem direita.
-  const prefixo = 'Cliente: ';
-  const prefixoLargura = doc.getTextWidth(prefixo);
-  const linhas = doc.splitTextToSize(cliente, Math.max(40, CLIENTE_LARGURA_MAX - prefixoLargura));
-  const exibidas: string[] = (Array.isArray(linhas) ? linhas : [String(linhas)]).slice(0, 2);
-  if (exibidas.length === 2) {
-    const segunda = exibidas[1];
-    if (doc.getTextWidth(segunda) > CLIENTE_LARGURA_MAX) {
-      let cortada = segunda;
-      while (cortada.length > 1 && doc.getTextWidth(`${cortada}…`) > CLIENTE_LARGURA_MAX) {
-        cortada = cortada.slice(0, -1);
-      }
-      exibidas[1] = `${cortada.trimEnd()}…`;
-    }
-  }
+  // A medição usa a mesma fonte com que o nome é impresso (o cabeçalho acima
+  // deixou fonte/tamanho de outros textos).
   setText(doc, WHITE);
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
-  let linhaY = y;
-  exibidas.forEach((linha, indice) => {
-    doc.text(indice === 0 ? `${prefixo}${linha}` : linha, 14, linhaY);
-    linhaY += 4.2;
-  });
+  const prefixo = 'Cliente: ';
+  const prefixoLargura = doc.getTextWidth(prefixo);
+  const primeiraLargura = Math.max(40, CLIENTE_LARGURA_MAX - prefixoLargura);
+  const linhas = doc.splitTextToSize(cliente, primeiraLargura);
+  const linhasTexto: string[] = Array.isArray(linhas) ? linhas : [String(linhas)];
+
+  // O nome inteiro entra pelo que couber: até 2 linhas; o que passar disso
+  // (ou ficar mais largo que a largura útil) é abreviado com reticências.
+  let primeira = linhasTexto[0] ?? '';
+  let segunda = linhasTexto[1] ?? '';
+  const longo = linhasTexto.length > 1 &&
+    linhasTexto.slice(1).some((linha) => doc.getTextWidth(linha) > CLIENTE_LARGURA_MAX);
+  if (longo || linhasTexto.length > 2) {
+    if (doc.getTextWidth(primeira) > primeiraLargura) {
+      primeira = abreviarLinha(doc, primeira, primeiraLargura);
+    }
+    segunda = abreviarLinha(doc, linhasTexto.slice(1).join(' '), CLIENTE_LARGURA_MAX);
+  }
+
+  doc.text(${prefixo}, 14, y);
+
+  if (segunda) {
+    doc.text(segunda, 14, y + 4.2);
+  }
 }
 
+/** Corta a linha na largura dada mantendo o máximo de texto + reticências. */
+function abreviarLinha(doc: jsPDF, texto: string, largura: number): string {
+  let cortada = texto;
+  while (cortada.length > 1 && doc.getTextWidth(`${cortada}…`) > largura) {
+    cortada = cortada.slice(0, -1);
+  }
+  return `${cortada.trimEnd()}…`;
+}
 function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: KitIdentity): number {
   const accent = hexToRgb(identity?.color) ?? PRIMARY;
 
