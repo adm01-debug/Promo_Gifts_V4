@@ -572,6 +572,8 @@ export function useQuoteBuilderState() {
           quantity: item.quantity,
           unitPrice: item.unit_price,
           personalizations: item.personalizations,
+          discountAmount: item.discount_amount,
+          discountPercentage: item.discount_percentage,
         })),
       ),
     [items],
