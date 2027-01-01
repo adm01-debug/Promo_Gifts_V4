@@ -59,7 +59,9 @@ declare
   _frete      numeric(12,2);
 begin
   select * into _q from public.quotes where id = _quote_id;
-  if not found or _q.status in ('approved', 'converted') then
+  -- aprovado na mesma transacao em que o item muda ainda precisa do total certo: ficava com o valor de antes
+  if not found or (_q.status in ('approved', 'converted')
+                   and _q.approved_at is not null and _q.approved_at <> now()) then
     return;
   end if;
 
@@ -166,7 +168,11 @@ declare
   _quote_id uuid;
 begin
   if tg_table_name = 'quote_items' then
+    -- item que muda de orcamento deixa o de origem com o total de antes: os dois lados sao recalculados
     _quote_id := coalesce(new.quote_id, old.quote_id);
+    if tg_op = 'UPDATE' and old.quote_id is distinct from new.quote_id then
+      perform public.fn_quote_recalcular_totais(old.quote_id);
+    end if;
   else
     select i.quote_id into _quote_id
       from public.quote_items i
@@ -202,6 +208,8 @@ declare
   v_acrescimo numeric := least(50, greatest(0, coalesce(new.negotiation_markup_percent, 0)));
   v_desconto  numeric;
   v_real      numeric;
+  v_itens     numeric;
+  v_desconto_linhas numeric;
 begin
   -- A soma dos itens so vale quando fecha com o subtotal desta linha. Ao salvar, o cabecalho novo chega antes
   -- dos itens novos: comparar com os itens antigos acusaria desconto que nao existe.
@@ -218,6 +226,11 @@ begin
                      then round(new.subtotal * new.discount_percent / 100.0, 2)
                      else coalesce(new.discount_amount, 0) end;
 
+  -- o desconto do item ja vem descontado no subtotal apresentado; entra aqui para a alçada enxergar
+  select s.itens, s.subtotal_apresentado - s.subtotal_real into v_itens, v_desconto_linhas
+    from public.fn_quote_somar_itens(new.id, v_acrescimo) s;
+  v_desconto := v_desconto + greatest(0, coalesce(v_desconto_linhas, 0));
+
   new.real_discount_percent := case when new.real_subtotal > 0
     then round((new.real_subtotal - (new.subtotal - v_desconto)) / new.real_subtotal * 100, 2)
     else 0 end;
@@ -225,6 +238,8 @@ begin
 end;
 $$;
 revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
+-- a funcao ja era executavel por anon/authenticated em producao; revogar calava o vendedor ao salvar
+grant execute on function public.fn_quotes_calc_real_values() to anon, authenticated, service_role;
 
 create or replace function public.fn_quotes_recalc_from_header()
 returns trigger
