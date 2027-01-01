@@ -87,12 +87,15 @@ begin
     return;
   end if;
 
-  select s.subtotal_real, s.subtotal_apresentado into _real, _subtotal
-    from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
+  -- orcamento fechado em transacao anterior nao e mexido por item: so o fechado nesta transacao (item e
+  -- aprovacao juntos) passa pelo recalculo
   if _q.status in ('approved', 'converted')
-     and _q.subtotal is not distinct from round(coalesce(_subtotal, 0), 2) then
+     and position(_quote_id::text in coalesce(current_setting('app.quotes_fechados_tx', true), '')) = 0 then
     return;
   end if;
+
+  select s.subtotal_real, s.subtotal_apresentado into _real, _subtotal
+    from public.fn_quote_somar_itens(_quote_id, _q.negotiation_markup_percent) s;
 
   -- a gravacao lancada em quote_item_personalizations e a que fica na tabela a parte: o subtotal do item passa a
   -- sair dela (mesma regra do item avulso, com o desconto do item)
@@ -167,6 +170,7 @@ begin
       from public.quotes q
      cross join lateral public.fn_quote_somar_itens(q.id, q.negotiation_markup_percent) s
      where q.id = _quote_id and s.itens > 0
+       and q.status not in ('approved', 'converted')
        and q.subtotal is not distinct from s.subtotal_apresentado
        and (q.real_subtotal is distinct from s.subtotal_real
          or q.line_discount_amount is distinct from s.desconto_linhas_apresentado
@@ -352,11 +356,13 @@ begin
 
   if v_itens > 0 and v_soma.subtotal_apresentado = coalesce(new.subtotal, 0) then
     v_real := coalesce(v_soma.subtotal_real, 0);
-  elsif v_itens = 0 then
-    -- orcamento sem itens: o real acompanha o subtotal do cabecalho (nao herda um real velho de itens apagados)
-    v_real := coalesce(new.subtotal, 0);
+  else
+    -- a soma nao fecha com este subtotal (cabecalho chegou antes dos itens, item apagado, orcamento sem itens):
+    -- o real sai do proprio subtotal dividido pelo acrescimo, e desconto de linha de item antigo nao vale aqui
+    v_real := round(coalesce(new.subtotal, 0) / (1 + v_acrescimo / 100.0), 2);
+    v_desconto_linhas := 0;
   end if;
-  new.real_subtotal := coalesce(v_real, new.real_subtotal, new.subtotal);
+  new.real_subtotal := v_real;
 
   -- desconto efetivo derivado no servidor: o percentual tem precedencia sobre o valor; nao existe desconto negativo
   v_desconto := case when coalesce(new.discount_percent, 0) > 0
@@ -386,6 +392,11 @@ begin
               and new.real_discount_percent > coalesce(old.real_discount_percent, 0))) then
     new.discount_approval_status := 'pending';
   end if;
+  -- fechou agora (aprovado ou convertido nesta transacao): o recalc do fim da transacao pode refazer a conta.
+  -- Fechado em transacao anterior, o total fica como esta: editar item nao regrava valor de orcamento fechado.
+  if new.status in ('approved', 'converted') and (tg_op = 'INSERT' or old.status is null or old.status not in ('approved', 'converted')) then
+    perform set_config('app.quotes_fechados_tx', coalesce(current_setting('app.quotes_fechados_tx', true), '') || ',' || new.id::text, true);
+  end if;
   return new;
 end;
 $$;
@@ -407,13 +418,19 @@ begin
     perform public.fn_quote_recalcular_totais(new.id);
   end if;
   -- a trava do desconto so dispara em INSERT/UPDATE: confere aqui a regra do desconto sobre o total conferido
+  -- orcamento fechado em transacao anterior nao passa por trava: quem fecha assim ja foi conferido
+  if new.status in ('approved', 'converted') then
+    return null;
+  end if;
   if coalesce(new.discount_percent, 0) > 0 and new.subtotal > 0 then
     if new.discount_percent > 50 then
       raise exception 'Desconto de % nao permitido: o maximo e 50 por cento.', new.discount_percent
         using errcode = '23514';
     end if;
-    -- a decisao do gestor (aprovado/recusado) fica gravada; so volta a pending se o desconto subir
-    if coalesce(new.discount_percent, 0) > 10
+    -- orcamento fechado nesta transacao tambem nao volta a pending pelo desconto de linha/percentual novo
+    -- (a aprovacao ja foi dada); o resto: a decisao do gestor fica gravada e so volta a pending se subir
+    if new.status not in ('approved', 'converted')
+       and coalesce(new.discount_percent, 0) > 10
        and coalesce(new.discount_approval_status, '') not in ('approved', 'pending', 'rejected')
        and coalesce(new.discount_percent, 0) > coalesce(old.discount_percent, 0) then
       update public.quotes
