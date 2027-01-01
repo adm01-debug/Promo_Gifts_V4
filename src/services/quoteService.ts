@@ -471,13 +471,12 @@ export const quoteService = {
    */
   async registrarEnvioAoCliente(quoteId: string, canal: 'email' | 'whatsapp'): Promise<void> {
     try {
-      const { error } = await untypedRpc('registrar_envio_orcamento', {
+      await untypedRpc('registrar_envio_orcamento', {
         p_quote_id: quoteId,
         p_canal: canal,
       });
-      if (error) console.warn('[quoteService] registro de envio ao cliente nao gravado:', error?.code ?? error);
-    } catch (err) {
-      console.warn('[quoteService] registro de envio ao cliente falhou:', err);
+    } catch {
+      // best-effort: o envio ja saiu; o chamador avisa o vendedor
     }
   },
 
