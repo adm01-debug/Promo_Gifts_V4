@@ -490,20 +490,3 @@
 ^alter table \"public\"\.\"tarefa_anexos\" drop constraint \"tarefa_anexos_arquivo_check\";$
 ^alter table \"public\"\.\"tarefa_anexos\" add constraint \"tarefa_anexos_arquivo_check\" CHECK \(\(\(\(tamanho_bytes >= 1\) AND \(tamanho_bytes <= 26214400\)\) AND \(hash_sha256 ~ \'\^\[0-9a-f\]\{64\}\$\'::text\) AND \(\(length\(btrim\(COALESCE\(nome, \'\'::text\)\)\) >= 1\) AND \(length\(btrim\(COALESCE\(nome, \'\'::text\)\)\) <= 255\)\) AND \(caminho ~~ \(\(tarefa_id\)::text \|\| \'\/%\'::text\)\)\)\) NOT VALID not valid;$
 ^alter table \"public\"\.\"tarefa_anexos\" validate constraint \"tarefa_anexos_arquivo_check\";$
-
-# ---------------------------------------------------------------- 2027-01-04
-# 20270102120000 (aplicada em 31/12, depois da foto do baseline de 29/12)
-# reescreveu as policies de leitura das tabelas da prata para is_admin_or_above.
-# A 20270104152000 (PR #6220) devolve as duas para is_supervisor_or_above, entao
-# o replay do baseline volta a bater: somem as 2 linhas de drop e as 2 de create.
-# Enquanto a 20270104152000 nao estiver aplicada em producao, o drift so mostra
-# estes 2 pares (o resto do replay esta zerado).
-#
-# TEMPORARIO: sai quando a 20270104152000 for aplicada. Nada generico e nenhuma
-# outra entrada: so as 4 linhas literais abaixo (2 policies x drop/create).
-# Evidencia: run 53057762355 (Gate E40 - Schema Drift Check, PR #6219),
-# artifact schema-reconciliation-evidence / schema_drift.clean linhas 1-15.
-^drop policy "pad_authenticated_read" on "public"\."produtos_padronizacao";$
-^drop policy "pad_var_authenticated_read" on "public"\."produtos_padronizacao_variantes";$
-^create policy "pad_authenticated_read"$
-^create policy "pad_var_authenticated_read"$
