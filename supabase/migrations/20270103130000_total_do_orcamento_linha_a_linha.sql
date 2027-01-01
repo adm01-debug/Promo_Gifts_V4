@@ -352,6 +352,9 @@ begin
 
   if v_itens > 0 and v_soma.subtotal_apresentado = coalesce(new.subtotal, 0) then
     v_real := coalesce(v_soma.subtotal_real, 0);
+  elsif v_itens = 0 then
+    -- orcamento sem itens: o real acompanha o subtotal do cabecalho (nao herda um real velho de itens apagados)
+    v_real := coalesce(new.subtotal, 0);
   end if;
   new.real_subtotal := coalesce(v_real, new.real_subtotal, new.subtotal);
 
