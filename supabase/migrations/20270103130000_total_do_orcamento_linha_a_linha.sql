@@ -271,7 +271,13 @@ begin
   ) then
     perform public.fn_quote_recalcular_totais(_quote_id);
   end if;
-  return null;
+  -- Desconto que so existe na linha (nao muda coluna do cabecalho): a marca do desconto e derivada no UPDATE
+  -- de quotes. So forca o UPDATE quando ha linha com desconto, senao toda edicao de item passaria pela
+  -- trava do vendedor.
+  if exists (select 1 from public.quote_items i where i.quote_id = _quote_id
+              and (coalesce(i.discount_percentage, 0) > 0 or coalesce(i.discount_amount, 0) > 0)) then
+    update public.quotes set updated_at = now() where id = _quote_id;
+  end if;  return null;
 end;
 $$;
 revoke all on function public.fn_quotes_recalc_no_fim() from public, anon, authenticated;
@@ -333,7 +339,7 @@ begin
   -- de trg_quotes_validate_discount (ordem alfabetica dos gatilhos) e e visto pela trava. A marca pending vale
   -- para orcamento fechado (aprovou junto com a mudanca do item) e para rascunho que ja passou do limite.
   if new.real_discount_percent > 10
-     and (new.status in ('approved', 'converted') or coalesce(new.discount_approval_status, '') <> 'pending') then
+     and new.status not in ('approved', 'converted') then
     new.discount_approval_status := 'pending';
   end if;
   return new;
@@ -342,34 +348,6 @@ $$;grant execute on function public.fn_quote_somar_itens(uuid, numeric) to anon,
 revoke all on function public.fn_quotes_calc_real_values() from public, anon, authenticated;
 -- a funcao ja era executavel por anon/authenticated em producao; revogar calava o vendedor ao salvar
 grant execute on function public.fn_quotes_calc_real_values() to anon, authenticated, service_role;
-
-create or replace function public.fn_quotes_recalc_from_header()
-returns trigger
-language plpgsql
-security definer
-set search_path = pg_catalog, public, pg_temp
-as $$
-begin
-  if exists (select 1 from public.quote_items i where i.quote_id = new.id) then
-    perform public.fn_quote_recalcular_totais(new.id);
-  end if;
-  -- a trava do desconto so dispara em INSERT/UPDATE: confere aqui a regra do desconto sobre o total conferido
-  if coalesce(new.discount_percent, 0) > 0 and new.subtotal > 0 then
-    if new.discount_percent > 50 then
-      raise exception 'Desconto de % nao permitido: o maximo e 50 por cento.', new.discount_percent
-        using errcode = '23514';
-    end if;
-    if coalesce(new.discount_percent, 0) > 10 then
-      update public.quotes
-         set discount_approval_status = 'pending'
-       where id = new.id
-         and coalesce(discount_approval_status, '') not in ('approved', 'pending');
-    end if;
-  end if;
-  return null;
-end;
-$$;
-revoke all on function public.fn_quotes_recalc_from_header() from public, anon, authenticated;
 
 create or replace function public.fn_quotes_recalc_from_header()
 returns trigger

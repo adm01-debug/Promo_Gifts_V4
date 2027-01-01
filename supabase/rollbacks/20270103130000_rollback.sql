@@ -319,8 +319,4 @@ drop trigger if exists trg_quotes_desconto_fecha on public.quotes;
 drop function if exists public.fn_quotes_espera_os_itens();
 drop function if exists public.fn_quotes_desconto_coerente();
 drop function if exists public.fn_quotes_desconto_fecha();
-drop trigger if exists trg_quotes_recalc_from_items on public.quote_items;
-create trigger trg_quotes_recalc_from_items
-  after insert or delete or update on public.quote_items
-  for each row execute function public.fn_quotes_recalc_subtotal_from_items();
 commit;
