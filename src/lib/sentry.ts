@@ -10,6 +10,7 @@
 import type * as SentryNS from '@sentry/react';
 
 import { logger } from '@/lib/logger';
+import { montarOrigemSentryVercel } from '@/lib/sentryOrigemTeste';
 import {
   criarTetoPorSessao,
   limparSpan,
@@ -309,6 +310,12 @@ async function loadSentry(): Promise<SentryModule | null> {
         // o túnel em dev mandaria todo envelope para um 404 — pior que o envio
         // direto, que ao menos tenta. Em dev segue direto, como era antes.
         tunnel: import.meta.env.PROD ? '/api/monitoring' : undefined,
+        // GUARD: o host de ingest não manda `Access-Control-Allow-Origin` para a
+        // origem publicada; sem `referer` o envelope morre em CORS e o erro da tela
+        // não chega ao painel. O envio direto continua atrás do túnel em produção.
+        ...(import.meta.env.PROD || !montarOrigemSentryVercel(import.meta.env)
+          ? {}
+          : { fetchOptions: { referrer: montarOrigemSentryVercel(import.meta.env) } }),
         tracesSampleRate: import.meta.env.PROD ? 0.1 : 0,
         // Sem gravação de tela: o Sentry é serviço externo e a regra da casa é
         // que nenhuma informação de pessoa sai do sistema (dono, 25/12/2026).
