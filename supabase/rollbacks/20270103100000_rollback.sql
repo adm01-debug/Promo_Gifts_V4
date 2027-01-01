@@ -32,19 +32,19 @@ language plpgsql
 security definer
 set search_path to 'public'
 as $function$
-begin
-  if new.role = 'vendedor'::public.app_role then
-    insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes)
-    values (
-      new.user_id,
+BEGIN
+  IF NEW.role = 'vendedor'::public.app_role THEN
+    INSERT INTO public.seller_discount_limits (user_id, max_discount_percent, set_by, notes)
+    VALUES (
+      NEW.user_id,
       0,
-      coalesce(new.granted_by, new.user_id),
-      'Limite criado automaticamente quando user virou vendedor (A1-2).'
+      COALESCE(NEW.granted_by, NEW.user_id),
+      'Limite criado automaticamente quando user virou vendedor (A1-2). Admin deve configurar valor real.'
     )
-    on conflict (user_id) do nothing;
-  end if;
-  return null;
-end;
+    ON CONFLICT (user_id) DO NOTHING;
+  END IF;
+  RETURN NEW;
+END;
 $function$;
 
 alter table public.seller_discount_limits
