@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 04:19 UTC
+
+- **colunas** adicionado (9): `public.magazine_public_view_events_2027_04.id`, `public.magazine_public_view_events_2027_04.ip_hash`, `public.magazine_public_view_events_2027_04.magazine_id`, `public.magazine_public_view_events_2027_04.page_index`, `public.magazine_public_view_events_2027_04.referer_host`, `public.magazine_public_view_events_2027_04.session_id`, `public.magazine_public_view_events_2027_04.token_hash`, `public.magazine_public_view_events_2027_04.user_agent_hash`, `public.magazine_public_view_events_2027_04.viewed_at`
+- **constraints** adicionado (2): `public.magazine_public_view_events_2027_04.magazine_public_view_events_2027_04_pkey`, `public.magazine_public_view_events_2027_04.magazine_public_view_events_magazine_id_fkey`
+- **grants** adicionado (1): `public.magazine_public_view_events_2027_04:service_role`
+- **indexes** adicionado (3): `public.magazine_public_view_events_2027_04_magazine_id_idx`, `public.magazine_public_view_events_2027_04_pkey`, `public.magazine_public_view_events_2027_04_token_hash_viewed_at_idx`
+- **policies (RLS)** adicionado (2): `public.magazine_public_view_events_2027_04.view_events_read`, `public.magazine_public_view_events_2027_04.view_events_service_all`
+- **tabelas** adicionado (1): `public.magazine_public_view_events_2027_04`
+
 ## 2027-01-01 02:22 UTC
 
 - **functions** alterado (1): `public.is_supervisor_or_above(_user_id uuid)`

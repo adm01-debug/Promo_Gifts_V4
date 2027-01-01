@@ -466,6 +466,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.magazine_public_view_events_2027_02 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_public_view_events_2027_03 | authenticated | SELECT |
 | public.magazine_public_view_events_2027_03 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2027_04 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_public_view_events_default | authenticated | SELECT |
 | public.magazine_public_view_events_default | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_reader_state | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
