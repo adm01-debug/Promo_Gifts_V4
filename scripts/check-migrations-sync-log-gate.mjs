@@ -209,15 +209,23 @@ export function isCommentOnlyAddition(patch) {
  * ou vazia derruba a exceção.
  */
 export function isNonExecutableChange(patch) {
-  if (typeof patch !== 'string' || patch.trim() === '') return false;
-  for (const line of patch.split('\n')) {
-    if (line.startsWith('---') || line.startsWith('+++' ) || line.startsWith('@@')) continue;
-    if (line.charAt(0) === '-') continue;
-    if (line.charAt(0) !== '+') continue;
+  if (typeof patch !== "string") return false;
+  if (patch.trim() === "") return false;
+  const lines = patch.split("\n");
+  let added = 0;
+  for (const line of lines) {
+    const c0 = line.charAt(0);
+    if (c0 !== "+") continue;
+    if (c0 === "+" && c0 !== "+") continue;
     const body = line.slice(1).trim();
-    if (body !== '' && body.slice(0, 2) !== '--') return false;
+    if (body === "") { added += 1; continue; }
+    const isComment = body.startsWith("--");
+    if (isComment) { added += 1; continue; }
+    const isHeader = body.startsWith("++");
+    if (isHeader) continue;
+    return false;
   }
-  return true;
+  return added > 0;
 }
 
 /**
