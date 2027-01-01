@@ -24,7 +24,7 @@ create or replace function public.enviar_orcamento_ao_cliente(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, public, pg_temp
 as $$
 declare
   v_uid     uuid := auth.uid();
