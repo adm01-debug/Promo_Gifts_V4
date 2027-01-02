@@ -143,7 +143,10 @@ describe('E575 — orçamento: sublimação na tela', () => {
       ],
     };
     render(<Tela inicial={antigo} />);
-    expect(toast.error).toHaveBeenCalledWith(AVISO, expect.objectContaining({ id: expect.any(String) }));
+    expect(toast.error).toHaveBeenCalledWith(
+      AVISO,
+      expect.objectContaining({ id: expect.any(String) }),
+    );
     expect(cartao('t-sub')).toBeDisabled();
     expect(screen.queryByText('confirmar gravação')).toBeNull();
   });

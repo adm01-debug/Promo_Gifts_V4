@@ -161,7 +161,10 @@ describe('E575 — Kit Maker: troca de cor depois da sublimação', () => {
       expect(item.selectedColor?.name).toBe('Branco');
       expect(result.current.kitState.personalization.items[linha]?.techniqueId).toBe('t-sub');
       expect(result.current.kitState.totalPrice).toBe(totalAntes);
-      expect(toast.error).toHaveBeenCalledWith(AVISO, expect.objectContaining({ id: expect.any(String) }));
+      expect(toast.error).toHaveBeenCalledWith(
+        AVISO,
+        expect.objectContaining({ id: expect.any(String) }),
+      );
     },
   );
 });
