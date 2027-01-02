@@ -48132,7 +48132,6 @@
    "criada_em": "20250102000000_gifts_production.sql",
    "usada_no_front": 30,
    "usada_em_edges": [
-    "crm-db-bridge",
     "e2e-cleanup",
     "expert-chat",
     "market-intelligence-insights",

@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6235)",
+   "TypeScript (6234)",
    "SQL (4339)",
    "Markdown (1768)",
    "JavaScript (485)",
@@ -5199,6 +5199,10 @@
     "arquivos": 3
    },
    {
+    "host": "crm.local",
+    "arquivos": 3
+   },
+   {
     "host": "evil.com",
     "arquivos": 3
    },
@@ -5239,6 +5243,10 @@
     "arquivos": 2
    },
    {
+    "host": "app.local",
+    "arquivos": 2
+   },
+   {
     "host": "app.lovable.app",
     "arquivos": 2
    },
@@ -5248,10 +5256,6 @@
    },
    {
     "host": "challenges.cloudflare.com",
-    "arquivos": 2
-   },
-   {
-    "host": "crm.local",
     "arquivos": 2
    },
    {
@@ -5268,6 +5272,10 @@
    },
    {
     "host": "fake.supabase.co",
+    "arquivos": 2
+   },
+   {
+    "host": "fn.local",
     "arquivos": 2
    },
    {
@@ -5372,10 +5380,6 @@
    },
    {
     "host": "app.exemplo",
-    "arquivos": 1
-   },
-   {
-    "host": "app.local",
     "arquivos": 1
    },
    {
@@ -5500,10 +5504,6 @@
    },
    {
     "host": "files.example.test",
-    "arquivos": 1
-   },
-   {
-    "host": "fn.local",
     "arquivos": 1
    },
    {
@@ -6151,10 +6151,6 @@
    },
    {
     "papel": "contentinfo",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "coordenador",
     "ocorrencias": 1
    },
    {

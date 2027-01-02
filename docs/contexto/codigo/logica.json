@@ -3087,20 +3087,15 @@
     "CrmOrderBy",
     "CrmQuery",
     "CrmResponse",
-    "deleteCrm",
-    "deleteCrmByFilter",
     "detectCanonicalDbHealth",
-    "insertCrm",
     "invokeCrmBatch",
     "invokeCrmDb",
     "searchCrm",
     "selectCrm",
-    "selectCrmById",
-    "updateCrm",
-    "updateCrmByFilter"
+    "selectCrmById"
    ],
    "export_default": null,
-   "linhas": 789,
+   "linhas": 699,
    "tabelas": [
     "system_kill_switches"
    ],

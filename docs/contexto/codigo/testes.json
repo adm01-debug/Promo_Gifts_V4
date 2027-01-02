@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3234,
+ "total": 3232,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2430
+  "unit": 2428
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 195
+   "arquivos": 193
   },
   {
    "padrao": "outro",
@@ -17334,24 +17334,6 @@
    "casos": 2
   },
   {
-   "arquivo": "supabase/functions/crm-db-bridge/firstRowAsRecord.test.ts",
-   "tipo": "unit",
-   "linhas": 45,
-   "testa": [
-    "supabase/functions/crm-db-bridge/index.ts"
-   ],
-   "casos": 7
-  },
-  {
-   "arquivo": "supabase/functions/crm-db-bridge/inspectInsertResult.test.ts",
-   "tipo": "unit",
-   "linhas": 106,
-   "testa": [
-    "supabase/functions/crm-db-bridge/index.ts"
-   ],
-   "casos": 11
-  },
-  {
    "arquivo": "supabase/functions/crm-db-bridge/ping.test.ts",
    "tipo": "unit",
    "linhas": 44,
@@ -24114,11 +24096,11 @@
   {
    "arquivo": "tests/lib/crm-db-fixed.test.ts",
    "tipo": "unit",
-   "linhas": 244,
+   "linhas": 212,
    "testa": [
     "src/lib/crm-db.ts"
    ],
-   "casos": 20
+   "casos": 18
   },
   {
    "arquivo": "tests/lib/date-utils-extended.test.ts",
@@ -26824,25 +26806,25 @@
   {
    "arquivo": "tests/security/crm-db-bridge-filter-validation.test.ts",
    "tipo": "unit",
-   "linhas": 101,
+   "linhas": 92,
    "testa": [
     "supabase/functions/crm-db-bridge/query-policy.ts"
    ],
-   "casos": 7
+   "casos": 6
   },
   {
    "arquivo": "tests/security/crm-db-bridge-ownership.test.ts",
    "tipo": "unit",
-   "linhas": 292,
+   "linhas": 284,
    "testa": [
     "supabase/functions/crm-db-bridge/query-policy.ts"
    ],
-   "casos": 18
+   "casos": 17
   },
   {
    "arquivo": "tests/security/crm-db-bridge-seller-scope.test.ts",
    "tipo": "unit",
-   "linhas": 196,
+   "linhas": 191,
    "testa": [
     "supabase/functions/crm-db-bridge/query-policy.ts"
    ],
@@ -29481,7 +29463,7 @@
   "supabase/functions/champions-cadencias/index.ts": 1,
   "supabase/functions/connections-auto-test/index.ts": 3,
   "supabase/functions/crm-callback-alerts/index.ts": 1,
-  "supabase/functions/crm-db-bridge/index.ts": 3,
+  "supabase/functions/crm-db-bridge/index.ts": 1,
   "supabase/functions/crm-db-bridge/query-policy.ts": 4,
   "supabase/functions/detect-new-device/index.ts": 1,
   "supabase/functions/e2e-cleanup/index.ts": 1,

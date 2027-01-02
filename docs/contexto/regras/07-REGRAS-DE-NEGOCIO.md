@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b1163ef58a` · branch `main` · 2027-01-02 07:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bccd7d6352` · branch `main` · 2027-01-02 07:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1884,7 +1884,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `saving` | compara | `src/components/quotes/QuoteAutoSave.tsx` |
 | `status` | `sem_dados` | compara | `_resgate/2026-12-14/SecurityLevelsCard.tsx`<br>`_resgate/2026-12-14/SecurityLevelsCard2.tsx`<br>`src/components/infrastructure/SecurityLevelsCard.tsx` |
 | `status` | `sent` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useSalesHistory.ts`<br>`recovery/src-legacy/src/hooks/useSalesHistoryMacro.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts`<br>`recovery/src-legacy/src/pages/quote-view/QuoteBitrixSync.ts`<br>… +10 |
-| … +168 linhas — lista completa em `context.json` | | | |
+| … +167 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2190,7 +2190,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SupplierLeadTimeSource | product_exception \| supplier_default | `src/lib/lead-time/types.ts` |
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
 | PersonalizationSource | price_table \| registered | `src/lib/lead-time/types.ts` |
-| … +128 linhas — lista completa em `context.json` | | |
+| … +127 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2849,7 +2849,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **CrmRequestSchema** (`supabase/functions/crm-db-bridge/index.ts`, z.object):
   ```ts
-  { operation: z.enum(["select", "search", "insert", "update", "delete", "batch"]), table: z.string().trim().min(1).max(100).regex(/^[a-z_][a-z0-9_]*$/i).optional(), id: z.string().uuid().optional(), filters: CrmFiltersSchema.optional(), select: z.string().max(2000).optional(), orderBy: z.union([CrmOrderBySchema, z.array(CrmOrderBySchema).min(1).max(3)]).optional(), limit: z.number().int().min(1).max(1000).optional(), offset: z.number().int().min(0).optional(), search: CrmSearchSchema.optional(), relations: z.string().max(2000).optional(), data: z.union([z.record(z.unknown()), z.array(z.record(z.unknown()))]).optional(), returning: z.string().max(2000).optional(), queries: z.array(BatchQuerySchema).max(10).optional(), }
+  { operation: z.enum(["select", "search", "insert", "update", "delete", "batch"]), table: z.string().trim().min(1).max(100).regex(/^[a-z_][a-z0-9_]*$/i).optional(), id: z.string().uuid().optional(), filters: CrmFiltersSchema.optional(), select: z.string().max(2000).optional(), orderBy: z.union([CrmOrderBySchema, z.array(CrmOrderBySchema).min(1).max(3)]).optional(), limit: z.number().int().min(1).max(1000).optional(), offset: z.number().int().min(0).optional(), search: CrmSearchSchema.optional(), relations: z.string().max(2000).optional(), queries: z.array(BatchQuerySchema).max(10).optional(), }
   ```
 - **DeviceInfoSchema** (`supabase/functions/detect-new-device/index.ts`, z.object):
   ```ts
@@ -4696,10 +4696,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   try { const first = args[0]; const msg = typeof first === 'string' ? first : JSON.stringify(first); return SILENCED_PATTERNS.some((pattern) => msg?.includes(pattern)); } catch { return false; }
   ```
-- **canDegradeCrmRead(operation: CrmQuery['operation'])** — `src/lib/crm-db.ts`
-  ```
-  return operation === 'select' || operation === 'search';
-  ```
 - **assertDiscountApprovalTransition(from: DiscountApprovalStatus, to: DiscountApprovalStatus,)** — `src/lib/discount-approval-status-config.ts`
   ```
   if (from !== to && !isValidDiscountApprovalTransition(from, to)) { const fromLabel = STATUS_LABEL[from] ?? from; const toLabel = STATUS_LABEL[to] ?? to; throw new Error(`Transição de status inválida: "${fromLabel}" → "${toLabel}"`); }
@@ -5695,10 +5691,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **applyOrdering(query: any, orderBy: CrmOrderBy | CrmOrderBy[])** — `supabase/functions/crm-db-bridge/index.ts`
   ```
   const clauses = Array.isArray(orderBy) ? orderBy : [orderBy]; return clauses.reduce((current, clause) => { if (typeof clause === "string") { const [column, direction] = clause.trim().split(/\s+/); return current.order(column, { ascending: direction?.toLowerCase() !== "desc" }); } return current.order(clause.column, { ascending: clause.ascending ?? true }); }, query);
-  ```
-- **generateQuoteNumber(crm: SupabaseClient, data: Record<string, unknown> | Record<string, unknown>[])** — `supabase/functions/crm-db-bridge/index.ts`
-  ```
-  const now = new Date(); const yearShort = String(now.getFullYear()).slice(-2); const { data: lastQuotes } = await crm .from("quotes").select("quote_number") .ilike("quote_number", `%/${yearShort}`) .order("quote_number", { ascending: false }).limit(50); let maxNum = 10000; if (lastQuotes?.length) { for (const row of lastQuotes) { const parsed = parseInt((row.quote_number || "").replace(/\s+/g, "").split("/")[0] || "0", 10); if (!isNaN(parsed) && parsed > maxNum) maxNum = parsed; } } const genera …
   ```
 - **validateSelect(select: string | undefined, table: CrmTable)** — `supabase/functions/crm-db-bridge/query-policy.ts`
   ```
@@ -6870,7 +6862,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 1 | `supabase/functions/connections-hub-audit/index.ts` |
 | 1 | `supabase/functions/crm-db-bridge/index.ts` |
 | 2 | `supabase/functions/crm-db-bridge/index.ts` |
-| 50 | `supabase/functions/crm-db-bridge/index.ts` |
 | 1 | `supabase/functions/detect-new-device/index.ts` |
 | 1000 | `supabase/functions/e2e-cleanup/index.ts` |
 | 10 | `supabase/functions/expert-chat/index.ts` |
@@ -7288,7 +7279,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `dev` | `supabase/functions/connection-tester/index.ts` |
 | `r` | `supabase/functions/crm-db-bridge/index.ts` |
 | `agente` | `supabase/functions/crm-db-bridge/query-policy.ts` |
-| `coordenador` | `supabase/functions/crm-db-bridge/query-policy.ts` |
 | `vendedor` | `supabase/functions/crm-db-bridge/query-policy.ts` |
 | `agente` | `supabase/functions/dropbox-list/index.ts` |
 | `user` | `supabase/functions/expert-chat/index.ts` |
@@ -7343,7 +7333,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28071 testes em 2877 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28047 testes em 2875 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7503,7 +7493,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/components/KitComposition.test.tsx` | 28 | KitComposition · renders trigger card with component count · abre o diálogo pelo teclado (%s) · renders header with correct component and piece counts in dialog … |
 | `tests/factory/factory.test.ts` | 28 | Q24 — namespace por RUN_ID + WORKER_ID · compõe o namespace com run e worker · separa workers — o mesmo label vira registro distinto · separa execuções — mesmo worker, run diferentes não colidem … |
 | `tests/hooks/hooks-audit-bugfix-08-14.test.ts` | 28 | BUG-08 -- polling nao recriado apos fetch · setInterval de 60s criado UMA vez por montagem · polling dispara fetch apos 60s (timer nao resetado) · notificationsLengthRef como dep estavel (sem notifications.length no codigo) … |
-| `tests/lib/crm-db-fixed.test.ts` | 28 | invokeCrmDb · bloqueia a ponte antes do invoke quando não há sessão autenticada · returns data on success · throws on edge function error (non-retryable) … |
 | `tests/scripts/check-security-definer-audit.test.mjs` | 28 | computeViolations · não sinaliza nada quando rows está vazio · sinaliza proconfig null (sem search_path) · não sinaliza quando o array proconfig contém search_path= … |
 | `tests/unit/error-kind-inference.test.ts` | 28 | inferErrorKind · returns null when success=true (regardless of other fields) · returns existing errorKind as-is when already set · returns  … |
 | `e2e/catalog/product-sorting.spec.ts` | 27 | Catálogo • Ordenação — Contrato visual e SSOT (G1, G5) · G1 • trigger possui data-testid estável · G1 • dropdown expõe os 9 items com data-testid por value · G5 • trigger desktop tem largura ampliada (sm:w-52) … |
@@ -7560,6 +7549,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/lib/stock/__tests__/velocity.test.ts` | 24 | classifyVelocity · marca 5 un/dia ou mais como alta rotação · marca entre 1 e 5 como média rotação · marca fração positiva como baixa rotação … |
 | `tests/fuzz/freight-quest-fuzzer.test.ts` | 24 | fuzz: injeções no campo event · SQL injection em event= · XSS em event= · fuzz: path traversal em campos de texto … |
 | `tests/hooks/useSupplierComparison.test.ts` | 24 | useSupplierComparison · should return null when no product is provided · should query by category name when the product has no category id · should pass undefined filters when the product has no category at all … |
+| `tests/lib/crm-db-fixed.test.ts` | 24 | invokeCrmDb · bloqueia a ponte antes do invoke quando não há sessão autenticada · returns data on success · throws on edge function error (non-retryable) … |
 | `tests/lib/query-config-extended.test.ts` | 24 | CACHE_TIMES constants · VERY_STABLE is 24 hours · STABLE is 1 hour · TECNICAS is 30 min … |
 | `tests/magazine/helpers.test.ts` | 24 | helpers/ringsOf — detecção de rings base · detecta ring-primary e ring-amber-500 na forma canônica · detecta família amber em qualquer shade (400, 500, 600, 700) · detecta ring-primary com opacity (ring-primary/50, ring-primary/70) … |
 | `tests/scripts/check-no-db-push.test.mjs` | 24 | ALLOWLIST – new entry from PR · contains the new audit file entry · isAllowed() returns true for the new audit file (exact match) · isAllowed() rejects a path that is a prefix of the new entry … |
@@ -7578,7 +7568,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useLegacyLintLifecycle.test.ts` | 23 | legacy advanced filters mount lifecycle · loads all five sources with original predicates and limits once despite changing wrapper objects · keeps the original mount-only contract if a provider returns new fetch callbacks · keeps loading until every source settles and maps hierarchical source data … |
 | `tests/lib/catalog-stock-status.test.ts` | 23 | getCatalogStockStatus — fronteiras do limiar padrão (10) · stock=%s => %s · getCatalogStockStatus — entradas anômalas normalizam para out-of-stock · %s => out-of-stock … |
 | `tests/scripts/check-workflow-contracts-parser.test.mjs` | 23 | hasPullRequestTrigger · %j → %s · C2/C12/C22 agora valem para pull_request_target (gatilho mais perigoso) · comentários não aplicam restrições de PR a um workflow apenas push … |
-| `tests/security/crm-db-bridge-ownership.test.ts` | 23 | crm-db-bridge — resolução de role · papéis amplos não são tratados como vendedor · vendedor e agente têm escopo por carteira · vendedor, agente e coordenador têm escrita restrita … |
 | `tests/unit/db-retry.test.ts` | 23 | A: erro exato do incidente 403 · B: status no texto (coderabbit Major) · C: UUID contendo dígitos de status · 4403 dentro de UUID não vira permanente … |
 | `tests/unit/forecast.test.ts` | 23 | linearRegression · returns zero slope/intercept/std for empty array · returns zero slope for single element (uses element as intercept) · computes slope=0 for a flat series … |
 | `tests/utils/masks-extended.test.ts` | 23 | maskCnpj · should format full CNPJ · should handle partial input · should strip non-digits … |
@@ -7605,6 +7594,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/pages/kit-builder/useKitBuilderQuote.test.ts` | 22 | useKitBuilderQuote — payloads · inclui seller_id e chave de idempotência na RPC transacional · anexa a observação do kit ao final das notas do orçamento · não anexa observação quando o kit não tem notas … |
 | `tests/rls/telemetry-logs-connections-access.test.ts` | 22 | Helpers semânticos — alinhamento com gates primitivos · can_view_audit_logs(${r}) === is_dev(${r}) · can_view_telemetry(${r}) === is_supervisor_or_above(${r}) · can_view_connections(${r}) === is_supervisor_or_above(${r}) … |
 | `tests/scripts/check-allowlist-memory-crosscheck.test.mjs` | 22 | .security/ ausente (bug real corrigido) · sai com exit 2 e mensagem ❌ limpa, sem stack trace bruto do Node · exit 2 (erro operacional) é distinto de exit 1 (achado real de cross-check) · .security/ existente e vazio … |
+| `tests/security/crm-db-bridge-ownership.test.ts` | 22 | crm-db-bridge — resolução de role · papéis amplos não são tratados como vendedor · vendedor e agente têm escopo por carteira · a role mais ampla vence quando o usuário tem várias (ROLE_ORDER no handler) … |
 | `tests/unit/catalog-stock-status.test.ts` | 22 | getCatalogStockStatus · exports CATALOG_LOW_STOCK_THRESHOLD = 10 · returns out-of-stock for null · returns out-of-stock for undefined … |
 | `tests/unit/novelty-dates.test.ts` | 22 | formatDaysAgoFromTs · returns  · returns  · returns  … |
 | `tests/unit/roles.test.ts` | 22 | getRoleLabel · returns  · returns  · returns  … |
@@ -7647,7 +7637,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2577 linhas — lista completa em `context.json` | | |
+| … +2575 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

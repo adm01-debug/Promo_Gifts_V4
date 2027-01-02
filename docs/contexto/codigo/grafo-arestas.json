@@ -18851,6 +18851,10 @@
    "supabase/functions/_shared/zod-validate.ts",
    "supabase/functions/crm-db-bridge/query-policy.ts"
   ],
+  "supabase/functions/crm-db-bridge/somente_leitura_test.ts": [
+   "supabase/functions/crm-db-bridge/index.ts",
+   "supabase/functions/crm-db-bridge/query-policy.ts"
+  ],
   "supabase/functions/detect-new-device/index.ts": [
    "supabase/functions/_shared/authorize.ts",
    "supabase/functions/_shared/cors.ts",

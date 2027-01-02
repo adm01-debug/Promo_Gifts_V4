@@ -47,7 +47,7 @@
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
- "barrels_index": 54,
+ "barrels_index": 53,
  "extensao_componentes": [
   ".tsx (1483)"
  ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(singu): ponte do cadastro passa a ser somente leitura (E696) (#6257)",
    "fix(kit): nome do cliente volta ao PDF do kit (E747) (#6255)",
    "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)",
    "docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)",
-   "fix(orcamento): formato da migration do desconto do item (E102) (#6250)",
-   "fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)"
+   "fix(orcamento): formato da migration do desconto do item (E102) (#6250)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
