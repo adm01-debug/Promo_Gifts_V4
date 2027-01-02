@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "71e43c8cdc57f258c822c8c74414940aca38b85b",
+  "commit": "61f5504d237cd7abb4bc8a1f2da8091d29e92942",
   "branch": "main",
-  "data_commit": "2027-01-02T11:40:51-03:00",
+  "data_commit": "2027-01-02T11:46:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "61f5504d",
+    "data": "2027-01-02",
+    "assunto": "fix(orcamento): avisa no item do orçamento quando o produto está acabando (E746) (#6274)"
+   },
    {
     "sha": "71e43c8c",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "61c01ae4",
     "data": "2027-01-01",
     "assunto": "test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)"
-   },
-   {
-    "sha": "29e4ced0",
-    "data": "2027-01-01",
-    "assunto": "chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)"
    }
   ],
-  "arquivos_mudados_7d": 897,
+  "arquivos_mudados_7d": 902,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -148,12 +148,12 @@
     "mudancas": 213
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 207
+    "pasta": "src/components/quotes",
+    "mudancas": 208
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 197
+    "pasta": "src/hooks/products",
+    "mudancas": 207
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 76
+    "mudancas": 75
    },
    {
     "arquivo": "package.json",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13532,
-  "arquivos_codigo": 6773,
-  "linhas_codigo": 1220680,
+  "arquivos_total": 13534,
+  "arquivos_codigo": 6775,
+  "linhas_codigo": 1221004,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 227,
   "modulos": 203,
-  "componentes": 1488,
+  "componentes": 1489,
   "hooks": 811,
   "edge_functions": 118,
   "tabelas": 660,
   "migrations": 3500,
   "cron_jobs": 195,
-  "testes": 3245,
+  "testes": 3246,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1769
@@ -2019,8 +2019,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1819,
-   "linhas": 338100
+   "arquivos": 1821,
+   "linhas": 338413
   },
   "src/config": {
    "arquivos": 1,
@@ -2164,7 +2164,7 @@
   },
   "tests/components": {
    "arquivos": 170,
-   "linhas": 36866
+   "linhas": 36877
   },
   "tests/config": {
    "arquivos": 8,
@@ -2502,7 +2502,7 @@
   }
  ],
  "qualidade": {
-  "any": 701,
+  "any": 702,
   "console_log": 1335,
   "ts_ignore": 0,
   "eslint_disable": 24,

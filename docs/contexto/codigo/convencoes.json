@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1125)",
+   "src/components (1126)",
    "src/pages (242)",
    "recovery/src-legacy (100)"
   ],
@@ -23,7 +23,7 @@
    "src/services (26)"
   ],
   "testes": [
-   "co-localizado (__tests__) (1178)",
+   "co-localizado (__tests__) (1179)",
    "tests/ (1177)",
    "e2e/ (639)"
   ],
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1488)"
+  ".tsx (1489)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(orcamento): avisa no item do orçamento quando o produto está acabando (E746) (#6274)",
    "chore(db): aponta o desfazer no cabeçalho da 20270106120000 (E687) (#6275)",
    "fix(quotes): orçamento é cancelado com histórico, sem exclusão (E687) (#6268)",
    "fix(orcamento): peça colorida volta a ser vendável e o motivo da recusa aparece na tela (E575) (#6271)",
-   "feat(orcamento): avisa quando a gravação passa de 50% do item (E745) (#6270)",
-   "fix(orcamento): sublimação só em peça branca no orçamento e no Kit Maker (E575, rebase da #6235) (#6267)"
+   "feat(orcamento): avisa quando a gravação passa de 50% do item (E745) (#6270)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

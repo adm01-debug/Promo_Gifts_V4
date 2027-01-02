@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1488,
+ "total": 1489,
  "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -16754,7 +16754,7 @@
     "QuoteBuilderProductSearch"
    ],
    "export_default": null,
-   "linhas": 250,
+   "linhas": 253,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -16827,7 +16827,7 @@
     "QuoteBuilderSummaryItems"
    ],
    "export_default": null,
-   "linhas": 478,
+   "linhas": 480,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17083,7 +17083,7 @@
     "QuoteItemsList"
    ],
    "export_default": null,
-   "linhas": 352,
+   "linhas": 354,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17105,6 +17105,22 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 4,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/QuoteItemStockWarning.tsx",
+   "exports": [
+    "QuoteItemStockWarning"
+   ],
+   "export_default": null,
+   "linhas": 77,
+   "dominio": "components/quotes",
+   "hooks_locais": [
+    "useExternalVariantStock"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -17157,7 +17173,7 @@
     "QuoteProductColorSelector"
    ],
    "export_default": null,
-   "linhas": 330,
+   "linhas": 350,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useExternalVariantStock",

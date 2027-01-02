@@ -2698,7 +2698,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 546
+   "arquivos_puxados": 547
   },
   {
    "protegida": false,
@@ -2716,13 +2716,16 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useExternalVariantStock",
     "useId",
     "usePrefersReducedMotion",
+    "useQuery",
     "useRef",
     "useState",
     "useTheme"
    ],
    "hooks_locais": [
+    "useExternalVariantStock",
     "useTheme"
    ],
    "tabelas": [],
@@ -2734,7 +2737,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -32354,7 +32357,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 723
+   "arquivos_puxados": 724
   },
   {
    "protegida": false,
@@ -34027,7 +34030,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 639
+   "arquivos_puxados": 640
   },
   {
    "protegida": false,
@@ -36480,7 +36483,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 723
+   "arquivos_puxados": 724
   },
   {
    "protegida": false,
@@ -37338,7 +37341,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 639
+   "arquivos_puxados": 640
   },
   {
    "protegida": false,

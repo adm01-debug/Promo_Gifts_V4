@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "71e43c8cdc57f258c822c8c74414940aca38b85b",
+  "sha": "61f5504d237cd7abb4bc8a1f2da8091d29e92942",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 14:44 UTC",
-  "files_total": 13461,
-  "code_files": 11121,
-  "code_lines": 1586530
+  "generated_at": "2027-01-02 14:48 UTC",
+  "files_total": 13463,
+  "code_files": 11123,
+  "code_lines": 1586854
  },
  "version": "1.3.2",
- "facts_hash": "9e149b26e418f551",
+ "facts_hash": "0457a6d018aa0ab5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1217,7 +1217,7 @@
   "languages": {
    ".sql": 4351,
    ".ts": 3787,
-   ".tsx": 2471,
+   ".tsx": 2473,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -186677,7 +186677,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 271
+    "deps_count": 273
    },
    {
     "path": "*",
@@ -188199,7 +188199,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 330
+    "deps_count": 331
    },
    {
     "path": "/orcamentos/templates",
@@ -193775,7 +193775,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2101,
+  "components_count": 2103,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -199625,8 +199625,8 @@
   },
   {
    "module": "src/components",
-   "files": 1819,
-   "lines": 338099,
+   "files": 1821,
+   "lines": 338412,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -201936,7 +201936,7 @@
   {
    "module": "tests",
    "files": 1258,
-   "lines": 199446,
+   "lines": 199457,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -227024,6 +227024,10 @@
    {
     "file": "src/components/quotes/QuoteItemMockups.tsx",
     "text": "(`quote_items.mockup_urls`), nunca a URL assinada: a assinatura expira em 1h e"
+   },
+   {
+    "file": "src/components/quotes/QuoteItemStockWarning.tsx",
+    "text": "* Mesma regra do catálogo (`getCatalogStockStatus`) e mesmo cache de saldo do"
    },
    {
     "file": "src/components/quotes/QuoteItemsList.tsx",
@@ -267376,6 +267380,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/quotes/QuoteItemStockWarning.tsx",
+    "field": "status",
+    "value": "in-stock",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/QuoteItemStockWarning.tsx",
+    "field": "status",
+    "value": "out-of-stock",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/quotes/QuoteItemsTable.tsx",
     "field": "role",
     "value": "region",
@@ -281826,6 +281842,10 @@
    {
     "file": "src/components/quotes/QuoteAutoSave.tsx",
     "line": "idleTimerRef.current = setTimeout(() => { if (mountedRef.current) setStatus('idle'); }, 2000);"
+   },
+   {
+    "file": "src/components/quotes/QuoteItemStockWarning.tsx",
+    "line": "staleTime: 15 * 60 * 1000,"
    },
    {
     "file": "src/components/quotes/company-contact/CompanySearchDropdown.tsx",
@@ -310420,6 +310440,50 @@
     "name": "desabilita o botão quando o handler não existe"
    },
    {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "QuoteItemStockWarning"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "saldo %i mostra "
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "saldo %i (no limite ou acima) não avisa"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "saldo abaixo do mínimo de venda segue o catálogo (zerado, com a quantidade)"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "usa o saldo da variação do item, não o de outra cor"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "item sem id de variação: casa pela cor e tamanho quando há uma só"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "%s: não inventa número"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "produto sem variação usa o saldo do próprio produto"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "consulta com erro deixa a tela sem aviso"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "o item montado no orçamento mostra o aviso, um por item"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+    "name": "a busca do orçamento usa o mesmo limite do catálogo"
+   },
+   {
     "file": "src/components/quotes/__tests__/QuoteItemsList.qty-input.test.tsx",
     "name": "QuoteItemsList — input de quantidade (regressão)"
    },
@@ -310558,6 +310622,14 @@
    {
     "file": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
     "name": "sem tecnica de sublimacao nao bloqueia cor"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
+    "name": "QuoteProductColorSelector — aviso de estoque acabando (E746)"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
+    "name": "avisa com o mesmo limite do catálogo: 9 avisa, 10 não"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
@@ -358422,6 +358494,14 @@
    {
     "file": "tests/components/products/ProductCard.test.tsx",
     "name": "handles category object with undefined name gracefully"
+   },
+   {
+    "file": "tests/components/products/ProductCard.test.tsx",
+    "name": "ProductCard — aviso de estoque acabando no catálogo (E746)"
+   },
+   {
+    "file": "tests/components/products/ProductCard.test.tsx",
+    "name": "mostra "
    },
    {
     "file": "tests/components/products/ProductGallery.test.tsx",
@@ -444538,6 +444618,7 @@
       "compara:src/components/compare/ComparisonRadarChart.tsx",
       "compara:src/components/products/ProductQuickView.tsx",
       "compara:src/components/products/table-view/ProductTableRow.tsx",
+      "compara:src/components/quotes/QuoteItemStockWarning.tsx",
       "compara:src/lib/comparison-utils.ts",
       "compara:src/pages/products/product-detail/ProductDetailHero.tsx"
      ],
@@ -444560,6 +444641,7 @@
       "compara:src/components/compare/StockRiskBadge.tsx",
       "compara:src/components/products/ProductQuickView.tsx",
       "compara:src/components/products/product-card-format.ts",
+      "compara:src/components/quotes/QuoteItemStockWarning.tsx",
       "compara:src/lib/comparison-utils.ts",
       "compara:src/pages/products/product-detail/ProductDetailHero.tsx",
       "escreve:src/lib/products/stock-status.ts"
@@ -588142,7 +588224,7 @@
   },
   "src/components/quotes/QuoteBuilderProductSearch.tsx": {
    "path": "src/components/quotes/QuoteBuilderProductSearch.tsx",
-   "lines": 250,
+   "lines": 253,
    "exports": [
     "function QuoteBuilderProductSearch"
    ],
@@ -588215,7 +588297,7 @@
   },
   "src/components/quotes/QuoteBuilderSummaryItems.tsx": {
    "path": "src/components/quotes/QuoteBuilderSummaryItems.tsx",
-   "lines": 478,
+   "lines": 480,
    "exports": [
     "function QuoteBuilderSummaryItems"
    ]
@@ -588441,9 +588523,35 @@
    ],
    "doc": "QuoteItemMockups — anexa mockups já salvos do cliente ao item do orçamento. O item guarda o CAMINHO dentro do bucket `mockup-assets` (`quote_items.mockup_urls`), nunca a URL assinada: a assinatura expira em 1h e o orçamento é reaberto por dias. A miniatura mostrada no seletor é assinada na hora por …"
   },
+  "src/components/quotes/QuoteItemStockWarning.tsx": {
+   "path": "src/components/quotes/QuoteItemStockWarning.tsx",
+   "lines": 77,
+   "exports": [
+    "function QuoteItemStockWarning"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "in-stock",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "out-of-stock",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* Mesma regra do catálogo (`getCatalogStockStatus`) e mesmo cache de saldo do"
+   ],
+   "doc": "Aviso de estoque acabando no próprio item do orçamento (E746). Mesma regra do catálogo (`getCatalogStockStatus`) e mesmo cache de saldo do seletor de cor. Sem saldo conhecido (carregando, erro, variação não identificada ou sem registro) não mostra nada: nunca inventa número. Só informa, não bloqueia …",
+   "temporal": [
+    "staleTime: 15 * 60 * 1000,"
+   ]
+  },
   "src/components/quotes/QuoteItemsList.tsx": {
    "path": "src/components/quotes/QuoteItemsList.tsx",
-   "lines": 352,
+   "lines": 354,
    "exports": [
     "function QuoteItemsList"
    ],
@@ -588530,7 +588638,7 @@
   },
   "src/components/quotes/QuoteProductColorSelector.tsx": {
    "path": "src/components/quotes/QuoteProductColorSelector.tsx",
-   "lines": 330,
+   "lines": 350,
    "exports": [
     "function QuoteProductColorSelector"
    ],
@@ -589167,7 +589275,7 @@
   },
   "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx": {
    "path": "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
-   "lines": 98,
+   "lines": 101,
    "is_test": true,
    "errors": [
     ")).not.toBeInTheDocument();\n  });\n\n  it(",
@@ -589426,7 +589534,7 @@
   },
   "src/components/quotes/__tests__/QuoteBuilderDiscount.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteBuilderDiscount.test.tsx",
-   "lines": 116,
+   "lines": 119,
    "is_test": true,
    "rule_comments": [
     "aria-label real do controle é descritivo ('Tipo de desconto — alternar entre % e R$');"
@@ -589453,7 +589561,7 @@
   },
   "src/components/quotes/__tests__/QuoteBuilderDiscountAdvanced.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteBuilderDiscountAdvanced.test.tsx",
-   "lines": 125,
+   "lines": 128,
    "is_test": true,
    "errors": [
     ");\n    expect(alerts.some((a) => a.textContent?.includes("
@@ -589767,9 +589875,31 @@
     "desabilita o botão quando o handler não existe"
    ]
   },
+  "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx": {
+   "path": "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+   "lines": 178,
+   "is_test": true,
+   "rule_comments": [
+    "com o saldo lido do banco e a mesma regra do catálogo."
+   ],
+   "doc": "E746 — o vendedor vê o aviso de produto acabando no item do orçamento, com o saldo lido do banco e a mesma regra do catálogo.",
+   "tests": [
+    "QuoteItemStockWarning",
+    "saldo %i mostra ",
+    "saldo %i (no limite ou acima) não avisa",
+    "saldo abaixo do mínimo de venda segue o catálogo (zerado, com a quantidade)",
+    "usa o saldo da variação do item, não o de outra cor",
+    "item sem id de variação: casa pela cor e tamanho quando há uma só",
+    "%s: não inventa número",
+    "produto sem variação usa o saldo do próprio produto",
+    "consulta com erro deixa a tela sem aviso",
+    "o item montado no orçamento mostra o aviso, um por item",
+    "a busca do orçamento usa o mesmo limite do catálogo"
+   ]
+  },
   "src/components/quotes/__tests__/QuoteItemsList.qty-input.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteItemsList.qty-input.test.tsx",
-   "lines": 141,
+   "lines": 144,
    "is_test": true,
    "rule_comments": [
     "* Nota: o KitBuilder não possui input editável de quantidade (apenas botões"
@@ -589844,7 +589974,7 @@
   },
   "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
-   "lines": 144,
+   "lines": 163,
    "is_test": true,
    "tests": [
     "QuoteProductColorSelector — preço por variante",
@@ -589855,7 +589985,9 @@
     "E575 - sublimacao so em peca branca",
     "cor nao branca mostra o aviso e segue vendavel para outra gravacao",
     "permite variante branca",
-    "sem tecnica de sublimacao nao bloqueia cor"
+    "sem tecnica de sublimacao nao bloqueia cor",
+    "QuoteProductColorSelector — aviso de estoque acabando (E746)",
+    "avisa com o mesmo limite do catálogo: 9 avisa, 10 não"
    ]
   },
   "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx": {
@@ -687149,7 +687281,7 @@
   },
   "tests/components/products/ProductCard.test.tsx": {
    "path": "tests/components/products/ProductCard.test.tsx",
-   "lines": 359,
+   "lines": 370,
    "is_test": true,
    "rule_comments": [
     "Regression: category name must not appear when category object exists but name is undefined"
@@ -687175,7 +687307,9 @@
     "does not render category line when product.category is absent",
     "does not render category line when category.name is falsy",
     "renders a sales stats button with ",
-    "handles category object with undefined name gracefully"
+    "handles category object with undefined name gracefully",
+    "ProductCard — aviso de estoque acabando no catálogo (E746)",
+    "mostra "
    ]
   },
   "tests/components/products/ProductGallery.test.tsx": {
@@ -709481,10 +709615,30 @@
   }
  },
  "git": {
-  "sha": "71e43c8cdc57f258c822c8c74414940aca38b85b",
+  "sha": "61f5504d237cd7abb4bc8a1f2da8091d29e92942",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "61f5504",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(orcamento): avisa no item do orçamento quando o produto está acabando (E746) (#6274)",
+    "files": [
+     "src/components/quotes/QuoteBuilderProductSearch.tsx",
+     "src/components/quotes/QuoteBuilderSummaryItems.tsx",
+     "src/components/quotes/QuoteItemStockWarning.tsx",
+     "src/components/quotes/QuoteItemsList.tsx",
+     "src/components/quotes/QuoteProductColorSelector.tsx",
+     "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+     "src/components/quotes/__tests__/QuoteBuilderDiscount.test.tsx",
+     "src/components/quotes/__tests__/QuoteBuilderDiscountAdvanced.test.tsx",
+     "src/components/quotes/__tests__/QuoteItemStockWarning.test.tsx",
+     "src/components/quotes/__tests__/QuoteItemsList.qty-input.test.tsx",
+     "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
+     "tests/components/products/ProductCard.test.tsx"
+    ]
+   },
    {
     "sha": "71e43c8",
     "date": "2027-01-02",
@@ -709981,22 +710135,6 @@
      "src/components/mockup/__tests__/ShareMenu.sem-link.test.tsx",
      "src/hooks/mockup/__tests__/mockup-audit.test.ts"
     ]
-   },
-   {
-    "sha": "f5b53c3",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)",
-    "files": [
-     "docs/LGPD.md",
-     "e2e/flows/35-floating-buttons-stability.spec.ts",
-     "e2e/flows/p0/critical-audit-validation.spec.ts",
-     "graphify-out/GRAPH_REPORT.md",
-     "src/components/inventory/risk/RupturePanelEma.tsx",
-     "src/components/layout/Header.tsx",
-     "src/components/mobile/SmartMobileNav.tsx",
-     "src/components/quotes/QuickQuoteFAB.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -710009,6 +710147,14 @@
     4
    ],
    [
+    "src/components/quotes/QuoteProductColorSelector.tsx",
+    3
+   ],
+   [
+    "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
+    3
+   ],
+   [
     "src/components/kit-builder/PersonalizationConfig.tsx",
     3
    ],
@@ -710019,6 +710165,18 @@
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
     3
+   ],
+   [
+    "src/components/quotes/QuoteBuilderSummaryItems.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteItemsList.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+    2
    ],
    [
     "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql",
@@ -710037,19 +710195,7 @@
     2
    ],
    [
-    "e2e/flows/p0/critical-audit-validation.spec.ts",
-    2
-   ],
-   [
     "src/components/products/customization/TechniqueCard.tsx",
-    2
-   ],
-   [
-    "src/components/quotes/QuoteProductColorSelector.tsx",
-    2
-   ],
-   [
-    "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
     2
    ],
    [
@@ -710071,14 +710217,6 @@
    [
     "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
     2
-   ],
-   [
-    "supabase/baseline/drift-allowlist.txt",
-    2
-   ],
-   [
-    "e2e/flows/04n-quotes-bulk-delete.spec.ts",
-    1
    ]
   ]
  }

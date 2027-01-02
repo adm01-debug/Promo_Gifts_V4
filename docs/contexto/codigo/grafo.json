@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3528,
- "arestas": 13909,
+ "nos": 3529,
+ "arestas": 13918,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 699
+   "importado_por": 700
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -82,7 +82,7 @@
   },
   {
    "arquivo": "src/lib/db/postgrest.ts",
-   "importado_por": 103
+   "importado_por": 104
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -699,14 +699,14 @@
    "importado_por": 22
   },
   {
+   "modulo": "components/quotes",
+   "depende_de": 30,
+   "importado_por": 7
+  },
+  {
    "modulo": "hooks/common",
    "depende_de": 11,
    "importado_por": 26
-  },
-  {
-   "modulo": "components/quotes",
-   "depende_de": 29,
-   "importado_por": 7
   },
   {
    "modulo": "lib/edge",

@@ -10150,6 +10150,7 @@
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/hooks/products/index.ts",
+   "src/lib/catalog-stock-status.ts",
    "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/utils/image-utils.ts"
@@ -10189,6 +10190,7 @@
    "src/components/quotes/EngravingBadge.tsx",
    "src/components/quotes/EngravingRatioAlert.tsx",
    "src/components/quotes/ProductThumb.tsx",
+   "src/components/quotes/QuoteItemStockWarning.tsx",
    "src/components/quotes/SortableSummaryCard.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -10309,10 +10311,18 @@
    "src/components/ui/skeleton.tsx",
    "src/hooks/mockup/useClientMockups.ts"
   ],
+  "src/components/quotes/QuoteItemStockWarning.tsx": [
+   "src/hooks/products/useExternalVariantStock.ts",
+   "src/hooks/quotes/quoteTypes.ts",
+   "src/lib/catalog-stock-status.ts",
+   "src/lib/db/postgrest.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/quotes/QuoteItemsList.tsx": [
    "src/components/products/PriceFreshnessBadge.tsx",
    "src/components/quotes/EngravingRatioAlert.tsx",
    "src/components/quotes/ProductThumb.tsx",
+   "src/components/quotes/QuoteItemStockWarning.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -10372,6 +10382,7 @@
    "src/components/ui/tooltip.tsx",
    "src/hooks/products/index.ts",
    "src/hooks/products/useProductCustomizationOptions.ts",
+   "src/lib/catalog-stock-status.ts",
    "src/lib/personalization/sublimacao-so-branca.ts",
    "src/lib/utils.ts",
    "src/utils/image-utils.ts"

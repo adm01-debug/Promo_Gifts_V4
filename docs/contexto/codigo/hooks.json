@@ -13578,7 +13578,7 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 11,
+   "usado_por": 12,
    "usado_por_arquivos": [
     "src/components/catalog/BulkVariantWizard.tsx",
     "src/components/products/ProductCard.tsx",
@@ -13589,6 +13589,7 @@
     "src/components/products/VariantPickerDialog.tsx",
     "src/components/products/table-view/ProductTableRow.tsx",
     "src/components/products/table-view/TableRowActions.tsx",
+    "src/components/quotes/QuoteItemStockWarning.tsx",
     "src/hooks/products/index.ts",
     "src/pages/Index.tsx"
    ],

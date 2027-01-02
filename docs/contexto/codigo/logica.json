@@ -2893,10 +2893,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 15,
+   "usado_por": 18,
    "usado_por_modulos": [
     "components/novelties",
     "components/products",
+    "components/quotes",
     "components/replenishments",
     "hooks/products",
     "pages/products",
@@ -3406,7 +3407,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 85,
+   "usado_por": 86,
    "usado_por_modulos": [
     "components/admin",
     "components/expert",
@@ -3415,6 +3416,7 @@
     "components/personalization",
     "components/pricing",
     "components/products",
+    "components/quotes",
     "hooks/admin",
     "hooks/calendar",
     "hooks/common",
@@ -11535,7 +11537,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 693,
+   "usado_por": 694,
    "usado_por_modulos": [
     "components",
     "components/admin",
