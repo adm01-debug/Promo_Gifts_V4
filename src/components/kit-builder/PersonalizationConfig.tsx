@@ -103,6 +103,7 @@ import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/Moc
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
+import { formatProductPrice } from '@/lib/format';
 
 interface PersonalizationConfigProps {
   box: KitBox | null;
@@ -510,7 +511,7 @@ function ItemPersonalizationCard({
                       <AlertTriangle className="h-3 w-3" />
                       Sem técnica
                     </span>
-                  ) : Number.isFinite(currentUnitPrice) && (currentUnitPrice ?? -1) >= 0 ? (
+                  ) : Number.isFinite(currentUnitPrice) && (currentUnitPrice ?? 0) >= 0.005 ? (
                     <span className="text-primary">
                       +{formatCurrency(currentUnitPrice ?? 0)}/un
                     </span>
@@ -723,11 +724,11 @@ function ItemPersonalizationCard({
                   <div className="space-y-1 rounded-lg bg-secondary/50 p-3 text-sm">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Preço unitário</span>
-                      <span>{formatCurrency(priceData.preco_unitario ?? 0)}</span>
+                      <span>{formatProductPrice(priceData.preco_unitario)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Gravação ({kitQuantity}un)</span>
-                      <span>{formatCurrency(priceData.valor_gravacao ?? 0)}</span>
+                      <span>{formatProductPrice(priceData.valor_gravacao)}</span>
                     </div>
                     {(priceData.setup_total ?? 0) > 0 && (
                       <div className="flex justify-between">
@@ -738,7 +739,7 @@ function ItemPersonalizationCard({
                     <div className="mt-1 flex justify-between border-t pt-1 font-semibold">
                       <span>Total gravação</span>
                       <span className="text-primary">
-                        {formatCurrency(priceData.total_cobrado ?? 0)}
+                        {formatProductPrice(priceData.total_cobrado)}
                       </span>
                     </div>
                   </div>
