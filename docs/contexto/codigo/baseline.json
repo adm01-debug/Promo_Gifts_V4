@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b960d7f0c04bf53fba87475de3ee6913f35dd24a",
+  "commit": "ff6889c50ab4fa0a4e349cd316b0efa4bb45e21c",
   "branch": "main",
-  "data_commit": "2027-01-02T12:07:00Z",
+  "data_commit": "2027-01-02T12:10:59Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ff6889c5",
+    "data": "2027-01-02",
+    "assunto": "fix: envio do orçamento não falha quando registrar_envio_orcamento ainda não existe no banco (#6226)"
+   },
    {
     "sha": "b960d7f0",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "704faa89",
     "data": "2026-12-31",
     "assunto": "chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)"
-   },
-   {
-    "sha": "cc307521",
-    "data": "2026-12-31",
-    "assunto": "fix(edge): falha no retorno do Champions avisa no sino (#6184)"
    }
   ],
-  "arquivos_mudados_7d": 880,
+  "arquivos_mudados_7d": 881,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 179
+    "mudancas": 180
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 80
    },
    {
     "arquivo": "package.json",
@@ -210,12 +210,12 @@
     "mudancas": 25
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 14
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 14
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 13
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -246,11 +246,19 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/services/quoteService.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 7
    },
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/quotes/QuoteSendToClientButton.tsx",
     "mudancas": 6
    },
    {
@@ -263,10 +271,6 @@
    },
    {
     "arquivo": "src/routes/public-routes.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/services/quoteService.ts",
     "mudancas": 6
    },
    {
@@ -292,10 +296,6 @@
    {
     "arquivo": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/quotes/QuoteSendToClientButton.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13515,
   "arquivos_codigo": 6763,
-  "linhas_codigo": 1220842,
+  "linhas_codigo": 1220881,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2020,7 +2020,7 @@
   },
   "src/components": {
    "arquivos": 1813,
-   "linhas": 337307
+   "linhas": 337323
   },
   "src/config": {
    "arquivos": 1,
@@ -2072,7 +2072,7 @@
   },
   "src/services": {
    "arquivos": 55,
-   "linhas": 8595
+   "linhas": 8618
   },
   "src/stores": {
    "arquivos": 13,
@@ -2502,7 +2502,7 @@
   }
  ],
  "qualidade": {
-  "any": 699,
+  "any": 701,
   "console_log": 1335,
   "ts_ignore": 0,
   "eslint_disable": 24,

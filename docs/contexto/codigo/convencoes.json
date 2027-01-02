@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: envio do orçamento não falha quando registrar_envio_orcamento ainda não existe no banco (#6226)",
    "chore(db): 4 arquivos de rollback que as migrations citam e faltavam (#6185)",
    "docs(migrations-log): recibo E15 — aplicação de 20270105150000 (#6251)",
    "docs(migrations-log): recibo E15 — aplicação de 20261226110000 (#6258)",
-   "docs(db): relatorio E194 de conciliacao registro x arquivos x objetos (#6234)",
-   "fix(telas): preço ausente, dado simulado e botões sem efeito (E422) (#6266)"
+   "docs(db): relatorio E194 de conciliacao registro x arquivos x objetos (#6234)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

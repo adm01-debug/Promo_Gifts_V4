@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b960d7f0c04bf53fba87475de3ee6913f35dd24a` (2027-01-02T12:07:00Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ff6889c50ab4fa0a4e349cd316b0efa4bb45e21c` (2027-01-02T12:10:59Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13515 |
 | arquivos_codigo | 6763 |
-| linhas_codigo | 1220842 |
+| linhas_codigo | 1220881 |
 | rotas | 178 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -727,17 +727,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59815 nós · 102365 arestas · 3271 comunidades · grafo do commit `b960d7f0`
-- comunidades maiores: vitest (1187), ref_components (954), ref_integrations (723), @tanstack/react-query (553), ref_node_child_process (496), react-router-dom (473), react (470), ref_types (451), ref_hooks (446), ref_node_fs (446), sonner (441), ref_utils (427)
+- 59815 nós · 102366 arestas · 3322 comunidades · grafo do commit `ff6889c5`
+- comunidades maiores: ref_components (1035), vitest (1017), ref_integrations (714), ref_node_child_process (552), ref_lib (542), @tanstack/react-query (492), ref_node_fs (480), ref_hooks (453), react-router-dom (449), ref_types (407), sonner (380), react (365)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (81)
+- supabase/MIGRATIONS_SYNC_LOG.md (80)
 - package.json (28)
 - package-lock.json (25)
-- audit/supabase-reference-catalog.temporary.json (14)
 - docs/coordenacao/conflitos-semanticos.md (14)
+- audit/supabase-reference-catalog.temporary.json (13)
 - src/lib/rbac/route-matrix.ts (12)
 - src/integrations/supabase/types.ts (11)
 - src/routes/lazy-pages.ts (9)
@@ -745,9 +745,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/automation.config.json (8)
 - src/pages/quotes/QuoteViewPage.tsx (8)
 - supabase/functions/_shared/edge-authz-manifest.ts (8)
+- src/services/quoteService.ts (7)
 - supabase/baseline/20261224231000_cron_jobs.json (7)
 - .github/workflows/deploy-gates.yml (6)
-- src/components/quotes/QuoteTemplateForm.tsx (6)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1358,6 +1358,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
 
 ## Últimos commits
+- 2027-01-02 `ff6889c5` fix: envio do orçamento não falha quando registrar_envio_orcamento ainda não existe no banco (#6226)
 - 2027-01-02 `b960d7f0` chore(db): 4 arquivos de rollback que as migrations citam e faltavam (#6185)
 - 2027-01-02 `499bbd5a` docs(migrations-log): recibo E15 — aplicação de 20270105150000 (#6251)
 - 2027-01-02 `c18fec33` docs(migrations-log): recibo E15 — aplicação de 20261226110000 (#6258)
@@ -1372,7 +1373,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2027-01-02 `bc49466d` fix(orcamento): formato da migration do desconto do item (E102) (#6250)
 - 2027-01-02 `adcd76cd` fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)
 - 2027-01-01 `560eaaf6` fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)
-- 2027-01-01 `d524a72d` fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

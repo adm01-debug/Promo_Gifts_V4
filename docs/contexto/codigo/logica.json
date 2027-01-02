@@ -10394,7 +10394,7 @@
     "pages/quotes",
     "services"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -12364,7 +12364,7 @@
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 627,
+   "linhas": 634,
    "tabelas": [
     "product_variants",
     "products",

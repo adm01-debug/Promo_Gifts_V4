@@ -17208,7 +17208,7 @@
     "QuoteSendToClientButton"
    ],
    "export_default": null,
-   "linhas": 227,
+   "linhas": 243,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
