@@ -18,6 +18,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Calculator, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatProductPrice } from '@/lib/format';
 import {
   type CalcProduct,
   type SelectedTechniqueConfig,
@@ -282,9 +283,11 @@ export function QuantityComparisonTable({
               {quantities.map((qty) => (
                 <TableCell key={qty} className="text-center">
                   <div className="space-y-1">
-                    <p className="text-sm font-bold">{formatCurrency(product.price)}</p>
+                    <p className="text-sm font-bold">
+                      {formatProductPrice(product.price, formatCurrency)}
+                    </p>
                     <p className="text-xs text-muted-foreground">
-                      Total: {formatCurrency(product.price * qty)}
+                      Total: {formatProductPrice(product.price * qty)}
                     </p>
                   </div>
                 </TableCell>
@@ -296,7 +299,7 @@ export function QuantityComparisonTable({
       <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
         <p className="mb-1 font-medium">Valores incluem:</p>
         <ul className="list-inside list-disc space-y-0.5">
-          <li>Preço do produto ({formatCurrency(product.price)}/un)</li>
+          <li>Preço do produto ({formatProductPrice(product.price, formatCurrency)}/un)</li>
           <li>Gravação pelo preço oficial (markup, cores e faturamento mínimo)</li>
           <li>
             O orçamento recebe a tiragem de {formatNumber(quoteQuantity)} un, com cada técnica

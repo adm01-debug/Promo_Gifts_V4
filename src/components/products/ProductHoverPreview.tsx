@@ -10,6 +10,7 @@ import { getProxiedImageUrl } from '@/utils/imageProxy';
 import { useLocation } from 'react-router-dom';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBadgeVisibilityStore } from '@/stores/useBadgeVisibilityStore';
+import { formatProductPrice } from '@/lib/format';
 
 // BUG-HP-05 FIX (2026-06-21): Intl.NumberFormat dentro de formatPrice era recriado a cada render.
 const priceFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -71,7 +72,7 @@ export function ProductHoverPreview({
           {/* Price overlay */}
           <div className="absolute bottom-2 right-2">
             <span className="rounded-full bg-card/95 px-3 py-1.5 text-sm font-bold text-foreground shadow-lg backdrop-blur-sm">
-              {formatPrice(product.price)}
+              {formatProductPrice(product.price, formatPrice)}
             </span>
           </div>
         </div>

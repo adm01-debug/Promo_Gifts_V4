@@ -65,4 +65,22 @@ sql -1 < "${rollback}"
         where user_id = '00000000-0000-0000-0000-00000000000a') = 0")" == "t" ]] \
   || { echo "rollback incompleto" >&2; exit 1; }
 sql -1 < "${migration}"
-echo "quote-commercial-rules: migration, reaplicacao, regras e rollback OK"
+
+# E267: validade editavel, sobre a funcao vigente
+validade="${repo}/supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql"
+desfaz="${repo}/supabase/rollbacks/20270106100000_rollback.sql"
+sql -1 < "${nova}"
+vigente="$(sql -At -c "${corpo}")"
+sql -1 < "${validade}"
+sql -1 < "${validade}"   # reaplicavel
+sql < "${root}/checks-validade.sql" >/dev/null
+sql -1 < "${desfaz}"
+sql -1 < "${desfaz}"
+[[ "$(sql -At -c "${corpo}")" == "${vigente}" ]] \
+  || { echo "desfazer da 20270106100000 nao devolveu o corpo anterior" >&2; exit 1; }
+[[ "$(sql -At -c "select validity_days = 7 and not has_column_privilege('authenticated', 'public.quote_commercial_rules', 'validity_days', 'update')
+  from public.quote_commercial_rules")" == "t" ]] \
+  || { echo "desfazer da 20270106100000 incompleto" >&2; exit 1; }
+sql -1 < "${validade}"
+
+echo "quote-commercial-rules: migration, reaplicacao, regras, validade editavel e rollback OK"
