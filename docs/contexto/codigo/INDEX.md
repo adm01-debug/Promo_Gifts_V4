@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3ba557b6990aee6f5649395ba6b5caeccb38ce44` (2027-01-02T08:08:06-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b960d7f0c04bf53fba87475de3ee6913f35dd24a` (2027-01-02T12:07:00Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6248), SQL (4344), Markdown (1768), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (35)
+- linguagens: TypeScript (6248), SQL (4348), Markdown (1769), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (35)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13510 |
+| arquivos_total | 13515 |
 | arquivos_codigo | 6763 |
 | linhas_codigo | 1220842 |
 | rotas | 178 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 3240 |
 | workflows | 97 |
 | scripts | 311 |
-| docs_md | 1768 |
+| docs_md | 1769 |
 
 ## Onde ficam as coisas
 - telas: src/pages (149), src/components (3), api/health.ts (1)
@@ -727,13 +727,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59802 nós · 102346 arestas · 3269 comunidades · grafo do commit `3ba557b6`
-- comunidades maiores: vitest (997), @tanstack/react-query (696), @testing-library/react (641), lucide-react (548), ref_hooks (540), sonner (532), ref_node_child_process (500), react (499), ref_components (469), ref_node_fs (467), ref_pages (462), ref_utils (363)
+- 59815 nós · 102365 arestas · 3271 comunidades · grafo do commit `b960d7f0`
+- comunidades maiores: vitest (1187), ref_components (954), ref_integrations (723), @tanstack/react-query (553), ref_node_child_process (496), react-router-dom (473), react (470), ref_types (451), ref_hooks (446), ref_node_fs (446), sonner (441), ref_utils (427)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (82)
+- supabase/MIGRATIONS_SYNC_LOG.md (81)
 - package.json (28)
 - package-lock.json (25)
 - audit/supabase-reference-catalog.temporary.json (14)
@@ -1354,10 +1354,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/motor-v2-test-report.md` — 🧪 Relatório Exaustivo de Testes — Motor V2 (Bronze Layer) (401 linhas)
 - `docs/notifications-module-audit.md` — Auditoria — Módulo "Notificações de Estoque" (sino do header) (110 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — inventário e prova (1148 linhas)
-- subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (35), docs/estado (27), docs/redeploy (27), docs/plans (25), docs/db (17), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/runbooks (10), docs/architecture (9), docs/pendencias (9), docs/plano-execucao-2026-12-25 (8), docs/auditoria (6), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/reports (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/INCIDENTS (2), docs/auditoria-design (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/garimpo (1), docs/graphify (1), docs/incidents (1), docs/integracoes (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
+- subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (35), docs/estado (27), docs/redeploy (27), docs/plans (25), docs/db (18), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/runbooks (10), docs/architecture (9), docs/pendencias (9), docs/plano-execucao-2026-12-25 (8), docs/auditoria (6), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/reports (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/INCIDENTS (2), docs/auditoria-design (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/garimpo (1), docs/graphify (1), docs/incidents (1), docs/integracoes (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
 - CHANGELOG topo: [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
 
 ## Últimos commits
+- 2027-01-02 `b960d7f0` chore(db): 4 arquivos de rollback que as migrations citam e faltavam (#6185)
+- 2027-01-02 `499bbd5a` docs(migrations-log): recibo E15 — aplicação de 20270105150000 (#6251)
+- 2027-01-02 `c18fec33` docs(migrations-log): recibo E15 — aplicação de 20261226110000 (#6258)
+- 2027-01-02 `e5b1a00a` docs(db): relatorio E194 de conciliacao registro x arquivos x objetos (#6234)
 - 2027-01-02 `3ba557b6` fix(telas): preço ausente, dado simulado e botões sem efeito (E422) (#6266)
 - 2027-01-02 `9737d17a` fix(estoque): mostra sob consulta, próxima chegada e hora do estoque (E571) (#6256)
 - 2027-01-02 `5116c39a` feat(quotes): validade da proposta editável em tela, inclusive pelo coordenador (E267) (#6252)
@@ -1369,10 +1373,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2027-01-02 `adcd76cd` fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)
 - 2027-01-01 `560eaaf6` fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)
 - 2027-01-01 `d524a72d` fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)
-- 2027-01-01 `61c01ae4` test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)
-- 2027-01-01 `29e4ced0` chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)
-- 2026-12-31 `cda4773d` chore(drift): tira da allowlist as 4 linhas temporarias da prata (pos 20270104152000) (#6222)
-- 2026-12-31 `0acd2875` fix(db): devolve leitura da prata para supervisor+ (pad_authenticated_read e pad_var_authenticated_read) (#6220)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

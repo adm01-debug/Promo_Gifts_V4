@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3ba557b699` · branch `main` · 2027-01-02 11:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b960d7f0c0` · branch `main` · 2027-01-02 12:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -7820,6 +7820,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notify_new_order` | `supabase/migrations/20261227120000_catalogo_funcoes_de_gatilho_orfas.sql` |
 | `notify` | `supabase/migrations/20261227170000_linter_views_e_backups.sql` |
 | `notify_discount_approval_request` | `supabase/rollbacks/20261214100000_rollback.sql` |
+| `notify_new_order` | `supabase/rollbacks/20261227120000_rollback.sql` |
 | `notify` | `tests/edge-functions/live/descriptors.ts` |
 | `invoke(` | `tests/hooks/_helpers/mock-supabase-builder.ts` |
 

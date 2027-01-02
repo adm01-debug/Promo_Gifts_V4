@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3ba557b6990aee6f5649395ba6b5caeccb38ce44",
+  "commit": "b960d7f0c04bf53fba87475de3ee6913f35dd24a",
   "branch": "main",
-  "data_commit": "2027-01-02T08:08:06-03:00",
+  "data_commit": "2027-01-02T12:07:00Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b960d7f0",
+    "data": "2027-01-02",
+    "assunto": "chore(db): 4 arquivos de rollback que as migrations citam e faltavam (#6185)"
+   },
+   {
+    "sha": "499bbd5a",
+    "data": "2027-01-02",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20270105150000 (#6251)"
+   },
+   {
+    "sha": "c18fec33",
+    "data": "2027-01-02",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261226110000 (#6258)"
+   },
+   {
+    "sha": "e5b1a00a",
+    "data": "2027-01-02",
+    "assunto": "docs(db): relatorio E194 de conciliacao registro x arquivos x objetos (#6234)"
+   },
    {
     "sha": "3ba557b6",
     "data": "2027-01-02",
@@ -111,29 +131,9 @@
     "sha": "cc307521",
     "data": "2026-12-31",
     "assunto": "fix(edge): falha no retorno do Champions avisa no sino (#6184)"
-   },
-   {
-    "sha": "a754be8a",
-    "data": "2026-12-31",
-    "assunto": "fix(products): importação em massa volta a gravar o preço de custo (#6202)"
-   },
-   {
-    "sha": "635173e8",
-    "data": "2026-12-31",
-    "assunto": "fix(quotes): limites de desconto volta a funcionar e o selo de margem para de enganar (#6205)"
-   },
-   {
-    "sha": "cc792fd6",
-    "data": "2026-12-31",
-    "assunto": "fix(quotes): \"Enviar ao cliente\" volta a mandar o orçamento, não só registrar (#6204)"
-   },
-   {
-    "sha": "f916278e",
-    "data": "2026-12-31",
-    "assunto": "fix(docs): relatório de branches não cita mais caminho de migration inexistente (#6195)"
    }
   ],
-  "arquivos_mudados_7d": 875,
+  "arquivos_mudados_7d": 880,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 81
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 81
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 260
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 20
+    "commits": 22
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13510,
+  "arquivos_total": 13515,
   "arquivos_codigo": 6763,
   "linhas_codigo": 1220842,
   "rotas": 178,
@@ -331,7 +331,7 @@
   "testes": 3240,
   "workflows": 97,
   "scripts": 311,
-  "docs_md": 1768
+  "docs_md": 1769
  },
  "por_pasta": {
   ".github/scripts": {
