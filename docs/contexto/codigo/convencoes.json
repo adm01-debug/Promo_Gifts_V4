@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): aponta o desfazer no cabeçalho da 20270106120000 (E687) (#6275)",
    "fix(quotes): orçamento é cancelado com histórico, sem exclusão (E687) (#6268)",
    "fix(orcamento): peça colorida volta a ser vendável e o motivo da recusa aparece na tela (E575) (#6271)",
    "feat(orcamento): avisa quando a gravação passa de 50% do item (E745) (#6270)",
-   "fix(orcamento): sublimação só em peça branca no orçamento e no Kit Maker (E575, rebase da #6235) (#6267)",
-   "chore(main): release gifts-store 1.32.0 (#6186)"
+   "fix(orcamento): sublimação só em peça branca no orçamento e no Kit Maker (E575, rebase da #6235) (#6267)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

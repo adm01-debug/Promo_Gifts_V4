@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "54fb20b6fdf421aba9a86f761e080055a2c71183",
+  "commit": "71e43c8cdc57f258c822c8c74414940aca38b85b",
   "branch": "main",
-  "data_commit": "2027-01-02T11:27:43-03:00",
+  "data_commit": "2027-01-02T11:40:51-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "71e43c8c",
+    "data": "2027-01-02",
+    "assunto": "chore(db): aponta o desfazer no cabeçalho da 20270106120000 (E687) (#6275)"
+   },
    {
     "sha": "54fb20b6",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "29e4ced0",
     "data": "2027-01-01",
     "assunto": "chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)"
-   },
-   {
-    "sha": "cda4773d",
-    "data": "2026-12-31",
-    "assunto": "chore(drift): tira da allowlist as 4 linhas temporarias da prata (pos 20270104152000) (#6222)"
    }
   ],
-  "arquivos_mudados_7d": 906,
+  "arquivos_mudados_7d": 897,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",

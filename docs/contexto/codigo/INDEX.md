@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `54fb20b6fdf421aba9a86f761e080055a2c71183` (2027-01-02T11:27:43-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `71e43c8cdc57f258c822c8c74414940aca38b85b` (2027-01-02T11:40:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -727,7 +727,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59871 nós · 102445 arestas · 3262 comunidades · grafo do commit `54fb20b6`
+- 59871 nós · 102445 arestas · 3262 comunidades · grafo do commit `71e43c8c`
 - comunidades maiores: vitest (832), ref_hooks (603), @tanstack/react-query (601), sonner (510), react (503), react-router-dom (480), ref_node_child_process (473), ref_components (459), @testing-library/react (452), ref_contexts (437), ref_node_fs (428), ref_pages (341)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -1358,6 +1358,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.32.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.31.0...gifts-store-v1.32.0) (2027-01-02)
 
 ## Últimos commits
+- 2027-01-02 `71e43c8c` chore(db): aponta o desfazer no cabeçalho da 20270106120000 (E687) (#6275)
 - 2027-01-02 `54fb20b6` fix(quotes): orçamento é cancelado com histórico, sem exclusão (E687) (#6268)
 - 2027-01-02 `a13cc2fa` fix(orcamento): peça colorida volta a ser vendável e o motivo da recusa aparece na tela (E575) (#6271)
 - 2027-01-02 `189bdba4` feat(orcamento): avisa quando a gravação passa de 50% do item (E745) (#6270)
@@ -1372,7 +1373,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2027-01-02 `3ba557b6` fix(telas): preço ausente, dado simulado e botões sem efeito (E422) (#6266)
 - 2027-01-02 `9737d17a` fix(estoque): mostra sob consulta, próxima chegada e hora do estoque (E571) (#6256)
 - 2027-01-02 `5116c39a` feat(quotes): validade da proposta editável em tela, inclusive pelo coordenador (E267) (#6252)
-- 2027-01-02 `bccd7d63` fix(singu): ponte do cadastro passa a ser somente leitura (E696) (#6257)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
