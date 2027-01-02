@@ -18,7 +18,7 @@ const updateQuoteStatus = vi.fn(async () => true);
 // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
 const duplicateQuote = vi.fn(async () => null);
 // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
-const deleteQuote = vi.fn(async () => true);
+const cancelQuote = vi.fn(async () => true);
 
 let mockQuotes: Array<Record<string, unknown>> = [];
 
@@ -27,7 +27,7 @@ vi.mock('@/hooks/quotes', () => ({
     quotes: mockQuotes,
     isLoading: false,
     error: null,
-    deleteQuote,
+    cancelQuote,
     duplicateQuote,
     updateQuoteStatus,
   }),
@@ -143,16 +143,20 @@ describe('useQuotesListPage — fuzz/property-based (100 runs)', () => {
 
   it('filtro por status retorna apenas quotes com status correspondente', () => {
     fc.assert(
-      fc.property(fc.array(quoteArb, { minLength: 1, maxLength: 20 }), statusArb, (quotes, status) => {
-        mockQuotes = quotes;
-        const { result } = renderHook(() => useQuotesListPage(), { wrapper });
-        act(() => {
-          result.current.setStatusFilter(status);
-        });
-        for (const q of result.current.filteredQuotes) {
-          expect(q.status).toBe(status);
-        }
-      }),
+      fc.property(
+        fc.array(quoteArb, { minLength: 1, maxLength: 20 }),
+        statusArb,
+        (quotes, status) => {
+          mockQuotes = quotes;
+          const { result } = renderHook(() => useQuotesListPage(), { wrapper });
+          act(() => {
+            result.current.setStatusFilter(status);
+          });
+          for (const q of result.current.filteredQuotes) {
+            expect(q.status).toBe(status);
+          }
+        },
+      ),
       { numRuns: 100 },
     );
   });

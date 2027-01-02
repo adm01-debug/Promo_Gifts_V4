@@ -20,7 +20,7 @@ vi.mock('@/hooks/quotes', () => ({
     isLoading: false,
     isFetching: false,
     error: null,
-    deleteQuote: vi.fn(),
+    cancelQuote: vi.fn(),
     duplicateQuote: vi.fn(),
     updateQuoteStatus: vi.fn(),
     createQuote: vi.fn(),
@@ -60,9 +60,7 @@ describe('useQuotesListPage — sincronização com query string', () => {
   });
 
   it('deep-link restaura status, sort e q sem esperar debounce', () => {
-    const { wrapper } = makeWrapper(
-      '/orcamentos?status=approved&sort=highest&q=teste',
-    );
+    const { wrapper } = makeWrapper('/orcamentos?status=approved&sort=highest&q=teste');
     const { result } = renderHook(() => useQuotesListPage(), { wrapper });
     expect(result.current.statusFilter).toBe('approved');
     expect(result.current.sortBy).toBe('highest');
@@ -110,9 +108,7 @@ describe('useQuotesListPage — sincronização com query string', () => {
   });
 
   it('remonta o hook (simula reload) — estado reidrata da URL', () => {
-    const { wrapper } = makeWrapper(
-      '/orcamentos?status=draft&sort=oldest&q=abc',
-    );
+    const { wrapper } = makeWrapper('/orcamentos?status=draft&sort=oldest&q=abc');
     const { result, unmount } = renderHook(() => useQuotesListPage(), {
       wrapper,
     });
@@ -129,9 +125,7 @@ describe('useQuotesListPage — sincronização com query string', () => {
   });
 
   it('handleClearFilters remove status, sort e q da URL', async () => {
-    const { wrapper, getSearch } = makeWrapper(
-      '/orcamentos?status=approved&sort=highest&q=teste',
-    );
+    const { wrapper, getSearch } = makeWrapper('/orcamentos?status=approved&sort=highest&q=teste');
     const { result } = renderHook(() => useQuotesListPage(), { wrapper });
 
     // Precondição: params estão na URL.
@@ -174,4 +168,3 @@ describe('useQuotesListPage — sincronização com query string', () => {
     expect(getSearch()).toBe('');
   });
 });
-

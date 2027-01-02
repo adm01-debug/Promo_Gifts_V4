@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Roda a suíte E2E de "Desfazer" nos orçamentos (04o + 04p + 04q).
+ * Roda a suíte E2E de "Desfazer" nos orçamentos (04r + 04s).
  *
  * MODOS
  *   ─────
@@ -9,7 +9,7 @@
  *
  *   2) **Modo mock** (`--mock` ou `E2E_MOCK_AUTH=1`): não exige credenciais.
  *      Executa `scripts/e2e-mock-auth-setup.mjs` para gerar um storageState
- *      sintético e ativa `E2E_MOCK_AUTH=1` para os specs. Os specs em 04o/04p/04q
+ *      sintético e ativa `E2E_MOCK_AUTH=1` para os specs. Os specs
  *      chamam `installMockAuth(page)` no `beforeEach` para interceptar
  *      `/auth/v1/**` — assim o Supabase JS mantém a sessão local viva sem
  *      contatar o servidor real. Todas as chamadas a `/rest/v1/quotes` já
@@ -35,9 +35,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
 const SPECS = [
-  "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
-  "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts",
-  "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
   "e2e/flows/04r-undo-toast-a11y-keyboard.spec.ts",
   "e2e/flows/04s-quotes-duplicate-undo-a11y-rapid.spec.ts",
 ];

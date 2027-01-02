@@ -1,6 +1,8 @@
 /**
  * useQuotes — Hook de orçamentos (Refatorado para usar React Query e quoteService)
  */
+import { cancelQuoteKeepingHistory } from '@/hooks/quotes/useQuoteLifecycle';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
@@ -185,18 +187,14 @@ export function useQuotes() {
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (quoteId: string) => quoteService.deleteQuote(quoteId),
+  const cancelMutation = useMutation({
+    mutationFn: (quoteId: string) => cancelQuoteKeepingHistory(quoteId, user?.id),
+    // Sem toast de sucesso aqui: quem chama avisa (um a um, em lote ou desfazer duplicação).
     onSuccess: () => {
       invalidateQuoteCaches(queryClient);
-      // NÃO disparamos toast aqui — o caller (useQuotesListPage / QuoteViewPage)
-      // é responsável por exibir `showUndoToast` COM botão de Desfazer usando
-      // o snapshot capturado ANTES do DELETE. Emitir um `toast.success` aqui
-      // criava um segundo toast empilhado (com typo "exluído") que cobria
-      // visualmente o botão "Desfazer" do toast correto — ver screenshot do bug.
     },
-    onError: () => {
-      toast.error('Erro ao excluir orçamento');
+    onError: (err: unknown) => {
+      toast.error('Não foi possível cancelar', { description: sanitizeError(err) });
     },
   });
 
@@ -249,9 +247,9 @@ export function useQuotes() {
     }
   };
 
-  const deleteQuote = async (quoteId: string) => {
+  const cancelQuote = async (quoteId: string) => {
     try {
-      await deleteMutation.mutateAsync(quoteId);
+      await cancelMutation.mutateAsync(quoteId);
       return true;
     } catch {
       return false;
@@ -367,7 +365,7 @@ export function useQuotes() {
     createQuote,
     updateQuote,
     updateQuoteStatus,
-    deleteQuote,
+    cancelQuote,
     duplicateQuote,
     fetchTechniques,
     logQuoteHistory,

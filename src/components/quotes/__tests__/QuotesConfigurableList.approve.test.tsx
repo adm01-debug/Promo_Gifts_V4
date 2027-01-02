@@ -108,6 +108,6 @@ describe('QuotesConfigurableList — aprovar da lista', () => {
     expect(screen.queryByTestId('quote-row-menu-approve-q-1')).not.toBeInTheDocument();
     // As ações que já existiam seguem lá.
     expect(screen.getByTestId('quote-row-menu-view-q-1')).toBeInTheDocument();
-    expect(screen.getByTestId('quote-row-menu-delete-q-1')).toBeInTheDocument();
+    expect(screen.getByTestId('quote-row-menu-cancel-q-1')).toBeInTheDocument();
   }, 15000);
 });

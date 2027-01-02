@@ -7,9 +7,9 @@
  *
  *   A. Após duplicate, o toast Desfazer aparece com `aria-label`
  *      começando por "Desfazer ação" e citando segundos.
- *   B. Botão recebe foco via `.focus()` e reage a Enter (dispara DELETE
+ *   B. Botão recebe foco via `.focus()` e reage a Enter (dispara cancelamento
  *      do orçamento recém-criado — restauração no fluxo de duplicate).
- *   C. Rajada de cliques rápidos em Desfazer NÃO gera múltiplos DELETEs
+ *   C. Rajada de cliques rápidos em Desfazer NÃO gera múltiplos cancelamentos
  *      de rollback — apenas 1 acontece, mesmo com 12 cliques em sequência.
  */
 import { test, expect, requireLiveDatabaseAuth } from '../fixtures/test-base';
@@ -19,7 +19,8 @@ import { seedQuotesForStatusChips } from '../helpers/quotes-status-seed';
 
 test.use({ trace: 'retain-on-failure', screenshot: 'only-on-failure' });
 
-const QUOTES_REST = /\/rest\/v1\/quotes(\?|$)/;
+// POST da duplicação e a RPC de cancelamento (rollback do duplicate).
+const QUOTES_REST = /\/rest\/v1\/(quotes(\?|$)|rpc\/soft_delete_quote)/;
 const UNDO_TOAST = '[data-testid="undo-toast"]';
 const UNDO_BTN = '[data-testid="undo-toast-button"]';
 
@@ -53,9 +54,14 @@ test.describe('Duplicate + Desfazer — a11y, teclado e rajada de cliques', () =
     const quoteId = await openListAndFirstQuoteId(page);
 
     let postCalls = 0; // duplicação
-    let deleteCalls = 0; // rollback do duplicate no onUndo
+    let cancelCalls = 0; // rollback do duplicate no onUndo
     await page.route(QUOTES_REST, async (route, request) => {
       const method = request.method();
+      if (request.url().includes('/rpc/soft_delete_quote')) {
+        cancelCalls += 1;
+        await route.fulfill({ status: 204, body: '' });
+        return;
+      }
       if (method === 'POST') {
         postCalls += 1;
         await route.fulfill({
@@ -63,11 +69,6 @@ test.describe('Duplicate + Desfazer — a11y, teclado e rajada de cliques', () =
           contentType: 'application/json',
           body: JSON.stringify([{ id: `dup-${quoteId}-${postCalls}`, quote_number: 'ORC-DUP' }]),
         });
-        return;
-      }
-      if (method === 'DELETE') {
-        deleteCalls += 1;
-        await route.fulfill({ status: 204, body: '' });
         return;
       }
       await route.continue();
@@ -88,18 +89,18 @@ test.describe('Duplicate + Desfazer — a11y, teclado e rajada de cliques', () =
     expect(label!).toMatch(/^Desfazer ação/);
     expect(label!).toMatch(/\d+ segundos? restantes? de \d+/);
 
-    // (B) Foco no botão + Enter dispara onUndo (que executa DELETE do dup)
+    // (B) Foco no botão + Enter dispara onUndo (que executa cancelamento do dup)
     await page.locator(UNDO_BTN).focus();
     await expect(page.locator(UNDO_BTN)).toBeFocused();
     await page.keyboard.press('Enter');
 
-    // 1 DELETE de rollback
-    await expect.poll(() => deleteCalls, { timeout: 10_000 }).toBe(1);
+    // 1 cancelamento de rollback
+    await expect.poll(() => cancelCalls, { timeout: 10_000 }).toBe(1);
     // Toast dispensado
     await expect(page.locator(UNDO_TOAST)).toHaveCount(0, { timeout: 5_000 });
   });
 
-  test('rajada de cliques rápidos em Desfazer gera 1 rollback (sem DELETEs duplicados)', async ({
+  test('rajada de cliques rápidos em Desfazer gera 1 rollback (sem cancelamentos duplicados)', async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -107,9 +108,16 @@ test.describe('Duplicate + Desfazer — a11y, teclado e rajada de cliques', () =
     const quoteId = await openListAndFirstQuoteId(page);
 
     let postCalls = 0;
-    let deleteCalls = 0;
+    let cancelCalls = 0;
     await page.route(QUOTES_REST, async (route, request) => {
       const method = request.method();
+      if (request.url().includes('/rpc/soft_delete_quote')) {
+        cancelCalls += 1;
+        // pequeno delay para simular latência real e ampliar janela de spam
+        await new Promise((r) => setTimeout(r, 250));
+        await route.fulfill({ status: 204, body: '' });
+        return;
+      }
       if (method === 'POST') {
         postCalls += 1;
         await route.fulfill({
@@ -117,13 +125,6 @@ test.describe('Duplicate + Desfazer — a11y, teclado e rajada de cliques', () =
           contentType: 'application/json',
           body: JSON.stringify([{ id: `dup-rapid-${postCalls}`, quote_number: 'ORC-DUP' }]),
         });
-        return;
-      }
-      if (method === 'DELETE') {
-        deleteCalls += 1;
-        // pequeno delay para simular latência real e ampliar janela de spam
-        await new Promise((r) => setTimeout(r, 250));
-        await route.fulfill({ status: 204, body: '' });
         return;
       }
       await route.continue();
@@ -142,15 +143,15 @@ test.describe('Duplicate + Desfazer — a11y, teclado e rajada de cliques', () =
       });
     }
 
-    // Aguarda estabilizar e confirma: 1 DELETE, sem retry silencioso
-    expect(deleteCalls, 'rollback deve rodar 1x mesmo com rajada de cliques').toBe(1);
+    // Aguarda estabilizar e confirma: 1 cancelamento, sem retry silencioso
+    expect(cancelCalls, 'rollback deve rodar 1x mesmo com rajada de cliques').toBe(1);
 
     // Nenhuma duplicata pendurada + toast dispensado
     await expect(page.locator(UNDO_TOAST)).toHaveCount(0, { timeout: 5_000 });
     const desfazerToasts = await page.locator('[data-sonner-toast]:has-text("Desfazer")').count();
     expect(desfazerToasts).toBe(0);
 
-    // Reassert final após margem extra: sem DELETE tardio
-    expect(deleteCalls).toBe(1);
+    // Reassert final após margem extra: sem cancelamento tardio
+    expect(cancelCalls).toBe(1);
   });
 });

@@ -55,7 +55,7 @@ vi.mock('@/services/quoteService', () => ({
     createQuote: vi.fn().mockResolvedValue({ id: 'new-q-001' }),
     updateQuote: vi.fn().mockResolvedValue({}),
     updateQuoteStatus: vi.fn().mockResolvedValue({}),
-    deleteQuote: vi.fn().mockResolvedValue({}),
+    cancelQuote: vi.fn().mockResolvedValue({}),
     duplicateQuote: vi.fn().mockResolvedValue({}),
     fetchQuote: vi.fn().mockResolvedValue(null),
     logQuoteHistory: vi.fn().mockResolvedValue({}),
@@ -138,7 +138,7 @@ describe('estado inicial com usuario autenticado', () => {
     expect(typeof r.createQuote).toBe('function');
     expect(typeof r.updateQuote).toBe('function');
     expect(typeof r.updateQuoteStatus).toBe('function');
-    expect(typeof r.deleteQuote).toBe('function');
+    expect(typeof r.cancelQuote).toBe('function');
     expect(typeof r.duplicateQuote).toBe('function');
     expect(typeof r.fetchTechniques).toBe('function');
     expect(typeof r.logQuoteHistory).toBe('function');

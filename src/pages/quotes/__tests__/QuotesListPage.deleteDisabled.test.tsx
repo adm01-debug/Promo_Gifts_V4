@@ -1,5 +1,5 @@
 /**
- * QuotesListPage — confirmação de exclusão desabilitada durante deleteQuote.
+ * QuotesListPage — confirmação de exclusão desabilitada durante cancelQuote.
  *
  * Cobre:
  *  1) Quando `isDeleting=true` (via hook), o ConfirmDialog recebe `loading=true`

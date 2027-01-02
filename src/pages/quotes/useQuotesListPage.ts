@@ -1,10 +1,11 @@
+import { canCancelQuoteStatus } from '@/hooks/quotes/useQuoteLifecycle';
 import { useState, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
 import confetti from 'canvas-confetti';
 import Fuse from 'fuse.js';
-import { useQuotes, type Quote, type QuoteItem } from '@/hooks/quotes';
+import { useQuotes, type Quote } from '@/hooks/quotes';
 import { QUOTE_CHIP_MATCHERS } from '@/components/quotes/QuotesStatusChips';
 import { useListUrlState } from '@/hooks/common/useListUrlState';
 import { parseISO } from 'date-fns';
@@ -30,11 +31,9 @@ export function useQuotesListPage() {
     isLoading,
     isFetching,
     error,
-    deleteQuote,
+    cancelQuote,
     duplicateQuote,
     updateQuoteStatus,
-    createQuote,
-    fetchQuote,
     fetchQuotes,
   } = useQuotes();
 
@@ -135,13 +134,7 @@ export function useQuotesListPage() {
     return results;
   }, [quotes, debouncedSearch, statusFilter, quoteFuse, sortBy]);
 
-  /**
-   * Exclusão individual com toast "Desfazer" (mesmo padrão do bulk):
-   *  - snapshot pré-delete via fetchQuote (necessário p/ restaurar quote+items);
-   *  - deleteQuote sequencial;
-   *  - fecha o dialog imediatamente;
-   *  - onUndo recria via createQuote (descarta campos gerados).
-   */
+  /** Cancelamento individual: o orçamento, os itens e o histórico continuam no banco. */
   const handleDelete = async () => {
     const id = deleteConfirmId;
     if (!id) return;
@@ -152,57 +145,10 @@ export function useQuotesListPage() {
 
     setIsDeleting(true);
     try {
-      // 1) snapshot ANTES do delete
-      let snapshot: Quote | null = null;
-      try {
-        snapshot = await fetchQuote(id);
-      } catch {
-        /* segue sem snapshot — undo ficará indisponível */
-      }
-
-      // 2) delete
-      const ok = await deleteQuote(id);
+      const ok = await cancelQuote(id);
       setDeleteConfirmId(null);
-
-      if (!ok) {
-        toast.error('Não foi possível excluir o orçamento. Tente novamente.');
-        return;
-      }
-
-      // 3) sem snapshot → sucesso simples, sem desfazer
-      if (!snapshot) {
-        toast.success('Orçamento excluído.');
-        return;
-      }
-
-      // 4) toast com "Desfazer"
-      showUndoToast({
-        title: 'Orçamento excluído',
-        description: 'Você pode desfazer esta ação.',
-        duration: 8000,
-        onUndo: async () => {
-          try {
-            const items: QuoteItem[] = (snapshot!.items ?? []).map((it) => ({
-              ...it,
-            })) as QuoteItem[];
-            const {
-              id: _omitId,
-              created_at: _c,
-              updated_at: _u,
-              quote_number: _qn,
-              ...rest
-            } = snapshot as Quote & { id?: string };
-            const created = await createQuote(rest as Partial<Quote>, items);
-            if (created) {
-              toast.success('Orçamento restaurado.');
-            } else {
-              toast.error('Não foi possível restaurar o orçamento.');
-            }
-          } catch {
-            toast.error('Não foi possível restaurar o orçamento.');
-          }
-        },
-      });
+      // Recusa do banco: o toast de erro (com o motivo) sai em `useQuotes`.
+      if (ok) toast.success('Orçamento cancelado.');
     } finally {
       isDeletingRef.current = false;
       setIsDeleting(false);
@@ -210,13 +156,11 @@ export function useQuotesListPage() {
   };
 
   /**
-   * Exclusão em lote com:
-   *  - snapshot pré-delete (para suportar "Desfazer" via toast por 8s);
+   * Cancelamento em lote com:
    *  - progresso done/total (UI mostra feedback enquanto roda);
-   *  - tolerância a falhas parciais (cada delete é independente);
-   *  - cotações aprovadas/convertidas são ignoradas (exibidas no dialog
-   *    antes da confirmação — etapa 040 ACH-098); o banco as rejeitaria de
-   *    qualquer forma após a etapa 038 (trigger BEFORE DELETE);
+   *  - tolerância a falhas parciais (cada cancelamento é independente);
+   *  - orçamentos que o status não deixa cancelar são ignorados (exibidos no
+   *    dialog antes da confirmação);
    *  - se TUDO falhar, mantém `bulkDeleteIds` e seleção visual (não emite
    *    `quotes:bulk-delete-confirmed`) para o usuário tentar de novo;
    *  - se ≥1 sucesso, emite `quotes:bulk-delete-confirmed` que limpa a
@@ -226,55 +170,38 @@ export function useQuotesListPage() {
     const ids = [...bulkDeleteIds];
     if (ids.length === 0) return;
 
-    // QA Etapa 040 (ACH-098): particiona entre apagáveis e ignorados.
-    // Cotações aprovadas/convertidas são históricas — o trigger (etapa 038)
-    // as rejeitaria; a UI as pula e informa o usuário.
-    const PROTECTED_STATUSES = ['approved', 'converted'] as const;
-    const toDelete = ids.filter((id) => {
+    const toCancel = ids.filter((id) => {
       const q = quotes.find((quote) => quote.id === id);
-      return !q || !PROTECTED_STATUSES.includes(q.status as (typeof PROTECTED_STATUSES)[number]);
+      return !q || canCancelQuoteStatus(q.status);
     });
-    const skippedCount = ids.length - toDelete.length;
+    const skippedCount = ids.length - toCancel.length;
 
-    if (toDelete.length === 0) {
-      // Todos selecionados são protegidos — nada a fazer.
+    if (toCancel.length === 0) {
       toast.info(
-        `${skippedCount} orçamento${skippedCount === 1 ? '' : 's'} ignorado${skippedCount === 1 ? '' : 's'}: aprovado${skippedCount === 1 ? '' : 's'} ou convertido${skippedCount === 1 ? '' : 's'} não podem ser excluídos.`,
+        `${skippedCount} orçamento${skippedCount === 1 ? '' : 's'} ignorado${skippedCount === 1 ? '' : 's'}: aprovado, convertido ou já cancelado não pode ser cancelado.`,
       );
       setBulkDeleteIds([]);
       return;
     }
 
     setIsBulkDeleting(true);
-    setBulkDeleteProgress({ done: 0, total: toDelete.length });
+    setBulkDeleteProgress({ done: 0, total: toCancel.length });
 
-    // 1) snapshot completo (quote + items) ANTES do delete — necessário p/ Desfazer.
-    const snapshots: Quote[] = [];
-    for (const id of toDelete) {
-      try {
-        const full = await fetchQuote(id);
-        if (full) snapshots.push(full);
-      } catch {
-        /* segue mesmo sem snapshot daquele id — undo só vai conseguir restaurar o que pegou */
-      }
-    }
-
-    // 2) delete sequencial com contagem.
     const failed: string[] = [];
     let done = 0;
-    for (const id of toDelete) {
-      const ok = await deleteQuote(id);
+    for (const id of toCancel) {
+      const ok = await cancelQuote(id);
       done += 1;
-      setBulkDeleteProgress({ done, total: toDelete.length });
+      setBulkDeleteProgress({ done, total: toCancel.length });
       if (!ok) failed.push(id);
     }
 
     setIsBulkDeleting(false);
-    const successCount = toDelete.length - failed.length;
+    const successCount = toCancel.length - failed.length;
 
     if (successCount === 0) {
       // Tudo falhou: preserva bulkDeleteIds e seleção visual para retry.
-      toast.error(`Não foi possível excluir os ${toDelete.length} orçamentos. Tente novamente.`);
+      toast.error(`Não foi possível cancelar ${toCancel.length} orçamento(s). Tente novamente.`);
       setBulkDeleteProgress({ done: 0, total: 0 });
       return;
     }
@@ -291,53 +218,12 @@ export function useQuotesListPage() {
       if (failed.length > 0)
         parts.push(`${failed.length} falhou(aram) — tente novamente para os pendentes`);
       if (skippedCount > 0)
-        parts.push(
-          `${skippedCount} ignorado${skippedCount === 1 ? '' : 's'} (aprovado${skippedCount === 1 ? '' : 's'}/convertido${skippedCount === 1 ? '' : 's'})`,
-        );
-      toast.warning(`${successCount} excluído(s). ${parts.join('; ')}.`);
+        parts.push(`${skippedCount} ignorado${skippedCount === 1 ? '' : 's'} pelo status`);
+      toast.warning(`${successCount} cancelado(s). ${parts.join('; ')}.`);
+    } else {
+      toast.success(`${successCount} orçamento(s) cancelado(s).`);
     }
-
-    // 3) toast com "Desfazer" — restaura via createQuote.
-    const restorable = snapshots.filter((s) => !failed.includes(s.id ?? ''));
-    if (restorable.length === 0) return;
-
-    showUndoToast({
-      title: `${successCount} orçamento(s) excluído(s)`,
-      description: 'Você pode desfazer esta ação.',
-      duration: 8000,
-      onUndo: async () => {
-        let restored = 0;
-        for (const snap of restorable) {
-          try {
-            const items: QuoteItem[] = (snap.items ?? []).map((it) => ({
-              ...it,
-            })) as QuoteItem[];
-            // remove campos gerados para evitar conflito de PK/timestamps no INSERT
-            const {
-              id: _omitId,
-              created_at: _c,
-              updated_at: _u,
-              quote_number: _qn,
-              ...rest
-            } = snap as Quote & { id?: string };
-            const created = await createQuote(rest as Partial<Quote>, items);
-            if (created) restored += 1;
-          } catch {
-            /* segue restaurando os demais */
-          }
-        }
-        if (restored === restorable.length) {
-          toast.success(`${restored} orçamento(s) restaurado(s).`);
-        } else if (restored > 0) {
-          toast.warning(
-            `${restored}/${restorable.length} orçamentos restaurados. Alguns não puderam ser recriados.`,
-          );
-        } else {
-          toast.error('Não foi possível restaurar os orçamentos.');
-        }
-      },
-    });
-  }, [bulkDeleteIds, deleteQuote, fetchQuote, createQuote, quotes]);
+  }, [bulkDeleteIds, cancelQuote, quotes]);
 
   /** Fecha o dialog SEM limpar a seleção visual — atende ao requisito do PO. */
   const cancelBulkDelete = useCallback(() => {
@@ -373,15 +259,13 @@ export function useQuotesListPage() {
   /**
    * Duplicação com "Desfazer".
    *
-   * Padrão espelhado do `handleDelete`: após duplicar, exibe UM único
-   * `showUndoToast` com contador de 8s. O onUndo remove o orçamento
-   * recém-criado via `deleteQuote(newId)`. Retorna a nova `Quote` (ou
+   * Após duplicar, exibe UM único
+   * `showUndoToast` com contador de 8s. O onUndo cancela o orçamento
+   * recém-criado via `cancelQuote(newId)`. Retorna a nova `Quote` (ou
    * `null` em falha) para permitir navegação opcional pelo caller.
    *
    * Invariantes:
-   *  - Nenhum outro toast de sucesso é emitido no caminho feliz (o
-   *    `useQuotes.duplicateMutation` também não dispara — mesmo padrão do
-   *    fix de exclusão que removeu o `toast.success` duplicado).
+   *  - Nenhum outro toast de sucesso é emitido no caminho feliz.
    *  - Se a duplicação falhar, mostra `toast.error` e não abre undo.
    */
   const handleDuplicateWithUndo = useCallback(
@@ -398,9 +282,9 @@ export function useQuotesListPage() {
           description: 'Você pode desfazer esta ação.',
           duration: 8000,
           onUndo: async () => {
-            const ok = await deleteQuote(newId);
+            const ok = await cancelQuote(newId);
             if (ok) {
-              toast.success('Duplicação desfeita.');
+              toast.success('Duplicação desfeita: a cópia ficou como cancelada.');
             } else {
               toast.error('Não foi possível desfazer a duplicação.');
             }
@@ -412,7 +296,7 @@ export function useQuotesListPage() {
         return null;
       }
     },
-    [duplicateQuote, deleteQuote],
+    [duplicateQuote, cancelQuote],
   );
 
   return {
