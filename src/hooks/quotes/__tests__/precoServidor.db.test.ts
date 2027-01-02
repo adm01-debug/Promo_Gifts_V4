@@ -54,10 +54,21 @@ function tenta(user: string, sql: string): string {
 }
 
 const item = (over: Partial<QuoteItem> = {}): QuoteItem =>
-  ({ product_name: 'Item', color_name: 'Azul', quantity: 1, unit_price: 200, ...over }) as QuoteItem;
+  ({
+    product_name: 'Item',
+    color_name: 'Azul',
+    quantity: 1,
+    unit_price: 200,
+    ...over,
+  }) as QuoteItem;
 
 function montar(nome: string, quote: Partial<Quote>, items: QuoteItem[], user: string) {
-  const q = { client_name: `${nome}-${RODADA}`, status: 'draft', shipping_type: 'cif', ...quote } as Partial<Quote>;
+  const q = {
+    client_name: `${nome}-${RODADA}`,
+    status: 'draft',
+    shipping_type: 'cif',
+    ...quote,
+  } as Partial<Quote>;
   const tela = calculateQuoteTotals(q, items);
   const payloadItems = buildItemsInsertPayload(items, '').map((row, i) => ({
     ...row,
@@ -70,7 +81,10 @@ const criar = (user: string, nome: string, q: Partial<Quote>, items: QuoteItem[]
   const m = montar(nome, q, items, user);
   return {
     ...m,
-    r: tenta(user, `select create_quote_transactional(${lit(m.quote)}, ${lit(m.items)}) \\g /dev/null`),
+    r: tenta(
+      user,
+      `select create_quote_transactional(${lit(m.quote)}, ${lit(m.items)}) \\g /dev/null`,
+    ),
   };
 };
 
@@ -159,18 +173,30 @@ describe.skipIf(!URL_DB)('E102: valor gravado igual ao da tela', () => {
         personalizations: [{ total_cost: 10.15 }] as QuoteItem['personalizations'],
       }),
     ];
-    const a = criar(VENDEDOR, 'centavos', { discount_percent: 1.15, negotiation_markup_percent: 3.33 }, items);
+    const a = criar(
+      VENDEDOR,
+      'centavos',
+      { discount_percent: 1.15, negotiation_markup_percent: 3.33 },
+      items,
+    );
     expect(a.r).toBe('ok');
     const g = conferir('centavos', a.tela);
     expect(g.itens.map((i) => i.variante)).toEqual([VARIANTE, VARIANTE, VARIANTE]);
     console.log('centavos', JSON.stringify({ tela: a.tela, banco: g }));
 
-    const reaberto = items.map((it, i) => ({ ...it, id: g.itens[i].id, sort_order: i }));
-    const m = montar('centavos', { discount_percent: 1.15, negotiation_markup_percent: 3.33 }, reaberto, VENDEDOR);
-    const payload = buildItemsInsertPayload(reaberto, g.id, { includeIdentity: true }).map((row, i) => ({
-      ...row,
-      personalizations: m.items[i].personalizations,
-    }));
+    const reaberto = items.map((linha, i) => ({ ...linha, id: g.itens[i].id, sort_order: i }));
+    const m = montar(
+      'centavos',
+      { discount_percent: 1.15, negotiation_markup_percent: 3.33 },
+      reaberto,
+      VENDEDOR,
+    );
+    const payload = buildItemsInsertPayload(reaberto, g.id, { includeIdentity: true }).map(
+      (row, i) => ({
+        ...row,
+        personalizations: m.items[i].personalizations,
+      }),
+    );
     for (let n = 0; n < 2; n += 1) {
       const versao = ler('centavos')!.version;
       expect(
@@ -211,7 +237,10 @@ describe.skipIf(!URL_DB)('E102: valor gravado igual ao da tela', () => {
     psql(
       como(GESTOR) +
         casos
-          .map((c) => `select create_quote_transactional(${lit(c.quote)}, ${lit(c.items)}) \\g /dev/null`)
+          .map(
+            (c) =>
+              `select create_quote_transactional(${lit(c.quote)}, ${lit(c.items)}) \\g /dev/null`,
+          )
           .join('\n'),
     );
     const diferentes = casos.filter((c) => {
@@ -234,7 +263,12 @@ describe.skipIf(!URL_DB)('E102: valor gravado igual ao da tela', () => {
     expect(nao.r).toMatch(/10\.01 por cento acima do seu limite/);
     expect(ler('limite-1001')).toBeNull();
 
-    const m = montar('pedido', { status: 'pending_approval' }, [item({ discount_percentage: 10.01 })], VENDEDOR);
+    const m = montar(
+      'pedido',
+      { status: 'pending_approval' },
+      [item({ discount_percentage: 10.01 })],
+      VENDEDOR,
+    );
     expect(
       tenta(
         VENDEDOR,
@@ -257,7 +291,10 @@ describe.skipIf(!URL_DB)('E102: valor gravado igual ao da tela', () => {
   });
 
   it('desconto negativo ou maior que a linha não gera total negativo', () => {
-    const a = criar(GESTOR, 'erro', {}, [item({ discount_amount: 999 }), item({ discount_percentage: -5 })]);
+    const a = criar(GESTOR, 'erro', {}, [
+      item({ discount_amount: 999 }),
+      item({ discount_percentage: -5 }),
+    ]);
     expect(a.r).toBe('ok');
     expect(conferir('erro', a.tela)).toMatchObject({ subtotal: 200, total: 200 });
   });
@@ -295,7 +332,11 @@ describe.skipIf(!URL_DB)('E102: valor gravado igual ao da tela', () => {
       });
     expect(await Promise.all([sessao(x.id), sessao(y.id)])).toEqual([0, 0]);
     const g = ler('concorrente')!;
-    console.log('concorrente', g.total, g.itens.map((i) => i.subtotal));
+    console.log(
+      'concorrente',
+      g.total,
+      g.itens.map((i) => i.subtotal),
+    );
     expect(g.total).toBe(g.itens.reduce((s, i) => s + i.subtotal, 0));
   }, 30_000);
 
@@ -304,7 +345,9 @@ describe.skipIf(!URL_DB)('E102: valor gravado igual ao da tela', () => {
     const b = criar(GESTOR, 'troca-b', {}, [item()]);
     expect([a.r, b.r]).toEqual(['ok', 'ok']);
     const movido = ler('troca-a')!.itens[0].id;
-    psql(`${como(GESTOR)} update quote_items set quote_id = '${ler('troca-b')!.id}' where id = '${movido}'`);
+    psql(
+      `${como(GESTOR)} update quote_items set quote_id = '${ler('troca-b')!.id}' where id = '${movido}'`,
+    );
     expect([ler('troca-a')!.total, ler('troca-b')!.total]).toEqual([200, 400]);
   });
 });
