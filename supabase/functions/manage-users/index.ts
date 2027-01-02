@@ -9,7 +9,7 @@ import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.t
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
-import { createRoleSchema } from "./authz.ts";
+import { createRoleSchema, isAdminAccount } from "./authz.ts";
 
 const uuidSchema = z.string().uuid();
 const emailSchema = z.string().email().max(255);
@@ -151,14 +151,43 @@ Deno.serve(async (req) => {
 
     const payload = parsed.data;
 
+    // Toda ação sobre conta deixa linha na trilha. Nunca recebe senha nem e-mail.
+    const audit = async (
+      status: 'success' | 'denied',
+      targetId: string | null,
+      details: Record<string, unknown> = {},
+    ) => {
+      const { error: auditError } = await supabaseAdmin.from('admin_audit_log').insert({
+        user_id: caller.id,
+        action: `user.${payload.action}`,
+        resource_type: 'auth',
+        resource_id: targetId,
+        status,
+        source: `manage-users.${payload.action}`,
+        details,
+        request_id: requestId,
+        ip_address: getRealClientIp(req),
+        user_agent: req.headers.get('user-agent') ?? null,
+      });
+      if (auditError) {
+        log.error('falha ao gravar auditoria', {
+          action: payload.action,
+          target_user_id: targetId,
+          error: auditError.message,
+        });
+      }
+    };
+
     let requiresDev = false;
+    let requiresAdmin = false;
     if (payload.action === 'create') {
       requiresDev = payload.role === 'dev';
     } else if (
       payload.action === 'update_email' ||
       payload.action === 'update_password' ||
       payload.action === 'update_profile' ||
-      payload.action === 'delete'
+      payload.action === 'delete' ||
+      payload.action === 'promote_role'
     ) {
       const { data: targetRoleRows, error: targetRoleErr } = await supabaseAdmin
         .from('user_roles')
@@ -171,7 +200,9 @@ Deno.serve(async (req) => {
         });
         return jsonRes(corsHeaders, { error: 'Falha ao verificar papel do usuário alvo' }, 500);
       }
-      requiresDev = (targetRoleRows ?? []).some((r: { role: string }) => r.role === 'dev');
+      const targetRoles = (targetRoleRows ?? []).map((r: { role: string }) => r.role);
+      requiresDev = targetRoles.includes('dev');
+      requiresAdmin = isAdminAccount(targetRoles);
     }
     if (requiresDev) {
       const { data: callerIsDev, error: callerDevErr } = await supabaseAdmin.rpc(
@@ -179,7 +210,23 @@ Deno.serve(async (req) => {
         { _user_id: caller.id, _role: 'dev' }
       );
       if (callerDevErr || !callerIsDev) {
+        await audit('denied', payload.action === 'create' ? null : payload.user_id, {
+          reason: 'dev_required',
+        });
         return jsonRes(corsHeaders, { error: 'Apenas devs podem gerenciar contas Dev' }, 403);
+      }
+    } else if (requiresAdmin && payload.action !== 'create') {
+      const { data: callerIsAdmin, error: callerAdminErr } = await supabaseAdmin.rpc(
+        'is_admin',
+        { _user_id: caller.id }
+      );
+      if (callerAdminErr || !callerIsAdmin) {
+        await audit('denied', payload.user_id, { reason: 'admin_required' });
+        return jsonRes(
+          corsHeaders,
+          { error: 'Apenas administradores podem gerenciar contas de administrador' },
+          403,
+        );
       }
     }
 
@@ -202,6 +249,7 @@ Deno.serve(async (req) => {
           .eq('user_id', newUser.user.id);
       }
 
+      await audit('success', newUser.user?.id ?? null, { role: payload.role ?? 'vendedor' });
       return jsonRes(corsHeaders, { success: true, user_id: newUser.user?.id });
     }
 
@@ -216,6 +264,7 @@ Deno.serve(async (req) => {
       }
 
       await supabaseAdmin.from('profiles').update({ email: payload.new_email }).eq('user_id', payload.user_id);
+      await audit('success', payload.user_id);
       return jsonRes(corsHeaders, { success: true });
     }
 
@@ -228,6 +277,7 @@ Deno.serve(async (req) => {
       if (updateError) {
         return jsonRes(corsHeaders, { error: updateError.message }, 400);
       }
+      await audit('success', payload.user_id);
 
       return jsonRes(corsHeaders, { success: true });
     }
@@ -328,6 +378,10 @@ Deno.serve(async (req) => {
         }
       }
 
+      await audit('success', payload.user_id, {
+        fields: Object.keys(updates),
+        ...(payload.is_active !== undefined && { is_active: payload.is_active }),
+      });
       return jsonRes(corsHeaders, { success: true, sessions_revoked: sessionsRevoked });
     }
 
@@ -341,6 +395,7 @@ Deno.serve(async (req) => {
       if (deleteError) {
         return jsonRes(corsHeaders, { error: deleteError.message }, 400);
       }
+      await audit('success', payload.user_id);
 
       return jsonRes(corsHeaders, { success: true });
     }

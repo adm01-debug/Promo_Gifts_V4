@@ -21,3 +21,10 @@ export const createRoleSchema = z.enum([
 ]);
 
 export type CreateRole = z.infer<typeof createRoleSchema>;
+
+/** Papéis que `public.is_admin()` aceita: conta com um deles só é gerida por quem também é admin. */
+const ADMIN_ROLES = ['dev', 'admin', 'manager'];
+
+export function isAdminAccount(roles: readonly string[]): boolean {
+  return roles.some((role) => ADMIN_ROLES.includes(role));
+}
