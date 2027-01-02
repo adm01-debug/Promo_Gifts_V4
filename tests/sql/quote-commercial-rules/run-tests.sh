@@ -25,6 +25,23 @@ sql < "${root}/fixture.sql"
 sql -1 < "${migration}"
 sql -1 < "${migration}"   # reaplicavel
 sql < "${root}/checks.sql" >/dev/null
+# com parametro alterado (checks.sql): o desfazer mantem a tabela e os valores
+params="select concat_ws('|', default_discount_percent, min_order_value, min_order_mode) from public.quote_commercial_rules"
+antes="$(sql -At -c "${params}")"
+sql -1 < "${rollback}"
+sql -1 < "${rollback}"
+[[ "$(sql -At -c "${params}")" == "${antes}" ]] \
+  || { echo "rollback perdeu parametro alterado" >&2; exit 1; }
+[[ "$(sql -At -c "select not has_column_privilege('authenticated', 'public.quote_commercial_rules', 'min_order_mode', 'update')
+  and (select max_discount_percent from public.seller_discount_limits
+        where user_id = '00000000-0000-0000-0000-00000000000a') = 0")" == "t" ]] \
+  || { echo "rollback incompleto com parametro alterado" >&2; exit 1; }
+sql -1 < "${migration}"
+[[ "$(sql -At -c "${params}")" == "${antes}" ]] \
+  || { echo "reaplicacao perdeu parametro alterado" >&2; exit 1; }
+# com os valores iniciais: a tabela sai
+sql -c "update public.quote_commercial_rules
+  set default_discount_percent = 10, min_order_value = 3500, min_order_mode = 'avisar'"
 sql -1 < "${rollback}"
 sql -1 < "${rollback}"
 [[ "$(sql -At -c "select to_regclass('public.quote_commercial_rules') is null

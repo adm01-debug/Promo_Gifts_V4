@@ -1,9 +1,8 @@
 -- Rollback de 20270103100000_regras_comerciais_do_orcamento.sql
--- Devolve o banco ao estado anterior: sem a tabela de parametros, sem os gatilhos de
--- validade/pedido minimo e sem o aviso de margem. O que a migration fez em DADOS
--- (approval_required_above = null onde era 10; uses_default = true nos limites 0%
--- automaticos) nao e reversivel sem inventar informacao: a linha original so existe
--- em quote_commercial_rules_historico/auditoria. Nada aqui apaga linha de negocio.
+-- Devolve o comportamento anterior: sem os gatilhos de validade/pedido minimo, sem o aviso de
+-- margem e com os limites automaticos de volta a 0%. Parametro alterado pela gestao fica: a
+-- tabela so sai se ainda estiver com os valores iniciais. Nao volta: approval_required_above =
+-- null onde era 10 (nada marca quais linhas eram). Nada aqui apaga linha de negocio.
 
 begin;
 
@@ -47,16 +46,46 @@ BEGIN
 END;
 $function$;
 
+-- quem estava em 0% automatico volta a 0% antes de sumir a marca uses_default
+do $rb$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'seller_discount_limits'
+                and column_name = 'uses_default') then
+    update public.seller_discount_limits
+       set max_discount_percent = 0
+     where uses_default
+       and notes like 'Limite criado automaticamente quando user virou vendedor (A1-2)%';
+  end if;
+end;
+$rb$;
+
 alter table public.seller_discount_limits
   drop column if exists uses_default;
 
 alter table public.seller_discount_limits
   alter column approval_required_above set default 10;
 
--- 4) a tabela de parametros ---------------------------------------------------
-drop trigger if exists trg_audit_quote_commercial_rules on public.quote_commercial_rules;
-drop trigger if exists trg_quote_commercial_rules_stamp on public.quote_commercial_rules;
-drop table if exists public.quote_commercial_rules;
-drop function if exists public.fn_quote_commercial_rules_stamp();
+-- 4) a tabela de parametros: so sai se ninguem alterou os valores iniciais ---
+do $rb$
+declare
+  v_alterado boolean;
+begin
+  if to_regclass('public.quote_commercial_rules') is not null then
+    lock table public.quote_commercial_rules in access exclusive mode;
+    execute 'select exists (select 1 from public.quote_commercial_rules
+              where (default_discount_percent, min_order_value, min_order_mode)
+                    is distinct from (10, 3500, ''avisar''))' into v_alterado;
+    if v_alterado then
+      raise notice 'quote_commercial_rules mantida: ha parametro alterado pela gestao';
+      revoke update (default_discount_percent, min_order_value, min_order_mode)
+        on public.quote_commercial_rules from authenticated;
+      return;
+    end if;
+    drop table public.quote_commercial_rules;
+  end if;
+  drop function if exists public.fn_quote_commercial_rules_stamp();
+end;
+$rb$;
 
 commit;
