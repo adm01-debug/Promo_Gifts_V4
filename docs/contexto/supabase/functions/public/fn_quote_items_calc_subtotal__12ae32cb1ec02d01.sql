@@ -1,11 +1,13 @@
 CREATE OR REPLACE FUNCTION public.fn_quote_items_calc_subtotal()
  RETURNS trigger
  LANGUAGE plpgsql
- SET search_path TO 'pg_catalog', 'public'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
-BEGIN
-  NEW.subtotal := COALESCE(NEW.quantity, 0) * COALESCE(NEW.unit_price, 0)
-                + COALESCE(NEW.personalization_cost, 0)
-                - COALESCE(NEW.discount_amount, 0);
-  RETURN NEW;
-END $function$
+declare
+  _bruto numeric;
+begin
+  _bruto := coalesce(new.quantity, 0) * coalesce(new.unit_price, 0) + coalesce(new.personalization_cost, 0);
+  new.subtotal := greatest(0, _bruto - public.fn_quote_desconto_da_linha(_bruto, new.discount_percentage, new.discount_amount));
+  return new;
+end;
+$function$

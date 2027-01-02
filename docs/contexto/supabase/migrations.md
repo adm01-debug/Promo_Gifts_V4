@@ -3498,3 +3498,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270104090000 | [envio_sem_contato_fica_visivel](migrations/20270104090000_envio_sem_contato_fica_visivel.sql) | 10 |
 | 20270104152000 | [prata_leitura_so_supervisor](migrations/20270104152000_prata_leitura_so_supervisor.sql) | 5 |
 | 20270105140000 | [orcamento_contato_e_validade](migrations/20270105140000_orcamento_contato_e_validade.sql) | 8 |
+| 20270105150000 | [desconto_do_item_no_total](migrations/20270105150000_desconto_do_item_no_total.sql) | 10 |

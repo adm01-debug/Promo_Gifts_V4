@@ -7,11 +7,11 @@ AS $function$
   with fator as (
     select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f
   ), linhas as (
-    -- mesma conta do gatilho do item (fn_quote_items_calc_subtotal): o desconto do percentual e sobre a linha
-    -- inteira (produto + gravacao), o desconto em valor e o campo discount_amount; nao existe desconto negativo
-    select case when coalesce(i.discount_percentage, 0) > 0
-                then round(i.linha_bruto * least(100, greatest(0, i.discount_percentage)) / 100.0, 2)
-                else greatest(0, coalesce(i.discount_amount, 0)) end as desconto_real,
+    -- subtotal_real = valor antes de qualquer desconto (base do limite do vendedor);
+    -- subtotal_apresentado = o que o cliente paga pela linha, ja sem o desconto do item (como a tela)
+    select public.fn_quote_desconto_da_linha(i.linha_bruto, i.discount_percentage, i.discount_amount) as desconto_real,
+           i.discount_percentage as pct,
+           i.discount_amount as valor,
            i.linha_bruto as produto_real,
            i.quantity * round(i.unit_price * fator.f, 2)
              + coalesce((select round(sum(round(p.total_cost * fator.f, 2)), 2)
@@ -24,11 +24,15 @@ AS $function$
          where i.quote_id = _quote_id
       ) i
      cross join fator
+  ), descontadas as (
+    select produto_real, produto, desconto_real,
+           public.fn_quote_desconto_da_linha(produto, pct, valor) as desconto_apresentado
+      from linhas
   )
   select count(*),
          round(coalesce(sum(produto_real), 0), 2),
-         round(coalesce(sum(produto), 0), 2),
+         round(coalesce(sum(produto - desconto_apresentado), 0), 2),
          round(coalesce(sum(desconto_real), 0), 2),
-         round(coalesce(sum(round(desconto_real * fator.f, 2)), 0), 2)
-    from linhas cross join fator;
+         round(coalesce(sum(desconto_apresentado), 0), 2)
+    from descontadas;
 $function$

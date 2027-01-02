@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 04:19 UTC
+
+- **functions** adicionado (1): `public.fn_quote_desconto_da_linha(_bruto numeric, _pct numeric, _valor numeric)`
+- **functions** alterado (3): `public.fn_quote_items_calc_subtotal()`, `public.fn_quote_recalcular_totais(_quote_id uuid)`, `public.fn_quote_somar_itens(_quote_id uuid, _acrescimo numeric)`
+- **migrations** adicionado (1): `20270105150000_desconto_do_item_no_total`
+- **triggers** alterado (1): `public.quote_items.trg_quote_items_calc_subtotal`
+
 ## 2027-01-02 03:19 UTC
 
 - **functions** alterado (5): `public.enviar_orcamento_ao_cliente(p_quote_id uuid, p_canais text[], p_cadencia_id text, p_cadencia_nome text, p_validade date, p_simular boolean)`, `public.fn_quote_items_calc_subtotal()`, `public.fn_quote_somar_itens(_quote_id uuid, _acrescimo numeric)`, `public.fn_quotes_max_validity()`, `public.registrar_envio_orcamento(p_quote_id uuid, p_canal text)`

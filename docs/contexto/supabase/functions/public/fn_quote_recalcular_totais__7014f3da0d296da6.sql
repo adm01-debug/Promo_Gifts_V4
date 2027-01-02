@@ -16,9 +16,10 @@ declare
   _esperado   numeric(12,2);
   _linha      record;
   _bruto      numeric(12,2);
-  _desc       numeric(12,2);
 begin
-  select * into _q from public.quotes where id = _quote_id;
+  -- trava a linha do orcamento: duas gravacoes simultaneas recalculam uma de cada vez, com as linhas ja gravadas
+  -- ("no key": nao disputa com a chave estrangeira de quem esta inserindo item)
+  select * into _q from public.quotes where id = _quote_id for no key update;
   -- orcamento fechado com a conta certa fica como esta; fechado com total de antes e refeito (aprovou junto
   -- com a mudanca do item); o resto e sempre recalculado
   if not found then
@@ -56,10 +57,7 @@ begin
      group by i.id
   loop
     _bruto := coalesce(_linha.quantity, 0) * coalesce(_linha.unit_price, 0) + coalesce(_linha.gravacao, _linha.personalization_cost, 0);
-    _desc  := case when coalesce(_linha.discount_percentage, 0) > 0
-                   then round(_bruto * least(100, greatest(0, _linha.discount_percentage)) / 100.0, 2)
-                   else greatest(0, coalesce(_linha.discount_amount, 0)) end;
-    _soma_item := greatest(0, round(_bruto - _desc, 2));
+    _soma_item := greatest(0, _bruto) - public.fn_quote_desconto_da_linha(_bruto, _linha.discount_percentage, _linha.discount_amount);
     if _linha.subtotal is distinct from _soma_item then
       update public.quote_items set subtotal = _soma_item where id = _linha.id;
     end if;

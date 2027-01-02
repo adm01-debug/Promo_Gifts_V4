@@ -195007,6 +195007,45 @@
         "volatility": "volatile"
       },
       {
+        "args": "_bruto numeric, _pct numeric, _valor numeric",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.fn_quote_items_calc_subtotal",
+            "public.fn_quote_recalcular_totais",
+            "public.fn_quote_somar_itens"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Desconto em reais de uma linha de orcamento. Unico ponto de arredondamento do desconto do item.",
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "683fa11427713c2e",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_quote_desconto_da_linha",
+        "owner": "postgres",
+        "returns": "numeric",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -195062,10 +195101,10 @@
         },
         "comment": "Calcula subtotal: (quantity*unit_price) + personalization_cost - discount_amount. Resolve bug do hook que não envia subtotal.",
         "config": [
-          "search_path=pg_catalog, public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "46cf624bb7490b87",
+        "definition_sha": "b5614a9c234cb118",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -195142,7 +195181,7 @@
           "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "abc7b99b0427eeec",
+        "definition_sha": "ac0a8c9acd91ffbb",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -195186,7 +195225,7 @@
           "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "dcc1ede5f8b88173",
+        "definition_sha": "022ed4ba3177cae1",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -291470,6 +291509,12 @@
         "statements": 8,
         "statements_sha": "6e73cddf6ee58d66",
         "version": "20270105140000"
+      },
+      {
+        "name": "desconto_do_item_no_total",
+        "statements": 10,
+        "statements_sha": "6d6ec3379963163d",
+        "version": "20270105150000"
       }
     ],
     "policies": [
@@ -321171,7 +321216,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_quote_items_calc_subtotal BEFORE INSERT OR UPDATE OF quantity, unit_price, personalization_cost, discount_amount ON quote_items FOR EACH ROW EXECUTE FUNCTION fn_quote_items_calc_subtotal()",
+        "definition": "CREATE TRIGGER trg_quote_items_calc_subtotal BEFORE INSERT OR UPDATE OF quantity, unit_price, personalization_cost, discount_amount, discount_percentage ON quote_items FOR EACH ROW EXECUTE FUNCTION fn_quote_items_calc_subtotal()",
         "events": "INSERT OR UPDATE",
         "function": "public.fn_quote_items_calc_subtotal",
         "level": "ROW",
