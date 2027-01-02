@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { X, Crown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useComparisonScore } from '@/hooks/comparison';
+import { formatProductPrice } from '@/lib/format';
 
 interface Props {
   products: Product[];
@@ -73,7 +74,9 @@ export function ComparisonMobileView({
           </button>
         );
       case 'price':
-        return <span className="text-sm font-bold text-primary">{formatCurrency(p.price)}</span>;
+        return (
+          <span className="text-sm font-bold text-primary">{formatProductPrice(p.price)}</span>
+        );
       case 'minQty':
         return <span className="text-xs">{p.minQuantity ?? 0} un.</span>;
       case 'stock':

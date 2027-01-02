@@ -44,6 +44,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { exportToExcel } from '@/utils/excelExport';
+import { formatProductPrice } from '@/lib/format';
 
 interface SupplierComparisonModalProps {
   product?: Product | null;
@@ -703,11 +704,11 @@ function ComparisonRow({
                 isLowestPrice ? 'text-success' : 'text-foreground',
               )}
             >
-              {formatCurrency(p.price)}
+              {formatProductPrice(p.price)}
             </span>
           </div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
-            Ticket: {formatCurrency(p.price * p.minQuantity)}
+            Ticket: {formatProductPrice(p.price * p.minQuantity)}
           </span>
         </div>
       </TableCell>
@@ -834,7 +835,7 @@ function ComparisonCard({
             Preço Unitário
           </p>
           <div className="flex flex-col">
-            <span className="text-xl font-black tabular-nums">{formatCurrency(p.price)}</span>
+            <span className="text-xl font-black tabular-nums">{formatProductPrice(p.price)}</span>
             {!isBase && (
               <span
                 className={cn(

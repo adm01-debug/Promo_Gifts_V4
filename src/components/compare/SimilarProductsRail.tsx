@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Product } from '@/types/product-catalog';
+import { formatProductPrice } from '@/lib/format';
 
 interface Props {
   products: Product[];
@@ -70,7 +71,9 @@ export function SimilarProductsRail({ products, formatCurrency }: Props) {
               />
             </div>
             <p className="line-clamp-2 text-xs font-medium">{p.name}</p>
-            <p className="text-sm font-bold tabular-nums text-primary">{formatCurrency(p.price)}</p>
+            <p className="text-sm font-bold tabular-nums text-primary">
+              {formatProductPrice(p.price)}
+            </p>
             <Button
               size="sm"
               variant={isInCompare(p.id) ? 'secondary' : 'outline'}

@@ -11,6 +11,7 @@ import type { Product } from '@/types/product-catalog';
 import { getCdnUrl } from '@/utils/image-utils';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { getProxiedImageUrl } from '@/utils/imageProxy';
+import { formatProductPrice } from '@/lib/format';
 
 interface SimilarProductsProps {
   currentProduct: Product;
@@ -78,10 +79,7 @@ const SimilarProductCard = forwardRef<
         </h4>
         <div className="flex items-center justify-between gap-2 pt-0.5">
           <span className="truncate font-display text-sm font-bold text-foreground xl:text-base">
-            R${' '}
-            {item.price !== null && item.price !== undefined
-              ? item.price.toFixed(2).replace('.', ',')
-              : '—'}
+            {formatProductPrice(item.price)}
           </span>
           {item.colors_count && item.colors_count > 0 && (
             <span className="shrink-0 text-[10px] text-muted-foreground xl:text-xs">
