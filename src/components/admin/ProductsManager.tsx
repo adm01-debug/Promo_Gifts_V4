@@ -45,6 +45,7 @@ import { cn } from '@/lib/utils';
 import { m as motion } from 'framer-motion';
 import { ProductFiltersBar } from './products/ProductFiltersBar';
 import { useProductsManager } from './products/useProductsManager';
+import { formatProductPrice } from '@/lib/format';
 
 export function ProductsManager() {
   const s = useProductsManager();
@@ -116,7 +117,7 @@ export function ProductsManager() {
           },
           {
             label: 'Preço Médio',
-            value: `R$ ${s.stats.avgPrice.toFixed(0)}`,
+            value: s.stats.avgPrice > 0 ? `R$ ${s.stats.avgPrice.toFixed(0)}` : '—',
             valueClass: '',
             icon: <span className="text-sm font-bold text-primary">$</span>,
             iconBg: 'bg-primary/10',
@@ -359,7 +360,7 @@ export function ProductsManager() {
                         </TableCell>
                         <TableCell className="text-right">
                           <span className="text-sm font-semibold tabular-nums">
-                            R$ {product.price?.toFixed(2) ?? '—'}
+                            {formatProductPrice(product.price)}
                           </span>
                         </TableCell>
                         <TableCell className="text-center">

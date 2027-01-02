@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Search, Package, X } from 'lucide-react';
 import { formatCurrency } from './utils';
+import { formatProductPrice } from '@/lib/format';
 import { TruncatedTooltip } from '@/components/ui/truncated-tooltip';
 import type { Product } from './types';
 
@@ -52,7 +53,9 @@ export function ProductSearch({ onSelect, selectedProduct }: ProductSearchProps)
                   alt={selectedProduct.name}
                   className="h-full w-full object-cover"
                   loading="lazy"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/placeholder.svg'; }}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = '/placeholder.svg';
+                  }}
                 />
               ) : (
                 <Package className="h-6 w-6 text-muted-foreground" />
@@ -126,7 +129,9 @@ export function ProductSearch({ onSelect, selectedProduct }: ProductSearchProps)
                       alt={product.name}
                       className="h-full w-full object-cover"
                       loading="lazy"
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/placeholder.svg'; }}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = '/placeholder.svg';
+                      }}
                     />
                   ) : (
                     <Package className="h-5 w-5 text-muted-foreground" />
@@ -135,7 +140,7 @@ export function ProductSearch({ onSelect, selectedProduct }: ProductSearchProps)
                 <div className="min-w-0 flex-1">
                   <TruncatedTooltip className="font-medium">{product.name}</TruncatedTooltip>
                   <p className="text-xs text-muted-foreground">
-                    {product.sku} • {formatCurrency(product.price)}
+                    {product.sku} • {formatProductPrice(product.price, formatCurrency)}
                   </p>
                 </div>
               </button>
