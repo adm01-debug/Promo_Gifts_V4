@@ -131,15 +131,17 @@ $volta_preco$;
 DO $volta_autoblock$
 DECLARE
   v_def text;
-  v_old text := '    ON CONFLICT (ip_address, list_type) DO UPDATE
+  v_novo text := '    )
+    ON CONFLICT (ip_address, list_type) DO UPDATE
       SET reason = EXCLUDED.reason,
           expires_at = EXCLUDED.expires_at,
           created_by = EXCLUDED.created_by;';
+  v_antigo text := '    );';
 BEGIN
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.auto_block_extreme_offenders()'::regprocedure;
   IF v_def IS NULL THEN RETURN; END IF;
-  IF length(v_def) - length(replace(v_def, v_old, '')) = length(v_old) THEN
-    v_def := replace(v_def, E'\n' || v_old, '');
+  IF length(v_def) - length(replace(v_def, v_novo, '')) = length(v_novo) THEN
+    v_def := replace(v_def, v_novo, v_antigo);
     UPDATE pg_proc SET prosrc = v_def WHERE oid = 'public.auto_block_extreme_offenders()'::regprocedure;
   END IF;
 END
@@ -149,19 +151,19 @@ DO $volta_estoque$
 DECLARE
   v_def text;
 BEGIN
-  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
+  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
   IF v_def IS NOT NULL THEN
-    v_def := replace(v_def, 'THEN ''Nenhuma mudança de saldo da '' || v_nome || '' chegou até agora.''', 'THEN ''Nenhum estoque da '' || v_nome || '' chegou até agora.''');
+    v_def := replace(v_def, 'THEN ''Nenhuma mudança de saldo da '' || v_nome || '' registrada até agora.''', 'THEN ''Nenhum estoque da '' || v_nome || '' chegou até agora.''');
     v_def := replace(v_def, 'ELSE ''A última mudança de saldo da '' || v_nome || '' foi em '' || v_quando || '' (há '' || v_atraso_h::text || '' h).''', 'ELSE ''O último estoque da '' || v_nome || '' chegou em '' || v_quando || '' (há '' || v_atraso_h::text || '' h).''');
     v_def := replace(v_def, 'costuma mudar uma vez por dia', 'costuma chegar uma vez por dia');
     v_def := replace(v_def, 'estoque da % sem mudança de saldo desde %', 'estoque da % sem chegar desde %');
     v_def := replace(v_def, '''O estoque da '' || v_nome || '' voltou a mudar (última mudança em ''', '''O estoque da '' || v_nome || '' voltou a chegar (último em ''');
-    UPDATE pg_proc SET prosrc = v_def WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
+    UPDATE pg_proc SET prosrc = v_def WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
   END IF;
 
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_spot_parado(numeric)'::regprocedure;
   IF v_def IS NOT NULL THEN
-    v_def := replace(v_def, 'THEN ''Nenhuma mudanca de saldo da SPOT chegou ate agora.''', 'THEN ''Nenhum estoque da SPOT chegou ate agora.''');
+    v_def := replace(v_def, 'THEN ''Nenhuma mudanca de saldo da SPOT registrada ate agora.''', 'THEN ''Nenhum estoque da SPOT chegou ate agora.''');
     v_def := replace(v_def, 'ELSE ''A ultima mudanca de saldo da SPOT foi em '' || v_quando || '' (ha '' || v_atraso_h::text || '' h).''', 'ELSE ''O ultimo estoque da SPOT chegou em '' || v_quando || '' (ha '' || v_atraso_h::text || '' h).''');
     v_def := replace(v_def, 'estoque da SPOT sem mudanca de saldo desde %', 'estoque da SPOT sem chegar desde %');
     v_def := replace(v_def, '''O estoque da SPOT voltou a mudar (ultima mudanca em ''', '''O estoque da SPOT voltou a chegar (ultimo em ''');

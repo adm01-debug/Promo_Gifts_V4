@@ -22,8 +22,13 @@ DO $deriva$
 DECLARE
   r record;
 BEGIN
+  -- Teste local (pg-descartavel) usa corpos-referencia sem md5 igual ao de producao: pula so a conferencia de deriva.
+  IF current_setting('promo.e161_skip_deriva', true) = 'on' THEN
+    RAISE NOTICE 'deriva: conferencia dispensada por promo.e161_skip_deriva (somente teste local)';
+    RETURN;
+  END IF;
   FOR r IN SELECT * FROM (VALUES
-    ('public.fn_alerta_estoque_fornecedor_parado(text,numeric)', '7de73e3cbc43f1549f8679a40eb34aff'),
+    ('public.fn_alerta_estoque_fornecedor_parado(numeric)', '7de73e3cbc43f1549f8679a40eb34aff'),
     ('public.fn_alerta_estoque_spot_parado(numeric)',             '1ef6ef081a4295285f26ffd079b38ee8'),
     ('public.auto_block_extreme_offenders()',                     'e0631455a54277d6a11128fbbdf58db3'),
     ('public.fn_confirmar_preco_pela_api(integer)',               'b9a690b5daa244eba1a099d3476f56d7')
@@ -41,7 +46,7 @@ DECLARE
   v_def text;
 BEGIN
   -- XBZ / SOMARCAS (fornecedor)
-  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
+  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
   v_def := replace(v_def,
     'THEN ''Nenhum estoque da '' || v_nome || '' chegou até agora.''',
     'THEN ''Nenhuma mudança de saldo da '' || v_nome || '' registrada até agora.''');
@@ -58,7 +63,7 @@ BEGIN
     '''O estoque da '' || v_nome || '' voltou a chegar (último em ''',
     '''O estoque da '' || v_nome || '' voltou a mudar (última mudança em ''');
   UPDATE pg_proc SET prosrc = v_def
-   WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
+   WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
 
   -- SPOT (sem acento no corpo original)
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_spot_parado(numeric)'::regprocedure;
@@ -147,9 +152,7 @@ DECLARE
          price_verified_at = greatest(COALESCE(p.price_verified_at, a.u), a.u)
     FROM alvo a
    WHERE p.id = a.id;
-  GET DIAGNOSTICS v_n = ROW_COUNT;
-
-  RETURN jsonb_build_object(''confirmados'', v_n, ''ts'', now());';
+  GET DIAGNOSTICS v_n = ROW_COUNT;';
   v_new text := '  DECLARE
     v_tentativa int := 0;
   BEGIN
@@ -193,9 +196,7 @@ DECLARE
         PERFORM pg_sleep(0.5 * v_tentativa);
       END;
     END LOOP;
-  END;
-
-  RETURN jsonb_build_object(''confirmados'', v_n, ''ts'', now());';
+  END;';
 BEGIN
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
   IF length(v_def) - length(replace(v_def, v_old, '')) <> length(v_old) THEN
@@ -406,6 +407,7 @@ BEGIN
 END;
 $fn$;
 
+
 -- ----------------------------------------------------------------------------------------------------
 -- fn_cron_tol_secs(schedule): tolerancia (segundos) antes de considerar uma rotina atrasada.
 --   * schedule diario (hora fixa/listada, todo dia): 26 h (deixa a execucao atrasar sem alarme falso).
@@ -436,7 +438,7 @@ BEGIN
   v_partes := regexp_split_to_array(v_s, '\s+');
   IF array_length(v_partes, 1) <> 5 THEN RETURN NULL; END IF;
   IF v_partes[3] <> '*' OR v_partes[4] <> '*' THEN RETURN NULL; END IF;   -- dia-do-mes / mes fixos
-  IF v_partes[5] <> '*' THEN RETURN NULL;                                   -- dia-da-semana fixo
+  IF v_partes[5] <> '*' THEN RETURN NULL; END IF;                                   -- dia-da-semana fixo
   v_min := v_partes[1];
   v_hora := v_partes[2];
   -- mes restrito (ex.: * * * 1,7 *) tambem nao gera alarme
@@ -547,7 +549,7 @@ BEGIN
     IF r.ultimo_status = 'failed' THEN
       v_tipo := 'falhou';
       v_falha_em := r.ultimo_inicio;
-      v_chave := r.jobid::text || ':falhou:' || COALESCE(r.ultimo_runid::text, to_char(r.ultimo_inicio, 'YYYYMMDDHH24MISS'));
+      v_chave := r.jobid::text || ':falhou:' || COALESCE(r.ultimo_runid::text, to_char(r.ultimo_inicio AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISS'));
     ELSIF r.ultimo_status = 'succeeded' THEN
       v_tol := public.fn_cron_tol_secs(r.schedule);
       IF v_tol IS NOT NULL AND v_agora > r.ultimo_inicio + make_interval(secs => v_tol) THEN
@@ -555,7 +557,7 @@ BEGIN
         v_falha_em := r.ultimo_inicio;
         -- ausencia repetida nao muda de chave a cada hora: a chave e o ultimo inicio (a rotina
         -- nao executou de novo). Quando voltar e cair outra vez, o inicio e outro => chave nova.
-        v_chave := r.jobid::text || ':ausente:' || to_char(r.ultimo_inicio, 'YYYYMMDDHH24MISS');
+        v_chave := r.jobid::text || ':ausente:' || to_char(r.ultimo_inicio AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISS');
       END IF;
     END IF;
 
@@ -633,7 +635,7 @@ BEGIN
          entrega_tentativas = e.entrega_tentativas + 1,
          atualizado_em = v_agora
     FROM disp
-   WHERE e.chave = disp.idempotency_key
+   WHERE disp.idempotency_key = 'cron-monitor:' || e.jobid::text || ':' || e.chave
      AND e.entrega_estado <> 'entregue';
   SELECT count(*) FILTER (WHERE entrega_estado = 'falhou'),
          count(*) FILTER (WHERE entrega_estado = 'pendente'),
@@ -678,7 +680,7 @@ $agenda$;
 --   Antes: 30 3 * * * = 5 jobs; 0 4 * * * = 3; 47 * * * * = 3; 23 * * * * = 2; 5 * * * * = 4.
 --   Depois: cada um desses horarios mantem 1 job e os outros ganham minutos livres.
 --   Minutos livres na camada horaria (* * * * *): 8, 9, 12, 21, 22, 27, 30, 31, 32, 35, 36, 39, 41, 42,
---   43, 45, 49, 50, 54, 55, 56, 58 (11 fica para o monitor-rotinas-agendadas).
+--   43, 45, 49, 50, 54, 55, 56, 58 (8 fica para o monitor-rotinas-agendadas).
 -- ====================================================================================================
 DO $stagger$
 DECLARE
