@@ -21,6 +21,7 @@ import {
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useAdminKitTemplates } from '@/hooks/admin';
+import { FeaturedKitsPanel } from '@/components/admin/kit-templates/FeaturedKitsPanel';
 import type { KitTemplateRow } from '@/hooks/kit-builder';
 import { formatCurrency } from '@/lib/kit-builder';
 import { cn } from '@/lib/utils';
@@ -134,8 +135,10 @@ export default function KitTemplatesAdminPage() {
           </Button>
         </div>
 
+        <FeaturedKitsPanel templates={templates} />
+
         <Input
-        aria-label="Buscar template"
+          aria-label="Buscar template"
           placeholder="Buscar template…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
