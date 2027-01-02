@@ -13897,20 +13897,8 @@
       "sha256": "8c123c0a7574793bb9cd3846f86f9f404b6208e9b8d84be7bfa13de190c5ecd7"
     },
     {
-      "name": "20270103100000_regras_comerciais_do_orcamento.sql",
-      "sha256": "0491f5c2c5f33085c9d66b87c0d2846b586f8801ed9cab271f1aae45d6d4c2b0"
-    },
-    {
-      "name": "20270103110000_envio_orcamento_com_cadencia.sql",
-      "sha256": "d167b4c5e4a91b97dd78399b760316f3e9c3036f977b9e04b2b79d8632d5d98d"
-    },
-    {
       "name": "20270103120000_mfa_pendencias_legivel_pela_tela.sql",
       "sha256": "0821115134565076b7f69a48d1d74e77a05f7053010bfb77aad526782e3acf4c"
-    },
-    {
-      "name": "20270103121000_category_external_aliases.sql",
-      "sha256": "c6860958c4da31e8100b19e11a6385633a8321be8effdcd29934a1ed0061c8f7"
     }
   ]
 }
