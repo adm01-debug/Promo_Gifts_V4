@@ -1697,6 +1697,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261227000000` | `db273ae38510fb9fba528c443bdf5aab3113fae83c2ce8dbcb98fcef68588ca4` | — | Supabase CLI (db push) pelo agente copilot antes do fluxo E15 | E15-retroativo | 2026-12-27 | lifecycle de estagio do CRM confirmado por pg_catalog em produção (leitura, 2026-12-22) | aplicada em produção — recibo retroativo |
 | `20270102151000` | `5c1114cef185424ce65e9f093a00f836e62aebe1773d30af3083f92b9fdf93c3` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @claude/joaquim-x) | E15 | 2026-12-30 19:40:27 UTC | job post-check da run 52825413449 confirmou a version no ledger | aplicada |
 | `20270105150000` | `ecd397cae5a6c87e61a5727170bff61fbeaa47b67b19c399831c10af5dcdeb83` | — | claude | E15 | 2027-01-02 | banco de ensaio: aplicar, repetir, desfazer e reaplicar identicos; precoServidor.db 11/11 | pendente — aplicar via db-apply-migration.yml (version=20270105150000), depois da 20270103130000 |
+| `20270102160000` | `8c123c0a7574793bb9cd3846f86f9f404b6208e9b8d84be7bfa13de190c5ecd7` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug (dono, 02/01/2027)) | E15 | 2027-01-02 10:37:00 UTC | job post-check da run 53285507908 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 ### 2026-12-10 — versões lidas direto do ledger de produção (fora do workflow E15)
