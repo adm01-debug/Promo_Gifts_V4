@@ -68,7 +68,6 @@ BEGIN
   RETURN NEW;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.set_category_external_aliases_updated_at() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS category_external_aliases_set_updated_at ON public.category_external_aliases;
 CREATE TRIGGER category_external_aliases_set_updated_at

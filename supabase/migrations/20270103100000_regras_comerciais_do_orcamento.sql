@@ -194,10 +194,6 @@ declare
   v_entrou  boolean := true;
 begin
   if tg_op = 'UPDATE' then
-    -- limpar a data de proposta enviada e vigente mantem a validade ja enviada
-    if new.valid_until is null and old.sent_at is not null and old.valid_until >= v_hoje then
-      new.valid_until := old.valid_until;
-    end if;
     v_mudou  := new.valid_until is distinct from old.valid_until;
     v_entrou := new.status is distinct from old.status;
   end if;
