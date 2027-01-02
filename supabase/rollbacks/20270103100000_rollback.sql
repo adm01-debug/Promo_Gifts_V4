@@ -18,7 +18,14 @@ drop function if exists public.fn_quotes_max_validity();
 drop function if exists public.quote_margin_alert(uuid);
 
 -- 3) desconto padrao propagado ------------------------------------------------
-drop trigger if exists trg_propagate_default_discount on public.quote_commercial_rules;
+do $rb$
+begin
+  -- no Supabase, drop trigger if exists falha quando a tabela ja saiu
+  if to_regclass('public.quote_commercial_rules') is not null then
+    drop trigger if exists trg_propagate_default_discount on public.quote_commercial_rules;
+  end if;
+end;
+$rb$;
 drop function if exists public.fn_propagate_default_discount();
 
 drop trigger if exists trg_seller_discount_limit_default on public.seller_discount_limits;
