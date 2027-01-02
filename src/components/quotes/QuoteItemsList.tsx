@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { PriceFreshnessBadge } from '@/components/products/PriceFreshnessBadge';
 import { ProductThumb } from './ProductThumb';
+import { EngravingRatioAlert } from './EngravingRatioAlert';
 import { cn } from '@/lib/utils';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { showUndoToast } from '@/utils/undoToast';
@@ -267,6 +268,7 @@ function QuoteItemRow({
               </span>
             </div>
           </div>
+          <EngravingRatioAlert item={item} className="mt-2" />
         </div>
 
         {/* Personalization content — scrollable area */}

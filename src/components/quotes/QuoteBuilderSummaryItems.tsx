@@ -28,6 +28,7 @@ import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
 import { EngravingBadge } from './EngravingBadge';
+import { EngravingRatioAlert } from './EngravingRatioAlert';
 import { SortableSummaryCard } from './SortableSummaryCard';
 
 interface QuoteBuilderSummaryItemsProps {
@@ -278,8 +279,7 @@ export function QuoteBuilderSummaryItems({
                                           const snapshot = items[idx];
                                           const removedIndex = idx;
                                           removeItem(idx);
-                                          if (activeItemIndex === idx)
-                                            setActiveItemIndex(null);
+                                          if (activeItemIndex === idx) setActiveItemIndex(null);
                                           else if (
                                             activeItemIndex !== null &&
                                             activeItemIndex > idx
@@ -346,10 +346,7 @@ export function QuoteBuilderSummaryItems({
                                   </span>
                                 </div>
                                 {(item.price_updated_at || item.price_confirmed_at) && (
-                                  <div
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="pt-0.5"
-                                  >
+                                  <div onClick={(e) => e.stopPropagation()} className="pt-0.5">
                                     <PriceFreshnessBadge
                                       priceUpdatedAt={item.price_updated_at}
                                       thresholdDays={item.price_freshness_threshold_days}
@@ -359,12 +356,9 @@ export function QuoteBuilderSummaryItems({
                                         confirmItemPrice
                                           ? () => {
                                               confirmItemPrice(idx);
-                                              toast.success(
-                                                'Preço confirmado com fornecedor',
-                                                {
-                                                  description: item.product_name,
-                                                },
-                                              );
+                                              toast.success('Preço confirmado com fornecedor', {
+                                                description: item.product_name,
+                                              });
                                             }
                                           : undefined
                                       }
@@ -431,6 +425,8 @@ export function QuoteBuilderSummaryItems({
                                 </div>
                               </div>
                             )}
+                          {/* Fora do recolhível: o aviso continua visível com o item fechado. */}
+                          <EngravingRatioAlert item={item} className="mx-3 mb-3 w-auto" />
                         </div>
                       )}
                     </SortableSummaryCard>
