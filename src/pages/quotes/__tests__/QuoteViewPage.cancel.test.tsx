@@ -14,7 +14,7 @@ vi.mock('@/services/quoteLifecycleService', () => ({
 }));
 vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: toastError } }));
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as ReactRouterDom from 'react-router-dom';
@@ -67,10 +67,6 @@ vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/components/quotes/QuoteStatusTimeline', () => ({ QuoteStatusTimeline: () => null }));
 vi.mock('@/components/quotes/QuoteConvertToOrderButton', () => ({
   QuoteConvertToOrderButton: () => null,
-}));
-vi.mock('@/components/quotes/QuoteCancelDialog', () => ({
-  QuoteCancelDialog: () => null,
-  QuoteCancelMenuItem: () => null,
 }));
 vi.mock('@/components/quotes/QuoteMobileActionBar', () => ({ QuoteMobileActionBar: () => null }));
 vi.mock('@/components/quotes/QuoteVersionHistory', () => ({ QuoteVersionHistory: () => null }));
