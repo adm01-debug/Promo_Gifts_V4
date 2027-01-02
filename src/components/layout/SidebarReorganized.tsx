@@ -77,6 +77,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
       },
       {
+        icon: SlidersHorizontal,
+        label: 'Regras do orçamento',
+        href: '/regras-orcamento',
+        coordinatorOnly: true,
+        tooltip: 'Ajuste a validade da proposta, o pedido mínimo e o desconto padrão.',
+      },
+      {
         icon: AlarmClock,
         label: 'Follow-ups',
         href: '/orcamentos/follow-ups',
@@ -277,7 +284,9 @@ export const SidebarReorganized = React.memo(
       });
     }, [location.pathname]);
 
-    const { isAdmin, isDev, rolesLoaded } = useAuth();
+    const { isAdmin, isDev, rolesLoaded, roles } = useAuth();
+    // o gestor chega à mesma regra por Limites de Desconto
+    const isCoordinator = !isAdmin && Boolean(roles?.includes('coordenador'));
     const isMobile = useMediaQuery('(max-width: 1023px)');
 
     // BUG-SIDEBAR-ABORT FIX (2026-06-23):
@@ -336,15 +345,21 @@ export const SidebarReorganized = React.memo(
     }, []);
 
     const isItemVisible = useCallback(
-      (item: { href?: string; adminOnly?: boolean; devOnly?: boolean }): boolean => {
+      (item: {
+        href?: string;
+        adminOnly?: boolean;
+        devOnly?: boolean;
+        coordinatorOnly?: boolean;
+      }): boolean => {
         const href = item.href ?? '';
         if (item.devOnly && !isDev) return false;
         if (item.adminOnly && !isAdmin) return false;
+        if (item.coordinatorOnly && !isCoordinator) return false;
         if (href && isDevOnlyPath(href) && !isDev) return false;
         if (href && isAdminOnlyPath(href) && !isAdmin) return false;
         return true;
       },
-      [isDev, isAdmin],
+      [isDev, isAdmin, isCoordinator],
     );
 
     const filteredGroups = useMemo(

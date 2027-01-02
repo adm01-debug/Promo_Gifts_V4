@@ -5,7 +5,6 @@ import {
   CRM_TABLES,
   OWNERSHIP_RULES,
   buildSellerScopedSelect,
-  isRestrictedWriteRole,
   isSellerScopedRole,
   sellerScopeFilter,
   stripInternalRelations,
@@ -166,19 +165,15 @@ describe('crm-db-bridge — escopo de vendedor', () => {
     expect(isSellerScopedRole('supervisor')).toBe(false);
     expect(isSellerScopedRole('admin')).toBe(false);
     expect(isSellerScopedRole('dev')).toBe(false);
-    expect(isRestrictedWriteRole('vendedor')).toBe(true);
-    expect(isRestrictedWriteRole('agente')).toBe(true);
-    expect(isRestrictedWriteRole('coordenador')).toBe(true);
-    expect(isRestrictedWriteRole('supervisor')).toBe(false);
   });
 
-  it('exige AAL2 para mutações e diagnósticos de credenciais', () => {
+  it('recusa escrita e exige AAL2 no diagnóstico de credenciais', () => {
     const source = fs.readFileSync(
       path.resolve(__dirname, '../../supabase/functions/crm-db-bridge/index.ts'),
       'utf8',
     );
     expect(source).toContain('aal: readJwtAal(token)');
-    expect(source).toContain('if (mutatingOperation && auth.aal !== "aal2")');
+    expect(source).toContain('if (!isCrmReadOperation(operation))');
     expect(source).toContain('if (diagOp === "creds_health" && auth.aal !== "aal2")');
   });
 
