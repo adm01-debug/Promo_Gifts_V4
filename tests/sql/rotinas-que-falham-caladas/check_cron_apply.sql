@@ -34,8 +34,8 @@ BEGIN
   PERFORM pg_temp.ok((SELECT count(*) FROM cron.job WHERE schedule = '0 4 * * *') = 1, 'stagger: 0 4 * * * fica com 1 job');
   PERFORM pg_temp.ok((SELECT count(*) FROM cron.job WHERE schedule = '47 * * * *') = 1, 'stagger: 47 * * * * fica com 1 job');
   PERFORM pg_temp.ok((SELECT count(*) FROM cron.job WHERE schedule = '23 * * * *') = 1, 'stagger: 23 * * * * fica com 1 job');
-  PERFORM pg_temp.ok((SELECT count(*) FROM cron.job WHERE schedule = '5 * * * *') = 1, 'stagger: 5 * * * * fica com 1 job');
-  PERFORM pg_temp.ok((SELECT count(*) FROM cron.job) = 12, 'stagger: total de jobs nao muda (11 rotinas + monitor) -> ' || (SELECT count(*) FROM cron.job));
+  PERFORM pg_temp.ok((SELECT count(*) FROM cron.job WHERE schedule = '5 * * * *') = 0, 'stagger: 5 * * * * fica sem o amontoado');
+  PERFORM pg_temp.ok((SELECT count(*) FROM cron.job) = 16, 'stagger: total de jobs nao muda (15 antigos + monitor) -> ' || (SELECT count(*) FROM cron.job));
   PERFORM pg_temp.ok((SELECT count(*) FROM (SELECT schedule FROM cron.job WHERE schedule ~ '^[0-9]+ [0-9]+ \* \* \*$' GROUP BY 1 HAVING count(*) > 1) x) = 0, 'stagger: nenhum horario diario amontoado');
 
   PERFORM pg_temp.ok((SELECT count(*) FROM pg_proc WHERE oid IN ('public.fn_monitor_rotinas_agendadas()'::regprocedure, 'public.fn_cron_tol_secs(text)'::regprocedure, 'public.fn_cron_intervalo(text)'::regprocedure)) = 3, 'objetos: 3 funcoes do monitor');

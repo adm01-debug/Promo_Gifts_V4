@@ -140,17 +140,17 @@ def phase_cron(container: str) -> None:
     preparar()
     conferir(len(agenda_json(container)) == 15, 'seed: 15 jobs antigos agendados -> ' + repr(sorted(agenda_json(container).items())))
 
-    psql(container, MIGRATION, 'CHECK APPLY: OK', {'skip_deriva': True})
-    conferir(len(agenda_json(container)) == 12, 'apos aplicar: 12 jobs (11 rotinas + monitor)')
+    psql(container, MIGRATION, 'CHECK APPLY: OK')
+    conferir(len(agenda_json(container)) == 16, 'apos aplicar: 16 jobs (15 antigos + monitor) -> ' + repr(sorted(agenda_json(container).items())))
     m = sql(container, "select count(*) from cron.job where jobname = 'monitor-rotinas-agendadas';")
     conferir(m == '1', 'monitor agendado uma vez')
     psql(container, HERE / 'check_cron_apply.sql', 'CHECK APPLY: OK')
 
     # idempotencia: reaplicar nao duplica monitor nem jobs e nao quebra
-    psql(container, MIGRATION, 'CHECK APPLY: OK', {'skip_deriva': True})
+    psql(container, MIGRATION, 'CHECK APPLY: OK')
     conferir(sql(container, "select count(*) from cron.job where jobname = 'monitor-rotinas-agendadas';") == '1',
              'reaplicar nao duplica o monitor')
-    conferir(len(agenda_json(container)) == 12, 'reaplicar nao duplica jobs')
+    conferir(len(agenda_json(container)) == 16, 'reaplicar nao duplica jobs')
 
     psql(container, ROLLBACK)
     print('rollback: OK')
@@ -178,7 +178,7 @@ def phase_cron(container: str) -> None:
     conferir('chegou ate agora' in v_spot and 'chegou em' in v_spot and 'sem chegar desde' in v_spot and 'voltou a chegar' in v_spot,
              'rollback desfaz o texto de estoque do SPOT')
 
-    psql(container, MIGRATION, 'CHECK APPLY: OK', {'skip_deriva': True})
+    psql(container, MIGRATION, 'CHECK APPLY: OK')
     psql(container, HERE / 'check_cron_apply.sql', 'CHECK APPLY: OK')
     print('reaplicar: OK')
 

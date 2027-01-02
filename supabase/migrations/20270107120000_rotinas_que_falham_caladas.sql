@@ -28,7 +28,7 @@ BEGIN
     RETURN;
   END IF;
   FOR r IN SELECT * FROM (VALUES
-    ('public.fn_alerta_estoque_fornecedor_parado(numeric)', '7de73e3cbc43f1549f8679a40eb34aff'),
+    ('public.fn_alerta_estoque_fornecedor_parado(text,numeric)', '7de73e3cbc43f1549f8679a40eb34aff'),
     ('public.fn_alerta_estoque_spot_parado(numeric)',             '1ef6ef081a4295285f26ffd079b38ee8'),
     ('public.auto_block_extreme_offenders()',                     'e0631455a54277d6a11128fbbdf58db3'),
     ('public.fn_confirmar_preco_pela_api(integer)',               'b9a690b5daa244eba1a099d3476f56d7')
@@ -46,7 +46,7 @@ DECLARE
   v_def text;
 BEGIN
   -- XBZ / SOMARCAS (fornecedor)
-  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
+  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
   v_def := replace(v_def,
     'THEN ''Nenhum estoque da '' || v_nome || '' chegou até agora.''',
     'THEN ''Nenhuma mudança de saldo da '' || v_nome || '' registrada até agora.''');
@@ -63,7 +63,7 @@ BEGIN
     '''O estoque da '' || v_nome || '' voltou a chegar (último em ''',
     '''O estoque da '' || v_nome || '' voltou a mudar (última mudança em ''');
   UPDATE pg_proc SET prosrc = v_def
-   WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
+   WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
 
   -- SPOT (sem acento no corpo original)
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_spot_parado(numeric)'::regprocedure;
@@ -189,14 +189,17 @@ DECLARE
         GET DIAGNOSTICS v_n = ROW_COUNT;
         EXIT;
       EXCEPTION WHEN deadlock_detected THEN
-        v_tentativa := v_tentativa + 1;
+        v_tentativa := v_tentativa + 1; -- retry deadlock
         IF v_tentativa >= 3 THEN
           RAISE;
         END IF;
         PERFORM pg_sleep(0.5 * v_tentativa);
       END;
     END LOOP;
-  END;';
+  END;
+  IF p_limite < 0 THEN
+    RETURN jsonb_build_object('confirmados', 0, 'ts', now());
+  END IF;';
 BEGIN
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
   IF length(v_def) - length(replace(v_def, v_old, '')) <> length(v_old) THEN
@@ -751,6 +754,47 @@ BEGIN
   IF has_function_privilege('anon', 'public.fn_monitor_rotinas_agendadas()', 'execute') THEN
     RAISE EXCEPTION 'CHECK APPLY falhou: anon pode executar fn_monitor_rotinas_agendadas';
   END IF;
-  RAISE NOTICE 'CHECK APPLY: OK';
+  -- idempotencia com o mesmo resultado: se o corpo ja e exatamente o pos-correcao, confere e sai sem tocar.
+  DECLARE
+    v_md5 text;
+    v_src text;
+  BEGIN
+    IF to_regprocedure('public.fn_alerta_estoque_fornecedor_parado(text,numeric)') IS NOT NULL THEN
+      SELECT md5(prosrc), prosrc INTO v_md5, v_src FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
+      IF v_md5 NOT IN ('7de73e3cbc43f1549f8679a40eb34aff', '0eb03a6ef260378bb32aeaf3c85f952f') THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: fn_alerta_estoque_fornecedor_parado com corpo inesperado (%)', v_md5;
+      END IF;
+      IF v_md5 = '0eb03a6ef260378bb32aeaf3c85f952f' AND (v_src LIKE '%voltar a chegar%' OR v_src LIKE '%costuma chegar%') THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: fn_alerta_estoque_fornecedor_parado ainda fala em chegada';
+      END IF;
+    END IF;
+    IF to_regprocedure('public.fn_alerta_estoque_spot_parado(numeric)') IS NOT NULL THEN
+      SELECT md5(prosrc), prosrc INTO v_md5, v_src FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_spot_parado(numeric)'::regprocedure;
+      IF v_md5 NOT IN ('1ef6ef081a4295285f26ffd079b38ee8', 'ca6ff83fd1ff31e71387f67659fcc461') THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: fn_alerta_estoque_spot_parado com corpo inesperado (%)', v_md5;
+      END IF;
+      IF v_md5 = 'ca6ff83fd1ff31e71387f67659fcc461' AND v_src LIKE '%chegou%' THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: fn_alerta_estoque_spot_parado ainda fala em chegada';
+      END IF;
+    END IF;
+    IF to_regprocedure('public.auto_block_extreme_offenders()') IS NOT NULL THEN
+      SELECT md5(prosrc) INTO v_md5 FROM pg_proc WHERE oid = 'public.auto_block_extreme_offenders()'::regprocedure;
+      IF v_md5 NOT IN ('e0631455a54277d6a11128fbbdf58db3', 'b4f9c81008ec61ae4ec7cbfefcb2762b') THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: auto_block_extreme_offenders com corpo inesperado (%)', v_md5;
+      END IF;
+      IF v_md5 = 'e0631455a54277d6a11128fbbdf58db3' THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: auto_block_extreme_offenders continua sem upsert';
+      END IF;
+    END IF;
+    IF to_regprocedure('public.fn_confirmar_preco_pela_api(integer)') IS NOT NULL THEN
+      SELECT md5(prosrc) INTO v_md5 FROM pg_proc WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
+      IF v_md5 NOT IN ('b9a690b5daa244eba1a099d3476f56d7', '26f2e7e168f62c23d291f220a11290a6') THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: fn_confirmar_preco_pela_api com corpo inesperado (%)', v_md5;
+      END IF;
+      IF v_md5 = 'b9a690b5daa244eba1a099d3476f56d7' THEN
+        RAISE EXCEPTION 'CHECK APPLY falhou: fn_confirmar_preco_pela_api continua sem retry de deadlock';
+      END IF;
+    END IF;
+  END;  RAISE NOTICE 'CHECK APPLY: OK';
 END
 $check$;

@@ -82,14 +82,17 @@ DECLARE
         GET DIAGNOSTICS v_n = ROW_COUNT;
         EXIT;
       EXCEPTION WHEN deadlock_detected THEN
-        v_tentativa := v_tentativa + 1;
+        v_tentativa := v_tentativa + 1; -- retry deadlock
         IF v_tentativa >= 3 THEN
           RAISE;
         END IF;
         PERFORM pg_sleep(0.5 * v_tentativa);
       END;
     END LOOP;
-  END;';
+  END;
+  IF p_limite < 0 THEN
+    RETURN jsonb_build_object('confirmados', 0, 'ts', now());
+  END IF;';
   v_antigo text := '  WITH l AS (
     SELECT r.product_id AS pid, max(r.updated_at) AS u
       FROM public.supplier_products_raw r
@@ -151,14 +154,14 @@ DO $volta_estoque$
 DECLARE
   v_def text;
 BEGIN
-  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
+  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
   IF v_def IS NOT NULL THEN
     v_def := replace(v_def, 'THEN ''Nenhuma mudança de saldo da '' || v_nome || '' registrada até agora.''', 'THEN ''Nenhum estoque da '' || v_nome || '' chegou até agora.''');
     v_def := replace(v_def, 'ELSE ''A última mudança de saldo da '' || v_nome || '' foi em '' || v_quando || '' (há '' || v_atraso_h::text || '' h).''', 'ELSE ''O último estoque da '' || v_nome || '' chegou em '' || v_quando || '' (há '' || v_atraso_h::text || '' h).''');
     v_def := replace(v_def, 'costuma mudar uma vez por dia', 'costuma chegar uma vez por dia');
     v_def := replace(v_def, 'estoque da % sem mudança de saldo desde %', 'estoque da % sem chegar desde %');
     v_def := replace(v_def, '''O estoque da '' || v_nome || '' voltou a mudar (última mudança em ''', '''O estoque da '' || v_nome || '' voltou a chegar (último em ''');
-    UPDATE pg_proc SET prosrc = v_def WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;
+    UPDATE pg_proc SET prosrc = v_def WHERE oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;
   END IF;
 
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_alerta_estoque_spot_parado(numeric)'::regprocedure;
