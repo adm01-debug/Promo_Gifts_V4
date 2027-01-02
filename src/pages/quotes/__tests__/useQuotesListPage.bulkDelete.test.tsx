@@ -3,7 +3,7 @@
  *
  * Garante:
  *  - Sucesso total: limpa bulkDeleteIds, emite `quotes:bulk-delete-confirmed`,
- *    toast.success com action "Desfazer".
+ *    toast.success, sem "Desfazer".
  *  - Falha parcial: limpa bulkDeleteIds + emite confirmed, toast.warning.
  *  - Falha total: PRESERVA bulkDeleteIds, NÃO emite confirmed (seleção visual
  *    permanece), toast.error.
@@ -20,19 +20,21 @@ const mockDeleteQuote = vi.fn<(id: string) => Promise<boolean>>();
 const mockFetchQuote = vi.fn<(id: string) => Promise<unknown>>();
 const mockCreateQuote = vi.fn<(quote: unknown, items: unknown) => Promise<unknown>>();
 
+const listed = vi.hoisted((): Record<string, unknown>[] => [
+  { id: 'a', quote_number: 'ORC-1', status: 'pending', total: 10, created_at: '2026-01-01' },
+  { id: 'b', quote_number: 'ORC-2', status: 'pending', total: 20, created_at: '2026-01-02' },
+  { id: 'c', quote_number: 'ORC-3', status: 'pending', total: 30, created_at: '2026-01-03' },
+]);
+
 vi.mock('@/hooks/quotes', async () => {
   const actual = await vi.importActual('@/hooks/quotes');
   return {
     ...actual,
     useQuotes: () => ({
-      quotes: [
-        { id: 'a', quote_number: 'ORC-1', status: 'pending', total: 10, created_at: '2026-01-01' },
-        { id: 'b', quote_number: 'ORC-2', status: 'pending', total: 20, created_at: '2026-01-02' },
-        { id: 'c', quote_number: 'ORC-3', status: 'pending', total: 30, created_at: '2026-01-03' },
-      ],
+      quotes: listed,
       isLoading: false,
       error: null,
-      deleteQuote: mockDeleteQuote,
+      cancelQuote: mockDeleteQuote,
       fetchQuote: mockFetchQuote,
       createQuote: mockCreateQuote,
       duplicateQuote: vi.fn(),
@@ -90,11 +92,8 @@ describe('useQuotesListPage — handleBulkDelete', () => {
     expect(result.current.bulkDeleteIds).toEqual([]);
     expect(result.current.isBulkDeleting).toBe(false);
     expect(events.length).toBe(1);
-    expect(showUndoToast).toHaveBeenCalled();
-    // showUndoToast recebe { title, onUndo, ... } com botão "Desfazer" elegante
-    const opts = showUndoToast.mock.calls[0][0] as { title?: string; onUndo?: () => unknown };
-    expect(opts.title).toMatch(/excluí/i);
-    expect(opts.onUndo).toBeTypeOf('function');
+    expect(toastSuccess).toHaveBeenCalledWith('2 orçamento(s) cancelado(s).');
+    expect(showUndoToast).not.toHaveBeenCalled();
 
     window.removeEventListener('quotes:bulk-delete-confirmed', listener);
   });
@@ -143,7 +142,7 @@ describe('useQuotesListPage — handleBulkDelete', () => {
   });
 
   // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
-  it('cancelBulkDelete fecha dialog SEM chamar deleteQuote', async () => {
+  it('cancelBulkDelete fecha dialog SEM chamar cancelQuote', async () => {
     const { result } = renderHook(() => useQuotesListPage(), { wrapper });
     act(() => result.current.setBulkDeleteIds(['a']));
     act(() => result.current.cancelBulkDelete());
@@ -183,30 +182,19 @@ describe('useQuotesListPage — handleBulkDelete', () => {
     expect(result.current.bulkDeleteProgress).toEqual({ done: 0, total: 0 });
   });
 
-  it('Desfazer chama createQuote para cada snapshot capturado', async () => {
+  it('ignora o que o status não deixa cancelar (aprovado, convertido, cancelado)', async () => {
+    const extra = ['approved', 'converted', 'cancelled'].map((status) => ({ id: status, status }));
+    listed.push(...extra);
     mockDeleteQuote.mockResolvedValue(true);
-    // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
-    mockFetchQuote.mockImplementation(async (id: string) => ({
-      id,
-      quote_number: `ORC-${id}`,
-      items: [{ product_id: 'p1', product_name: 'X', quantity: 1, unit_price: 10 }],
-    }));
-    mockCreateQuote.mockResolvedValue({ id: 'restored' });
-
     const { result } = renderHook(() => useQuotesListPage(), { wrapper });
-    act(() => result.current.setBulkDeleteIds(['a', 'b']));
+    act(() => result.current.setBulkDeleteIds(['a', 'approved', 'converted', 'cancelled']));
 
     await act(async () => {
       await result.current.handleBulkDelete();
     });
 
-    const opts = showUndoToast.mock.calls[0][0] as { onUndo?: () => Promise<void> };
-    expect(opts.onUndo).toBeTypeOf('function');
-
-    await act(async () => {
-      await opts.onUndo?.();
-    });
-
-    expect(mockCreateQuote).toHaveBeenCalledTimes(2);
+    expect(mockDeleteQuote).toHaveBeenCalledExactlyOnceWith('a');
+    expect(toastWarning).toHaveBeenCalledWith('1 cancelado(s). 3 ignorados pelo status.');
+    listed.splice(-extra.length);
   });
 });

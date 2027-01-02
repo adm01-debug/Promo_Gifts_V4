@@ -8,12 +8,12 @@
  *   visualmente o botão "Desfazer".
  *
  * Este teste FALHA se qualquer regressão reintroduzir toast de sucesso
- * dentro da mutation de delete de `useQuotes`. Invariantes:
+ * dentro da mutation de cancelamento de `useQuotes`. Invariantes:
  *
- *   1) `deleteQuote(id)` NUNCA chama `toast.success` (nem com título,
+ *   1) `cancelQuote(id)` NUNCA chama `toast.success` (nem com título,
  *      nem com o typo antigo "exluído").
- *   2) `deleteQuote(id)` invoca `quoteService.deleteQuote(id)`.
- *   3) Em erro, apenas UM `toast.error('Erro ao excluir orçamento')`
+ *   2) `cancelQuote(id)` invoca `quoteLifecycleService.cancelQuote(id)`.
+ *   3) Em erro, apenas UM `toast.error('Não foi possível cancelar', expect.anything())`
  *      é emitido.
  *   4) Fuzz de 500 iterações com desfechos aleatórios (ok/erro) — a
  *      soma total de `toast.success` continua zero.
@@ -35,9 +35,10 @@ vi.mock('sonner', () => ({
 }));
 
 const svcDelete = vi.fn<(id: string) => Promise<unknown>>();
+const logHistory = vi.fn().mockResolvedValue(undefined);
 vi.mock('@/services/quoteService', () => ({
   quoteService: {
-    deleteQuote: (id: string) => svcDelete(id),
+    logHistory: (...a: unknown[]) => logHistory(...a),
     fetchQuotes: vi.fn().mockResolvedValue([]),
     fetchQuote: vi.fn(),
     createQuote: vi.fn(),
@@ -45,6 +46,10 @@ vi.mock('@/services/quoteService', () => ({
     updateQuoteStatus: vi.fn(),
     duplicateQuote: vi.fn(),
   },
+}));
+
+vi.mock('@/services/quoteLifecycleService', () => ({
+  quoteLifecycleService: { cancelQuote: (id: string) => svcDelete(id) },
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -73,19 +78,20 @@ function wrap({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
 }
 
-describe('useQuotes.deleteQuote — REGRESSÃO: nenhum toast de sucesso na mutation', () => {
+describe('useQuotes.cancelQuote — REGRESSÃO: nenhum toast de sucesso na mutation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('sucesso: chama service.deleteQuote e NÃO emite toast.success', async () => {
+  it('sucesso: chama service.cancelQuote e NÃO emite toast.success', async () => {
     svcDelete.mockResolvedValueOnce({ ok: true });
     const { result } = renderHook(() => useQuotes(), { wrapper: wrap });
 
     await act(async () => {
-      await result.current.deleteQuote('q1');
+      await result.current.cancelQuote('q1');
     });
 
+    expect(logHistory).toHaveBeenCalledTimes(1);
     expect(svcDelete).toHaveBeenCalledWith('q1');
     expect(toastSuccess).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
@@ -96,11 +102,11 @@ describe('useQuotes.deleteQuote — REGRESSÃO: nenhum toast de sucesso na mutat
     const { result } = renderHook(() => useQuotes(), { wrapper: wrap });
 
     await act(async () => {
-      await result.current.deleteQuote('q1');
+      await result.current.cancelQuote('q1');
     });
 
     expect(toastError).toHaveBeenCalledTimes(1);
-    expect(toastError).toHaveBeenCalledWith('Erro ao excluir orçamento');
+    expect(toastError).toHaveBeenCalledWith('Não foi possível cancelar', expect.anything());
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
@@ -108,7 +114,7 @@ describe('useQuotes.deleteQuote — REGRESSÃO: nenhum toast de sucesso na mutat
     svcDelete.mockResolvedValueOnce({ ok: true });
     const { result } = renderHook(() => useQuotes(), { wrapper: wrap });
     await act(async () => {
-      await result.current.deleteQuote('q1');
+      await result.current.cancelQuote('q1');
     });
     const allCalls = [
       ...toastSuccess.mock.calls,
@@ -135,7 +141,7 @@ describe('useQuotes.deleteQuote — REGRESSÃO: nenhum toast de sucesso na mutat
       }
       // eslint-disable-next-line no-await-in-loop
       await act(async () => {
-        await result.current.deleteQuote(`q${i}`);
+        await result.current.cancelQuote(`q${i}`);
       });
     }
 

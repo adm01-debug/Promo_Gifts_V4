@@ -2,6 +2,7 @@
  * QuotesConfigurableList - Lista de orçamentos com colunas fixas, paginação e seleção em massa.
  */
 
+import { canCancelQuoteStatus } from '@/hooks/quotes/useQuoteLifecycle';
 import { useState, useMemo, useCallback, useEffect, useRef, type HTMLAttributes } from 'react';
 import { renderQuoteCell } from './QuoteListCellRenderer';
 import { useQuoteClientLogos } from '@/hooks/quotes/useQuoteClientLogos';
@@ -21,7 +22,7 @@ import {
 import {
   MoreVertical,
   Eye,
-  Trash2,
+  Ban,
   Copy,
   Edit,
   Inbox,
@@ -273,7 +274,7 @@ export function QuotesConfigurableList({
     }
   }, [selectionMode, selectedIds]);
 
-  // Listener: botão "Excluir" no topo (rightSlot dos chips) dispara este evento.
+  // Listener: botão "Cancelar orçamentos" no topo (rightSlot dos chips) dispara este evento.
   // ATENÇÃO: NÃO limpa a seleção aqui — o dialog de confirmação pode ser
   // cancelado pelo usuário e ele espera reencontrar os itens marcados.
   // A limpeza acontece apenas após `quotes:bulk-delete-confirmed`.
@@ -537,15 +538,19 @@ export function QuotesConfigurableList({
                               <Copy className="mr-2 h-4 w-4" /> Duplicar
                             </DropdownMenuItem>
                             <QuoteRowApproveItem quote={quote} onApprove={onBulkStatusChange} />
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              data-testid={`quote-row-menu-delete-${quote.id}`}
-                              className="text-destructive"
-                              disabled={!quoteId}
-                              onClick={() => quoteId && onDelete(quoteId)}
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" /> Excluir
-                            </DropdownMenuItem>
+                            {canCancelQuoteStatus(quote.status) && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  data-testid={`quote-row-menu-cancel-${quote.id}`}
+                                  className="text-destructive"
+                                  disabled={!quoteId}
+                                  onClick={() => quoteId && onDelete(quoteId)}
+                                >
+                                  <Ban className="mr-2 h-4 w-4" /> Cancelar orçamento
+                                </DropdownMenuItem>
+                              </>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>
