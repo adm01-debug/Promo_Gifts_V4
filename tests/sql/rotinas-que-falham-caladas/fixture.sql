@@ -10,24 +10,8 @@ exception when insufficient_privilege then null;
 end $do$;
 grant usage on schema public to anon, authenticated, service_role;
 
--- cron minimo (fake) so quando ainda nao ha pg_cron (fase B); na fase A o pg_cron real e criado antes do fixture.
-do $cron$
-begin
-  if not exists (select 1 from pg_extension where extname = 'pg_cron') then
-    create schema if not exists cron;
-    execute 'revoke create on schema cron from public';
-    create table if not exists cron.job (
-      jobid bigserial primary key, jobname text, schedule text not null, command text not null default 'select 1',
-      active boolean not null default true, database text default current_database(), username text default current_user);
-    create table if not exists cron.job_run_details (
-      jobid bigint, runid bigserial primary key, status text, return_message text, start_time timestamptz, end_time timestamptz);
-    create or replace function cron.schedule(p_jobname text, p_schedule text, p_command text)
-    returns bigint language sql as $$ insert into cron.job (jobname, schedule, command) values (p_jobname, p_schedule, p_command) returning jobid $$;
-    create or replace function cron.unschedule(p_jobid bigint) returns boolean language sql as $$ delete from cron.job where jobid = p_jobid returning true $$;
-  end if;
-end
-$cron$;
--- privilégios de uso do schema cron (cron real ja concede a PUBLIC; fake concedia so a postgres/service_role)
+-- (cron: ver fake_cron.sql na fase B; pg_cron real criado antes do fixture na fase A)
+-- privilegios de uso do schema cron
 do $gp$ begin
   if not has_schema_privilege('authenticated', 'cron', 'USAGE') then
     grant usage on schema cron to anon, authenticated, postgres, service_role;

@@ -39,7 +39,10 @@ def psql(container: str, arquivo: Path, esperado: str = '', extra: dict | None =
     cmd = ['exec', '-i']
     if env:
         cmd += env
-    cmd += [container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres']
+    m = arquivo.read_text(encoding='utf-8').split('\n')[0]
+    etiqueta = m[2:40].strip().replace(' ', '_').replace('=', '_').replace('/', '_').replace(':', '_').lower()
+    cmd += [container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres', '-c',
+            f"select set_config('e161.case', 'E161:{etiqueta}', false);"]
     r = docker(*cmd, stdin=arquivo.read_text(encoding='utf-8'))
     if r.returncode:
         raise RuntimeError(f'{arquivo.name} falhou:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
@@ -50,11 +53,14 @@ def psql(container: str, arquivo: Path, esperado: str = '', extra: dict | None =
 
 
 def sql(container: str, texto: str) -> str:
+    m = texto.strip().split('\n')[0]
+    etiqueta = m[2:40].strip().replace(' ', '_').replace('=', '_').replace('/', '_').replace(':', '_').lower()
     r = docker('exec', '-i', container, 'psql', '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
-               stdin=texto)
+               '-c', f"select set_config('e161.case', 'E161:{etiqueta}', false);", stdin=texto)
     if r.returncode:
         raise RuntimeError(f'sql falhou:\n{texto[-500:]}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}')
-    return r.stdout.strip()
+    linhas = [x for x in r.stdout.splitlines() if x.strip() and not x.startswith('E161:')]
+    return linhas[-1].strip() if linhas else ''
 
 
 def conferir(cond: object, msg: str) -> None:
@@ -100,6 +106,7 @@ def agenda_json(container: str) -> dict:
 def agenda_antiga(container: str) -> None:
     for nome, sched, cmd in JOBS_ANTIGOS:
         r = docker('exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
+                   '-c', "select set_config('e161.case', 'E161:agenda-antiga', false);",
                    stdin=f"select cron.schedule('{nome}', '{sched}', '{cmd}');")
         if r.returncode:
             raise RuntimeError(f'cron.schedule({nome}) falhou: {r.stderr[-1500:]}')
@@ -108,12 +115,18 @@ def agenda_antiga(container: str) -> None:
 def phase_cron(container: str) -> None:
     print('== fase A: pg_cron real (aplicar / desfazer / reaplicar) ==')
     sql(container, RESET)
-    psql(container, HERE / 'fixture.sql')
-    r = docker('exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
-               stdin='CREATE EXTENSION pg_cron;\n')
-    if r.returncode:
-        raise RuntimeError(f'CREATE EXTENSION pg_cron falhou: {r.stderr[-1500:]}')
-    agenda_antiga(container)
+    vez = 0
+    def preparar() -> None:
+        nonlocal vez
+        vez += 1
+        r = docker('exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
+                   '-c', "select set_config('e161.case', 'E161:create-extension-%d', false);" % vez,
+                   stdin='CREATE EXTENSION pg_cron;\n')
+        if r.returncode:
+            raise RuntimeError(f'CREATE EXTENSION pg_cron falhou: {r.stderr[-1500:]}')
+        psql(container, HERE / 'fixture.sql')
+        agenda_antiga(container)
+    preparar()
     conferir(len(agenda_json(container)) == 15, 'seed: 15 jobs antigos agendados')
 
     psql(container, MIGRATION, 'CHECK APPLY: OK', {'skip_deriva': True})
@@ -130,6 +143,7 @@ def phase_cron(container: str) -> None:
 
     psql(container, ROLLBACK)
     print('rollback: OK')
+    preparar()  # a extensao some junto com o cron do teste e o cron real relê cron.job
     j = agenda_json(container)
     conferir('monitor-rotinas-agendadas' not in j, 'rollback remove o monitor')
     for nome, sched in ANTIGOS.items():
@@ -181,7 +195,7 @@ INSERT INTO cron.job_run_details (jobid, status, start_time, end_time, return_me
 UPDATE cron.job SET active = false;
 """)
     cmd = ['--host=unix:///var/run/docker.sock', 'exec', '-i', container, 'psql', '-X', '-t', '-A', '-v', 'ON_ERROR_STOP=1',
-           '-U', USER, '-d', 'postgres', '-c', 'SELECT public.fn_monitor_rotinas_agendadas();']
+           '-U', USER, '-d', 'postgres', '-c', "select set_config('e161.case','E161:concorrencia',false);" , '-c', 'SELECT public.fn_monitor_rotinas_agendadas();']
     procs = [subprocess.Popen(cmd, env=ENV, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE) for _ in range(2)]
     outs = [p.communicate(timeout=60) for p in procs]
