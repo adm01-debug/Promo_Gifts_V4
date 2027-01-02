@@ -19,7 +19,7 @@ import {
 } from '@/hooks/calendar/useCommemorativeCalendar';
 
 function formatPrice(value: number | null): string {
-  if (value === null) return 'sem preço';
+  if (value === null || value < 0.005) return 'sem preço';
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 

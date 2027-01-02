@@ -4,6 +4,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { Product } from '@/hooks/products';
+import { formatProductPrice } from '@/lib/format';
 
 interface ExportOptions {
   collectionName: string;
@@ -55,7 +56,7 @@ export function exportCollectionPDF({
       p.brand || '-',
       p.category_name || '-',
       variant?.color_name || '-',
-      p.price !== null && p.price !== undefined ? `R$ ${p.price.toFixed(2)}` : '-',
+      formatProductPrice(p.price),
     ];
   });
 
