@@ -36,6 +36,7 @@ import { useIndustryTrends } from '@/hooks/bi/useIndustryTrends';
 import { useClientCategoryAffinity } from '@/hooks/bi/useClientCategoryAffinity';
 import { useIndustryCategoryTrends } from '@/hooks/bi/useIndustryCategoryTrends';
 import { toast } from 'sonner';
+import { SimulatedDataBadge } from '@/components/bi/SimulatedDataBadge';
 
 interface Props {
   open: boolean;
@@ -217,6 +218,15 @@ export function BIBriefingMode({ open, onOpenChange, clientId, clientName, ramoA
           <SheetDescription className="text-xs">
             Tudo que você precisa saber sobre <strong>{clientName}</strong> em 1 página.
           </SheetDescription>
+          <SimulatedDataBadge
+            show={
+              bi.isMock ||
+              affinity.data?.isMock ||
+              trends.data?.isMock ||
+              catAffinity.isMock ||
+              catIndustry.isMock
+            }
+          />
         </SheetHeader>
 
         <ScrollArea className="flex-1">
