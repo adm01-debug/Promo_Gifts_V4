@@ -336,7 +336,9 @@ export const quoteService = {
         trigger_strategy: 'max_plus_one_no_lock', // SSOT: docs/QUOTE_NUMBERING.md
       });
     } catch (err) {
-      log.warn('quote_numbering_telemetry_failed', { error: err instanceof Error ? err.message : String(err) }); // nunca quebra a criação
+      log.warn('quote_numbering_telemetry_failed', {
+        error: err instanceof Error ? err.message : String(err),
+      }); // nunca quebra a criação
     }
 
     return { ...(created as Quote), items: validItems } as Quote;
@@ -578,13 +580,6 @@ export const quoteService = {
         logger.error('[quoteService.updateQuoteStatus] Email send failed (non-fatal):', err);
       });
     }
-  },
-
-  async deleteQuote(quoteId: string) {
-    // rls-allow: DELETE por id; RLS (org_admins_delete_quotes) valida permissão
-    const { data, error } = await supabase.from('quotes').delete().eq('id', quoteId).select('id');
-    if (error) throw error;
-    if (!data?.length) throw new Error('Sem permissão para excluir este orçamento');
   },
 
   async fetchTechniques(): Promise<PersonalizationTechnique[]> {

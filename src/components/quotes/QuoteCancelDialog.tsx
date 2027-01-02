@@ -35,7 +35,7 @@ interface QuoteCancelDialogProps {
 
 /**
  * Cancela o orçamento (RPC `soft_delete_quote`): o registro e o histórico ficam,
- * só o status vira 'cancelled'. Diferente de "Excluir", não apaga dado.
+ * só o status vira 'cancelled'. Não apaga dado.
  */
 export function QuoteCancelDialog({
   quoteId,

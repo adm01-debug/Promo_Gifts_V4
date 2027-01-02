@@ -10,9 +10,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as ReactRouterDom from 'react-router-dom';
 
-const { navigate, deleteQuote, fetchQuote, showUndoToast } = vi.hoisted(() => ({
+const { navigate, cancelQuote, fetchQuote, showUndoToast } = vi.hoisted(() => ({
   navigate: vi.fn(),
-  deleteQuote: vi.fn(),
+  cancelQuote: vi.fn(),
   fetchQuote: vi.fn(),
   showUndoToast: vi.fn(),
 }));
@@ -33,7 +33,7 @@ vi.mock('@/hooks/quotes', () => ({
     fetchQuote,
     logQuoteHistory: vi.fn(),
     duplicateQuote: vi.fn(),
-    deleteQuote,
+    cancelQuote,
     createQuote: vi.fn(),
   }),
   useDiscountApproval: () => ({ getApprovalStatus: vi.fn().mockResolvedValue(null) }),

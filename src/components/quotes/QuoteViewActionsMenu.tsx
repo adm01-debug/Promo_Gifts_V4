@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Copy, Edit2, History, MoreHorizontal, Trash2, Undo2 } from 'lucide-react';
+import { Copy, Edit2, History, MoreHorizontal, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,8 +24,7 @@ interface QuoteViewActionsMenuProps {
   setQuote: DadosDaView['setQuote'];
   logQuoteHistory: DadosDaView['logQuoteHistory'];
   duplicateQuote: DadosDaView['duplicateQuote'];
-  deleteQuote: DadosDaView['deleteQuote'];
-  onDeleteRequest: () => void;
+  cancelQuote: DadosDaView['cancelQuote'];
 }
 
 /**
@@ -39,8 +38,7 @@ export function QuoteViewActionsMenu({
   setQuote,
   logQuoteHistory,
   duplicateQuote,
-  deleteQuote,
-  onDeleteRequest,
+  cancelQuote,
 }: QuoteViewActionsMenuProps) {
   const navigate = useNavigate();
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -108,15 +106,15 @@ export function QuoteViewActionsMenu({
                 return;
               }
               const newId = newQuote.id;
-              // Paridade com a exclusão: toast único com Desfazer (undo =
-              // deletar a cópia recém-criada). 8s de janela.
+              // Toast único com Desfazer (undo = cancelar a
+              // cópia recém-criada). 8s de janela.
               showUndoToast({
                 title: 'Orçamento duplicado',
                 description: 'Você pode desfazer esta ação.',
                 duration: 8000,
                 onUndo: async () => {
-                  const ok = await deleteQuote(newId);
-                  if (ok) toast.success('Duplicação desfeita.');
+                  const ok = await cancelQuote(newId);
+                  if (ok) toast.success('Duplicação desfeita: a cópia ficou como cancelada.');
                   else toast.error('Não foi possível desfazer a duplicação.');
                 },
               });
@@ -125,17 +123,6 @@ export function QuoteViewActionsMenu({
             data-testid="quote-actions-duplicate"
           >
             <Copy className="mr-2 h-4 w-4" /> Duplicar
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              if (!quote?.id) return;
-              onDeleteRequest();
-            }}
-            className="text-destructive focus:text-destructive"
-            data-testid="quote-actions-delete"
-          >
-            <Trash2 className="mr-2 h-4 w-4" /> Excluir
           </DropdownMenuItem>
           <QuoteCancelMenuItem status={quote.status} onRequest={() => setCancelOpen(true)} />
           <Sheet>

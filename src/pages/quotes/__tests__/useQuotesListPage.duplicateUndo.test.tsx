@@ -5,9 +5,9 @@
  *  1) Duplicação com sucesso → `showUndoToast` com título "Orçamento duplicado"
  *     e duration 8000. Retorna o novo Quote.
  *  2) `duplicateQuote` retorna null → `toast.error`, sem `showUndoToast`.
- *  3) `onUndo` chama `deleteQuote(newId)` e emite `toast.success` "Duplicação
+ *  3) `onUndo` chama `cancelQuote(newId)` e emite `toast.success` "Duplicação
  *     desfeita." quando o delete responde `true`.
- *  4) `onUndo` com `deleteQuote` retornando `false` → `toast.error` sem
+ *  4) `onUndo` com `cancelQuote` retornando `false` → `toast.error` sem
  *     duplicar toasts.
  *  5) Invariante: `toast.success` de sucesso do duplicate NÃO é emitido pelo
  *     hook (só quando o undo é acionado com sucesso).
@@ -30,7 +30,7 @@ vi.mock('@/hooks/quotes', async () => {
       quotes: [],
       isLoading: false,
       error: null,
-      deleteQuote: mockDelete,
+      cancelQuote: mockDelete,
       duplicateQuote: mockDuplicate,
       fetchQuote: mockFetch,
       createQuote: mockCreate,
@@ -121,7 +121,7 @@ describe('useQuotesListPage — handleDuplicateWithUndo', () => {
     expect(showUndoToast).not.toHaveBeenCalled();
   });
 
-  it('onUndo: chama deleteQuote(newId) e toast.success "Duplicação desfeita."', async () => {
+  it('onUndo: chama cancelQuote(newId) e toast.success "Duplicação desfeita."', async () => {
     const { result } = renderHook(() => useQuotesListPage(), { wrapper });
 
     await act(async () => {
@@ -134,10 +134,10 @@ describe('useQuotesListPage — handleDuplicateWithUndo', () => {
     });
 
     expect(mockDelete).toHaveBeenCalledWith('new-1');
-    expect(toastSuccess).toHaveBeenCalledWith('Duplicação desfeita.');
+    expect(toastSuccess).toHaveBeenCalledWith('Duplicação desfeita: a cópia ficou como cancelada.');
   });
 
-  it('onUndo: deleteQuote retorna false → toast.error', async () => {
+  it('onUndo: cancelQuote retorna false → toast.error', async () => {
     mockDelete.mockResolvedValueOnce(false);
     const { result } = renderHook(() => useQuotesListPage(), { wrapper });
 
