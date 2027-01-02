@@ -3,7 +3,7 @@
 
 CREATE OR REPLACE FUNCTION "public"."get_inventory_health"() RETURNS json
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET search_path = public, pg_temp
     AS $$
 DECLARE
   v_ve_custo boolean := public.is_supervisor_or_above((SELECT auth.uid()));
@@ -71,7 +71,7 @@ GRANT EXECUTE ON FUNCTION public.get_inventory_health() TO authenticated, servic
 
 CREATE OR REPLACE FUNCTION "public"."fn_get_discontinued_products"("p_supplier_code" "text" DEFAULT NULL::"text", "p_search" "text" DEFAULT NULL::"text", "p_status" "text" DEFAULT 'stock_zero'::"text", "p_limit" integer DEFAULT 50, "p_offset" integer DEFAULT 0) RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET search_path = public, pg_temp
     AS $$
 DECLARE
   v_ve_custo boolean := public.is_supervisor_or_above((SELECT auth.uid()));
@@ -167,7 +167,7 @@ GRANT EXECUTE ON FUNCTION public.fn_get_discontinued_products(text, text, text, 
 
 CREATE OR REPLACE FUNCTION "public"."fn_get_customization_price"("p_area_id" "uuid", "p_quantidade" integer, "p_num_cores" integer DEFAULT 1, "p_largura_cm" numeric DEFAULT NULL::numeric, "p_altura_cm" numeric DEFAULT NULL::numeric, "p_num_pontos" integer DEFAULT 0) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_temp'
+    SET search_path = public, pg_temp
     AS $$
 DECLARE
   v_ve_custo boolean := public.is_supervisor_or_above((SELECT auth.uid()));
@@ -463,7 +463,7 @@ GRANT EXECUTE ON FUNCTION public.fn_get_customization_price(uuid, integer, integ
 
 CREATE OR REPLACE FUNCTION "public"."fn_get_product_customization_options"("p_product_id" "uuid") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_temp'
+    SET search_path = public, pg_temp
     AS $$
 DECLARE
   v_ve_custo boolean := public.is_supervisor_or_above((SELECT auth.uid()));
