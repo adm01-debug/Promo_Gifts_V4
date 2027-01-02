@@ -17,6 +17,7 @@ import { formatCurrency } from '@/lib/kit-builder';
 import { RelatedTemplates } from '@/components/kit-library/RelatedTemplates';
 import type { KitTemplateRow } from '@/hooks/kit-builder';
 import { getKitTemplateIcon } from '@/components/kit-library/kit-template-icons';
+import { formatProductPrice } from '@/lib/format';
 
 interface Props {
   template: KitTemplateRow | null;
@@ -115,7 +116,7 @@ export function KitTemplatePreviewDialog({
                         <div className="shrink-0 text-right">
                           <p className="text-xs text-muted-foreground">x{item.quantity ?? 1}</p>
                           {typeof item.price === 'number' && (
-                            <p className="text-xs font-medium">{formatCurrency(item.price)}</p>
+                            <p className="text-xs font-medium">{formatProductPrice(item.price)}</p>
                           )}
                         </div>
                       </li>

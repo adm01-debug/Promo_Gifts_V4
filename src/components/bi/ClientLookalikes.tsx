@@ -14,6 +14,7 @@ import { useClientBI } from '@/hooks/bi/useClientBI';
 import { useClientAffinity } from '@/hooks/bi/useClientAffinity';
 import { useClientCategoryAffinity } from '@/hooks/bi/useClientCategoryAffinity';
 import { useIndustryCategoryTrends } from '@/hooks/bi/useIndustryCategoryTrends';
+import { SimulatedDataBadge } from '@/components/bi/SimulatedDataBadge';
 
 interface Props {
   clientId: string;
@@ -119,6 +120,7 @@ export function ClientLookalikes({ clientId, ramoAtividade }: Props) {
             </div>
             <div>
               <h2 className="font-display font-semibold">Clientes parecidos também compram</h2>
+              <SimulatedDataBadge show={clientCats.isMock || affinity.data?.isMock} />
               <p className="text-xs text-muted-foreground">
                 Produtos comprados por outras {data.lookalikeCount} empresas de{' '}
                 <span className="font-medium">{ramoAtividade}</span> · que este cliente ainda NÃO

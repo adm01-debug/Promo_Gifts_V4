@@ -17,7 +17,7 @@ import {
 } from '@/stores/useComparisonStore';
 import { SortableColumnWrapper } from '@/components/compare/SortableColumnWrapper';
 import type { Product, ProductColor } from '@/types/product-catalog';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, formatProductPrice } from '@/lib/format';
 import { getCatalogStockStatusLabel } from '@/lib/catalog-stock-status';
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { Button } from '@/components/ui/button';
@@ -384,7 +384,7 @@ export default function ComparePage() {
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
                               <span className="text-lg font-bold text-primary">
-                                {formatCurrency(entry.product.price)}
+                                {formatProductPrice(entry.product.price)}
                               </span>
                               <HistoricalPriceOverlay
                                 productId={String(entry.variant?.variant_id ?? entry.product.id)}
