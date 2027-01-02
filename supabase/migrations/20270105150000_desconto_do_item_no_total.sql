@@ -2,8 +2,7 @@
 -- Depende da 20270103130000 (total linha a linha). Nao regrava orcamento existente.
 -- Substitui a 20270103160000 (#6224); vale com ou sem ela aplicada antes.
 -- Tambem: recalculo com trava na linha do orcamento, para duas gravacoes simultaneas nao deixarem total antigo.
--- Desfazer: supabase/rollbacks/20270105150000_rollback.sql
-begin;
+-- Rollback: supabase/rollbacks/20270105150000_rollback.sql
 
 do $$
 begin
@@ -181,5 +180,3 @@ begin
        or (_q.status not in ('approved', 'converted') and real_subtotal is distinct from _real));
 end;
 $$;
-
-commit;
