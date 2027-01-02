@@ -1,21 +1,28 @@
 /**
- * QuoteViewPage — exclusão negada pela RLS.
- *
- * `deleteQuote` devolve `false` quando a RLS nega (0 linhas); o toast de erro sai do
- * onError da mutation. A página NÃO pode navegar para /orcamentos nem exibir o toast
- * "Orçamento excluído" com Desfazer nesse caso. Renderiza a página real e abre o
- * diálogo pela UI (menu "Mais opções" > Excluir > confirmar "Excluir").
+ * QuoteViewPage — o menu só cancela; recusa do banco mantém o orçamento na tela.
  */
-import { act, render, screen, waitFor } from '@testing-library/react';
+const { rpcCancel, toastSuccess, toastError } = vi.hoisted(() => ({
+  rpcCancel: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+}));
+vi.mock('@/services/quoteLifecycleService', () => ({
+  quoteLifecycleService: {
+    cancelQuote: rpcCancel,
+    fetchOrderByQuote: vi.fn().mockResolvedValue(null),
+  },
+}));
+vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: toastError } }));
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as ReactRouterDom from 'react-router-dom';
 
-const { navigate, deleteQuote, fetchQuote, showUndoToast } = vi.hoisted(() => ({
+const { navigate, cancelQuote, fetchQuote } = vi.hoisted(() => ({
   navigate: vi.fn(),
-  deleteQuote: vi.fn(),
+  cancelQuote: vi.fn(),
   fetchQuote: vi.fn(),
-  showUndoToast: vi.fn(),
 }));
 
 const QUOTE_ID = 'quote-123';
@@ -34,7 +41,7 @@ vi.mock('@/hooks/quotes', () => ({
     fetchQuote,
     logQuoteHistory: vi.fn(),
     duplicateQuote: vi.fn(),
-    deleteQuote,
+    cancelQuote,
     createQuote: vi.fn(),
   }),
   useDiscountApproval: () => ({ getApprovalStatus: vi.fn().mockResolvedValue(null) }),
@@ -43,8 +50,6 @@ vi.mock('@/hooks/quotes', () => ({
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: null, profile: null }),
 }));
-
-vi.mock('@/utils/undoToast', () => ({ showUndoToast }));
 
 vi.mock('@/lib/crm-db', () => ({ selectCrmById: vi.fn() }));
 
@@ -57,19 +62,11 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn(), functions: { invoke: vi.fn() } },
 }));
 
-vi.mock('sonner', () => ({
-  toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() },
-}));
-
-// Componentes pesados/irrelevantes para o fluxo de exclusão.
+// Componentes pesados/irrelevantes para o fluxo de cancelamento.
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/components/quotes/QuoteStatusTimeline', () => ({ QuoteStatusTimeline: () => null }));
 vi.mock('@/components/quotes/QuoteConvertToOrderButton', () => ({
   QuoteConvertToOrderButton: () => null,
-}));
-vi.mock('@/components/quotes/QuoteCancelDialog', () => ({
-  QuoteCancelDialog: () => null,
-  QuoteCancelMenuItem: () => null,
 }));
 vi.mock('@/components/quotes/QuoteMobileActionBar', () => ({ QuoteMobileActionBar: () => null }));
 vi.mock('@/components/quotes/QuoteVersionHistory', () => ({ QuoteVersionHistory: () => null }));
@@ -78,7 +75,7 @@ vi.mock('@/components/quotes/PdfGenerationDialog', () => ({ PdfGenerationDialog:
 vi.mock('@/components/quotes/QuoteClientInfo', () => ({ QuoteClientInfo: () => null }));
 vi.mock('@/components/quotes/QuoteItemsTable', () => ({ QuoteItemsTable: () => null }));
 vi.mock('@/components/quotes/QuoteTotalsSummary', () => ({ QuoteTotalsSummary: () => null }));
-// Card de prazo: hooks de rede próprios, irrelevantes para o fluxo de exclusão.
+// Card de prazo: hooks de rede próprios, irrelevantes para o fluxo de cancelamento.
 vi.mock('@/components/freight-plan/ProductionLeadTimeCard', () => ({
   ProductionLeadTimeCard: () => null,
 }));
@@ -95,51 +92,50 @@ const QUOTE = {
   items: [],
 };
 
-async function confirmDeleteViaUi() {
+async function openMenu() {
   const user = userEvent.setup();
-  render(<QuoteViewPage />);
-
+  const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  render(
+    <QueryClientProvider client={qc}>
+      <QuoteViewPage />
+    </QueryClientProvider>,
+  );
   await user.click(await screen.findByRole('button', { name: 'Mais opções' }));
-  await user.click(await screen.findByTestId('quote-actions-delete'));
-
-  const dialog = await screen.findByTestId('quote-delete-dialog');
-  expect(dialog).toBeInTheDocument();
-  await user.click(screen.getByTestId('quote-delete-dialog-yes'));
-
-  await waitFor(() => expect(deleteQuote).toHaveBeenCalledWith(QUOTE_ID));
+  return user;
 }
 
-describe('QuoteViewPage — exclusão negada (RLS)', () => {
+describe('QuoteViewPage — menu do orçamento', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fetchQuote.mockResolvedValue(QUOTE);
+    rpcCancel.mockResolvedValue(undefined);
   });
 
-  it('deleteQuote → false: não navega para /orcamentos nem mostra toast de desfazer', async () => {
-    deleteQuote.mockResolvedValue(false);
-
-    await confirmDeleteViaUi();
-    // Deixa a cadeia de promises do onConfirm (finally → setIsDeleting(false)) terminar.
-    await act(async () => {
-      await new Promise((resolve) => {
-        setTimeout(resolve, 0);
-      });
-    });
-
-    expect(navigate).not.toHaveBeenCalledWith('/orcamentos');
-    expect(showUndoToast).not.toHaveBeenCalled();
-  });
-
-  it('deleteQuote → true: navega para /orcamentos e mostra toast de desfazer uma vez', async () => {
-    deleteQuote.mockResolvedValue(true);
-
-    await confirmDeleteViaUi();
-
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/orcamentos'));
-    expect(navigate).toHaveBeenCalledTimes(1);
-    expect(showUndoToast).toHaveBeenCalledTimes(1);
-    expect(showUndoToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Orçamento excluído' }),
+  it('oferece cancelar e não oferece excluir', async () => {
+    await openMenu();
+    expect(await screen.findByTestId('quote-actions-cancel')).toHaveTextContent(
+      'Cancelar orçamento',
     );
+    expect(screen.queryByRole('menuitem', { name: /excluir|apagar/i })).not.toBeInTheDocument();
+  });
+
+  it('confirmar chama o cancelamento do orçamento aberto', async () => {
+    const user = await openMenu();
+    await user.click(await screen.findByTestId('quote-actions-cancel'));
+    await user.click(await screen.findByTestId('quote-cancel-dialog-yes'));
+    await waitFor(() => expect(rpcCancel).toHaveBeenCalledExactlyOnceWith(QUOTE_ID));
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Orçamento cancelado.'));
+  });
+
+  it('banco recusa: mensagem de falha, sem sucesso e sem sair da tela', async () => {
+    rpcCancel.mockRejectedValue(new Error('Sem permissão'));
+    const user = await openMenu();
+    await user.click(await screen.findByTestId('quote-actions-cancel'));
+    await user.click(await screen.findByTestId('quote-cancel-dialog-yes'));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith('Não foi possível cancelar', expect.anything()),
+    );
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

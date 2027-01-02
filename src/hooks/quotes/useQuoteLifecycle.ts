@@ -36,20 +36,23 @@ export function canConvertQuote(input: {
   return !!input.userId && input.userId === input.sellerId;
 }
 
+/** Cancela no banco e registra no histórico. Lança erro se o banco recusar. */
+export async function cancelQuoteKeepingHistory(quoteId: string, userId: string | undefined) {
+  await quoteLifecycleService.cancelQuote(quoteId);
+  if (userId) {
+    // best-effort: logHistory já engole falha de escrita
+    await quoteService.logHistory(quoteId, userId, 'cancelled', 'Orçamento cancelado', {
+      newValue: 'cancelled',
+    });
+  }
+}
+
 export function useCancelQuote() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (quoteId: string) => {
-      await quoteLifecycleService.cancelQuote(quoteId);
-      if (user) {
-        // best-effort: logHistory já engole falha de escrita
-        await quoteService.logHistory(quoteId, user.id, 'cancelled', 'Orçamento cancelado', {
-          newValue: 'cancelled',
-        });
-      }
-    },
+    mutationFn: (quoteId: string) => cancelQuoteKeepingHistory(quoteId, user?.id),
     onSuccess: () => {
       invalidateQuoteCaches(queryClient);
       toast.success('Orçamento cancelado.');

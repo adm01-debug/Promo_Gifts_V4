@@ -12,7 +12,7 @@ vi.mock('@/hooks/quotes', () => ({
     fetchQuote,
     logQuoteHistory: vi.fn(),
     duplicateQuote: vi.fn(),
-    deleteQuote: vi.fn(),
+    cancelQuote: vi.fn(),
   }),
 }));
 

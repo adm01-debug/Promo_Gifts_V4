@@ -43,7 +43,10 @@ const quote: Quote = {
   discount_amount: 0,
   total: 100,
 };
-function view(status: Quote['status'] = 'sent', callback?: (ids: string[], status: string) => void) {
+function view(
+  status: Quote['status'] = 'sent',
+  callback?: (ids: string[], status: string) => void,
+) {
   const remove = vi.fn();
   const duplicate = vi.fn();
   render(
@@ -78,7 +81,7 @@ describe('optional manual quote approval', () => {
     const { remove, duplicate } = view();
     expect(screen.queryByTestId('quote-row-menu-approve-q1')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('quote-row-menu-duplicate-q1'));
-    fireEvent.click(screen.getByTestId('quote-row-menu-delete-q1'));
+    fireEvent.click(screen.getByTestId('quote-row-menu-cancel-q1'));
     expect(duplicate).toHaveBeenCalledExactlyOnceWith('q1');
     expect(remove).toHaveBeenCalledExactlyOnceWith('q1');
     expect(screen.getByTestId('quote-row-menu-view-q1')).toBeInTheDocument();

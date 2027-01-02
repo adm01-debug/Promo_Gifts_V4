@@ -10,7 +10,7 @@ import {
   AlertTriangle,
   Info,
   CheckSquare,
-  Trash2,
+  Ban,
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { PageSEO } from '@/components/seo/PageSEO';
@@ -264,10 +264,10 @@ export default function QuotesListPage() {
                     onClick={() =>
                       window.dispatchEvent(new CustomEvent('quotes:bulk-delete-request'))
                     }
-                    aria-label={`Excluir ${selectedCount} ${selectedCount === 1 ? 'orçamento selecionado' : 'orçamentos selecionados'}`}
+                    aria-label={`Cancelar ${selectedCount} ${selectedCount === 1 ? 'orçamento selecionado' : 'orçamentos selecionados'}`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Excluir ({selectedCount})
+                    <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                    Cancelar orçamentos ({selectedCount})
                   </Button>
                 )}
                 <Button
@@ -380,20 +380,20 @@ export default function QuotesListPage() {
           </div>
         </div>
 
-        {/* Delete Confirmation Dialog */}
+        {/* Confirmação de cancelamento */}
         <ConfirmDialog
           open={!!deleteConfirmId}
           onOpenChange={(o) => {
-            // Bloqueia fechamento durante exclusão para evitar perda de feedback.
+            // Bloqueia fechamento durante o cancelamento para evitar perda de feedback.
             if (isDeleting) return;
             if (!o) setDeleteConfirmId(null);
           }}
           variant="destructive"
-          title="Excluir orçamento?"
-          description="Esta ação não pode ser desfeita. O orçamento será removido permanentemente."
-          confirmLabel="Confirmar exclusão"
-          confirmLabelShort="Excluir"
-          cancelLabel="Cancelar"
+          title="Cancelar orçamento?"
+          description="O orçamento fica como 'Cancelado' e continua no histórico. Não dá para reabrir depois."
+          confirmLabel="Cancelar orçamento"
+          confirmLabelShort="Cancelar orçamento"
+          cancelLabel="Voltar"
           onConfirm={handleDelete}
           loading={isDeleting}
           testId="quote-list-delete-dialog"
