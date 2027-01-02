@@ -29,6 +29,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 import { useCustomizationPriceLegacy, type CustomizationPriceV2 } from '@/hooks/simulation';
 import { formatCurrency, formatNumber } from './utils';
+import { formatProductPrice } from '@/lib/format';
 import type { Product, ConfiguredEngraving } from './types';
 import { toast } from 'sonner';
 
@@ -241,7 +242,7 @@ export function MultiEngravingResult({
             </div>
             <div className="flex justify-between pl-6 text-sm">
               <span className="text-muted-foreground">
-                {formatNumber(quantity)} × {formatCurrency(product.price)}
+                {formatNumber(quantity)} × {formatProductPrice(product.price, formatCurrency)}
               </span>
               <span>{formatCurrency(productTotal)}</span>
             </div>

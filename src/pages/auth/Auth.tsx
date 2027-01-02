@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { resolveRedirectTarget } from '@/lib/auth/resolve-redirect-target';
@@ -31,6 +31,8 @@ import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
 import { supabase } from '@/integrations/supabase/client';
 import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons';
+import { OrDivider } from '@/components/auth/OrDivider';
+import { useGoogleEnabled } from '@/lib/auth/provider-status';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { isSupabaseLighthousePlaceholder } from '@/lib/env/supabase-placeholder';
 import { loginSchema, isWeakPassword, type LoginFormData } from '@/lib/validations';
@@ -67,14 +69,7 @@ export default function Auth() {
   const { validateIPForAuthenticatedUser, logLoginAttempt } = useIPValidation();
   const { isAllowed: _isDevAllowed } = useDevGate();
 
-  /**
-   * Destino pós-login. Precedência:
-   *  1. `location.state.from` (vindo do ProtectedRoute na mesma aba)
-   *  2. `?redirect=/path` na URL (deep-link manual)
-   *  3. `sessionStorage` (sobrevive ao round-trip OAuth)
-   *  4. fallback `/`
-   * Consumido aqui para que login por e-mail/senha também respeite o destino.
-   */
+  // Destino pos-login: state.from > ?redirect= > sessionStorage > / (vale para e-mail/senha e OAuth).
   const resolveRedirectTargetCb = useCallback((): string => {
     const fromState = (
       location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null
@@ -101,11 +96,7 @@ export default function Auth() {
   const [socialError, setSocialError] = useState<OAuthErrorCopy | null>(null);
 
   const emailInputRef = useRef<HTMLInputElement | null>(null);
-  // P2-05: honeypot anti-bot. Campo invisível fora do react-hook-form. Humanos
-  // não preenchem; bots automáticos costumam preencher todo input encontrado.
-  // Lemos via ref no submit pra decidir se rejeita.
-  // name/id evita palavras-chave de autofill (ex: "website") — gerenciadores de
-  // senha preenchem esses campos mesmo com autoComplete="off" e causavam falso-positivo.
+  // P2-05: honeypot anti-bot, fora do react-hook-form; name/id evita autofill de gestores de senha.
   const honeypotRef = useRef<HTMLInputElement | null>(null);
   // Token do desafio Turnstile (ativo só quando VITE_TURNSTILE_SITE_KEY existe).
   const turnstileTokenRef = useRef<string | null>(null);
@@ -116,6 +107,12 @@ export default function Auth() {
     setSocialError(null);
     googleRetryRef.current?.();
   }, []);
+
+  // E049 — o botão "Entrar com Google" só aparece com o provedor realmente
+  // ligado no Supabase Auth. Antes, ele era montado sempre e o vendedor só
+  // descobria no clique ("provider is not enabled"). O padrão é `false`:
+  // enquanto a leitura não termina — ou se ela falhar — não há botão.
+  const googleEnabled = useGoogleEnabled();
 
   // Captura `?error=` vindo do SSOCallbackPage (Google falhou) e exibe o
   // banner de fallback com mensagem descritiva. Limpa o param da URL.
@@ -280,8 +277,9 @@ export default function Auth() {
       if (error) {
         logger.warn('[AUTH_FAILED] Authentication failed', { status: error.status ?? 'unknown' });
         // log-login-attempt é escrito só em AuthContext.signIn (IP real).
-        const { title, description, hint, waitSeconds } =
-          loginErrorCopy(error, { waitSeconds: 'waitSeconds' in error ? error.waitSeconds : undefined });
+        const { title, description, hint, waitSeconds } = loginErrorCopy(error, {
+          waitSeconds: 'waitSeconds' in error ? error.waitSeconds : undefined,
+        });
         if (waitSeconds !== undefined) {
           // Iniciar countdown visual
           if (rateLimitTimerRef.current) clearInterval(rateLimitTimerRef.current);
@@ -680,16 +678,13 @@ export default function Auth() {
                       </div>
                     </div>
                   )}
-                  <div className="relative mb-6 mt-2">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t border-white/10" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-[#030508] px-2 text-white/30 backdrop-blur-xl">ou</span>
-                    </div>
-                  </div>
+                  {googleEnabled && (
+                    <>
+                      <OrDivider />
 
-                  <SocialLoginButtons onError={handleSocialError} retryRef={googleRetryRef} />
+                      <SocialLoginButtons onError={handleSocialError} retryRef={googleRetryRef} />
+                    </>
+                  )}
 
                   <form
                     onSubmit={loginForm.handleSubmit(handleLogin)}
