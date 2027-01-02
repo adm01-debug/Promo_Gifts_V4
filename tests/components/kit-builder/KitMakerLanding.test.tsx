@@ -25,6 +25,17 @@ vi.mock('@/hooks/kit-builder', () => ({
   }),
 }));
 
+const featuredState = vi.hoisted(() => ({ ids: [] as string[], isError: false }));
+
+vi.mock('@/hooks/kit-builder/useFeaturedKits', () => ({
+  useFeaturedKitIds: () => ({
+    data: featuredState.isError ? undefined : featuredState.ids,
+    isLoading: false,
+    isError: featuredState.isError,
+    refetch: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
 vi.mock('@/components/kit-builder/KitAIPromptDialog', () => ({
   KitAIPromptDialog: () => <button type="button">Montar com IA</button>,
 }));
@@ -113,6 +124,8 @@ describe('KitMakerLanding', () => {
     vi.mocked(dbInvoke).mockReset();
     templateState.templates = FEATURED_KITS;
     templateState.templatesError = null;
+    featuredState.ids = ['kit-1'];
+    featuredState.isError = false;
   });
 
   it('renders the two intentional journeys, visual benefits, and real featured catalog media', async () => {
@@ -188,49 +201,32 @@ describe('KitMakerLanding', () => {
     );
   });
 
-  it('derives usable catalog compositions when the canonical template table is empty', async () => {
-    templateState.templates = [];
+  it('shows only the chosen kits, in the chosen order, without limit of five', () => {
+    const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    templateState.templates = names.map((n) => ({ ...FEATURED_KITS[0], id: n, name: `Kit ${n}` }));
+    featuredState.ids = ['C', 'A', 'B', 'D', 'E', 'F', 'inativo'];
     vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });
-    const onApplyAISuggestion = vi.fn();
-    const catalogItem = {
-      id: 'item-1',
-      name: 'Caderno corporativo',
-      sku: 'CAD-1',
-      imageUrl: 'https://cdn.example.test/caderno.jpg',
-      price: 30,
-      width: 10,
-      height: 2,
-      depth: 10,
-      volume: 200,
-      dimensionsKnown: true,
-      quantity: 1,
-    } satisfies KitItem;
-    const catalogBox = {
-      id: 'box-1',
-      name: 'Caixa presente',
-      sku: 'CX-1',
-      imageUrl: 'https://cdn.example.test/box.jpg',
-      price: 15,
-      internalWidth: 20,
-      internalHeight: 10,
-      internalDepth: 20,
-      internalVolume: 4_000,
-      dimensionsKnown: true,
-    } satisfies KitBox;
+    renderLanding();
+
+    expect(
+      screen.getAllByRole('img', { name: /^Kit Kit / }).map((i) => i.getAttribute('alt')),
+    ).toEqual(['C', 'A', 'B', 'D', 'E', 'F'].map((n) => `Kit Kit ${n}`));
+    expect(screen.queryByText('Kit G')).not.toBeInTheDocument();
+  });
+
+  it('stays empty when nothing was chosen, even with templates and catalog items available', () => {
+    featuredState.ids = [];
+    vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });
     renderLanding({
-      aiCatalogItems: [catalogItem],
-      aiCatalogBoxes: [catalogBox],
-      onApplyAISuggestion,
+      aiCatalogItems: [{ id: 'item-1', name: 'Caderno', price: 30 } as KitItem],
+      aiCatalogBoxes: [{ id: 'box-1', name: 'Caixa', price: 15 } as KitBox],
     });
 
-    fireEvent.click(await screen.findByRole('button', { name: /montar este kit/i }));
-    expect(onApplyAISuggestion).toHaveBeenCalledWith(
-      expect.objectContaining({ kit_type: 'montado' }),
-      expect.objectContaining({
-        box: catalogBox,
-        items: [expect.objectContaining({ id: 'item-1' })],
-      }),
-    );
+    expect(
+      screen.getByText('Os destaques ainda não foram definidos no catálogo.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Kit Executivo')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /montar este kit|usar template/i })).toBeNull();
   });
 
   it('keeps both journeys available and offers a retry when featured catalog data cannot be read', async () => {
@@ -257,10 +253,9 @@ describe('KitMakerLanding', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('surfaces the catalog failure even when the template query itself is empty and successful', async () => {
-    templateState.templates = [];
-    templateState.templatesError = null;
-    vi.mocked(dbInvoke).mockRejectedValue(new Error('catalog unavailable'));
+  it('surfaces a failure to read the chosen list instead of showing an empty showcase', async () => {
+    featuredState.isError = true;
+    vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });
     renderLanding();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
