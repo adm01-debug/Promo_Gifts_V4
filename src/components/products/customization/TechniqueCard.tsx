@@ -114,6 +114,9 @@ export function TechniqueCard({
             {MENSAGEM_A_CONFIRMAR}
           </span>
         )}
+        {disabled && disabledReason && (
+          <span className="mt-1 block text-[11px] font-medium text-foreground">{disabledReason}</span>
+        )}
       </div>
     </button>
   );
