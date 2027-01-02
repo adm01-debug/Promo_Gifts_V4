@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,7 +21,6 @@ import { KitOccasionSelector, type Occasion } from '@/components/kit-builder/Kit
 import { dbInvoke } from '@/lib/db/postgrest';
 import {
   formatCurrency,
-  resolveKitAICompositions,
   type KitAIComposition,
   type KitAISuggestionBrief,
   type KitBox,
@@ -29,6 +28,7 @@ import {
 } from '@/lib/kit-builder';
 import type { KitOrigin } from '@/lib/kit-builder/types';
 import { useKitTemplates } from '@/hooks/kit-builder';
+import { useFeaturedKitIds } from '@/hooks/kit-builder/useFeaturedKits';
 
 interface KitMakerLandingProps {
   onStart: (flow: 'box-first' | 'items-first', origin?: KitOrigin) => void;
@@ -76,14 +76,6 @@ const BENEFITS = [
     Icon: ClipboardList,
   },
 ] as const;
-
-const CATALOG_HIGHLIGHT_BRIEF: KitAISuggestionBrief = {
-  kit_type: 'montado',
-  box_keywords: ['caixa', 'kraft', 'presente'],
-  item_keywords: ['corporativo', 'escritório', 'tecnologia', 'bem-estar'],
-  target_price_brl: { min: 0, max: 500 },
-  narrative: 'Composição sugerida a partir dos produtos e embalagens disponíveis agora.',
-};
 
 function featuredImage(product: FeaturedProduct | undefined): string | null {
   return product?.primary_image_url || product?.images?.[0] || null;
@@ -197,25 +189,31 @@ export function KitMakerLanding({
     refetch: refetchLandingCatalog,
   } = useLandingCatalog();
   const {
-    templates: featuredKits,
-    isLoading: isLoadingFeatured,
+    templates,
+    isLoading: isLoadingTemplates,
     templatesError,
     refetchTemplates,
     cloneTemplate,
     isCloning,
   } = useKitTemplates();
-  const hasFeaturedError =
-    featuredKits.length === 0 && (Boolean(templatesError) || hasLandingCatalogError);
-  const isFeaturedCatalogLoading =
-    isLoadingFeatured || (featuredKits.length === 0 && isLoadingLandingCatalog);
-  const catalogCompositions = useMemo(
-    () => resolveKitAICompositions(CATALOG_HIGHLIGHT_BRIEF, aiCatalogItems, aiCatalogBoxes),
-    [aiCatalogBoxes, aiCatalogItems],
+  const {
+    data: featuredIds,
+    isLoading: isLoadingFeaturedIds,
+    isError: hasFeaturedIdsError,
+    refetch: refetchFeaturedIds,
+  } = useFeaturedKitIds();
+  // Só os kits escolhidos pelo administrador, na ordem dele; inativo não vem em `templates`.
+  const featuredKits = (featuredIds ?? []).flatMap(
+    (id) => templates.find((template) => template.id === id) ?? [],
   );
+  const hasFeaturedError =
+    featuredKits.length === 0 && (Boolean(templatesError) || hasFeaturedIdsError);
+  const isFeaturedCatalogLoading = isLoadingTemplates || isLoadingFeaturedIds;
   const itemsHeroProducts = landingCatalog?.items.slice(0, 3) ?? [];
   const boxHeroProducts = landingCatalog?.boxes.slice(0, 3) ?? [];
   const handleRetryFeatured = () => {
     refetchTemplates().catch(() => undefined);
+    refetchFeaturedIds().catch(() => undefined);
     refetchLandingCatalog().catch(() => undefined);
   };
   const handleUseTemplate = async (template: (typeof featuredKits)[number]) => {
@@ -422,7 +420,7 @@ export function KitMakerLanding({
           </Card>
         ) : featuredKits.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {featuredKits.slice(0, 5).map((kit) => {
+            {featuredKits.map((kit) => {
               const image = kit.cover_image_url;
               const itemsCount = Array.isArray(kit.items_data) ? kit.items_data.length : 0;
               return (
@@ -464,58 +462,6 @@ export function KitMakerLanding({
                       onClick={() => handleUseTemplate(kit).catch(() => undefined)}
                     >
                       Usar template <ArrowRight className="ml-1 h-4 w-4" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        ) : catalogCompositions.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {catalogCompositions.map((composition) => {
-              const image = composition.items.find((item) => item.imageUrl)?.imageUrl;
-              return (
-                <Card
-                  key={composition.id}
-                  className="group overflow-hidden border-border/60 bg-card"
-                >
-                  <div className="relative aspect-[16/9] overflow-hidden bg-muted/50">
-                    {image ? (
-                      <img
-                        src={image}
-                        alt={composition.name}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center">
-                        <Boxes className="h-10 w-10 text-muted-foreground" />
-                      </div>
-                    )}
-                    <FavoriteToggleButton
-                      productId={composition.id}
-                      productName={composition.name}
-                      className="absolute right-2 top-2 bg-background/80 backdrop-blur-sm hover:bg-background"
-                    />
-                  </div>
-                  <CardContent className="space-y-3 p-4">
-                    <div>
-                      <p className="line-clamp-1 font-semibold">{composition.name}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Catálogo atual · {composition.items.length}{' '}
-                        {composition.items.length === 1 ? 'item' : 'itens'} + caixa
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-primary">
-                        {formatCurrency(composition.unitPrice)} / kit
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => onApplyAISuggestion(CATALOG_HIGHLIGHT_BRIEF, composition)}
-                    >
-                      Montar este kit <ArrowRight className="ml-1 h-4 w-4" />
                     </Button>
                   </CardContent>
                 </Card>

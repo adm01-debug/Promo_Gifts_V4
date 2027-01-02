@@ -21,6 +21,7 @@ import {
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useAdminKitTemplates } from '@/hooks/admin';
+import { FeaturedKitsPanel } from '@/components/admin/kit-templates/FeaturedKitsPanel';
 import type { KitTemplateRow } from '@/hooks/kit-builder';
 import { formatCurrency } from '@/lib/kit-builder';
 import { cn } from '@/lib/utils';
@@ -133,6 +134,8 @@ export default function KitTemplatesAdminPage() {
             <Plus className="h-4 w-4" /> Novo template
           </Button>
         </div>
+
+        <FeaturedKitsPanel templates={templates} />
 
         <Input
         aria-label="Buscar template"
