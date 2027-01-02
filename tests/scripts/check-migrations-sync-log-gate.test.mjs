@@ -252,8 +252,8 @@ describe('isCommentOnlyAddition', () => {
 
 describe('isNonExecutableChange', () => {
   const header = [
-    '--- a/supabase/migrations/20270103110000_x.sql',
-    '+++ b/supabase/migrations/20270103110000_x.sql',
+    `--- a/${migrationPath('20270103110000_x.sql')}`,
+    `+++ b/${migrationPath('20270103110000_x.sql')}`,
   ];
 
   it('aceita acréscimo de só comentário e linha em branco', () => {
@@ -277,8 +277,8 @@ describe('isNonExecutableChange', () => {
 
 describe('isPgTempScriptChange (E75c)', () => {
   const header = [
-    '--- a/supabase/migrations/20270103110000_x.sql',
-    '+++ b/supabase/migrations/20270103110000_x.sql',
+    `--- a/${migrationPath('20270103110000_x.sql')}`,
+    `+++ b/${migrationPath('20270103110000_x.sql')}`,
   ];
 
   it('aceita troca de SET search_path para incluir pg_temp', () => {
