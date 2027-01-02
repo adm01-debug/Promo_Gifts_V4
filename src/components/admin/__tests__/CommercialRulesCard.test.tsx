@@ -11,7 +11,7 @@ import { HelmetProvider } from 'react-helmet-async';
 
 const banco = vi.hoisted(() => ({
   linha: {} as Record<string, unknown>,
-  erro: null as null | { message: string },
+  erro: null as { message: string } | null,
   gravado: [] as Record<string, unknown>[],
   auth: { roles: ['coordenador'] as string[], rolesLoaded: true, canManage: false },
 }));
@@ -20,12 +20,12 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
       select: () => ({
-        single: async () => ({ data: banco.erro ? null : banco.linha, error: banco.erro }),
+        single: () => Promise.resolve({ data: banco.erro ? null : banco.linha, error: banco.erro }),
       }),
       update: (valores: Record<string, unknown>) => {
         banco.gravado.push(valores);
         banco.linha = { ...banco.linha, ...valores };
-        return { eq: () => ({ select: async () => ({ data: [{}], error: null }) }) };
+        return { eq: () => ({ select: () => Promise.resolve({ data: [{}], error: null }) }) };
       },
     }),
   },
