@@ -31,11 +31,12 @@ function linhasCliente(doc: jsPDF, rotulo: string): string[] {
   doc.setFont('helvetica', 'normal');
   const linhas: string[] = doc.splitTextToSize(`Cliente: ${rotulo}`, LARGURA_UTIL);
   if (linhas.length <= 2) return linhas;
-  let segunda = linhas[1];
+  const [primeira = '', resto = ''] = linhas;
+  let segunda = resto;
   while (segunda.length > 1 && doc.getTextWidth(`${segunda}…`) > LARGURA_UTIL) {
     segunda = segunda.slice(0, -1);
   }
-  return [linhas[0], `${segunda.trimEnd()}…`];
+  return [primeira, `${segunda.trimEnd()}…`];
 }
 
 export function drawHeader(

@@ -28,7 +28,6 @@ import {
   PERSONALIZATION,
   PRIMARY,
   resolveItemPersonalization,
-  setFill,
   setText,
   WHITE,
 } from './kitPdfPrimitives';

@@ -33,7 +33,7 @@ function lerArquivo(blob: Blob): Promise<string> {
     // O jsPDF grava o texto das fontes padrão em WinAnsi.
     leitor.onload = () =>
       resolve(new TextDecoder('windows-1252').decode(leitor.result as ArrayBuffer));
-    leitor.onerror = () => reject(leitor.error);
+    leitor.onerror = () => reject(new Error('falha ao ler o PDF'));
     leitor.readAsArrayBuffer(blob);
   });
 }
