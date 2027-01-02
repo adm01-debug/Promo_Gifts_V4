@@ -66,8 +66,11 @@ export default function ClientDetailPage() {
             {loadingProducts ? (
               <Skeleton className="h-16" />
             ) : topProducts.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                Sem dados de produtos ainda.
+              <p
+                className="py-6 text-center text-sm text-muted-foreground"
+                data-testid="client-top-products-sem-fonte"
+              >
+                Pedidos ficam no Promo Champions — histórico ainda não integrado.
               </p>
             ) : (
               topProducts.map((p) => (

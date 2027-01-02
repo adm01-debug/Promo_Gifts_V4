@@ -25,7 +25,7 @@ vi.mock('@/lib/logger', () => ({
 
 import {
   invokeCrmDb, selectCrm, selectCrmById, searchCrm,
-  insertCrm, updateCrm, deleteCrm, invokeCrmBatch,
+  invokeCrmBatch,
 } from '@/lib/crm-db';
 
 beforeEach(() => {
@@ -101,17 +101,6 @@ describe('invokeCrmDb', () => {
       });
     },
   );
-
-  it.each([
-    ['insert', () => insertCrm('quotes', { client_name: 'Test' })],
-    ['update', () => updateCrm('quotes', '1', { status: 'approved' })],
-    ['delete', () => deleteCrm('quotes', '1')],
-  ] as const)('rejeita statement_timeout indeterminado em escrita %s', async (_operation, write) => {
-    mockInvoke.mockResolvedValueOnce({ data: null, error: new Error('statement timeout (57014)') });
-
-    await expect(write()).rejects.toThrow('CRM DB write outcome indeterminate');
-    expect(mockInvoke).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe('CRM ordering contract', () => {
@@ -197,31 +186,10 @@ describe('searchCrm', () => {
   });
 });
 
-describe('insertCrm', () => {
-  it('returns inserted records', async () => {
-    mockInvoke.mockResolvedValueOnce({ data: { data: [{ id: 'new1' }] }, error: null });
-    const result = await insertCrm('quotes', { client_name: 'Test' });
-    expect(result).toEqual([{ id: 'new1' }]);
-  });
-});
-
-describe('updateCrm', () => {
-  it('passes id and data', async () => {
-    mockInvoke.mockResolvedValueOnce({ data: { data: [{ id: '1' }] }, error: null });
-    await updateCrm('quotes', '1', { status: 'approved' });
-    expect(mockInvoke).toHaveBeenCalledWith('crm-db-bridge', expect.objectContaining({
-      body: expect.objectContaining({ operation: 'update', id: '1', data: { status: 'approved' } }),
-    }));
-  });
-});
-
-describe('deleteCrm', () => {
-  it('calls with delete operation', async () => {
-    mockInvoke.mockResolvedValueOnce({ data: {}, error: null });
-    await deleteCrm('quotes', '1');
-    expect(mockInvoke).toHaveBeenCalledWith('crm-db-bridge', expect.objectContaining({
-      body: expect.objectContaining({ operation: 'delete', id: '1' }),
-    }));
+describe('ponte somente leitura (E696)', () => {
+  it('o cliente do CRM não exporta função de escrita', async () => {
+    const api = await import('@/lib/crm-db');
+    expect(Object.keys(api).filter((name) => /^(insert|update|upsert|delete)/i.test(name))).toEqual([]);
   });
 });
 
