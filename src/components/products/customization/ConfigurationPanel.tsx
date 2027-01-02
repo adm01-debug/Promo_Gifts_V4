@@ -20,6 +20,7 @@ import type {
   CustomizationPriceFlat,
 } from '@/hooks/simulation';
 import { adaptPriceResponse } from '@/lib/personalization/adapters';
+import { formatProductPrice } from '@/lib/format';
 
 interface ConfigurationPanelProps {
   area: PrintAreaV2;
@@ -311,13 +312,13 @@ export function ConfigurationPanel({ area, quantity, onPriceCalculated }: Config
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Preço unitário:</span>
               <span className="font-semibold text-primary">
-                R$ {priceData.unit_price?.toFixed(2)}
+                {formatProductPrice(priceData.unit_price)}
               </span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Subtotal gravação:</span>
               <span className="font-medium text-foreground">
-                R$ {priceData.total_price?.toFixed(2)}
+                {formatProductPrice(priceData.total_price)}
               </span>
             </div>
             {priceData.minimum_applied && (

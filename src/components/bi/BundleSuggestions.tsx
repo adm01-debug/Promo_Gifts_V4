@@ -22,6 +22,7 @@ import {
 import { Package2, ShoppingBasket, TrendingUp, Layers } from 'lucide-react';
 import { useClientCategoryAffinity } from '@/hooks/bi/useClientCategoryAffinity';
 import { useBICategoryFocus } from '@/contexts/BICategoryFocusContext';
+import { SimulatedDataBadge } from '@/components/bi/SimulatedDataBadge';
 
 interface Props {
   clientId: string;
@@ -120,10 +121,13 @@ export function BundleSuggestions({ clientId }: Props) {
                   {activeCategory?.label ?? 'favorita'}
                 </span>
               </h2>
+              <SimulatedDataBadge show={affinity.isMock} />
               <p className="text-xs text-muted-foreground">
                 {anchorName
                   ? `Cruzando com ${anchorName} — produto âncora dessa categoria.`
-                  : 'Sugestões baseadas em pedidos reais de outros clientes.'}
+                  : affinity.isMock
+                    ? 'Sugestões de exemplo (cliente sem histórico).'
+                    : 'Sugestões baseadas em pedidos reais de outros clientes.'}
               </p>
             </div>
           </div>
