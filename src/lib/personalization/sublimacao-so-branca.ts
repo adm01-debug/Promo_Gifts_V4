@@ -46,8 +46,8 @@ export function normalizarNomeCor(valor: unknown): string {
   return valor
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .trim()
     .replace(/\s+/g, ' ')
+    .trim()
     .toUpperCase();
 }
 
@@ -63,7 +63,7 @@ export function isTecnicaSublimacao(tecnica: TecnicaSublimacaoRef | null | undef
 
 /** Só a cor cadastrada como "Branco" (normalizada) é aceita. */
 export function isPecaBranca(colorName: string | null | undefined): boolean {
-  return normalizarNomeCor(colorName) === 'BRANCO';
+  return normalizarNomeCor(colorName).replace(/\s+/g, '') === 'BRANCO';
 }
 
 export function validarSublimacaoEmPecaBranca(
@@ -94,8 +94,8 @@ export function findSublimacaoEmPecaColorida<T extends ItemComPersonalizacaoSubl
     (item) =>
       !isPecaBranca(item.color_name) &&
       (item.personalizations ?? []).some((p) =>
-        validarSublimacaoEmPecaBranca(
-          { techniqueId: p.technique_id, techniqueName: p.technique_name },
+        !validarSublimacaoEmPecaBranca(
+          { techniqueId: p.technique_id, techniqueName: p.technique_name, techniqueCode: p.technique_name },
           item.color_name,
         ).permitido,
       ),
