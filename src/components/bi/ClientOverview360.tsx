@@ -81,6 +81,10 @@ export function ClientOverview360({ clientId }: Props) {
   const displayLtv = comparePeriod ? bi.current90d.ltv : bi.ltv;
   const displayTicket = comparePeriod ? bi.current90d.avgTicket : bi.avgTicket;
   const displayOrders = comparePeriod ? bi.current90d.ordersCount : bi.ordersCount;
+  // E066: sem pedidos locais não existe ticket médio nem LTV — mostrar R$ 0,00
+  // aqui é afirmar um valor que ninguém mediu.
+  const semFonte = bi.isMock && !bi.isError;
+  const valorOuTraco = (v: number, fmt: (n: number) => string) => (semFonte ? '—' : fmt(v));
   const showDeltas = comparePeriod && bi.delta.hasPreviousData;
 
   return (
@@ -92,7 +96,8 @@ export function ClientOverview360({ clientId }: Props) {
           </Badge>
         ) : bi.isMock ? (
           <Badge variant="secondary" className="gap-1 text-[10px]">
-            <Inbox className="h-3 w-3" /> Sem pedidos registrados
+            <Inbox className="h-3 w-3" /> Pedidos ficam no Promo Champions — histórico ainda
+            não integrado
           </Badge>
         ) : (
           <span />
@@ -119,13 +124,15 @@ export function ClientOverview360({ clientId }: Props) {
               <DollarSign className="h-4 w-4 text-primary" />
             </div>
             <div className="flex items-baseline gap-2">
-              <div className="font-display text-3xl font-bold">{fmtBRL(displayLtv)}</div>
+              <div className="font-display text-3xl font-bold">{valorOuTraco(displayLtv, fmtBRL)}</div>
               {showDeltas && <DeltaPill pct={bi.delta.ltvDeltaPct} />}
             </div>
             <div className="mt-1 text-xs text-muted-foreground">
-              {comparePeriod
-                ? `vs ${fmtBRL(bi.previous90d.ltv)} no período anterior`
-                : `${bi.ordersCount} pedido${bi.ordersCount !== 1 ? 's' : ''} no histórico`}
+              {semFonte
+                ? 'Pedidos ficam no Promo Champions — histórico ainda não integrado'
+                : comparePeriod
+                  ? `vs ${fmtBRL(bi.previous90d.ltv)} no período anterior`
+                  : `${bi.ordersCount} pedido${bi.ordersCount !== 1 ? 's' : ''} no histórico`}
             </div>
           </CardContent>
         </Card>
@@ -139,13 +146,15 @@ export function ClientOverview360({ clientId }: Props) {
               <TrendingUp className="h-4 w-4 text-primary" />
             </div>
             <div className="flex items-baseline gap-2">
-              <div className="font-display text-3xl font-bold">{fmtBRL(displayTicket)}</div>
+              <div className="font-display text-3xl font-bold">{valorOuTraco(displayTicket, fmtBRL)}</div>
               {showDeltas && <DeltaPill pct={bi.delta.avgTicketDeltaPct} />}
             </div>
             <div className="mt-1 text-xs text-muted-foreground">
-              {comparePeriod
-                ? `vs ${fmtBRL(bi.previous90d.avgTicket)} antes`
-                : 'por pedido fechado'}
+              {semFonte
+                ? 'Sem fonte de pedidos'
+                : comparePeriod
+                  ? `vs ${fmtBRL(bi.previous90d.avgTicket)} antes`
+                  : 'por pedido fechado'}
             </div>
           </CardContent>
         </Card>
