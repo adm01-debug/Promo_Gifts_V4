@@ -45,8 +45,8 @@
 | 48 | `CodigoXbz` | `text` | sim |  |  | Código da variante conforme o campo CodigoXbz da integração XBZ. |
 | 50 | `size_length_cm` | `numeric(6,2)` | sim |  |  | GOLD: comprimento do têxtil por SKU em cm. Origem: prata (pipeline). NULL para não-têxteis |
 | 51 | `size_width_cm` | `numeric(6,2)` | sim |  |  | GOLD: largura do têxtil por SKU em cm. Origem: prata (pipeline). NULL para não-têxteis |
-| 52 | `next_quantity_1` | `integer` | sim |  |  | Quantidade prevista na próxima reposição (janela 1). Fonte: VSS do fornecedor preferido. |
-| 53 | `next_date_1` | `date` | sim |  |  | Data prevista da próxima reposição (janela 1). NULL = sem previsão. |
+| 52 | `next_quantity_1` | `integer` | sim |  |  | Quantidade prevista da 1a janela de reposicao (acompanha next_date_1). Aplicada out-of-band em producao; recriada aqui para o replay. |
+| 53 | `next_date_1` | `date` | sim |  |  | Data prevista da 1a janela de reposicao informada pelo fornecedor. Aplicada out-of-band em producao; recriada aqui para que a cadeia de migrations construa o schema real. |
 | 54 | `next_quantity_2` | `integer` | sim |  |  | Quantidade prevista na reposição 2 (janela 2). |
 | 55 | `next_date_2` | `date` | sim |  |  | Data prevista da reposição 2. |
 | 56 | `next_quantity_3` | `integer` | sim |  |  | Quantidade prevista na reposição 3 (janela 3). |

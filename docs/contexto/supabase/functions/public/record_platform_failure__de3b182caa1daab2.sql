@@ -3,17 +3,19 @@ CREATE OR REPLACE FUNCTION public.record_platform_failure(p_operation text, p_ta
  LANGUAGE plpgsql
  SET search_path TO 'public'
 AS $function$
-DECLARE new_id uuid;
+DECLARE
+  new_id uuid := gen_random_uuid();
 BEGIN
   INSERT INTO public.query_telemetry (
-    operation, table_name, rpc_name, duration_ms, record_count, severity,
+    id, operation, table_name, rpc_name, duration_ms, record_count, severity,
     error_message, error_kind, user_id, retry_count, cache_hit, is_503, is_cold_start
   ) VALUES (
-    COALESCE(p_operation, 'unknown'), p_table, p_rpc_name,
+    new_id, COALESCE(p_operation, 'unknown'), p_table, p_rpc_name,
     GREATEST(COALESCE(p_duration_ms, 0), 0), NULL, 'error',
     p_error_message, 'network', auth.uid(),
     GREATEST(COALESCE(p_retry_count, 0), 0), false,
     COALESCE(p_is_503, true), COALESCE(p_is_cold_start, false)
-  ) RETURNING id INTO new_id;
+  );
   RETURN new_id;
-END; $function$
+END;
+$function$

@@ -3455,6 +3455,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261226090000 | [indice_hash_das_fotos_volta](migrations/20261226090000_indice_hash_das_fotos_volta.sql) | 2 |
 | 20261226100000 | [inferencia_de_local_so_aprende_de_manual](migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql) | 1 |
 | 20261226103000 | [mfa_aal2_supervisor_policies](migrations/20261226103000_mfa_aal2_supervisor_policies.sql) | 0 |
+| 20261226110000 | [foto_de_area_spot_nome_antigo_500](migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql) | 7 |
 | 20261227000000 | [crm_deal_stage_lifecycle](migrations/20261227000000_crm_deal_stage_lifecycle.sql) | 0 |
 | 20261227110000 | [numero_de_pedido_nao_repete](migrations/20261227110000_numero_de_pedido_nao_repete.sql) | 0 |
 | 20261227120000 | [catalogo_funcoes_de_gatilho_orfas](migrations/20261227120000_catalogo_funcoes_de_gatilho_orfas.sql) | 0 |
@@ -3468,8 +3469,10 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261227160000 | [align_products_columns_replay](migrations/20261227160000_align_products_columns_replay.sql) | 0 |
 | 20261227161000 | [crm_deals_negocio_sem_orcamento](migrations/20261227161000_crm_deals_negocio_sem_orcamento.sql) | 26 |
 | 20261227170000 | [linter_views_e_backups](migrations/20261227170000_linter_views_e_backups.sql) | 0 |
+| 20261227180000 | [rotinas_que_falham_em_silencio_itens_vivos](migrations/20261227180000_rotinas_que_falham_em_silencio_itens_vivos.sql) | 1 |
 | 20261227190000 | [grant_select_estoque_e_fornecedores](migrations/20261227190000_grant_select_estoque_e_fornecedores.sql) | 0 |
 | 20261227230000 | [pausa_rotinas_de_expurgo](migrations/20261227230000_pausa_rotinas_de_expurgo.sql) | 0 |
+| 20261229120000 | [align_product_variants_colunas_de_reposicao_replay](migrations/20261229120000_align_product_variants_colunas_de_reposicao_replay.sql) | 3 |
 | 20261231100000 | [promo_acessos](migrations/20261231100000_promo_acessos.sql) | 0 |
 | 20270101000000 | [promo_eventos](migrations/20270101000000_promo_eventos.sql) | 0 |
 | 20270101000100 | [promo_tarefas](migrations/20270101000100_promo_tarefas.sql) | 0 |
@@ -3482,13 +3485,16 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270102110000 | [fecha_custo_variant_supplier_sources](migrations/20270102110000_fecha_custo_variant_supplier_sources.sql) | 17 |
 | 20270102120000 | [fecha_custo_products](migrations/20270102120000_fecha_custo_products.sql) | 25 |
 | 20270102120100 | [views_que_so_existiam_no_banco](migrations/20270102120100_views_que_so_existiam_no_banco.sql) | 12 |
+| 20270102130000 | [estoque_asia_prata_vinculo_por_variante](migrations/20270102130000_estoque_asia_prata_vinculo_por_variante.sql) | 1 |
 | 20270102140000 | [fecha_rpc_de_segredo_e_custo_no_estoque](migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql) | 0 |
 | 20270102145000 | [rotinas_internas_so_no_servidor](migrations/20270102145000_rotinas_internas_so_no_servidor.sql) | 7 |
 | 20270102145100 | [rotinas_internas_segunda_leva](migrations/20270102145100_rotinas_internas_segunda_leva.sql) | 6 |
 | 20270102150000 | [suppliers_leitura_por_coluna](migrations/20270102150000_suppliers_leitura_por_coluna.sql) | 1 |
 | 20270102151000 | [sem_link_publico_e_leitura_do_catalogo](migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql) | 40 |
+| 20270102160000 | [record_platform_failure_sem_returning](migrations/20270102160000_record_platform_failure_sem_returning.sql) | 3 |
 | 20270103100000 | [regras_comerciais_do_orcamento](migrations/20270103100000_regras_comerciais_do_orcamento.sql) | 48 |
 | 20270103110000 | [envio_orcamento_com_cadencia](migrations/20270103110000_envio_orcamento_com_cadencia.sql) | 7 |
+| 20270103120000 | [mfa_pendencias_legivel_pela_tela](migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql) | 2 |
 | 20270103121000 | [category_external_aliases](migrations/20270103121000_category_external_aliases.sql) | 17 |
 | 20270103130000 | [total_do_orcamento_linha_a_linha](migrations/20270103130000_total_do_orcamento_linha_a_linha.sql) | 32 |
 | 20270103140000 | [fn_custos_visiveis_fecha_para_logado](migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql) | 5 |
@@ -3499,3 +3505,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270104152000 | [prata_leitura_so_supervisor](migrations/20270104152000_prata_leitura_so_supervisor.sql) | 5 |
 | 20270105140000 | [orcamento_contato_e_validade](migrations/20270105140000_orcamento_contato_e_validade.sql) | 8 |
 | 20270105150000 | [desconto_do_item_no_total](migrations/20270105150000_desconto_do_item_no_total.sql) | 10 |
+| 20270106100000 | [validade_editavel_pelo_coordenador](migrations/20270106100000_validade_editavel_pelo_coordenador.sql) | 10 |
+| 20270106110000 | [estoque_sob_consulta_por_variante](migrations/20270106110000_estoque_sob_consulta_por_variante.sql) | 4 |

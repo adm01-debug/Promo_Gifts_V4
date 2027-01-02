@@ -3484,7 +3484,7 @@ UNION ALL
 | opções | security_invoker=true |
 | depende de | auth.mfa_factors, public.mfa_exemptions, public.user_roles |
 | populada | n/a |
-| comentário | Supervisor+ sem MFA verificado. Quando vazia, require_mfa_for_role() não tem a quem perdoar e a trava de AAL2 vale para todos. |
+| comentário | Supervisor+ sem MFA verificado. Quando vazia, require_mfa_for_role() não tem a quem perdoar e a trava de AAL2 vale para todos. Lida pela tela admin/MfaPendenciasPage (authenticated) desde 20270103120000. |
 
 
 ```sql

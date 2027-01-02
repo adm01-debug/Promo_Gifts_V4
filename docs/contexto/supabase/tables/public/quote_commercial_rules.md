@@ -25,6 +25,7 @@
 | 5 | `min_order_mode` | `text` | não | `'avisar'::text` |  | avisar = so mostra o aviso; bloquear = abaixo do minimo so a gestao comercial envia ao cliente. |
 | 6 | `updated_by` | `uuid` | sim |  |  |  |
 | 7 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 8 | `validity_days` | `integer` | não | `7` |  | Validade da proposta em dias corridos: prazo padrao e maximo. O vendedor reduz, nunca aumenta. |
 
 
 ## Constraints
@@ -38,6 +39,7 @@
 | quote_commercial_rules_singleton_check | CHECK | `CHECK (singleton)` |  |  | sim |
 | quote_commercial_rules_singleton_key | UNIQUE | `UNIQUE (singleton)` |  |  | sim |
 | quote_commercial_rules_updated_by_fkey | FOREIGN KEY | `FOREIGN KEY (updated_by) REFERENCES profiles(user_id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| quote_commercial_rules_validity_days_check | CHECK | `CHECK (validity_days >= 1 AND validity_days <= 90)` |  |  | sim |
 
 
 ## Índices
@@ -67,8 +69,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_coord_or_above(( SELECT auth.uid() AS uid))` |
-| WITH CHECK | `is_coord_or_above(( SELECT auth.uid() AS uid))` |
+| USING | `(is_coord_or_above(( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'coordenador'::app_role))` |
+| WITH CHECK | `(is_coord_or_above(( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'coordenador'::app_role))` |
 
 
 ## Triggers
@@ -95,3 +97,4 @@ Grants por coluna:
 | default_discount_percent | authenticated | UPDATE |
 | min_order_mode | authenticated | UPDATE |
 | min_order_value | authenticated | UPDATE |
+| validity_days | authenticated | UPDATE |

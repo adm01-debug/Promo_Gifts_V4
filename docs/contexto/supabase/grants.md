@@ -1846,6 +1846,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.quote_commercial_rules.default_discount_percent | authenticated | UPDATE |
 | public.quote_commercial_rules.min_order_mode | authenticated | UPDATE |
 | public.quote_commercial_rules.min_order_value | authenticated | UPDATE |
+| public.quote_commercial_rules.validity_days | authenticated | UPDATE |
 | public.stock_daily_summary.created_at | authenticated | SELECT |
 | public.stock_daily_summary.id | authenticated | SELECT |
 | public.stock_daily_summary.net_change | authenticated | SELECT |

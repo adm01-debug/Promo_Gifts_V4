@@ -130,6 +130,16 @@ BEGIN
            ORDER BY f2.sku, pv.updated_at DESC NULLS LAST, pv.id) x
    WHERE x.sku = f.sku;
 
+  -- Prata ligada a outra linha do Bronze (a do catalogo): casa pela variante ja resolvida.
+  UPDATE _asia_fs f
+     SET ppv_id = x.id
+    FROM (SELECT DISTINCT ON (ppv.variant_id) ppv.variant_id, ppv.id
+            FROM public.produtos_padronizacao_variantes ppv
+           WHERE ppv.supplier_id = v_asia
+             AND ppv.variant_id IN (SELECT variant_id FROM _asia_fs WHERE ppv_id IS NULL AND variant_id IS NOT NULL)
+           ORDER BY ppv.variant_id, ppv.updated_at DESC, ppv.id) x
+   WHERE x.variant_id = f.variant_id AND f.ppv_id IS NULL;
+
   UPDATE _asia_fs f
      SET product_id = pv.product_id, org_id = p.organization_id
     FROM public.product_variants pv

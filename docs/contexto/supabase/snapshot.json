@@ -2368,6 +2368,110 @@
         "nullable": true,
         "position": 1,
         "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "width_px",
+        "nullable": true,
+        "position": 2,
+        "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "height_px",
+        "nullable": true,
+        "position": 3,
+        "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "file_size_bytes",
+        "nullable": true,
+        "position": 4,
+        "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "content_hash",
+        "nullable": true,
+        "position": 5,
+        "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "canonical_image_id",
+        "nullable": true,
+        "position": 6,
+        "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "is_shared",
+        "nullable": true,
+        "position": 7,
+        "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "guardado_em",
+        "nullable": true,
+        "position": 8,
+        "schema": "archive",
+        "table": "foto_area_nome_antigo_20261221",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": true,
+        "position": 1,
+        "schema": "archive",
         "table": "foto_area_tamanho_20261216",
         "type": "uuid"
       },
@@ -58675,7 +58779,7 @@
         "type": "numeric(6,2)"
       },
       {
-        "comment": "Quantidade prevista na próxima reposição (janela 1). Fonte: VSS do fornecedor preferido.",
+        "comment": "Quantidade prevista da 1a janela de reposicao (acompanha next_date_1). Aplicada out-of-band em producao; recriada aqui para o replay.",
         "default": null,
         "generated": null,
         "identity": null,
@@ -58688,7 +58792,7 @@
         "type": "integer"
       },
       {
-        "comment": "Data prevista da próxima reposição (janela 1). NULL = sem previsão.",
+        "comment": "Data prevista da 1a janela de reposicao informada pelo fornecedor. Aplicada out-of-band em producao; recriada aqui para que a cadeia de migrations construa o schema real.",
         "default": null,
         "generated": null,
         "identity": null,
@@ -66031,6 +66135,19 @@
         "schema": "public",
         "table": "quote_commercial_rules",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Validade da proposta em dias corridos: prazo padrao e maximo. O vendedor reduz, nunca aumenta.",
+        "default": "7",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "validity_days",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "integer"
       },
       {
         "comment": null,
@@ -151336,6 +151453,23 @@
       },
       {
         "columns": [
+          "validity_days"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (validity_days >= 1 AND validity_days <= 90)",
+        "name": "quote_commercial_rules_validity_days_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -174673,7 +174807,7 @@
           "search_path=pg_catalog, public, extensions, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "888c96900dcb0038",
+        "definition_sha": "0cf6d60df8629f49",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -195444,9 +195578,13 @@
             {
               "file": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -195459,7 +195597,7 @@
           "search_path=\"\", pg_temp"
         ],
         "definition": null,
-        "definition_sha": "1a04c0944d0e5ef6",
+        "definition_sha": "6a3eef0585c0ec4a",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -195470,7 +195608,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -208228,6 +208366,36 @@
       {
         "args": "p_variant_ids uuid[]",
         "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Variantes em CONSULTE no XBZ (quantidade desconhecida, não zero). Só leitura; devolve apenas variant_id. SECURITY DEFINER; EXECUTE restrito a authenticated e service_role.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "75afa17fd8d542af",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_variant_stock_consult",
+        "owner": "postgres",
+        "returns": "TABLE(variant_id uuid)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_variant_ids uuid[]",
+        "callers": {
           "code": [
             {
               "file": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
@@ -216107,7 +216275,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 206,
+          "code_total_files": 207,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -217476,7 +217644,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 49,
+          "code_total_files": 50,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -224088,7 +224256,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "9faa3d99ea1468ef",
+        "definition_sha": "b69f47abe8dd3d1b",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -235518,6 +235686,13 @@
         },
         {
           "column": "min_order_value",
+          "grantee": "authenticated",
+          "privileges": "UPDATE",
+          "schema": "public",
+          "table": "quote_commercial_rules"
+        },
+        {
+          "column": "validity_days",
           "grantee": "authenticated",
           "privileges": "UPDATE",
           "schema": "public",
@@ -291275,6 +291450,12 @@
         "version": "20261226103000"
       },
       {
+        "name": "foto_de_area_spot_nome_antigo_500",
+        "statements": 7,
+        "statements_sha": "6c238eb55cdbbd6d",
+        "version": "20261226110000"
+      },
+      {
         "name": "crm_deal_stage_lifecycle",
         "statements": null,
         "version": "20261227000000"
@@ -291342,6 +291523,12 @@
         "version": "20261227170000"
       },
       {
+        "name": "rotinas_que_falham_em_silencio_itens_vivos",
+        "statements": 1,
+        "statements_sha": "b2d7a05979343889",
+        "version": "20261227180000"
+      },
+      {
         "name": "grant_select_estoque_e_fornecedores",
         "statements": null,
         "version": "20261227190000"
@@ -291350,6 +291537,12 @@
         "name": "pausa_rotinas_de_expurgo",
         "statements": null,
         "version": "20261227230000"
+      },
+      {
+        "name": "align_product_variants_colunas_de_reposicao_replay",
+        "statements": 3,
+        "statements_sha": "22ff3130ce715c16",
+        "version": "20261229120000"
       },
       {
         "name": "promo_acessos",
@@ -291416,6 +291609,12 @@
         "version": "20270102120100"
       },
       {
+        "name": "estoque_asia_prata_vinculo_por_variante",
+        "statements": 1,
+        "statements_sha": "7cbfbf873ecf6d8a",
+        "version": "20270102130000"
+      },
+      {
         "name": "fecha_rpc_de_segredo_e_custo_no_estoque",
         "statements": null,
         "version": "20270102140000"
@@ -291445,6 +291644,12 @@
         "version": "20270102151000"
       },
       {
+        "name": "record_platform_failure_sem_returning",
+        "statements": 3,
+        "statements_sha": "3afdab3f497e788d",
+        "version": "20270102160000"
+      },
+      {
         "name": "regras_comerciais_do_orcamento",
         "statements": 48,
         "statements_sha": "c678aab473084a6b",
@@ -291455,6 +291660,12 @@
         "statements": 7,
         "statements_sha": "53a51a83ba2f6f43",
         "version": "20270103110000"
+      },
+      {
+        "name": "mfa_pendencias_legivel_pela_tela",
+        "statements": 2,
+        "statements_sha": "be35e69ddb923d02",
+        "version": "20270103120000"
       },
       {
         "name": "category_external_aliases",
@@ -291515,6 +291726,18 @@
         "statements": 10,
         "statements_sha": "6d6ec3379963163d",
         "version": "20270105150000"
+      },
+      {
+        "name": "validade_editavel_pelo_coordenador",
+        "statements": 10,
+        "statements_sha": "64cd63b456148959",
+        "version": "20270106100000"
+      },
+      {
+        "name": "estoque_sob_consulta_por_variante",
+        "statements": 4,
+        "statements_sha": "b14e3e49da795e19",
+        "version": "20270106110000"
       }
     ],
     "policies": [
@@ -301998,8 +302221,8 @@
         ],
         "schema": "public",
         "table": "quote_commercial_rules",
-        "using": "is_coord_or_above(( SELECT auth.uid() AS uid))",
-        "with_check": "is_coord_or_above(( SELECT auth.uid() AS uid))"
+        "using": "(is_coord_or_above(( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'coordenador'::app_role))",
+        "with_check": "(is_coord_or_above(( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'coordenador'::app_role))"
       },
       {
         "cmd": "ALL",
@@ -308532,6 +308755,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "foto_area_cor_20261216",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": false,
+        "rls_forced": false,
+        "schema": "archive"
+      },
+      {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "foto_area_nome_antigo_20261221",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -324519,7 +324757,7 @@
         "security_invoker": true
       },
       {
-        "comment": "Supervisor+ sem MFA verificado. Quando vazia, require_mfa_for_role() não tem a quem perdoar e a trava de AAL2 vale para todos.",
+        "comment": "Supervisor+ sem MFA verificado. Quando vazia, require_mfa_for_role() não tem a quem perdoar e a trava de AAL2 vale para todos. Lida pela tela admin/MfaPendenciasPage (authenticated) desde 20270103120000.",
         "definition": " SELECT ur.user_id,\n    array_agg(DISTINCT ur.role::text) AS roles,\n    ex.user_id IS NOT NULL AS tem_excecao,\n    ex.granted_at,\n    ex.reason\n   FROM user_roles ur\n     LEFT JOIN mfa_exemptions ex ON ex.user_id = ur.user_id\n  WHERE (ur.role = ANY (ARRAY['supervisor'::app_role, 'admin'::app_role, 'manager'::app_role])) AND NOT (EXISTS ( SELECT 1\n           FROM auth.mfa_factors f\n          WHERE f.user_id = ur.user_id AND f.status = 'verified'::auth.factor_status))\n  GROUP BY ur.user_id, ex.user_id, ex.granted_at, ex.reason;",
         "depends_on": [
           "auth.mfa_factors",

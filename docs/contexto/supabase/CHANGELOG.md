@@ -2,6 +2,18 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 11:17 UTC
+
+- **colunas** adicionado (9): `archive.foto_area_nome_antigo_20261221.canonical_image_id`, `archive.foto_area_nome_antigo_20261221.content_hash`, `archive.foto_area_nome_antigo_20261221.file_size_bytes`, `archive.foto_area_nome_antigo_20261221.guardado_em`, `archive.foto_area_nome_antigo_20261221.height_px`, `archive.foto_area_nome_antigo_20261221.id`, `archive.foto_area_nome_antigo_20261221.is_shared`, `archive.foto_area_nome_antigo_20261221.width_px`, `public.quote_commercial_rules.validity_days`
+- **colunas** alterado (2): `public.product_variants.next_date_1`, `public.product_variants.next_quantity_1`
+- **constraints** adicionado (1): `public.quote_commercial_rules.quote_commercial_rules_validity_days_check`
+- **functions** adicionado (1): `public.fn_variant_stock_consult(p_variant_ids uuid[])`
+- **functions** alterado (5): `public.fn_asia_stock_fast_sync(p_skus jsonb)`, `public.fn_quotes_max_validity()`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_coord_or_above(_user_id uuid)`, `public.record_platform_failure(p_operation text, p_table text, p_rpc_name text, p_duration_ms integer, p_error_message text, p_is_503 boolean, p_is_cold_start boolean, p_retry_count integer)`
+- **migrations** adicionado (8): `20261226110000_foto_de_area_spot_nome_antigo_500`, `20261227180000_rotinas_que_falham_em_silencio_itens_vivos`, `20261229120000_align_product_variants_colunas_de_reposicao_replay`, `20270102130000_estoque_asia_prata_vinculo_por_variante`, `20270102160000_record_platform_failure_sem_returning`, `20270103120000_mfa_pendencias_legivel_pela_tela`, `20270106100000_validade_editavel_pelo_coordenador`, `20270106110000_estoque_sob_consulta_por_variante`
+- **policies (RLS)** alterado (1): `public.quote_commercial_rules.quote_commercial_rules_update`
+- **tabelas** adicionado (1): `archive.foto_area_nome_antigo_20261221`
+- **views** alterado (1): `public.v_mfa_pendencias`
+
 ## 2027-01-02 04:19 UTC
 
 - **functions** adicionado (1): `public.fn_quote_desconto_da_linha(_bruto numeric, _pct numeric, _valor numeric)`

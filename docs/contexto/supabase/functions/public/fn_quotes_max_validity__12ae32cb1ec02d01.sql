@@ -1,15 +1,20 @@
 CREATE OR REPLACE FUNCTION public.fn_quotes_max_validity()
  RETURNS trigger
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO '', 'pg_temp'
 AS $function$
 declare
-  c_dias    constant integer := 7;
+  v_dias    integer;
   v_hoje    date := (now() at time zone 'America/Sao_Paulo')::date;
-  v_teto    date := (now() at time zone 'America/Sao_Paulo')::date + c_dias;
+  v_teto    date;
   v_mudou   boolean := true;
   v_entrou  boolean := true;
 begin
+  select r.validity_days into v_dias from public.quote_commercial_rules r;
+  v_dias := coalesce(v_dias, 7);
+  v_teto := v_hoje + v_dias;
+
   if tg_op = 'UPDATE' then
     -- limpar a data de proposta enviada e vigente mantem a validade ja enviada
     if new.valid_until is null and old.sent_at is not null and old.valid_until >= v_hoje then
@@ -32,7 +37,7 @@ begin
 
   if new.valid_until > v_teto then
     raise exception 'A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.',
-      c_dias, to_char(v_teto, 'DD/MM/YYYY')
+      v_dias, to_char(v_teto, 'DD/MM/YYYY')
       using errcode = '23514', hint = 'validade_maxima';
   end if;
 

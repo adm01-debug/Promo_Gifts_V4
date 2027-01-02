@@ -14,6 +14,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [archive.cores_unificadas_20261216](tables/archive/cores_unificadas_20261216.md) | table | não | 0 | 5 | não |  |
 | [archive.favorite_item_reactions](tables/archive/favorite_item_reactions.md) | table | sim | 3 | 8 | não | Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas. |
 | [archive.foto_area_cor_20261216](tables/archive/foto_area_cor_20261216.md) | table | não | 0 | 6 | não |  |
+| [archive.foto_area_nome_antigo_20261221](tables/archive/foto_area_nome_antigo_20261221.md) | table | não | 0 | 8 | não |  |
 | [archive.foto_area_tamanho_20261216](tables/archive/foto_area_tamanho_20261216.md) | table | não | 0 | 8 | não |  |
 | [archive.magic_up_comments](tables/archive/magic_up_comments.md) | table | sim | 4 | 7 | não | Comentários de usuários sobre gerações Magic Up, com autoria de exibição e opção de visibilidade pública. |
 | [archive.magic_up_public_shares](tables/archive/magic_up_public_shares.md) | table | sim | 4 | 12 | não | Compartilhamentos públicos tokenizados de gerações ou campanhas Magic Up, com validade, permissões e estado. |
@@ -390,7 +391,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.quote_approval_tokens](tables/public/quote_approval_tokens.md) | table | sim | 4 | 20 | não | ENCERRADA em 29/12/2026: o orcamento nao tem link publico. Fica so para leitura. |
 | [public.quote_client_sends](tables/public/quote_client_sends.md) | table | sim | 1 | 10 | não | Um registro por envio do orcamento ao cliente (WhatsApp ou e-mail). Gravado so por registrar_envio_orcamento. |
 | [public.quote_comments](tables/public/quote_comments.md) | table | sim | 4 | 8 | não | Quote-scoped internal comments. Visibility inherits quotes RLS; mutations require authorship. Root comments with replies cannot be deleted. |
-| [public.quote_commercial_rules](tables/public/quote_commercial_rules.md) | table | sim | 2 | 7 | não | Parametros comerciais do orcamento (linha unica). Editado pelo Coordenador Comercial e administradores. |
+| [public.quote_commercial_rules](tables/public/quote_commercial_rules.md) | table | sim | 2 | 8 | não | Parametros comerciais do orcamento (linha unica). Editado pelo Coordenador Comercial e administradores. |
 | [public.quote_drafts](tables/public/quote_drafts.md) | table | sim | 1 | 4 | não | LEGADO (catalogado 2026-12-09, mantido, nao apagar): So a funcao fn_save_quote_draft (baseline:43583) escreve; ela nao e chamada por src/, edges nem cron (grep fn_save_quote_draft em src e supabase/functions = 0). O rascunho do construtor funciona por outros caminhos: autosave local… \|\| Anterior: Rascunhos de cotação por usuário, armazenados como JSONB antes de serem persistidos como registro definitivo em public.quotes. |
 | [public.quote_history](tables/public/quote_history.md) | table | sim | 3 | 10 | não | Audit trail de mudanças em orçamentos. Schema migrations/20251220131225 (com policies adaptadas: quotes.created_by/assigned_to em vez de seller_id que não existe). |
 | [public.quote_item_personalizations](tables/public/quote_item_personalizations.md) | table | sim | 4 | 18 | não | Personalização (gravação) de cada item de orçamento. Cada item pode ter múltiplas técnicas/posições. Cascateia delete com quote_items. |
