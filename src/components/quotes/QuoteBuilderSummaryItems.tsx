@@ -29,6 +29,7 @@ import { showUndoToast } from '@/utils/undoToast';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
 import { EngravingBadge } from './EngravingBadge';
 import { EngravingRatioAlert } from './EngravingRatioAlert';
+import { QuoteItemStockWarning } from './QuoteItemStockWarning';
 import { SortableSummaryCard } from './SortableSummaryCard';
 
 interface QuoteBuilderSummaryItemsProps {
@@ -207,6 +208,7 @@ export function QuoteBuilderSummaryItems({
                                       </span>
                                     </div>
                                   )}
+                                  <QuoteItemStockWarning item={item} />
                                 </div>
                               </div>
                               {isCollapsed && (
