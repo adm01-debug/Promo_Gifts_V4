@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5116c39a3f6d79f2d5555477effe9ff5057a4e95",
+  "sha": "9737d17ae479692e24aa9f51c5e9c6ecc7c68f9f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 10:27 UTC",
-  "files_total": 13429,
-  "code_files": 11090,
-  "code_lines": 1585314
+  "generated_at": "2027-01-02 10:46 UTC",
+  "files_total": 13434,
+  "code_files": 11095,
+  "code_lines": 1585738
  },
  "version": "1.3.2",
- "facts_hash": "a16d1b77b0fee7cf",
+ "facts_hash": "92c7ccff61ad695e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,9 +1215,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4342,
-   ".ts": 3779,
-   ".tsx": 2457,
+   ".sql": 4344,
+   ".ts": 3781,
+   ".tsx": 2458,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -109879,6 +109879,7 @@
    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
    "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql",
+   "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -110387,6 +110388,7 @@
    "supabase/rollbacks/20270105140000_rollback.sql",
    "supabase/rollbacks/20270105150000_rollback.sql",
    "supabase/rollbacks/20270106100000_rollback.sql",
+   "supabase/rollbacks/20270106110000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -175342,6 +175344,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_variant_stock_consult",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_variant_stock_consult",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -186488,7 +186506,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 229
+    "deps_count": 231
    },
    {
     "path": "",
@@ -197491,6 +197509,10 @@
     "file": "src/hooks/products/useStockAlerts.ts"
    },
    {
+    "name": "useStockAvailability",
+    "file": "src/hooks/products/useStockAvailability.ts"
+   },
+   {
     "name": "useStockFreshness",
     "file": "src/hooks/products/useStockFreshness.ts"
    },
@@ -199939,8 +199961,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 767,
-   "lines": 124059,
+   "files": 768,
+   "lines": 124138,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -200523,8 +200545,8 @@
   },
   {
    "module": "src/pages",
-   "files": 491,
-   "lines": 102446,
+   "files": 492,
+   "lines": 102651,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -201166,8 +201188,8 @@
   },
   {
    "module": "src/utils",
-   "files": 66,
-   "lines": 9725,
+   "files": 67,
+   "lines": 9824,
    "tables": [],
    "exports": [
     "br-schemas.ts: cpfOptionalSchema, cepOptionalSchema, phoneBrOptionalSchema, assertPersistableCpf, assertPersistableCep, assertPersistablePhoneBr",
@@ -201203,6 +201225,7 @@
     "proposalPdfReactGenerator.ts: generateProposalPDFv2, downloadPDF",
     "quote-number.ts: QUOTE_NUMBER_REGEX, formatQuoteNumberLabel, computeNextQuoteNumberPreview",
     "security-audit.ts: checkSecurityDefinerAccess",
+    "stock-availability.ts: ForecastSource, NextArrival, pickNextArrival, formatNextArrival, formatStockInformedAt, StockConsultStatus",
     "stock-freshness.ts: StockFreshnessStatus, StockFreshness, DEFAULT_STOCK_FRESHNESS_THRESHOLD_DAYS, getStockFreshness",
     "templateExport.ts: ExportedTemplateItem, ExportedTemplate, exportTemplatesToJson, exportSingleTemplate, validateImportedTemplates, readTemplateFile",
     "undoToast.tsx: UndoToastContent, showUndoToast, showSuccessToast, showErrorToast, showWarningToast, showInfoToast",
@@ -201278,6 +201301,7 @@
     "src/utils/proposalPdfReactGenerator.ts",
     "src/utils/quote-number.ts",
     "src/utils/security-audit.ts",
+    "src/utils/stock-availability.ts",
     "src/utils/stock-freshness.test.ts",
     "src/utils/stock-freshness.ts",
     "src/utils/templateExport.ts",
@@ -201595,8 +201619,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3495,
-   "lines": 303835,
+   "files": 3496,
+   "lines": 303872,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201710,8 +201734,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 506,
-   "lines": 41092,
+   "files": 507,
+   "lines": 41096,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -204979,6 +205003,7 @@
    },
    "variant_supplier_sources": {
     "select": [
+     "src/hooks/products/useStockAvailability.ts",
      "src/hooks/products/useSupplierPromises.ts",
      "src/hooks/products/useVariantSaleMultiplier.ts",
      "src/services/quoteService.ts"
@@ -206830,6 +206855,18 @@
     "min_qty_3",
     "min_qty_4",
     "min_qty_5",
+    "next_date_1",
+    "next_date_2",
+    "next_date_3",
+    "next_date_4",
+    "next_date_5",
+    "next_date_6",
+    "next_quantity_1",
+    "next_quantity_2",
+    "next_quantity_3",
+    "next_quantity_4",
+    "next_quantity_5",
+    "next_quantity_6",
     "quantity",
     "sale_multiplier",
     "variant_id"
@@ -211470,14 +211507,6 @@
     "column": "size_code"
    },
    {
-    "table": "supplier_settings",
-    "column": "default_lead_time_days"
-   },
-   {
-    "table": "supplier_settings",
-    "column": "supplier_id"
-   },
-   {
     "table": "variant_supplier_sources",
     "column": "cost_price_1"
    },
@@ -211535,6 +211564,30 @@
    },
    {
     "table": "variant_supplier_sources",
+    "column": "next_date_1"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "next_date_2"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "next_date_3"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "next_quantity_1"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "next_quantity_2"
+   },
+   {
+    "table": "variant_supplier_sources",
+    "column": "next_quantity_3"
+   },
+   {
+    "table": "variant_supplier_sources",
     "column": "quantity"
    },
    {
@@ -211544,6 +211597,14 @@
    {
     "table": "variant_supplier_sources",
     "column": "variant_id"
+   },
+   {
+    "table": "supplier_settings",
+    "column": "default_lead_time_days"
+   },
+   {
+    "table": "supplier_settings",
+    "column": "supplier_id"
    },
    {
     "table": "tabela_preco_gravacao_oficial",
@@ -216367,6 +216428,11 @@
     "file": "src/utils/price-freshness.ts",
     "name": "PriceFreshnessStatus",
     "values": "aging | fresh | stale | unknown"
+   },
+   {
+    "file": "src/utils/stock-availability.ts",
+    "name": "StockConsultStatus",
+    "values": "error | loading | ready | unsupported"
    },
    {
     "file": "supabase/functions/_shared/ci-vitality.ts",
@@ -223002,6 +223068,10 @@
    {
     "file": "src/pages/products/SellerCartsPage.tsx",
     "msg": "Quantidade máxima para "
+   },
+   {
+    "file": "src/pages/products/product-detail/ProductStockByColor.tsx",
+    "msg": " className="
    },
    {
     "file": "src/pages/products/seller-carts/useSellerCartsPage.ts",
@@ -259564,6 +259634,11 @@
     "value": "400"
    },
    {
+    "file": "src/hooks/products/useStockAvailability.ts",
+    "name": "STALE_MS",
+    "value": "5"
+   },
+   {
     "file": "src/hooks/products/useStockFreshness.ts",
     "name": "MAX_IDS_PER_CALL",
     "value": "300"
@@ -261347,6 +261422,11 @@
     "file": "src/utils/product-mapper.ts",
     "name": "NOVELTY_WINDOW_DAYS",
     "value": "30"
+   },
+   {
+    "file": "src/utils/stock-availability.ts",
+    "name": "TIME_ZONE",
+    "value": "'America/Sao_Paulo'"
    },
    {
     "file": "src/utils/stock-freshness.ts",
@@ -274041,6 +274121,24 @@
     "kind": "compara"
    },
    {
+    "file": "src/utils/stock-availability.ts",
+    "field": "status",
+    "value": "ready",
+    "kind": "compara"
+   },
+   {
+    "file": "src/utils/stock-availability.ts",
+    "field": "status",
+    "value": "unsupported",
+    "kind": "compara"
+   },
+   {
+    "file": "src/utils/stock-availability.ts",
+    "field": "status",
+    "value": "loading",
+    "kind": "compara"
+   },
+   {
     "file": "src/utils/stock-freshness.ts",
     "field": "status",
     "value": "unknown",
@@ -282375,6 +282473,10 @@
    {
     "file": "src/hooks/products/useStockAlerts.ts",
     "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/products/useStockAvailability.ts",
+    "line": "const STALE_MS = 5 * 60 * 1000;"
    },
    {
     "file": "src/hooks/products/useStockFreshness.ts",
@@ -339783,6 +339885,42 @@
    {
     "file": "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx",
     "name": "mostra características e FAQ com o JSON-LD FAQPage"
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "E571 estoque na tela do produto"
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "CONSULTE mostra "
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "CONSULTE sem previsão mostra "
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "zero sem CONSULTE é "
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "falha na consulta avisa e não mostra zero"
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "banco sem a função nova mantém o número de hoje, sem erro"
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "mostra a hora do dado, não a atual; sem carimbo avisa"
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "cor selecionada sem carimbo não herda a hora de outra; sem seleção usa a mais antiga"
+   },
+   {
+    "file": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "name": "próxima chegada: 6 posições fora de ordem, vencida, inválida e hoje"
    },
    {
     "file": "src/pages/products/product-detail/__tests__/ProductUsageSection.test.tsx",
@@ -443640,6 +443778,7 @@
       "compara:src/components/kit-library/KitLibraryStats.tsx",
       "compara:src/lib/kit-builder/persistence.ts",
       "compara:src/pages/kit-builder/KitLibraryPage.tsx",
+      "compara:src/utils/stock-availability.ts",
       "escreve:api/ready.ts"
      ],
      "approved": [
@@ -444049,6 +444188,7 @@
       "compara:recovery/src-legacy/src/pages/SystemStatusPage.tsx",
       "compara:src/components/ui/StatusBadge.tsx",
       "compara:src/pages/system/SystemStatusPage.tsx",
+      "compara:src/utils/stock-availability.ts",
       "escreve:recovery/src-legacy/src/pages/SystemStatusPage.tsx",
       "escreve:src/pages/system/SystemStatusPage.tsx"
      ],
@@ -444510,6 +444650,9 @@
      ],
      "lost": [
       "compara:src/types/crmDeals.ts"
+     ],
+     "unsupported": [
+      "compara:src/utils/stock-availability.ts"
      ],
      "queued": [
       "compara:supabase/functions/_shared/ci-vitality.ts"
@@ -453737,6 +453880,7 @@
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+   "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -518911,6 +519055,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_variant_stock_consult",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_variant_stock_consult",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -526724,16 +526884,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/kit-library/KitLibraryStats.tsx",
-     "compara:src/lib/kit-builder/persistence.ts",
-     "compara:src/pages/kit-builder/KitLibraryPage.tsx",
-     "escreve:api/ready.ts"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/admin/connections/CredentialsChangedBanner.tsx",
@@ -527186,13 +527336,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `ready` para `stage` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/quotes/PdfGenerationDialog.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `CLOSED` para `state` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/admin/telemetry/BreakerStatusCard.tsx"
@@ -527339,13 +527482,6 @@
     "msg": "valor `out_of_stock_with_restock` para `availability_status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "filtra:src/hooks/stock/useRestockForecast.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `ready` para `cloudflare_status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/lib/external-db/products-detail.ts"
     ]
    },
    {
@@ -528317,16 +528453,6 @@
    },
    {
     "kind": "coluna",
-    "msg": "coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `supplier_id` usada no código não existe no schema de `supplier_settings`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
     "msg": "coluna `cost_price_1` usada no código não existe no schema de `variant_supplier_sources`",
     "where": []
    },
@@ -528397,6 +528523,36 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `next_date_1` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `next_date_2` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `next_date_3` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `next_quantity_1` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `next_quantity_2` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `next_quantity_3` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `quantity` usada no código não existe no schema de `variant_supplier_sources`",
     "where": []
    },
@@ -528408,6 +528564,16 @@
    {
     "kind": "coluna",
     "msg": "coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `supplier_id` usada no código não existe no schema de `supplier_settings`",
     "where": []
    },
    {
@@ -608088,11 +608254,11 @@
   },
   "src/hooks/products/useProductStockSyncedAt.ts": {
    "path": "src/hooks/products/useProductStockSyncedAt.ts",
-   "lines": 37,
+   "lines": 34,
    "exports": [
     "function useProductStockSyncedAt"
    ],
-   "doc": "useProductStockSyncedAt (P0 #44) Resolve a data de sincronização de estoque exibida na página do produto: a da variação selecionada; se ela não tiver carimbo de estoque no Ouro, a mais recente disponível entre as variações (para não esconder o badge por causa de uma cor sem mapeamento); `null` quand …",
+   "doc": "useProductStockSyncedAt (P0 #44) Resolve a data de sincronização de estoque exibida na página do produto: a da variação selecionada (sem carimbo = `null`: a hora de outra cor não vale para ela); sem seleção, a mais antiga entre as variações; `null` quando nenhuma tem âncora. Vive fora do `ProductDet …",
    "hooks": [
     "useProductStockSyncedAt"
    ]
@@ -609134,6 +609300,50 @@
    ],
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
+   ]
+  },
+  "src/hooks/products/useStockAvailability.ts": {
+   "path": "src/hooks/products/useStockAvailability.ts",
+   "lines": 82,
+   "exports": [
+    "function useStockAvailability"
+   ],
+   "tables": [
+    {
+     "table": "variant_supplier_sources",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "variant_supplier_sources": [
+     "is_active",
+     "next_date_1",
+     "next_date_2",
+     "next_date_3",
+     "next_date_4",
+     "next_date_5",
+     "next_date_6",
+     "next_quantity_1",
+     "next_quantity_2",
+     "next_quantity_3",
+     "next_quantity_4",
+     "next_quantity_5",
+     "next_quantity_6",
+     "variant_id"
+    ]
+   },
+   "params": [
+    {
+     "name": "STALE_MS",
+     "value": "5"
+    }
+   ],
+   "doc": "useStockAvailability (E571) Por variante: marca CONSULTE do fornecedor (RPC `fn_variant_stock_consult`, migration 20270106110000) e previsões de reposição das fontes ativas (`variant_supplier_sources`, 6 posições).",
+   "hooks": [
+    "useStockAvailability"
+   ],
+   "temporal": [
+    "const STALE_MS = 5 * 60 * 1000;"
    ]
   },
   "src/hooks/products/useStockFreshness.ts": {
@@ -639374,10 +639584,13 @@
   },
   "src/pages/products/product-detail/ProductStockByColor.tsx": {
    "path": "src/pages/products/product-detail/ProductStockByColor.tsx",
-   "lines": 127,
+   "lines": 161,
    "exports": [
     "interface ProductStockByColorProps",
     "function ProductStockByColor"
+   ],
+   "errors": [
+    " className="
    ],
    "rule_comments": [
     "`ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e"
@@ -639437,6 +639650,26 @@
     "mostra skeleton enquanto carrega",
     "esconde as seções em erro (falha discreta)",
     "mostra características e FAQ com o JSON-LD FAQPage"
+   ]
+  },
+  "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx": {
+   "path": "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+   "lines": 171,
+   "is_test": true,
+   "errors": [
+    ")).not.toBeInTheDocument();\n  });\n\n  it(",
+    ")).toHaveTextContent(\n      "
+   ],
+   "tests": [
+    "E571 estoque na tela do produto",
+    "CONSULTE mostra ",
+    "CONSULTE sem previsão mostra ",
+    "zero sem CONSULTE é ",
+    "falha na consulta avisa e não mostra zero",
+    "banco sem a função nova mantém o número de hoje, sem erro",
+    "mostra a hora do dado, não a atual; sem carimbo avisa",
+    "cor selecionada sem carimbo não herda a hora de outra; sem seleção usa a mais antiga",
+    "próxima chegada: 6 posições fora de ordem, vencida, inválida e hoje"
    ]
   },
   "src/pages/products/product-detail/__tests__/ProductUsageSection.test.tsx": {
@@ -647893,6 +648126,49 @@
     "repair_ownership_orphans"
    ],
    "uses_service_role": true
+  },
+  "src/utils/stock-availability.ts": {
+   "path": "src/utils/stock-availability.ts",
+   "lines": 99,
+   "exports": [
+    "type ForecastSource",
+    "interface NextArrival",
+    "function pickNextArrival",
+    "function formatNextArrival",
+    "function formatStockInformedAt",
+    "type StockConsultStatus",
+    "function describeStock"
+   ],
+   "enums": [
+    {
+     "name": "StockConsultStatus",
+     "values": "error | loading | ready | unsupported"
+    }
+   ],
+   "params": [
+    {
+     "name": "TIME_ZONE",
+     "value": "'America/Sao_Paulo'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ready",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "unsupported",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "loading",
+     "kind": "compara"
+    }
+   ],
+   "doc": "Situação do estoque na tela do produto (E571): próxima chegada e hora do dado. Datas de previsão são `YYYY-MM-DD` e são comparadas como texto: passar por `Date` mudaria o dia pelo fuso."
   },
   "src/utils/stock-freshness.test.ts": {
    "path": "src/utils/stock-freshness.test.ts",
@@ -678653,6 +678929,11 @@
    "path": "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql",
    "lines": 105
   },
+  "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql": {
+   "path": "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
+   "lines": 37,
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -680873,6 +681154,10 @@
   "supabase/rollbacks/20270106100000_rollback.sql": {
    "path": "supabase/rollbacks/20270106100000_rollback.sql",
    "lines": 73
+  },
+  "supabase/rollbacks/20270106110000_rollback.sql": {
+   "path": "supabase/rollbacks/20270106110000_rollback.sql",
+   "lines": 4
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -708598,10 +708883,27 @@
   }
  },
  "git": {
-  "sha": "5116c39a3f6d79f2d5555477effe9ff5057a4e95",
+  "sha": "9737d17ae479692e24aa9f51c5e9c6ecc7c68f9f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9737d17",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(estoque): mostra sob consulta, próxima chegada e hora do estoque (E571) (#6256)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/hooks/products/useProductStockSyncedAt.ts",
+     "src/hooks/products/useStockAvailability.ts",
+     "src/pages/products/product-detail/ProductStockByColor.tsx",
+     "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+     "src/utils/stock-availability.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
+     "supabase/rollbacks/20270106110000_rollback.sql"
+    ]
+   },
    {
     "sha": "5116c39",
     "date": "2027-01-02",
@@ -709043,21 +709345,6 @@
     "files": [
      "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
     ]
-   },
-   {
-    "sha": "c9f9688",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
-     "supabase/migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql",
-     "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
-     "supabase/rollbacks/20270103202000_rollback.sql",
-     "supabase/rollbacks/20270103204000_rollback.sql",
-     "supabase/rollbacks/20270103205800_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -709072,6 +709359,10 @@
    [
     "docs/auditoria-branches-261231.md",
     3
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
    ],
    [
     ".file-size-baseline.json",
@@ -709106,39 +709397,35 @@
     2
    ],
    [
+    "src/hooks/products/useProductStockSyncedAt.ts",
+    1
+   ],
+   [
+    "src/hooks/products/useStockAvailability.ts",
+    1
+   ],
+   [
+    "src/pages/products/product-detail/ProductStockByColor.tsx",
+    1
+   ],
+   [
+    "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    1
+   ],
+   [
+    "src/utils/stock-availability.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20270106110000_rollback.sql",
+    1
+   ],
+   [
     "src/components/admin/CommercialRulesCard.tsx",
-    1
-   ],
-   [
-    "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
-    1
-   ],
-   [
-    "src/components/kit-builder/KitPresentablePreview.tsx",
-    1
-   ],
-   [
-    "src/components/layout/SidebarReorganized.tsx",
-    1
-   ],
-   [
-    "src/components/layout/sidebar/SidebarNavGroup.tsx",
-    1
-   ],
-   [
-    "src/hooks/quotes/useCommercialRules.ts",
-    1
-   ],
-   [
-    "src/hooks/quotes/useQuoteBuilderState.validity.ts",
-    1
-   ],
-   [
-    "src/hooks/quotes/useQuoteVersions.ts",
-    1
-   ],
-   [
-    "src/hooks/quotes/useQuotes.ts",
     1
    ]
   ]

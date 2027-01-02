@@ -23313,9 +23313,11 @@
     "ProductStockByColorProps"
    ],
    "export_default": null,
-   "linhas": 127,
+   "linhas": 161,
    "dominio": "pages/products",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useStockAvailability"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

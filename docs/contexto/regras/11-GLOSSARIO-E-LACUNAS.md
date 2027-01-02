@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5116c39a3f` · branch `main` · 2027-01-02 10:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9737d17ae4` · branch `main` · 2027-01-02 10:46 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `mcp_full_grantors` | Whitelist explícita de admins autorizados a emitir/escalar chaves MCP com escopo "*" (Full Access). | 4 colunas | migration |
 | `mcp_key_auto_revocations` | Auditoria de revogações automáticas de chaves MCP, indicando chave, criador, origem e motivo da revogação. | 7 colunas | migration |
 | `mcp_kv` | MANTIDO (catalogado 2026-12-09): Armazém chave-valor interno do gateway MCP (guarda credencial de terceiro, hoje a chave ’higgsfield_creds’) com trava temporária \| Uso: Só pelas RPCs mcp_kv_get, mcp_kv_set e mcp_kv_try_lock (baseline:67726-67780), que exigem segredo conferido por mcp_kv_check_secret contra o Vault… \|\| Anterior: Armazenamento key/value interno do MCP em JSONB, com timestamp de atualização e lock_until para coordenação temporária. | 4 colunas | migration |
-| … +750 linhas — lista completa em `context.json` | | | |
+| … +751 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -349,7 +349,6 @@
 | Tipo | Problema | Onde |
 |---|---|---|
 | status | valor `not_ready` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/ready.ts` |
-| status | valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/kit-library/KitLibraryStats.tsx`<br>`compara:src/lib/kit-builder/persistence.ts`<br>`compara:src/pages/kit-builder/KitLibraryPage.tsx`<br>`escreve:api/ready.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`compara:src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`compara:src/hooks/mockup/mockupGenerationService.ts`<br>`compara:src/hooks/mockup/mockupGeneratorModel.ts` |
 | status | valor `step_up_error` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`compara:src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`compara:src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`compara:src/pages/admin/DevChallengeExamplesPage.tsx` |
 | status | valor `APROVADO` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
@@ -408,7 +407,6 @@
 | status | valor `Respondidos` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:recovery/src-legacy/src/pages/quotes-dashboard/useQuotesDashboard.ts` |
 | status | valor `Aprovados` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:recovery/src-legacy/src/pages/quotes-dashboard/useQuotesDashboard.ts` |
 | status | valor `generating` para `stage` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/quotes/PdfGenerationDialog.tsx` |
-| status | valor `ready` para `stage` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/quotes/PdfGenerationDialog.tsx` |
 | status | valor `CLOSED` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/telemetry/BreakerStatusCard.tsx` |
 | status | valor `OPEN` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/telemetry/BreakerStatusCard.tsx`<br>`compara:supabase/functions/_shared/circuit-breaker.ts` |
 | status | valor `HALF_OPEN` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/telemetry/BreakerStatusCard.tsx`<br>`compara:supabase/functions/_shared/circuit-breaker.ts` |
@@ -429,7 +427,6 @@
 | status | valor `ilegivel` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/quotes/QuoteDraftRecovery.tsx`<br>`escreve:src/hooks/quotes/quoteDraftApply.ts` |
 | status | valor `string` para `seo_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/admin/useSeoCatalog.ts` |
 | status | valor `out_of_stock_with_restock` para `availability_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/hooks/stock/useRestockForecast.ts` |
-| status | valor `ready` para `cloudflare_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/external-db/products-detail.ts` |
 | status | valor `synced` para `sync_status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-webhook/index.ts` |
 | coluna | coluna `avatar_path` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `avatar_url` usada no código não existe no schema de `profiles` |  |
@@ -623,8 +620,6 @@
 | coluna | coluna `color_name` usada no código não existe no schema de `product_variants` |  |
 | coluna | coluna `selected_thumbnail` usada no código não existe no schema de `product_variants` |  |
 | coluna | coluna `size_code` usada no código não existe no schema de `product_variants` |  |
-| coluna | coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings` |  |
-| coluna | coluna `supplier_id` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `cost_price_1` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `cost_price_2` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `cost_price_3` usada no código não existe no schema de `variant_supplier_sources` |  |
@@ -639,16 +634,21 @@
 | coluna | coluna `min_qty_3` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `min_qty_4` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `min_qty_5` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `next_date_1` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `next_date_2` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `next_date_3` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `next_quantity_1` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `next_quantity_2` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `next_quantity_3` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `quantity` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `sale_multiplier` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings` |  |
+| coluna | coluna `supplier_id` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `area_maxima_texto` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
 | coluna | coluna `ativo` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
 | coluna | coluna `cobra_por_cor` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `codigo_tabela` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `id` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| coluna | coluna `max_cores` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
-| … +293 linhas — lista completa em `context.json` | | |
+| … +296 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

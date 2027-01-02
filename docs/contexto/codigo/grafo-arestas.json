@@ -13501,6 +13501,11 @@
    "src/lib/db/postgrest.ts",
    "src/lib/external-db/product-types.ts"
   ],
+  "src/hooks/products/useStockAvailability.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase-untyped.ts",
+   "src/utils/stock-availability.ts"
+  ],
   "src/hooks/products/useStockFreshness.ts": [
    "src/lib/supabase-untyped.ts",
    "src/lib/telemetry/structuredLogger.ts"
@@ -17570,9 +17575,11 @@
   "src/pages/products/product-detail/ProductStockByColor.tsx": [
    "src/components/products/StockFreshnessBadge.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/hooks/products/useStockAvailability.ts",
    "src/lib/utils.ts",
    "src/types/product-catalog.ts",
-   "src/utils/colorSorting.ts"
+   "src/utils/colorSorting.ts",
+   "src/utils/stock-availability.ts"
   ],
   "src/pages/products/product-detail/ProductUsageSection.tsx": [
    "src/integrations/supabase/client.ts",

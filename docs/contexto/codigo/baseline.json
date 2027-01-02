@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5116c39a3f6d79f2d5555477effe9ff5057a4e95",
+  "commit": "9737d17ae479692e24aa9f51c5e9c6ecc7c68f9f",
   "branch": "main",
-  "data_commit": "2027-01-02T07:25:24-03:00",
+  "data_commit": "2027-01-02T07:44:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9737d17a",
+    "data": "2027-01-02",
+    "assunto": "fix(estoque): mostra sob consulta, próxima chegada e hora do estoque (E571) (#6256)"
+   },
    {
     "sha": "5116c39a",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "c7dc67ec",
     "data": "2026-12-31",
     "assunto": "fix(security): lista de policies acompanha a regra que está em produção (#6189)"
-   },
-   {
-    "sha": "74be004d",
-    "data": "2026-12-31",
-    "assunto": "chore(docs): relatório da auditoria de branches de 31/12 (#6188)"
    }
   ],
-  "arquivos_mudados_7d": 841,
+  "arquivos_mudados_7d": 848,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 205
+    "mudancas": 207
    },
    {
     "pasta": "src/components/products",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 82
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "arquivo": "package.json",
@@ -210,12 +210,12 @@
     "mudancas": 25
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 14
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 13
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 14
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13496,
-  "arquivos_codigo": 6751,
-  "linhas_codigo": 1219706,
+  "arquivos_total": 13501,
+  "arquivos_codigo": 6754,
+  "linhas_codigo": 1220089,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 227,
   "modulos": 203,
   "componentes": 1484,
-  "hooks": 809,
+  "hooks": 810,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3498,
+  "migrations": 3499,
   "cron_jobs": 195,
-  "testes": 3233,
+  "testes": 3234,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1768
@@ -2043,8 +2043,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 767,
-   "linhas": 124059
+   "arquivos": 768,
+   "linhas": 124138
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2063,8 +2063,8 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 491,
-   "linhas": 102446
+   "arquivos": 492,
+   "linhas": 102651
   },
   "src/routes": {
    "arquivos": 18,
@@ -2091,8 +2091,8 @@
    "linhas": 4747
   },
   "src/utils": {
-   "arquivos": 66,
-   "linhas": 9725
+   "arquivos": 67,
+   "linhas": 9824
   },
   "supabase/functions": {
    "arquivos": 354,

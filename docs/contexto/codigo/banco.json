@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3498,
+ "migrations": 3499,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -1310,6 +1310,7 @@
   "fn_validate_selected_packaging",
   "fn_validate_video_on_change",
   "fn_variant_sparkline",
+  "fn_variant_stock_consult",
   "fn_variant_stock_freshness",
   "fn_verify_anon_catalog_grants",
   "fn_video_link_to_products",
@@ -61531,7 +61532,7 @@
    ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [],
    "triggers": [
     "trg_a_vss_last_synced_at_honesto",

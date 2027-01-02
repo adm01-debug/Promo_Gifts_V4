@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3518,
- "arestas": 13842,
+ "nos": 3520,
+ "arestas": 13847,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 579
+   "importado_por": 580
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 321
+   "importado_por": 322
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -74,11 +74,11 @@
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 107
+   "importado_por": 108
   },
   {
    "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 104
+   "importado_por": 105
   },
   {
    "arquivo": "src/lib/db/postgrest.ts",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 809,
+ "total": 810,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -14761,7 +14761,7 @@
    "hooks_exportados": [
     "useProductStockSyncedAt"
    ],
-   "linhas": 37,
+   "linhas": 34,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -14775,7 +14775,7 @@
    "usado_por_arquivos": [
     "src/pages/products/product-detail/ProductDetailHero.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/products/useProductSupplierSources.ts",
@@ -15160,6 +15160,29 @@
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useStockAvailability.ts",
+   "hooks_exportados": [
+    "useStockAvailability"
+   ],
+   "linhas": 82,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "variant_supplier_sources"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/product-detail/ProductStockByColor.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/products/useStockFreshness.ts",

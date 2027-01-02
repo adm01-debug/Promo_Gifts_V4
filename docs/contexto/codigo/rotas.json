@@ -37845,6 +37845,7 @@
     "useSpeechRecognition",
     "useState",
     "useStockAlerts",
+    "useStockAvailability",
     "useStockChartData",
     "useStockCostHistory",
     "useStockDailySummary",
@@ -38188,6 +38189,7 @@
     "useSparklineDataByVariant",
     "useSpeechRecognition",
     "useStockAlerts",
+    "useStockAvailability",
     "useStockChartData",
     "useStockCostHistory",
     "useStockDailySummary",
@@ -38369,7 +38371,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 606
+   "arquivos_puxados": 608
   },
   {
    "protegida": false,

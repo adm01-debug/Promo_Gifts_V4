@@ -13,18 +13,18 @@
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (457)",
+   "src/hooks (458)",
    "recovery/src-legacy (196)",
    "src/components (90)"
   ],
   "servicos_logica": [
    "src/lib (353)",
-   "src/utils (36)",
+   "src/utils (37)",
    "src/services (26)"
   ],
   "testes": [
    "tests/ (1177)",
-   "co-localizado (__tests__) (1163)",
+   "co-localizado (__tests__) (1164)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(estoque): mostra sob consulta, próxima chegada e hora do estoque (E571) (#6256)",
    "feat(quotes): validade da proposta editável em tela, inclusive pelo coordenador (E267) (#6252)",
    "fix(singu): ponte do cadastro passa a ser somente leitura (E696) (#6257)",
    "fix(kit): nome do cliente volta ao PDF do kit (E747) (#6255)",
-   "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)",
-   "docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)"
+   "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
