@@ -141,3 +141,22 @@ describe('QuoteProductColorSelector — preço por variante', () => {
     });
   });
 });
+
+describe('QuoteProductColorSelector — aviso de estoque acabando (E746)', () => {
+  it('avisa com o mesmo limite do catálogo: 9 avisa, 10 não', () => {
+    useExternalVariantStock.mockReturnValue({
+      data: [
+        variant({ id: 'v1', color_name: 'Azul', stock_quantity: 9 }),
+        variant({ id: 'v2', color_name: 'Preto', stock_quantity: 10 }),
+      ],
+      isLoading: false,
+    });
+    useVariantSalePrices.mockReturnValue({ prices: {} });
+    useProductCustomizationOptions.mockReturnValue({ data: undefined });
+
+    render(<QuoteProductColorSelector product={product} onSelect={vi.fn()} onBack={vi.fn()} />);
+
+    expect(screen.getByText('9 un').className).toContain('text-warning');
+    expect(screen.getByText('10 un').className).toContain('text-success');
+  });
+});

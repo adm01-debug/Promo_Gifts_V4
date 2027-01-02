@@ -18,6 +18,9 @@ import userEvent from '@testing-library/user-event';
 import { QuoteItemsList } from '@/components/quotes/QuoteItemsList';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 
+// O aviso de estoque (E746) consulta o banco; tem teste próprio.
+vi.mock('@/components/quotes/QuoteItemStockWarning', () => ({ QuoteItemStockWarning: () => null }));
+
 function makeItem(overrides: Partial<QuoteItem> = {}): QuoteItem {
   return {
     id: 'item-1',

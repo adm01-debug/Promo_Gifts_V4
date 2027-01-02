@@ -9,6 +9,7 @@ import { AlertTriangle, Package, PackageCheck, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCdnUrl } from '@/utils/image-utils';
 import { formatProductPrice } from '@/lib/format';
+import { getCatalogStockStatus } from '@/lib/catalog-stock-status';
 import { QuoteProductColorSelector } from '@/components/quotes/QuoteProductColorSelector';
 import type { ExternalVariantStock } from '@/hooks/products';
 
@@ -20,6 +21,7 @@ interface Product {
   images: string[] | null;
   colors?: { name: string; hex?: string; stock?: number }[];
   totalStock?: number;
+  minQuantity?: number;
 }
 
 interface Props {
@@ -140,7 +142,9 @@ export function QuoteBuilderProductSearch({
                     {filteredProducts.map((product) => {
                       const stock = product.totalStock ?? 0;
                       const isOutOfStock = stock === 0;
-                      const isLowStock = stock > 0 && stock < 100;
+                      const isLowStock =
+                        stock > 0 &&
+                        getCatalogStockStatus(stock, undefined, product.minQuantity) !== 'in-stock';
                       const formatStock = (qty: number) =>
                         qty >= 1000 ? `${(qty / 1000).toFixed(1)}k` : qty.toString();
                       return (

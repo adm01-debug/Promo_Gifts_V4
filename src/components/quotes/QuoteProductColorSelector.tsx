@@ -21,6 +21,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ArrowLeft, Package, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { getCatalogStockStatus } from '@/lib/catalog-stock-status';
 import { getCdnUrl } from '@/utils/image-utils';
 import {
   useExternalVariantStock,
@@ -37,6 +38,7 @@ interface QuoteProductColorSelectorProps {
     sku: string;
     price: number;
     images: string[] | null;
+    minQuantity?: number;
   };
   onSelect: (variant: ExternalVariantStock | null) => void;
   onBack: () => void;
@@ -171,7 +173,9 @@ export function QuoteProductColorSelector({
         {sortedVariants.map((variant) => {
           const stock = variant.stock_quantity ?? 0;
           const isOutOfStock = stock === 0;
-          const isLowStock = stock > 0 && stock < 100;
+          const isLowStock =
+            stock > 0 &&
+            getCatalogStockStatus(stock, undefined, product.minQuantity) !== 'in-stock';
           const colorLabel = variant.color_name || (unicaSemCor ? 'Cor única' : 'Sem nome');
           const price = variantPrices[variant.id];
           const ariaLabel = isOutOfStock

@@ -356,3 +356,14 @@ describe("ProductCard — category line (PR)", () => {
     ).not.toThrow();
   });
 });
+
+describe("ProductCard — aviso de estoque acabando no catálogo (E746)", () => {
+  it("mostra 'Estoque baixo' e a quantidade, sem exigir papel de administrador", async () => {
+    const { ProductCard } = await import("@/components/products/ProductCard");
+    renderWithProviders(
+      <ProductCard product={{ ...mockProduct, stock: 7, stockStatus: "low-stock", min_quantity: 1 } as any} />,
+    );
+    expect(screen.getAllByText("Estoque baixo").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("product-stock-value").textContent).toBe("7 un.");
+  });
+});

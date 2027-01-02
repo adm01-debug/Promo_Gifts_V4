@@ -3,6 +3,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QuoteBuilderSummaryColumn } from '../QuoteBuilderSummaryColumn';
 
+// O aviso de estoque (E746) consulta o banco; tem teste próprio.
+vi.mock('@/components/quotes/QuoteItemStockWarning', () => ({ QuoteItemStockWarning: () => null }));
+
 vi.mock('@/components/quotes/MinOrderNotice', () => ({ MinOrderNotice: () => null }));
 vi.mock('@/components/quotes/MarginInsightBadge', () => ({
   MarginInsightBadge: () => null,

@@ -7,6 +7,9 @@ import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { QuoteBuilderSummaryColumn } from '../QuoteBuilderSummaryColumn';
 import { QuoteItemsList } from '../QuoteItemsList';
 
+// O aviso de estoque (E746) consulta o banco; tem teste próprio.
+vi.mock('@/components/quotes/QuoteItemStockWarning', () => ({ QuoteItemStockWarning: () => null }));
+
 const AVISO = 'A gravação passa de 50% do valor deste item. Confira antes de enviar.';
 
 const item = (nome: string, gravacao: number): QuoteItem =>
