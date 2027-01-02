@@ -306,6 +306,7 @@ export default function QuoteBuilderPage() {
                       {/* Validade | Proposta */}
                       <QuoteValidityDaysField
                         value={s.validityDays}
+                        maxDays={s.maxValidityDays}
                         onChange={(dias, validUntil) => {
                           s.setValidityDays(dias);
                           s.setValidUntil(validUntil);
