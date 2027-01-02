@@ -467,7 +467,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: false,
     rlsHelper: 'is_coord_or_above ou papel coordenador em quote_commercial_rules',
     category: 'user',
-    notes: 'a página só mostra as regras ao papel coordenador; gestor vai para Limites de desconto.',
+    notes:
+      'a página só mostra as regras ao papel coordenador; gestor vai para Limites de desconto.',
   },
   {
     path: '/admin/limites-desconto',

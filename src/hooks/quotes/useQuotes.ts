@@ -327,10 +327,10 @@ export function useQuotes() {
           show_freight_plan_to_client: original.show_freight_plan_to_client,
           // internal_notes removido: campo descontinuado na UI (apenas observações vão na proposta).
           valid_until: renewQuoteValidUntil(
-              original.valid_until,
-              new Date(),
-              await fetchQuoteValidityDays(),
-            ),
+            original.valid_until,
+            new Date(),
+            await fetchQuoteValidityDays(),
+          ),
         },
         items,
       );
