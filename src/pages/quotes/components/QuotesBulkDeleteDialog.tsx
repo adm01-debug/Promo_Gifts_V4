@@ -1,4 +1,5 @@
-import { Trash2, AlertTriangle } from 'lucide-react';
+import { canCancelQuoteStatus } from '@/hooks/quotes/useQuoteLifecycle';
+import { Ban, AlertTriangle } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,9 +21,6 @@ interface QuotesBulkDeleteDialogProps {
   filteredQuotes: Quote[];
 }
 
-// QA Etapa 040 (ACH-098): statuses que o trigger BEFORE DELETE protege
-const PROTECTED_STATUSES = new Set(['approved', 'converted']);
-
 /**
  * Diálogo de exclusão em lote da lista de orçamentos — preview de IDs,
  * loading com progresso e cancelamento que preserva a seleção.
@@ -38,10 +36,10 @@ export function QuotesBulkDeleteDialog({
   handleBulkDelete,
   filteredQuotes,
 }: QuotesBulkDeleteDialogProps) {
-  // Partição: deletáveis vs protegidas (aprovadas/convertidas)
+  // Partição: canceláveis vs status que não permite cancelar
   const toDeleteCount = bulkDeleteIds.filter((id) => {
     const q = filteredQuotes.find((quote) => quote.id === id);
-    return !q || !PROTECTED_STATUSES.has(q.status);
+    return !q || canCancelQuoteStatus(q.status);
   }).length;
   const skippedCount = bulkDeleteIds.length - toDeleteCount;
 
@@ -72,16 +70,16 @@ export function QuotesBulkDeleteDialog({
                   className="absolute inset-0 -z-10 rounded-xl bg-destructive/30 opacity-60 blur-lg"
                 />
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-destructive/10 ring-1 ring-inset ring-destructive/20">
-                  <Trash2 className="h-[18px] w-[18px] text-destructive" strokeWidth={2.2} />
+                  <Ban className="h-[18px] w-[18px] text-destructive" strokeWidth={2.2} />
                 </div>
               </div>
               <div className="min-w-0 flex-1 space-y-1 pt-0.5">
                 <AlertDialogTitle className="text-sm font-semibold leading-tight tracking-tight text-foreground">
                   {isBulkDeleting
-                    ? `Excluindo ${bulkDeleteProgress.done}/${bulkDeleteProgress.total}…`
+                    ? `Cancelando ${bulkDeleteProgress.done}/${bulkDeleteProgress.total}…`
                     : toDeleteCount === 0
-                      ? `${bulkDeleteIds.length} orçamento${bulkDeleteIds.length === 1 ? '' : 's'} não pode${bulkDeleteIds.length === 1 ? '' : 'm'} ser excluído${bulkDeleteIds.length === 1 ? '' : 's'}`
-                      : `Excluir ${toDeleteCount} orçamento${toDeleteCount === 1 ? '' : 's'}?`}
+                      ? `${bulkDeleteIds.length} orçamento${bulkDeleteIds.length === 1 ? '' : 's'} não pode${bulkDeleteIds.length === 1 ? '' : 'm'} ser cancelado${bulkDeleteIds.length === 1 ? '' : 's'}`
+                      : `Cancelar ${toDeleteCount} orçamento${toDeleteCount === 1 ? '' : 's'}?`}
                 </AlertDialogTitle>
                 <AlertDialogDescription asChild>
                   <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
@@ -122,21 +120,19 @@ export function QuotesBulkDeleteDialog({
                             <span>
                               <strong>
                                 {toDeleteCount > 0
-                                  ? `${toDeleteCount} serão apagado${toDeleteCount === 1 ? '' : 's'}, `
+                                  ? `${toDeleteCount} serão cancelado${toDeleteCount === 1 ? '' : 's'}, `
                                   : ''}
                                 {skippedCount} ignorado{skippedCount === 1 ? '' : 's'}
                               </strong>{' '}
-                              — orçamento{skippedCount === 1 ? '' : 's'} aprovado
-                              {skippedCount === 1 ? '' : 's'} ou convertido
-                              {skippedCount === 1 ? '' : 's'} não podem ser excluídos.
+                              — aprovado, convertido ou já cancelado não pode ser cancelado.
                             </span>
                           </div>
                         )}
                         {toDeleteCount > 0 && (
                           <p>
                             {toDeleteCount === 1
-                              ? 'O orçamento será removido — você pode desfazer por até 8 segundos após a confirmação.'
-                              : 'Os orçamentos serão removidos — você pode desfazer por até 8 segundos após a confirmação.'}
+                              ? 'O orçamento fica como Cancelado e continua no histórico. Não dá para reabrir depois.'
+                              : 'Os orçamentos ficam como Cancelado e continuam no histórico. Não dá para reabrir depois.'}
                           </p>
                         )}
                         {(() => {
@@ -175,7 +171,7 @@ export function QuotesBulkDeleteDialog({
               onClick={cancelBulkDelete}
               className="mt-0 h-[26px] min-h-[26px] rounded-md border-border/70 bg-transparent px-3 py-0 text-xs"
             >
-              Cancelar
+              Voltar
             </AlertDialogCancel>
             <AlertDialogAction
               data-testid="quotes-bulk-delete-confirm"
@@ -187,10 +183,10 @@ export function QuotesBulkDeleteDialog({
               className="inline-flex h-[26px] min-h-[26px] items-center rounded-md bg-destructive px-3.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
             >
               {isBulkDeleting
-                ? `Excluindo… (${bulkDeleteProgress.done}/${bulkDeleteProgress.total})`
+                ? `Cancelando… (${bulkDeleteProgress.done}/${bulkDeleteProgress.total})`
                 : toDeleteCount === 0
-                  ? 'Nada a excluir'
-                  : `Excluir ${toDeleteCount}`}
+                  ? 'Nada a cancelar'
+                  : `Cancelar ${toDeleteCount}`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </div>

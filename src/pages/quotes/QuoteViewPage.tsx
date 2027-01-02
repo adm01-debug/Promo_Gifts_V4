@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -29,10 +29,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { toast } from 'sonner';
-import { showUndoToast } from '@/utils/undoToast';
-import { type QuoteItem, useQuotes } from '@/hooks/quotes';
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
 import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
@@ -61,8 +57,6 @@ import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 export default function QuoteViewPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     quote,
@@ -84,11 +78,8 @@ export default function QuoteViewPage() {
     handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
-    deleteQuote,
+    cancelQuote,
   } = useQuoteViewData(id);
-
-  // Acesso direto a createQuote para o fluxo de Desfazer da exclusão individual.
-  const { createQuote } = useQuotes();
 
   // Itens com a margem de negociação já aplicada (espelha o PDF). Os componentes
   // de tabela/totais recalculam a partir dos itens, então recebem os valores já
@@ -255,8 +246,7 @@ export default function QuoteViewPage() {
               setQuote={setQuote}
               logQuoteHistory={logQuoteHistory}
               duplicateQuote={duplicateQuote}
-              deleteQuote={deleteQuote}
-              onDeleteRequest={() => setDeleteOpen(true)}
+              cancelQuote={cancelQuote}
             />
           </div>
         </div>
@@ -431,66 +421,6 @@ export default function QuoteViewPage() {
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
-      />
-
-      <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={(o) => !isDeleting && setDeleteOpen(o)}
-        variant="destructive"
-        title="Excluir orçamento?"
-        description="O orçamento será removido — você pode desfazer por até 8 segundos após a confirmação."
-        confirmLabel="Excluir"
-        cancelLabel="Cancelar"
-        loading={isDeleting}
-        onConfirm={async () => {
-          if (!quote?.id || isDeleting) return;
-          setIsDeleting(true);
-          try {
-            // Snapshot da tela individual: já temos `quote` (com items) em memória.
-            // Espelha o padrão de `useQuotesListPage.handleDelete` — snapshot ANTES
-            // do DELETE + showUndoToast com contador de 8s. Sem toast.success extra.
-            const snapshot = quote;
-            if (!(await deleteQuote(quote.id))) return; // RLS negou: toast de erro já saiu no onError
-            setDeleteOpen(false);
-            navigate('/orcamentos');
-            if (!snapshot) {
-              toast.success('Orçamento excluído.');
-              return;
-            }
-            showUndoToast({
-              title: 'Orçamento excluído',
-              description: 'Você pode desfazer esta ação.',
-              duration: 8000,
-              onUndo: async () => {
-                try {
-                  const items: QuoteItem[] = (snapshot.items ?? []).map((it) => ({
-                    ...it,
-                  })) as QuoteItem[];
-                  const {
-                    id: _omitId,
-                    created_at: _c,
-                    updated_at: _u,
-                    quote_number: _qn,
-                    ...rest
-                  } = snapshot as typeof snapshot & { id?: string };
-                  const created = await createQuote(rest, items);
-                  if (created) {
-                    toast.success('Orçamento restaurado.');
-                  } else {
-                    toast.error('Não foi possível restaurar o orçamento.');
-                  }
-                } catch {
-                  toast.error('Não foi possível restaurar o orçamento.');
-                }
-              },
-            });
-          } catch {
-            toast.error('Não foi possível excluir o orçamento. Tente novamente.');
-          } finally {
-            setIsDeleting(false);
-          }
-        }}
-        testId="quote-delete-dialog"
       />
     </>
   );

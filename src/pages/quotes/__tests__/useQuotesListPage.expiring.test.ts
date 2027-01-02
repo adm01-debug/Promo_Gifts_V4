@@ -30,7 +30,7 @@ const updateQuoteStatus = vi.fn(async () => true);
 // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
 const duplicateQuote = vi.fn(async () => null);
 // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
-const deleteQuote = vi.fn(async () => true);
+const cancelQuote = vi.fn(async () => true);
 // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
 const createQuote = vi.fn(async () => null);
 // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
@@ -46,7 +46,7 @@ vi.mock('@/hooks/quotes', () => ({
     isLoading: false,
     isFetching: false,
     error: null,
-    deleteQuote,
+    cancelQuote,
     duplicateQuote,
     updateQuoteStatus,
     createQuote,

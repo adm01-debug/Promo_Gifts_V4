@@ -47,7 +47,7 @@ async function withQuoteLoadTimeout<T>(promise: Promise<T>): Promise<T> {
 }
 
 export function useQuoteViewData(id: string | undefined) {
-  const { fetchQuote, logQuoteHistory, duplicateQuote, deleteQuote } = useQuotes();
+  const { fetchQuote, logQuoteHistory, duplicateQuote, cancelQuote } = useQuotes();
   const { user, profile } = useAuth();
 
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -348,6 +348,6 @@ export function useQuoteViewData(id: string | undefined) {
     fetchQuote,
     logQuoteHistory,
     duplicateQuote,
-    deleteQuote,
+    cancelQuote,
   };
 }

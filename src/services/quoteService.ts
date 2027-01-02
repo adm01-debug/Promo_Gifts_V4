@@ -580,13 +580,6 @@ export const quoteService = {
     }
   },
 
-  async deleteQuote(quoteId: string) {
-    // rls-allow: DELETE por id; RLS (org_admins_delete_quotes) valida permissão
-    const { data, error } = await supabase.from('quotes').delete().eq('id', quoteId).select('id');
-    if (error) throw error;
-    if (!data?.length) throw new Error('Sem permissão para excluir este orçamento');
-  },
-
   async fetchTechniques(): Promise<PersonalizationTechnique[]> {
     const result = await dbInvoke<PersonalizationTechnique>({
       table: 'personalization_techniques',
