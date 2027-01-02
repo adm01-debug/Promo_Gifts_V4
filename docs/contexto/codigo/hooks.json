@@ -12056,7 +12056,7 @@
    "hooks_exportados": [
     "useKitBuilder"
    ],
-   "linhas": 830,
+   "linhas": 873,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],
@@ -14164,9 +14164,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/products/ProductCustomizationOptions.tsx",
+    "src/components/quotes/QuoteProductColorSelector.tsx",
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 1
@@ -15825,7 +15826,7 @@
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1113,
+   "linhas": 1126,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"
@@ -16044,7 +16045,7 @@
    "hooks_exportados": [
     "useQuoteItems"
    ],
-   "linhas": 194,
+   "linhas": 213,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -18529,7 +18530,7 @@
    "hooks_exportados": [
     "useKitBuilderQuote"
    ],
-   "linhas": 468,
+   "linhas": 492,
    "dominio": "pages/kit-builder",
    "tabelas": [
     "kit_quote_requests"

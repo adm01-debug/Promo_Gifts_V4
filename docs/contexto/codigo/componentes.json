@@ -12499,7 +12499,7 @@
     "PersonalizationPreview"
    ],
    "export_default": null,
-   "linhas": 1501,
+   "linhas": 1528,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useCustomizationPriceReactive",
@@ -14885,7 +14885,7 @@
     "LocationPanel"
    ],
    "export_default": null,
-   "linhas": 618,
+   "linhas": 641,
    "dominio": "components/products",
    "hooks_locais": [
     "useReducedMotion",
@@ -14916,7 +14916,7 @@
     "TechniqueCard"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 122,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],
@@ -15456,7 +15456,7 @@
     "ProductCustomizationOptions"
    ],
    "export_default": null,
-   "linhas": 670,
+   "linhas": 725,
    "dominio": "components/products",
    "hooks_locais": [
     "useCustomizationPriceCalculator",
@@ -17039,7 +17039,7 @@
     "QuoteItemEditorSheet"
    ],
    "export_default": null,
-   "linhas": 213,
+   "linhas": 214,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17143,10 +17143,11 @@
     "QuoteProductColorSelector"
    ],
    "export_default": null,
-   "linhas": 302,
+   "linhas": 359,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useExternalVariantStock",
+    "useProductCustomizationOptions",
     "useVariantSalePrices"
    ],
    "tabelas": [],
@@ -17160,7 +17161,7 @@
     "QuoteProductCustomization"
    ],
    "export_default": null,
-   "linhas": 135,
+   "linhas": 168,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],

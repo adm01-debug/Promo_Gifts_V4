@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c5ff4ec85bb67a1f7c1b1522c022874b2e180023",
+  "commit": "4f1bd7ab924f58f0b99fd0bf121ad97f5b028ac7",
   "branch": "main",
-  "data_commit": "2027-01-02T12:11:27Z",
+  "data_commit": "2027-01-02T09:40:11-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "4f1bd7ab",
+    "data": "2027-01-02",
+    "assunto": "fix(orcamento): sublimação só em peça branca no orçamento e no Kit Maker (E575, rebase da #6235) (#6267)"
+   },
    {
     "sha": "c5ff4ec8",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "579bc359",
     "data": "2026-12-31",
     "assunto": "fix(mockup): menu de compartilhar do mockup sem link público (E739) (#6218)"
-   },
-   {
-    "sha": "f5b53c36",
-    "data": "2026-12-31",
-    "assunto": "fix: lote sem banco — três correções de tela (celular, menu e ruptura) (#6217)"
    }
   ],
-  "arquivos_mudados_7d": 883,
+  "arquivos_mudados_7d": 894,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 209
+    "mudancas": 212
    },
    {
     "pasta": "src/hooks/products",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 180
+    "mudancas": 184
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 124
+    "mudancas": 128
    },
    {
     "pasta": "src/pages/quotes",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13517,
-  "arquivos_codigo": 6765,
-  "linhas_codigo": 1220952,
+  "arquivos_total": 13519,
+  "arquivos_codigo": 6767,
+  "linhas_codigo": 1221749,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 660,
   "migrations": 3499,
   "cron_jobs": 195,
-  "testes": 3241,
+  "testes": 3242,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1769
@@ -2020,7 +2020,7 @@
   },
   "src/components": {
    "arquivos": 1813,
-   "linhas": 337323
+   "linhas": 337600
   },
   "src/config": {
    "arquivos": 1,
@@ -2044,15 +2044,15 @@
   },
   "src/hooks": {
    "arquivos": 768,
-   "linhas": 124138
+   "linhas": 124301
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 67368
   },
   "src/lib": {
-   "arquivos": 583,
-   "linhas": 83937
+   "arquivos": 585,
+   "linhas": 84270
   },
   "src/logic": {
    "arquivos": 5,
@@ -2064,7 +2064,7 @@
   },
   "src/pages": {
    "arquivos": 493,
-   "linhas": 102681
+   "linhas": 102705
   },
   "src/routes": {
    "arquivos": 18,
@@ -2421,12 +2421,12 @@
    "linhas": 1660
   },
   {
-   "arquivo": "supabase/functions/expert-chat/index.ts",
-   "linhas": 1506
+   "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
+   "linhas": 1528
   },
   {
-   "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "linhas": 1501
+   "arquivo": "supabase/functions/expert-chat/index.ts",
+   "linhas": 1506
   },
   {
    "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -2445,12 +2445,12 @@
    "linhas": 1210
   },
   {
-   "arquivo": "src/components/products/ProductCard.tsx",
-   "linhas": 1116
+   "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
+   "linhas": 1126
   },
   {
-   "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "linhas": 1113
+   "arquivo": "src/components/products/ProductCard.tsx",
+   "linhas": 1116
   },
   {
    "arquivo": "src/lib/theme-presets.ts",

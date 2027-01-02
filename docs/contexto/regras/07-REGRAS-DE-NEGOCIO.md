@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c5ff4ec85b` · branch `main` · 2027-01-02 12:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4f1bd7ab92` · branch `main` · 2027-01-02 12:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2183,7 +2183,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | KitOrigin | ai \| manual \| template | `src/lib/kit-builder/types.ts` |
 | KitValidationCategory | cadastral \| financeira \| fisica \| personalizacao | `src/lib/kit-builder/types.ts` |
 | KitValidationTarget | box \| items \| personalization | `src/lib/kit-builder/types.ts` |
-| KitValidationCode | box_dimensions_unknown \| box_missing \| item_dimensions_unknown \| item_incompatible \| items_missing \| kit_name_missing \| personalization_dimension_exceeded \| personalization_incomplete \| personalization_price_pending \| price_unknown \| volume_exceeded \| weight_exceeded | `src/lib/kit-builder/types.ts` |
+| KitValidationCode | box_dimensions_unknown \| box_missing \| item_dimensions_unknown \| item_incompatible \| items_missing \| kit_name_missing \| personalization_dimension_exceeded \| personalization_incomplete \| personalization_price_pending \| personalization_sublimacao_peca_branca \| price_unknown \| volume_exceeded \| weight_exceeded | `src/lib/kit-builder/types.ts` |
 | KitBuilderStep | box \| items \| personalization \| summary | `src/lib/kit-builder/types.ts` |
 | KitBuilderFlow | box-first \| items-first | `src/lib/kit-builder/types.ts` |
 | LeadTimeIssueCode | invalid_input \| personalization_lead_time \| supplier_lead_time | `src/lib/lead-time/types.ts` |
@@ -5141,6 +5141,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return [...tables].sort((a, b) => { const scoreA = calculateTableScore(a, criteria); const scoreB = calculateTableScore(b, criteria); return scoreB - scoreA; });
   ```
+- **validarSublimacaoEmPecaBranca(tecnica: TecnicaSublimacaoRef | null | undefined, colorName: string | null | undefined,)** — `src/lib/personalization/sublimacao-so-branca.ts`
+  ```
+  if (!isTecnicaSublimacao(tecnica)) return { permitido: true }; if (isPecaBranca(colorName)) return { permitido: true }; return { permitido: false, motivo: MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA };
+  ```
 - **formatPrice(value: number, currency = 'BRL')** — `src/lib/personalization/transformers.ts`
   ```
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency, }).format(value);
@@ -7340,7 +7344,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28107 testes em 2884 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28140 testes em 2885 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7462,6 +7466,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `scripts/__tests__/check-migration-receipts.test.ts` | 31 | hasReceiptForVersion — citação no corpo de outro recibo (regressão #3649) · NÃO conta como recibo da version citada · continua contando como recibo da version que é a primeira célula · o caso real completo: citada 2× como  … |
 | `src/lib/__tests__/sentryPrivacidade.test.ts` | 31 | mascararTexto · troca e-mail, CPF, telefone e token por marcadores · esconde o valor da chave em erro do Postgres, qualquer que seja a coluna · bateria de cenários: dado de pessoa nunca passa … |
 | `src/lib/assistant/__tests__/logoColorToGroups.test.ts` | 31 | logoColorToGroups — azul institucional · põe Azul na frente, com a distância medida e folga sobre o 2º lugar · devolve o hex do grupo e o hex da logo normalizados em minúsculo · trata a logo que usa literalmente o hex do grupo como cor exata … |
+| `src/lib/kit-builder/__tests__/validate-composition.test.ts` | 31 | getKitValidationIssues · kit completo não tem pendência · nome do kit · kit sem nome não passa na revisão … |
 | `tests/ai-usage.test.ts` | 31 | AI Usage - Cost Estimation · calculates Gemini 2.5 Flash cost correctly · calculates Gemini 3 Flash Preview cost correctly · calculates GPT-5 cost correctly … |
 | `tests/e2e/performance.test.ts` | 31 | E2E Performance — Lazy Loading · MainLayout lazy loads 12+ components · E2E Performance — Query Limits · app page size < supabase limit … |
 | `tests/edge-functions/integration/ai-features.test.ts` | 31 | ai-recommendations · product_id válido → 200 + recomendações · contexto de orçamento → 200 + recomendações contextuais · produto inexistente → 404 … |
@@ -7534,7 +7539,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/product-risk-detail.test.tsx` | 25 | ProductRiskDetail — loading state · renders loading spinner when isLoading=true · ProductRiskDetail — error state · renders error message when summary has error and no data … |
 | `src/lib/auth/__tests__/post-login-redirect.test.ts` | 25 | clearPostLoginRedirect · remove a chave do sessionStorage quando ela existe · nao lanca erro quando sessionStorage esta vazio · nao lanca erro quando sessionStorage.removeItem lanca excecao … |
 | `src/lib/freight/__tests__/fitCount.test.ts` | 25 | fitCount — caderneta 21 × 14 × 1 cm, 120 g · P: geometria manda, 64 unidades · M: geometria manda, 128 unidades · G: geometria manda, 140 unidades … |
-| `src/lib/kit-builder/__tests__/validate-composition.test.ts` | 25 | getKitValidationIssues · kit completo não tem pendência · nome do kit · kit sem nome não passa na revisão … |
 | `src/utils/__tests__/cnpj-gap-hunt.test.ts` | 25 | G1 — maskCnpj com input já mascarado não duplica separadores · idempotência: mask(mask(x)) === mask(x) · input parcial mascarado não gera pontuação órfã · G2 — normalizeCnpj com surrogate pairs / emoji / unicode invisível … |
 | `supabase/functions/_shared/promo-tarefas/envelope.test.ts` | 25 | lerChaves: vazio nao devolve chave nenhuma (fail-closed) · lerChaves: formato v1 (texto e virgula) continua valendo · lerChaves: JSON com nomes · lerChaves: JSON por sistema vira sistema.nome … |
 | `tests/contracts/webhooks.contract.test.ts` | 25 | contract: webhook-inbound v1 (passthrough) · aceita qualquer objeto (compat com produção) · aceita array (compat — v1 é any) · body vazio → 400 missing_body … |
@@ -7644,7 +7648,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2584 linhas — lista completa em `context.json` | | |
+| … +2585 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8128,4 +8132,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Ignora o limite de reloads aqui pois é uma ação manual do usuário. | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1869 linhas — lista completa em `context.json` | |
+| … +1870 linhas — lista completa em `context.json` | |

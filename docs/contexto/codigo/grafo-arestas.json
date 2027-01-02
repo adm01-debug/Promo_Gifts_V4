@@ -7839,6 +7839,7 @@
    "src/lib/format.ts",
    "src/lib/kit-builder/area-face.ts",
    "src/lib/kit-builder/index.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts",
    "src/lib/security/sanitize-error.ts",
    "src/lib/utils.ts",
    "src/types/customization.ts"
@@ -9291,6 +9292,7 @@
    "src/components/ui/tooltip.tsx",
    "src/hooks/products/useProductCustomizationOptions.ts",
    "src/hooks/simulation/useCustomizationPrice.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts",
    "src/lib/utils.ts",
    "src/types/customization.ts"
   ],
@@ -9766,6 +9768,7 @@
    "src/components/ui/alert.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/lib/personalization/sublimacao-so-branca.ts",
    "src/lib/utils.ts",
    "src/types/customization.ts"
   ],
@@ -10360,12 +10363,15 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tooltip.tsx",
    "src/hooks/products/index.ts",
+   "src/hooks/products/useProductCustomizationOptions.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts",
    "src/lib/utils.ts",
    "src/utils/image-utils.ts"
   ],
   "src/components/quotes/QuoteProductCustomization.tsx": [
    "src/components/products/ProductCustomizationOptions.tsx",
    "src/hooks/quotes/index.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts",
    "src/types/customization.ts"
   ],
   "src/components/quotes/QuoteRowApproveItem.tsx": [
@@ -12772,7 +12778,8 @@
    "src/lib/kit-builder/merge-ai-composition.ts",
    "src/lib/kit-builder/replace-item.ts",
    "src/lib/kit-builder/types.ts",
-   "src/lib/kit-builder/validate-composition.ts"
+   "src/lib/kit-builder/validate-composition.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts"
   ],
   "src/hooks/kit-builder/useKitBuilderPageState.ts": [
    "src/components/kit-builder/KitOccasionSelector.tsx",
@@ -13633,7 +13640,8 @@
   "src/hooks/quotes/quoteHelpers.ts": [
    "src/hooks/quotes/quoteTypes.ts",
    "src/integrations/supabase/types.ts",
-   "src/lib/money.ts"
+   "src/lib/money.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts"
   ],
   "src/hooks/quotes/quoteMarkup.ts": [
    "src/hooks/quotes/quoteTypes.ts",
@@ -13726,6 +13734,7 @@
    "src/lib/freight/index.ts",
    "src/lib/freight/planSchema.ts",
    "src/lib/logger.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts",
    "src/lib/quote-status-config.ts",
    "src/lib/quotes/applyRestoredDraft.ts",
    "src/lib/quotes/quoteDraftRecovery.ts",
@@ -13769,7 +13778,8 @@
   ],
   "src/hooks/quotes/useQuoteItems.ts": [
    "src/hooks/products/index.ts",
-   "src/hooks/quotes/index.ts"
+   "src/hooks/quotes/index.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts"
   ],
   "src/hooks/quotes/useQuoteLifecycle.ts": [
    "src/contexts/AuthContext.tsx",
@@ -14765,7 +14775,8 @@
    "src/integrations/supabase/types.ts",
    "src/lib/json-value.ts",
    "src/lib/kit-builder/pricing-availability.ts",
-   "src/lib/kit-builder/types.ts"
+   "src/lib/kit-builder/types.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts"
   ],
   "src/lib/kit-builder/personalization-status.ts": [
    "src/lib/kit-builder/types.ts"
@@ -14795,7 +14806,8 @@
   "src/lib/kit-builder/validate-composition.ts": [
    "src/lib/kit-builder/pricing-availability.ts",
    "src/lib/kit-builder/types.ts",
-   "src/lib/kit-builder/volume-calculator.ts"
+   "src/lib/kit-builder/volume-calculator.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts"
   ],
   "src/lib/kit-builder/volume-calculator.ts": [
    "src/lib/kit-builder/types.ts"
@@ -16788,6 +16800,7 @@
    "src/lib/kit-builder/money.ts",
    "src/lib/kit-builder/pricing-availability.ts",
    "src/lib/logger.ts",
+   "src/lib/personalization/sublimacao-so-branca.ts",
    "src/lib/telemetry/requestId.ts",
    "src/pages/kit-builder/useKitBuilderQuote.retry.ts"
   ],

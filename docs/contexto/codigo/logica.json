@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 457,
+ "total": 458,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 355,
+  "lib": 356,
   "python": 15,
   "services": 26,
   "stores": 9,
@@ -6387,7 +6387,7 @@
     "persistCustomKitAtomically"
    ],
    "export_default": null,
-   "linhas": 217,
+   "linhas": 241,
    "tabelas": [],
    "rpcs": [
     "save_custom_kit_atomic"
@@ -6601,7 +6601,7 @@
     "normalizeKitItemLine"
    ],
    "export_default": null,
-   "linhas": 445,
+   "linhas": 446,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6628,7 +6628,7 @@
     "getKitValidationIssues"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 207,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -8456,6 +8456,46 @@
     "lib/personalization"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/personalization/sublimacao-so-branca.ts",
+   "camada": "lib",
+   "exports": [
+    "ItemComPersonalizacaoSublimacao",
+    "MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA",
+    "TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA",
+    "TecnicaSublimacaoRef",
+    "ValidacaoSublimacao",
+    "findSublimacaoEmPecaColorida",
+    "isPecaBranca",
+    "isTecnicaSublimacao",
+    "mensagemSublimacaoComNomes",
+    "normalizarNomeCor",
+    "normalizarTextoClassificacao",
+    "validarSublimacaoEmPecaBranca"
+   ],
+   "export_default": null,
+   "linhas": 111,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 12,
+   "usado_por_modulos": [
+    "components/kit-builder",
+    "components/products",
+    "components/quotes",
+    "hooks/kit-builder",
+    "hooks/quotes",
+    "lib/kit-builder",
+    "pages/kit-builder"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

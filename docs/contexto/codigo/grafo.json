@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3524,
- "arestas": 13881,
+ "nos": 3525,
+ "arestas": 13894,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -704,14 +704,14 @@
    "importado_por": 26
   },
   {
+   "modulo": "components/quotes",
+   "depende_de": 29,
+   "importado_por": 7
+  },
+  {
    "modulo": "lib/edge",
    "depende_de": 3,
    "importado_por": 33
-  },
-  {
-   "modulo": "components/quotes",
-   "depende_de": 28,
-   "importado_por": 7
   },
   {
    "modulo": "hooks/ui",

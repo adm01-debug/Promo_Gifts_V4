@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3241,
+ "total": 3242,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2437
+  "unit": 2438
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1171
+   "arquivos": 1172
   },
   {
    "padrao": "e2e/",
@@ -9044,11 +9044,11 @@
   {
    "arquivo": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
    "tipo": "unit",
-   "linhas": 80,
+   "linhas": 147,
    "testa": [
     "src/components/quotes/QuoteProductColorSelector.tsx"
    ],
-   "casos": 4
+   "casos": 7
   },
   {
    "arquivo": "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
@@ -11597,12 +11597,12 @@
   {
    "arquivo": "src/hooks/quotes/__tests__/buildItemsInsertPayload.color.test.ts",
    "tipo": "unit",
-   "linhas": 59,
+   "linhas": 133,
    "testa": [
     "src/hooks/quotes/quoteHelpers.ts",
     "src/hooks/quotes/quoteTypes.ts"
    ],
-   "casos": 5
+   "casos": 11
   },
   {
    "arquivo": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
@@ -13544,12 +13544,12 @@
   {
    "arquivo": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
    "tipo": "unit",
-   "linhas": 268,
+   "linhas": 346,
    "testa": [
     "src/lib/kit-builder/index.ts",
     "src/lib/kit-builder/validate-composition.ts"
    ],
-   "casos": 18
+   "casos": 23
   },
   {
    "arquivo": "src/lib/kit-builder/__tests__/volume-calculator.parity.test.ts",
@@ -13724,6 +13724,15 @@
     "src/lib/pdf/whitelabel-comparison.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/lib/personalization/__tests__/sublimacao-so-branca.test.ts",
+   "tipo": "unit",
+   "linhas": 91,
+   "testa": [
+    "src/lib/personalization/sublimacao-so-branca.ts"
+   ],
+   "casos": 11
   },
   {
    "arquivo": "src/lib/pricing/__tests__/supplierCostTier.test.ts",
@@ -29208,6 +29217,7 @@
   "src/lib/personalization/adapters/schema-detection.ts": 1,
   "src/lib/personalization/rpc-contracts.ts": 1,
   "src/lib/personalization/rpc-validator.ts": 1,
+  "src/lib/personalization/sublimacao-so-branca.ts": 1,
   "src/lib/pricing/supplierCostTier.ts": 1,
   "src/lib/print-area-grouping.ts": 2,
   "src/lib/product-bounds-detector.ts": 1,
