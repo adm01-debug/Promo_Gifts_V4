@@ -27,14 +27,15 @@ BEGIN
     RAISE NOTICE 'deriva: conferencia dispensada por promo.e161_skip_deriva (somente teste local)';
     RETURN;
   END IF;
+  -- Pos-correcao (reaplicacao idempotente): aceita tambem o corpo ja corrigido.
   FOR r IN SELECT * FROM (VALUES
-    ('public.fn_alerta_estoque_fornecedor_parado(text,numeric)', '7de73e3cbc43f1549f8679a40eb34aff'),
-    ('public.fn_alerta_estoque_spot_parado(numeric)',             '1ef6ef081a4295285f26ffd079b38ee8'),
-    ('public.auto_block_extreme_offenders()',                     'e0631455a54277d6a11128fbbdf58db3'),
-    ('public.fn_confirmar_preco_pela_api(integer)',               'b9a690b5daa244eba1a099d3476f56d7')
-  ) AS t(fn, esperado) LOOP
-    IF (SELECT md5(prosrc) FROM pg_proc WHERE oid = r.fn::regprocedure) <> r.esperado THEN
-      RAISE EXCEPTION 'deriva: o corpo de % difere do esperado (%)', r.fn, r.esperado;
+    ('public.fn_alerta_estoque_fornecedor_parado(text,numeric)', '7de73e3cbc43f1549f8679a40eb34aff', '0eb03a6ef260378bb32aeaf3c85f952f'),
+    ('public.fn_alerta_estoque_spot_parado(numeric)',             '1ef6ef081a4295285f26ffd079b38ee8', 'ca6ff83fd1ff31e71387f67659fcc461'),
+    ('public.auto_block_extreme_offenders()',                     'e0631455a54277d6a11128fbbdf58db3', 'b4f9c81008ec61ae4ec7cbfefcb2762b'),
+    ('public.fn_confirmar_preco_pela_api(integer)',               'b9a690b5daa244eba1a099d3476f56d7', '029abe3294b115df14ec9b4ba2849b6a')
+  ) AS t(fn, esperado, corrigido) LOOP
+    IF (SELECT md5(prosrc) FROM pg_proc WHERE oid = r.fn::regprocedure) NOT IN (r.esperado, r.corrigido) THEN
+      RAISE EXCEPTION 'deriva: o corpo de % difere do esperado (% ou %) obtido %', r.fn, r.esperado, r.corrigido, (SELECT md5(prosrc) FROM pg_proc WHERE oid = r.fn::regprocedure);
     END IF;
   END LOOP;
 END
@@ -788,7 +789,7 @@ BEGIN
     END IF;
     IF to_regprocedure('public.fn_confirmar_preco_pela_api(integer)') IS NOT NULL THEN
       SELECT md5(prosrc) INTO v_md5 FROM pg_proc WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
-      IF v_md5 NOT IN ('b9a690b5daa244eba1a099d3476f56d7', '26f2e7e168f62c23d291f220a11290a6') THEN
+      IF v_md5 NOT IN ('b9a690b5daa244eba1a099d3476f56d7', '029abe3294b115df14ec9b4ba2849b6a') THEN
         RAISE EXCEPTION 'CHECK APPLY falhou: fn_confirmar_preco_pela_api com corpo inesperado (%)', v_md5;
       END IF;
       IF v_md5 = 'b9a690b5daa244eba1a099d3476f56d7' THEN

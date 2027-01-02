@@ -93,6 +93,10 @@ DECLARE
   IF p_limite < 0 THEN
     RETURN jsonb_build_object('confirmados', 0, 'ts', now());
   END IF;';
+BEGIN
+  SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
+  IF length(v_def) - length(replace(v_def, v_old, '')) <> length(v_old) THEN
+    RAISE EXCEPTION 'fn_confirmar_preco_pela_api: trecho do UPDATE nao encontrado exatamente uma vez';
   v_antigo text := '  WITH l AS (
     SELECT r.product_id AS pid, max(r.updated_at) AS u
       FROM public.supplier_products_raw r

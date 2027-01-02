@@ -130,12 +130,8 @@ def phase_cron(container: str) -> None:
                      '-c', "select count(*) from pg_extension where extname = 'pg_cron';")
         if ext.returncode or ext.stdout.strip().splitlines()[-1:] != ['1']:
             raise RuntimeError(f'CREATE EXTENSION pg_cron falhou: {ext.stdout[-800:]} {ext.stderr[-800:]}')
-        r = docker('exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
-                   '-c', "select set_config('e161.case', 'E161:create-extension-%d', false);" % vez,
-                   stdin='CREATE EXTENSION pg_cron;\n')
-        if r.returncode:
-            raise RuntimeError(f'CREATE EXTENSION pg_cron falhou: {r.stderr[-1500:]}')
         psql(container, HERE / 'fixture.sql')
+
         agenda_antiga(container)
     preparar()
     conferir(len(agenda_json(container)) == 15, 'seed: 15 jobs antigos agendados -> ' + repr(sorted(agenda_json(container).items())))
@@ -171,7 +167,8 @@ def phase_cron(container: str) -> None:
              'rollback desfaz o upsert do auto_block')
     conferir(sql(container, "select prosrc from pg_proc where oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;").find('deadlock_detected') < 0,
              'rollback desfaz o retry de deadlock')
-    v_forn = sql(container, "select prosrc from pg_proc where oid = 'public.fn_alerta_estoque_fornecedor_parado(numeric)'::regprocedure;")
+    cerrar = lambda s: s.encode('ascii', 'replace').decode('ascii')
+    v_forn = cerrar(sql(container, "select prosrc from pg_proc where oid = 'public.fn_alerta_estoque_fornecedor_parado(text,numeric)'::regprocedure;"))
     conferir('chegou até agora' in v_forn and 'chegou em' in v_forn and 'costuma chegar' in v_forn and 'sem chegar desde' in v_forn
              and 'voltou a chegar' in v_forn, 'rollback desfaz o texto de estoque do fornecedor')
     v_spot = sql(container, "select prosrc from pg_proc where oid = 'public.fn_alerta_estoque_spot_parado(numeric)'::regprocedure;")
