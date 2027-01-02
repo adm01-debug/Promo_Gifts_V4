@@ -5,6 +5,36 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.32.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.31.0...gifts-store-v1.32.0) (2027-01-02)
+
+
+### Features
+
+* **quotes:** validade da proposta editável em tela, inclusive pelo coordenador (E267) ([#6252](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6252)) ([5116c39](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5116c39a3f6d79f2d5555477effe9ff5057a4e95))
+
+
+### Bug Fixes
+
+* **db:** devolve leitura da prata para supervisor+ (pad_authenticated_read e pad_var_authenticated_read) ([#6220](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6220)) ([0acd287](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0acd2875cfbba9b581cf3eb44fb4f3e74579378e))
+* **db:** tira 20270102120000 das listas do baseline 20270102145000 (E40) ([#6219](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6219)) ([d70ed94](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d70ed94a73c70abe62a5f9bd09f55f811bfdc517))
+* **docs:** relatório de branches não cita mais caminho de migration inexistente ([#6195](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6195)) ([f916278](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f916278eb601c9ddaedcd3b1ab7a57494a4226e6))
+* **edge:** falha no retorno do Champions avisa no sino ([#6184](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6184)) ([cc30752](https://github.com/adm01-debug/Promo_Gifts_V4/commit/cc307521a894b15a7009cabe82c930bcdafa94c7))
+* **estoque:** mostra sob consulta, próxima chegada e hora do estoque (E571) ([#6256](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6256)) ([9737d17](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9737d17ae479692e24aa9f51c5e9c6ecc7c68f9f))
+* **garimpo:** leva a [#6119](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6119) para a main de hoje e dispara o CI (modulos classe C da [#5541](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5541)) ([#6179](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6179)) ([68253eb](https://github.com/adm01-debug/Promo_Gifts_V4/commit/68253ebaef1278584d2069c69ac0139393b5bf03))
+* **kit:** nome do cliente volta ao PDF do kit (E747) ([#6255](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6255)) ([b1163ef](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b1163ef58a30f51309b9890114d80c0cad5b895c))
+* lote sem banco — três correções de tela (celular, menu e ruptura) ([#6217](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6217)) ([f5b53c3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f5b53c36f6926b38bee79afbceb56cb82153df1d))
+* **mockup:** menu de compartilhar do mockup sem link público (E739) ([#6218](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6218)) ([579bc35](https://github.com/adm01-debug/Promo_Gifts_V4/commit/579bc359fa4ef414c0da0bd6b575b9cc2f6a4460))
+* **observabilidade:** ponto único de erro das funções de servidor ao Sentry com máscara (E159) ([#6230](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6230)) ([d524a72](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d524a72d30246dd7c7fb29c3b05b450ee9dafebf))
+* **orcamento:** desconto do item igual na tela e no servidor (E102) ([#6240](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6240)) ([adcd76c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/adcd76cd5b75aff8081054b4ce365d818e575635))
+* **orcamento:** destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a [#6236](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6236)) ([#6239](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6239)) ([560eaaf](https://github.com/adm01-debug/Promo_Gifts_V4/commit/560eaaf68d3965aeda62960d94208fddcf153c73))
+* **orcamento:** formato da migration do desconto do item (E102) ([#6250](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6250)) ([bc49466](https://github.com/adm01-debug/Promo_Gifts_V4/commit/bc49466d043cb5055c81de09a3b871c634a28566))
+* **products:** importação em massa volta a gravar o preço de custo ([#6202](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6202)) ([a754be8](https://github.com/adm01-debug/Promo_Gifts_V4/commit/a754be8ab7bf5a991fd02d8bb5d71995ea357283))
+* **quotes:** "Enviar ao cliente" volta a mandar o orçamento, não só registrar ([#6204](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6204)) ([cc792fd](https://github.com/adm01-debug/Promo_Gifts_V4/commit/cc792fd666ac4d3c93875f1eb827274e0eb7b271))
+* **quotes:** limites de desconto volta a funcionar e o selo de margem para de enganar ([#6205](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6205)) ([635173e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/635173e8969832bdb933216f640b46d21ac8b211))
+* **security:** lista de policies acompanha a regra que está em produção ([#6189](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6189)) ([c7dc67e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/c7dc67ec1d2c4c686254e45a82862acbc5802044))
+* **singu:** ponte do cadastro passa a ser somente leitura (E696) ([#6257](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6257)) ([bccd7d6](https://github.com/adm01-debug/Promo_Gifts_V4/commit/bccd7d63526a0b96fb013ff7e98401313acdcc7b))
+* **telas:** preço ausente, dado simulado e botões sem efeito (E422) ([#6266](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6266)) ([3ba557b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3ba557b6990aee6f5649395ba6b5caeccb38ce44))
+
 ## [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
 
 
