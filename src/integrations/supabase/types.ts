@@ -11849,6 +11849,35 @@ export type Database = {
           },
         ]
       }
+      kit_template_featured: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          position: number
+          template_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          position: number
+          template_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          position?: number
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kit_template_featured_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: true
+            referencedRelation: "kit_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kit_templates: {
         Row: {
           box_data: Json | null
@@ -65298,6 +65327,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      set_kit_templates_featured: {
+        Args: { p_expected_ids: string[]; p_template_ids: string[] }
+        Returns: undefined
       }
       sincronizar_estoque_spot: {
         Args: { p_stock_data: Json; p_user_id?: string }
