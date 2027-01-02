@@ -242840,7 +242840,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "INSERT, SELECT, UPDATE",
           "schema": "public",
           "table": "quotes"
         },
@@ -291738,6 +291738,12 @@
         "statements": 4,
         "statements_sha": "b14e3e49da795e19",
         "version": "20270106110000"
+      },
+      {
+        "name": "orcamento_cancela_sem_apagar",
+        "statements": 1,
+        "statements_sha": "9a1f07479684e251",
+        "version": "20270106120000"
       }
     ],
     "policies": [

@@ -801,7 +801,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.quote_templates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.quote_versions | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.quote_versions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.quotes | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.quotes | authenticated | INSERT, SELECT, UPDATE |
 | public.quotes | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ramo_atividade | anon | SELECT |
 | public.ramo_atividade | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |

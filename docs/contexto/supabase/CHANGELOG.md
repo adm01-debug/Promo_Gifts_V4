@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 15:15 UTC
+
+- **grants** alterado (1): `public.quotes:authenticated`
+- **migrations** adicionado (1): `20270106120000_orcamento_cancela_sem_apagar`
+
 ## 2027-01-02 11:17 UTC
 
 - **colunas** adicionado (9): `archive.foto_area_nome_antigo_20261221.canonical_image_id`, `archive.foto_area_nome_antigo_20261221.content_hash`, `archive.foto_area_nome_antigo_20261221.file_size_bytes`, `archive.foto_area_nome_antigo_20261221.guardado_em`, `archive.foto_area_nome_antigo_20261221.height_px`, `archive.foto_area_nome_antigo_20261221.id`, `archive.foto_area_nome_antigo_20261221.is_shared`, `archive.foto_area_nome_antigo_20261221.width_px`, `public.quote_commercial_rules.validity_days`

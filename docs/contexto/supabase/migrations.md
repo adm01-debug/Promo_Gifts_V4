@@ -3507,3 +3507,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270105150000 | [desconto_do_item_no_total](migrations/20270105150000_desconto_do_item_no_total.sql) | 10 |
 | 20270106100000 | [validade_editavel_pelo_coordenador](migrations/20270106100000_validade_editavel_pelo_coordenador.sql) | 10 |
 | 20270106110000 | [estoque_sob_consulta_por_variante](migrations/20270106110000_estoque_sob_consulta_por_variante.sql) | 4 |
+| 20270106120000 | [orcamento_cancela_sem_apagar](migrations/20270106120000_orcamento_cancela_sem_apagar.sql) | 1 |
