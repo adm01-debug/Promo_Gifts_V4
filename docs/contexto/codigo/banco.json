@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3500,
+ "migrations": 3501,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "61f5504d237cd7abb4bc8a1f2da8091d29e92942",
+  "commit": "0b4315e48a720c5bf1b08698e5825185d5b80b9b",
   "branch": "main",
-  "data_commit": "2027-01-02T11:46:32-03:00",
+  "data_commit": "2027-01-02T15:09:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0b4315e4",
+    "data": "2027-01-02",
+    "assunto": "fix(db): ajuste de permissão de leitura (E122) (#6278)"
+   },
    {
     "sha": "61f5504d",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "d524a72d",
     "data": "2027-01-01",
     "assunto": "fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)"
-   },
-   {
-    "sha": "61c01ae4",
-    "data": "2027-01-01",
-    "assunto": "test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)"
    }
   ],
-  "arquivos_mudados_7d": 902,
+  "arquivos_mudados_7d": 860,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 207
+    "mudancas": 208
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/components/inventory",
-    "mudancas": 97
+    "mudancas": 99
    },
    {
     "pasta": "src/components/mockup",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13534,
-  "arquivos_codigo": 6775,
-  "linhas_codigo": 1221004,
+  "arquivos_total": 13538,
+  "arquivos_codigo": 6776,
+  "linhas_codigo": 1221103,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 811,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3500,
+  "migrations": 3501,
   "cron_jobs": 195,
-  "testes": 3246,
+  "testes": 3247,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1769
@@ -2020,7 +2020,7 @@
   },
   "src/components": {
    "arquivos": 1821,
-   "linhas": 338413
+   "linhas": 338438
   },
   "src/config": {
    "arquivos": 1,
@@ -2043,8 +2043,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 768,
-   "linhas": 124324
+   "arquivos": 769,
+   "linhas": 124398
   },
   "src/integrations": {
    "arquivos": 11,

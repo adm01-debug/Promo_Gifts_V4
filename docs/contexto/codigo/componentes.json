@@ -11281,7 +11281,7 @@
     "InventoryHealthPanel"
    ],
    "export_default": null,
-   "linhas": 140,
+   "linhas": 150,
    "dominio": "components/inventory",
    "hooks_locais": [
     "useInventoryHealth"

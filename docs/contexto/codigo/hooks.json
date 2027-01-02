@@ -16901,7 +16901,7 @@
    "hooks_exportados": [
     "useInventoryHealth"
    ],
-   "linhas": 65,
+   "linhas": 66,
    "dominio": "hooks/stock",
    "tabelas": [],
    "rpcs": [
