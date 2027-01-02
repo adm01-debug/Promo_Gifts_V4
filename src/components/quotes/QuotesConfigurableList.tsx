@@ -2,7 +2,6 @@
  * QuotesConfigurableList - Lista de orçamentos com colunas fixas, paginação e seleção em massa.
  */
 
-import { canCancelQuoteStatus } from '@/hooks/quotes/useQuoteLifecycle';
 import { useState, useMemo, useCallback, useEffect, useRef, type HTMLAttributes } from 'react';
 import { renderQuoteCell } from './QuoteListCellRenderer';
 import { useQuoteClientLogos } from '@/hooks/quotes/useQuoteClientLogos';
@@ -15,14 +14,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
 import {
   MoreVertical,
   Eye,
-  Ban,
   Copy,
   Edit,
   Inbox,
@@ -33,6 +30,7 @@ import {
 
 import type { Quote } from '@/hooks/quotes';
 import { QuoteRowApproveItem } from '@/components/quotes/QuoteRowApproveItem';
+import { QuoteRowCancelItem } from '@/components/quotes/QuoteRowCancelItem';
 import { useBulkSelection } from '@/hooks/common';
 
 import { cn } from '@/lib/utils';
@@ -538,19 +536,7 @@ export function QuotesConfigurableList({
                               <Copy className="mr-2 h-4 w-4" /> Duplicar
                             </DropdownMenuItem>
                             <QuoteRowApproveItem quote={quote} onApprove={onBulkStatusChange} />
-                            {canCancelQuoteStatus(quote.status) && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  data-testid={`quote-row-menu-cancel-${quote.id}`}
-                                  className="text-destructive"
-                                  disabled={!quoteId}
-                                  onClick={() => quoteId && onDelete(quoteId)}
-                                >
-                                  <Ban className="mr-2 h-4 w-4" /> Cancelar orçamento
-                                </DropdownMenuItem>
-                              </>
-                            )}
+                            <QuoteRowCancelItem quote={quote} onCancel={onDelete} />
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>
