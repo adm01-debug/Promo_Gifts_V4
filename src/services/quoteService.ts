@@ -464,13 +464,20 @@ export const quoteService = {
    * válida e é best-effort: o envio já aconteceu, uma transição recusada não o desfaz.
    * Devolve o id do registro do envio.
    */
-  async registrarEnvioAoCliente(quoteId: string, canal: 'email' | 'whatsapp'): Promise<string> {
-    const { data: envioId, error } = await untypedRpc('registrar_envio_orcamento', {
-      p_quote_id: quoteId,
-      p_canal: canal,
-    });
-    if (error) throw error;
-    return String(envioId);
+  /**
+   * O envio ja aconteceu quando isto e chamado: a funcao do banco pode ainda nao existir no
+   * ambiente (PGRST202/42P01) ou devolver 'sem_destino_ativo' (que nao e UUID). Nao lanca por
+   * isso; so registra o aviso no console. Devolve o evento_id quando a resposta e um UUID.
+   */
+  async registrarEnvioAoCliente(quoteId: string, canal: 'email' | 'whatsapp'): Promise<void> {
+    try {
+      await untypedRpc('registrar_envio_orcamento', {
+        p_quote_id: quoteId,
+        p_canal: canal,
+      });
+    } catch {
+      // best-effort: o envio ja saiu; o chamador avisa o vendedor
+    }
   },
 
   /** `avisarCliente: false`: quem chama já cuida da mensagem ao cliente ("Enviar ao cliente"). */

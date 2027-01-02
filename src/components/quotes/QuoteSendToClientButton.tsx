@@ -120,6 +120,7 @@ function QuoteSendDialog({
       return;
     }
     const saiu: Canal[] = [];
+    let registroFalhou: unknown = null;
     setEnviando(true);
     try {
       // Status primeiro: se o banco barrar (desconto, pedido mínimo), nada chega ao cliente.
@@ -135,7 +136,22 @@ function QuoteSendDialog({
         if (await mandarEmail()) saiu.push('email');
         else toast.error('O e-mail não saiu. Confira o endereço do cliente e tente de novo.');
       }
-      for (const canal of saiu) await quoteService.registrarEnvioAoCliente(quoteId, canal);
+      // O registro e do fato ja ocorrido: uma falha aqui nao derruba o envio, mas e avisada.
+      for (const canal of saiu) {
+        try {
+          await quoteService.registrarEnvioAoCliente(quoteId, canal);
+        } catch (err) {
+          registroFalhou = err;
+        }
+      }
+      if (registroFalhou) {
+        toast.error('A mensagem saiu, mas o envio não foi registrado.', {
+          description: sanitizeError(registroFalhou),
+        });
+        onSent?.();
+        onClose();
+        return;
+      }
       if (saiu.length > 0) {
         toast.success(
           saiu.includes('whatsapp')
