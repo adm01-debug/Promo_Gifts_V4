@@ -56,7 +56,7 @@ def sql(container: str, texto: str) -> str:
     m = texto.strip().split('\n')[0]
     etiqueta = m[2:40].strip().replace(' ', '_').replace('=', '_').replace('/', '_').replace(':', '_').lower()
     r = docker('exec', '-i', container, 'psql', '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
-               '-c', f"select set_config('e161.case', 'E161:{etiqueta}', false);", stdin=texto)
+               '-c', f"select set_config('e161.case', 'E161:{etiqueta}', false);", '-f', '-', stdin=texto)
     if r.returncode:
         raise RuntimeError(f'sql falhou:\n{texto[-500:]}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}')
     linhas = [x for x in r.stdout.splitlines() if x.strip() and not x.startswith('E161:')]
@@ -100,8 +100,10 @@ ANTIGOS = {
 
 
 def agenda_json(container: str) -> dict:
-    return json.loads(sql(container, "select coalesce(json_object_agg(jobname, schedule), '{}'::json) from cron.job;"))
-
+    bruto = sql(container, "select coalesce(json_object_agg(jobname, schedule), '{}'::json) from cron.job;")
+    if not bruto.startswith('{'):
+        raise RuntimeError('agenda_json inesperado: jobs=%r bruto=%r' % (sql(container, 'select count(*) from cron.job;'), bruto))
+    return json.loads(bruto)
 
 def agenda_antiga(container: str) -> None:
     for nome, sched, cmd in JOBS_ANTIGOS:
@@ -120,7 +122,7 @@ def phase_cron(container: str) -> None:
         nonlocal vez
         vez += 1
         ext = docker('exec', '-i', container, 'psql', '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
-                     '-c', "drop extension if exists pg_cron cascade; create extension pg_cron;",
+                     '-c', "create extension if not exists pg_cron;",
                      '-c', "select count(*) from pg_extension where extname = 'pg_cron';")
         if ext.returncode or ext.stdout.strip().splitlines()[-1:] != ['1']:
             raise RuntimeError(f'CREATE EXTENSION pg_cron falhou: {ext.stdout[-800:]} {ext.stderr[-800:]}')
@@ -132,7 +134,7 @@ def phase_cron(container: str) -> None:
         psql(container, HERE / 'fixture.sql')
         agenda_antiga(container)
     preparar()
-    conferir(len(agenda_json(container)) == 15, 'seed: 15 jobs antigos agendados')
+    conferir(len(agenda_json(container)) == 15, 'seed: 15 jobs antigos agendados -> ' + repr(sorted(agenda_json(container).items())))
 
     psql(container, MIGRATION, 'CHECK APPLY: OK', {'skip_deriva': True})
     conferir(len(agenda_json(container)) == 12, 'apos aplicar: 12 jobs (11 rotinas + monitor)')
@@ -235,7 +237,7 @@ def main() -> int:
             time.sleep(1)
         else:
             raise RuntimeError('PostgreSQL descartavel nao subiu.')
-        time.sleep(3)  # o entrypoint reinicia o servidor uma vez depois do initdb
+        time.sleep(12)  # initdb + entrypoint do supabase/postgres: o servidor reinicia e o pg_cron so carrega depois
         phase_cron(container)
         phase_logica(container)
         print('E161: TODOS OS TESTES PASSARAM')
