@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import * as QuoteCalc from '@/logic/quotes/calculations';
 import { formatCurrency as fmtCurrency } from '@/lib/format';
 import type { QuoteItem } from '@/hooks/quotes';
+import { calculateItemDiscount } from './quoteHelpers';
 
 interface EntradaIndicadores {
   items: QuoteItem[];
@@ -35,12 +36,31 @@ export function useQuoteBuilderCalcs({
       quantity: item.quantity,
       unitPrice: item.unit_price,
       personalizations: item.personalizations,
+      discountAmount: item.discount_amount,
+      discountPercentage: item.discount_percentage,
     });
   }, []);
 
   const realDiscountPercent = useMemo(
-    () => QuoteCalc.calculateRealDiscountPercent(realSubtotal, subtotal, discountAmount),
-    [realSubtotal, subtotal, discountAmount],
+    () => {
+      // A base do limite é o valor antes de qualquer desconto, inclusive o da linha.
+      const lineDiscount = items.reduce(
+        (sum, item) =>
+          sum +
+          calculateItemDiscount(
+            item,
+            item.quantity * item.unit_price +
+              QuoteCalc.calculateItemPersonalizationTotal(item),
+          ),
+        0,
+      );
+      return QuoteCalc.calculateRealDiscountPercent(
+        QuoteCalc.round2(realSubtotal + lineDiscount),
+        subtotal,
+        discountAmount,
+      );
+    },
+    [items, realSubtotal, subtotal, discountAmount],
   );
 
   const currentMarginPercent = useMemo(
