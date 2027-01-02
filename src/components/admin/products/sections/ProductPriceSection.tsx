@@ -6,6 +6,7 @@ import { FieldLabel, SectionCard, type FormSectionProps } from '../ProductFormHe
 import { Tag, History } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatPriceDateLong } from '@/utils/price-freshness';
+import { formatProductPrice } from '@/lib/format';
 
 interface Props extends FormSectionProps {
   supplierMarkup: number | null;
@@ -39,7 +40,7 @@ export function ProductPriceSection({
       id="price"
       title="Preço e Estoque"
       icon={Tag}
-      subtitle={`Preço atual: R$ ${salePrice.toFixed(2)}${supplierMarkup ? ` · Markup ${supplierMarkup}%` : ''}`}
+      subtitle={`Preço atual: ${formatProductPrice(salePrice)}${supplierMarkup ? ` · Markup ${supplierMarkup}%` : ''}`}
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
