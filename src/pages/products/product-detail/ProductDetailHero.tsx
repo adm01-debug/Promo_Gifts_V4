@@ -38,7 +38,7 @@ import {
 import { DEFAULT_PRICE_FRESHNESS_THRESHOLD_DAYS } from '@/utils/price-freshness';
 import { cn } from '@/lib/utils';
 import type { ProductVariation } from '@/types/product-catalog';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, formatProductPrice } from '@/lib/format';
 import { useWordMagic } from '@/hooks/word-magic/useWordMagic';
 
 interface ProductDetailHeroProps {
@@ -282,7 +282,7 @@ export function ProductDetailHero({
                     data-testid="pdp-price-value"
                     className="font-display text-[1.40625rem] font-extrabold leading-none tracking-tight text-foreground xl:text-[1.6875rem]"
                   >
-                    {formatCurrency(product.price)}
+                    {formatProductPrice(product.price, formatCurrency)}
                   </span>
                   <span
                     data-testid="pdp-price-unit"
