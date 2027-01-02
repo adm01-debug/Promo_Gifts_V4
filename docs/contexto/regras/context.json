@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ff6889c50ab4fa0a4e349cd316b0efa4bb45e21c",
+  "sha": "c5ff4ec85bb67a1f7c1b1522c022874b2e180023",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 12:12 UTC",
-  "files_total": 13448,
-  "code_files": 11108,
-  "code_lines": 1586647
+  "generated_at": "2027-01-02 12:18 UTC",
+  "files_total": 13450,
+  "code_files": 11110,
+  "code_lines": 1586718
  },
  "version": "1.3.2",
- "facts_hash": "c6ccefef1121d289",
+ "facts_hash": "14dcee1772e1cc5c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,7 +1216,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4348,
-   ".ts": 3784,
+   ".ts": 3786,
    ".tsx": 2464,
    ".mjs": 478,
    ".py": 35,
@@ -185701,7 +185701,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 106
+    "deps_count": 107
    },
    {
     "path": "",
@@ -185771,7 +185771,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 326
+    "deps_count": 327
    },
    {
     "path": "",
@@ -185829,7 +185829,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 272
+    "deps_count": 273
    },
    {
     "path": "",
@@ -185869,7 +185869,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 135
+    "deps_count": 136
    },
    {
     "path": "",
@@ -185881,7 +185881,7 @@
      "mcp-keys-issue"
     ],
     "rpc_transitive": [],
-    "deps_count": 21
+    "deps_count": 22
    },
    {
     "path": "",
@@ -186283,7 +186283,7 @@
      "log_user_logout",
      "restore_favorite_from_trash"
     ],
-    "deps_count": 230
+    "deps_count": 231
    },
    {
     "path": "",
@@ -186416,7 +186416,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 101
+    "deps_count": 102
    },
    {
     "path": "",
@@ -186769,7 +186769,7 @@
     "rpc_transitive": [
      "fn_my_rpc"
     ],
-    "deps_count": 52
+    "deps_count": 53
    },
    {
     "path": "/admin/qa",
@@ -186825,7 +186825,7 @@
     "rpc_transitive": [
      "fn_my_rpc"
     ],
-    "deps_count": 49
+    "deps_count": 50
    },
    {
     "path": "/admin/roles",
@@ -186844,7 +186844,7 @@
     "rpc_transitive": [
      "fn_my_rpc"
     ],
-    "deps_count": 51
+    "deps_count": 52
    },
    {
     "path": "/admin/status",
@@ -186855,7 +186855,7 @@
      "crm-db-bridge"
     ],
     "rpc_transitive": [],
-    "deps_count": 21
+    "deps_count": 22
    },
    {
     "path": "/auth, /login",
@@ -186876,7 +186876,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 50
+    "deps_count": 51
    },
    {
     "path": "/auth/callback",
@@ -186896,7 +186896,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 33
+    "deps_count": 34
    },
    {
     "path": "/busca-preco",
@@ -187331,7 +187331,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 281
+    "deps_count": 282
    },
    {
     "path": "/dropbox",
@@ -187890,7 +187890,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 195
+    "deps_count": 196
    },
    {
     "path": "/mockups/historico",
@@ -187910,7 +187910,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 41
+    "deps_count": 42
    },
    {
     "path": "/novidades",
@@ -188022,7 +188022,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 232
+    "deps_count": 233
    },
    {
     "path": "/orcamentos/dashboard",
@@ -188117,7 +188117,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "/orcamentos/novo",
@@ -188303,7 +188303,7 @@
      "crm-db-bridge"
     ],
     "rpc_transitive": [],
-    "deps_count": 17
+    "deps_count": 18
    },
    {
     "path": "/simulador",
@@ -188436,7 +188436,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 166
+    "deps_count": 167
    }
   ],
   "edge_functions": [
@@ -200336,8 +200336,8 @@
   },
   {
    "module": "src/lib",
-   "files": 582,
-   "lines": 83890,
+   "files": 584,
+   "lines": 83947,
    "tables": [
     "...",
     "categories",
@@ -200489,6 +200489,7 @@
     "src/lib/sensitive-masking.ts",
     "src/lib/sentry.ts",
     "src/lib/sentryPrivacidade.ts",
+    "src/lib/sentryTunnel.ts",
     "src/lib/stock-chart-utils.ts",
     "src/lib/storage-assets.ts",
     "src/lib/supabase-direct.ts",
@@ -200518,8 +200519,7 @@
     "src/lib/__tests__/latency-percentiles.test.ts",
     "src/lib/__tests__/magazine-status-config.transitions.test.ts",
     "src/lib/__tests__/mockup-geometry.test.ts",
-    "src/lib/__tests__/mockup-storage.test.ts",
-    "src/lib/__tests__/money.test.ts"
+    "src/lib/__tests__/mockup-storage.test.ts"
    ]
   },
   {
@@ -201916,7 +201916,7 @@
   {
    "module": "tests",
    "files": 1257,
-   "lines": 199354,
+   "lines": 199368,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -208564,6 +208564,9 @@
     "src/lib/sentry.ts"
    ],
    "VITE_SENTRY_ENVIRONMENT": [
+    "src/lib/sentry.ts"
+   ],
+   "VITE_SENTRY_TUNNEL_URL": [
     "src/lib/sentry.ts"
    ],
    "VITE_SHOW_DEV_INFRA_MESSAGES": [
@@ -324883,6 +324886,26 @@
     "name": "não leva o código de acesso do endereço"
    },
    {
+    "file": "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+    "name": "resolverTunnelSentry"
+   },
+   {
+    "file": "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+    "name": "em produÃ§Ã£o usa a prÃ³pria origem"
+   },
+   {
+    "file": "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+    "name": "em dev sem variÃ¡vel nÃ£o liga tÃºnel"
+   },
+   {
+    "file": "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+    "name": "em dev com URL de preview da Vercel aponta para o tÃºnel"
+   },
+   {
+    "file": "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+    "name": "recusa URL que nÃ£o Ã© de preview da Vercel"
+   },
+   {
     "file": "src/lib/__tests__/storage-assets.test.ts",
     "name": "storagePathFromPublicUrl"
    },
@@ -352281,6 +352304,10 @@
    {
     "file": "tests/api/vercel-monitoring-tunnel.http.test.ts",
     "name": "repassa o envelope mesmo quando o corpo já chegou inteiro antes da leitura"
+   },
+   {
+    "file": "tests/api/vercel-monitoring-tunnel.http.test.ts",
+    "name": "devolve 202 quando o envio já tinha saído do navegador e o host recusa a entrega"
    },
    {
     "file": "tests/api/vercel-monitoring-tunnel.http.test.ts",
@@ -617943,7 +617970,7 @@
   },
   "src/lib/sentry.ts": {
    "path": "src/lib/sentry.ts",
-   "lines": 487,
+   "lines": 490,
    "exports": [
     "function prepararEvento",
     "function scrubBeforeSend",
@@ -617961,6 +617988,7 @@
     "PROD",
     "VITE_SENTRY_DSN",
     "VITE_SENTRY_ENVIRONMENT",
+    "VITE_SENTRY_TUNNEL_URL",
     "VITE_VERCEL_GIT_COMMIT_SHA"
    ],
    "params": [
@@ -618043,6 +618071,15 @@
    "temporal": [
     "export const JANELA_DO_TETO_MS = 60 * 60 * 1000;"
    ]
+  },
+  "src/lib/sentryTunnel.ts": {
+   "path": "src/lib/sentryTunnel.ts",
+   "lines": 26,
+   "exports": [
+    "interface TunnelSentryEnv",
+    "function resolverTunnelSentry"
+   ],
+   "doc": "O host de ingest do Sentry não libera CORS para nenhuma origem do navegador — nem para preview `*.vercel.app` (medido em 01/01/2027: POST real do browser recebe \"No 'Access-Control-Allow-Origin' header\"). Por isso o túnel é a única via de envio do erro da tela. Em produção o túnel é a mesma origem ( …"
   },
   "src/lib/stock-chart-utils.ts": {
    "path": "src/lib/stock-chart-utils.ts",
@@ -618761,6 +618798,18 @@
     "do objeto lançado, ficam só código e mensagem",
     "link público",
     "não leva o código de acesso do endereço"
+   ]
+  },
+  "src/lib/__tests__/sentryTunnelOrigem.test.ts": {
+   "path": "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+   "lines": 28,
+   "is_test": true,
+   "tests": [
+    "resolverTunnelSentry",
+    "em produÃ§Ã£o usa a prÃ³pria origem",
+    "em dev sem variÃ¡vel nÃ£o liga tÃºnel",
+    "em dev com URL de preview da Vercel aponta para o tÃºnel",
+    "recusa URL que nÃ£o Ã© de preview da Vercel"
    ]
   },
   "src/lib/__tests__/storage-assets.test.ts": {
@@ -683463,12 +683512,13 @@
   },
   "tests/api/vercel-monitoring-tunnel.http.test.ts": {
    "path": "tests/api/vercel-monitoring-tunnel.http.test.ts",
-   "lines": 117,
+   "lines": 131,
    "is_test": true,
    "doc": "Integração com HTTP de verdade (node:http), não mock de stream. Por que existe: o mock dispara `data`/`end` no ato em que o listener é registrado, então ele não reproduz o estado real de um `IncomingMessage` — foi assim que passou batido um guard que descartava envelope válido (`complete === true` n …",
    "tests": [
     "api/monitoring sobre HTTP real",
     "repassa o envelope mesmo quando o corpo já chegou inteiro antes da leitura",
+    "devolve 202 quando o envio já tinha saído do navegador e o host recusa a entrega",
     "não trava: POST sem corpo responde 400 em vez de esperar evento que não vem"
    ]
   },
@@ -709183,10 +709233,35 @@
   }
  },
  "git": {
-  "sha": "ff6889c50ab4fa0a4e349cd316b0efa4bb45e21c",
+  "sha": "c5ff4ec85bb67a1f7c1b1522c022874b2e180023",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c5ff4ec",
+    "date": "2027-01-02",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.32.0 (#6186)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "136faf2",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(observabilidade): túnel do Sentry em dev/teste via VITE_SENTRY_TUNNEL_URL (E159) (#6231)",
+    "files": [
+     ".env.example",
+     "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+     "src/lib/sentry.ts",
+     "src/lib/sentryTunnel.ts",
+     "tests/api/vercel-monitoring-tunnel.http.test.ts"
+    ]
+   },
    {
     "sha": "ff6889c",
     "date": "2027-01-02",
@@ -709645,27 +709720,6 @@
      "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
      "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx"
     ]
-   },
-   {
-    "sha": "cc792fd",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): \"Enviar ao cliente\" volta a mandar o orçamento, não só registrar (#6204)",
-    "files": [
-     "src/components/quotes/QuoteSendToClientButton.tsx",
-     "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/services/quoteService.ts"
-    ]
-   },
-   {
-    "sha": "f916278",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(docs): relatório de branches não cita mais caminho de migration inexistente (#6195)",
-    "files": [
-     "docs/auditoria-branches-261231.md"
-    ]
    }
   ],
   "hot_files": [
@@ -709680,14 +709734,6 @@
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
     3
-   ],
-   [
-    "src/components/quotes/QuoteSendToClientButton.tsx",
-    2
-   ],
-   [
-    "src/services/quoteService.ts",
-    2
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -709722,31 +709768,39 @@
     2
    ],
    [
-    "docs/auditoria-branches-261231.md",
-    2
-   ],
-   [
-    "src/services/__tests__/quoteService.test.ts",
+    ".release-please-manifest.json",
     1
    ],
    [
-    "supabase/rollbacks/20261227110000_rollback.sql",
+    "CHANGELOG.md",
     1
    ],
    [
-    "supabase/rollbacks/20261227120000_rollback.sql",
+    "package-lock.json",
     1
    ],
    [
-    "supabase/rollbacks/20261227160000_rollback.sql",
+    "package.json",
     1
    ],
    [
-    "supabase/rollbacks/20261227190000_rollback.sql",
+    ".env.example",
     1
    ],
    [
-    "docs/db/E194_CONCILIACAO_2027-01-01.md",
+    "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+    1
+   ],
+   [
+    "src/lib/sentry.ts",
+    1
+   ],
+   [
+    "src/lib/sentryTunnel.ts",
+    1
+   ],
+   [
+    "tests/api/vercel-monitoring-tunnel.http.test.ts",
     1
    ]
   ]

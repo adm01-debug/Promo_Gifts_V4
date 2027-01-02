@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6248)",
+   "TypeScript (6250)",
    "SQL (4348)",
    "Markdown (1769)",
    "JavaScript (485)",
@@ -44,7 +44,7 @@
  "workspaces": [],
  "package": {
   "nome": "@adm01-debug/gifts-store",
-  "versao": "1.31.0",
+  "versao": "1.32.0",
   "scripts": {
    "audit:credentials": "node scripts/audit-credentials.mjs --baseline .audit-credentials-baseline.json",
    "audit:credentials:all": "node scripts/audit-credentials.mjs",
@@ -3735,7 +3735,7 @@
   {
    "arquivo": "CHANGELOG.md",
    "titulo": "Changelog",
-   "linhas": 3434
+   "linhas": 3464
   },
   {
    "arquivo": "CI_PROVA_P33.md",
@@ -4807,7 +4807,7 @@
    "arquivos_md": 1
   }
  ],
- "changelog_topo": "[1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)",
+ "changelog_topo": "[1.32.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.31.0...gifts-store-v1.32.0) (2027-01-02)",
  "env": {
   "declaradas_no_env_example": [
    "CONNECTIONS_AUTO_TEST_SECRET",
@@ -4830,6 +4830,7 @@
    "TURNSTILE_SECRET_KEY",
    "VITE_SENTRY_DSN",
    "VITE_SENTRY_ENVIRONMENT",
+   "VITE_SENTRY_TUNNEL_URL",
    "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_PROJECT_ID",
    "VITE_SUPABASE_URL",
@@ -4857,6 +4858,7 @@
    "VITE_PUBLIC_URL",
    "VITE_SENTRY_DSN",
    "VITE_SENTRY_ENVIRONMENT",
+   "VITE_SENTRY_TUNNEL_URL",
    "VITE_SHOW_DEV_INFRA_MESSAGES",
    "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_PROJECT_ID",
@@ -5076,7 +5078,7 @@
    },
    {
     "host": "www.promogifts.com.br",
-    "arquivos": 19
+    "arquivos": 20
    },
    {
     "host": "cdn.test",
@@ -5695,6 +5697,10 @@
     "arquivos": 1
    },
    {
+    "host": "promo-gifts-v4-git-abc.vercel.app",
+    "arquivos": 1
+   },
+   {
     "host": "promobrind-real.supabase.co",
     "arquivos": 1
    },
@@ -5783,6 +5789,10 @@
     "arquivos": 1
    },
    {
+    "host": "vercel.app.evil.com",
+    "arquivos": 1
+   },
+   {
     "host": "vid.com",
     "arquivos": 1
    },
@@ -5846,6 +5856,7 @@
    "TURNSTILE_SECRET_KEY",
    "VITE_SENTRY_DSN",
    "VITE_SENTRY_ENVIRONMENT",
+   "VITE_SENTRY_TUNNEL_URL",
    "WEBHOOK_DISPATCHER_SECRET"
   ],
   "webhooks_recebidos": [

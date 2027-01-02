@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ff6889c50ab4fa0a4e349cd316b0efa4bb45e21c` (2027-01-02T12:10:59Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c5ff4ec85bb67a1f7c1b1522c022874b2e180023` (2027-01-02T12:11:27Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6248), SQL (4348), Markdown (1769), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (35)
+- linguagens: TypeScript (6250), SQL (4348), Markdown (1769), JavaScript (485), JSON (173), YAML (125), Shell (36), Python (35)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13515 |
-| arquivos_codigo | 6763 |
-| linhas_codigo | 1220881 |
+| arquivos_total | 13517 |
+| arquivos_codigo | 6765 |
+| linhas_codigo | 1220952 |
 | rotas | 178 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 660 |
 | migrations | 3499 |
 | cron_jobs | 195 |
-| testes | 3240 |
+| testes | 3241 |
 | workflows | 97 |
 | scripts | 311 |
 | docs_md | 1769 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (149), src/components (3), api/health.ts (1)
 - componentes: src/components (1123), src/pages (242), recovery/src-legacy (100)
 - hooks: src/hooks (458), recovery/src-legacy (196), src/components (90)
-- servicos_logica: src/lib (354), src/utils (37), src/services (26)
-- testes: tests/ (1177), co-localizado (__tests__) (1170), e2e/ (642)
+- servicos_logica: src/lib (355), src/utils (37), src/services (26)
+- testes: tests/ (1177), co-localizado (__tests__) (1171), e2e/ (642)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (8), scripts/replay-migration-chain (8)
@@ -133,7 +133,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/ui | 0 | 0 | 18 | 32 | 0 | 9 |
 | hooks/voice | 0 | 0 | 10 | 1 | 2 | 1 |
 | integrations/supabase | 0 | 0 | 7 | 4 | 0 | 2 |
-| lib | 0 | 0 | 65 | 592 | 11 | 137 |
+| lib | 0 | 0 | 66 | 592 | 11 | 137 |
 | lib/access | 0 | 0 | 6 | 4 | 0 | 3 |
 | lib/auth | 0 | 0 | 22 | 14 | 0 | 5 |
 | lib/backend-data | 0 | 0 | 12 | 7 | 0 | 2 |
@@ -701,7 +701,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: ElevenLabs, Sentry, Supabase, react-query, zod
 - hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, edge.test, fixture.invalid, api.supabase.com, edge.local, x.supabase.co, edge-contract.invalid, example.test, ai.gateway.lovable.dev, api.ipify.org
 - webhooks recebidos: ai-recommendations, asia-ingestion, backfill-image-dimensions, check-login, ci-vitality-monitor, cleanup-notifications, cleanup-novelties, collections-watcher, comparison-price-watcher, connections-auto-test, connections-health-check, crm-callback-alerts, crm-callback-reprocess, crm-db-bridge, e2e-cleanup, eventos-despachante, eventos-inbox, external-db-inspect, favorites-watcher, get-visitor-info, image-proxy, log-login-attempt, magazine-import-local, magazine-public-react, magazine-public-view, magazine-reader-state-read, magazine-reader-state-write, mcp-server, ownership-audit, process-queue, process-scheduled-reports, quote-followup-reminders, receive-crm-callback, send-digest, send-notification, send-scheduled-reports, sync-external-db, webhook-dispatcher, webhook-inbound
-- env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, PROMO_EVENTOS_CRON_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, QUOTE_SYNC_API_KEY, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, WEBHOOK_DISPATCHER_SECRET
+- env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, PROMO_EVENTOS_CRON_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, QUOTE_SYNC_API_KEY, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, VITE_SENTRY_TUNNEL_URL, WEBHOOK_DISPATCHER_SECRET
 
 ## Permissões / papéis
 - papéis no código: alert (106), status (93), dev (53), button (40), group (39), user (37), admin (35), vendedor (29), listitem (27), agente (26), supervisor (24), dialog (22), radio (21), system (21), list (18), radiogroup (18), tooltip (18), authenticated (16), option (14), img (12), anon (11), combobox (11), region (11), tablist (10), seller (9), tab (9), assistant (8), listbox (8), progressbar (8), switch (8), main (7), checkbox (6), manager (6), menu (6), navigation (6), public (6), columnheader (5), document (5), slider (4), alertdialog (3), cell (3), link (3), note (3), presentation (3), separator (3), toolbar (3), OFFSET (2), PUBLIC (2), agent (2), coordenador (2), desconhecido (2), editor (2), grid (2), gridcell (2), log (2), menuitem (2), publico (2), service_role (2), table (2), Paperclip (1), Textos (1), banner (1), complementary (1), contentinfo (1), heading (1), none (1), searchbox (1), spinbutton (1), string (1), sup (1), superadmin_bypass (1), tool (1), x (1)
@@ -727,21 +727,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59815 nós · 102366 arestas · 3322 comunidades · grafo do commit `ff6889c5`
-- comunidades maiores: ref_components (1035), vitest (1017), ref_integrations (714), ref_node_child_process (552), ref_lib (542), @tanstack/react-query (492), ref_node_fs (480), ref_hooks (453), react-router-dom (449), ref_types (407), sonner (380), react (365)
+- 59822 nós · 102373 arestas · 3306 comunidades · grafo do commit `c5ff4ec8`
+- comunidades maiores: vitest (1252), ref_components (865), ref_integrations (849), @tanstack/react-query (576), ref_hooks (547), react (487), ref_node_child_process (481), ref_node_fs (424), sonner (399), ref_types (380), ref_utils (371), scripts (331)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (80)
-- package.json (28)
-- package-lock.json (25)
+- supabase/MIGRATIONS_SYNC_LOG.md (78)
+- package.json (29)
+- package-lock.json (26)
 - docs/coordenacao/conflitos-semanticos.md (14)
 - audit/supabase-reference-catalog.temporary.json (13)
 - src/lib/rbac/route-matrix.ts (12)
-- src/integrations/supabase/types.ts (11)
+- src/integrations/supabase/types.ts (10)
+- CHANGELOG.md (9)
 - src/routes/lazy-pages.ts (9)
-- CHANGELOG.md (8)
 - scripts/automation.config.json (8)
 - src/pages/quotes/QuoteViewPage.tsx (8)
 - supabase/functions/_shared/edge-authz-manifest.ts (8)
@@ -1186,7 +1186,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/PULL_REQUEST_TEMPLATE.md` (112 linhas)
 - `.github/SENTINEL_CHANGELOG.md` — Sentinel Changelog (188 linhas)
 - `AGENTS.md` — AGENTS.md — Promo Gifts V4 (129 linhas)
-- `CHANGELOG.md` — Changelog (3434 linhas)
+- `CHANGELOG.md` — Changelog (3464 linhas)
 - `CI_PROVA_P33.md` — CI_PROVA_P33.md — Prova Final de Conclusão CI (Sessão P33, 2026-10-30) (97 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Guia de Contribuição (299 linhas)
@@ -1355,9 +1355,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/notifications-module-audit.md` — Auditoria — Módulo "Notificações de Estoque" (sino do header) (110 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — inventário e prova (1148 linhas)
 - subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (35), docs/estado (27), docs/redeploy (27), docs/plans (25), docs/db (18), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/runbooks (10), docs/architecture (9), docs/pendencias (9), docs/plano-execucao-2026-12-25 (8), docs/auditoria (6), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/reports (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/INCIDENTS (2), docs/auditoria-design (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/garimpo (1), docs/graphify (1), docs/incidents (1), docs/integracoes (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
-- CHANGELOG topo: [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
+- CHANGELOG topo: [1.32.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.31.0...gifts-store-v1.32.0) (2027-01-02)
 
 ## Últimos commits
+- 2027-01-02 `c5ff4ec8` chore(main): release gifts-store 1.32.0 (#6186)
+- 2027-01-02 `136faf23` fix(observabilidade): túnel do Sentry em dev/teste via VITE_SENTRY_TUNNEL_URL (E159) (#6231)
 - 2027-01-02 `ff6889c5` fix: envio do orçamento não falha quando registrar_envio_orcamento ainda não existe no banco (#6226)
 - 2027-01-02 `b960d7f0` chore(db): 4 arquivos de rollback que as migrations citam e faltavam (#6185)
 - 2027-01-02 `499bbd5a` docs(migrations-log): recibo E15 — aplicação de 20270105150000 (#6251)
@@ -1371,8 +1373,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2027-01-02 `44795815` test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)
 - 2027-01-02 `42ae41b5` docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)
 - 2027-01-02 `bc49466d` fix(orcamento): formato da migration do desconto do item (E102) (#6250)
-- 2027-01-02 `adcd76cd` fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)
-- 2027-01-01 `560eaaf6` fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

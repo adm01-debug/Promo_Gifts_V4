@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 456,
+ "total": 457,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 354,
+  "lib": 355,
   "python": 15,
   "services": 26,
   "stores": 9,
@@ -10024,7 +10024,7 @@
     "setSentryUser"
    ],
    "export_default": null,
-   "linhas": 487,
+   "linhas": 490,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -10034,6 +10034,7 @@
     "PROD",
     "VITE_SENTRY_DSN",
     "VITE_SENTRY_ENVIRONMENT",
+    "VITE_SENTRY_TUNNEL_URL",
     "VITE_VERCEL_GIT_COMMIT_SHA"
    ],
    "externos": [
@@ -10068,6 +10069,30 @@
    ],
    "export_default": null,
    "linhas": 175,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/sentryTunnel.ts",
+   "camada": "lib",
+   "exports": [
+    "TunnelSentryEnv",
+    "resolverTunnelSentry"
+   ],
+   "export_default": null,
+   "linhas": 26,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

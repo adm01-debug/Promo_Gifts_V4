@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3240,
+ "total": 3241,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2436
+  "unit": 2437
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1170
+   "arquivos": 1171
   },
   {
    "padrao": "e2e/",
@@ -12383,6 +12383,15 @@
    "casos": 21
   },
   {
+   "arquivo": "src/lib/__tests__/sentryTunnelOrigem.test.ts",
+   "tipo": "unit",
+   "linhas": 28,
+   "testa": [
+    "src/lib/sentryTunnel.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/lib/__tests__/storage-assets.test.ts",
    "tipo": "unit",
    "linhas": 122,
@@ -18307,11 +18316,11 @@
   {
    "arquivo": "tests/api/vercel-monitoring-tunnel.http.test.ts",
    "tipo": "unit",
-   "linhas": 117,
+   "linhas": 131,
    "testa": [
     "api/monitoring.ts"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "tests/api/vercel-monitoring-tunnel.test.ts",
@@ -29241,6 +29250,7 @@
   "src/lib/sensitive-masking.ts": 1,
   "src/lib/sentry.ts": 5,
   "src/lib/sentryPrivacidade.ts": 1,
+  "src/lib/sentryTunnel.ts": 1,
   "src/lib/simulator/tecnicaRecomendadaParams.ts": 1,
   "src/lib/stock-chart-utils.ts": 1,
   "src/lib/stock/saved-views.ts": 2,

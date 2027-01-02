@@ -15081,7 +15081,8 @@
   ],
   "src/lib/sentry.ts": [
    "src/lib/logger.ts",
-   "src/lib/sentryPrivacidade.ts"
+   "src/lib/sentryPrivacidade.ts",
+   "src/lib/sentryTunnel.ts"
   ],
   "src/lib/stock-chart-utils.ts": [
    "src/hooks/intelligence/index.ts"
