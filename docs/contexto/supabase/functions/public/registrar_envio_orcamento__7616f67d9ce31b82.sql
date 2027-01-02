@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.registrar_envio_orcamento(p_quote_id uuid, p_c
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO ''
+ SET search_path TO '', 'pg_temp'
 AS $function$
 declare
   v_uid     uuid := auth.uid();
@@ -43,6 +43,13 @@ begin
     return v_envio;
   end if;
 
+  if v_quote.contact_id is null then
+    -- pedido.formalizado exige singu_contato_id: sem contato o evento sairia incompleto
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values ('orcamento.enviado', 'orcamento:' || v_quote.id || ':enviado:' || v_envio, 'gifts', 'sem_contato_do_singu');
+    return v_envio;
+  end if;
+
   v_ids := jsonb_strip_nulls(jsonb_build_object(
     'gifts_orcamento_id', v_quote.id::text,
     'singu_empresa_id',   v_quote.client_id::text,
@@ -66,7 +73,7 @@ begin
   -- eventos_publicar (kit 0.20.1) devolve text: o evento_id da outbox ou o
   -- marcador 'sem_destino_ativo' quando nenhum destino assina o tipo. So o
   -- UUID e referencia de evento; o marcador significa "fato guardado, sem
-  -- entrega" e deixa evento_id nulo (a view evento_fila_saude ja mostra a linha).
+  -- entrega" e deixa evento_id nulo.
   if v_evento is not null and v_evento <> 'sem_destino_ativo' then
     update public.quote_client_sends set evento_id = v_evento::uuid where id = v_envio;
   end if;

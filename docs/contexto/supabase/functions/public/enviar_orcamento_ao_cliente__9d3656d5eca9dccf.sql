@@ -92,6 +92,13 @@ begin
     return jsonb_build_object('ok', true, 'envios', to_jsonb(v_envios), 'aviso_champions', 'sem_empresa');
   end if;
 
+  if v_quote.contact_id is null then
+    -- sem contato o evento sairia incompleto (mesmo tratamento de registrar_envio_orcamento)
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values ('orcamento.enviado', 'orcamento:' || v_quote.id || ':enviado:' || v_ref, 'gifts', 'sem_contato_do_singu');
+    return jsonb_build_object('ok', true, 'envios', to_jsonb(v_envios), 'aviso_champions', 'sem_contato');
+  end if;
+
   v_evento := public.eventos_publicar(
     'orcamento.enviado', 'gifts',
     jsonb_strip_nulls(jsonb_build_object(

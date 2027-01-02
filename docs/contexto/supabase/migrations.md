@@ -3495,4 +3495,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270103202000 | [acesso_usuario_leitura_do_time](migrations/20270103202000_acesso_usuario_leitura_do_time.sql) | 5 |
 | 20270103204000 | [auditoria_permissao_uma_vez_por_consulta](migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql) | 12 |
 | 20270103205800 | [leitura_de_arquivos_de_personalizacao](migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql) | 13 |
+| 20270104090000 | [envio_sem_contato_fica_visivel](migrations/20270104090000_envio_sem_contato_fica_visivel.sql) | 10 |
 | 20270104152000 | [prata_leitura_so_supervisor](migrations/20270104152000_prata_leitura_so_supervisor.sql) | 5 |
+| 20270105140000 | [orcamento_contato_e_validade](migrations/20270105140000_orcamento_contato_e_validade.sql) | 8 |

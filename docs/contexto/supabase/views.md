@@ -831,13 +831,13 @@ SELECT id,
 
 
 ```sql
-SELECT 'sem_destino'::text AS motivo,
+SELECT COALESCE(f.motivo, 'sem_destino'::text) AS motivo,
     NULL::text AS destino,
     count(*) AS quantidade,
     min(f.criado_em) AS mais_antiga
    FROM evento_publicacao_falha f
-  WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL
-  GROUP BY 'sem_destino'::text
+  WHERE f.evento_id IS NULL AND f.republicado_em IS NULL
+  GROUP BY (COALESCE(f.motivo, 'sem_destino'::text))
 UNION ALL
  SELECT 'entrega_morta'::text AS motivo,
     e.destino,
@@ -883,7 +883,7 @@ SELECT d.nome AS destino,
     count(*) FILTER (WHERE e.status = 'morto'::text) AS mortos,
     ( SELECT count(*) AS count
            FROM evento_publicacao_falha f
-          WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL) AS sem_destino,
+          WHERE f.evento_id IS NULL AND f.republicado_em IS NULL) AS sem_destino,
     COALESCE(round(EXTRACT(epoch FROM now() - min(o.ocorrido_em) FILTER (WHERE e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))) / 60.0, 2), 0::numeric) AS idade_minutos
    FROM evento_destinos d
      LEFT JOIN outbox_entregas e ON e.destino = d.nome

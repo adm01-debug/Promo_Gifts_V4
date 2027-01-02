@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 03:19 UTC
+
+- **functions** alterado (5): `public.enviar_orcamento_ao_cliente(p_quote_id uuid, p_canais text[], p_cadencia_id text, p_cadencia_nome text, p_validade date, p_simular boolean)`, `public.fn_quote_items_calc_subtotal()`, `public.fn_quote_somar_itens(_quote_id uuid, _acrescimo numeric)`, `public.fn_quotes_max_validity()`, `public.registrar_envio_orcamento(p_quote_id uuid, p_canal text)`
+- **migrations** adicionado (2): `20270104090000_envio_sem_contato_fica_visivel`, `20270105140000_orcamento_contato_e_validade`
+- **views** alterado (2): `public.evento_fila_motivos`, `public.evento_fila_saude`
+
 ## 2027-01-02 02:21 UTC
 
 - **colunas** adicionado (18): `public.category_external_aliases.category_id`, `public.category_external_aliases.created_at`, `public.category_external_aliases.deleted_at`, `public.category_external_aliases.external_key`, `public.category_external_aliases.id`, `public.category_external_aliases.source`, `public.category_external_aliases.updated_at`, `public.quote_client_sends.cadencia_id`, `public.quote_client_sends.cadencia_nome`, `public.quote_commercial_rules.default_discount_percent`, `public.quote_commercial_rules.id`, `public.quote_commercial_rules.min_order_mode`, `public.quote_commercial_rules.min_order_value`, `public.quote_commercial_rules.singleton`, `public.quote_commercial_rules.updated_at`, `public.quote_commercial_rules.updated_by`, `public.quotes.line_discount_amount`, `public.seller_discount_limits.uses_default`

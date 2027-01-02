@@ -170177,7 +170177,7 @@
           "search_path=\"\", pg_temp"
         ],
         "definition": null,
-        "definition_sha": "03ea9cea73f5da8f",
+        "definition_sha": "5d3c6eeffec2f0ca",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -195046,8 +195046,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -195159,9 +195164,13 @@
             {
               "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_quote_recalcular_se_fechou",
@@ -195411,7 +195420,7 @@
           "search_path=\"\", pg_temp"
         ],
         "definition": null,
-        "definition_sha": "940b3b8b259d96d8",
+        "definition_sha": "1a04c0944d0e5ef6",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -224454,12 +224463,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Registra o envio do orcamento ao cliente por um canal (whatsapp|email) e publica orcamento.enviado@1.",
+        "comment": "Registra o envio do orcamento ao cliente e publica orcamento.enviado@1. Sem empresa ou sem contato do Singu, grava a falha em evento_publicacao_falha e nao publica.",
         "config": [
-          "search_path=\"\""
+          "search_path=\"\", pg_temp"
         ],
         "definition": null,
-        "definition_sha": "a5db94424f672635",
+        "definition_sha": "3c497c34781575cb",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -291445,10 +291454,22 @@
         "version": "20270103205800"
       },
       {
+        "name": "envio_sem_contato_fica_visivel",
+        "statements": 10,
+        "statements_sha": "35c67d0e7a525f91",
+        "version": "20270104090000"
+      },
+      {
         "name": "prata_leitura_so_supervisor",
         "statements": 5,
         "statements_sha": "3081aa69dd09da67",
         "version": "20270104152000"
+      },
+      {
+        "name": "orcamento_contato_e_validade",
+        "statements": 8,
+        "statements_sha": "6e73cddf6ee58d66",
+        "version": "20270105140000"
       }
     ],
     "policies": [
@@ -323470,7 +323491,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT 'sem_destino'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(f.criado_em) AS mais_antiga\n   FROM evento_publicacao_falha f\n  WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL\n  GROUP BY 'sem_destino'::text\nUNION ALL\n SELECT 'entrega_morta'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'morto'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'entrega_com_erro'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'erro'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'inbox_com_erro'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(x.primeiro_em) AS mais_antiga\n   FROM evento_inbox_erros x\n  WHERE x.resolvido_em IS NULL;",
+        "definition": " SELECT COALESCE(f.motivo, 'sem_destino'::text) AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(f.criado_em) AS mais_antiga\n   FROM evento_publicacao_falha f\n  WHERE f.evento_id IS NULL AND f.republicado_em IS NULL\n  GROUP BY (COALESCE(f.motivo, 'sem_destino'::text))\nUNION ALL\n SELECT 'entrega_morta'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'morto'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'entrega_com_erro'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'erro'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'inbox_com_erro'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(x.primeiro_em) AS mais_antiga\n   FROM evento_inbox_erros x\n  WHERE x.resolvido_em IS NULL;",
         "depends_on": [
           "public.evento_inbox_erros",
           "public.evento_publicacao_falha",
@@ -323486,7 +323507,7 @@
       },
       {
         "comment": null,
-        "definition": " SELECT d.nome AS destino,\n    d.ativo,\n    count(*) FILTER (WHERE e.status = 'pendente'::text) AS pendentes,\n    count(*) FILTER (WHERE (e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND e.ultimo_erro IS NOT NULL) AS com_erro,\n    count(*) FILTER (WHERE e.status = 'morto'::text) AS mortos,\n    ( SELECT count(*) AS count\n           FROM evento_publicacao_falha f\n          WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL) AS sem_destino,\n    COALESCE(round(EXTRACT(epoch FROM now() - min(o.ocorrido_em) FILTER (WHERE e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))) / 60.0, 2), 0::numeric) AS idade_minutos\n   FROM evento_destinos d\n     LEFT JOIN outbox_entregas e ON e.destino = d.nome\n     LEFT JOIN outbox o ON o.evento_id = e.evento_id\n  GROUP BY d.nome, d.ativo;",
+        "definition": " SELECT d.nome AS destino,\n    d.ativo,\n    count(*) FILTER (WHERE e.status = 'pendente'::text) AS pendentes,\n    count(*) FILTER (WHERE (e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND e.ultimo_erro IS NOT NULL) AS com_erro,\n    count(*) FILTER (WHERE e.status = 'morto'::text) AS mortos,\n    ( SELECT count(*) AS count\n           FROM evento_publicacao_falha f\n          WHERE f.evento_id IS NULL AND f.republicado_em IS NULL) AS sem_destino,\n    COALESCE(round(EXTRACT(epoch FROM now() - min(o.ocorrido_em) FILTER (WHERE e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))) / 60.0, 2), 0::numeric) AS idade_minutos\n   FROM evento_destinos d\n     LEFT JOIN outbox_entregas e ON e.destino = d.nome\n     LEFT JOIN outbox o ON o.evento_id = e.evento_id\n  GROUP BY d.nome, d.ativo;",
         "depends_on": [
           "public.evento_destinos",
           "public.evento_publicacao_falha",
