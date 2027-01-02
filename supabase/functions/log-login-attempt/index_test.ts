@@ -40,6 +40,9 @@ let currentMock: MockConfig = {
   rateLimitMode: { kind: "allow", remaining: 9 },
 };
 
+/** Métodos HTTP recebidos em /rest/v1/login_attempts. */
+const loginAttemptsMethods: string[] = [];
+
 async function startMockServer(): Promise<{ url: string; shutdown: () => Promise<void> }> {
   const controller = new AbortController();
   const server = Deno.serve(
@@ -70,6 +73,7 @@ async function startMockServer(): Promise<{ url: string; shutdown: () => Promise
 
       // INSERT em login_attempts
       if (url.pathname === "/rest/v1/login_attempts") {
+        loginAttemptsMethods.push(req.method);
         const m = currentMock.insertMode;
         // Drain body — o cliente Supabase espera o corpo consumido.
         await req.text().catch(() => "");
@@ -448,6 +452,20 @@ t("breaker: sucesso reseta contador (não abre nunca se intercalado)", async () 
       `breaker abriu indevidamente na iter ${i}`,
     );
   }
+});
+
+t("histórico de login nunca é apagado, mesmo com sorteio forçado a zero", async () => {
+  withMock({ insertMode: { kind: "ok" }, rateLimitMode: { kind: "allow" } });
+  loginAttemptsMethods.length = 0;
+  const original = crypto.getRandomValues;
+  crypto.getRandomValues = (<T extends ArrayBufferView | null>(a: T): T => a) as typeof original;
+  try {
+    const { status } = await callHandler(makeReq({ email: "u@e.com", success: false }));
+    assertEquals(status, 200);
+  } finally {
+    crypto.getRandomValues = original;
+  }
+  assertEquals(loginAttemptsMethods, ["POST"]);
 });
 
 // Ensure server is properly shut down at end

@@ -8,7 +8,7 @@
 |---|---|---|---|
 | email, senha (hash) | `auth.users` | Execução de contrato | Vida da conta |
 | nome, dados de perfil | `profiles` | Execução de contrato | Vida da conta |
-| email + IP + user_agent de login | `login_attempts` | Legítimo interesse (segurança/antifraude) | **90 dias** — purge oportunista em `log-login-attempt` (`RETENTION_DAYS`) |
+| email + IP + user_agent de login | `login_attempts` | Legítimo interesse (segurança/antifraude) | Sem expurgo — guardado por decisão do dono (25/12/2026) |
 | dados de carrinho/orçamento | `seller_carts`, `quotes*` | Execução de contrato | Vida da conta |
 | consentimentos | `consent_logs` | Consentimento | Conforme termo |
 
