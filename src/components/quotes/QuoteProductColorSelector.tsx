@@ -28,13 +28,7 @@ import {
   type ExternalVariantStock,
 } from '@/hooks/products';
 import { useProductCustomizationOptions } from '@/hooks/products/useProductCustomizationOptions';
-import { toast } from 'sonner';
-import {
-  MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA,
-  TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
-  isTecnicaSublimacao,
-  isPecaBranca,
-} from '@/lib/personalization/sublimacao-so-branca';
+import { isTecnicaSublimacao } from '@/lib/personalization/sublimacao-so-branca';
 
 interface QuoteProductColorSelectorProps {
   product: {
@@ -58,7 +52,7 @@ export function QuoteProductColorSelector({
   const { data: customizationOptions } = useProductCustomizationOptions(product.id);
   const [pendingOutOfStock, setPendingOutOfStock] = useState<ExternalVariantStock | null>(null);
 
-  // E575: produto com técnica de sublimação só pode ser vendido em peça branca.
+  // E575: a recusa acontece na escolha da gravação; cor colorida segue vendável com outra técnica.
   const temSublimacao = useMemo(
     () =>
       (customizationOptions?.locations ?? []).some((loc) =>
@@ -167,7 +161,7 @@ export function QuoteProductColorSelector({
           className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800"
           data-testid="sublimacao-aviso-peca-branca"
         >
-          Este produto tem sublimação: só pode ser vendido em peça branca.
+          Sublimação só pode ser vendida em peça branca. Nas outras cores, escolha outra gravação.
         </p>
       )}
 
@@ -180,24 +174,15 @@ export function QuoteProductColorSelector({
           const isLowStock = stock > 0 && stock < 100;
           const colorLabel = variant.color_name || (unicaSemCor ? 'Cor única' : 'Sem nome');
           const price = variantPrices[variant.id];
-          const bloqueadaPorSublimacao = temSublimacao && !isPecaBranca(variant.color_name);
-          const ariaLabel = bloqueadaPorSublimacao
-            ? `Cor ${colorLabel} indisponível para sublimação. ${MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA}`
-            : isOutOfStock
-              ? `Adicionar cor ${colorLabel} mesmo com estoque zerado (requer confirmação)`
-              : `Adicionar na cor ${colorLabel}, ${stock} em estoque`;
+          const ariaLabel = isOutOfStock
+            ? `Adicionar cor ${colorLabel} mesmo com estoque zerado (requer confirmação)`
+            : `Adicionar na cor ${colorLabel}, ${stock} em estoque`;
 
           return (
             <button
               key={variant.id}
               type="button"
               onClick={() => {
-                if (bloqueadaPorSublimacao) {
-                  toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
-                    id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
-                  });
-                  return;
-                }
                 if (isOutOfStock) {
                   setPendingOutOfStock(variant);
                   return;
@@ -205,21 +190,13 @@ export function QuoteProductColorSelector({
                 onSelect(variant);
               }}
               aria-label={ariaLabel}
-              aria-disabled={bloqueadaPorSublimacao}
-              title={bloqueadaPorSublimacao ? MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA : undefined}
               data-testid={`color-variant-tile${isOutOfStock ? '-out-of-stock' : ''}`}
-              data-bloqueada-sublimacao={bloqueadaPorSublimacao ? 'true' : undefined}
               className={cn(
-                'relative flex items-center gap-2.5 rounded-lg border p-3 text-left transition-all',
-                bloqueadaPorSublimacao
-                  ? 'cursor-not-allowed border-border/40 bg-card opacity-50'
-                  : 'cursor-pointer',
+                'relative flex items-center gap-2.5 rounded-lg border p-3 text-left transition-all cursor-pointer',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-                bloqueadaPorSublimacao
-                  ? ''
-                  : isOutOfStock
-                    ? 'border-destructive/40 bg-destructive/5 hover:border-destructive/70 hover:bg-destructive/10'
-                    : 'border-border bg-card hover:border-primary/50 hover:bg-accent',
+                isOutOfStock
+                  ? 'border-destructive/40 bg-destructive/5 hover:border-destructive/70 hover:bg-destructive/10'
+                  : 'border-border bg-card hover:border-primary/50 hover:bg-accent',
               )}
             >
               {/* Thumbnail ou swatch */}
@@ -337,12 +314,6 @@ export function QuoteProductColorSelector({
                 onClick={() => {
                   const v = pendingOutOfStock;
                   setPendingOutOfStock(null);
-                  if (v && temSublimacao && !isPecaBranca(v.color_name)) {
-                    toast.error(MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA, {
-                      id: TOAST_ID_SUBLIMACAO_EM_PECA_COLORIDA,
-                    });
-                    return;
-                  }
                   if (v) onSelect(v);
                 }}
                 className="inline-flex h-[26px] min-h-[26px] items-center rounded-md px-3.5 text-xs font-semibold"

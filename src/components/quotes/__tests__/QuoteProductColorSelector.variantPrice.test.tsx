@@ -106,19 +106,16 @@ describe('QuoteProductColorSelector — preço por variante', () => {
       useProductCustomizationOptions.mockReturnValue({ data: opcoesComSublimacao });
     });
 
-    it('bloqueia cor nao branca e mostra o aviso', () => {
+    // A recusa da sublimacao acontece na escolha da gravacao
+    // (QuoteProductCustomization.sublimacao.test.tsx): aqui a cor colorida entra sem gravacao.
+    it('cor nao branca mostra o aviso e segue vendavel para outra gravacao', () => {
       const onSelect = vi.fn();
-      useExternalVariantStock.mockReturnValue({
-        data: [variant({ id: 'v-azul', color_name: 'Azul' })],
-        isLoading: false,
-      });
+      const azul = variant({ id: 'v-azul', color_name: 'Azul' });
+      useExternalVariantStock.mockReturnValue({ data: [azul], isLoading: false });
       render(<QuoteProductColorSelector product={product} onSelect={onSelect} onBack={vi.fn()} />);
       expect(screen.getByTestId('sublimacao-aviso-peca-branca')).toBeInTheDocument();
-      const tile = screen.getByTestId('color-variant-tile');
-      expect(tile).toHaveAttribute('aria-disabled', 'true');
-      expect(tile).toHaveAttribute('data-bloqueada-sublimacao', 'true');
-      fireEvent.click(tile);
-      expect(onSelect).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('color-variant-tile'));
+      expect(onSelect).toHaveBeenCalledWith(azul);
     });
 
     it('permite variante branca', () => {

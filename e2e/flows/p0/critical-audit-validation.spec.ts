@@ -242,7 +242,6 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await expectOnRoute(page, /\/orcamentos\/novo/);
     // O produto escolhido no catálogo chega ao wizard pelo FAB.
     await expect(page).toHaveURL(new RegExp(`productId=${productIdNaRota}`));
-    await expect(page).toHaveURL(/productId=/);
 
     // Validar carregamento da página de orçamento (testid real do stepper).
     await expectVisibleByTestId(page, "quote-wizard");

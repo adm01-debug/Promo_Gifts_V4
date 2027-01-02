@@ -633,7 +633,7 @@ function ItemPersonalizationCard({
                               {tech.tecnica_nome}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                              {tech.location_name}
+                              {bloqueada ? MENSAGEM_SUBLIMACAO_EM_PECA_COLORIDA : tech.location_name}
                             </span>
                             <span className="text-[11px] text-muted-foreground">
                               Até {tech.max_cores} {tech.max_cores === 1 ? 'cor' : 'cores'}
