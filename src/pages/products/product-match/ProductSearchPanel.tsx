@@ -15,10 +15,7 @@ import {
   rankProductSearchResults,
 } from '@/utils/product-search';
 import Fuse from 'fuse.js';
-
-function formatPrice(value: number) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-}
+import { formatProductPrice } from '@/lib/format';
 
 interface ProductSearchPanelProps {
   products: Product[];
@@ -88,7 +85,7 @@ export function ProductSearchPanel({ products, onSelect, selectedId }: ProductSe
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-foreground">{p.name}</p>
                 <p className="text-[10px] text-muted-foreground">
-                  {p.sku} • {formatPrice(p.price)}
+                  {p.sku} • {formatProductPrice(p.price)}
                 </p>
               </div>
               {selectedId === p.id && <Target className="h-4 w-4 shrink-0 text-primary" />}

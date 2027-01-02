@@ -1,10 +1,19 @@
 /**
  * whitelabel-comparison (C6 #3) — Gera PDF white-label com branding do cliente vinculado.
- * Busca companies.brand_logo_url / brand_color quando há clientId; cai para genérico se ausente.
+ *
+ * E048: a marca vem do CRM (pelo cliente escolhido na tela), não mais da tabela
+ * local `companies` — que tem 0 linhas, então o PDF saía sempre neutro. A leitura
+ * do CRM passa só pela edge `crm-db-bridge` (`selectCrmById`), que já aplica o
+ * escopo por vendedor; as três colunas usadas estão na allowlist dela
+ * (`logo_url` L53, `cores_marca` L76, `brand_colors` L111).
  */
-import { supabase } from '@/integrations/supabase/client';
-import { type createClient } from '@supabase/supabase-js';
-const db = supabase as unknown as ReturnType<typeof createClient>;
+import { selectCrmById } from '@/lib/crm-db';
+import { logger } from '@/lib/logger';
+import {
+  extrairHexesDaMarca,
+  hexesDaMarcaDaEmpresa,
+} from '@/hooks/assistant/useClientBrandSignals';
+import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
 
 export interface ClientBranding {
   name: string | null;
@@ -12,22 +21,30 @@ export interface ClientBranding {
   brandColor: string | null;
 }
 
+const COLUNAS_DE_MARCA = 'id, razao_social, nome_fantasia, logo_url, brand_colors, cores_marca';
+
 export async function fetchClientBranding(clientId: string | null): Promise<ClientBranding | null> {
   if (!clientId) return null;
   try {
-    const { data, error } = await db
-      .from('companies')
-      .select('name, brand_logo_url, brand_color')
-      .eq('id', clientId)
-      .maybeSingle();
-    if (error || !data) return null;
-    const d = data as Record<string, unknown>;
+    const empresa = await selectCrmById<CrmCompany>('companies', clientId, COLUNAS_DE_MARCA);
+    if (!empresa) return null;
+    const nome = getCompanyDisplayName(empresa);
+    const logoUrl = empresa.logo_url?.trim() || null;
+    // Ordem de preferência das colunas de cor fica no SSOT do Encaixe do Cliente.
+    const hexes = hexesDaMarcaDaEmpresa(empresa);
+    const brandColor = hexes[0] ?? extrairHexesDaMarca(empresa.brand_colors)[0] ?? null;
+    if (!nome && !logoUrl && !brandColor) return null;
     return {
-      name: (d.name as string | null) ?? null,
-      logoUrl: (d.brand_logo_url as string | null) ?? null,
-      brandColor: (d.brand_color as string | null) ?? null,
+      name: nome || null,
+      logoUrl,
+      brandColor,
     };
-  } catch {
+  } catch (err) {
+    // PDF neutro é melhor que exportação travada por ponte do CRM fora do ar.
+    logger.warn('[PDF] Não foi possível ler a marca no CRM; PDF sai sem marca', {
+      clientId,
+      error: err instanceof Error ? err.message : String(err),
+    });
     return null;
   }
 }
