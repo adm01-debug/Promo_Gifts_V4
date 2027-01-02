@@ -56,6 +56,7 @@
 | public.category_commemorative_dates | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_commemorative_dates | commemorative_date_id | public.commemorative_dates | id | CASCADE | NO ACTION |
 | public.category_copywriting_config | category_id | public.categories | id | CASCADE | NO ACTION |
+| public.category_external_aliases | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_print_areas | category_id | public.categories | id | NO ACTION | NO ACTION |
 | public.category_target_audiences | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_target_audiences | target_audience_id | public.target_audiences | id | CASCADE | NO ACTION |
@@ -372,6 +373,7 @@
 | public.quote_comments | quote_id, parent_id | public.quote_comments | id, quote_id | RESTRICT | NO ACTION |
 | public.quote_comments | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quote_comments | user_id | auth.users | id | RESTRICT | NO ACTION |
+| public.quote_commercial_rules | updated_by | public.profiles | user_id | SET NULL | NO ACTION |
 | public.quote_history | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quote_history | user_id | auth.users | id | NO ACTION | NO ACTION |
 | public.quote_item_personalizations | quote_item_id | public.quote_items | id | CASCADE | NO ACTION |

@@ -50,6 +50,7 @@
 | quote_item_personalizations_total_cost_check | CHECK | `CHECK (total_cost >= 0::numeric)` |  |  | sim |
 | quote_item_personalizations_unit_cost_check | CHECK | `CHECK (unit_cost >= 0::numeric)` |  |  | sim |
 | trg_quote_personalizations_discount_integrity_deferred | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
+| trg_quotes_recalc_no_fim | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
 
 
 ## Índices
@@ -111,6 +112,7 @@
 | trg_qip_propagate | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_qip_propagate_to_quote_items |
 | trg_qip_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |
 | trg_quote_personalizations_discount_integrity_deferred | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_deferred_quote_discount_integrity |
+| trg_quotes_recalc_no_fim | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_quotes_recalc_no_fim |
 
 
 ## Grants

@@ -190,7 +190,7 @@ HISTÓRICO DE CORREÇÕES
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))` |
+| USING | `(( SELECT (auth.jwt() ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))` |
 | WITH CHECK |  |
 
 ### `Admins or above can insert audit entries`
@@ -210,7 +210,7 @@ HISTÓRICO DE CORREÇÕES
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `can_view_audit_logs(( SELECT auth.uid() AS uid))` |
+| USING | `( SELECT can_view_audit_logs(auth.uid()) AS can_view_audit_logs)` |
 | WITH CHECK |  |
 
 ### `admin_audit_log_insert_admin_v5`
@@ -250,7 +250,7 @@ HISTÓRICO DE CORREÇÕES
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |
+| USING | `(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev))` |
 | WITH CHECK |  |
 
 ### `admin_audit_log_read_scoped`
@@ -260,7 +260,7 @@ HISTÓRICO DE CORREÇÕES
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_admin_strict(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))` |
+| USING | `(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) AND (( SELECT is_dev(auth.uid()) AS is_dev) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))` |
 | WITH CHECK |  |
 
 ### `admin_audit_log_read_v3`
@@ -270,7 +270,7 @@ HISTÓRICO DE CORREÇÕES
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()) OR (auth.uid() = user_id))` |
+| USING | `(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev) OR (user_id = ( SELECT auth.uid() AS uid)))` |
 | WITH CHECK |  |
 
 ### `admin_audit_log_select_self`
@@ -280,7 +280,7 @@ HISTÓRICO DE CORREÇÕES
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(auth.uid() = user_id)` |
+| USING | `(user_id = ( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 

@@ -221,6 +221,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.category_commemorative_dates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_copywriting_config | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.category_copywriting_config | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.category_external_aliases | anon | REFERENCES, TRIGGER |
+| public.category_external_aliases | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.category_external_aliases | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_icons | authenticated | SELECT |
 | public.category_icons | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_print_areas | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -784,6 +787,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.quote_client_sends | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.quote_comments | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.quote_comments | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.quote_commercial_rules | authenticated | SELECT |
+| public.quote_commercial_rules | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.quote_drafts | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.quote_drafts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.quote_history | authenticated | INSERT, SELECT |
@@ -1838,6 +1843,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.products.width_cm | authenticated | SELECT |
 | public.products.xbz_stock_reliability_id | authenticated | SELECT |
 | public.products.xbz_stock_reliability_text | authenticated | SELECT |
+| public.quote_commercial_rules.default_discount_percent | authenticated | UPDATE |
+| public.quote_commercial_rules.min_order_mode | authenticated | UPDATE |
+| public.quote_commercial_rules.min_order_value | authenticated | UPDATE |
 | public.stock_daily_summary.created_at | authenticated | SELECT |
 | public.stock_daily_summary.id | authenticated | SELECT |
 | public.stock_daily_summary.net_change | authenticated | SELECT |

@@ -2,25 +2,27 @@ CREATE OR REPLACE FUNCTION public.fn_qip_propagate_to_quote_items()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
-DECLARE
-  _quote_item_id uuid;
-  _new_personalization_cost numeric(12,2);
-BEGIN
-  _quote_item_id := COALESCE(NEW.quote_item_id, OLD.quote_item_id);
-  
-  SELECT COALESCE(SUM(total_cost), 0) INTO _new_personalization_cost
-  FROM public.quote_item_personalizations
-  WHERE quote_item_id = _quote_item_id;
-  
-  UPDATE public.quote_items 
-  SET personalization_cost = _new_personalization_cost,
-      has_personalization = (_new_personalization_cost > 0),
-      updated_at = now()
-  WHERE id = _quote_item_id
-    AND personalization_cost IS DISTINCT FROM _new_personalization_cost;
-  
-  RETURN COALESCE(NEW, OLD);
-END;
+declare
+  _quote_item_id uuid := coalesce(new.quote_item_id, old.quote_item_id);
+  _custo         numeric(12,2);
+begin
+  select coalesce(sum(total_cost), 0) into _custo
+    from public.quote_item_personalizations
+   where quote_item_id = _quote_item_id;
+
+  update public.quote_items
+     set personalization_cost = _custo,
+         has_personalization = (_custo > 0),
+         updated_at = now()
+   where id = _quote_item_id
+     and personalization_cost is distinct from _custo;
+
+  if not found then
+    perform public.fn_quote_recalcular_se_fechou(q.computed_quote_id)
+       from (select i.quote_id as computed_quote_id from public.quote_items i where i.id = _quote_item_id) q;
+  end if;
+  return coalesce(new, old);
+end;
 $function$

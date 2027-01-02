@@ -70,6 +70,7 @@
 | quote_items_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | quote_items_selected_packaging_id_fkey | FOREIGN KEY | `FOREIGN KEY (selected_packaging_id) REFERENCES products(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | trg_quote_items_discount_integrity_deferred | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
+| trg_quotes_recalc_no_fim | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
 | valid_product_reference | CHECK | `CHECK (product_id IS NOT NULL OR product_name IS NOT NULL AND product_name <> ''::text)` |  |  | sim |
 
 
@@ -146,6 +147,7 @@
 | trg_quote_items_discount_integrity_deferred | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_deferred_quote_discount_integrity |
 | trg_quote_items_parent_immutable | BEFORE | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_quote_children_enforce_parent_immutability |
 | trg_quotes_recalc_from_items | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_quotes_recalc_subtotal_from_items |
+| trg_quotes_recalc_no_fim | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_quotes_recalc_no_fim |
 | trg_validate_selected_packaging | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_validate_selected_packaging |
 
 

@@ -18402,6 +18402,97 @@
       },
       {
         "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "uuid"
+      },
+      {
+        "comment": "Origem da chave externa, ex.: bitrix_category, n8n, erp_interno.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "source",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "text"
+      },
+      {
+        "comment": "Chave como chega no payload (nome da categoria, código ou id numérico em texto).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "external_key",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "category_id",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "deleted_at",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
         "default": null,
         "generated": null,
         "identity": null,
@@ -65721,6 +65812,32 @@
         "type": "uuid"
       },
       {
+        "comment": "Cadencia de follow-up do Champions escolhida no envio; nulo = Champions aplica a padrao.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cadencia_id",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "quote_client_sends",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cadencia_nome",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "quote_client_sends",
+        "type": "text"
+      },
+      {
         "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
@@ -65822,6 +65939,97 @@
         "position": 8,
         "schema": "public",
         "table": "quote_comments",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singleton",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "boolean"
+      },
+      {
+        "comment": "Desconto que o vendedor da sozinho quando nao tem excecao propria em seller_discount_limits.",
+        "default": "10",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "default_discount_percent",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "numeric"
+      },
+      {
+        "comment": null,
+        "default": "3500",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "min_order_value",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "numeric"
+      },
+      {
+        "comment": "avisar = so mostra o aviso; bloquear = abaixo do minimo so a gestao comercial envia ao cliente.",
+        "default": "'avisar'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "min_order_mode",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_by",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "quote_commercial_rules",
         "type": "timestamp with time zone"
       },
       {
@@ -67942,6 +68150,19 @@
         "schema": "public",
         "table": "quotes",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Desconto das linhas, com acrescimo, na conta que vira total. Conferido no fim da transacao.",
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "line_discount_amount",
+        "nullable": false,
+        "position": 69,
+        "schema": "public",
+        "table": "quotes",
+        "type": "numeric(12,2)"
       },
       {
         "comment": null,
@@ -71195,7 +71416,7 @@
       },
       {
         "comment": null,
-        "default": "10.0",
+        "default": null,
         "generated": null,
         "identity": null,
         "is_enum": false,
@@ -71270,6 +71491,19 @@
         "schema": "public",
         "table": "seller_discount_limits",
         "type": "numeric(14,2)"
+      },
+      {
+        "comment": "true = segue quote_commercial_rules.default_discount_percent; false = excecao deste vendedor.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "uses_default",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "seller_discount_limits",
+        "type": "boolean"
       },
       {
         "comment": null,
@@ -132963,6 +133197,60 @@
           "category_id"
         ],
         "deferrable": false,
+        "definition": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE",
+        "name": "category_external_aliases_category_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "categories",
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "category_external_aliases_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "source",
+          "external_key"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (source, external_key)",
+        "name": "category_external_aliases_unique",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_external_aliases",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "category_id"
+        ],
+        "deferrable": false,
         "definition": "FOREIGN KEY (category_id) REFERENCES categories(id)",
         "name": "category_print_areas_category_id_fkey",
         "on_delete": "NO ACTION",
@@ -150927,6 +151215,127 @@
       },
       {
         "columns": [
+          "default_discount_percent"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (default_discount_percent >= 0::numeric AND default_discount_percent <= 100::numeric)",
+        "name": "quote_commercial_rules_default_discount_percent_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "min_order_mode"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (min_order_mode = ANY (ARRAY['avisar'::text, 'bloquear'::text]))",
+        "name": "quote_commercial_rules_min_order_mode_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "min_order_value"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (min_order_value >= 0::numeric)",
+        "name": "quote_commercial_rules_min_order_value_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "quote_commercial_rules_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "singleton"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (singleton)",
+        "name": "quote_commercial_rules_singleton_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "singleton"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (singleton)",
+        "name": "quote_commercial_rules_singleton_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "updated_by"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (updated_by) REFERENCES profiles(user_id) ON DELETE SET NULL",
+        "name": "quote_commercial_rules_updated_by_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "user_id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "profiles",
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -151134,6 +151543,21 @@
         "validated": true
       },
       {
+        "columns": [],
+        "deferrable": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+        "name": "trg_quotes_recalc_no_fim",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_item_personalizations",
+        "type": "t",
+        "validated": true
+      },
+      {
         "columns": [
           "quantity"
         ],
@@ -151299,6 +151723,21 @@
         "deferrable": true,
         "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
         "name": "trg_quote_items_discount_integrity_deferred",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quote_items",
+        "type": "t",
+        "validated": true
+      },
+      {
+        "columns": [],
+        "deferrable": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+        "name": "trg_quotes_recalc_no_fim",
         "on_delete": null,
         "on_update": null,
         "ref_columns": [],
@@ -151728,6 +152167,51 @@
         "deferrable": true,
         "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
         "name": "trg_quotes_discount_integrity_deferred",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quotes",
+        "type": "t",
+        "validated": true
+      },
+      {
+        "columns": [],
+        "deferrable": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+        "name": "trg_quotes_min_order_insert",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quotes",
+        "type": "t",
+        "validated": true
+      },
+      {
+        "columns": [],
+        "deferrable": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+        "name": "trg_quotes_min_order_update",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quotes",
+        "type": "t",
+        "validated": true
+      },
+      {
+        "columns": [],
+        "deferrable": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+        "name": "trg_quotes_recalc_from_header",
         "on_delete": null,
         "on_update": null,
         "ref_columns": [],
@@ -162241,6 +162725,41 @@
         "volatility": "stable"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "748f1d19cb5e0158",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "acesso_meu_time_id",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_sistema text",
         "callers": {
           "code": [
@@ -169639,6 +170158,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_quote_id uuid, p_canais text[], p_cadencia_id text, p_cadencia_nome text, p_validade date, p_simular boolean",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Registra o envio do orcamento (um por canal), marca como enviado e publica orcamento.enviado@1 com a cadencia escolhida.",
+        "config": [
+          "search_path=\"\", pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "03ea9cea73f5da8f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "enviar_orcamento_ao_cliente",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -169871,11 +170425,16 @@
             {
               "file": "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
+            "public.enviar_orcamento_ao_cliente",
             "public.eventos_republicar_sem_destino",
             "public.registrar_envio_orcamento",
             "public.tarefas_publicar_ponte",
@@ -174448,6 +175007,7 @@
             "public.discount_approval_requests.trg_audit_discount_approval_requests",
             "public.orders.trg_audit_orders",
             "public.profiles.trg_audit_profiles",
+            "public.quote_commercial_rules.trg_audit_quote_commercial_rules",
             "public.quote_items.trg_audit_quote_items",
             "public.quotes.trg_audit_quotes",
             "public.seller_carts.trg_audit_seller_carts",
@@ -181196,10 +181756,10 @@
         },
         "comment": "A1-2: Auto-cria seller_discount_limits com max=0 quando user vira vendedor.",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "3e2a992f4885c9b1",
+        "definition_sha": "1653a52552fb5a1c",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -193910,6 +194470,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quote_commercial_rules.trg_propagate_default_discount"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\", pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "9bae58ab5a1934ef",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_propagate_default_discount",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_dry_run boolean",
         "callers": {
           "code": [
@@ -194229,10 +194826,10 @@
         },
         "comment": "A1-6: Propaga mudancas em personalizations para quote_items.personalization_cost.",
         "config": [
-          "search_path=public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "118cad6aeb3ec18b",
+        "definition_sha": "673858908835311a",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -194377,6 +194974,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quote_commercial_rules.trg_quote_commercial_rules_stamp"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\", pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "484e100fba480238",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quote_commercial_rules_stamp",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20261210003000_quote_items_assert_moq.sql",
               "hits": 1
             }
@@ -194440,6 +195074,123 @@
         "security_definer": false,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "_quote_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.fn_qip_propagate_to_quote_items",
+            "public.fn_quotes_recalc_subtotal_from_items"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "d7dc63f3524261d0",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quote_recalcular_se_fechou",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "_quote_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.fn_quote_recalcular_se_fechou",
+            "public.fn_quotes_recalc_from_header",
+            "public.fn_quotes_recalc_no_fim"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Regrava subtotal, desconto e total do orcamento a partir dos itens. Unica conta de total do banco.",
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "abc7b99b0427eeec",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quote_recalcular_totais",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "_quote_id uuid, _acrescimo numeric",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.fn_quote_recalcular_se_fechou",
+            "public.fn_quote_recalcular_totais",
+            "public.fn_quotes_calc_real_values",
+            "public.fn_quotes_recalc_no_fim"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Soma dos itens do orcamento, sem e com acrescimo, arredondando linha a linha como a tela, e o desconto dos itens.",
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "dcc1ede5f8b88173",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_quote_somar_itens",
+        "owner": "postgres",
+        "returns": "TABLE(itens bigint, subtotal_real numeric, subtotal_apresentado numeric, desconto_linhas_real numeric, desconto_linhas_apresentado numeric)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "",
@@ -194577,16 +195328,17 @@
           "cron": [],
           "db": [],
           "triggers": [
-            "public.quotes.trg_quotes_calc_real_values"
+            "public.quotes.trg_quotes_calc_real_values",
+            "public.quotes.trg_quotes_recalc_real_values"
           ],
           "views": []
         },
         "comment": "Onda 19 follow-up: registra em migrations função que existia só como drift. Calcula real_subtotal e real_discount_percent a partir do subtotal COM markup; clamp markup 0-50%. Usada pelo trigger trg_quotes_calc_real_values.",
         "config": [
-          "search_path=pg_catalog, public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "dfec0ec5b8ae90ea",
+        "definition_sha": "53433f3df71f7796",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -194597,7 +195349,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -194638,6 +195390,160 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_max_validity"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\", pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "940b3b8b259d96d8",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quotes_max_validity",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_min_order_insert",
+            "public.quotes.trg_quotes_min_order_update"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\", pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "af6685d8a9aacb59",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quotes_min_order",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_recalc_from_header"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "a5055c29018e1fd9",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quotes_recalc_from_header",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quote_item_personalizations.trg_quotes_recalc_no_fim",
+            "public.quote_items.trg_quotes_recalc_no_fim"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "6c4d7f34578b2d11",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quotes_recalc_no_fim",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20260519225000_fix_fn_quotes_recalc_only_fob_pre.sql",
               "hits": 1
             },
@@ -194656,10 +195562,10 @@
         },
         "comment": "Onda 17 / item 5.1: recalcula quotes.subtotal/total/discount_amount a partir de quote_items, aplicando negotiation_markup_percent e discount_percent. Espelha logica de calculateQuoteTotals do frontend. Skip para approved/converted.",
         "config": [
-          "search_path=public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "0be5eee58c192758",
+        "definition_sha": "193cca01ef74e5e6",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -198093,6 +198999,43 @@
         "returns": "uuid",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.seller_discount_limits.trg_seller_discount_limit_default"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\", pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "7ac6c0fcbb25fb73",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_seller_discount_limit_default",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -215155,6 +216098,7 @@
             "public.magazine_remove_items_atomic",
             "public.magazine_reorder_items_atomic",
             "public.magazine_update_metadata_atomic",
+            "public.pode_ler_arquivo_de_personalizacao",
             "public.prevent_non_admin_quote_item_price_change",
             "public.prevent_profile_role_change",
             "public.prevent_role_self_update",
@@ -216484,16 +217428,19 @@
               "hits": 2
             }
           ],
-          "code_total_files": 48,
+          "code_total_files": 49,
           "cron": [],
           "db": [
             "public.can_access_quote",
             "public.convert_quote_to_order",
+            "public.enviar_orcamento_ao_cliente",
             "public.fn_create_crm_deal",
             "public.fn_custom_kits_guard_owner",
+            "public.fn_quotes_min_order",
             "public.fn_run_smoke_tests",
             "public.fn_sync_quote_to_crm",
             "public.fn_update_crm_deal_stage",
+            "public.quote_margin_alert",
             "public.registrar_envio_orcamento",
             "public.soft_delete_quote"
           ],
@@ -216979,7 +217926,9 @@
           ],
           "code_total_files": 2,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.pode_ler_arquivo_de_personalizacao"
+          ],
           "triggers": [],
           "views": []
         },
@@ -217565,6 +218514,7 @@
             "public.get_step_up_audit",
             "public.is_admin_or_above",
             "public.is_coord_or_above",
+            "public.pode_ler_arquivo_de_personalizacao",
             "public.reset_user_step_up_state",
             "public.respond_discount_approval_transactional",
             "public.revoke_user_step_up",
@@ -221655,6 +222605,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_caminho text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Quem esta logado pode abrir este arquivo do deposito personalization-images?",
+        "config": [
+          "search_path=pg_catalog, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "61390e7c30b00c61",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pode_ler_arquivo_de_personalizacao",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_filenames text[], p_source_zip character varying, p_batch_id character varying",
         "callers": {
           "code": [
@@ -222648,6 +223633,41 @@
         "name": "quote_discount_approval_threshold",
         "owner": "postgres",
         "returns": "numeric",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_quote_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/components/admin/DiscountMarginAlert.tsx",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Aviso de margem (venda abaixo de 2x o custo) para quem aprova desconto. So gestao comercial; nunca trava.",
+        "config": [
+          "search_path=\"\", pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "64c4066eeadbbc55",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "quote_margin_alert",
+        "owner": "postgres",
+        "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -224967,6 +225987,47 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "set_audit_user_fields",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270103121000_category_external_aliases.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.category_external_aliases.category_external_aliases_set_updated_at"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "a6d7a9aff35308d8",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "set_category_external_aliases_updated_at",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
@@ -231631,12 +232692,15 @@
               "hits": 4
             }
           ],
-          "code_total_files": 39,
+          "code_total_files": 40,
           "cron": [],
           "db": [
             "public.can_access_quote",
             "public.create_quote_transactional",
+            "public.enviar_orcamento_ao_cliente",
             "public.fn_run_smoke_tests",
+            "public.pode_ler_arquivo_de_personalizacao",
+            "public.quote_margin_alert",
             "public.registrar_envio_orcamento"
           ],
           "triggers": [],
@@ -234389,6 +235453,27 @@
           "privileges": "SELECT",
           "schema": "public",
           "table": "products"
+        },
+        {
+          "column": "default_discount_percent",
+          "grantee": "authenticated",
+          "privileges": "UPDATE",
+          "schema": "public",
+          "table": "quote_commercial_rules"
+        },
+        {
+          "column": "min_order_mode",
+          "grantee": "authenticated",
+          "privileges": "UPDATE",
+          "schema": "public",
+          "table": "quote_commercial_rules"
+        },
+        {
+          "column": "min_order_value",
+          "grantee": "authenticated",
+          "privileges": "UPDATE",
+          "schema": "public",
+          "table": "quote_commercial_rules"
         },
         {
           "column": "created_at",
@@ -238051,6 +239136,24 @@
           "table": "category_copywriting_config"
         },
         {
+          "grantee": "anon",
+          "privileges": "REFERENCES, TRIGGER",
+          "schema": "public",
+          "table": "category_external_aliases"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "schema": "public",
+          "table": "category_external_aliases"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "category_external_aliases"
+        },
+        {
           "grantee": "authenticated",
           "privileges": "SELECT",
           "schema": "public",
@@ -241427,6 +242530,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "quote_comments"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "quote_commercial_rules"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "quote_commercial_rules"
         },
         {
           "grantee": "authenticated",
@@ -249649,6 +250764,49 @@
         "predicate": null,
         "schema": "public",
         "table": "category_copywriting_config"
+      },
+      {
+        "columns": [
+          "category_id"
+        ],
+        "definition": "CREATE INDEX category_external_aliases_category_id_idx ON public.category_external_aliases USING btree (category_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "category_external_aliases_category_id_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_external_aliases"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX category_external_aliases_pkey ON public.category_external_aliases USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "category_external_aliases_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_external_aliases"
+      },
+      {
+        "columns": [
+          "source",
+          "external_key"
+        ],
+        "definition": "CREATE UNIQUE INDEX category_external_aliases_unique ON public.category_external_aliases USING btree (source, external_key)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "category_external_aliases_unique",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_external_aliases"
       },
       {
         "columns": [
@@ -262396,6 +263554,34 @@
         "columns": [
           "id"
         ],
+        "definition": "CREATE UNIQUE INDEX quote_commercial_rules_pkey ON public.quote_commercial_rules USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "quote_commercial_rules_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "quote_commercial_rules"
+      },
+      {
+        "columns": [
+          "singleton"
+        ],
+        "definition": "CREATE UNIQUE INDEX quote_commercial_rules_singleton_key ON public.quote_commercial_rules USING btree (singleton)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "quote_commercial_rules_singleton_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "quote_commercial_rules"
+      },
+      {
+        "columns": [
+          "id"
+        ],
         "definition": "CREATE UNIQUE INDEX quote_drafts_pkey ON public.quote_drafts USING btree (id)",
         "is_primary": true,
         "is_unique": true,
@@ -269984,6 +271170,12 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['updated_by']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.quote_commercial_rules.quote_commercial_rules_updated_by_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['challenge_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.step_up_tokens.step_up_tokens_challenge_id_fkey",
         "severity": "BAIXA"
@@ -270177,13 +271369,13 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.acesso_usuario.acesso_usuario_ler_time",
+        "object": "public.admin_audit_log.Admins can view audit logs",
         "severity": "BAIXA"
       },
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.admin_audit_log.Admins can view audit logs",
+        "object": "public.admin_audit_log.Devs can read audit logs",
         "severity": "BAIXA"
       },
       {
@@ -270208,18 +271400,6 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.admin_audit_log.admin_audit_log_read_admin_v5",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.admin_audit_log.admin_audit_log_read_v3",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.admin_audit_log.admin_audit_log_select_self",
         "severity": "BAIXA"
       },
       {
@@ -290217,10 +291397,52 @@
         "version": "20270102151000"
       },
       {
+        "name": "regras_comerciais_do_orcamento",
+        "statements": 48,
+        "statements_sha": "c678aab473084a6b",
+        "version": "20270103100000"
+      },
+      {
+        "name": "envio_orcamento_com_cadencia",
+        "statements": 7,
+        "statements_sha": "53a51a83ba2f6f43",
+        "version": "20270103110000"
+      },
+      {
+        "name": "category_external_aliases",
+        "statements": 17,
+        "statements_sha": "ffd9835350c31cca",
+        "version": "20270103121000"
+      },
+      {
+        "name": "total_do_orcamento_linha_a_linha",
+        "statements": 32,
+        "statements_sha": "ffc3554c4396df44",
+        "version": "20270103130000"
+      },
+      {
         "name": "fn_custos_visiveis_fecha_para_logado",
         "statements": 5,
         "statements_sha": "331df733437f0842",
         "version": "20270103140000"
+      },
+      {
+        "name": "acesso_usuario_leitura_do_time",
+        "statements": 5,
+        "statements_sha": "7ea7154fb90bcb71",
+        "version": "20270103202000"
+      },
+      {
+        "name": "auditoria_permissao_uma_vez_por_consulta",
+        "statements": 12,
+        "statements_sha": "c9675fb8311cb040",
+        "version": "20270103204000"
+      },
+      {
+        "name": "leitura_de_arquivos_de_personalizacao",
+        "statements": 13,
+        "statements_sha": "b89068c448087979",
+        "version": "20270103205800"
       },
       {
         "name": "prata_leitura_so_supervisor",
@@ -291453,7 +292675,7 @@
         ],
         "schema": "public",
         "table": "acesso_usuario",
-        "using": "((time_id IS NOT NULL) AND (time_id = ( SELECT x.time_id\n   FROM acesso_usuario x\n  WHERE ((x.user_id = auth.uid()) OR (x.auth_user_id = auth.uid()))\n LIMIT 1)))",
+        "using": "((time_id IS NOT NULL) AND (time_id = acesso_meu_time_id()))",
         "with_check": null
       },
       {
@@ -291477,7 +292699,7 @@
         ],
         "schema": "public",
         "table": "admin_audit_log",
-        "using": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
+        "using": "(( SELECT (auth.jwt() ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
         "with_check": null
       },
       {
@@ -291501,7 +292723,7 @@
         ],
         "schema": "public",
         "table": "admin_audit_log",
-        "using": "can_view_audit_logs(( SELECT auth.uid() AS uid))",
+        "using": "( SELECT can_view_audit_logs(auth.uid()) AS can_view_audit_logs)",
         "with_check": null
       },
       {
@@ -291549,7 +292771,7 @@
         ],
         "schema": "public",
         "table": "admin_audit_log",
-        "using": "(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))",
+        "using": "(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev))",
         "with_check": null
       },
       {
@@ -291561,7 +292783,7 @@
         ],
         "schema": "public",
         "table": "admin_audit_log",
-        "using": "(is_admin_strict(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))",
+        "using": "(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) AND (( SELECT is_dev(auth.uid()) AS is_dev) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))",
         "with_check": null
       },
       {
@@ -291573,7 +292795,7 @@
         ],
         "schema": "public",
         "table": "admin_audit_log",
-        "using": "(is_admin_strict(auth.uid()) OR is_dev(auth.uid()) OR (auth.uid() = user_id))",
+        "using": "(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev) OR (user_id = ( SELECT auth.uid() AS uid)))",
         "with_check": null
       },
       {
@@ -291585,7 +292807,7 @@
         ],
         "schema": "public",
         "table": "admin_audit_log",
-        "using": "(auth.uid() = user_id)",
+        "using": "(user_id = ( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
@@ -292827,6 +294049,42 @@
         "table": "category_copywriting_config",
         "using": "is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
         "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "name": "category_external_aliases_admin_write",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_external_aliases",
+        "using": "has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
+        "with_check": "has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "category_external_aliases_select_authenticated",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_external_aliases",
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "name": "category_external_aliases_write_service",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "service_role"
+        ],
+        "schema": "public",
+        "table": "category_external_aliases",
+        "using": "true",
+        "with_check": "true"
       },
       {
         "cmd": "INSERT",
@@ -300654,6 +301912,30 @@
         "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))"
       },
       {
+        "cmd": "SELECT",
+        "name": "quote_commercial_rules_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "using": "(( SELECT auth.uid() AS uid) IS NOT NULL)",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "quote_commercial_rules_update",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "quote_commercial_rules",
+        "using": "is_coord_or_above(( SELECT auth.uid() AS uid))",
+        "with_check": "is_coord_or_above(( SELECT auth.uid() AS uid))"
+      },
+      {
         "cmd": "ALL",
         "name": "Users can manage own drafts",
         "permissive": "PERMISSIVE",
@@ -305141,30 +306423,6 @@
         "with_check": null
       },
       {
-        "cmd": "INSERT",
-        "name": "Acesso de inserção para usuários autenticados em personaliza",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": null,
-        "with_check": "(bucket_id = 'personalization-images'::text)"
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Acesso de leitura para usuários autenticados em personalizatio",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "(bucket_id = 'personalization-images'::text)",
-        "with_check": null
-      },
-      {
         "cmd": "DELETE",
         "name": "Admins can delete component media",
         "permissive": "PERMISSIVE",
@@ -305309,18 +306567,6 @@
         "with_check": "((bucket_id = 'personalization-images'::text) AND (owner = ( SELECT auth.uid() AS uid)))"
       },
       {
-        "cmd": "INSERT",
-        "name": "Authenticated users can upload personalization images",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": null,
-        "with_check": "(bucket_id = 'personalization-images'::text)"
-      },
-      {
         "cmd": "SELECT",
         "name": "Authenticated users can view mockup assets",
         "permissive": "PERMISSIVE",
@@ -305330,18 +306576,6 @@
         "schema": "storage",
         "table": "objects",
         "using": "((bucket_id = 'mockup-assets'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Authenticated users can view personalization images",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "(bucket_id = 'personalization-images'::text)",
         "with_check": null
       },
       {
@@ -305705,6 +306939,18 @@
         "with_check": null
       },
       {
+        "cmd": "INSERT",
+        "name": "personalization_images_owner_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": null,
+        "with_check": "((bucket_id = 'personalization-images'::text) AND (((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR (((storage.foldername(name))[1] = 'verified'::text) AND ((storage.foldername(name))[2] = (( SELECT auth.uid() AS uid))::text)) OR is_supervisor_or_above(( SELECT auth.uid() AS uid))))"
+      },
+      {
         "cmd": "SELECT",
         "name": "personalization_images_owner_select",
         "permissive": "PERMISSIVE",
@@ -305713,7 +306959,7 @@
         ],
         "schema": "storage",
         "table": "objects",
-        "using": "((bucket_id = 'personalization-images'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+        "using": "((bucket_id = 'personalization-images'::text) AND pode_ler_arquivo_de_personalizacao(name))",
         "with_check": null
       },
       {
@@ -308960,6 +310206,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "category_copywriting_config",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Mapeia chave de categoria de sistema externo (ex.: nome vindo do n8n) para categories.id. Substitui o lookup por categories.bitrix_id no product-webhook.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "category_external_aliases",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -312855,6 +314116,21 @@
         "schema": "public"
       },
       {
+        "comment": "Parametros comerciais do orcamento (linha unica). Editado pelo Coordenador Comercial e administradores.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "quote_commercial_rules",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): So a funcao fn_save_quote_draft (baseline:43583) escreve; ela nao e chamada por src/, edges nem cron (grep fn_save_quote_draft em src e supabase/functions = 0). O rascunho do construtor funciona por outros caminhos: autosave local… || Anterior: Rascunhos de cotação por usuário, armazenados como JSONB antes de serem persistidos como registro definitivo em public.quotes.",
         "from_extension": false,
         "is_partition": false,
@@ -315933,6 +317209,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "category_copywriting_config",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER category_external_aliases_set_updated_at BEFORE UPDATE ON category_external_aliases FOR EACH ROW EXECUTE FUNCTION set_category_external_aliases_updated_at()",
+        "events": "UPDATE",
+        "function": "public.set_category_external_aliases_updated_at",
+        "level": "ROW",
+        "name": "category_external_aliases_set_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "category_external_aliases",
         "timing": "BEFORE"
       },
       {
@@ -319731,6 +321018,39 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_audit_quote_commercial_rules AFTER INSERT OR DELETE OR UPDATE ON quote_commercial_rules FOR EACH ROW EXECUTE FUNCTION fn_audit_row_change()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "public.fn_audit_row_change",
+        "level": "ROW",
+        "name": "trg_audit_quote_commercial_rules",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quote_commercial_rules",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_propagate_default_discount AFTER UPDATE OF default_discount_percent ON quote_commercial_rules FOR EACH ROW WHEN (old.default_discount_percent IS DISTINCT FROM new.default_discount_percent) EXECUTE FUNCTION fn_propagate_default_discount()",
+        "events": "UPDATE",
+        "function": "public.fn_propagate_default_discount",
+        "level": "ROW",
+        "name": "trg_propagate_default_discount",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quote_commercial_rules",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_quote_commercial_rules_stamp BEFORE UPDATE ON quote_commercial_rules FOR EACH ROW EXECUTE FUNCTION fn_quote_commercial_rules_stamp()",
+        "events": "UPDATE",
+        "function": "public.fn_quote_commercial_rules_stamp",
+        "level": "ROW",
+        "name": "trg_quote_commercial_rules_stamp",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quote_commercial_rules",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_qip_parent_immutable BEFORE INSERT OR DELETE OR UPDATE ON quote_item_personalizations FOR EACH ROW EXECUTE FUNCTION fn_quote_children_enforce_parent_immutability()",
         "events": "INSERT OR DELETE OR UPDATE",
         "function": "public.fn_quote_children_enforce_parent_immutability",
@@ -319769,6 +321089,17 @@
         "function": "public.fn_deferred_quote_discount_integrity",
         "level": "ROW",
         "name": "trg_quote_personalizations_discount_integrity_deferred",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quote_item_personalizations",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE CONSTRAINT TRIGGER trg_quotes_recalc_no_fim AFTER INSERT OR DELETE OR UPDATE ON quote_item_personalizations DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fn_quotes_recalc_no_fim()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "public.fn_quotes_recalc_no_fim",
+        "level": "ROW",
+        "name": "trg_quotes_recalc_no_fim",
         "schema": "public",
         "status": "enabled",
         "table": "quote_item_personalizations",
@@ -319857,6 +321188,17 @@
         "function": "public.fn_quotes_recalc_subtotal_from_items",
         "level": "ROW",
         "name": "trg_quotes_recalc_from_items",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quote_items",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE CONSTRAINT TRIGGER trg_quotes_recalc_no_fim AFTER INSERT OR DELETE OR UPDATE ON quote_items DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fn_quotes_recalc_no_fim()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "public.fn_quotes_recalc_no_fim",
+        "level": "ROW",
+        "name": "trg_quotes_recalc_no_fim",
         "schema": "public",
         "status": "enabled",
         "table": "quote_items",
@@ -319973,7 +321315,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_quotes_calc_real_values BEFORE INSERT OR UPDATE OF subtotal, discount_amount, negotiation_markup_percent ON quotes FOR EACH ROW EXECUTE FUNCTION fn_quotes_calc_real_values()",
+        "definition": "CREATE TRIGGER trg_quotes_calc_real_values BEFORE INSERT OR UPDATE OF subtotal, total, discount_percent, discount_amount, negotiation_markup_percent, real_discount_percent, real_subtotal, status, discount_approval_status ON quotes FOR EACH ROW EXECUTE FUNCTION fn_quotes_calc_real_values()",
         "events": "INSERT OR UPDATE",
         "function": "public.fn_quotes_calc_real_values",
         "level": "ROW",
@@ -320006,6 +321348,39 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_quotes_max_validity BEFORE INSERT OR UPDATE OF valid_until, status ON quotes FOR EACH ROW EXECUTE FUNCTION fn_quotes_max_validity()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.fn_quotes_max_validity",
+        "level": "ROW",
+        "name": "trg_quotes_max_validity",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE CONSTRAINT TRIGGER trg_quotes_min_order_insert AFTER INSERT ON quotes DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.status = 'sent'::text) EXECUTE FUNCTION fn_quotes_min_order()",
+        "events": "INSERT",
+        "function": "public.fn_quotes_min_order",
+        "level": "ROW",
+        "name": "trg_quotes_min_order_insert",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE CONSTRAINT TRIGGER trg_quotes_min_order_update AFTER UPDATE ON quotes DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.status = 'sent'::text AND (old.status IS DISTINCT FROM new.status OR old.subtotal IS DISTINCT FROM new.subtotal OR old.discount_percent IS DISTINCT FROM new.discount_percent OR old.discount_amount IS DISTINCT FROM new.discount_amount)) EXECUTE FUNCTION fn_quotes_min_order()",
+        "events": "UPDATE",
+        "function": "public.fn_quotes_min_order",
+        "level": "ROW",
+        "name": "trg_quotes_min_order_update",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trg_quotes_notify_champions AFTER UPDATE OF status ON quotes FOR EACH ROW EXECUTE FUNCTION fn_notify_champions_on_quote_status()",
         "events": "UPDATE",
         "function": "public.fn_notify_champions_on_quote_status",
@@ -320015,6 +321390,28 @@
         "status": "enabled",
         "table": "quotes",
         "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE CONSTRAINT TRIGGER trg_quotes_recalc_from_header AFTER UPDATE OF subtotal, total, discount_percent, discount_amount, negotiation_markup_percent, shipping_type, shipping_cost ON quotes DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (old.subtotal IS DISTINCT FROM new.subtotal OR old.total IS DISTINCT FROM new.total OR old.discount_percent IS DISTINCT FROM new.discount_percent OR old.discount_amount IS DISTINCT FROM new.discount_amount OR old.negotiation_markup_percent IS DISTINCT FROM new.negotiation_markup_percent OR old.shipping_type IS DISTINCT FROM new.shipping_type OR old.shipping_cost IS DISTINCT FROM new.shipping_cost) EXECUTE FUNCTION fn_quotes_recalc_from_header()",
+        "events": "UPDATE",
+        "function": "public.fn_quotes_recalc_from_header",
+        "level": "ROW",
+        "name": "trg_quotes_recalc_from_header",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_quotes_recalc_real_values BEFORE UPDATE ON quotes FOR EACH ROW EXECUTE FUNCTION fn_quotes_calc_real_values()",
+        "events": "UPDATE",
+        "function": "public.fn_quotes_calc_real_values",
+        "level": "ROW",
+        "name": "trg_quotes_recalc_real_values",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER trg_quotes_sync_seller BEFORE INSERT OR UPDATE ON quotes FOR EACH ROW EXECUTE FUNCTION fn_quotes_sync_seller()",
@@ -320308,6 +321705,17 @@
         "function": "public.fn_set_updated_at",
         "level": "ROW",
         "name": "trg_sdl_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "seller_discount_limits",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_seller_discount_limit_default BEFORE INSERT OR UPDATE ON seller_discount_limits FOR EACH ROW EXECUTE FUNCTION fn_seller_discount_limit_default()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.fn_seller_discount_limit_default",
+        "level": "ROW",
+        "name": "trg_seller_discount_limit_default",
         "schema": "public",
         "status": "enabled",
         "table": "seller_discount_limits",

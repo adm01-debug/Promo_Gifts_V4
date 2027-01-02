@@ -26,6 +26,8 @@
 | 6 | `sent_by` | `uuid` | não |  |  |  |
 | 7 | `sent_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 8 | `evento_id` | `uuid` | sim |  |  |  |
+| 9 | `cadencia_id` | `text` | sim |  |  | Cadencia de follow-up do Champions escolhida no envio; nulo = Champions aplica a padrao. |
+| 10 | `cadencia_nome` | `text` | sim |  |  |  |
 
 
 ## Constraints

@@ -3487,5 +3487,12 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270102145100 | [rotinas_internas_segunda_leva](migrations/20270102145100_rotinas_internas_segunda_leva.sql) | 6 |
 | 20270102150000 | [suppliers_leitura_por_coluna](migrations/20270102150000_suppliers_leitura_por_coluna.sql) | 1 |
 | 20270102151000 | [sem_link_publico_e_leitura_do_catalogo](migrations/20270102151000_sem_link_publico_e_leitura_do_catalogo.sql) | 40 |
+| 20270103100000 | [regras_comerciais_do_orcamento](migrations/20270103100000_regras_comerciais_do_orcamento.sql) | 48 |
+| 20270103110000 | [envio_orcamento_com_cadencia](migrations/20270103110000_envio_orcamento_com_cadencia.sql) | 7 |
+| 20270103121000 | [category_external_aliases](migrations/20270103121000_category_external_aliases.sql) | 17 |
+| 20270103130000 | [total_do_orcamento_linha_a_linha](migrations/20270103130000_total_do_orcamento_linha_a_linha.sql) | 32 |
 | 20270103140000 | [fn_custos_visiveis_fecha_para_logado](migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql) | 5 |
+| 20270103202000 | [acesso_usuario_leitura_do_time](migrations/20270103202000_acesso_usuario_leitura_do_time.sql) | 5 |
+| 20270103204000 | [auditoria_permissao_uma_vez_por_consulta](migrations/20270103204000_auditoria_permissao_uma_vez_por_consulta.sql) | 12 |
+| 20270103205800 | [leitura_de_arquivos_de_personalizacao](migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql) | 13 |
 | 20270104152000 | [prata_leitura_so_supervisor](migrations/20270104152000_prata_leitura_so_supervisor.sql) | 5 |

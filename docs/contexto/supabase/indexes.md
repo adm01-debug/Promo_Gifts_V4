@@ -249,6 +249,9 @@ Uso e tamanho em `stats.md`.
 | public.category_commemorative_dates | uq_category_commemorative | btree | category_id, commemorative_date_id | sim | sim |  |
 | public.category_copywriting_config | category_copywriting_config_pkey | btree | id | sim | sim |  |
 | public.category_copywriting_config | idx_category_copywriting_unique | btree | category_id | sim | sim |  |
+| public.category_external_aliases | category_external_aliases_category_id_idx | btree | category_id | não | sim |  |
+| public.category_external_aliases | category_external_aliases_pkey | btree | id | sim | sim |  |
+| public.category_external_aliases | category_external_aliases_unique | btree | source, external_key | sim | sim |  |
 | public.category_print_areas | category_print_areas_pkey | btree | id | sim | sim |  |
 | public.category_print_areas | uq_category_print_areas | btree | category_id, location_code | sim | sim |  |
 | public.category_target_audiences | category_target_audiences_pkey | btree | id | sim | sim |  |
@@ -1142,6 +1145,8 @@ Uso e tamanho em `stats.md`.
 | public.quote_comments | quote_comments_pkey | btree | id | sim | sim |  |
 | public.quote_comments | quote_comments_quote_created_id_idx | btree | quote_id, created_at, id | não | sim |  |
 | public.quote_comments | quote_comments_user_id_idx | btree | user_id | não | sim |  |
+| public.quote_commercial_rules | quote_commercial_rules_pkey | btree | id | sim | sim |  |
+| public.quote_commercial_rules | quote_commercial_rules_singleton_key | btree | singleton | sim | sim |  |
 | public.quote_drafts | quote_drafts_pkey | btree | id | sim | sim |  |
 | public.quote_history | idx_fk_quote_history_quote_id | btree | quote_id | não | sim |  |
 | public.quote_history | idx_quote_history_quote_id_ts | btree | quote_id, created_at | não | sim | `(quote_id IS NOT NULL)` |

@@ -21,12 +21,13 @@
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  |  |
 | 2 | `user_id` | `uuid` | não |  |  |  |
 | 3 | `max_discount_percent` | `numeric(5,2)` | não | `5.0` |  |  |
-| 4 | `approval_required_above` | `numeric(5,2)` | sim | `10.0` |  |  |
+| 4 | `approval_required_above` | `numeric(5,2)` | sim |  |  |  |
 | 5 | `notes` | `text` | sim |  |  |  |
 | 6 | `set_by` | `uuid` | sim |  |  |  |
 | 7 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 8 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 9 | `approval_required_above_amount` | `numeric(14,2)` | sim |  |  | Valor em reais de desconto a partir do qual o orcamento do vendedor exige aprovacao do coordenador. NULL = sem alcada por valor. |
+| 10 | `uses_default` | `boolean` | não | `false` |  | true = segue quote_commercial_rules.default_discount_percent; false = excecao deste vendedor. |
 
 
 ## Constraints
@@ -98,6 +99,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | trg_sdl_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |
+| trg_seller_discount_limit_default | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_seller_discount_limit_default |
 
 
 ## Grants

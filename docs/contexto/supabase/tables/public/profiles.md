@@ -59,6 +59,7 @@
 | public.markup_configurations | markup_configurations_created_by_fkey | created_by | NO ACTION |
 | public.price_history | price_history_changed_by_fkey | changed_by | NO ACTION |
 | public.product_novelties | fk_pn_created_by | created_by | SET NULL |
+| public.quote_commercial_rules | quote_commercial_rules_updated_by_fkey | updated_by | SET NULL |
 | public.quotes | quotes_assigned_to_fkey | assigned_to | SET NULL |
 | public.quotes | quotes_created_by_fkey | created_by | SET NULL |
 | public.quotes | quotes_seller_id_fkey | seller_id | NO ACTION |

@@ -97,7 +97,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((time_id IS NOT NULL) AND (time_id = ( SELECT x.time_id    FROM acesso_usuario x   WHERE ((x.user_id = auth.uid()) OR (x.auth_user_id = auth.uid()))  LIMIT 1)))` |
+| USING | `((time_id IS NOT NULL) AND (time_id = acesso_meu_time_id()))` |
 | WITH CHECK |  |
 
 ### `acesso_usuario_service_role`

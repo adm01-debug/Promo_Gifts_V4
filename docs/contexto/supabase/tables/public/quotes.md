@@ -85,6 +85,7 @@
 | 66 | `issuer_company_id` | `uuid` | sim |  |  | DD-133: empresa que vai faturar; sai no rodape da proposta. NULL = proposta sem CNPJ/razao social. |
 | 67 | `crm_deal_id` | `uuid` | sim |  |  | Negócio do CRM interno gerado pelo envio ao CRM (public.crm_deals.id). |
 | 68 | `crm_synced_at` | `timestamp with time zone` | sim |  |  | Última vez que o orçamento foi enviado ao CRM interno. |
+| 69 | `line_discount_amount` | `numeric(12,2)` | não | `0` |  | Desconto das linhas, com acrescimo, na conta que vira total. Conferido no fim da transacao. |
 
 
 ## Constraints
@@ -105,6 +106,9 @@
 | quotes_quote_number_key | UNIQUE | `UNIQUE (quote_number)` |  |  | sim |
 | quotes_seller_id_fkey | FOREIGN KEY | `FOREIGN KEY (seller_id) REFERENCES profiles(user_id)` | NO ACTION | NO ACTION | sim |
 | trg_quotes_discount_integrity_deferred | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
+| trg_quotes_min_order_insert | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
+| trg_quotes_min_order_update | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
+| trg_quotes_recalc_from_header | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
 | valid_discount_amount_nonnegative | CHECK | `CHECK (discount_amount IS NULL OR discount_amount >= 0::numeric)` |  |  | sim |
 | valid_discount_percent_range | CHECK | `CHECK (discount_percent IS NULL OR discount_percent >= 0::numeric AND discount_percent <= 100::numeric)` |  |  | sim |
 | valid_negotiation_markup_range | CHECK | `CHECK (negotiation_markup_percent IS NULL OR negotiation_markup_percent >= 0::numeric AND negotiation_markup_percent <= 50::numeric)` |  |  | sim |
@@ -215,7 +219,12 @@
 | trg_quotes_calc_real_values | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_calc_real_values |
 | trg_quotes_discount_integrity_deferred | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_deferred_quote_discount_integrity |
 | trg_quotes_immutability | BEFORE | UPDATE | ROW | enabled | public.fn_quotes_enforce_immutability |
+| trg_quotes_max_validity | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_max_validity |
+| trg_quotes_min_order_insert | AFTER | INSERT | ROW | enabled | public.fn_quotes_min_order |
+| trg_quotes_min_order_update | AFTER | UPDATE | ROW | enabled | public.fn_quotes_min_order |
 | trg_quotes_notify_champions | AFTER | UPDATE | ROW | enabled | public.fn_notify_champions_on_quote_status |
+| trg_quotes_recalc_from_header | AFTER | UPDATE | ROW | enabled | public.fn_quotes_recalc_from_header |
+| trg_quotes_recalc_real_values | BEFORE | UPDATE | ROW | enabled | public.fn_quotes_calc_real_values |
 | trg_quotes_sync_seller | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_sync_seller |
 | trg_quotes_validate_discount | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_validate_discount |
 | trg_quotes_validate_discount_amount | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_validate_discount_amount |

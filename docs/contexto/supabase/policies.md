@@ -106,18 +106,18 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.acesso_papeis | acesso_papeis_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.acesso_usuario | acesso_usuario_atualizar_proprio | UPDATE | PERMISSIVE | authenticated | `((user_id = auth.uid()) OR (auth_user_id = auth.uid()))` | `((user_id = auth.uid()) OR (auth_user_id = auth.uid()))` |
 | public.acesso_usuario | acesso_usuario_ler_proprio | SELECT | PERMISSIVE | authenticated | `((user_id = auth.uid()) OR (auth_user_id = auth.uid()))` |  |
-| public.acesso_usuario | acesso_usuario_ler_time | SELECT | PERMISSIVE | authenticated | `((time_id IS NOT NULL) AND (time_id = ( SELECT x.time_id    FROM acesso_usuario x   WHERE ((x.user_id = auth.uid()) OR (x.auth_user_id = auth.uid()))  LIMIT 1)))` |  |
+| public.acesso_usuario | acesso_usuario_ler_time | SELECT | PERMISSIVE | authenticated | `((time_id IS NOT NULL) AND (time_id = acesso_meu_time_id()))` |  |
 | public.acesso_usuario | acesso_usuario_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
-| public.admin_audit_log | Admins can view audit logs | SELECT | PERMISSIVE | authenticated | `((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))` |  |
+| public.admin_audit_log | Admins can view audit logs | SELECT | PERMISSIVE | authenticated | `(( SELECT (auth.jwt() ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))` |  |
 | public.admin_audit_log | Admins or above can insert audit entries | INSERT | PERMISSIVE | authenticated |  | `(is_admin_or_above(( SELECT auth.uid() AS uid)) AND (user_id = ( SELECT auth.uid() AS uid)))` |
-| public.admin_audit_log | Devs can read audit logs | SELECT | PERMISSIVE | authenticated | `can_view_audit_logs(( SELECT auth.uid() AS uid))` |  |
+| public.admin_audit_log | Devs can read audit logs | SELECT | PERMISSIVE | authenticated | `( SELECT can_view_audit_logs(auth.uid()) AS can_view_audit_logs)` |  |
 | public.admin_audit_log | admin_audit_log_insert_admin_v5 | INSERT | PERMISSIVE | authenticated |  | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |
 | public.admin_audit_log | admin_audit_log_insert_self | INSERT | PERMISSIVE | authenticated |  | `((auth.uid() = user_id) OR is_dev(auth.uid()))` |
 | public.admin_audit_log | admin_audit_log_insert_v3 | INSERT | PERMISSIVE | authenticated |  | `((auth.uid() = user_id) OR is_dev(auth.uid()))` |
-| public.admin_audit_log | admin_audit_log_read_admin_v5 | SELECT | PERMISSIVE | authenticated | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |  |
-| public.admin_audit_log | admin_audit_log_read_scoped | SELECT | PERMISSIVE | authenticated | `(is_admin_strict(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))` |  |
-| public.admin_audit_log | admin_audit_log_read_v3 | SELECT | PERMISSIVE | authenticated | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()) OR (auth.uid() = user_id))` |  |
-| public.admin_audit_log | admin_audit_log_select_self | SELECT | PERMISSIVE | authenticated | `(auth.uid() = user_id)` |  |
+| public.admin_audit_log | admin_audit_log_read_admin_v5 | SELECT | PERMISSIVE | authenticated | `(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev))` |  |
+| public.admin_audit_log | admin_audit_log_read_scoped | SELECT | PERMISSIVE | authenticated | `(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) AND (( SELECT is_dev(auth.uid()) AS is_dev) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))` |  |
+| public.admin_audit_log | admin_audit_log_read_v3 | SELECT | PERMISSIVE | authenticated | `(( SELECT is_admin_strict(auth.uid()) AS is_admin_strict) OR ( SELECT is_dev(auth.uid()) AS is_dev) OR (user_id = ( SELECT auth.uid() AS uid)))` |  |
+| public.admin_audit_log | admin_audit_log_select_self | SELECT | PERMISSIVE | authenticated | `(user_id = ( SELECT auth.uid() AS uid))` |  |
 | public.admin_settings | Admins can insert admin_settings | INSERT | PERMISSIVE | authenticated |  | `has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
 | public.admin_settings | Admins can update admin_settings | UPDATE | PERMISSIVE | authenticated | `has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` | `has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
 | public.admin_settings | Admins can view admin_settings | SELECT | PERMISSIVE | authenticated | `has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |  |
@@ -221,6 +221,9 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.category_copywriting_config | cat_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.category_copywriting_config | cat_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.category_copywriting_config | cat_dev_delete | DELETE | PERMISSIVE | authenticated | `is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
+| public.category_external_aliases | category_external_aliases_admin_write | ALL | PERMISSIVE | authenticated | `has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` | `has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
+| public.category_external_aliases | category_external_aliases_select_authenticated | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.category_external_aliases | category_external_aliases_write_service | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.category_print_areas | cpa_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 | public.category_print_areas | cpa_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT auth.uid() AS uid))` | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 | public.category_print_areas | cpa_all_service | ALL | PERMISSIVE | service_role | `true` | `true` |
@@ -871,6 +874,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.quote_comments | quote_comments_insert_own_visible_quote | INSERT | PERMISSIVE | authenticated |  | `((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM quotes q   WHERE (q.id = quote_comments.quote_id))))` |
 | public.quote_comments | quote_comments_select_visible_quote | SELECT | PERMISSIVE | authenticated | `((( SELECT auth.uid() AS uid) IS NOT NULL) AND (EXISTS ( SELECT 1    FROM quotes q   WHERE (q.id = quote_comments.quote_id))))` |  |
 | public.quote_comments | quote_comments_update_own_visible_quote | UPDATE | PERMISSIVE | authenticated | `((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM quotes q   WHERE (q.id = quote_comments.quote_id))))` | `((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM quotes q   WHERE (q.id = quote_comments.quote_id))))` |
+| public.quote_commercial_rules | quote_commercial_rules_select | SELECT | PERMISSIVE | authenticated | `(( SELECT auth.uid() AS uid) IS NOT NULL)` |  |
+| public.quote_commercial_rules | quote_commercial_rules_update | UPDATE | PERMISSIVE | authenticated | `is_coord_or_above(( SELECT auth.uid() AS uid))` | `is_coord_or_above(( SELECT auth.uid() AS uid))` |
 | public.quote_drafts | Users can manage own drafts | ALL | PERMISSIVE | public | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |  |
 | public.quote_history | Sellers and coord create quote_history | INSERT | PERMISSIVE | authenticated |  | `((user_id = ( SELECT auth.uid() AS uid)) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM quotes q   WHERE ((q.id = quote_history.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)) OR (q.assigned_to = ( SELECT auth.uid() AS uid))))))))` |
 | public.quote_history | Sellers and coord view quote_history | SELECT | PERMISSIVE | authenticated | `(is_coord_or_above(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM quotes q   WHERE ((q.id = quote_history.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)) OR (q.assigned_to = ( SELECT auth.uid() AS uid)))))))` |  |
@@ -1244,8 +1249,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.workspace_notifications | Users can update own notifications | UPDATE | PERMISSIVE | public | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
 | public.xbz_gallery_staging | admin_read_xbz_gallery_staging | SELECT | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
 | public.xbz_upload_mapping | admin_read_xbz_upload_mapping | SELECT | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
-| storage.objects | Acesso de inserção para usuários autenticados em personaliza | INSERT | PERMISSIVE | authenticated |  | `(bucket_id = 'personalization-images'::text)` |
-| storage.objects | Acesso de leitura para usuários autenticados em personalizatio | SELECT | PERMISSIVE | authenticated | `(bucket_id = 'personalization-images'::text)` |  |
 | storage.objects | Admins can delete component media | DELETE | PERMISSIVE | public | `((bucket_id = 'component-media'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | Admins can delete personalization images | DELETE | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | Admins can delete videos | DELETE | PERMISSIVE | public | `((bucket_id = 'product-videos'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
@@ -1258,9 +1261,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | storage.objects | Authenticated direct read supplier-logos | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'supplier-logos'::text) AND (name IS NOT NULL) AND (length(name) > 0))` |  |
 | storage.objects | Authenticated users can delete own personalization images | DELETE | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND (owner = ( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | Authenticated users can update own personalization images | UPDATE | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND (owner = ( SELECT auth.uid() AS uid)))` | `((bucket_id = 'personalization-images'::text) AND (owner = ( SELECT auth.uid() AS uid)))` |
-| storage.objects | Authenticated users can upload personalization images | INSERT | PERMISSIVE | authenticated |  | `(bucket_id = 'personalization-images'::text)` |
 | storage.objects | Authenticated users can view mockup assets | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'mockup-assets'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |  |
-| storage.objects | Authenticated users can view personalization images | SELECT | PERMISSIVE | authenticated | `(bucket_id = 'personalization-images'::text)` |  |
 | storage.objects | Authenticated users can view signatures | SELECT | PERMISSIVE | authenticated | `(bucket_id = 'signatures'::text)` |  |
 | storage.objects | Only admins can delete supplier logos | DELETE | PERMISSIVE | public | `((bucket_id = 'supplier-logos'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | Only admins can manage supplier logos | ALL | PERMISSIVE | authenticated | `((bucket_id = 'supplier-logos'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` | `((bucket_id = 'supplier-logos'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |
@@ -1291,7 +1292,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | storage.objects | avatars_owner_select | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'avatars'::text) AND (((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR is_supervisor_or_above(( SELECT auth.uid() AS uid))))` |  |
 | storage.objects | avatars_select_authenticated | SELECT | PERMISSIVE | authenticated | `(bucket_id = 'avatars'::text)` |  |
 | storage.objects | mockup_assets_owner_select | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'mockup-assets'::text) AND (((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
-| storage.objects | personalization_images_owner_select | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |  |
+| storage.objects | personalization_images_owner_insert | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'personalization-images'::text) AND (((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR (((storage.foldername(name))[1] = 'verified'::text) AND ((storage.foldername(name))[2] = (( SELECT auth.uid() AS uid))::text)) OR is_supervisor_or_above(( SELECT auth.uid() AS uid))))` |
+| storage.objects | personalization_images_owner_select | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND pode_ler_arquivo_de_personalizacao(name))` |  |
 | storage.objects | personalization_images_staff_select | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | quarantine_delete_admin | DELETE | PERMISSIVE | authenticated | `((bucket_id = 'quarantine'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | quarantine_insert_service | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'quarantine'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |
