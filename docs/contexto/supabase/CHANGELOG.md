@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 18:19 UTC
+
+- **functions** alterado (2): `public.fn_get_customization_price(p_area_id uuid, p_quantidade integer, p_num_cores integer, p_largura_cm numeric, p_altura_cm numeric, p_num_pontos integer)`, `public.is_supervisor_or_above(_user_id uuid)`
+
 ## 2027-01-02 15:15 UTC
 
 - **grants** alterado (1): `public.quotes:authenticated`

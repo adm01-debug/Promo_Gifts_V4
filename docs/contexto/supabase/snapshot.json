@@ -184865,9 +184865,13 @@
             {
               "file": "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270108100000_ajuste_de_permissao_de_leitura.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "public.fn_health_check_gravacao",
@@ -218702,7 +218706,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 72,
+          "code_total_files": 73,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
