@@ -14,6 +14,7 @@ import {
   formatStock,
   stockColor,
 } from './variant-grid/VariantGridHelpers';
+import { formatProductPrice } from '@/lib/format';
 
 export interface VariantGridItem {
   id: string;
@@ -409,7 +410,7 @@ export function VariantGridMatrix({
                               )}
                               {typeof variant.price === 'number' && (
                                 <p className="font-medium text-primary">
-                                  R$ {variant.price.toFixed(2)}
+                                  {formatProductPrice(variant.price)}
                                 </p>
                               )}
                               <p className={stockColor(stock)}>

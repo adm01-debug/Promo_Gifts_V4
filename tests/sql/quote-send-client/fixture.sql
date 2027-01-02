@@ -33,4 +33,7 @@ select ('00000000-0000-0000-0000-00000000c00' || n)::uuid, n || '/26', '00000000
        case when n <> 5 then '00000000-0000-0000-0000-00000000e001'::uuid end,
        '00000000-0000-0000-0000-000000000001', st, tot, current_date + dias
   from (values (1, 'pending', 1234.50, 7), (2, 'draft', 100, 7), (3, 'pending', 100, -3),
-               (4, 'pending', 1, 7), (5, 'viewed', 100, 7)) v(n, st, tot, dias);
+               (4, 'pending', 1, 7), (5, 'viewed', 100, 7), (6, 'pending', 100, 7)) v(n, st, tot, dias);
+-- o 6 tem empresa e nao tem contato; os outros tem os dois
+update public.quotes set contact_id = '00000000-0000-0000-0000-00000000d001'
+ where id <> '00000000-0000-0000-0000-00000000c006';

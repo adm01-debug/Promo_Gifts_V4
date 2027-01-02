@@ -14,10 +14,9 @@ import {
   addCompanyAddressFilterSelect,
   buildSellerScopedSelect,
   CRM_TABLES,
-  hasMutationTarget,
   INTERNAL_ADDRESS_ALIAS,
+  isCrmReadOperation,
   isCrmTable,
-  isRestrictedWriteRole,
   isSellerScopedRole,
   isTransientCrmFailure,
   mapPostgrestErrorStatus,
@@ -225,97 +224,7 @@ function buildDiagSnapshot() {
 
 const ALLOWED_TABLES: readonly string[] = CRM_TABLES;
 
-const VENDOR_WRITE_TABLES: string[] = [];
 const OPTIONAL_QUOTE_TABLES = new Set<string>();
-
-export function toRecord(value: unknown): Record<string, unknown> | null {
-  if (value === null || value === undefined) return null;
-  if (typeof value !== "object") return null;
-  if (Array.isArray(value)) return null;
-  const maybeErr = value as { error?: unknown; message?: unknown };
-  if (maybeErr.error === true && typeof maybeErr.message === "string") return null;
-  return value as Record<string, unknown>;
-}
-
-export function firstRowAsRecord(result: unknown): Record<string, unknown> | null {
-  if (!Array.isArray(result) || result.length === 0) return null;
-  return toRecord(result[0]);
-}
-
-export type InsertResultShape = "rows" | "empty-array" | "null" | "generic-string-error" | "single-object" | "primitive" | "unknown";
-
-export interface InsertResultDiagnostic {
-  shape: InsertResultShape;
-  rowCount: number;
-  preview: string;
-  errorMessage?: string;
-}
-
-const PREVIEW_MAX = 400;
-
-function previewValue(value: unknown): string {
-  try {
-    const json = JSON.stringify(value);
-    if (!json) return String(value);
-    return json.length > PREVIEW_MAX ? `${json.slice(0, PREVIEW_MAX)}...` : json;
-  } catch {
-    return String(value);
-  }
-}
-
-export function inspectInsertResult(value: unknown): InsertResultDiagnostic {
-  if (value === null) return { shape: "null", rowCount: 0, preview: "null" };
-  if (value === undefined) return { shape: "null", rowCount: 0, preview: "undefined" };
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) return { shape: "empty-array", rowCount: 0, preview: "[]" };
-    const first = value[0];
-    if (first && typeof first === "object" && !Array.isArray(first)) {
-      const maybeErr = first as { error?: unknown; message?: unknown };
-      if (maybeErr.error === true && typeof maybeErr.message === "string") {
-        return { shape: "generic-string-error", rowCount: value.length, preview: previewValue(value), errorMessage: maybeErr.message };
-      }
-      return { shape: "rows", rowCount: value.length, preview: previewValue(value) };
-    }
-    return { shape: "unknown", rowCount: value.length, preview: previewValue(value) };
-  }
-
-  if (typeof value === "object") {
-    const maybeErr = value as { error?: unknown; message?: unknown };
-    if (maybeErr.error === true && typeof maybeErr.message === "string") {
-      return { shape: "generic-string-error", rowCount: 0, preview: previewValue(value), errorMessage: maybeErr.message };
-    }
-    return { shape: "single-object", rowCount: 1, preview: previewValue(value) };
-  }
-
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    return { shape: "primitive", rowCount: 0, preview: previewValue(value) };
-  }
-  return { shape: "unknown", rowCount: 0, preview: previewValue(value) };
-}
-
-export function logInsertResultIfAnomalous(
-  context: { callSite: string; table: string; operation: "insert" | "update"; returning?: string },
-  diagnostic: InsertResultDiagnostic,
-): boolean {
-  if (diagnostic.shape === "rows") return false;
-  const payload = {
-    event: "result-shape-anomaly",
-    callSite: context.callSite,
-    operation: context.operation,
-    table: context.table,
-    returning: context.returning ?? "*",
-    shape: diagnostic.shape,
-    rowCount: diagnostic.rowCount,
-    errorMessage: diagnostic.errorMessage,
-  };
-  console.error(
-    `[crm-db-bridge] result-shape-anomaly op=${context.operation} table=${context.table} shape=${diagnostic.shape}` +
-      (diagnostic.errorMessage ? ` message="${diagnostic.errorMessage}"` : "") +
-      ` -> ${JSON.stringify(payload)}`,
-  );
-  return true;
-}
 
 interface CrmQuery {
   table: string;
@@ -328,8 +237,6 @@ interface CrmQuery {
   offset?: number;
   search?: { column: string; term: string };
   relations?: string;
-  data?: Record<string, unknown> | Record<string, unknown>[];
-  returning?: string;
   queries?: BatchQuery[];
 }
 
@@ -598,38 +505,6 @@ function createOptionalSelectFallback(table: string, isSingleRecord = false): Re
   return jsonResponse({ data: isSingleRecord ? null : [], count: 0, unavailable: true, warning });
 }
 
-function createOptionalWriteError(table: string): Response {
-  const error = getOptionalTableMessage(table);
-  console.warn(`[crm-db-bridge] ${error} - bloqueando operacao de escrita.`);
-  return jsonResponse({ error }, 503);
-}
-
-async function generateQuoteNumber(crm: SupabaseClient, data: Record<string, unknown> | Record<string, unknown>[]): Promise<void> {
-  const now = new Date();
-  const yearShort = String(now.getFullYear()).slice(-2);
-
-  const { data: lastQuotes } = await crm
-    .from("quotes").select("quote_number")
-    .ilike("quote_number", `%/${yearShort}`)
-    .order("quote_number", { ascending: false }).limit(50);
-
-  let maxNum = 10000;
-  if (lastQuotes?.length) {
-    for (const row of lastQuotes) {
-      const parsed = parseInt((row.quote_number || "").replace(/\s+/g, "").split("/")[0] || "0", 10);
-      if (!isNaN(parsed) && parsed > maxNum) maxNum = parsed;
-    }
-  }
-
-  const generatedNumber = `${maxNum + 1}/${yearShort}`;
-  const rows = Array.isArray(data) ? data : [data];
-  for (const row of rows) {
-    if (!row.quote_number || row.quote_number === "") {
-      row.quote_number = generatedNumber;
-    }
-  }
-}
-
 async function handleBatch(
   crm: SupabaseClient,
   queries: BatchQuery[],
@@ -704,79 +579,6 @@ async function handleBatch(
     responseStatus,
     hasTransientFailure ? { "X-CRM-Transient-Failure": "1" } : {},
   );
-}
-
-async function handleInsert(crm: SupabaseClient, body: CrmQuery): Promise<Response> {
-  const { table, data, returning } = body;
-  if (!data) return jsonResponse({ error: "Insert requires 'data' field" }, 400);
-
-  if (table === "quotes") await generateQuoteNumber(crm, data);
-
-  const { data: result, error, status } = await crm.from(table).insert(data as any).select(returning || "*");
-
-  if (!error) {
-    const diag = inspectInsertResult(result);
-    logInsertResultIfAnomalous({ callSite: "handleInsert", table, operation: "insert", returning: returning || "*" }, diag);
-  }
-
-  if (!error && table === "quotes") {
-    const insertedRow = firstRowAsRecord(result);
-    if (insertedRow) {
-      const sourceRow = Array.isArray(data) ? toRecord(data[0]) : toRecord(data);
-      const targetNumber = sourceRow?.quote_number;
-      if (targetNumber && targetNumber !== "" && insertedRow.quote_number !== targetNumber) {
-        await crm.from("quotes").update({ quote_number: targetNumber }).eq("id", insertedRow.id as string);
-        insertedRow.quote_number = targetNumber;
-      }
-    }
-  }
-
-  if (error) {
-    if (isOptionalQuoteTable(table) && isMissingTableError(error, table)) return createOptionalWriteError(table);
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] CRM insert error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
-  }
-  return jsonResponse({ data: result, count: result?.length || 0 });
-}
-
-async function handleUpdate(crm: SupabaseClient, body: CrmQuery): Promise<Response> {
-  const { table, id, filters, data, returning } = body;
-  if (!data) return jsonResponse({ error: "Update requires 'data' field" }, 400);
-  if (!hasMutationTarget(id, filters)) {
-    return jsonResponse({ error: "Update requires non-empty 'id' or 'filters' to prevent mass update" }, 400);
-  }
-
-  let query = crm.from(table).update(data as any);
-  if (id) { query = query.eq("id", id); }
-  else if (filters) { query = applyFilters(query, filters); }
-
-  const { data: result, error, status } = await query.select(returning || "*");
-  if (!error) {
-    const diag = inspectInsertResult(result);
-    logInsertResultIfAnomalous({ callSite: "handleUpdate", table, operation: "update", returning: returning || "*" }, diag);
-  }
-  if (error) {
-    if (isOptionalQuoteTable(table) && isMissingTableError(error, table)) return createOptionalWriteError(table);
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] CRM update error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
-  }
-  return jsonResponse({ data: result, count: result?.length || 0 });
-}
-
-async function handleDelete(crm: SupabaseClient, body: CrmQuery): Promise<Response> {
-  const { table, id, filters } = body;
-  if (!hasMutationTarget(id, filters)) {
-    return jsonResponse({ error: "Delete requires non-empty 'id' or 'filters' to prevent mass deletion" }, 400);
-  }
-  let query = crm.from(table).delete();
-
-  if (id) { query = query.eq("id", id); }
-  else if (filters) { query = applyFilters(query, filters); }
-
-  const { error, status } = await query;
-  if (error) {
-    if (isOptionalQuoteTable(table) && isMissingTableError(error, table)) return createOptionalWriteError(table);
-    return safeErrorResponse(error, { logLabel: "[crm-db-bridge] CRM delete error", publicMessage: "db_error", status: mapPostgrestErrorStatus(error, status) });
-  }
-  return jsonResponse({ data: null, success: true });
 }
 
 async function handleSelect(crm: SupabaseClient, body: CrmQuery, sellerId?: number, userRole?: string): Promise<Response> {
@@ -997,8 +799,6 @@ Deno.serve((req) => {
       offset: z.number().int().min(0).optional(),
       search: CrmSearchSchema.optional(),
       relations: z.string().max(2000).optional(),
-      data: z.union([z.record(z.unknown()), z.array(z.record(z.unknown()))]).optional(),
-      returning: z.string().max(2000).optional(),
       queries: z.array(BatchQuerySchema).max(10).optional(),
     });
 
@@ -1011,18 +811,12 @@ Deno.serve((req) => {
     const body = parsed.data as CrmQuery;
     const { operation, table } = body;
 
-    const sellerScoped = isSellerScopedRole(auth.userRole);
-    const restrictedWriter = isRestrictedWriteRole(auth.userRole);
-    const mutatingOperation = ["insert", "update", "delete"].includes(operation);
-    if (mutatingOperation && restrictedWriter) {
-      if (!VENDOR_WRITE_TABLES.includes(table)) {
-        return jsonResponse({ error: "Permissao insuficiente para modificar esta tabela" }, 403);
-      }
-    }
-    if (mutatingOperation && auth.aal !== "aal2") {
-      return jsonResponse({ error: "aal2_required", message: "MFA assurance level 2 is required" }, 403);
+    // GUARD (E696): o cadastro é do Singu. A ponte só lê; recusa antes de qualquer consulta ao CRM.
+    if (!isCrmReadOperation(operation)) {
+      return jsonResponse({ error: "crm_read_only", message: "O cadastro é alterado somente no Singu." }, 403);
     }
 
+    const sellerScoped = isSellerScopedRole(auth.userRole);
     // E083: validar ALLOWED_TABLES ANTES do dispatch de batch (ponto único de decisão)
     if (operation !== "batch" && !ALLOWED_TABLES.includes(table)) {
       return jsonResponse({ error: `Table '${table}' is not allowed. Allowed: ${ALLOWED_TABLES.join(", ")}` }, 400);
@@ -1052,9 +846,6 @@ Deno.serve((req) => {
     let response: Response;
     switch (operation) {
       case "batch": response = await handleBatch(crm, body.queries || [], crmSellerId, auth.userRole); break;
-      case "insert": response = await handleInsert(crm, body); break;
-      case "update": response = await handleUpdate(crm, body); break;
-      case "delete": response = await handleDelete(crm, body); break;
       // E081: propagar vendedor CRM e role para owner scoping de SELECT/SEARCH.
       case "select": response = await handleSelect(crm, body, crmSellerId, auth.userRole); break;
       case "search": response = await handleSearch(crm, body, crmSellerId, auth.userRole); break;

@@ -120,11 +120,7 @@ export function PromoFlixPlayer({
   } = usePromoFlixPlayer({ src, isHls, autoPlay, onUnrecoverableError, productName, title });
 
   const volumeIcon =
-    isMuted || volume === 0 ? (
-      <VolumeX className="h-5 w-5" />
-    ) : (
-      <Volume2 className="h-5 w-5" />
-    );
+    isMuted || volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />;
 
   return (
     <div
@@ -288,6 +284,13 @@ export function PromoFlixPlayer({
               </button>
             </div>
             <div className="flex-1 space-y-6 overflow-y-auto pr-2">
+              <p
+                role="note"
+                className="rounded-md border border-yellow-400/40 bg-yellow-400/10 p-2 text-xs text-yellow-200"
+              >
+                Demonstração: pontos, materiais e precisão são simulados, não são a análise deste
+                produto.
+              </p>
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase tracking-widest text-white/40">
                   Produto em Foco
@@ -342,7 +345,8 @@ export function PromoFlixPlayer({
                 </div>
               )}
             </div>
-            <div className="border-t border-white/10 pt-6">
+            {/* Oculto até existir a ação "Ver Detalhes Técnicos". */}
+            <div hidden className="border-t border-white/10 pt-6">
               <Button
                 variant="outline"
                 size="sm"
@@ -413,7 +417,7 @@ export function PromoFlixPlayer({
             <div className="flex items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3 py-1.5 shadow-lg shadow-primary/20 backdrop-blur-md">
               <Zap className="h-3.5 w-3.5 animate-pulse fill-primary/40 text-primary" />
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white">
-                Modo Raio-X
+                Modo Raio-X · demonstração simulada
               </span>
             </div>
           </div>

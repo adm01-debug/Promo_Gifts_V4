@@ -1,4 +1,4 @@
-/** Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */
+/** Parâmetros gerais do orçamento: desconto padrão, pedido mínimo e validade. */
 import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,7 +14,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { type MinOrderMode, useCommercialRules } from '@/hooks/quotes/useCommercialRules';
+import {
+  MAX_VALIDITY_DAYS,
+  MIN_VALIDITY_DAYS,
+  type MinOrderMode,
+  useCommercialRules,
+} from '@/hooks/quotes/useCommercialRules';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
 export function CommercialRulesCard() {
@@ -23,20 +28,29 @@ export function CommercialRulesCard() {
   const [percent, setPercent] = useState('');
   const [minValue, setMinValue] = useState('');
   const [mode, setMode] = useState<MinOrderMode>('avisar');
+  const [days, setDays] = useState('');
 
   useEffect(() => {
     if (!saved) return;
     setPercent(String(saved.defaultDiscountPercent));
     setMinValue(String(saved.minOrderValue));
     setMode(saved.minOrderMode);
+    setDays(String(saved.validityDays ?? ''));
   }, [saved]);
 
   const next = {
     defaultDiscountPercent: Number(percent),
     minOrderValue: Number(minValue),
     minOrderMode: mode,
+    ...(saved?.validityDays !== undefined ? { validityDays: Number(days) } : {}),
   };
+  const validDays =
+    next.validityDays === undefined ||
+    (Number.isInteger(next.validityDays) &&
+      next.validityDays >= MIN_VALIDITY_DAYS &&
+      next.validityDays <= MAX_VALIDITY_DAYS);
   const valid =
+    validDays &&
     percent.trim() !== '' &&
     minValue.trim() !== '' &&
     next.defaultDiscountPercent >= 0 &&
@@ -46,15 +60,16 @@ export function CommercialRulesCard() {
     !!saved &&
     (next.defaultDiscountPercent !== saved.defaultDiscountPercent ||
       next.minOrderValue !== saved.minOrderValue ||
-      next.minOrderMode !== saved.minOrderMode);
+      next.minOrderMode !== saved.minOrderMode ||
+      next.validityDays !== saved.validityDays);
 
   return (
     <Card data-testid="commercial-rules-card">
       <CardHeader>
         <CardTitle className="text-base">Regras gerais do orçamento</CardTitle>
         <CardDescription>
-          O desconto padrão vale para todo vendedor sem exceção própria. A validade da proposta é de
-          7 dias; o vendedor pode reduzir, nunca aumentar.
+          O desconto padrão vale para todo vendedor sem exceção própria. Na validade da proposta, o
+          vendedor pode reduzir o prazo, nunca aumentar.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -115,6 +130,21 @@ export function CommercialRulesCard() {
                 </SelectContent>
               </Select>
             </div>
+            {saved?.validityDays !== undefined && (
+              <div className="space-y-1.5">
+                <Label htmlFor="rules-validity-days">Validade da proposta (dias)</Label>
+                <Input
+                  id="rules-validity-days"
+                  type="number"
+                  min={MIN_VALIDITY_DAYS}
+                  max={MAX_VALIDITY_DAYS}
+                  step={1}
+                  className="w-32"
+                  value={days}
+                  onChange={(e) => setDays(e.target.value)}
+                />
+              </div>
+            )}
             <Button
               disabled={!dirty || !valid || save.isPending}
               onClick={() =>
