@@ -52,6 +52,7 @@ BEGIN
     ASSERT (pr#>>'{markup,custo_setup_tabela}')::numeric = 50, 'custo de setup';
     ASSERT (pr#>>'{faixa,preco}')::numeric = 3, 'preco da faixa';
     ASSERT (op->>'custo_setup')::numeric = 50, 'setup nas opcoes';
+    ASSERT (pr#>>'{markup,markup_pct}')::numeric = 100 AND (op->>'markup_percent')::numeric = 100, 'percentual';
   ELSE
     ASSERT inv#>>'{inventory,total_value}' IS NULL AND inv#>>'{inventory,note}' IS NULL, 'valor do estoque veio';
     ASSERT dis->>'cost_price' IS NULL, 'custo do descontinuado veio';
@@ -59,6 +60,7 @@ BEGIN
     ASSERT pr#>>'{markup,custo_setup_tabela}' IS NULL, 'custo de setup veio';
     ASSERT pr#>>'{faixa,preco}' IS NULL, 'preco da faixa veio';
     ASSERT op->>'custo_setup' IS NULL, 'setup nas opcoes veio';
+    ASSERT pr#>>'{markup,markup_pct}' IS NULL AND op->>'markup_percent' IS NULL, 'percentual veio';
   END IF;
   RETURN 'ok ' || p_sub;
 END $$;

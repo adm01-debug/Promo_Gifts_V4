@@ -450,7 +450,7 @@ BEGIN
       'cobra_termo',        v_cobra_termo
     ),
     'markup', jsonb_build_object(
-      'markup_pct',        v_markup_pct,
+      'markup_pct',        CASE WHEN v_ve_custo THEN v_markup_pct END,
       'preco_min_unit',    v_preco_min_unit,
       'custo_unitario',    CASE WHEN v_ve_custo THEN ROUND(v_preco_base, 4) END,
       'custo_setup_tabela',CASE WHEN v_ve_custo THEN v_setup_total END
@@ -517,7 +517,7 @@ BEGIN
                   AND f.altura_min IS NOT NULL
               ),
               -- NOVO: markup e preço mínimo para estimativa frontend
-              'markup_percent',        COALESCE(t.markup_percent, 115),
+              'markup_percent',        CASE WHEN v_ve_custo THEN COALESCE(t.markup_percent, 115) END,
               'preco_minimo_unitario', COALESCE(t.preco_minimo_unitario, 0),
               -- Tabela de preço desligada: a técnica aparece, mas sem preço
               -- ("Gravação a confirmar com a produção").
