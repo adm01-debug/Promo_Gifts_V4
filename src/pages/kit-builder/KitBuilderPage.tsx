@@ -83,7 +83,8 @@ export default function KitBuilderPage() {
   );
 
   const handleExportPDF = (freightPlan?: FreightPlan | null) => {
-    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, freightPlan });
+    const { kitState, kitQuantity, quoteClient: cliente } = state;
+    exportKitPdf({ kitState, kitQuantity, freightPlan, cliente });
   };
 
   // Restore unsaved edits from beforeunload backup once hydration finishes.
