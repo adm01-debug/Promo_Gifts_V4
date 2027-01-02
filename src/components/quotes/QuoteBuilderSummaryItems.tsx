@@ -279,8 +279,7 @@ export function QuoteBuilderSummaryItems({
                                           const snapshot = items[idx];
                                           const removedIndex = idx;
                                           removeItem(idx);
-                                          if (activeItemIndex === idx)
-                                            setActiveItemIndex(null);
+                                          if (activeItemIndex === idx) setActiveItemIndex(null);
                                           else if (
                                             activeItemIndex !== null &&
                                             activeItemIndex > idx
@@ -347,10 +346,7 @@ export function QuoteBuilderSummaryItems({
                                   </span>
                                 </div>
                                 {(item.price_updated_at || item.price_confirmed_at) && (
-                                  <div
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="pt-0.5"
-                                  >
+                                  <div onClick={(e) => e.stopPropagation()} className="pt-0.5">
                                     <PriceFreshnessBadge
                                       priceUpdatedAt={item.price_updated_at}
                                       thresholdDays={item.price_freshness_threshold_days}
@@ -360,12 +356,9 @@ export function QuoteBuilderSummaryItems({
                                         confirmItemPrice
                                           ? () => {
                                               confirmItemPrice(idx);
-                                              toast.success(
-                                                'Preço confirmado com fornecedor',
-                                                {
-                                                  description: item.product_name,
-                                                },
-                                              );
+                                              toast.success('Preço confirmado com fornecedor', {
+                                                description: item.product_name,
+                                              });
                                             }
                                           : undefined
                                       }

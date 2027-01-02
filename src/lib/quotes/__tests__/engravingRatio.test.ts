@@ -2,12 +2,12 @@ import { describe, it, expect } from 'vitest';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { isEngravingAboveLimit } from '../engravingRatio';
 
-const item = (unit_price: number, gravacoes: number[], over: Partial<QuoteItem> = {}): QuoteItem =>
+const item = (preco: number, gravacoes: number[], over: Partial<QuoteItem> = {}): QuoteItem =>
   ({
     product_name: 'Caneca',
     quantity: 1,
-    unit_price,
-    personalizations: gravacoes.map((total_cost) => ({ total_cost })),
+    unit_price: preco,
+    personalizations: gravacoes.map((valor) => ({ total_cost: valor })),
     ...over,
   }) as QuoteItem;
 
