@@ -25,7 +25,8 @@ export type CrmOrderBy = string | { column: string; ascending?: boolean };
 
 export interface CrmQuery {
   table: string;
-  operation: 'delete' | 'insert' | 'search' | 'select' | 'update';
+  /** O cadastro é do Singu: a ponte só lê. */
+  operation: 'search' | 'select';
   id?: string;
   filters?: Record<string, unknown>;
   select?: string;
@@ -35,8 +36,6 @@ export interface CrmQuery {
   offset?: number;
   search?: { column: string; term: string };
   relations?: string;
-  data?: Record<string, unknown> | Record<string, unknown>[];
-  returning?: string;
 }
 
 export interface CrmResponse<T> {
@@ -435,10 +434,6 @@ function isStatementTimeout(msg: string, status = 0): boolean {
  * um timeout o caller precisa tratar o resultado como indeterminado, nunca como
  * sucesso com retorno vazio.
  */
-function canDegradeCrmRead(operation: CrmQuery['operation']): boolean {
-  return operation === 'select' || operation === 'search';
-}
-
 /**
  * Padroes que indicam erros DEFINITIVOS — nunca fazer retry.
  */
@@ -573,8 +568,6 @@ export async function invokeCrmDb<T>(query: CrmQuery): Promise<CrmResponse<T>> {
       const status = extractCrmErrorStatus(error);
 
       // statement_timeout em leitura degrada graciosamente (evita blank screen).
-      // Em escrita, o resultado é indeterminado e deve rejeitar: retornar []
-      // faria insert/update/delete parecerem concluídos sem confirmação.
       if (isStatementTimeout(msg, status)) {
         record(false, null, msg);
         logger.warn('[CRM-DB] statement_timeout', {
@@ -583,15 +576,12 @@ export async function invokeCrmDb<T>(query: CrmQuery): Promise<CrmResponse<T>> {
           operation: query.operation,
           message: safeCrmLogMessage(msg),
         });
-        if (canDegradeCrmRead(query.operation)) {
-          return {
-            data: [],
-            count: 0,
-            stale: true,
-            error: 'statement_timeout',
-          } as unknown as CrmResponse<T>;
-        }
-        throw crmOperationError('CRM DB write outcome indeterminate', msg, error);
+        return {
+          data: [],
+          count: 0,
+          stale: true,
+          error: 'statement_timeout',
+        } as unknown as CrmResponse<T>;
       }
 
       // Rate-limit: ativa circuit breaker (que drena a fila) e nao faz retry
@@ -705,84 +695,4 @@ export async function searchCrm<T>(
     ...options,
   });
   return result.data || [];
-}
-
-/**
- * INSERT no CRM
- */
-export async function insertCrm<T>(
-  table: string,
-  data: Record<string, unknown> | Record<string, unknown>[],
-  returning?: string,
-): Promise<T[]> {
-  const result = await invokeCrmDb<T[]>({
-    table,
-    operation: 'insert',
-    data,
-    returning,
-  });
-  return result.data || [];
-}
-
-/**
- * UPDATE no CRM
- */
-export async function updateCrm<T>(
-  table: string,
-  id: string,
-  data: Record<string, unknown>,
-  returning?: string,
-): Promise<T[]> {
-  const result = await invokeCrmDb<T[]>({
-    table,
-    operation: 'update',
-    id,
-    data,
-    returning,
-  });
-  return result.data || [];
-}
-
-/**
- * UPDATE no CRM com filtros
- */
-export async function updateCrmByFilter<T>(
-  table: string,
-  filters: Record<string, unknown>,
-  data: Record<string, unknown>,
-  returning?: string,
-): Promise<T[]> {
-  const result = await invokeCrmDb<T[]>({
-    table,
-    operation: 'update',
-    filters,
-    data,
-    returning,
-  });
-  return result.data || [];
-}
-
-/**
- * DELETE no CRM
- */
-export async function deleteCrm(table: string, id: string): Promise<void> {
-  await invokeCrmDb({
-    table,
-    operation: 'delete',
-    id,
-  });
-}
-
-/**
- * DELETE no CRM com filtros
- */
-export async function deleteCrmByFilter(
-  table: string,
-  filters: Record<string, unknown>,
-): Promise<void> {
-  await invokeCrmDb({
-    table,
-    operation: 'delete',
-    filters,
-  });
 }

@@ -9,12 +9,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/lib/supabase-untyped';
-import type { ForecastSource } from '@/utils/stock-availability';
+import type { ForecastSource, StockConsultStatus } from '@/utils/stock-availability';
 
 const STALE_MS = 5 * 60 * 1000;
-
-/** `unsupported`: o banco ainda não tem a função; a tela segue mostrando só o número. */
-export type StockConsultStatus = 'error' | 'loading' | 'ready' | 'unsupported';
 
 async function fetchConsultIds(ids: string[]): Promise<string[] | null> {
   const { data, error } = await untypedRpc('fn_variant_stock_consult', { p_variant_ids: ids });

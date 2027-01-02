@@ -13,6 +13,7 @@ import { useStockAvailability } from '@/hooks/products/useStockAvailability';
 import { cn } from '@/lib/utils';
 import { sortVariationsByColor } from '@/utils/colorSorting';
 import {
+  describeStock,
   formatNextArrival,
   formatStockInformedAt,
   pickNextArrival,
@@ -66,22 +67,7 @@ export function ProductStockByColor({
               const isSelected = selectedVariation?.id === variation.id;
               const stock = Math.max(0, variation.stock ?? 0);
               const isConsult = consultIds.has(variation.id);
-              // Zero só vira "Sem estoque" depois de confirmado que não é CONSULTE.
-              let chipText =
-                stock >= 1000 ? `${(stock / 1000).toFixed(1)}k` : stock.toLocaleString('pt-BR');
-              let fullText = `${stock.toLocaleString('pt-BR')} un.`;
-              let ariaText = `${stock} unidades`;
-              if (isConsult) [chipText, fullText, ariaText] = Array<string>(3).fill('Sob consulta');
-              else if (stock === 0 && consultStatus === 'ready')
-                [chipText, fullText, ariaText] = Array<string>(3).fill('Sem estoque');
-              else if (stock === 0 && consultStatus !== 'unsupported') {
-                chipText = consultStatus === 'loading' ? '…' : '—';
-                [fullText, ariaText] = Array<string>(2).fill('estoque não conferido');
-              }
-              const isZero =
-                !isConsult &&
-                stock === 0 &&
-                (consultStatus === 'ready' || consultStatus === 'unsupported');
+              const { chip, full, aria, isZero } = describeStock(stock, isConsult, consultStatus);
               return (
                 <Tooltip key={variation.id}>
                   <TooltipTrigger asChild>
@@ -93,7 +79,7 @@ export function ProductStockByColor({
                           onSelectVariation(variation);
                         }
                       }}
-                      aria-label={`Cor ${variation.color?.name || 'sem nome'}, ${ariaText}`}
+                      aria-label={`Cor ${variation.color?.name || 'sem nome'}, ${aria}`}
                       className={cn(
                         'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11.5px] font-medium transition-all duration-200',
                         !isSelected &&
@@ -129,12 +115,12 @@ export function ProductStockByColor({
                               : 'text-muted-foreground',
                         )}
                       >
-                        {chipText}
+                        {chip}
                       </span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    {variation.color?.name || 'Cor'}: {fullText}
+                    {variation.color?.name || 'Cor'}: {full}
                   </TooltipContent>
                 </Tooltip>
               );

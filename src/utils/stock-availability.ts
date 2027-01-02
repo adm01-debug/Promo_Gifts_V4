@@ -66,3 +66,33 @@ export function formatStockInformedAt(stockSyncedAt: string | null): string {
   });
   return `Estoque informado em ${day} às ${time}`;
 }
+
+/** `unsupported`: o banco ainda não tem a consulta de CONSULTE; a tela segue mostrando só o número. */
+export type StockConsultStatus = 'error' | 'loading' | 'ready' | 'unsupported';
+
+/** Textos do estoque de uma cor. Zero só vira "Sem estoque" depois de confirmado que não é CONSULTE. */
+export function describeStock(stock: number, isConsult: boolean, status: StockConsultStatus) {
+  const uniform = (text: string, isZero = false) => ({
+    chip: text,
+    full: text,
+    aria: text,
+    isZero,
+  });
+
+  if (isConsult) return uniform('Sob consulta');
+  if (stock === 0 && status === 'ready') return uniform('Sem estoque', true);
+  if (stock === 0 && status !== 'unsupported') {
+    return {
+      ...uniform('estoque não conferido'),
+      chip: status === 'loading' ? '…' : '—',
+    };
+  }
+
+  const amount = stock.toLocaleString('pt-BR');
+  return {
+    chip: stock >= 1000 ? `${(stock / 1000).toFixed(1)}k` : amount,
+    full: `${amount} un.`,
+    aria: `${stock} unidades`,
+    isZero: stock === 0,
+  };
+}
