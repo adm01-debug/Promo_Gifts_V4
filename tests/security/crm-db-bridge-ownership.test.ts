@@ -34,7 +34,7 @@ import {
   OWNERSHIP_RULES,
   buildSellerScopedSelect,
   isSellerScopedRole,
-  isRestrictedWriteRole,
+  isCrmReadOperation,
   isTableSellerScoped,
   sellerScopeFilter,
   sellerScopeOrFilter,
@@ -53,13 +53,6 @@ describe('crm-db-bridge — resolução de role', () => {
   it('vendedor e agente têm escopo por carteira', () => {
     expect(isSellerScopedRole('vendedor')).toBe(true);
     expect(isSellerScopedRole('agente')).toBe(true);
-  });
-
-  it('vendedor, agente e coordenador têm escrita restrita', () => {
-    for (const role of ['vendedor', 'agente', 'coordenador']) {
-      expect(isRestrictedWriteRole(role)).toBe(true);
-    }
-    expect(isRestrictedWriteRole('admin')).toBe(false);
   });
 
   it('a role mais ampla vence quando o usuário tem várias (ROLE_ORDER no handler)', () => {
@@ -244,34 +237,33 @@ describe('crm-db-bridge — fornecedor e transportadora não são dado de client
 
 describe('crm-db-bridge — ver sim, editar e assumir NAO (decisao do dono, 2026-11-15)', () => {
   // Junto com "vendedor ve cliente sem dono", o dono decidiu em 2026-11-15 que o
-  // vendedor NAO pode editar nem ASSUMIR esse cliente. Hoje isso ja vale, e nao por
-  // escopo de linha: VENDOR_WRITE_TABLES e vazia, entao todo insert/update/delete de
-  // papel restrito cai em 403 antes de chegar ao CRM (handleUpdate/handleDelete nao
-  // aplicam escopo nenhum — e a lista vazia que protege).
+  // vendedor NAO pode editar nem ASSUMIR esse cliente. Desde a E696 vale para qualquer
+  // papel: o cadastro e do Singu e a ponte so le.
   //
-  // Este bloco existe porque agora que o vendedor VE o cliente sem dono, "deixa ele
-  // assumir" e a proxima mudanca tentadora. Quem precisar liberar escrita tera de
-  // derrubar estes testes de proposito, e ai a decisao volta ao dono.
-  //
-  // Sao asserções sobre o TEXTO do handler, fragil de proposito: VENDOR_WRITE_TABLES e
-  // constante privada do modulo e nao ha superficie exportada para testar isso sem
-  // reescrever o handler.
-  const VAZIA = /const VENDOR_WRITE_TABLES:\s*string\[\]\s*=\s*\[\s*\];/;
+  // Quem precisar liberar escrita tera de derrubar estes testes de proposito, e ai a
+  // decisao volta ao dono.
 
-  it('nenhuma tabela e gravavel por vendedor: VENDOR_WRITE_TABLES vazia', () => {
-    expect(indexSrc).toMatch(VAZIA);
+  it('insert, update, delete e upsert nao sao operacoes aceitas', () => {
+    for (const operation of ['insert', 'update', 'delete', 'upsert', 'rpc', '']) {
+      expect(isCrmReadOperation(operation)).toBe(false);
+    }
+    for (const operation of ['select', 'search', 'batch']) {
+      expect(isCrmReadOperation(operation)).toBe(true);
+    }
   });
 
-  it('insert, update e delete de papel restrito sao recusados com 403', () => {
-    expect(indexSrc).toMatch(/mutatingOperation\s*=\s*\["insert",\s*"update",\s*"delete"\]/);
-    expect(indexSrc).toMatch(/if\s*\(mutatingOperation\s*&&\s*restrictedWriter\)/);
-    expect(indexSrc).toMatch(/Permissao insuficiente para modificar esta tabela/);
+  it('o handler recusa antes de consultar o CRM', () => {
+    const gate = indexSrc.indexOf('if (!isCrmReadOperation(operation))');
+    expect(gate).toBeGreaterThan(-1);
+    expect(gate).toBeLessThan(indexSrc.indexOf('resolveCrmSellerId(crm, auth.userId'));
+    expect(gate).toBeLessThan(indexSrc.indexOf('switch (operation)'));
   });
 
-  it('assumir o cliente passaria por update em customers, que esta barrado', () => {
-    // "Assumir" = gravar vendedor_id em customers. E um update, logo cai no mesmo 403.
+  it('assumir o cliente seria um update em customers: o handler nao tem caminho de escrita', () => {
+    // "Assumir" = gravar vendedor_id em customers.
     expect(OWNERSHIP_RULES.customers).toEqual({ kind: 'direct', filterColumn: 'vendedor_id' });
-    expect(indexSrc).toMatch(VAZIA);
+    expect(indexSrc).not.toMatch(/\bcrm\s*\.from\([^)]*\)\s*\.(insert|update|upsert|delete)\(/);
+    expect(indexSrc).not.toMatch(/\bcrm\.rpc\(/);
   });
 
   it('batch nao pode virar porta de escrita: so monta consulta de leitura', () => {

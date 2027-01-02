@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCompanyAddressFilterSelect,
-  hasMutationTarget,
   splitCompanyAddressFilters,
   validateFilters,
   validateQueryColumns,
@@ -72,14 +71,6 @@ describe('crm-db-bridge — validação de campos', () => {
     expect(validateQueryColumns({ returning: 'id,users(password_hash)' }, 'companies')).toBe(
       "Coluna 'users(password_hash)' não existe em 'companies'",
     );
-  });
-
-  it('impede UPDATE e DELETE sem predicado efetivo', () => {
-    expect(hasMutationTarget(undefined, undefined)).toBe(false);
-    expect(hasMutationTarget(undefined, {})).toBe(false);
-    expect(hasMutationTarget(undefined, { id: [] })).toBe(true);
-    expect(hasMutationTarget('f77f789c-5bed-4cf5-949d-9eed9ac1582d', undefined)).toBe(true);
-    expect(hasMutationTarget(undefined, { id: { eq: 'customer-1' } })).toBe(true);
   });
 
   it('valida campos reais nas tabelas filhas', () => {
