@@ -3140,8 +3140,8 @@
   },
   {
    "arquivo": "scripts/run-e2e-quotes-undo.mjs",
-   "descricao": "* Roda a suíte E2E de \"Desfazer\" nos orçamentos (04o + 04p + 04q).",
-   "linhas": 148,
+   "descricao": "* Roda a suíte E2E de \"Desfazer\" nos orçamentos (04r + 04s).",
+   "linhas": 145,
    "env": [
     "E2E_MOCK_AUTH",
     "E2E_PASS",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a13cc2fa4c` · branch `main` · 2027-01-02 13:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `54fb20b6fd` · branch `main` · 2027-01-02 14:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -7199,7 +7199,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | --summary exige um caminho de saída. | `scripts/check-supabase-migration-ledger.mjs` |
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1614 linhas — lista completa em `context.json` | |
+| … +1608 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7345,7 +7345,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28161 testes em 2890 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28148 testes em 2888 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7649,7 +7649,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2590 linhas — lista completa em `context.json` | | |
+| … +2588 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8133,4 +8133,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Ignora o limite de reloads aqui pois é uma ação manual do usuário. | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1872 linhas — lista completa em `context.json` | |
+| … +1871 linhas — lista completa em `context.json` | |

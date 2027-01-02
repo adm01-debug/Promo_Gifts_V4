@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a13cc2fa4c69fc473164c967a2d6a2fdaee70905",
+  "sha": "54fb20b6fdf421aba9a86f761e080055a2c71183",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 13:42 UTC",
-  "files_total": 13459,
-  "code_files": 11119,
-  "code_lines": 1588095
+  "generated_at": "2027-01-02 14:28 UTC",
+  "files_total": 13461,
+  "code_files": 11121,
+  "code_lines": 1586529
  },
  "version": "1.3.2",
- "facts_hash": "a77cfd26c71e01af",
+ "facts_hash": "afb84030995f9f9e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,9 +1215,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4348,
-   ".ts": 3790,
-   ".tsx": 2469,
+   ".sql": 4351,
+   ".ts": 3787,
+   ".tsx": 2471,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -109879,6 +109879,7 @@
    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
    "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql",
    "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
+   "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -110392,6 +110393,7 @@
    "supabase/rollbacks/20270105150000_rollback.sql",
    "supabase/rollbacks/20270106100000_rollback.sql",
    "supabase/rollbacks/20270106110000_rollback.sql",
+   "supabase/rollbacks/20270106120000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -175362,6 +175364,14 @@
    },
    {
     "kind": "revoke",
+    "privs": "delete",
+    "object": "quotes",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
@@ -179471,6 +179481,14 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/rollbacks/20270106100000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "delete",
+    "object": "quotes",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270106120000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -185829,7 +185847,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 274
+    "deps_count": 275
    },
    {
     "path": "",
@@ -186659,7 +186677,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 270
+    "deps_count": 271
    },
    {
     "path": "*",
@@ -187331,7 +187349,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 283
+    "deps_count": 284
    },
    {
     "path": "/dropbox",
@@ -188020,9 +188038,10 @@
      "log_rls_denial",
      "log_user_logout",
      "request_discount_approval_transactional",
-     "respond_discount_approval_transactional"
+     "respond_discount_approval_transactional",
+     "soft_delete_quote"
     ],
-    "deps_count": 234
+    "deps_count": 237
    },
    {
     "path": "/orcamentos/dashboard",
@@ -188117,7 +188136,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 181
+    "deps_count": 182
    },
    {
     "path": "/orcamentos/novo",
@@ -188180,7 +188199,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 329
+    "deps_count": 330
    },
    {
     "path": "/orcamentos/templates",
@@ -193756,7 +193775,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2099,
+  "components_count": 2101,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -198883,8 +198902,8 @@
   },
   {
    "module": "e2e",
-   "files": 644,
-   "lines": 78255,
+   "files": 641,
+   "lines": 76953,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -199368,7 +199387,7 @@
   {
    "module": "scripts",
    "files": 328,
-   "lines": 72164,
+   "lines": 72161,
    "tables": [
     "a",
     "b",
@@ -199606,8 +199625,8 @@
   },
   {
    "module": "src/components",
-   "files": 1817,
-   "lines": 338017,
+   "files": 1819,
+   "lines": 338099,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -199968,7 +199987,7 @@
   {
    "module": "src/hooks",
    "files": 768,
-   "lines": 124317,
+   "lines": 124324,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -200552,7 +200571,7 @@
   {
    "module": "src/pages",
    "files": 494,
-   "lines": 102790,
+   "lines": 102359,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -200819,7 +200838,7 @@
   {
    "module": "src/services",
    "files": 55,
-   "lines": 8618,
+   "lines": 8613,
    "tables": [
     "business_calendar",
     "consent_logs",
@@ -201625,8 +201644,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3496,
-   "lines": 303872,
+   "files": 3497,
+   "lines": 303876,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201740,8 +201759,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 511,
-   "lines": 41213,
+   "files": 512,
+   "lines": 41217,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -201916,8 +201935,8 @@
   },
   {
    "module": "tests",
-   "files": 1257,
-   "lines": 199368,
+   "files": 1258,
+   "lines": 199446,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -204317,7 +204336,6 @@
     ],
     "delete": [
      "recovery/src-legacy/src/hooks/useQuotes.ts",
-     "src/services/quoteService.ts",
      "supabase/functions/e2e-cleanup/index.ts",
      "supabase/functions/rls-audit/index.ts"
     ],
@@ -222085,7 +222103,7 @@
    },
    {
     "file": "src/hooks/quotes/useQuotes.ts",
-    "msg": "Erro ao excluir orçamento"
+    "msg": "Não foi possível cancelar"
    },
    {
     "file": "src/hooks/quotes/useQuotes.ts",
@@ -223124,14 +223142,6 @@
     "msg": "Template sem itens válidos"
    },
    {
-    "file": "src/pages/quotes/QuoteViewPage.tsx",
-    "msg": "Não foi possível excluir o orçamento. Tente novamente."
-   },
-   {
-    "file": "src/pages/quotes/QuoteViewPage.tsx",
-    "msg": "Não foi possível restaurar o orçamento."
-   },
-   {
     "file": "src/pages/quotes/QuotesListPage.tsx",
     "msg": ";\nimport { PageSEO } from "
    },
@@ -223141,27 +223151,15 @@
    },
    {
     "file": "src/pages/quotes/useQuotesListPage.ts",
+    "msg": "Não foi possível cancelar ${toCancel.length} orçamento(s). Tente novamente."
+   },
+   {
+    "file": "src/pages/quotes/useQuotesListPage.ts",
     "msg": "Não foi possível desfazer a duplicação."
    },
    {
     "file": "src/pages/quotes/useQuotesListPage.ts",
     "msg": "Não foi possível duplicar o orçamento."
-   },
-   {
-    "file": "src/pages/quotes/useQuotesListPage.ts",
-    "msg": "Não foi possível excluir o orçamento. Tente novamente."
-   },
-   {
-    "file": "src/pages/quotes/useQuotesListPage.ts",
-    "msg": "Não foi possível excluir os ${toDelete.length} orçamentos. Tente novamente."
-   },
-   {
-    "file": "src/pages/quotes/useQuotesListPage.ts",
-    "msg": "Não foi possível restaurar o orçamento."
-   },
-   {
-    "file": "src/pages/quotes/useQuotesListPage.ts",
-    "msg": "Não foi possível restaurar os orçamentos."
    },
    {
     "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
@@ -223370,10 +223368,6 @@
    {
     "file": "src/services/quoteService.ts",
     "msg": "Orçamento não encontrado"
-   },
-   {
-    "file": "src/services/quoteService.ts",
-    "msg": "Sem permissão para excluir este orçamento"
    },
    {
     "file": "src/services/quoteService.ts",
@@ -231510,10 +231504,6 @@
    {
     "file": "src/services/quoteService.ts",
     "text": "Fire-and-forget — never throw; a broken email must never roll back the status change."
-   },
-   {
-    "file": "src/services/quoteService.ts",
-    "text": "rls-allow: DELETE por id; RLS (org_admins_delete_quotes) valida permissão"
    },
    {
     "file": "src/services/shippingBoxService.ts",
@@ -290927,11 +290917,11 @@
    },
    {
     "file": "e2e/flows/04n-quotes-bulk-delete.spec.ts",
-    "name": "Fluxo: exclusão em lote de orçamentos"
+    "name": "Fluxo: cancelamento em lote de orçamentos"
    },
    {
     "file": "e2e/flows/04n-quotes-bulk-delete.spec.ts",
-    "name": "seleção → cancelar preserva → sucesso emite Desfazer → falha mantém seleção"
+    "name": "seleção → "
    },
    {
     "file": "e2e/flows/04o-quotes-columns-always-visible.spec.ts",
@@ -290940,34 +290930,6 @@
    {
     "file": "e2e/flows/04o-quotes-columns-always-visible.spec.ts",
     "name": "todas as colunas aparecem e não há seletor de colunas"
-   },
-   {
-    "file": "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
-    "name": "Fluxo: exclusão individual de orçamento com Desfazer"
-   },
-   {
-    "file": "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
-    "name": "delete → toast Desfazer com contador → clicar Desfazer dispara POST de restore"
-   },
-   {
-    "file": "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
-    "name": "restore falha: POST 503 → toast de erro, sem duplicatas e sem retry automático"
-   },
-   {
-    "file": "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
-    "name": "botão confirmar desabilitado durante DELETE — cliques duplicados não geram DELETEs extras"
-   },
-   {
-    "file": "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts",
-    "name": "Fluxo: bulk delete + Desfazer restaura orçamentos"
-   },
-   {
-    "file": "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts",
-    "name": "sucesso: DELETE em lote → clicar Desfazer dispara POSTs de restore"
-   },
-   {
-    "file": "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts",
-    "name": "restore falha: POST 503 → toast de erro sem duplicatas nem retry"
    },
    {
     "file": "e2e/flows/04p-quotes-expiration-column.spec.ts",
@@ -290984,26 +290946,6 @@
    {
     "file": "e2e/flows/04p-quotes-expiration-column.spec.ts",
     "name": "ordem Status → Expiração → Nº Orçamento sobrevive a reload e navegação"
-   },
-   {
-    "file": "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
-    "name": "Fluxo: exclusão individual — cenários de borda com Desfazer"
-   },
-   {
-    "file": "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
-    "name": "contador expira → toast some → clique posterior não restaura"
-   },
-   {
-    "file": "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
-    "name": "DELETE falha (500) → toast Desfazer NÃO aparece, linha permanece sem duplicatas"
-   },
-   {
-    "file": "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
-    "name": "clique em Desfazer ANTES do timer expirar restaura EXATAMENTE 1x, sem duplicar items"
-   },
-   {
-    "file": "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
-    "name": "alta latência no DELETE — contador só inicia após resposta e expira corretamente"
    },
    {
     "file": "e2e/flows/04r-undo-toast-a11y-keyboard.spec.ts",
@@ -291047,7 +290989,7 @@
    },
    {
     "file": "e2e/flows/04s-quotes-duplicate-undo-a11y-rapid.spec.ts",
-    "name": "rajada de cliques rápidos em Desfazer gera 1 rollback (sem DELETEs duplicados)"
+    "name": "rajada de cliques rápidos em Desfazer gera 1 rollback (sem cancelamentos duplicados)"
    },
    {
     "file": "e2e/flows/05-clients-crud.spec.ts",
@@ -310766,6 +310708,18 @@
     "name": "não oferece aprovar quando o pai não passa o handler"
    },
    {
+    "file": "src/components/quotes/__tests__/QuotesConfigurableList.cancelMenu.test.tsx",
+    "name": "menu da lista — cancelar em vez de excluir"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuotesConfigurableList.cancelMenu.test.tsx",
+    "name": "%s: oferece "
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuotesConfigurableList.cancelMenu.test.tsx",
+    "name": "%s: não oferece cancelar nem excluir"
+   },
+   {
     "file": "src/components/quotes/__tests__/QuotesConfigurableList.selection.test.tsx",
     "name": "QuotesConfigurableList — seleção manual"
    },
@@ -323375,11 +323329,11 @@
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuotes.deleteNoToast.regression.test.tsx",
-    "name": "useQuotes.deleteQuote — REGRESSÃO: nenhum toast de sucesso na mutation"
+    "name": "useQuotes.cancelQuote — REGRESSÃO: nenhum toast de sucesso na mutation"
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuotes.deleteNoToast.regression.test.tsx",
-    "name": "sucesso: chama service.deleteQuote e NÃO emite toast.success"
+    "name": "sucesso: chama service.cancelQuote e NÃO emite toast.success"
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuotes.deleteNoToast.regression.test.tsx",
@@ -341522,16 +341476,20 @@
     "name": "mantém 1 trigger e 1 SelectValue únicos por testid em todas as renderizações"
    },
    {
-    "file": "src/pages/quotes/__tests__/QuoteViewPage.delete-denied.test.tsx",
-    "name": "QuoteViewPage — exclusão negada (RLS)"
+    "file": "src/pages/quotes/__tests__/QuoteViewPage.cancel.test.tsx",
+    "name": "QuoteViewPage — menu do orçamento"
    },
    {
-    "file": "src/pages/quotes/__tests__/QuoteViewPage.delete-denied.test.tsx",
-    "name": "deleteQuote → false: não navega para /orcamentos nem mostra toast de desfazer"
+    "file": "src/pages/quotes/__tests__/QuoteViewPage.cancel.test.tsx",
+    "name": "oferece cancelar e não oferece excluir"
    },
    {
-    "file": "src/pages/quotes/__tests__/QuoteViewPage.delete-denied.test.tsx",
-    "name": "deleteQuote → true: navega para /orcamentos e mostra toast de desfazer uma vez"
+    "file": "src/pages/quotes/__tests__/QuoteViewPage.cancel.test.tsx",
+    "name": "confirmar chama o cancelamento do orçamento aberto"
+   },
+   {
+    "file": "src/pages/quotes/__tests__/QuoteViewPage.cancel.test.tsx",
+    "name": "banco recusa: mensagem de falha, sem sucesso e sem sair da tela"
    },
    {
     "file": "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
@@ -342043,7 +342001,7 @@
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.bulkDelete.test.tsx",
-    "name": "cancelBulkDelete fecha dialog SEM chamar deleteQuote"
+    "name": "cancelBulkDelete fecha dialog SEM chamar cancelQuote"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.bulkDelete.test.tsx",
@@ -342051,7 +342009,7 @@
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.bulkDelete.test.tsx",
-    "name": "Desfazer chama createQuote para cada snapshot capturado"
+    "name": "ignora o que o status não deixa cancelar (aprovado, convertido, cancelado)"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.duplicateUndo.test.tsx",
@@ -342071,11 +342029,11 @@
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.duplicateUndo.test.tsx",
-    "name": "onUndo: chama deleteQuote(newId) e toast.success "
+    "name": "onUndo: chama cancelQuote(newId) e toast.success "
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.duplicateUndo.test.tsx",
-    "name": "onUndo: deleteQuote retorna false → toast.error"
+    "name": "onUndo: cancelQuote retorna false → toast.error"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.expiring.test.ts",
@@ -342191,43 +342149,23 @@
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "useQuotesListPage — handleDelete (individual)"
+    "name": "useQuotesListPage — cancelar um orçamento (handleDelete)"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "sucesso: mostra showUndoToast com título "
+    "name": "sucesso: cancela, avisa e não oferece desfazer nem recria o orçamento"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "onUndo: chama createQuote SEM id/created_at/updated_at/quote_number e com items do snapshot"
+    "name": "recusa do banco: nenhum aviso de sucesso"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "onUndo: se createQuote retorna null → toast.error e nenhum duplicado"
+    "name": "sem id: não chama o banco"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "deleteQuote falha: toast.error, sem showUndoToast, sem createQuote"
-   },
-   {
-    "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "fetchQuote falha: delete ocorre, toast.success simples, sem showUndoToast"
-   },
-   {
-    "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "fetchQuote retorna null (não lança): delete ocorre, toast.success, sem undo"
-   },
-   {
-    "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "isDeleting: true durante deleteQuote, false ao final"
-   },
-   {
-    "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "reentrada: 2 chamadas simultâneas → deleteQuote executa APENAS uma vez"
-   },
-   {
-    "file": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-    "name": "stress: 300 exclusões com desfechos mistos — sem duplicatas, contagens exatas"
+    "name": "reentrada: 2 confirmações simultâneas cancelam uma vez só"
    },
    {
     "file": "src/pages/quotes/__tests__/useQuotesListPage.test.ts",
@@ -454323,6 +454261,7 @@
    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
    "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
+   "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -519513,6 +519452,14 @@
    },
    {
     "kind": "revoke",
+    "privs": "delete",
+    "object": "quotes",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
@@ -523622,6 +523569,14 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/rollbacks/20270106100000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "delete",
+    "object": "quotes",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20270106120000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -537450,21 +537405,19 @@
   },
   "e2e/flows/04n-quotes-bulk-delete.spec.ts": {
    "path": "e2e/flows/04n-quotes-bulk-delete.spec.ts",
-   "lines": 145,
+   "lines": 103,
    "is_test": true,
-   "rule_comments": [
-    "Toast de sucesso com action \"Desfazer\" deve estar visível."
-   ],
+   "doc": "E2E — Cancelamento em lote de orçamentos: seleção → \"Voltar\" preserva → falha mantém a seleção → sucesso limpa a seleção. O banco não é apagado.",
    "temporal": [
     "await expect(dialog).toBeHidden({ timeout: 15_000 });",
-    "await expect(undoToast.first()).toBeVisible({ timeout: 10_000 });",
-    "await expect.poll(() => deleteCalls, { timeout: 15_000 }).toBeGreaterThan(0);",
-    "await expect.poll(() => successDeletes, { timeout: 20_000 }).toBeGreaterThanOrEqual(2);",
+    "await expect(page.locator('[data-sonner-toast]').first()).toBeVisible({ timeout: 10_000 });",
+    "await expect.poll(() => cancelCalls, { timeout: 20_000 }).toBeGreaterThan(0);",
+    "await expect.poll(() => failedCalls, { timeout: 15_000 }).toBeGreaterThan(0);",
     "timeout: 10_000,"
    ],
    "tests": [
-    "Fluxo: exclusão em lote de orçamentos",
-    "seleção → cancelar preserva → sucesso emite Desfazer → falha mantém seleção"
+    "Fluxo: cancelamento em lote de orçamentos",
+    "seleção → "
    ]
   },
   "e2e/flows/04o-quotes-columns-always-visible.spec.ts": {
@@ -537478,79 +537431,6 @@
    "tests": [
     "Cotações · todas as colunas sempre visíveis",
     "todas as colunas aparecem e não há seletor de colunas"
-   ]
-  },
-  "e2e/flows/04o-quotes-single-delete-undo.spec.ts": {
-   "path": "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
-   "lines": 348,
-   "is_test": true,
-   "params": [
-    {
-     "name": "UNDO_TOAST",
-     "value": "'[data-testid=\""
-    },
-    {
-     "name": "UNDO_BTN",
-     "value": "'[data-testid=\""
-    }
-   ],
-   "rule_comments": [
-    "(apenas o clique explícito do usuário conta como tentativa).",
-    "O host `pqpdolkaeqlyzpdpbizo` NÃO deve receber tráfego (guarda SSOT).",
-    "Todo toast Sonner visível DEVE conter o botão Desfazer — caso contrário",
-    "`items` DEVE estar presente e todos os demais campos devem"
-   ],
-   "temporal": [
-    "await expect(confirm).toBeDisabled({ timeout: 3_000 });",
-    "await expect(dialog).toBeHidden({ timeout: 10_000 });",
-    "await expect(dialog).toBeVisible({ timeout: 5_000 });",
-    "await expect(firstRow).toBeVisible({ timeout: 10_000 });",
-    "await expect(page.locator(UNDO_TOAST)).toBeVisible({ timeout: 10_000 });",
-    "await expect(toast).toBeVisible({ timeout: 10_000 });",
-    "await expect.poll(() => deleteCalls, { timeout: 10_000 }).toBe(1);",
-    "await expect.poll(() => deleteCalls, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);",
-    "await expect.poll(() => postCalls, { timeout: 10_000 }).toBe(1);",
-    "await expect.poll(() => postCalls, { timeout: 10_000 }).toBeGreaterThanOrEqual(1);",
-    "await new Promise((r) => setTimeout(r, 1500));",
-    "timeout: 10_000,"
-   ],
-   "tests": [
-    "Fluxo: exclusão individual de orçamento com Desfazer",
-    "delete → toast Desfazer com contador → clicar Desfazer dispara POST de restore",
-    "restore falha: POST 503 → toast de erro, sem duplicatas e sem retry automático",
-    "botão confirmar desabilitado durante DELETE — cliques duplicados não geram DELETEs extras"
-   ]
-  },
-  "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts": {
-   "path": "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts",
-   "lines": 296,
-   "is_test": true,
-   "params": [
-    {
-     "name": "UNDO_TOAST",
-     "value": "'[data-testid=\""
-    },
-    {
-     "name": "UNDO_BTN",
-     "value": "'[data-testid=\""
-    }
-   ],
-   "rule_comments": [
-    "Guarda anti-regressão: o copy antigo NÃO pode reaparecer.",
-    "metadados de aprovação de desconto"
-   ],
-   "doc": "E2E — Exclusão em LOTE com Desfazer (restore + falha do restore). Complementa `04n-quotes-bulk-delete.spec.ts` (que já cobre seleção, cancelar, sucesso emitindo toast, e falha do DELETE preservando seleção). Cobre: 1. Sucesso: DELETE 204 em N linhas → toast \"Desfazer\" → clicar Desfazer dispara N POS …",
-   "temporal": [
-    "await expect(page.locator(UNDO_TOAST)).toBeVisible({ timeout: 10_000 });",
-    "await expect(toast).toBeVisible({ timeout: 10_000 });",
-    "await expect.poll(() => deleteCalls, { timeout: 20_000 }).toBeGreaterThanOrEqual(2);",
-    "await expect.poll(() => postCalls, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);",
-    "timeout: 10_000,"
-   ],
-   "tests": [
-    "Fluxo: bulk delete + Desfazer restaura orçamentos",
-    "sucesso: DELETE em lote → clicar Desfazer dispara POSTs de restore",
-    "restore falha: POST 503 → toast de erro sem duplicatas nem retry"
    ]
   },
   "e2e/flows/04p-quotes-expiration-column.spec.ts": {
@@ -537591,75 +537471,6 @@
     "renderiza dias restantes, tom e tooltip por caso-limite [${tz}]",
     "Cotações · coluna Expiração — regressão de layout",
     "ordem Status → Expiração → Nº Orçamento sobrevive a reload e navegação"
-   ]
-  },
-  "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts": {
-   "path": "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
-   "lines": 617,
-   "is_test": true,
-   "params": [
-    {
-     "name": "UNDO_TOAST",
-     "value": "'[data-testid=\""
-    },
-    {
-     "name": "UNDO_BTN",
-     "value": "'[data-testid=\""
-    },
-    {
-     "name": "UNDO_COUNTDOWN",
-     "value": "'[data-testid=\""
-    },
-    {
-     "name": "UNDO_TITLE",
-     "value": "'[data-testid=\""
-    },
-    {
-     "name": "DELETE_LATENCY_MS",
-     "value": "4"
-    }
-   ],
-   "rule_comments": [
-    "1. Contador expira → toast desaparece → cliques posteriores no botão",
-    "APENAS quando o teste falha, ajudando a diagnosticar flakiness na",
-    "Estado inicial: enquanto contador > 0, botão NÃO deve estar expirado",
-    "Recupera o snapshot capturado pelo observer — deve existir E ter",
-    "Reassert após settle: a rede deve estar completamente silenciosa —",
-    "NENHUMA restauração deve disparar. Cobre três vetores de ataque:",
-    "(a) force click no locator ausente — Playwright deve falhar ao",
-    "Toast Desfazer NÃO deve aparecer — validado via poll estável (sem",
-    "setTimeout arbitrário): a contagem deve permanecer 0 durante a janela.",
-    "POST direto em /rest/v1/quotes NÃO deve ocorrer no fluxo undo",
-    "Intercepta o RPC de restore — deve receber TODOS os items em 1 payload",
-    "Tentamos re-clicar no locator: deve resultar em 0 elementos.",
-    "o valor de rpcCreateCalls deve permanecer 1 durante toda a janela.",
-    "criado APÓS o `deleteQuote` resolver, a latência não deve encurtar",
-    "de Desfazer NÃO deve estar visível — o wrapper só o dispara após"
-   ],
-   "doc": "E2E — Cenários de borda da exclusão INDIVIDUAL com \"Desfazer\". Cobre: 1. Contador expira → toast desaparece → cliques posteriores no botão \"Desfazer\" não disparam POST de restore (o botão sai do DOM). 2. `deleteQuote` falha (DELETE 500) → toast \"Desfazer\" NÃO aparece → linha do orçamento continua na …",
-   "temporal": [
-    ".click({ force: true, timeout: 1_500 })",
-    "await expect(firstRow).toBeVisible({ timeout: 10_000 });",
-    "await expect(page.locator(UNDO_TOAST)).toHaveCount(0, { timeout: 5_000 });",
-    "await expect(toast).toBeVisible({ timeout: 10_000 });",
-    "await expect.poll(() => deleteCalls, { timeout: 15_000 }).toBe(1);",
-    "await expect.poll(() => deleteCalls, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);",
-    "await expect.poll(() => postCalls, { timeout: 2_000, intervals: [200, 400] }).toBe(0);",
-    "await expect.poll(() => postCalls, { timeout: 2_000, intervals: [200, 500] }).toBe(0);",
-    "await expect.poll(() => rpcCreateCalls, { timeout: 10_000 }).toBe(1);",
-    "await expect.poll(() => rpcCreateCalls, { timeout: 2_000, intervals: [200, 500] }).toBe(1);",
-    "timeout: 10_000,",
-    "timeout: 2_000,",
-    "timeout: 3_000,",
-    "{ timeout: 20_000, intervals: [200, 500, 1000] },",
-    "{ timeout: 5_000, intervals: [100, 250, 500] },"
-   ],
-   "tests": [
-    "Fluxo: exclusão individual — cenários de borda com Desfazer",
-    "contador expira → toast some → clique posterior não restaura",
-    "DELETE falha (500) → toast Desfazer NÃO aparece, linha permanece sem duplicatas",
-    "clique em Desfazer ANTES do timer expirar restaura EXATAMENTE 1x, sem duplicar items",
-    "alta latência no DELETE — contador só inicia após resposta e expira corretamente"
    ]
   },
   "e2e/flows/04r-undo-toast-a11y-keyboard.spec.ts": {
@@ -537706,7 +537517,7 @@
   },
   "e2e/flows/04s-quotes-duplicate-undo-a11y-rapid.spec.ts": {
    "path": "e2e/flows/04s-quotes-duplicate-undo-a11y-rapid.spec.ts",
-   "lines": 157,
+   "lines": 158,
    "is_test": true,
    "params": [
     {
@@ -537726,13 +537537,13 @@
     "await expect(firstRow).toBeVisible({ timeout: 10_000 });",
     "await expect(page.locator(UNDO_TOAST)).toBeVisible({ timeout: 15_000 });",
     "await expect(page.locator(UNDO_TOAST)).toHaveCount(0, { timeout: 5_000 });",
-    "await expect.poll(() => deleteCalls, { timeout: 10_000 }).toBe(1);",
+    "await expect.poll(() => cancelCalls, { timeout: 10_000 }).toBe(1);",
     "timeout: 10_000,"
    ],
    "tests": [
     "Duplicate + Desfazer — a11y, teclado e rajada de cliques",
     "aria-label acessível + Enter no botão focado dispara rollback do duplicate 1x",
-    "rajada de cliques rápidos em Desfazer gera 1 rollback (sem DELETEs duplicados)"
+    "rajada de cliques rápidos em Desfazer gera 1 rollback (sem cancelamentos duplicados)"
    ]
   },
   "e2e/flows/05-clients-crud.spec.ts": {
@@ -558587,7 +558398,7 @@
   },
   "scripts/run-e2e-quotes-undo.mjs": {
    "path": "scripts/run-e2e-quotes-undo.mjs",
-   "lines": 148,
+   "lines": 145,
    "env": [
     "E2E_MOCK_AUTH",
     "E2E_PASS",
@@ -588746,6 +588557,13 @@
     "permissão efetiva continua sendo a do banco: a lista não cria regra nova"
    ]
   },
+  "src/components/quotes/QuoteRowCancelItem.tsx": {
+   "path": "src/components/quotes/QuoteRowCancelItem.tsx",
+   "lines": 30,
+   "exports": [
+    "function QuoteRowCancelItem"
+   ]
+  },
   "src/components/quotes/QuoteSendToClientButton.tsx": {
    "path": "src/components/quotes/QuoteSendToClientButton.tsx",
    "lines": 243,
@@ -589004,7 +588822,7 @@
   },
   "src/components/quotes/QuoteViewActionsMenu.tsx": {
    "path": "src/components/quotes/QuoteViewActionsMenu.tsx",
-   "lines": 173,
+   "lines": 160,
    "exports": [
     "function QuoteViewActionsMenu"
    ],
@@ -589039,7 +588857,7 @@
   },
   "src/components/quotes/QuotesConfigurableList.tsx": {
    "path": "src/components/quotes/QuotesConfigurableList.tsx",
-   "lines": 618,
+   "lines": 609,
    "exports": [
     "interface ColumnDef",
     "function QuotesConfigurableList"
@@ -590136,6 +589954,17 @@
     "mostra o aviso do Promo Champions no lugar de aprovar",
     "não oferece aprovar quando a transição é inválida para o status atual",
     "não oferece aprovar quando o pai não passa o handler"
+   ]
+  },
+  "src/components/quotes/__tests__/QuotesConfigurableList.cancelMenu.test.tsx": {
+   "path": "src/components/quotes/__tests__/QuotesConfigurableList.cancelMenu.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "doc": "Menu da lista de orçamentos: só cancela, nunca exclui; some onde o status não deixa.",
+   "tests": [
+    "menu da lista — cancelar em vez de excluir",
+    "%s: oferece ",
+    "%s: não oferece cancelar nem excluir"
    ]
   },
   "src/components/quotes/__tests__/QuotesConfigurableList.selection.test.tsx": {
@@ -613034,11 +612863,12 @@
   },
   "src/hooks/quotes/useQuoteLifecycle.ts": {
    "path": "src/hooks/quotes/useQuoteLifecycle.ts",
-   "lines": 93,
+   "lines": 96,
    "exports": [
     "const QUOTE_ORDER_LINK_KEY",
     "function canCancelQuoteStatus",
     "function canConvertQuote",
+    "function cancelQuoteKeepingHistory",
     "function useCancelQuote",
     "function useQuoteOrderLink",
     "function useConvertQuoteToOrder"
@@ -613238,7 +613068,7 @@
   },
   "src/hooks/quotes/useQuotes.ts": {
    "path": "src/hooks/quotes/useQuotes.ts",
-   "lines": 376,
+   "lines": 374,
    "exports": [
     "function useQuotes"
    ],
@@ -613248,7 +613078,7 @@
     "Erro ao carregar orçamento",
     "Erro ao criar orçamento",
     "Erro ao duplicar",
-    "Erro ao excluir orçamento",
+    "Não foi possível cancelar",
     "Orçamento não encontrado",
     "Usuario nao autenticado"
    ],
@@ -614155,17 +613985,17 @@
   },
   "src/hooks/quotes/__tests__/useQuotes.deleteNoToast.regression.test.tsx": {
    "path": "src/hooks/quotes/__tests__/useQuotes.deleteNoToast.regression.test.tsx",
-   "lines": 147,
+   "lines": 153,
    "is_test": true,
    "errors": [
-    "Erro ao excluir orçamento"
+    "Não foi possível cancelar"
    ],
    "rule_comments": [
-    "3) Em erro, apenas UM `toast.error('Erro ao excluir orçamento')`"
+    "3) Em erro, apenas UM `toast.error('Não foi possível cancelar', expect.anything())`"
    ],
    "tests": [
-    "useQuotes.deleteQuote — REGRESSÃO: nenhum toast de sucesso na mutation",
-    "sucesso: chama service.deleteQuote e NÃO emite toast.success",
+    "useQuotes.cancelQuote — REGRESSÃO: nenhum toast de sucesso na mutation",
+    "sucesso: chama service.cancelQuote e NÃO emite toast.success",
     "erro: emite exatamente 1 toast.error e ZERO toast.success",
     "typo ",
     "fuzz 500 iterações: soma de toast.success permanece 0"
@@ -641338,16 +641168,12 @@
   },
   "src/pages/quotes/QuoteViewPage.tsx": {
    "path": "src/pages/quotes/QuoteViewPage.tsx",
-   "lines": 498,
+   "lines": 428,
    "exports": [
     "function QuoteViewPage"
    ],
    "navigates": [
     "/orcamentos"
-   ],
-   "errors": [
-    "Não foi possível excluir o orçamento. Tente novamente.",
-    "Não foi possível restaurar o orçamento."
    ],
    "status_values": [
     {
@@ -641446,19 +641272,16 @@
   },
   "src/pages/quotes/useQuotesListPage.ts": {
    "path": "src/pages/quotes/useQuotesListPage.ts",
-   "lines": 450,
+   "lines": 334,
    "exports": [
     "type SortOption",
     "const sortOptions",
     "function useQuotesListPage"
    ],
    "errors": [
+    "Não foi possível cancelar ${toCancel.length} orçamento(s). Tente novamente.",
     "Não foi possível desfazer a duplicação.",
-    "Não foi possível duplicar o orçamento.",
-    "Não foi possível excluir o orçamento. Tente novamente.",
-    "Não foi possível excluir os ${toDelete.length} orçamentos. Tente novamente.",
-    "Não foi possível restaurar o orçamento.",
-    "Não foi possível restaurar os orçamentos."
+    "Não foi possível duplicar o orçamento."
    ],
    "enums": [
     {
@@ -641613,19 +641436,19 @@
     "mantém 1 trigger e 1 SelectValue únicos por testid em todas as renderizações"
    ]
   },
-  "src/pages/quotes/__tests__/QuoteViewPage.delete-denied.test.tsx": {
-   "path": "src/pages/quotes/__tests__/QuoteViewPage.delete-denied.test.tsx",
-   "lines": 146,
+  "src/pages/quotes/__tests__/QuoteViewPage.cancel.test.tsx": {
+   "path": "src/pages/quotes/__tests__/QuoteViewPage.cancel.test.tsx",
+   "lines": 142,
    "is_test": true,
    "rule_comments": [
-    "onError da mutation. A página NÃO pode navegar para /orcamentos nem exibir o toast",
-    "Card de prazo: hooks de rede próprios, irrelevantes para o fluxo de exclusão."
+    "Card de prazo: hooks de rede próprios, irrelevantes para o fluxo de cancelamento."
    ],
-   "doc": "QuoteViewPage — exclusão negada pela RLS. `deleteQuote` devolve `false` quando a RLS nega (0 linhas); o toast de erro sai do onError da mutation. A página NÃO pode navegar para /orcamentos nem exibir o toast \"Orçamento excluído\" com Desfazer nesse caso. Renderiza a página real e abre o diálogo pela …",
+   "doc": "QuoteViewPage — o menu só cancela; recusa do banco mantém o orçamento na tela.",
    "tests": [
-    "QuoteViewPage — exclusão negada (RLS)",
-    "deleteQuote → false: não navega para /orcamentos nem mostra toast de desfazer",
-    "deleteQuote → true: navega para /orcamentos e mostra toast de desfazer uma vez"
+    "QuoteViewPage — menu do orçamento",
+    "oferece cancelar e não oferece excluir",
+    "confirmar chama o cancelamento do orçamento aberto",
+    "banco recusa: mensagem de falha, sem sucesso e sem sair da tela"
    ]
   },
   "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx": {
@@ -641715,7 +641538,7 @@
    "path": "src/pages/quotes/__tests__/QuotesListPage.deleteDisabled.test.tsx",
    "lines": 125,
    "is_test": true,
-   "doc": "QuotesListPage — confirmação de exclusão desabilitada durante deleteQuote. Cobre: 1) Quando `isDeleting=true` (via hook), o ConfirmDialog recebe `loading=true` e o botão de confirmar tem `disabled`. 2) O botão de cancelar também fica `disabled` (proteção contra fechar o dialog durante a operação — p …",
+   "doc": "QuotesListPage — confirmação de exclusão desabilitada durante cancelQuote. Cobre: 1) Quando `isDeleting=true` (via hook), o ConfirmDialog recebe `loading=true` e o botão de confirmar tem `disabled`. 2) O botão de cancelar também fica `disabled` (proteção contra fechar o dialog durante a operação — p …",
    "tests": [
     "QuotesListPage — ConfirmDialog disabled durante isDeleting",
     "quando isDeleting=true: botão confirmar fica disabled e loading spinner aparece",
@@ -641989,17 +641812,17 @@
   },
   "src/pages/quotes/__tests__/useQuotesListPage.bulkDelete.test.tsx": {
    "path": "src/pages/quotes/__tests__/useQuotesListPage.bulkDelete.test.tsx",
-   "lines": 213,
+   "lines": 201,
    "is_test": true,
-   "doc": "useQuotesListPage — bulk delete: cenários de falha de API/DB. Garante: - Sucesso total: limpa bulkDeleteIds, emite `quotes:bulk-delete-confirmed`, toast.success com action \"Desfazer\". - Falha parcial: limpa bulkDeleteIds + emite confirmed, toast.warning. - Falha total: PRESERVA bulkDeleteIds, NÃO em …",
+   "doc": "useQuotesListPage — bulk delete: cenários de falha de API/DB. Garante: - Sucesso total: limpa bulkDeleteIds, emite `quotes:bulk-delete-confirmed`, toast.success, sem \"Desfazer\". - Falha parcial: limpa bulkDeleteIds + emite confirmed, toast.warning. - Falha total: PRESERVA bulkDeleteIds, NÃO emite co …",
    "tests": [
     "useQuotesListPage — handleBulkDelete",
     "sucesso total: limpa bulkDeleteIds, emite confirmed e mostra toast com Desfazer",
     "falha total: PRESERVA bulkDeleteIds, NÃO emite confirmed, dispara toast.error",
     "falha parcial: limpa bulkDeleteIds + emite confirmed + toast.warning",
-    "cancelBulkDelete fecha dialog SEM chamar deleteQuote",
+    "cancelBulkDelete fecha dialog SEM chamar cancelQuote",
     "isBulkDeleting fica true durante a operação e false ao terminar",
-    "Desfazer chama createQuote para cada snapshot capturado"
+    "ignora o que o status não deixa cancelar (aprovado, convertido, cancelado)"
    ]
   },
   "src/pages/quotes/__tests__/useQuotesListPage.duplicateUndo.test.tsx": {
@@ -642015,8 +641838,8 @@
     "sucesso: showUndoToast com título ",
     "duplicateQuote retorna null → toast.error, sem showUndoToast",
     "duplicateQuote lança → toast.error, sem showUndoToast",
-    "onUndo: chama deleteQuote(newId) e toast.success ",
-    "onUndo: deleteQuote retorna false → toast.error"
+    "onUndo: chama cancelQuote(newId) e toast.success ",
+    "onUndo: cancelQuote retorna false → toast.error"
    ]
   },
   "src/pages/quotes/__tests__/useQuotesListPage.expiring.test.ts": {
@@ -642060,7 +641883,7 @@
   },
   "src/pages/quotes/__tests__/useQuotesListPage.fuzz.test.ts": {
    "path": "src/pages/quotes/__tests__/useQuotesListPage.fuzz.test.ts",
-   "lines": 189,
+   "lines": 193,
    "is_test": true,
    "doc": "Property-based / fuzz test do hook useQuotesListPage. 100 datasets randomizados validam invariantes de filtro, sort e banner. NOTA: envolvemos em `MemoryRouter` porque o hook usa `useSearchParams` (via `useListUrlState`).",
    "tests": [
@@ -642076,22 +641899,15 @@
   },
   "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx": {
    "path": "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
-   "lines": 334,
+   "lines": 112,
    "is_test": true,
-   "rule_comments": [
-    "sucesso SEM invocar undo (contador expira sem clique)"
-   ],
+   "doc": "useQuotesListPage — cancelamento individual: o registro fica, só o status muda.",
    "tests": [
-    "useQuotesListPage — handleDelete (individual)",
-    "sucesso: mostra showUndoToast com título ",
-    "onUndo: chama createQuote SEM id/created_at/updated_at/quote_number e com items do snapshot",
-    "onUndo: se createQuote retorna null → toast.error e nenhum duplicado",
-    "deleteQuote falha: toast.error, sem showUndoToast, sem createQuote",
-    "fetchQuote falha: delete ocorre, toast.success simples, sem showUndoToast",
-    "fetchQuote retorna null (não lança): delete ocorre, toast.success, sem undo",
-    "isDeleting: true durante deleteQuote, false ao final",
-    "reentrada: 2 chamadas simultâneas → deleteQuote executa APENAS uma vez",
-    "stress: 300 exclusões com desfechos mistos — sem duplicatas, contagens exatas"
+    "useQuotesListPage — cancelar um orçamento (handleDelete)",
+    "sucesso: cancela, avisa e não oferece desfazer nem recria o orçamento",
+    "recusa do banco: nenhum aviso de sucesso",
+    "sem id: não chama o banco",
+    "reentrada: 2 confirmações simultâneas cancelam uma vez só"
    ]
   },
   "src/pages/quotes/__tests__/useQuotesListPage.test.ts": {
@@ -642124,7 +641940,7 @@
   },
   "src/pages/quotes/__tests__/useQuotesListPage.urlState.test.tsx": {
    "path": "src/pages/quotes/__tests__/useQuotesListPage.urlState.test.tsx",
-   "lines": 178,
+   "lines": 171,
    "is_test": true,
    "rule_comments": [
     "Antes do debounce (~250ms) a URL não deve refletir ainda."
@@ -642213,7 +642029,7 @@
   },
   "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx": {
    "path": "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx",
-   "lines": 201,
+   "lines": 197,
    "exports": [
     "function QuotesBulkDeleteDialog"
    ]
@@ -645150,7 +644966,7 @@
   },
   "src/services/quoteService.ts": {
    "path": "src/services/quoteService.ts",
-   "lines": 634,
+   "lines": 629,
    "exports": [
     "const quoteService"
    ],
@@ -645202,10 +645018,6 @@
     {
      "table": "quotes",
      "op": "ref"
-    },
-    {
-     "table": "quotes",
-     "op": "delete,select"
     },
     {
      "table": "quote_history",
@@ -645363,7 +645175,6 @@
     "Não foi possível atualizar o orçamento de forma transacional: nenhum dado retornado.",
     "Não foi possível criar o orçamento: nenhum dado retornado.",
     "Orçamento não encontrado",
-    "Sem permissão para excluir este orçamento",
     "Status ",
     "Transição de status inválida: ",
     "Versão do orçamento ausente ou inválida. Recarregue antes de salvar para evitar sobrescrever alterações de outro usuário."
@@ -645392,8 +645203,7 @@
    ],
    "rule_comments": [
     "pg_constraint), então este ramo NÃO dispara hoje — existe apenas para",
-    "Fire-and-forget — never throw; a broken email must never roll back the status change.",
-    "rls-allow: DELETE por id; RLS (org_admins_delete_quotes) valida permissão"
+    "Fire-and-forget — never throw; a broken email must never roll back the status change."
    ],
    "pagination": [
     "500"
@@ -679688,6 +679498,11 @@
    "lines": 37,
    "uses_service_role": true
   },
+  "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql": {
+   "path": "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql",
+   "lines": 4,
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -681931,6 +681746,10 @@
   },
   "supabase/rollbacks/20270106110000_rollback.sql": {
    "path": "supabase/rollbacks/20270106110000_rollback.sql",
+   "lines": 4
+  },
+  "supabase/rollbacks/20270106120000_rollback.sql": {
+   "path": "supabase/rollbacks/20270106120000_rollback.sql",
    "lines": 4
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
@@ -685171,7 +684990,7 @@
   },
   "tests/components/QuotesConfigurableList.approval.test.tsx": {
    "path": "tests/components/QuotesConfigurableList.approval.test.tsx",
-   "lines": 143,
+   "lines": 146,
    "is_test": true,
    "rule_comments": [
     "O main renomeou e reassinou a prop: a lista nao cria regra propria de",
@@ -706563,6 +706382,10 @@
    "path": "tests/sql/isolamento-2x2.sql",
    "lines": 141
   },
+  "tests/sql/orcamento-cancela-sem-apagar.sql": {
+   "path": "tests/sql/orcamento-cancela-sem-apagar.sql",
+   "lines": 75
+  },
   "tests/sql/quote-rpc-fixture.sql": {
    "path": "tests/sql/quote-rpc-fixture.sql",
    "lines": 545,
@@ -709658,10 +709481,55 @@
   }
  },
  "git": {
-  "sha": "a13cc2fa4c69fc473164c967a2d6a2fdaee70905",
+  "sha": "54fb20b6fdf421aba9a86f761e080055a2c71183",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "54fb20b",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): orçamento é cancelado com histórico, sem exclusão (E687) (#6268)",
+    "files": [
+     "e2e/flows/04n-quotes-bulk-delete.spec.ts",
+     "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
+     "e2e/flows/04p-quotes-bulk-delete-undo.spec.ts",
+     "e2e/flows/04q-quotes-single-delete-undo-edge-cases.spec.ts",
+     "e2e/flows/04s-quotes-duplicate-undo-a11y-rapid.spec.ts",
+     "scripts/run-e2e-quotes-undo.mjs",
+     "src/components/quotes/QuoteCancelDialog.tsx",
+     "src/components/quotes/QuoteRowCancelItem.tsx",
+     "src/components/quotes/QuoteViewActionsMenu.tsx",
+     "src/components/quotes/QuotesConfigurableList.tsx",
+     "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
+     "src/components/quotes/__tests__/QuotesConfigurableList.cancelMenu.test.tsx",
+     "src/hooks/quotes/__tests__/useQuotes.deleteNoToast.regression.test.tsx",
+     "src/hooks/quotes/__tests__/useQuotes.test.ts",
+     "src/hooks/quotes/useQuoteLifecycle.ts",
+     "src/hooks/quotes/useQuotes.ts",
+     "src/pages/quotes/QuoteViewPage.tsx",
+     "src/pages/quotes/QuotesListPage.tsx",
+     "src/pages/quotes/__tests__/QuoteViewPage.cancel.test.tsx",
+     "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
+     "src/pages/quotes/__tests__/QuotesListPage.deleteDisabled.test.tsx",
+     "src/pages/quotes/__tests__/useQuotesListPage.bulkDelete.test.tsx",
+     "src/pages/quotes/__tests__/useQuotesListPage.duplicateUndo.test.tsx",
+     "src/pages/quotes/__tests__/useQuotesListPage.expiring.test.ts",
+     "src/pages/quotes/__tests__/useQuotesListPage.fuzz.test.ts",
+     "src/pages/quotes/__tests__/useQuotesListPage.singleDelete.test.tsx",
+     "src/pages/quotes/__tests__/useQuotesListPage.test.ts",
+     "src/pages/quotes/__tests__/useQuotesListPage.urlState.test.tsx",
+     "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx",
+     "src/pages/quotes/quote-view/useQuoteViewData.test.tsx",
+     "src/pages/quotes/quote-view/useQuoteViewData.ts",
+     "src/pages/quotes/useQuotesListPage.ts",
+     "src/services/quoteService.ts",
+     "supabase/migrations/20270106120000_orcamento_cancela_sem_apagar.sql",
+     "supabase/rollbacks/20270106120000_rollback.sql",
+     "tests/components/QuotesConfigurableList.approval.test.tsx",
+     "tests/sql/orcamento-cancela-sem-apagar.sql"
+    ]
+   },
    {
     "sha": "a13cc2f",
     "date": "2027-01-02",
@@ -710131,49 +709999,6 @@
      "supabase/rollbacks/20260510190000_rollback.sql",
      "supabase/rollbacks/20261224150000_rollback.sql"
     ]
-   },
-   {
-    "sha": "704faa8",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)",
-    "files": [
-     "docs/security/ALLOWLISTS_MEMORY.md",
-     "src/components/cart/__tests__/PopoverQtyInput.fastcheck.test.ts",
-     "src/components/freight-plan/__tests__/FreightPlanCard.test.tsx",
-     "src/components/mockup/__tests__/ArtFileUpload.test.tsx",
-     "src/components/products/__tests__/InlinePriceCalculator.race.test.tsx",
-     "src/components/products/inline-price/__tests__/QuantityCalculator.addToQuote.test.tsx",
-     "src/components/quotes/__tests__/__snapshots__/NegotiationMarkupCard.visualA11y.test.tsx.snap",
-     "src/components/search/__tests__/VisualSearchButton.test.tsx",
-     "src/components/shared/__tests__/Clickable.fuzz.test.tsx",
-     "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
-     "src/lib/telemetry/__tests__/restoreTelemetry.fuzz.test.ts",
-     "src/pages/admin/MfaPendenciasPage.tsx",
-     "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
-     "src/pages/magazine/__tests__/pagination.property.test.ts",
-     "src/pages/products/seller-carts/__tests__/undoCopy.exhaustive.fuzz.test.ts",
-     "src/pages/quotes/__tests__/useQuotesListPage.expiring.test.ts",
-     "src/pages/quotes/__tests__/useQuotesListPage.fuzz.test.ts",
-     "src/tests/B2BProductDetailFlow.test.tsx",
-     "src/utils/__tests__/cnpj-display-fuzz.test.ts",
-     "supabase/EDGE_FUNCTIONS_INVENTARIO.json",
-     "tests/components/QuoteBuilderSummaryColumn.confirmAll.test.tsx",
-     "tests/components/QuoteBuilderSummaryColumn.staleFilter.test.tsx",
-     "tests/components/QuoteBuilderSummaryColumn.staleReactivity.test.tsx",
-     "tests/components/pages/MagicUp.test.tsx",
-     "tests/edge-functions/live/champions-cadencias.test.ts",
-     "tests/edge-functions/live/eventos-despachante.test.ts",
-     "tests/edge-functions/live/eventos-inbox.test.ts",
-     "tests/edge-functions/live/quotes-lifecycle.test.ts",
-     "tests/hooks/useLegacyCatalogContracts.test.ts",
-     "tests/integration/magazine-service-fuzz.test.ts",
-     "tests/lib/bridge.test.ts",
-     "tests/pages/legacy-QuoteBuilder.partial-preservation.test.tsx",
-     "tests/scripts/check-infrastructure-drift-snapshots.test.mjs",
-     "tests/scripts/fuzz-testing.test.mjs",
-     "tests/scripts/live-gates-credentials.test.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -710196,6 +710021,18 @@
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
     3
+   ],
+   [
+    "src/hooks/quotes/useQuotes.ts",
+    2
+   ],
+   [
+    "src/pages/quotes/quote-view/useQuoteViewData.ts",
+    2
+   ],
+   [
+    "src/services/quoteService.ts",
+    2
    ],
    [
     "e2e/flows/p0/critical-audit-validation.spec.ts",
@@ -710238,23 +710075,11 @@
     2
    ],
    [
-    "docs/evidence/e575-sublimacao-so-branca/kit-maker.png",
+    "e2e/flows/04n-quotes-bulk-delete.spec.ts",
     1
    ],
    [
-    "docs/evidence/e575-sublimacao-so-branca/orcamento.png",
-    1
-   ],
-   [
-    "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
-    1
-   ],
-   [
-    "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx",
+    "e2e/flows/04o-quotes-single-delete-undo.spec.ts",
     1
    ]
   ]

@@ -16067,7 +16067,7 @@
     "useConvertQuoteToOrder",
     "useQuoteOrderLink"
    ],
-   "linhas": 93,
+   "linhas": 96,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -16079,10 +16079,14 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/quotes/QuoteCancelDialog.tsx",
-    "src/components/quotes/QuoteConvertToOrderButton.tsx"
+    "src/components/quotes/QuoteConvertToOrderButton.tsx",
+    "src/components/quotes/QuoteRowCancelItem.tsx",
+    "src/hooks/quotes/useQuotes.ts",
+    "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx",
+    "src/pages/quotes/useQuotesListPage.ts"
    ],
    "coberto_por_testes": 1
   },
@@ -16091,7 +16095,7 @@
    "hooks_exportados": [
     "useQuotes"
    ],
-   "linhas": 376,
+   "linhas": 374,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -19030,7 +19034,7 @@
    "hooks_exportados": [
     "useQuotesListPage"
    ],
-   "linhas": 450,
+   "linhas": 334,
    "dominio": "pages/quotes",
    "tabelas": [],
    "rpcs": [],

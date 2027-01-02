@@ -1972,6 +1972,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -2009,6 +2010,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -2180,6 +2182,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -2299,6 +2302,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -2335,6 +2339,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -2492,6 +2497,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -2658,7 +2664,8 @@
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart"
+    "restore_seller_cart",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -2691,7 +2698,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 542
+   "arquivos_puxados": 546
   },
   {
    "protegida": false,
@@ -11823,6 +11830,7 @@
     "useAvatarUrl",
     "useBadgeVisibilityStore",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -11861,6 +11869,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -12043,6 +12052,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -12173,6 +12183,7 @@
     "useAvailableSizes",
     "useAvatarUrl",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -12210,6 +12221,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -12378,6 +12390,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -12560,7 +12573,8 @@
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "save_custom_kit_atomic",
-    "set_custom_kit_pinned"
+    "set_custom_kit_pinned",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -12594,7 +12608,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 593
+   "arquivos_puxados": 597
   },
   {
    "protegida": true,
@@ -20047,6 +20061,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -20084,6 +20099,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -20254,6 +20270,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -20375,6 +20392,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -20411,6 +20429,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -20567,6 +20586,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -20734,7 +20754,8 @@
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
-    "save_custom_kit_atomic"
+    "save_custom_kit_atomic",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -20768,7 +20789,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 555
+   "arquivos_puxados": 559
   },
   {
    "protegida": false,
@@ -32333,7 +32354,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 722
+   "arquivos_puxados": 723
   },
   {
    "protegida": false,
@@ -33192,6 +33213,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -33231,6 +33253,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
@@ -33424,6 +33447,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
@@ -33559,6 +33583,7 @@
     "useBadgeVisibilityStore",
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -33597,6 +33622,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
@@ -33775,6 +33801,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
@@ -33961,7 +33988,8 @@
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart"
+    "restore_seller_cart",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -33999,7 +34027,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 635
+   "arquivos_puxados": 639
   },
   {
    "protegida": false,
@@ -34041,6 +34069,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -34079,6 +34108,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -34249,6 +34279,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -34368,6 +34399,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -34404,6 +34436,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -34560,6 +34593,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -34725,7 +34759,8 @@
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart"
+    "restore_seller_cart",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -34757,7 +34792,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 532
+   "arquivos_puxados": 536
   },
   {
    "protegida": false,
@@ -34832,6 +34867,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -34869,6 +34905,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -35039,6 +35076,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -35160,6 +35198,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -35196,6 +35235,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -35352,6 +35392,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -35516,7 +35557,8 @@
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart"
+    "restore_seller_cart",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -35548,7 +35590,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 529
+   "arquivos_puxados": 533
   },
   {
    "protegida": false,
@@ -36438,7 +36480,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 722
+   "arquivos_puxados": 723
   },
   {
    "protegida": false,
@@ -36482,6 +36524,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -36521,6 +36564,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
@@ -36714,6 +36758,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
@@ -36849,6 +36894,7 @@
     "useBadgeVisibilityStore",
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -36887,6 +36933,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
@@ -37065,6 +37112,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
@@ -37251,7 +37299,8 @@
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart"
+    "restore_seller_cart",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -37289,7 +37338,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 635
+   "arquivos_puxados": 639
   },
   {
    "protegida": false,
@@ -41254,6 +41303,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCallback",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -41291,6 +41341,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -41466,6 +41517,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -41587,6 +41639,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -41623,6 +41676,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -41784,6 +41838,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -41955,7 +42010,8 @@
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
-    "save_custom_kit_atomic"
+    "save_custom_kit_atomic",
+    "soft_delete_quote"
    ],
    "edges": [
     "ai-recommendations",
@@ -41987,7 +42043,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 558
+   "arquivos_puxados": 562
   },
   {
    "protegida": false,

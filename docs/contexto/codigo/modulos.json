@@ -301,6 +301,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCanGrantMcpFull",
+    "useCancelQuote",
     "useCapacityForecast",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
@@ -356,6 +357,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCopywritingCategoryIds",
     "useCostPriceCoverage",
     "useCountUp",
@@ -620,6 +622,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -1056,7 +1059,8 @@
     "save_custom_kit_atomic",
     "set_connection_failure_window_minutes",
     "set_connections_auto_test_interval",
-    "set_custom_kit_pinned"
+    "set_custom_kit_pinned",
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files",
@@ -5492,6 +5496,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -5528,6 +5533,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -5685,6 +5691,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -5863,7 +5870,8 @@
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
-    "save_custom_kit_atomic"
+    "save_custom_kit_atomic",
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files"
@@ -15512,13 +15520,13 @@
   },
   {
    "modulo": "components/quotes",
-   "arquivos": 73,
-   "testes": 53,
-   "linhas": 14795,
+   "arquivos": 74,
+   "testes": 54,
+   "linhas": 14803,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 69,
+   "componentes": 70,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -25043,7 +25051,7 @@
    "modulo": "hooks/quotes",
    "arquivos": 36,
    "testes": 42,
-   "linhas": 6677,
+   "linhas": 6678,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30636,6 +30644,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -30673,6 +30682,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
@@ -30840,6 +30850,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteTemplates",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
@@ -31021,7 +31032,8 @@
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart"
+    "restore_seller_cart",
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files"
@@ -31746,6 +31758,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCampaignHighlights",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -31786,6 +31799,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
@@ -31976,6 +31990,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -32191,7 +32206,8 @@
     "restore_seller_cart",
     "save_custom_kit_atomic",
     "search_records_rerank",
-    "set_custom_kit_pinned"
+    "set_custom_kit_pinned",
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files"
@@ -32367,6 +32383,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -32403,6 +32420,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -32560,6 +32578,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -32733,7 +32752,8 @@
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart"
+    "restore_seller_cart",
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files"
@@ -33038,6 +33058,7 @@
     "useBusinessCalendarYear",
     "useCallbackBuckets",
     "useCanGrantMcpFull",
+    "useCancelQuote",
     "useCapacityForecast",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
@@ -33097,6 +33118,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCopywritingCategoryIds",
     "useCostPriceCoverage",
     "useCountUp",
@@ -33418,6 +33440,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -33926,7 +33949,8 @@
     "save_custom_kit_atomic",
     "set_connection_failure_window_minutes",
     "set_connections_auto_test_interval",
-    "set_custom_kit_pinned"
+    "set_custom_kit_pinned",
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files",
@@ -36776,6 +36800,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -36812,6 +36837,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useConvertQuoteToOrder",
     "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -36973,6 +36999,7 @@
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
+    "useQuoteOrderLink",
     "useQuoteValidUntil",
     "useQuoteValidityDays",
     "useQuoteVersions",
@@ -37151,7 +37178,8 @@
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
-    "save_custom_kit_atomic"
+    "save_custom_kit_atomic",
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files"
@@ -39674,7 +39702,7 @@
    "modulo": "pages/quotes",
    "arquivos": 26,
    "testes": 47,
-   "linhas": 4892,
+   "linhas": 4702,
    "itens_menu": [
     "Follow-ups",
     "Gestão de Orçamentos",
@@ -42708,7 +42736,7 @@
    "modulo": "services",
    "arquivos": 26,
    "testes": 0,
-   "linhas": 4230,
+   "linhas": 4225,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

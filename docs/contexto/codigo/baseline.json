@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a13cc2fa4c69fc473164c967a2d6a2fdaee70905",
+  "commit": "54fb20b6fdf421aba9a86f761e080055a2c71183",
   "branch": "main",
-  "data_commit": "2027-01-02T10:40:52-03:00",
+  "data_commit": "2027-01-02T11:27:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "54fb20b6",
+    "data": "2027-01-02",
+    "assunto": "fix(quotes): orçamento é cancelado com histórico, sem exclusão (E687) (#6268)"
+   },
    {
     "sha": "a13cc2fa",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "cda4773d",
     "data": "2026-12-31",
     "assunto": "chore(drift): tira da allowlist as 4 linhas temporarias da prata (pos 20270104152000) (#6222)"
-   },
-   {
-    "sha": "0acd2875",
-    "data": "2026-12-31",
-    "assunto": "fix(db): devolve leitura da prata para supervisor+ (pad_authenticated_read e pad_var_authenticated_read) (#6220)"
    }
   ],
-  "arquivos_mudados_7d": 886,
+  "arquivos_mudados_7d": 906,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 191
+    "mudancas": 197
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -173,11 +173,11 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 129
+    "mudancas": 133
    },
    {
     "pasta": "src/pages/quotes",
-    "mudancas": 112
+    "mudancas": 128
    },
    {
     "pasta": "src/hooks/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 77
+    "mudancas": 76
    },
    {
     "arquivo": "package.json",
@@ -230,6 +230,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/routes/lazy-pages.ts",
     "mudancas": 9
    },
@@ -238,16 +242,12 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
+    "arquivo": "src/services/quoteService.ts",
     "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 8
-   },
-   {
-    "arquivo": "src/services/quoteService.ts",
-    "mudancas": 7
    },
    {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13530,
-  "arquivos_codigo": 6774,
-  "linhas_codigo": 1222329,
+  "arquivos_total": 13532,
+  "arquivos_codigo": 6773,
+  "linhas_codigo": 1220680,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 227,
   "modulos": 203,
-  "componentes": 1487,
+  "componentes": 1488,
   "hooks": 811,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3499,
+  "migrations": 3500,
   "cron_jobs": 195,
-  "testes": 3247,
+  "testes": 3245,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1769
@@ -563,8 +563,8 @@
    "linhas": 1669
   },
   "e2e/flows": {
-   "arquivos": 186,
-   "linhas": 26260
+   "arquivos": 183,
+   "linhas": 24958
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -1840,7 +1840,7 @@
   },
   "scripts/run-e2e-quotes-undo.mjs": {
    "arquivos": 1,
-   "linhas": 148
+   "linhas": 145
   },
   "scripts/run-smoke-filtered.mjs": {
    "arquivos": 1,
@@ -2019,8 +2019,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1817,
-   "linhas": 338018
+   "arquivos": 1819,
+   "linhas": 338100
   },
   "src/config": {
    "arquivos": 1,
@@ -2044,7 +2044,7 @@
   },
   "src/hooks": {
    "arquivos": 768,
-   "linhas": 124317
+   "linhas": 124324
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2064,7 +2064,7 @@
   },
   "src/pages": {
    "arquivos": 494,
-   "linhas": 102790
+   "linhas": 102359
   },
   "src/routes": {
    "arquivos": 18,
@@ -2072,7 +2072,7 @@
   },
   "src/services": {
    "arquivos": 55,
-   "linhas": 8618
+   "linhas": 8613
   },
   "src/stores": {
    "arquivos": 13,
@@ -2164,7 +2164,7 @@
   },
   "tests/components": {
    "arquivos": 170,
-   "linhas": 36863
+   "linhas": 36866
   },
   "tests/config": {
    "arquivos": 8,

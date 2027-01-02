@@ -9922,7 +9922,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 81,
+   "usado_por": 82,
    "usado_por_modulos": [
     "components/admin",
     "components/audit",
@@ -12454,7 +12454,7 @@
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 634,
+   "linhas": 629,
    "tabelas": [
     "product_variants",
     "products",

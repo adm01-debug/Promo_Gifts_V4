@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1487,
+ "total": 1488,
  "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -17198,13 +17198,27 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/quotes/QuoteRowCancelItem.tsx",
+   "exports": [
+    "QuoteRowCancelItem"
+   ],
+   "export_default": null,
+   "linhas": 30,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/quotes/QuotesConfigurableList.tsx",
    "exports": [
     "ColumnDef",
     "QuotesConfigurableList"
    ],
    "export_default": null,
-   "linhas": 618,
+   "linhas": 609,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useBulkSelection",
@@ -17425,7 +17439,7 @@
     "QuoteViewActionsMenu"
    ],
    "export_default": null,
-   "linhas": 173,
+   "linhas": 160,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -19188,7 +19202,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 58,
+   "usado_por": 57,
    "orfao": false
   },
   {
@@ -19315,7 +19329,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 48,
+   "usado_por": 49,
    "orfao": false
   },
   {
@@ -23678,7 +23692,7 @@
     "QuotesBulkDeleteDialog"
    ],
    "export_default": null,
-   "linhas": 201,
+   "linhas": 197,
    "dominio": "pages/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -23848,13 +23862,12 @@
     "QuoteViewPage"
    ],
    "export_default": "QuoteViewPage",
-   "linhas": 498,
+   "linhas": 428,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useFreightPlanView",
     "useQuoteApprovalRequest",
-    "useQuoteViewData",
-    "useQuotes"
+    "useQuoteViewData"
    ],
    "tabelas": [],
    "edges": [],
@@ -24167,7 +24180,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 19,
+   "usado_por": 18,
    "orfao": false
   }
  ]

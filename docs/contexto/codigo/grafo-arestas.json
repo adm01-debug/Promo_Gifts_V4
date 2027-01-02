@@ -10388,6 +10388,11 @@
    "src/lib/quote-status-config.ts",
    "src/lib/quotes/champions-ownership.ts"
   ],
+  "src/components/quotes/QuoteRowCancelItem.tsx": [
+   "src/components/ui/dropdown-menu.tsx",
+   "src/hooks/quotes/index.ts",
+   "src/hooks/quotes/useQuoteLifecycle.ts"
+  ],
   "src/components/quotes/QuoteSendToClientButton.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
@@ -10493,6 +10498,7 @@
   "src/components/quotes/QuotesConfigurableList.tsx": [
    "src/components/quotes/QuoteListCellRenderer.tsx",
    "src/components/quotes/QuoteRowApproveItem.tsx",
+   "src/components/quotes/QuoteRowCancelItem.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
    "src/components/ui/dropdown-menu.tsx",
@@ -13823,10 +13829,12 @@
    "src/hooks/quotes/quoteCacheInvalidation.ts",
    "src/hooks/quotes/quoteTypes.ts",
    "src/hooks/quotes/useCommercialRules.ts",
+   "src/hooks/quotes/useQuoteLifecycle.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/auth/visibility-scope.ts",
    "src/lib/logger.ts",
    "src/lib/quotes/validity.ts",
+   "src/lib/security/sanitize-error.ts",
    "src/lib/telemetry/structuredLogger.ts",
    "src/services/quoteService.ts"
   ],
@@ -17800,13 +17808,11 @@
    "src/components/quotes/SectionEyebrow.tsx",
    "src/components/quotes/quote-view-typography.ts",
    "src/components/seo/PageSEO.tsx",
-   "src/components/ui/ConfirmDialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dropdown-menu.tsx",
    "src/components/ui/separator.tsx",
-   "src/hooks/quotes/index.ts",
    "src/hooks/quotes/quoteMarkup.ts",
    "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx",
    "src/pages/quotes/quote-view/QuoteUnavailableState.tsx",
@@ -17814,8 +17820,7 @@
    "src/pages/quotes/quote-view/quoteStatusBadge.ts",
    "src/pages/quotes/quote-view/useFreightPlanView.ts",
    "src/pages/quotes/quote-view/useQuoteApprovalRequest.ts",
-   "src/pages/quotes/quote-view/useQuoteViewData.ts",
-   "src/utils/undoToast.tsx"
+   "src/pages/quotes/quote-view/useQuoteViewData.ts"
   ],
   "src/pages/quotes/QuotesDashboardPage.tsx": [
    "src/components/quotes/QuotesFunnelChart.tsx",
@@ -17880,7 +17885,8 @@
   ],
   "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx": [
    "src/components/ui/alert-dialog.tsx",
-   "src/hooks/quotes/quoteTypes.ts"
+   "src/hooks/quotes/quoteTypes.ts",
+   "src/hooks/quotes/useQuoteLifecycle.ts"
   ],
   "src/pages/quotes/quote-view/QuoteActionHandlers.ts": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
@@ -17950,6 +17956,7 @@
    "src/components/quotes/QuotesStatusChips.tsx",
    "src/hooks/common/useListUrlState.ts",
    "src/hooks/quotes/index.ts",
+   "src/hooks/quotes/useQuoteLifecycle.ts",
    "src/lib/quotes/expiration.ts",
    "src/utils/undoToast.tsx"
   ],
