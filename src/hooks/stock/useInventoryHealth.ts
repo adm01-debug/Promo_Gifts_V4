@@ -24,7 +24,8 @@ export interface InventoryHealth {
   };
   inventory: {
     total_units: number;
-    total_value: number;
+    /** `null` para quem não pode ver custo. */
+    total_value: number | null;
     currency: string;
     note: string | null;
   };

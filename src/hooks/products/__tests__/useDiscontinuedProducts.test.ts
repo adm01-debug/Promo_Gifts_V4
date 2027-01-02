@@ -116,6 +116,27 @@ describe('useDiscontinuedProducts', () => {
     expect(result.current.data?.items[0].deactivation_request).toBeNull();
   });
 
+  it('mantem o custo vazio (nao zero) para quem nao pode ver custo', async () => {
+    mockRpc.mockResolvedValue({
+      data: { ...PAGE_PAYLOAD, items: [{ ...PAGE_PAYLOAD.items[0], cost_price: null }] },
+      error: null,
+    });
+    const { result } = renderHook(
+      () =>
+        useDiscontinuedProducts({
+          supplierCode: null,
+          search: null,
+          status: 'stock_zero',
+          limit: 25,
+          offset: 0,
+        }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.items[0].cost_price).toBeNull();
+    expect(result.current.data?.items[0].sale_price).toBe(88.13);
+  });
+
   it('nao quebra quando a RPC devolve payload vazio', async () => {
     mockRpc.mockResolvedValue({ data: null, error: null });
     const { result } = renderHook(
