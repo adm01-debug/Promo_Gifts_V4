@@ -13654,6 +13654,7 @@
   ],
   "src/hooks/quotes/useQuoteBuilderCalcs.ts": [
    "src/hooks/quotes/index.ts",
+   "src/hooks/quotes/quoteHelpers.ts",
    "src/lib/format.ts",
    "src/logic/quotes/calculations.ts"
   ],
@@ -15134,6 +15135,9 @@
   ],
   "src/lib/webhook-events-payload-samples.ts": [
    "src/lib/webhook-events-catalog.ts"
+  ],
+  "src/logic/quotes/calculations.ts": [
+   "src/lib/money.ts"
   ],
   "src/main.tsx": [
    "src/App.tsx",

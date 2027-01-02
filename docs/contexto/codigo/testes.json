@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3230,
+ "total": 3232,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2426
+  "unit": 2428
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1158
+   "arquivos": 1160
   },
   {
    "padrao": "e2e/",
@@ -11544,6 +11544,17 @@
    "casos": 5
   },
   {
+   "arquivo": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+   "tipo": "unit",
+   "linhas": 139,
+   "testa": [
+    "src/hooks/quotes/quoteHelpers.ts",
+    "src/hooks/quotes/quoteTypes.ts",
+    "src/logic/quotes/calculations.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/hooks/quotes/__tests__/discountApprovalFlow.test.ts",
    "tipo": "unit",
    "linhas": 191,
@@ -11625,6 +11636,16 @@
     "src/hooks/quotes/useQuoteBuilderState.helpers.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+   "tipo": "unit",
+   "linhas": 354,
+   "testa": [
+    "src/hooks/quotes/quoteHelpers.ts",
+    "src/hooks/quotes/quoteTypes.ts"
+   ],
+   "casos": 11
   },
   {
    "arquivo": "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts",
@@ -28816,10 +28837,10 @@
   "src/hooks/quotes/index.ts": 29,
   "src/hooks/quotes/quoteCacheInvalidation.ts": 1,
   "src/hooks/quotes/quoteDraftApply.ts": 3,
-  "src/hooks/quotes/quoteHelpers.ts": 10,
+  "src/hooks/quotes/quoteHelpers.ts": 12,
   "src/hooks/quotes/quoteMarkup.ts": 2,
   "src/hooks/quotes/quoteTemplateItemGuard.ts": 2,
-  "src/hooks/quotes/quoteTypes.ts": 19,
+  "src/hooks/quotes/quoteTypes.ts": 21,
   "src/hooks/quotes/restoredDraftBase.ts": 3,
   "src/hooks/quotes/stale-price-guard.ts": 1,
   "src/hooks/quotes/useAutoSaveQuote.ts": 9,
@@ -29154,7 +29175,7 @@
   "src/lib/validations/quoteSchema.ts": 3,
   "src/lib/variant-matching.ts": 1,
   "src/lib/zapp-web.ts": 1,
-  "src/logic/quotes/calculations.ts": 5,
+  "src/logic/quotes/calculations.ts": 6,
   "src/pages/CommemorativeCalendarPage.tsx": 1,
   "src/pages/Index.tsx": 2,
   "src/pages/NotFound.tsx": 2,

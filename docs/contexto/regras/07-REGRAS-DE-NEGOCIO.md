@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `560eaaf68d` · branch `main` · 2027-01-02 02:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `adcd76cd5b` · branch `main` · 2027-01-02 03:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4564,13 +4564,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   if (quote.discount_percent && (quote.discount_percent < 0 || quote.discount_percent > 100)) { throw new Error('Desconto em porcentagem deve estar entre 0% e 100%'); } // BUG-008: NaN comparisons always return false, so a NaN discountAmount would // silently pass the checks below and be persisted as NaN. Guard first. if (!Number.isFinite(totals.discountAmount)) { throw new Error( `Valor de desconto inválido: ${totals.discountAmount}. Recarregue a página e tente novamente.`, ); } if (totals.discou …
   ```
+- **calculateItemDiscount(item: QuoteItem, base: number)** — `src/hooks/quotes/quoteHelpers.ts`
+  ```
+  if (!Number.isFinite(base)) return 0; const percent = Math.max(0, Math.min(100, item.discount_percentage || 0)); if (percent > 0) return Math.min(round2(base), discountAmountFor(base, percent)); const amount = Math.max(0, item.discount_amount || 0); return round2(Math.min(base, amount));
+  ```
 - **calculateMarkedSubtotal(items: QuoteItem[], markupPercent: number)** — `src/hooks/quotes/quoteHelpers.ts`
   ```
-  const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100; return sumMoney( items.map((item) => { const unit = roundMoney((item.unit_price || 0) * factor); const pers = (item.personalizations || []).reduce( (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor), 0, ); return unit * item.quantity + pers; }), );
+  const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100; return sumMoney( items.map((item) => { const unit = roundMoney((item.unit_price || 0) * factor); const pers = (item.personalizations || []).reduce( (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor), 0, ); const bruto = unit * item.quantity + pers; const desconto = calculateItemDiscount(item, bruto); return round2(bruto - desconto); }), );
   ```
 - **calculateQuoteTotals(quote: Partial<Quote>, items: QuoteItem[])** — `src/hooks/quotes/quoteHelpers.ts`
   ```
-  const realSubtotal = items.reduce((sum, item) => { const baseTotal = item.quantity * item.unit_price; const persTotal = (item.personalizations || []).reduce( (pSum, p) => pSum + (p.total_cost || 0), 0, ); return sum + baseTotal + persTotal; }, 0); // BUG-NAN-GUARD FIX: NaN item prices (data corruption, API response gap) cause // realSubtotal to be NaN, which then silently propagates through totals → DB. // round2() would return 0 for NaN inputs (hiding the bug), so we throw explicitly // so the …
+  // O desconto da linha entra no subtotal: o total do orçamento é sempre a soma // do que cada linha vale (fn_quote_items_calc_subtotal), nunca um bruto à parte. let lineDiscount = 0; const realSubtotal = items.reduce((sum, item) => { const baseTotal = item.quantity * item.unit_price; const persTotal = (item.personalizations || []).reduce( (pSum, p) => pSum + (p.total_cost || 0), 0, ); const bruto = baseTotal + persTotal; const desconto = calculateItemDiscount(item, bruto); lineDiscount += descon …
   ```
 - **applyNegotiationMarkup(items: QuoteItem[], markupPercent?: number | null,)** — `src/hooks/quotes/quoteMarkup.ts`
   ```
@@ -5314,7 +5318,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **calculateItemTotal(item: QuoteItemCalculationParams)** — `src/logic/quotes/calculations.ts`
   ```
-  return round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item));
+  const bruto = round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item)); const percent = Math.max(0, Math.min(100, item.discountPercentage || 0)); const desconto = percent > 0 ? Math.min(bruto, discountAmountFor(bruto, percent)) : round2(Math.min(bruto, Math.max(0, item.discountAmount || 0))); return round2(bruto - desconto);
   ```
 - **calculateSubtotal(items: QuoteItemCalculationParams[])** — `src/logic/quotes/calculations.ts`
   ```
@@ -5330,7 +5334,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **calculateDiscountAmount(subtotal: number, discountType: 'amount' | 'percent', discountValue: number,)** — `src/logic/quotes/calculations.ts`
   ```
-  const safeValue = Math.max(0, discountValue || 0); const safeSubtotal = Math.max(0, subtotal || 0); if (discountType === 'percent') { return round2(safeSubtotal * (Math.min(100, safeValue) / 100)); } return round2(Math.min(safeSubtotal, safeValue));
+  const safeValue = Math.max(0, discountValue || 0); const safeSubtotal = Math.max(0, subtotal || 0); if (discountType === 'percent') { if (!Number.isFinite(safeSubtotal)) return 0; return discountAmountFor(safeSubtotal, Math.min(100, safeValue)); } return round2(Math.min(safeSubtotal, safeValue));
   ```
 - **calculateRealDiscountPercent(realSubtotal: number, presentedSubtotal: number, discountAmount: number,)** — `src/logic/quotes/calculations.ts`
   ```
@@ -7339,7 +7343,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28039 testes em 2873 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28060 testes em 2875 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7643,7 +7647,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2573 linhas — lista completa em `context.json` | | |
+| … +2575 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8126,4 +8130,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1846 linhas — lista completa em `context.json` | |
+| … +1856 linhas — lista completa em `context.json` | |

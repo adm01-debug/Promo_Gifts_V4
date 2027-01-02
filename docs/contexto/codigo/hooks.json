@@ -15748,7 +15748,7 @@
    "hooks_exportados": [
     "useQuoteBuilderCalcs"
    ],
-   "linhas": 70,
+   "linhas": 90,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -15792,7 +15792,7 @@
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1103,
+   "linhas": 1105,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"

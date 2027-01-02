@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3496,
+ "migrations": 3497,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -1020,6 +1020,7 @@
   "fn_quote_assert_server_price",
   "fn_quote_children_enforce_parent_immutability",
   "fn_quote_commercial_rules_stamp",
+  "fn_quote_desconto_da_linha",
   "fn_quote_items_assert_moq",
   "fn_quote_items_calc_subtotal",
   "fn_quote_recalcular_se_fechou",

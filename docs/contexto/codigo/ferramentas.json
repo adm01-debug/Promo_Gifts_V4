@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6230)",
-   "SQL (4336)",
+   "TypeScript (6232)",
+   "SQL (4338)",
    "Markdown (1767)",
    "JavaScript (485)",
    "JSON (173)",
@@ -4838,6 +4838,7 @@
   "usadas_no_front": [
    "CI",
    "DEV",
+   "E102_DATABASE_URL",
    "E2E_USER_EMAIL",
    "E2E_USER_PASSWORD",
    "FUTURE_STOCK_FUZZ_RUNS",
@@ -4953,6 +4954,7 @@
   "usadas_mas_nao_declaradas": [
    "CI",
    "DEV",
+   "E102_DATABASE_URL",
    "E2E_USER_EMAIL",
    "E2E_USER_PASSWORD",
    "FUTURE_STOCK_FUZZ_RUNS",

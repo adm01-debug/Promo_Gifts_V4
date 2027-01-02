@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "560eaaf68d3965aeda62960d94208fddcf153c73",
+  "commit": "adcd76cd5b75aff8081054b4ce365d818e575635",
   "branch": "main",
-  "data_commit": "2027-01-01T23:02:23-03:00",
+  "data_commit": "2027-01-02T00:05:00-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "adcd76cd",
+    "data": "2027-01-02",
+    "assunto": "fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)"
+   },
    {
     "sha": "560eaaf6",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "15276950",
     "data": "2026-12-31",
     "assunto": "chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)"
-   },
-   {
-    "sha": "cd4bb4a2",
-    "data": "2026-12-31",
-    "assunto": "chore(db): arquiva as duas migrations do lote 2 que mudam hash e trancam pessoas (#6175)"
    }
   ],
-  "arquivos_mudados_7d": 811,
+  "arquivos_mudados_7d": 817,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 114
+    "mudancas": 119
    },
    {
     "pasta": "src/pages/quotes",
@@ -192,14 +192,14 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 79
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 79
+    "mudancas": 80
    },
    {
     "arquivo": "package.json",
@@ -222,12 +222,12 @@
     "mudancas": 12
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    "arquivo": "src/lib/rbac/route-matrix.ts",
     "mudancas": 11
    },
    {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 11
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    "mudancas": 10
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13483,
-  "arquivos_codigo": 6745,
-  "linhas_codigo": 1218955,
+  "arquivos_total": 13487,
+  "arquivos_codigo": 6747,
+  "linhas_codigo": 1219516,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 809,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3496,
+  "migrations": 3497,
   "cron_jobs": 195,
-  "testes": 3230,
+  "testes": 3232,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1767
@@ -2043,8 +2043,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 765,
-   "linhas": 123438
+   "arquivos": 767,
+   "linhas": 123986
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2056,7 +2056,7 @@
   },
   "src/logic": {
    "arquivos": 5,
-   "linhas": 887
+   "linhas": 900
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -2454,7 +2454,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "linhas": 1103
+   "linhas": 1105
   },
   {
    "arquivo": "supabase/functions/crm-db-bridge/index.ts",
@@ -2503,7 +2503,7 @@
  ],
  "qualidade": {
   "any": 699,
-  "console_log": 1328,
+  "console_log": 1335,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 102,
@@ -3542,6 +3542,7 @@
   "env_usadas_nao_declaradas": [
    "CI",
    "DEV",
+   "E102_DATABASE_URL",
    "E2E_USER_EMAIL",
    "E2E_USER_PASSWORD",
    "FUTURE_STOCK_FUZZ_RUNS",

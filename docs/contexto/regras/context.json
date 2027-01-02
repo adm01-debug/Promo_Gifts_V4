@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "560eaaf68d3965aeda62960d94208fddcf153c73",
+  "sha": "adcd76cd5b75aff8081054b4ce365d818e575635",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 02:03 UTC",
-  "files_total": 13416,
-  "code_files": 11078,
-  "code_lines": 1583852
+  "generated_at": "2027-01-02 03:06 UTC",
+  "files_total": 13420,
+  "code_files": 11082,
+  "code_lines": 1584753
  },
  "version": "1.3.2",
- "facts_hash": "1bf376b99f668462",
+ "facts_hash": "8daf2f1535adf163",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,8 +1215,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4336,
-   ".ts": 3776,
+   ".sql": 4338,
+   ".ts": 3778,
    ".tsx": 2454,
    ".mjs": 478,
    ".py": 35,
@@ -75052,7 +75052,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
+    "src": "supabase/rollbacks/20270105150000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN NEW.subtotal := COALESCE(NEW.quantity, 0) * COALESCE(NEW.unit_price, 0) + COALESCE(NEW.personalization_cost, 0) - COALESCE(NEW.discount_amount, 0); RETURN NEW; END",
@@ -87994,6 +87994,44 @@
      "v_canais",
      "v_envio",
      "v_quote"
+    ]
+   },
+   "fn_quote_somar_itens": {
+    "args": "_quote_id uuid, _acrescimo numeric",
+    "returns": "TABLE(itens bigint, subtotal_real numeric, subtotal_apresentado numeric, desconto_linhas_real numeric, desconto_linhas_apresentado numeric)",
+    "lang": "sql",
+    "src": "supabase/rollbacks/20270105150000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "with fator as ( select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f ), linhas as ( select case when coalesce(i.discount_percentage, 0) > 0 then round(i.linha_bruto * least(100, greatest(0, i.discount_percentage)) / 100.0, 2) else greatest(0, coalesce(i.discount_amount, 0)) end as desconto_real, i.linha_bruto as produto_real, i.quantity * round(i.unit_price * fator.f, 2) + coalesce((select round(sum(round(p.total_cost * fator.f, 2)), 2) from public.quote_item_personalizations p where p.quote_item_id = i.id), round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as produto from ( select i.*, coalesce(i.quantity, 0) * coalesce(i.unit_price, 0) + coalesce(i.personalization …",
+    "raises": [],
+    "tables": [
+     "fator",
+     "linhas",
+     "quote_item_personalizations",
+     "quote_items"
+    ]
+   },
+   "fn_quote_recalcular_totais": {
+    "args": "_quote_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270105150000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare _q public.quotes%rowtype; _itens bigint; _real numeric(12,2); _subtotal numeric(12,2); _soma_apresentada numeric(12,2); _desconto numeric(12,2); _frete numeric(12,2); _soma_item numeric(12,2); _esperado numeric(12,2); _linha record; _bruto numeric(12,2); _desc numeric(12,2); begin select * into _q from public.quotes where id = _quote_id; if not found then return; end if; if _q.status in ('approved', 'converted') and position(_quote_id::text in coalesce(current_setting('app.quotes_fechados_tx', true), '')) = 0 then return; end if; select s.subtotal_real, s.subtotal_apresentado, s.itens into _real, _soma_apresentada, _itens from public.fn_quote_somar_itens(_quote_id, _q.negotiation_mar …",
+    "raises": [],
+    "tables": [
+     "_desconto",
+     "_esperado",
+     "_q",
+     "_real",
+     "_soma_item",
+     "_subtotal",
+     "fn_quote_somar_itens",
+     "quote_item_personalizations",
+     "quote_items",
+     "quotes"
     ]
    },
    "update_notification_updated_at": {
@@ -109830,6 +109868,7 @@
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+   "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -110336,6 +110375,7 @@
    "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/rollbacks/20270104152000_rollback.sql",
    "supabase/rollbacks/20270105140000_rollback.sql",
+   "supabase/rollbacks/20270105150000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -175267,6 +175307,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quote_desconto_da_linha",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_desconto_da_linha",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -199817,8 +199873,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 765,
-   "lines": 123438,
+   "files": 767,
+   "lines": 123986,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -200026,6 +200082,8 @@
     "fs",
     "fuse.js",
     "lucide-react",
+    "node:child_process",
+    "node:crypto",
     "node:fs",
     "node:path",
     "node:url",
@@ -200374,7 +200432,7 @@
   {
    "module": "src/logic",
    "files": 5,
-   "lines": 887,
+   "lines": 900,
    "tables": [],
    "exports": [
     "calculations.ts: QuoteItemCalculationParams, round2, calculateItemPersonalizationTotal, calculateItemTotal, calculateSubtotal, calculateRealMarginPercent"
@@ -200386,7 +200444,9 @@
    "deps": [
     "vitest"
    ],
-   "imports_modules": [],
+   "imports_modules": [
+    "src/lib"
+   ],
    "file_list": [
     "src/logic/quotes/calculations.test.ts",
     "src/logic/quotes/calculations.ts",
@@ -201466,8 +201526,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3493,
-   "lines": 303547,
+   "files": 3494,
+   "lines": 303733,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201581,8 +201641,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 504,
-   "lines": 40865,
+   "files": 505,
+   "lines": 41019,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -207140,6 +207200,9 @@
     "scripts/kit-ai-enrichment.js",
     "scripts/massive-load-test.mjs",
     "scripts/stress-burst.mjs"
+   ],
+   "E102_DATABASE_URL": [
+    "src/hooks/quotes/__tests__/precoServidor.db.test.ts"
    ],
    "E2E_ADMIN_EMAIL": [
     "e2e/fixtures/test-base.ts",
@@ -228426,11 +228489,31 @@
    },
    {
     "file": "src/hooks/quotes/quoteHelpers.ts",
+    "text": "* Desconto da linha, em reais, já sem markup. O percentual do item tem"
+   },
+   {
+    "file": "src/hooks/quotes/quoteHelpers.ts",
+    "text": "precedência sobre o valor (mesma regra do desconto do orçamento) e incide"
+   },
+   {
+    "file": "src/hooks/quotes/quoteHelpers.ts",
+    "text": "desconto da linha. SSOT usado por calculateQuoteTotals (persistido) e pelo"
+   },
+   {
+    "file": "src/hooks/quotes/quoteHelpers.ts",
+    "text": "O desconto da linha entra no subtotal: o total do orçamento é sempre a soma"
+   },
+   {
+    "file": "src/hooks/quotes/quoteHelpers.ts",
     "text": "so the UI can show a proper validation message."
    },
    {
     "file": "src/hooks/quotes/quoteHelpers.ts",
     "text": "FIX-E10: clamp shipping_cost to ≥0 — negative freight makes no business sense"
+   },
+   {
+    "file": "src/hooks/quotes/quoteHelpers.ts",
+    "text": "A base do limite é o valor antes de qualquer desconto, inclusive o da linha."
    },
    {
     "file": "src/hooks/quotes/quoteHelpers.ts",
@@ -228443,6 +228526,10 @@
    {
     "file": "src/hooks/quotes/quoteHelpers.ts",
     "text": "QBP-03 FIX: ver buildInsertPayload — manter SSOT de desconto."
+   },
+   {
+    "file": "src/hooks/quotes/quoteHelpers.ts",
+    "text": "O desconto da linha é descontado aqui (fn_quote_items_calc_subtotal refaz a"
    },
    {
     "file": "src/hooks/quotes/quoteMarkup.ts",
@@ -228535,6 +228622,10 @@
    {
     "file": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
     "text": "limite de tamanho)."
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
+    "text": "A base do limite é o valor antes de qualquer desconto, inclusive o da linha."
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
@@ -230339,6 +230430,18 @@
    {
     "file": "src/lib/validations/quoteSchema.ts",
     "text": "Mínimo ausente ou <= 1 não restringe nada."
+   },
+   {
+    "file": "src/logic/quotes/calculations.ts",
+    "text": "* Calcula o total de um item (quantidade * preço + gravações) já com o desconto da"
+   },
+   {
+    "file": "src/logic/quotes/calculations.ts",
+    "text": "própria linha. Percentual tem precedência sobre valor, e o desconto nunca passa"
+   },
+   {
+    "file": "src/logic/quotes/calculations.ts",
+    "text": "do total do item. Mesma regra do banco (fn_quote_items_calc_subtotal)."
    },
    {
     "file": "src/logic/quotes/calculations.ts",
@@ -278459,15 +278562,21 @@
    },
    {
     "file": "src/hooks/quotes/quoteHelpers.ts",
+    "name": "calculateItemDiscount",
+    "params": "item: QuoteItem, base: number",
+    "body": "if (!Number.isFinite(base)) return 0; const percent = Math.max(0, Math.min(100, item.discount_percentage || 0)); if (percent > 0) return Math.min(round2(base), discountAmountFor(base, percent)); const amount = Math.max(0, item.discount_amount || 0); return round2(Math.min(base, amount));"
+   },
+   {
+    "file": "src/hooks/quotes/quoteHelpers.ts",
     "name": "calculateMarkedSubtotal",
     "params": "items: QuoteItem[], markupPercent: number",
-    "body": "const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100; return sumMoney( items.map((item) => { const unit = roundMoney((item.unit_price || 0) * factor); const pers = (item.personalizations || []).reduce( (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor), 0, ); return unit * item.quantity + pers; }), );"
+    "body": "const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100; return sumMoney( items.map((item) => { const unit = roundMoney((item.unit_price || 0) * factor); const pers = (item.personalizations || []).reduce( (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor), 0, ); const bruto = unit * item.quantity + pers; const desconto = calculateItemDiscount(item, bruto); return round2(bruto - desconto); }), );"
    },
    {
     "file": "src/hooks/quotes/quoteHelpers.ts",
     "name": "calculateQuoteTotals",
     "params": "quote: Partial<Quote>, items: QuoteItem[]",
-    "body": "const realSubtotal = items.reduce((sum, item) => { const baseTotal = item.quantity * item.unit_price; const persTotal = (item.personalizations || []).reduce( (pSum, p) => pSum + (p.total_cost || 0), 0, ); return sum + baseTotal + persTotal; }, 0); // BUG-NAN-GUARD FIX: NaN item prices (data corruption, API response gap) cause // realSubtotal to be NaN, which then silently propagates through totals → DB. // round2() would return 0 for NaN inputs (hiding the bug), so we throw explicitly // so the …"
+    "body": "// O desconto da linha entra no subtotal: o total do orçamento é sempre a soma // do que cada linha vale (fn_quote_items_calc_subtotal), nunca um bruto à parte. let lineDiscount = 0; const realSubtotal = items.reduce((sum, item) => { const baseTotal = item.quantity * item.unit_price; const persTotal = (item.personalizations || []).reduce( (pSum, p) => pSum + (p.total_cost || 0), 0, ); const bruto = baseTotal + persTotal; const desconto = calculateItemDiscount(item, bruto); lineDiscount += descon …"
    },
    {
     "file": "src/hooks/quotes/quoteMarkup.ts",
@@ -279583,7 +279692,7 @@
     "file": "src/logic/quotes/calculations.ts",
     "name": "calculateItemTotal",
     "params": "item: QuoteItemCalculationParams",
-    "body": "return round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item));"
+    "body": "const bruto = round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item)); const percent = Math.max(0, Math.min(100, item.discountPercentage || 0)); const desconto = percent > 0 ? Math.min(bruto, discountAmountFor(bruto, percent)) : round2(Math.min(bruto, Math.max(0, item.discountAmount || 0))); return round2(bruto - desconto);"
    },
    {
     "file": "src/logic/quotes/calculations.ts",
@@ -279607,7 +279716,7 @@
     "file": "src/logic/quotes/calculations.ts",
     "name": "calculateDiscountAmount",
     "params": "subtotal: number, discountType: 'amount' | 'percent', discountValue: number,",
-    "body": "const safeValue = Math.max(0, discountValue || 0); const safeSubtotal = Math.max(0, subtotal || 0); if (discountType === 'percent') { return round2(safeSubtotal * (Math.min(100, safeValue) / 100)); } return round2(Math.min(safeSubtotal, safeValue));"
+    "body": "const safeValue = Math.max(0, discountValue || 0); const safeSubtotal = Math.max(0, subtotal || 0); if (discountType === 'percent') { if (!Number.isFinite(safeSubtotal)) return 0; return discountAmountFor(safeSubtotal, Math.min(100, safeValue)); } return round2(Math.min(safeSubtotal, safeValue));"
    },
    {
     "file": "src/logic/quotes/calculations.ts",
@@ -321104,6 +321213,50 @@
     "name": "lista o nome do produto sem cor no erro"
    },
    {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "desconto do item no orcamento"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "discount_amount baixa a linha e o total do orcamento (sem markup)"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "discount_percentage no item incide sobre o valor da linha"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "percentual tem precedencia sobre valor no item"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "desconto maior que a linha para no valor da linha (nunca negativo)"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "desconto do item convive com markup: percentual incide sobre a linha ja com markup"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "total e sempre a soma das linhas (duas linhas, uma com desconto)"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "calculateMarkedSubtotal desconta o item (mesmo numero do subtotal)"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "subtotal do payload ja vem descontado (valor e percentual)"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "subtotal do payload considera personalizacao antes do desconto"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    "name": "calculateItemDiscount zera desconto nulo/negativo"
+   },
+   {
     "file": "src/hooks/quotes/__tests__/discountApprovalFlow.test.ts",
     "name": "fluxo de alçada — useDiscountApproval"
    },
@@ -321290,6 +321443,46 @@
    {
     "file": "src/hooks/quotes/__tests__/moq-prefill.test.ts",
     "name": "simulador propaga minQuantity do produto"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "sem desconto: 400,00 e 0%"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "desconto do item em %s: 300,00 e cabeçalho 25%%"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "centavos com variante: tela = banco, variante mantida ao reabrir e ao salvar de novo"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "150 orçamentos sorteados (markup, frete, descontos): nenhum centavo de diferença"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "vendedor com limite 10%: 10,00% passa; 10,01% é recusado; com pedido fica pendente"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "desconto negativo ou maior que a linha não gera total negativo"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "orçamento sem itens: 0,00 sem divisão por zero"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "outro vendedor não altera o orçamento"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "duas sessões alterando itens do mesmo orçamento: total = soma das linhas"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "item passa do orçamento A para o B: A e B recalculados"
    },
    {
     "file": "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts",
@@ -422388,7 +422581,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
+    "src": "supabase/rollbacks/20270105150000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN NEW.subtotal := COALESCE(NEW.quantity, 0) * COALESCE(NEW.unit_price, 0) + COALESCE(NEW.personalization_cost, 0) - COALESCE(NEW.discount_amount, 0); RETURN NEW; END",
@@ -435330,6 +435523,44 @@
      "v_canais",
      "v_envio",
      "v_quote"
+    ]
+   },
+   "fn_quote_somar_itens": {
+    "args": "_quote_id uuid, _acrescimo numeric",
+    "returns": "TABLE(itens bigint, subtotal_real numeric, subtotal_apresentado numeric, desconto_linhas_real numeric, desconto_linhas_apresentado numeric)",
+    "lang": "sql",
+    "src": "supabase/rollbacks/20270105150000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "with fator as ( select 1 + least(50, greatest(0, coalesce(_acrescimo, 0))) / 100.0 as f ), linhas as ( select case when coalesce(i.discount_percentage, 0) > 0 then round(i.linha_bruto * least(100, greatest(0, i.discount_percentage)) / 100.0, 2) else greatest(0, coalesce(i.discount_amount, 0)) end as desconto_real, i.linha_bruto as produto_real, i.quantity * round(i.unit_price * fator.f, 2) + coalesce((select round(sum(round(p.total_cost * fator.f, 2)), 2) from public.quote_item_personalizations p where p.quote_item_id = i.id), round(coalesce(i.personalization_cost, 0) * fator.f, 2)) as produto from ( select i.*, coalesce(i.quantity, 0) * coalesce(i.unit_price, 0) + coalesce(i.personalization …",
+    "raises": [],
+    "tables": [
+     "fator",
+     "linhas",
+     "quote_item_personalizations",
+     "quote_items"
+    ]
+   },
+   "fn_quote_recalcular_totais": {
+    "args": "_quote_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270105150000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare _q public.quotes%rowtype; _itens bigint; _real numeric(12,2); _subtotal numeric(12,2); _soma_apresentada numeric(12,2); _desconto numeric(12,2); _frete numeric(12,2); _soma_item numeric(12,2); _esperado numeric(12,2); _linha record; _bruto numeric(12,2); _desc numeric(12,2); begin select * into _q from public.quotes where id = _quote_id; if not found then return; end if; if _q.status in ('approved', 'converted') and position(_quote_id::text in coalesce(current_setting('app.quotes_fechados_tx', true), '')) = 0 then return; end if; select s.subtotal_real, s.subtotal_apresentado, s.itens into _real, _soma_apresentada, _itens from public.fn_quote_somar_itens(_quote_id, _q.negotiation_mar …",
+    "raises": [],
+    "tables": [
+     "_desconto",
+     "_esperado",
+     "_q",
+     "_real",
+     "_soma_item",
+     "_subtotal",
+     "fn_quote_somar_itens",
+     "quote_item_personalizations",
+     "quote_items",
+     "quotes"
     ]
    },
    "update_notification_updated_at": {
@@ -453395,6 +453626,7 @@
    "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+   "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -453903,6 +454135,8 @@
    "fn_quote_items_catalog_price",
    "fn_quote_items_gravacao",
    "fn_quote_motivos_de_aprovacao",
+   "fn_quote_recalcular_totais",
+   "fn_quote_somar_itens",
    "fn_quotes_enforce_immutability",
    "fn_quotes_recalc_subtotal_from_items",
    "fn_quotes_validate_discount",
@@ -518539,6 +518773,22 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_desconto_da_linha",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_desconto_da_linha",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql"
    },
    {
     "kind": "revoke",
@@ -610802,10 +611052,11 @@
   },
   "src/hooks/quotes/quoteHelpers.ts": {
    "path": "src/hooks/quotes/quoteHelpers.ts",
-   "lines": 344,
+   "lines": 377,
    "exports": [
     "const round2",
     "function validateDiscount",
+    "function calculateItemDiscount",
     "function calculateMarkedSubtotal",
     "function calculateQuoteTotals",
     "function buildInsertPayload",
@@ -610833,11 +611084,17 @@
    "rule_comments": [
     "* Hard limit on negotiation markup (%). Attempting to exceed this is a user",
     "validation message.",
+    "* Desconto da linha, em reais, já sem markup. O percentual do item tem",
+    "precedência sobre o valor (mesma regra do desconto do orçamento) e incide",
+    "desconto da linha. SSOT usado por calculateQuoteTotals (persistido) e pelo",
+    "O desconto da linha entra no subtotal: o total do orçamento é sempre a soma",
     "so the UI can show a proper validation message.",
     "FIX-E10: clamp shipping_cost to ≥0 — negative freight makes no business sense",
+    "A base do limite é o valor antes de qualquer desconto, inclusive o da linha.",
     "QBP-03 FIX (2026-06-22): Manter SSOT de desconto — apenas um dos dois campos",
     "contact_id must always be present in the patch so update_quote_transactional",
-    "QBP-03 FIX: ver buildInsertPayload — manter SSOT de desconto."
+    "QBP-03 FIX: ver buildInsertPayload — manter SSOT de desconto.",
+    "O desconto da linha é descontado aqui (fn_quote_items_calc_subtotal refaz a"
    ],
    "doc": "quoteHelpers — Cálculos e payloads reutilizáveis de orçamentos",
    "calc_fns": [
@@ -610852,14 +611109,19 @@
      "body": "if (quote.discount_percent && (quote.discount_percent < 0 || quote.discount_percent > 100)) { throw new Error('Desconto em porcentagem deve estar entre 0% e 100%'); } // BUG-008: NaN comparisons always return false, so a NaN discountAmount would // silently pass the checks below and be persisted as NaN. Guard first. if (!Number.isFinite(totals.discountAmount)) { throw new Error( `Valor de desconto inválido: ${totals.discountAmount}. Recarregue a página e tente novamente.`, ); } if (totals.discou …"
     },
     {
+     "name": "calculateItemDiscount",
+     "params": "item: QuoteItem, base: number",
+     "body": "if (!Number.isFinite(base)) return 0; const percent = Math.max(0, Math.min(100, item.discount_percentage || 0)); if (percent > 0) return Math.min(round2(base), discountAmountFor(base, percent)); const amount = Math.max(0, item.discount_amount || 0); return round2(Math.min(base, amount));"
+    },
+    {
      "name": "calculateMarkedSubtotal",
      "params": "items: QuoteItem[], markupPercent: number",
-     "body": "const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100; return sumMoney( items.map((item) => { const unit = roundMoney((item.unit_price || 0) * factor); const pers = (item.personalizations || []).reduce( (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor), 0, ); return unit * item.quantity + pers; }), );"
+     "body": "const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100; return sumMoney( items.map((item) => { const unit = roundMoney((item.unit_price || 0) * factor); const pers = (item.personalizations || []).reduce( (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor), 0, ); const bruto = unit * item.quantity + pers; const desconto = calculateItemDiscount(item, bruto); return round2(bruto - desconto); }), );"
     },
     {
      "name": "calculateQuoteTotals",
      "params": "quote: Partial<Quote>, items: QuoteItem[]",
-     "body": "const realSubtotal = items.reduce((sum, item) => { const baseTotal = item.quantity * item.unit_price; const persTotal = (item.personalizations || []).reduce( (pSum, p) => pSum + (p.total_cost || 0), 0, ); return sum + baseTotal + persTotal; }, 0); // BUG-NAN-GUARD FIX: NaN item prices (data corruption, API response gap) cause // realSubtotal to be NaN, which then silently propagates through totals → DB. // round2() would return 0 for NaN inputs (hiding the bug), so we throw explicitly // so the …"
+     "body": "// O desconto da linha entra no subtotal: o total do orçamento é sempre a soma // do que cada linha vale (fn_quote_items_calc_subtotal), nunca um bruto à parte. let lineDiscount = 0; const realSubtotal = items.reduce((sum, item) => { const baseTotal = item.quantity * item.unit_price; const persTotal = (item.personalizations || []).reduce( (pSum, p) => pSum + (p.total_cost || 0), 0, ); const bruto = baseTotal + persTotal; const desconto = calculateItemDiscount(item, bruto); lineDiscount += descon …"
     }
    ],
    "percents": [
@@ -611315,13 +611577,14 @@
   },
   "src/hooks/quotes/useQuoteBuilderCalcs.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
-   "lines": 70,
+   "lines": 90,
    "exports": [
     "function useQuoteBuilderCalcs"
    ],
    "rule_comments": [
     "totais por item e os indicadores de desconto e margem real. Extraído de",
-    "limite de tamanho)."
+    "limite de tamanho).",
+    "A base do limite é o valor antes de qualquer desconto, inclusive o da linha."
    ],
    "hooks": [
     "useQuoteBuilderCalcs"
@@ -611435,7 +611698,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "lines": 1103,
+   "lines": 1105,
    "exports": [
     "function useQuoteBuilderState"
    ],
@@ -612088,6 +612351,32 @@
     "lista o nome do produto sem cor no erro"
    ]
   },
+  "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts": {
+   "path": "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+   "lines": 139,
+   "is_test": true,
+   "rule_comments": [
+    "* Desconto do item no total do orcamento (recado 10038):",
+    "- percentual tem precedencia sobre valor (mesma regra do desconto do cabecalho);",
+    "- desconto maior que a linha para no valor da linha (nunca negativo);",
+    "Espelha a regra de fn_quote_items_calc_subtotal / fn_quotes_recalc_subtotal_from_items.",
+    "A soma pelo calculo puro tem de bater com a do total (mesma regra).",
+    "desconto em valor é nominal: 100 + 10% = 110, menos os R\\$ 10 do item = 100"
+   ],
+   "tests": [
+    "desconto do item no orcamento",
+    "discount_amount baixa a linha e o total do orcamento (sem markup)",
+    "discount_percentage no item incide sobre o valor da linha",
+    "percentual tem precedencia sobre valor no item",
+    "desconto maior que a linha para no valor da linha (nunca negativo)",
+    "desconto do item convive com markup: percentual incide sobre a linha ja com markup",
+    "total e sempre a soma das linhas (duas linhas, uma com desconto)",
+    "calculateMarkedSubtotal desconta o item (mesmo numero do subtotal)",
+    "subtotal do payload ja vem descontado (valor e percentual)",
+    "subtotal do payload considera personalizacao antes do desconto",
+    "calculateItemDiscount zera desconto nulo/negativo"
+   ]
+  },
   "src/hooks/quotes/__tests__/discountApprovalFlow.test.ts": {
    "path": "src/hooks/quotes/__tests__/discountApprovalFlow.test.ts",
    "lines": 191,
@@ -612219,6 +612508,36 @@
     "colecao propaga min_quantity e aceita null",
     "URL params propagam min_quantity",
     "simulador propaga minQuantity do produto"
+   ]
+  },
+  "src/hooks/quotes/__tests__/precoServidor.db.test.ts": {
+   "path": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+   "lines": 354,
+   "is_test": true,
+   "env": [
+    "E102_DATABASE_URL"
+   ],
+   "errors": [
+    "E102_DATABASE_URL precisa ser um banco descartável local"
+   ],
+   "params": [
+    {
+     "name": "PRECO_PRODUTO",
+     "value": "33.33"
+    }
+   ],
+   "doc": "E102 — tela x banco. Monta o orçamento com as MESMAS funções da tela, salva pela mesma RPC e compara o que foi gravado, centavo por centavo. Só roda com E102_DATABASE_URL apontando para um banco DESCARTÁVEL local (cópia de ensaio): E102_DATABASE_URL=[REDACTED]127.0.0.1:PORTA/postgres npx vitest run …",
+   "tests": [
+    "sem desconto: 400,00 e 0%",
+    "desconto do item em %s: 300,00 e cabeçalho 25%%",
+    "centavos com variante: tela = banco, variante mantida ao reabrir e ao salvar de novo",
+    "150 orçamentos sorteados (markup, frete, descontos): nenhum centavo de diferença",
+    "vendedor com limite 10%: 10,00% passa; 10,01% é recusado; com pedido fica pendente",
+    "desconto negativo ou maior que a linha não gera total negativo",
+    "orçamento sem itens: 0,00 sem divisão por zero",
+    "outro vendedor não altera o orçamento",
+    "duas sessões alterando itens do mesmo orçamento: total = soma das linhas",
+    "item passa do orçamento A para o B: A e B recalculados"
    ]
   },
   "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts": {
@@ -631293,7 +631612,7 @@
   },
   "src/logic/quotes/calculations.ts": {
    "path": "src/logic/quotes/calculations.ts",
-   "lines": 113,
+   "lines": 126,
    "exports": [
     "interface QuoteItemCalculationParams",
     "const round2",
@@ -631306,6 +631625,9 @@
     "const calculateRealDiscountPercent"
    ],
    "rule_comments": [
+    "* Calcula o total de um item (quantidade * preço + gravações) já com o desconto da",
+    "própria linha. Percentual tem precedência sobre valor, e o desconto nunca passa",
+    "do total do item. Mesma regra do banco (fn_quote_items_calc_subtotal).",
     "* Calcula o valor absoluto do desconto com arredondamento.",
     "* Calcula o percentual de desconto real sobre o subtotal original (sem markup).",
     "SSOT: Arredondamento para 2 casas decimais no percentual; Math.max(0,...) evita negativo quando markup > desconto"
@@ -631325,7 +631647,7 @@
     {
      "name": "calculateItemTotal",
      "params": "item: QuoteItemCalculationParams",
-     "body": "return round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item));"
+     "body": "const bruto = round2(item.quantity * item.unitPrice + calculateItemPersonalizationTotal(item)); const percent = Math.max(0, Math.min(100, item.discountPercentage || 0)); const desconto = percent > 0 ? Math.min(bruto, discountAmountFor(bruto, percent)) : round2(Math.min(bruto, Math.max(0, item.discountAmount || 0))); return round2(bruto - desconto);"
     },
     {
      "name": "calculateSubtotal",
@@ -631345,7 +631667,7 @@
     {
      "name": "calculateDiscountAmount",
      "params": "subtotal: number, discountType: 'amount' | 'percent', discountValue: number,",
-     "body": "const safeValue = Math.max(0, discountValue || 0); const safeSubtotal = Math.max(0, subtotal || 0); if (discountType === 'percent') { return round2(safeSubtotal * (Math.min(100, safeValue) / 100)); } return round2(Math.min(safeSubtotal, safeValue));"
+     "body": "const safeValue = Math.max(0, discountValue || 0); const safeSubtotal = Math.max(0, subtotal || 0); if (discountType === 'percent') { if (!Number.isFinite(safeSubtotal)) return 0; return discountAmountFor(safeSubtotal, Math.min(100, safeValue)); } return round2(Math.min(safeSubtotal, safeValue));"
     },
     {
      "name": "calculateRealDiscountPercent",
@@ -678101,6 +678423,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270105150000_desconto_do_item_no_total.sql": {
+   "path": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+   "lines": 186,
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -680313,6 +680640,10 @@
     "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    ],
    "uses_service_role": true
+  },
+  "supabase/rollbacks/20270105150000_rollback.sql": {
+   "path": "supabase/rollbacks/20270105150000_rollback.sql",
+   "lines": 154
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -708036,10 +708367,28 @@
   }
  },
  "git": {
-  "sha": "560eaaf68d3965aeda62960d94208fddcf153c73",
+  "sha": "adcd76cd5b75aff8081054b4ce365d818e575635",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "adcd76c",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+     "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+     "src/hooks/quotes/quoteHelpers.ts",
+     "src/hooks/quotes/useQuoteBuilderCalcs.ts",
+     "src/hooks/quotes/useQuoteBuilderState.ts",
+     "src/logic/quotes/calculations.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+     "supabase/rollbacks/20270105150000_rollback.sql"
+    ]
+   },
    {
     "sha": "560eaaf",
     "date": "2027-01-01",
@@ -708452,38 +708801,60 @@
      "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
      "supabase/rollbacks/20270103140000_rollback.sql"
     ]
-   },
-   {
-    "sha": "d772c19",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(drift): manifesto do baseline acompanha o corpo vazio da 20261227100000 (#6169)",
-    "files": [
-     "supabase/baseline/20270102145000_ledger_versions.json",
-     "supabase/baseline/20270102145000_migration_hashes.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
-   ],
-   [
-    "supabase/baseline/20270102145000_migration_hashes.json",
-    3
+    6
    ],
    [
     "docs/auditoria-branches-261231.md",
     3
    ],
    [
+    "supabase/baseline/20270102145000_migration_hashes.json",
+    2
+   ],
+   [
     "supabase/baseline/drift-allowlist.txt",
     2
    ],
    [
-    "supabase/baseline/20270102145000_ledger_versions.json",
-    2
+    ".file-size-baseline.json",
+    1
+   ],
+   [
+    "src/hooks/quotes/__tests__/descontoItemNoOrcamento.test.ts",
+    1
+   ],
+   [
+    "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    1
+   ],
+   [
+    "src/hooks/quotes/quoteHelpers.ts",
+    1
+   ],
+   [
+    "src/hooks/quotes/useQuoteBuilderCalcs.ts",
+    1
+   ],
+   [
+    "src/hooks/quotes/useQuoteBuilderState.ts",
+    1
+   ],
+   [
+    "src/logic/quotes/calculations.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20270105150000_rollback.sql",
+    1
    ],
    [
     "scripts/check-migrations-sync-log-gate.mjs",
@@ -708511,38 +708882,6 @@
    ],
    [
     "supabase/rollbacks/20270103100000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270103121000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270105140000_rollback.sql",
-    1
-   ],
-   [
-    "tests/scripts/check-migrations-sync-log-gate.test.mjs",
-    1
-   ],
-   [
-    "tests/sql/quote-commercial-rules/checks.sql",
-    1
-   ],
-   [
-    "tests/sql/quote-commercial-rules/run-tests.sh",
-    1
-   ],
-   [
-    "tests/sql/quote-send-client/checks.sql",
-    1
-   ],
-   [
-    "tests/sql/quote-send-client/fixture.sql",
-    1
-   ],
-   [
-    "tests/sql/quote-send-client/run-tests.sh",
     1
    ]
   ]

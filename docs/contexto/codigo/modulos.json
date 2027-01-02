@@ -24943,8 +24943,8 @@
   {
    "modulo": "hooks/quotes",
    "arquivos": 36,
-   "testes": 40,
-   "linhas": 6503,
+   "testes": 42,
+   "linhas": 6558,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -27753,6 +27753,7 @@
     "lib/security",
     "lib/storage",
     "lib/telemetry",
+    "logic",
     "pages",
     "pages/__visual",
     "pages/admin",
@@ -31490,7 +31491,7 @@
    "modulo": "logic",
    "arquivos": 1,
    "testes": 4,
-   "linhas": 113,
+   "linhas": 126,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -31513,7 +31514,9 @@
    "importado_por_outros_modulos": [
     "hooks/quotes"
    ],
-   "depende_de_modulos": [],
+   "depende_de_modulos": [
+    "lib"
+   ],
    "pacotes_externos": []
   },
   {
