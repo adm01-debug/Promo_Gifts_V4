@@ -27,6 +27,7 @@ import { useIndustryCategoryTrends } from '@/hooks/bi/useIndustryCategoryTrends'
 import { buildCategorySection } from '@/lib/bi/executive-summary';
 
 import { logger } from '@/lib/logger';
+import { SimulatedDataBadge } from '@/components/bi/SimulatedDataBadge';
 interface Props {
   clientId: string;
   clientName: string;
@@ -46,6 +47,15 @@ export function ExecutiveSummaryButton({ clientId, clientName, ramoAtividade }: 
   const vs = useClientVsIndustry(clientId, ramoAtividade);
   const catAffinity = useClientCategoryAffinity(clientId);
   const catIndustry = useIndustryCategoryTrends(ramoAtividade);
+  const hasSimulatedData = Boolean(
+    bi.isMock ||
+    affinity.data?.isMock ||
+    trends.data?.isMock ||
+    seas.isMock ||
+    vs.isMock ||
+    catAffinity.isMock ||
+    catIndustry.isMock,
+  );
 
   const handleCopy = async () => {
     setBusy('copy');
@@ -60,6 +70,7 @@ export function ExecutiveSummaryButton({ clientId, clientName, ramoAtividade }: 
       const topTrend = trends.data?.trends?.[0]?.productName ?? '—';
 
       const summary = [
+        ...(hasSimulatedData ? ['⚠ ATENÇÃO: este resumo inclui DADOS SIMULADOS.', ''] : []),
         `📊 Resumo executivo — ${clientName}${ramoAtividade ? ` (${ramoAtividade})` : ''}`,
         ``,
         `▸ Saúde: cliente ${tier} (Health Score ${health.score}/100). ${health.crossZoneInsight}`,
@@ -114,6 +125,7 @@ export function ExecutiveSummaryButton({ clientId, clientName, ramoAtividade }: 
 
   return (
     <DropdownMenu>
+      <SimulatedDataBadge show={hasSimulatedData} />
       <DropdownMenuTrigger asChild>
         <Button size="sm" variant="outline" className="gap-1.5" disabled={busy !== null}>
           {busy ? (
