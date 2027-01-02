@@ -237,7 +237,8 @@ export async function fetchOptionForTechnique(
   // legado preserva esse comportamento — o RPC calcula 1 posição).
   const positions = Math.max(1, settings.positions);
   const unitCost = flat.unit_price * positions;
-  const setupCost = flat.cost_setup * positions;
+  // Sem permissão de custo a RPC não manda o setup da tabela: vale o setup de venda.
+  const setupCost = (flat.cost_setup || flat.faturamento_minimo_gravacao) * positions;
   const totalPersonalizationCost = flat.total_price * positions;
   const costPerUnit = quantity > 0 ? totalPersonalizationCost / quantity : 0;
 

@@ -75,4 +75,19 @@ describe('InventoryHealthPanel', () => {
     render(<InventoryHealthPanel />);
     expect(screen.getByTestId('inventory-health-empty')).toBeInTheDocument();
   });
+
+  it('sem permissao de custo, mostra as unidades no lugar do valor imobilizado', () => {
+    mockHealth.mockReturnValue({
+      data: { ...real, inventory: { ...real.inventory, total_value: null, note: null } },
+      isLoading: false,
+      isError: false,
+    });
+    render(<InventoryHealthPanel />);
+
+    expect(screen.getByText('Unidades em estoque')).toBeInTheDocument();
+    expect(screen.getByText('108.580.444')).toBeInTheDocument();
+    expect(screen.getByText('Produtos ativos')).toBeInTheDocument();
+    expect(screen.queryByText('Valor imobilizado')).not.toBeInTheDocument();
+    expect(screen.queryByText(/custo|R\$/)).not.toBeInTheDocument();
+  });
 });

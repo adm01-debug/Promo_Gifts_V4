@@ -118,15 +118,25 @@ export function InventoryHealthPanel() {
           subtitle="Repor antes de zerar"
           tooltip="Produtos ativos cujo saldo já está em faixa crítica."
         />
-        <StatCard
-          title="Valor imobilizado"
-          value={formatCurrencyCompact(inventory.total_value, inventory.currency)}
-          icon={<Wallet className="h-4 w-4" />}
-          subtitle={`${integer.format(inventory.total_units)} unidades`}
-          tooltip={`${formatCurrencyFull(inventory.total_value, inventory.currency)}${
-            inventory.note ? ` — ${inventory.note}` : ''
-          }`}
-        />
+        {inventory.total_value === null ? (
+          <StatCard
+            title="Unidades em estoque"
+            value={integer.format(inventory.total_units)}
+            icon={<Boxes className="h-4 w-4" />}
+            subtitle="Saldo das variações ativas"
+            tooltip="Total de unidades em estoque nos produtos ativos."
+          />
+        ) : (
+          <StatCard
+            title="Valor imobilizado"
+            value={formatCurrencyCompact(inventory.total_value, inventory.currency)}
+            icon={<Wallet className="h-4 w-4" />}
+            subtitle={`${integer.format(inventory.total_units)} unidades`}
+            tooltip={`${formatCurrencyFull(inventory.total_value, inventory.currency)}${
+              inventory.note ? ` — ${inventory.note}` : ''
+            }`}
+          />
+        )}
       </div>
       {geradoEmValido && (
         <p className="mt-3 text-[10px] text-muted-foreground/70">
