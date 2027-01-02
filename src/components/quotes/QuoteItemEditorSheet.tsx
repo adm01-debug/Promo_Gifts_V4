@@ -163,6 +163,7 @@ export function QuoteItemEditorSheet({
                     <QuoteProductCustomization
                       productId={item.product_id}
                       quantity={item.quantity}
+                      colorName={item.color_name}
                       existingPersonalizations={item.personalizations}
                       onPersonalizationsChange={(p) => onPersonalizationsChange(index, p)}
                       layout="stacked"

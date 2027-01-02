@@ -12,6 +12,9 @@ import { MENSAGEM_A_CONFIRMAR, type TechniqueOption } from '@/types/customizatio
 interface TechniqueCardProps {
   technique: TechniqueOption;
   isSelected: boolean;
+  /** E575 - técnica indisponível para a variante escolhida. */
+  disabled?: boolean;
+  disabledReason?: string;
   onSelect: (technique: TechniqueOption) => void;
 }
 
@@ -30,7 +33,13 @@ function getGroupAccent(grupo: string): string {
   return GROUP_ACCENT[grupo] || 'before:bg-border';
 }
 
-export function TechniqueCard({ technique, isSelected, onSelect }: TechniqueCardProps) {
+export function TechniqueCard({
+  technique,
+  isSelected,
+  disabled = false,
+  disabledReason,
+  onSelect,
+}: TechniqueCardProps) {
   const isDigitalTechnique = ['UV_DIGITAL', 'SUBLIMACAO', 'TRANSFER'].includes(
     technique.grupo_tecnica,
   );
@@ -45,15 +54,20 @@ export function TechniqueCard({ technique, isSelected, onSelect }: TechniqueCard
       type="button"
       role="radio"
       aria-checked={isSelected}
+      aria-disabled={disabled}
+      disabled={disabled}
+      title={disabled ? disabledReason : undefined}
       aria-label={`${technique.tecnica_nome} — ${technique.grupo_tecnica}, ${colorLabel}, até ${technique.efetiva_largura_max} por ${technique.efetiva_altura_max} centímetros${technique.a_confirmar ? ` — ${MENSAGEM_A_CONFIRMAR}` : ''}${isSelected ? ' (selecionada)' : ''}`}
       className={cn(
         'relative flex w-full items-center gap-3 overflow-hidden rounded-lg border px-3 py-2 text-left transition-all duration-150',
         'before:absolute before:inset-y-0 before:left-0 before:w-[3px]',
         getGroupAccent(technique.grupo_tecnica),
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        isSelected
-          ? 'border-primary/60 bg-primary/[0.06]'
-          : 'border-border/60 bg-card hover:border-border hover:bg-secondary/40',
+        disabled
+          ? 'cursor-not-allowed border-border/40 bg-card opacity-50'
+          : isSelected
+            ? 'border-primary/60 bg-primary/[0.06]'
+            : 'border-border/60 bg-card hover:border-border hover:bg-secondary/40',
       )}
       data-technique-id={technique.technique_id}
       data-testid={`customization-technique-card-${technique.technique_id}`}

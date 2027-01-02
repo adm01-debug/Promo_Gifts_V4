@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { QuoteProductColorSelector } from '../QuoteProductColorSelector';
 
 const useExternalVariantStock = vi.fn();
 const useVariantSalePrices = vi.fn();
+const useProductCustomizationOptions = vi.fn();
+
+vi.mock('@/hooks/products/useProductCustomizationOptions', () => ({
+  useProductCustomizationOptions: (...a: unknown[]) => useProductCustomizationOptions(...a),
+}));
 
 vi.mock('@/hooks/products', () => ({
   useExternalVariantStock: (...a: unknown[]) => useExternalVariantStock(...a),
@@ -35,6 +40,7 @@ const product = { id: 'p1', name: 'Caneca', sku: 'SKU-1', price: 10, images: [] 
 describe('QuoteProductColorSelector — preço por variante', () => {
   beforeEach(() => {
     useVariantSalePrices.mockReturnValue({ prices: {}, isLoading: false, isError: false });
+    useProductCustomizationOptions.mockReturnValue({ data: undefined });
   });
 
   it('mostra o preço da variante quando a base publica tem faixa', () => {
@@ -76,5 +82,65 @@ describe('QuoteProductColorSelector — preço por variante', () => {
     render(<QuoteProductColorSelector product={product} onSelect={vi.fn()} onBack={vi.fn()} />);
     expect(screen.getByText('Sem nome')).toBeInTheDocument();
     expect(screen.queryByText('Cor única')).toBeNull();
+  });
+
+  describe('E575 - sublimacao so em peca branca', () => {
+    const opcoesComSublimacao = {
+      locations: [
+        {
+          location_code: 'FRENTE',
+          location_name: 'Frente',
+          options: [
+            {
+              technique_id: 't-sub',
+              tecnica_nome: 'Sublimação',
+              grupo_tecnica: 'SUBLIMACAO',
+              codigo_tabela: 'SUBL-01',
+            },
+          ],
+        },
+      ],
+    };
+
+    beforeEach(() => {
+      useProductCustomizationOptions.mockReturnValue({ data: opcoesComSublimacao });
+    });
+
+    it('bloqueia cor nao branca e mostra o aviso', () => {
+      const onSelect = vi.fn();
+      useExternalVariantStock.mockReturnValue({
+        data: [variant({ id: 'v-azul', color_name: 'Azul' })],
+        isLoading: false,
+      });
+      render(<QuoteProductColorSelector product={product} onSelect={onSelect} onBack={vi.fn()} />);
+      expect(screen.getByTestId('sublimacao-aviso-peca-branca')).toBeInTheDocument();
+      const tile = screen.getByTestId('color-variant-tile');
+      expect(tile).toHaveAttribute('aria-disabled', 'true');
+      expect(tile).toHaveAttribute('data-bloqueada-sublimacao', 'true');
+      fireEvent.click(tile);
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it('permite variante branca', () => {
+      const onSelect = vi.fn();
+      const branca = variant({ id: 'v-branca', color_name: 'Branco' });
+      useExternalVariantStock.mockReturnValue({ data: [branca], isLoading: false });
+      render(<QuoteProductColorSelector product={product} onSelect={onSelect} onBack={vi.fn()} />);
+      const tile = screen.getByTestId('color-variant-tile');
+      expect(tile).not.toHaveAttribute('aria-disabled', 'true');
+      fireEvent.click(tile);
+      expect(onSelect).toHaveBeenCalledWith(branca);
+    });
+
+    it('sem tecnica de sublimacao nao bloqueia cor', () => {
+      useProductCustomizationOptions.mockReturnValue({ data: undefined });
+      const onSelect = vi.fn();
+      const azul = variant({ color_name: 'Azul' });
+      useExternalVariantStock.mockReturnValue({ data: [azul], isLoading: false });
+      render(<QuoteProductColorSelector product={product} onSelect={onSelect} onBack={vi.fn()} />);
+      expect(screen.queryByTestId('sublimacao-aviso-peca-branca')).toBeNull();
+      fireEvent.click(screen.getByTestId('color-variant-tile'));
+      expect(onSelect).toHaveBeenCalledWith(azul);
+    });
   });
 });

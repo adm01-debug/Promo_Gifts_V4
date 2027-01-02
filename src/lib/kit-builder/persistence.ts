@@ -3,6 +3,11 @@ import { hasKnownKitPrices, KIT_UNKNOWN_PRICE_MESSAGE } from './pricing-availabi
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
 import type { KitAISuggestionBrief, KitBuilderFlow, KitState } from './types';
+import {
+  isPecaBranca,
+  isTecnicaSublimacao,
+  mensagemSublimacaoComNomes,
+} from '@/lib/personalization/sublimacao-so-branca';
 
 export type PersistedCustomKit = Database['public']['Tables']['custom_kits']['Row'];
 
@@ -105,6 +110,25 @@ export function buildKitPersistencePayload(
   context: KitDraftContext = {},
 ) {
   if (!hasKnownKitPrices(kitState)) throw new Error(KIT_UNKNOWN_PRICE_MESSAGE);
+  // E575: sublimação só em peça branca; salvar/autosave/duplicar kit com item colorido recusa.
+  const sublimacaoInvalida = (kitState.items ?? []).filter((item) => {
+    const lineId = item.lineId || `${item.id}:${item.selectedVariantId || 'base'}`;
+    const config = kitState.personalization?.items?.[lineId] ?? kitState.personalization?.items?.[item.id];
+    return (
+      config?.enabled &&
+      isTecnicaSublimacao({
+        techniqueId: config.techniqueId,
+        techniqueName: config.techniqueName,
+        techniqueCode: config.techniqueCode,
+      }) &&
+      !isPecaBranca(item.selectedColor?.name)
+    );
+  });
+  if (sublimacaoInvalida.length > 0) {
+    throw new Error(
+      mensagemSublimacaoComNomes(sublimacaoInvalida.map((item) => item.name || item.sku || item.id)),
+    );
+  }
   const identity = kitState.identity;
   const personalization: unknown = kitState.personalization;
   const rawDraft =
