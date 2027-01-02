@@ -704,11 +704,11 @@ function ComparisonRow({
                 isLowestPrice ? 'text-success' : 'text-foreground',
               )}
             >
-              {formatProductPrice(p.price)}
+              {formatProductPrice(p.price, formatCurrency)}
             </span>
           </div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
-            Ticket: {formatProductPrice(p.price * p.minQuantity)}
+            Ticket: {formatProductPrice(p.price * p.minQuantity, formatCurrency)}
           </span>
         </div>
       </TableCell>
@@ -835,7 +835,9 @@ function ComparisonCard({
             Preço Unitário
           </p>
           <div className="flex flex-col">
-            <span className="text-xl font-black tabular-nums">{formatProductPrice(p.price)}</span>
+            <span className="text-xl font-black tabular-nums">
+              {formatProductPrice(p.price, formatCurrency)}
+            </span>
             {!isBase && (
               <span
                 className={cn(

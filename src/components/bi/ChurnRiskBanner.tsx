@@ -12,6 +12,7 @@ import { buildHelloChamadaUrl } from '@/lib/hello-web';
 import { buildZappConversaUrl } from '@/lib/zapp-web';
 import { useChurnRisk } from '@/hooks/bi/useChurnRisk';
 import { useClientCategoryAffinity } from '@/hooks/bi/useClientCategoryAffinity';
+import { SimulatedDataBadge } from '@/components/bi/SimulatedDataBadge';
 
 interface Props {
   clientId: string;
@@ -64,6 +65,7 @@ export function ChurnRiskBanner({ clientId, clientName, clientPhone }: Props) {
             <h3 className="font-display text-sm font-semibold">
               {isHigh ? '⚠ Risco alto de churn' : 'Atenção: cadência caindo'}
             </h3>
+            <SimulatedDataBadge show={cats.isMock} />
             <Badge
               variant="outline"
               className={cn(

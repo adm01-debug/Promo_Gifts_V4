@@ -75,7 +75,9 @@ export function ComparisonMobileView({
         );
       case 'price':
         return (
-          <span className="text-sm font-bold text-primary">{formatProductPrice(p.price)}</span>
+          <span className="text-sm font-bold text-primary">
+            {formatProductPrice(p.price, formatCurrency)}
+          </span>
         );
       case 'minQty':
         return <span className="text-xs">{p.minQuantity ?? 0} un.</span>;

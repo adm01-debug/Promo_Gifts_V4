@@ -72,7 +72,7 @@ export function SimilarProductsRail({ products, formatCurrency }: Props) {
             </div>
             <p className="line-clamp-2 text-xs font-medium">{p.name}</p>
             <p className="text-sm font-bold tabular-nums text-primary">
-              {formatProductPrice(p.price)}
+              {formatProductPrice(p.price, formatCurrency)}
             </p>
             <Button
               size="sm"

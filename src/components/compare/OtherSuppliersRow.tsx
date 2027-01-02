@@ -54,7 +54,7 @@ export function OtherSuppliersRow({ product, formatCurrency, onAddToCompare }: P
               </div>
               <div className="shrink-0 text-right">
                 <p className="font-bold tabular-nums text-primary">
-                  {formatProductPrice(alt.product.price)}
+                  {formatProductPrice(alt.product.price, formatCurrency)}
                 </p>
                 {alt.priceDiff < 0 && (
                   <Badge className="gap-0.5 border-success/30 bg-success/15 text-[9px] text-success hover:bg-success/20">

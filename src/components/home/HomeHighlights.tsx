@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useHomeHighlights } from '@/hooks/products/useHomeHighlights';
-import { formatCurrency, formatProductPrice } from '@/lib/format';
+import { formatProductPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /**

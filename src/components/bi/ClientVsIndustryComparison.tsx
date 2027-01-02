@@ -10,6 +10,7 @@ import { useClientVsIndustry, type MetricComparison } from '@/hooks/bi/useClient
 import { ComparisonSkeleton } from '@/components/bi/BISkeletons';
 import { formatCurrencyCompact, formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { SimulatedDataBadge } from '@/components/bi/SimulatedDataBadge';
 
 interface Props {
   clientId: string;
@@ -197,7 +198,7 @@ function ShareOfWalletCard({
 }
 
 export function ClientVsIndustryComparison({ clientId, ramoAtividade }: Props) {
-  const { isLoading, hasEnoughSample, sampleSize, daysWindow, metrics, insight } =
+  const { isLoading, isMock, hasEnoughSample, sampleSize, daysWindow, metrics, insight } =
     useClientVsIndustry(clientId, ramoAtividade);
 
   if (!ramoAtividade) return null;
@@ -241,9 +242,13 @@ export function ClientVsIndustryComparison({ clientId, ramoAtividade }: Props) {
               </p>
             </div>
           </div>
-          <Badge variant="outline" className="border-0 bg-success/10 text-[10px] text-success">
-            Dados reais
-          </Badge>
+          {isMock ? (
+            <SimulatedDataBadge show />
+          ) : (
+            <Badge variant="outline" className="border-0 bg-success/10 text-[10px] text-success">
+              Dados reais
+            </Badge>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
