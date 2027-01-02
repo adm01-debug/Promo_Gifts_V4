@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "adcd76cd5b75aff8081054b4ce365d818e575635",
+  "sha": "bc49466d043cb5055c81de09a3b871c634a28566",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 03:06 UTC",
+  "generated_at": "2027-01-02 03:22 UTC",
   "files_total": 13420,
   "code_files": 11082,
-  "code_lines": 1584753
+  "code_lines": 1584750
  },
  "version": "1.3.2",
- "facts_hash": "8daf2f1535adf163",
+ "facts_hash": "428a0687931afe43",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -201527,7 +201527,7 @@
   {
    "module": "supabase/migrations",
    "files": 3494,
-   "lines": 303733,
+   "lines": 303730,
    "tables": [
     "...",
     "admin_audit_log",
@@ -678425,7 +678425,7 @@
   },
   "supabase/migrations/20270105150000_desconto_do_item_no_total.sql": {
    "path": "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
-   "lines": 186,
+   "lines": 183,
    "uses_service_role": true
   },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
@@ -708367,10 +708367,22 @@
   }
  },
  "git": {
-  "sha": "adcd76cd5b75aff8081054b4ce365d818e575635",
+  "sha": "bc49466d043cb5055c81de09a3b871c634a28566",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "bc49466",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(orcamento): formato da migration do desconto do item (E102) (#6250)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/baseline/20270102145000_ledger_versions.json",
+     "supabase/baseline/20270102145000_migration_hashes.json",
+     "supabase/migrations/20270105150000_desconto_do_item_no_total.sql"
+    ]
+   },
    {
     "sha": "adcd76c",
     "date": "2027-01-02",
@@ -708790,17 +708802,6 @@
      "docs/coordenacao/conflitos-semanticos.md",
      "src/tests/orphan-mounts.test.ts"
     ]
-   },
-   {
-    "sha": "6c22687",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(db): fn_custos_visiveis nao libera custo para quem chega pela API (#6163)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20270103140000_fn_custos_visiveis_fecha_para_logado.sql",
-     "supabase/rollbacks/20270103140000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -708809,11 +708810,19 @@
     6
    ],
    [
+    "supabase/baseline/20270102145000_migration_hashes.json",
+    3
+   ],
+   [
     "docs/auditoria-branches-261231.md",
     3
    ],
    [
-    "supabase/baseline/20270102145000_migration_hashes.json",
+    "supabase/baseline/20270102145000_ledger_versions.json",
+    2
+   ],
+   [
+    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
     2
    ],
    [
@@ -708849,10 +708858,6 @@
     1
    ],
    [
-    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
-    1
-   ],
-   [
     "supabase/rollbacks/20270105150000_rollback.sql",
     1
    ],
@@ -708878,10 +708883,6 @@
    ],
    [
     "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270103100000_rollback.sql",
     1
    ]
   ]

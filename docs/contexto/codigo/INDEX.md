@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `adcd76cd5b75aff8081054b4ce365d818e575635` (2027-01-02T00:05:00-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bc49466d043cb5055c81de09a3b871c634a28566` (2027-01-02T00:21:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -726,20 +726,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59734 nós · 102220 arestas · 3342 comunidades · grafo do commit `adcd76cd`
+- 59734 nós · 102220 arestas · 3342 comunidades · grafo do commit `bc49466d`
 - comunidades maiores: vitest (1044), ref_components (929), ref_integrations (723), @tanstack/react-query (573), react-router-dom (522), ref_node_child_process (521), react (474), ref_hooks (470), ref_node_fs (459), sonner (441), ref_types (429), ref_utils (402)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), subprocess (?), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (80)
+- supabase/MIGRATIONS_SYNC_LOG.md (81)
 - package.json (28)
 - package-lock.json (25)
 - docs/coordenacao/conflitos-semanticos.md (14)
 - audit/supabase-reference-catalog.temporary.json (13)
 - src/integrations/supabase/types.ts (12)
 - src/lib/rbac/route-matrix.ts (11)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (10)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (9)
 - src/routes/lazy-pages.ts (9)
 - CHANGELOG.md (8)
 - scripts/automation.config.json (8)
@@ -1357,6 +1357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.31.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.30.2...gifts-store-v1.31.0) (2026-12-31)
 
 ## Últimos commits
+- 2027-01-02 `bc49466d` fix(orcamento): formato da migration do desconto do item (E102) (#6250)
 - 2027-01-02 `adcd76cd` fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)
 - 2027-01-01 `560eaaf6` fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)
 - 2027-01-01 `d524a72d` fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)
@@ -1371,7 +1372,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `704faa89` chore(tests): religa 9 arquivos de teste mortos e atualiza os atrasados (#6206)
 - 2026-12-31 `cc307521` fix(edge): falha no retorno do Champions avisa no sino (#6184)
 - 2026-12-31 `a754be8a` fix(products): importação em massa volta a gravar o preço de custo (#6202)
-- 2026-12-31 `635173e8` fix(quotes): limites de desconto volta a funcionar e o selo de margem para de enganar (#6205)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

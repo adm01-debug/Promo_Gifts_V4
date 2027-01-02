@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(orcamento): formato da migration do desconto do item (E102) (#6250)",
    "fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)",
    "fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)",
    "fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)",
-   "test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)",
-   "chore(db): total do orcamento linha a linha (E102, transporte da #6172 na main de hoje) (#6225)"
+   "test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

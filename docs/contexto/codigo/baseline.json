@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "adcd76cd5b75aff8081054b4ce365d818e575635",
+  "commit": "bc49466d043cb5055c81de09a3b871c634a28566",
   "branch": "main",
-  "data_commit": "2027-01-02T00:05:00-03:00",
+  "data_commit": "2027-01-02T00:21:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "bc49466d",
+    "data": "2027-01-02",
+    "assunto": "fix(orcamento): formato da migration do desconto do item (E102) (#6250)"
+   },
    {
     "sha": "adcd76cd",
     "data": "2027-01-02",
@@ -126,11 +131,6 @@
     "sha": "c9f96882",
     "data": "2026-12-31",
     "assunto": "chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)"
-   },
-   {
-    "sha": "15276950",
-    "data": "2026-12-31",
-    "assunto": "chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)"
    }
   ],
   "arquivos_mudados_7d": 817,
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "mudancas": 81
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "arquivo": "package.json",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
@@ -262,10 +262,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/services/quoteService.ts",
     "mudancas": 6
    },
@@ -275,6 +271,10 @@
    },
    {
     "arquivo": "bundle-size-baseline.json",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
     "mudancas": 5
    },
    {
