@@ -96,11 +96,7 @@ BEGIN
       format('Auto-bloqueio: %s ofensas em 1h', _row.cnt),
       _expires,
       _system_uid
-    )
-    ON CONFLICT (ip_address, list_type) DO UPDATE
-      SET reason = EXCLUDED.reason,
-          expires_at = EXCLUDED.expires_at,
-          created_by = EXCLUDED.created_by;
+    );
 
     INSERT INTO public.admin_audit_log (
       user_id, action, resource_type, resource_id, ip_address, details
@@ -158,53 +154,35 @@ BEGIN
   PERFORM set_config('app.write_source', 'derivado', true);
   PERFORM set_config('app.bulk_import_mode', 'true', true);
 
-  DECLARE
-    v_tentativa int := 0;
-  BEGIN
-    LOOP
-      BEGIN
-        WITH l AS (
-          SELECT r.product_id AS pid, max(r.updated_at) AS u
-            FROM public.supplier_products_raw r
-           WHERE r.product_id IS NOT NULL AND r.updated_at > now() - interval '3 days'
-           GROUP BY 1
-          UNION ALL
-          SELECT v.product_id, max(r.updated_at)
-            FROM public.supplier_products_raw r
-            JOIN public.product_variants v ON v.supplier_sku = r.supplier_sku
-            JOIN public.products p ON p.id = v.product_id AND p.supplier_id = r.supplier_id
-           WHERE r.updated_at > now() - interval '3 days'
-           GROUP BY 1
-        ), u AS (
-          SELECT pid, least(max(u), now()) AS u FROM l GROUP BY 1
-        ), alvo AS (
-          SELECT p.id, u.u
-            FROM public.products p
-            JOIN u ON u.pid = p.id
-           WHERE p.is_active AND p.is_deleted IS NOT TRUE
-             AND (p.price_updated_at IS NULL OR u.u > p.price_updated_at + interval '20 hours')
-           ORDER BY p.price_updated_at NULLS FIRST
-           LIMIT greatest(p_limite, 0)
-        )
-        UPDATE public.products p
-           SET price_updated_at  = a.u,
-               price_verified_at = greatest(COALESCE(p.price_verified_at, a.u), a.u)
-          FROM alvo a
-         WHERE p.id = a.id;
-        GET DIAGNOSTICS v_n = ROW_COUNT;
-        EXIT;
-      EXCEPTION WHEN deadlock_detected THEN
-        v_tentativa := v_tentativa + 1; -- retry deadlock
-        IF v_tentativa >= 3 THEN
-          RAISE;
-        END IF;
-        PERFORM pg_sleep(0.5 * v_tentativa);
-      END;
-    END LOOP;
-  END;
-  IF p_limite < 0 THEN
-    RETURN jsonb_build_object('confirmados', 0, 'ts', now());
-  END IF;
+  WITH l AS (
+    SELECT r.product_id AS pid, max(r.updated_at) AS u
+      FROM public.supplier_products_raw r
+     WHERE r.product_id IS NOT NULL AND r.updated_at > now() - interval '3 days'
+     GROUP BY 1
+    UNION ALL
+    SELECT v.product_id, max(r.updated_at)
+      FROM public.supplier_products_raw r
+      JOIN public.product_variants v ON v.supplier_sku = r.supplier_sku
+      JOIN public.products p ON p.id = v.product_id AND p.supplier_id = r.supplier_id
+     WHERE r.updated_at > now() - interval '3 days'
+     GROUP BY 1
+  ), u AS (
+    SELECT pid, least(max(u), now()) AS u FROM l GROUP BY 1
+  ), alvo AS (
+    SELECT p.id, u.u
+      FROM public.products p
+      JOIN u ON u.pid = p.id
+     WHERE p.is_active AND p.is_deleted IS NOT TRUE
+       AND (p.price_updated_at IS NULL OR u.u > p.price_updated_at + interval '20 hours')
+     ORDER BY p.price_updated_at NULLS FIRST
+     LIMIT greatest(p_limite, 0)
+  )
+  UPDATE public.products p
+     SET price_updated_at  = a.u,
+         price_verified_at = greatest(COALESCE(p.price_verified_at, a.u), a.u)
+    FROM alvo a
+   WHERE p.id = a.id;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
 
   RETURN jsonb_build_object('confirmados', v_n, 'ts', now());
 END;
@@ -282,9 +260,9 @@ BEGIN
     SELECT d.user_id,
            'Estoque da ' || v_nome || ' parado há mais de ' || trim_scale(v_horas)::text || ' h',
            CASE WHEN v_ultimo IS NULL
-                THEN 'Nenhuma mudança de saldo da ' || v_nome || ' registrada até agora.'
-                ELSE 'A última mudança de saldo da ' || v_nome || ' foi em ' || v_quando || ' (há ' || v_atraso_h::text || ' h).'
-           END || ' O estoque da ' || v_nome || ' costuma mudar uma vez por dia, por volta de ' || v_hora_feed
+                THEN 'Nenhum estoque da ' || v_nome || ' chegou até agora.'
+                ELSE 'O último estoque da ' || v_nome || ' chegou em ' || v_quando || ' (há ' || v_atraso_h::text || ' h).'
+           END || ' O estoque da ' || v_nome || ' costuma chegar uma vez por dia, por volta de ' || v_hora_feed
                || ' (Brasília); os saldos do site ficam velhos até voltar.',
            'error', 'integrations', '/admin/conexoes',
            jsonb_build_object('kind', v_kind, 'source', 'fn_alerta_estoque_fornecedor_parado',
@@ -299,7 +277,7 @@ BEGIN
     GET DIAGNOSTICS v_novas = ROW_COUNT;
 
     IF v_novas > 0 THEN
-      RAISE WARNING 'ALERT[%]: estoque da % sem mudança de saldo desde % (limite % h); % usuario(s) avisado(s)',
+      RAISE WARNING 'ALERT[%]: estoque da % sem chegar desde % (limite % h); % usuario(s) avisado(s)',
         v_kind, v_nome, v_quando, v_horas, v_novas;
     END IF;
   ELSE
@@ -317,7 +295,7 @@ BEGIN
         (user_id, title, message, type, category, action_url, metadata, idempotency_key)
       SELECT f.user_id,
              'Estoque da ' || v_nome || ' voltou',
-             'O estoque da ' || v_nome || ' voltou a mudar (última mudança em ' || v_quando || '). O alerta de estoque parado foi encerrado.',
+             'O estoque da ' || v_nome || ' voltou a chegar (último em ' || v_quando || '). O alerta de estoque parado foi encerrado.',
              'success', 'integrations', '/admin/conexoes',
              jsonb_build_object('kind', lower(v_code) || '_stock_recovered', 'source', 'fn_alerta_estoque_fornecedor_parado',
                                 'fornecedor', v_code, 'last_ok_at', v_ultimo, 'last_ok_key', f.chave),
@@ -405,8 +383,8 @@ BEGIN
     SELECT d.user_id,
            'Estoque da SPOT parado ha mais de ' || trim_scale(p_horas)::text || ' h',
            CASE WHEN v_ultimo IS NULL
-                THEN 'Nenhuma mudanca de saldo da SPOT registrada ate agora.'
-                ELSE 'A ultima mudanca de saldo da SPOT foi em ' || v_quando || ' (ha ' || v_atraso_h::text || ' h).'
+                THEN 'Nenhum estoque da SPOT chegou ate agora.'
+                ELSE 'O ultimo estoque da SPOT chegou em ' || v_quando || ' (ha ' || v_atraso_h::text || ' h).'
            END || ' A coleta horaria (spot-stock-collect-dispatch/harvest) nao esta trazendo estoque; os saldos do site ficam velhos ate voltar.',
            'error', 'integrations', '/admin/conexoes',
            jsonb_build_object('kind', 'spot_stock_stale', 'source', 'fn_alerta_estoque_spot_parado',
@@ -421,7 +399,7 @@ BEGIN
     GET DIAGNOSTICS v_novas = ROW_COUNT;
 
     IF v_novas > 0 THEN
-      RAISE WARNING 'ALERT[spot_stock_stale]: estoque da SPOT sem mudanca de saldo desde % (limite % h); % usuario(s) avisado(s)',
+      RAISE WARNING 'ALERT[spot_stock_stale]: estoque da SPOT sem chegar desde % (limite % h); % usuario(s) avisado(s)',
         v_quando, p_horas, v_novas;
     END IF;
   ELSE
@@ -439,7 +417,7 @@ BEGIN
         (user_id, title, message, type, category, action_url, metadata, idempotency_key)
       SELECT f.user_id,
              'Estoque da SPOT voltou',
-             'O estoque da SPOT voltou a mudar (ultima mudanca em ' || v_quando || '). O alerta de estoque parado foi encerrado.',
+             'O estoque da SPOT voltou a chegar (ultimo em ' || v_quando || '). O alerta de estoque parado foi encerrado.',
              'success', 'integrations', '/admin/conexoes',
              jsonb_build_object('kind', 'spot_stock_recovered', 'source', 'fn_alerta_estoque_spot_parado',
                                 'last_ok_at', v_ultimo, 'last_ok_key', f.chave),

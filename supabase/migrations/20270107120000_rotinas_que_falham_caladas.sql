@@ -32,7 +32,7 @@ BEGIN
     ('public.fn_alerta_estoque_fornecedor_parado(text,numeric)', '7de73e3cbc43f1549f8679a40eb34aff', '0eb03a6ef260378bb32aeaf3c85f952f'),
     ('public.fn_alerta_estoque_spot_parado(numeric)',             '1ef6ef081a4295285f26ffd079b38ee8', 'ca6ff83fd1ff31e71387f67659fcc461'),
     ('public.auto_block_extreme_offenders()',                     'e0631455a54277d6a11128fbbdf58db3', 'b4f9c81008ec61ae4ec7cbfefcb2762b'),
-    ('public.fn_confirmar_preco_pela_api(integer)',               'b9a690b5daa244eba1a099d3476f56d7', '029abe3294b115df14ec9b4ba2849b6a')
+    ('public.fn_confirmar_preco_pela_api(integer)',               'b9a690b5daa244eba1a099d3476f56d7', '590c863f7038b9c0aeb917807ad3b07a')
   ) AS t(fn, esperado, corrigido) LOOP
     IF (SELECT md5(prosrc) FROM pg_proc WHERE oid = r.fn::regprocedure) NOT IN (r.esperado, r.corrigido) THEN
       RAISE EXCEPTION 'deriva: o corpo de % difere do esperado (% ou %) obtido %', r.fn, r.esperado, r.corrigido, (SELECT md5(prosrc) FROM pg_proc WHERE oid = r.fn::regprocedure);
@@ -113,10 +113,11 @@ DECLARE
           created_by = EXCLUDED.created_by;';
 BEGIN
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.auto_block_extreme_offenders()'::regprocedure;
-  IF length(v_def) - length(replace(v_def, v_old, '')) <> length(v_old) THEN
+  IF length(v_def) - length(replace(v_def, v_old, '')) = length(v_old) THEN
+    v_def := replace(v_def, v_old, v_new);
+  ELSIF position(v_new IN v_def) = 0 THEN
     RAISE EXCEPTION 'auto_block: trecho do INSERT de bloqueio nao encontrado exatamente uma vez';
   END IF;
-  v_def := replace(v_def, v_old, v_new);
   UPDATE pg_proc SET prosrc = v_def WHERE oid = 'public.auto_block_extreme_offenders()'::regprocedure;
 END
 $autoblock$;
@@ -159,38 +160,38 @@ DECLARE
   BEGIN
     LOOP
       BEGIN
-        WITH l AS (
-          SELECT r.product_id AS pid, max(r.updated_at) AS u
-            FROM public.supplier_products_raw r
-           WHERE r.product_id IS NOT NULL AND r.updated_at > now() - interval ''3 days''
-           GROUP BY 1
-          UNION ALL
-          SELECT v.product_id, max(r.updated_at)
-            FROM public.supplier_products_raw r
-            JOIN public.product_variants v ON v.supplier_sku = r.supplier_sku
-            JOIN public.products p ON p.id = v.product_id AND p.supplier_id = r.supplier_id
-           WHERE r.updated_at > now() - interval ''3 days''
-           GROUP BY 1
-        ), u AS (
-          SELECT pid, least(max(u), now()) AS u FROM l GROUP BY 1
-        ), alvo AS (
-          SELECT p.id, u.u
-            FROM public.products p
-            JOIN u ON u.pid = p.id
-           WHERE p.is_active AND p.is_deleted IS NOT TRUE
-             AND (p.price_updated_at IS NULL OR u.u > p.price_updated_at + interval ''20 hours'')
-           ORDER BY p.price_updated_at NULLS FIRST
-           LIMIT greatest(p_limite, 0)
-        )
-        UPDATE public.products p
-           SET price_updated_at  = a.u,
-               price_verified_at = greatest(COALESCE(p.price_verified_at, a.u), a.u)
-          FROM alvo a
-         WHERE p.id = a.id;
-        GET DIAGNOSTICS v_n = ROW_COUNT;
+      WITH l AS (
+        SELECT r.product_id AS pid, max(r.updated_at) AS u
+          FROM public.supplier_products_raw r
+         WHERE r.product_id IS NOT NULL AND r.updated_at > now() - interval ''3 days''
+         GROUP BY 1
+        UNION ALL
+        SELECT v.product_id, max(r.updated_at)
+          FROM public.supplier_products_raw r
+          JOIN public.product_variants v ON v.supplier_sku = r.supplier_sku
+          JOIN public.products p ON p.id = v.product_id AND p.supplier_id = r.supplier_id
+         WHERE r.updated_at > now() - interval ''3 days''
+         GROUP BY 1
+      ), u AS (
+        SELECT pid, least(max(u), now()) AS u FROM l GROUP BY 1
+      ), alvo AS (
+        SELECT p.id, u.u
+          FROM public.products p
+          JOIN u ON u.pid = p.id
+         WHERE p.is_active AND p.is_deleted IS NOT TRUE
+           AND (p.price_updated_at IS NULL OR u.u > p.price_updated_at + interval ''20 hours'')
+         ORDER BY p.price_updated_at NULLS FIRST
+         LIMIT greatest(p_limite, 0)
+      )
+      UPDATE public.products p
+         SET price_updated_at  = a.u,
+             price_verified_at = greatest(COALESCE(p.price_verified_at, a.u), a.u)
+        FROM alvo a
+       WHERE p.id = a.id;
+      GET DIAGNOSTICS v_n = ROW_COUNT;
         EXIT;
       EXCEPTION WHEN deadlock_detected THEN
-        v_tentativa := v_tentativa + 1; -- retry deadlock
+        v_tentativa := v_tentativa + 1;
         IF v_tentativa >= 3 THEN
           RAISE;
         END IF;
@@ -199,14 +200,15 @@ DECLARE
     END LOOP;
   END;
   IF p_limite < 0 THEN
-    RETURN jsonb_build_object('confirmados', 0, 'ts', now());
+    RETURN jsonb_build_object(''confirmados'', 0, ''ts'', now());
   END IF;';
 BEGIN
   SELECT prosrc INTO v_def FROM pg_proc WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
-  IF length(v_def) - length(replace(v_def, v_old, '')) <> length(v_old) THEN
+  IF length(v_def) - length(replace(v_def, v_old, '')) = length(v_old) THEN
+    v_def := replace(v_def, v_old, v_new);
+  ELSIF position(v_new IN v_def) = 0 THEN
     RAISE EXCEPTION 'fn_confirmar_preco_pela_api: trecho do UPDATE nao encontrado exatamente uma vez';
   END IF;
-  v_def := replace(v_def, v_old, v_new);
   UPDATE pg_proc SET prosrc = v_def WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
 END
 $preco$;
@@ -774,7 +776,7 @@ BEGIN
       IF v_md5 NOT IN ('1ef6ef081a4295285f26ffd079b38ee8', 'ca6ff83fd1ff31e71387f67659fcc461') THEN
         RAISE EXCEPTION 'CHECK APPLY falhou: fn_alerta_estoque_spot_parado com corpo inesperado (%)', v_md5;
       END IF;
-      IF v_md5 = 'ca6ff83fd1ff31e71387f67659fcc461' AND v_src LIKE '%chegou%' THEN
+      IF v_md5 = 'ca6ff83fd1ff31e71387f67659fcc461' AND (v_src LIKE '%chegou ate agora%' OR v_src LIKE '%chegou em %' OR v_src LIKE '%sem chegar desde%' OR v_src LIKE '%voltou a chegar%') THEN
         RAISE EXCEPTION 'CHECK APPLY falhou: fn_alerta_estoque_spot_parado ainda fala em chegada';
       END IF;
     END IF;
@@ -789,7 +791,7 @@ BEGIN
     END IF;
     IF to_regprocedure('public.fn_confirmar_preco_pela_api(integer)') IS NOT NULL THEN
       SELECT md5(prosrc) INTO v_md5 FROM pg_proc WHERE oid = 'public.fn_confirmar_preco_pela_api(integer)'::regprocedure;
-      IF v_md5 NOT IN ('b9a690b5daa244eba1a099d3476f56d7', '029abe3294b115df14ec9b4ba2849b6a') THEN
+      IF v_md5 NOT IN ('b9a690b5daa244eba1a099d3476f56d7', '590c863f7038b9c0aeb917807ad3b07a') THEN
         RAISE EXCEPTION 'CHECK APPLY falhou: fn_confirmar_preco_pela_api com corpo inesperado (%)', v_md5;
       END IF;
       IF v_md5 = 'b9a690b5daa244eba1a099d3476f56d7' THEN
