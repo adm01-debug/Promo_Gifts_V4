@@ -119,6 +119,11 @@ def phase_cron(container: str) -> None:
     def preparar() -> None:
         nonlocal vez
         vez += 1
+        ext = docker('exec', '-i', container, 'psql', '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
+                     '-c', "drop extension if exists pg_cron cascade; create extension pg_cron;",
+                     '-c', "select count(*) from pg_extension where extname = 'pg_cron';")
+        if ext.returncode or ext.stdout.strip().splitlines()[-1:] != ['1']:
+            raise RuntimeError(f'CREATE EXTENSION pg_cron falhou: {ext.stdout[-800:]} {ext.stderr[-800:]}')
         r = docker('exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
                    '-c', "select set_config('e161.case', 'E161:create-extension-%d', false);" % vez,
                    stdin='CREATE EXTENSION pg_cron;\n')
