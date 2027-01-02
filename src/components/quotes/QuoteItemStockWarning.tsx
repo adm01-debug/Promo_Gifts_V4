@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 interface QuoteItemStockWarningProps {
   item: Pick<
     QuoteItem,
-    'product_id' | 'product_variant_id' | 'color_name' | 'size_code' | 'min_quantity'
+    'color_name' | 'min_quantity' | 'product_id' | 'product_variant_id' | 'size_code'
   >;
 }
 
@@ -51,8 +51,7 @@ export function QuoteItemStockWarning({ item }: QuoteItemStockWarningProps) {
     const matches = variants.filter((v) =>
       product_variant_id
         ? v.id === product_variant_id
-        : (!color_name || v.color_name === color_name) &&
-          (!size_code || v.size_code === size_code),
+        : (!color_name || v.color_name === color_name) && (!size_code || v.size_code === size_code),
     );
     stock = matches.length === 1 ? matches[0].stock_quantity : null;
   }
