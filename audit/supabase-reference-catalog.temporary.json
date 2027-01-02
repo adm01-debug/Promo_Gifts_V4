@@ -437,6 +437,7 @@
     "fn_get_supplier_mappings",
     "fn_get_supplier_reliability",
     "fn_global_search",
+    "fn_gravar_custo_importado",
     "fn_insights_cache_count",
     "fn_list_deactivation_requests",
     "fn_log_search_analytics",
@@ -642,6 +643,14 @@
       "occurrences": 1,
       "stage": 267,
       "reason": "RPC criada em supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql e ainda nao aplicada no banco: o front chama via untypedRpc ate o deploy. Remover esta excecao no mesmo dia em que a migration for aplicada, quando a RPC entra em types.ts e no pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_variant_stock_consult",
+      "file": "src/hooks/products/useStockAvailability.ts",
+      "occurrences": 1,
+      "stage": 571,
+      "reason": "RPC criada em supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql (so leitura) e ainda nao aplicada no banco: o front trata a ausencia dela. Remover esta excecao quando a migration for aplicada, quando a RPC entra em types.ts e no pg_catalog."
     }
   ],
   "dynamic_baseline": [

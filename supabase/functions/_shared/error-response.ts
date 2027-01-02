@@ -9,6 +9,7 @@
  * a mensagem específica diretamente — ela é controlada e destinada ao usuário.
  */
 import { getIncomingRequestId, withRequestIdHeader } from "./request-id.ts";
+import { reportEdgeError } from "./error-reporter.ts";
 
 export interface SafeErrorOptions {
   /** Headers de CORS já calculados para o request. */
@@ -46,6 +47,28 @@ export function safeErrorResponse(err: unknown, opts: SafeErrorOptions = {}): Re
     requestId ? `[req_id=${requestId}]` : "",
     err instanceof Error ? `${err.message}\n${err.stack ?? ""}` : String(err),
   );
+
+  // E159: só 5xx chega ao Sentry (4xx é erro do cliente); o reporter mascara
+  // e nunca lança — a resposta ao cliente não muda.
+  if (status >= 500) {
+    let path: string | undefined;
+    let method: string | undefined;
+    try {
+      if (req) {
+        method = req.method;
+        path = new URL(req.url).pathname;
+      }
+    } catch { /* ignore */ }
+    void reportEdgeError({
+      fn: logLabel.replace(/^\[(?:edge|fn)\]\s*/, "") || "edge",
+      event: publicMessage !== "internal_error" ? publicMessage : "unhandled_error",
+      requestId,
+      method,
+      path,
+      err,
+      extra: { status, ...extra },
+    });
+  }
 
   const body: Record<string, unknown> = { error: publicMessage, ...extra };
   if (requestId) body.request_id = requestId;

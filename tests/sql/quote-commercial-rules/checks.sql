@@ -81,6 +81,19 @@ do $$ begin assert (select valid_until = pg_temp.hoje() + 7 from public.quotes
 update public.quotes set status = 'sent' where id = '00000000-0000-0000-0000-000000000001';
 select pg_temp.deve_falhar('update public.quotes set valid_until = pg_temp.hoje() + 5 where id = ''00000000-0000-0000-0000-000000000001''', 'validade_so_reduz');
 update public.quotes set valid_until = pg_temp.hoje() + 1 where id = '00000000-0000-0000-0000-000000000001';
+-- limpar a data nao libera aumento: nem numa gravacao, nem em duas seguidas
+update public.quotes set valid_until = null where id = '00000000-0000-0000-0000-000000000001';
+update public.quotes set valid_until = null where id = '00000000-0000-0000-0000-000000000001';
+do $$ begin assert (select valid_until = pg_temp.hoje() + 1 from public.quotes
+  where id = '00000000-0000-0000-0000-000000000001'), 'nulo mantem a validade enviada'; end $$;
+select pg_temp.deve_falhar('update public.quotes set valid_until = pg_temp.hoje() + 7 where id = ''00000000-0000-0000-0000-000000000001''', 'validade_so_reduz');
+-- rascunho nunca enviado continua livre para limpar, aumentar e reduzir
+insert into public.quotes (id, valid_until) values ('00000000-0000-0000-0000-000000000006', pg_temp.hoje() + 2);
+update public.quotes set valid_until = null where id = '00000000-0000-0000-0000-000000000006';
+do $$ begin assert (select valid_until is null from public.quotes
+  where id = '00000000-0000-0000-0000-000000000006'), 'rascunho aceita sem data'; end $$;
+update public.quotes set valid_until = pg_temp.hoje() + 7 where id = '00000000-0000-0000-0000-000000000006';
+update public.quotes set valid_until = pg_temp.hoje() + 4 where id = '00000000-0000-0000-0000-000000000006';
 update public.quotes set status = 'expired', valid_until = pg_temp.hoje() - 1 where id = '00000000-0000-0000-0000-000000000001';
 update public.quotes set status = 'draft', valid_until = pg_temp.hoje() + 7 where id = '00000000-0000-0000-0000-000000000001';
 

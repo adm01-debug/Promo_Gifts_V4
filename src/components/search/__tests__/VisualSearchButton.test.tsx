@@ -23,7 +23,7 @@ vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: 
 import { VisualSearchButton } from '../VisualSearchButton';
 
 function imageFile(name = 'foto.png', size = 10) {
-  const file = new File(['x'.repeat(size)], name, { type: 'image/png' });
+  const file = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47]), 'x'.repeat(size)], name, { type: 'image/png' });
   return file;
 }
 
@@ -46,19 +46,26 @@ describe('VisualSearchButton', () => {
     expect(screen.getByText('Arraste uma imagem ou clique para selecionar')).toBeInTheDocument();
   });
 
-  it('rejeita arquivo que não é imagem', () => {
+  it('rejeita arquivo que não é imagem', async () => {
     const { input } = openDialog();
     fireEvent.change(input, { target: { files: [new File(['a'], 'a.txt', { type: 'text/plain' })] } });
-    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Arquivo inválido' }));
+    await waitFor(() =>
+      expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Arquivo inválido' })),
+    );
     expect(h.invokeEdge).not.toHaveBeenCalled();
   });
 
-  it('rejeita imagem maior que 10MB', () => {
+  it('rejeita imagem maior que 10MB', async () => {
     const { input } = openDialog();
     const big = imageFile();
     Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
     fireEvent.change(input, { target: { files: [big] } });
-    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Arquivo muito grande' }));
+    await waitFor(() =>
+      expect(h.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: 'Arquivo excede o limite de 10MB.' }),
+      ),
+    );
+    expect(h.invokeEdge).not.toHaveBeenCalled();
   });
 
   it('envia a imagem para a IA e devolve os produtos encontrados', async () => {

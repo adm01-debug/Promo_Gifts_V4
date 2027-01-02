@@ -2,8 +2,10 @@
  * crm-callback-alerts
  * --------------------------------------------------------------
  * Cron job (recomendado: 1x/min) que varre `crm_callback_events`
- * dos últimos N minutos, calcula taxa de falha/exhausted e dispara
- * evento no Sentry quando ultrapassa limiares configuráveis.
+ * dos últimos N minutos, calcula taxa de falha/exhausted e avisa os
+ * administradores no sino do Gifts quando ultrapassa limiares
+ * configuráveis. Um aviso por hora e gravidade, para cada um. O Sentry
+ * é opcional: só recebe se SENTRY_DSN_SERVER estiver cadastrada.
  *
  * Thresholds vêm de `system_settings` (chave `crm_callback_alerts`):
  *   {
@@ -15,7 +17,7 @@
  *   }
  * Defaults aplicados quando a chave não existir.
  *
- * Auth: verify_jwt=false (cron server-side). Sem SENTRY_DSN_SERVER → dry-run.
+ * Auth: verify_jwt=false (cron server-side).
  */
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -93,7 +95,29 @@ async function sendSentry(
   return { status: res.status, event_id: eventId };
 }
 
-Deno.serve(async (req) => {
+/** Uma linha por administrador e por hora; repetição na mesma hora é ignorada pelo banco. */
+export function bellRows(
+  adminIds: string[],
+  alert: { severity: "warning" | "error"; failed: number; total: number; windowMinutes: number },
+  now = new Date(),
+) {
+  const hour = now.toISOString().slice(0, 13);
+  return adminIds.map((userId) => ({
+    user_id: userId,
+    title: alert.severity === "error"
+      ? "Retorno do Champions com falha"
+      : "Retorno do Champions com falhas acima do normal",
+    message: `${alert.failed} de ${alert.total} avisos do Promo Champions não foram aplicados nos orçamentos ` +
+      `nos últimos ${alert.windowMinutes} minutos.`,
+    type: alert.severity,
+    category: "integrations",
+    action_url: "/admin/conexoes",
+    metadata: { source: "crm-callback-alerts", severity: alert.severity, hour },
+    idempotency_key: `crm-callback-alerts:${alert.severity}:${hour}:${userId}`,
+  }));
+}
+
+export async function handler(req: Request): Promise<Response> {
   const preflight = handleCorsPreflight(req, { public: true });
   if (preflight) return preflight;
 
@@ -199,7 +223,30 @@ Deno.serve(async (req) => {
   };
   log.info("crm_alerts_summary", summary);
 
-  // 4) enviar para Sentry se severity > ok
+  // 4) avisar no sino. Falha aqui vira erro 500: alerta que não avisa não pode parecer certo.
+  let bell: { sent: number } | { skipped: string } = { skipped: "no_alert" };
+  if (severity !== "ok") {
+    const { data: admins, error: adminsErr } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+    if (adminsErr) {
+      log.error("crm_alerts_admins_failed", { err: adminsErr });
+      return log.respond(json(500, { error: "bell_failed", ...summary }));
+    }
+    const adminIds = [...new Set((admins ?? []).map((a: { user_id: string }) => a.user_id))];
+    const { data: sent, error: bellErr } = await admin
+      .from("workspace_notifications")
+      .upsert(bellRows(adminIds, { severity, failed, total: counts.total, windowMinutes: cfg.window_minutes }), {
+        onConflict: "idempotency_key",
+        ignoreDuplicates: true,
+      })
+      .select("id");
+    if (bellErr) {
+      log.error("crm_alerts_bell_failed", { err: bellErr });
+      return log.respond(json(500, { error: "bell_failed", ...summary }));
+    }
+    bell = { sent: sent?.length ?? 0 };
+  }
+
+  // 5) Sentry, se houver
   const { value: dsn } = await resolveCredential("SENTRY_DSN_SERVER");
   let sentry: any = { skipped: severity === "ok" ? "no_alert" : "no_dsn" };
   if (severity !== "ok" && dsn) {
@@ -217,5 +264,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  return log.respond(json(200, { ...summary, sentry }));
-});
+  return log.respond(json(200, { ...summary, bell, sentry }));
+}
+
+if (import.meta.main) Deno.serve(handler);

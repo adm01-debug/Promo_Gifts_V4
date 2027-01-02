@@ -31,9 +31,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { CommercialRulesCard } from '@/components/admin/CommercialRulesCard';
-import { DEFAULT_COMMERCIAL_RULES, useCommercialRules } from '@/hooks/quotes/useCommercialRules';
-
-const DEFAULT_LIMIT = DEFAULT_COMMERCIAL_RULES.defaultDiscountPercent;
+import { useCommercialRules } from '@/hooks/quotes/useCommercialRules';
 
 interface ExceededRequest {
   id: string;
@@ -48,7 +46,10 @@ interface ExceededRequest {
 export default function SellerDiscountLimitsAdminPage() {
   const qc = useQueryClient();
   const { isAdmin, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
-  const { rules } = useCommercialRules();
+  // GUARD: a regra geral e a coluna `uses_default` nascem juntas (20270103100000); sem elas a tela segue.
+  const { query } = useCommercialRules();
+  const temRegraGeral = query.isSuccess;
+  const limitePadrao = query.data?.defaultDiscountPercent ?? 5; // 5 = padrão da coluna no banco
   const [edits, setEdits] = useState<
     Record<
       string,
@@ -63,7 +64,7 @@ export default function SellerDiscountLimitsAdminPage() {
 
   // ---------- Vendedores + limites ----------
   const { data: sellers, isLoading: loadingSellers } = useQuery({
-    queryKey: ['admin-seller-discount-limits'],
+    queryKey: ['admin-seller-discount-limits', limitePadrao],
     enabled: rolesLoaded && Boolean(isAdmin),
     retry: 0,
     queryFn: async (): Promise<SellerRow[]> => {
@@ -91,9 +92,7 @@ export default function SellerDiscountLimitsAdminPage() {
 
       const { data: limits, error: lErr } = await supabase
         .from('seller_discount_limits')
-        .select(
-          'user_id, max_discount_percent, approval_required_above, approval_required_above_amount, notes, uses_default',
-        )
+        .select('*') // pedir `uses_default` pelo nome derruba a lista enquanto a coluna não existe
         .in('user_id', ids);
       if (lErr) throw lErr;
 
@@ -120,7 +119,7 @@ export default function SellerDiscountLimitsAdminPage() {
           user_id: p.user_id,
           full_name: p.full_name,
           email: p.email,
-          max_discount_percent: lim?.pct ?? DEFAULT_LIMIT,
+          max_discount_percent: lim?.pct ?? limitePadrao,
           approval_required_above: lim?.approvalAbove ?? null,
           approval_required_above_amount: lim?.approvalAboveAmount ?? null,
           notes: lim?.notes ?? null,
@@ -216,7 +215,7 @@ export default function SellerDiscountLimitsAdminPage() {
           approval_required_above: approvalAbove,
           approval_required_above_amount: approvalAboveAmount,
           notes: notes || null,
-          uses_default: usesDefault,
+          ...(temRegraGeral ? { uses_default: usesDefault } : {}),
           set_by: u.user.id,
         },
         { onConflict: 'user_id' },
@@ -323,7 +322,7 @@ export default function SellerDiscountLimitsAdminPage() {
             </p>
             <p>
               • <b>Sem limite definido</b>: o vendedor herda o padrão global de{' '}
-              <b>{rules.defaultDiscountPercent}%</b>.
+              <b>{limitePadrao}%</b>.
             </p>
             <p>
               • Alterações de limite valem apenas para <b>novas</b> solicitações; pendentes
@@ -396,7 +395,7 @@ export default function SellerDiscountLimitsAdminPage() {
                         }))
                       }
                       onSave={() => saveRow(row, false)}
-                      onUseDefault={() => saveRow(row, true)}
+                      onUseDefault={temRegraGeral ? () => saveRow(row, true) : undefined}
                     />
                   ))}
                 </div>

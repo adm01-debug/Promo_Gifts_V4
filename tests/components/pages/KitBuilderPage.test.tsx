@@ -299,7 +299,8 @@ describe("KitBuilderPage", () => {
     });
 
     it("summary: adicionar ao orçamento, editar caixa, salvar rascunho e exportar PDF", async () => {
-      const s = makeState("summary", { currentKitId: "kit-1", quoteClient: { id: "c1" } });
+      const quoteClient = { id: "c1", client_company: "Cliente Teste E747" };
+      const s = makeState("summary", { currentKitId: "kit-1", quoteClient });
       mockUseKitBuilderPageState.mockReturnValue(s);
       renderWithProviders(<KitBuilderPage />);
 
@@ -307,7 +308,7 @@ describe("KitBuilderPage", () => {
       expect(s.actions.handleAddToQuote).toHaveBeenCalledWith(
         s.state.kitState,
         1,
-        { id: "c1" },
+        quoteClient,
         "kit-1",
       );
       await call("KitSummary", "onEditBox");
@@ -318,6 +319,7 @@ describe("KitBuilderPage", () => {
       expect(mockExportKitPdf).toHaveBeenCalledWith({
         kitState: s.state.kitState,
         kitQuantity: 1,
+        cliente: quoteClient,
       });
     });
 

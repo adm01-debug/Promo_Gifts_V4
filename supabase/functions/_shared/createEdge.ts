@@ -35,6 +35,7 @@ import {
 } from "./auth.ts";
 import { authorizeCron } from "./dispatcher-auth.ts";
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from "./request-id.ts";
+import { reportEdgeError } from "./error-reporter.ts";
 
 // ---------------------------------------------------------------------------
 // Tipos públicos
@@ -132,6 +133,15 @@ export function createEdge(
       }
       // Erros inesperados — inclui requestId para correlação nos logs do cliente
       console.error("[createEdge] unhandled error:", requestId, err);
+      // E159: erro inesperado também chega ao Sentry (mascarado; nunca lança).
+      void reportEdgeError({
+        fn: "createEdge",
+        event: "unhandled",
+        requestId,
+        method: req.method,
+        path: (() => { try { return new URL(req.url).pathname; } catch { return undefined; } })(),
+        err,
+      });
       return new Response(
         JSON.stringify({ error: "internal_error", request_id: requestId }),
         {

@@ -30,6 +30,7 @@
 
 import { REQUEST_ID_HEADER } from "./request-id.ts";
 import { isSensitiveLogKey, maskLogText, safeErrorFields } from "./log-safety.ts";
+import { reportEdgeError } from "./error-reporter.ts";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -126,6 +127,21 @@ function emit(
       break;
     default:
       console.log(out);
+  }
+  // E159: erro vira também um evento no Sentry (nível error/5xx) pelo ponto
+  // único; reportEdgeError nunca lança e é no-op sem DSN.
+  if (level === "error") {
+    const err = fields?.err ?? fields?.error;
+    const status = typeof fields?.status === "number" ? fields.status : undefined;
+    void reportEdgeError({
+      fn,
+      event,
+      requestId,
+      method: typeof base.method === "string" ? base.method : undefined,
+      path: typeof base.path === "string" ? base.path : undefined,
+      err: err ?? new Error(event),
+      extra: { status, event, log_level: level },
+    });
   }
 }
 

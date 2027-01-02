@@ -175,6 +175,13 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
         const fab = page.locator('[data-testid="quick-quote-fab"]').first();
         const scrollToTop = page.locator('[data-testid="scroll-to-top"]').first();
 
+        // Abaixo de 1024px o FAB flutuante (E028) fica oculto: não há como
+        // sobrepor com o botão de voltar ao topo.
+        if (vp.width < 1024) {
+          await expect(fab).not.toBeVisible();
+          return;
+        }
+
         await expect(fab).toBeVisible();
         await expect(scrollToTop).toBeVisible();
 

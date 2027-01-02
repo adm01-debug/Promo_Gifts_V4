@@ -25,7 +25,7 @@ import {
 
 /** File com leitura em base64 previsível, sem depender do FileReader do jsdom. */
 function arquivoFake(conteudo = 'imagem-fake'): File {
-  return new File([conteudo], 'foto.jpg', { type: 'image/jpeg' });
+  return new File([new Uint8Array([0xff, 0xd8, 0xff]), conteudo], 'foto.jpg', { type: 'image/jpeg' });
 }
 
 function extrairMutationFn(resultado: unknown): (f: File) => Promise<VisualSearchResult> {

@@ -18,6 +18,7 @@ let hookState: HookState;
 
 vi.mock('@/hooks/crm/useCrmDeals', () => ({
   useCrmDeals: () => hookState,
+  useCreateCrmDeal: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 

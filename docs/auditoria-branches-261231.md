@@ -4,8 +4,8 @@ Inventário de 371 branches além da `main`, mais 7 que surgiram durante o traba
 
 | Veredito | Branches |
 |---|---|
-| EXCLUÍDA | 160 |
-| MANTIDA | 198 |
+| EXCLUÍDA | 146 |
+| MANTIDA | 212 |
 | ATIVA | 20 |
 
 ## Como cada branch foi provada
@@ -21,13 +21,37 @@ A exclusão usou `updateRefs` com o SHA analisado (`beforeOid`), que o GitHub re
 
 ## PRs desta auditoria
 
-- [#6184](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6184) (aberta): falha no retorno do Champions avisa no sino. Resgata `claude/feat-alerta-crm-no-sino-261227-1700`.
-- [#6185](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6185) (aberta): 4 rollbacks que as migrations citam e faltavam. Resgata 8 branches.
-- [#6189](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6189) (aberta): atualiza a lista de policies que trava a CI.
-- [#6190](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6190) (aberta, tem DDL e espera autorização do dono): registra a regra escolhida numa migration.
-- Este relatório, em PR própria.
+Estado em 31/12, 17:40 UTC. Mergeadas: [#6188](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6188) (relatório) e [#6189](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6189) (lista de policies; o dono decidiu: só administrador).
 
-**O que trava a #6184 e a #6185:** o Gate 1.13 reprova qualquer PR com código. Em 31/12, a migration `20270102120000` entrou em produção depois da `20270102151000`, que define as mesmas policies (`pad_authenticated_read` e `pad_var_authenticated_read`) com outra regra: administrador ou acima, no lugar de supervisor ou acima. `.security/policies-baseline.json` ainda traz a segunda. O dono decidiu em 31/12: só administrador. A [#6189](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6189) corrige a lista. O drift não vem destas PRs.
+Abertas, esperando a CI: [#6184](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6184) (aviso no sino), [#6185](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6185) (rollbacks), [#6195](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6195) (caminhos do relatório), [#6202](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6202), [#6204](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6204), [#6205](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6205) e [#6206](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6206). A [#6190](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6190) (migration `20270104100000`, não aplicada) depende também da liberação do coordenador.
+
+## Reauditoria do que foi excluído
+
+As 160 branches excluídas foram conferidas de novo, linha por linha, contra a `main` de hoje. A primeira prova aceitava "a linha já esteve na `main`", o que escondia trabalho que entrou e depois foi apagado por outro merge.
+
+**14 branches voltaram**, com o mesmo SHA: 2 com trabalho parcial (categoria por apelido no `product-webhook`; o código a trazer de volta depois da migration `20270103121000` está no commit `7cf2c3695`, #5979) e 12 que ninguém mais guardava. As outras 146 continuam acessíveis no GitHub por PR ou por outra branch.
+
+**Voltaram para a `main` nesta PR:** `supabase/rollbacks/20260510190000_rollback.sql` e `supabase/rollbacks/20261224150000_rollback.sql` (o segundo estava pela metade: apagava a view e não a recriava). As linhas de `20261227180000` e `20270102130000` no registro de migrations não entraram: várias PRs abertas mexem nesse arquivo. Ficam guardadas aqui, para entrar quando o arquivo estiver livre:
+
+```
+| `20261227180000` | `20261227180000_rotinas_que_falham_em_silencio_itens_vivos.sql` | `d823fa2f1bb8e41e4e4fa661f2458e480a98cc760d762b1d16c04c3478f0f79a` | pendente — aplicar via `db-apply-migration.yml` |
+| `20270102130000` | `20270102130000_estoque_asia_prata_vinculo_por_variante.sql` | `a6523cac70655f5512c75f753919d79e023caa668c972da9ac416b235a37169c` | pendente — aplicar via `db-apply-migration.yml`, com aprovação do dono |
+```
+
+**Funções que tinham entrado na `main` e foram desfeitas por merges posteriores:**
+
+| O que quebrou | Causa | Correção |
+|---|---|---|
+| Importação em massa não gravava preço de custo | #6029 desfez a #6016 | [#6202](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6202) |
+| "Enviar ao cliente" só registrava o envio | #6148 | [#6204](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6204) |
+| Tela "Limites de desconto" sem lista e sem salvar | #6148 pede coluna da `20270103100000`, ainda não aplicada | [#6205](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6205) |
+| Selo de margem comparava desconto com margem | #6148 | [#6205](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6205) |
+
+**Suíte completa da `main` (`c7dc67ec1`):** 36.857 testes verdes e 69 vermelhos. Dois acusavam função quebrada (selo de margem e envio ao cliente, na tabela acima); os outros são testes atrasados e 1 ajuste de layout, tratados na [#6206](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6206), que também religa 9 arquivos de teste que não abriam, e na #6201. Limites de desconto e importação com custo não eram cobertos por teste vermelho: apareceram na comparação linha a linha.
+
+**Removido de propósito, não volta:** link público de orçamento, kit, coleção e revista (#6133, #6158), Bitrix24 e GlitchTip (trocado por Sentry na #6005).
+
+**Na `main` e ainda fora de produção:** `freight-quote`, `run-workflow`, `dp-colaboradores-bridge`, `app-vitals-ingest`, `champions-cadencias`, `ci-vitality-monitor`, `contract-check`, `cart-concurrency`, `cart-limit` e `cart-rls` nunca foram publicadas. Outras funções publicadas têm código mais novo na `main`. `quotes-lifecycle` fica fora de propósito: o pedido nasce no Champions e a função não confere o dono do orçamento. A publicação depende da aprovação do dono no portão `Production` do `deploy-edge-functions.yml`.
 
 ## Observações
 
@@ -87,7 +111,7 @@ Datas no fuso do commit. `+/-` = commits à frente e atrás da `main` no invent�
 | EXCLUÍDA | `claude/fix-password-reset-policy-aberta-261215-1800` | `fcf106ecb30d485565bf166962f6fc14cc541c8d` | 2026-12-24 02:36 | Copilot App | +4/-131 | [#5717](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5717) fechada, [#5459](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5459) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
 | EXCLUÍDA | `claude/fix-portal-notif-rls-261225-1600` | `bbdaec63cf4c05315c523afefc3414c25c73248d` | 2026-12-25 17:57 | Copilot App | +2/-105 | [#5900](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5900) fechada | OBSOLETA: resta só a linha de recibo; migration arquivada como superada em qa/migrations-draft/_archived/superadas (5235461a7, #6029) |
 | EXCLUÍDA | `claude/fix-produto-sem-preco-sob-consulta-261225-2130` | `da7930e01a04f53306cbab68817e06cf062adbbe` | 2026-12-26 12:23 | adm01-debug | +0/-93 | [#5916](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5916) fechada | INCORPORADA: `git rev-list --count D..B` = 0 |
-| EXCLUÍDA | `claude/fix-resgata-e8-webhook-sem-bitrix-261225-0500` | `1a78a4101a6d56ef181099f675d591b9bbbbdba6` | 2026-12-25 06:00 | adm01-debug | +5/-122 | [#5799](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5799) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
+| MANTIDA | `claude/fix-resgata-e8-webhook-sem-bitrix-261225-0500` | `1a78a4101a6d56ef181099f675d591b9bbbbdba6` | 2026-12-25 06:00 | adm01-debug | +5/-122 | [#5799](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5799) fechada | RESTAURADA na reauditoria: a categoria por apelido no `product-webhook` está parada à espera da migration `20270103121000` |
 | EXCLUÍDA | `claude/fix-resgata-janela-harvest-spot-261218-0835` | `f72ac254db168dbd6bc1506fc02237e1baca34b4` | 2026-12-24 03:42 | adm01-debug | +3/-131 | [#5603](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5603) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
 | EXCLUÍDA | `claude/fix-resgata-policy-password-reset-261218-0840` | `40aa27a70f4d43472f4f8bc499f2af7206f4f191` | 2026-12-24 02:28 | Copilot App | +2/-131 | [#5601](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5601) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
 | EXCLUÍDA | `claude/fix-resgata-rotinas-cron-261218-0830` | `4919fed4518160737285813782ec0a5d46dee4af` | 2026-12-24 03:42 | adm01-debug | +2/-131 | [#5602](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5602) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
@@ -139,7 +163,7 @@ Datas no fuso do commit. `+/-` = commits à frente e atrás da `main` no invent�
 | EXCLUÍDA | `copilot/feat-remove-bitrix-resgate-5744` | `584a8516da4794510d9d2391d926972b6d043408` | 2026-12-25 00:41 | Copilot App | +1/-127 | [#5787](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5787) fechada | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: secretImpactMap.ts@e2333fe8b |
 | EXCLUÍDA | `copilot/feat-resgate-5707-rotinas-241224-2130` | `149fdf61417c78ed75c70f03e1d1b36b96fa46c5` | 2026-12-24 22:11 | Copilot App | +1/-127 | [#5782](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5782) fechada | OBSOLETA: renumerada para 20261225160000 (aplicada), com rollback próprio em supabase/rollbacks/20261225160000_rollback.sql:6-7 |
 | EXCLUÍDA | `copilot/feat-upsell-complementar-final-261225-1430` | `07aa6e8b50ebf2a125645a2c12ce42c447c85dc0` | 2026-12-25 08:34 | Copilot | +1/-118 | [#5834](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5834) fechada | INCORPORADA: `git merge-tree --write-tree D B` = árvore de D (2446b54c4) |
-| EXCLUÍDA | `copilot/feat-webhook-categoria-sem-bitrix-261223-1700` | `d88654a8d8bfbfa3838a946e70d845280887c0dc` | 2026-12-24 00:59 | adm01-debug | +3/-131 | [#5703](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5703) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
+| MANTIDA | `copilot/feat-webhook-categoria-sem-bitrix-261223-1700` | `d88654a8d8bfbfa3838a946e70d845280887c0dc` | 2026-12-24 00:59 | adm01-debug | +3/-131 | [#5703](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5703) fechada | RESTAURADA na reauditoria: a categoria por apelido no `product-webhook` está parada à espera da migration `20270103121000` |
 | EXCLUÍDA | `copilot/feat-webhook-outbox-e-p0-261225-1445` | `355c4ff98389885e5b08bf0cbbf57c2717c42e7a` | 2026-12-25 18:58 | github-actions[bot] | +0/-98 | [#5836](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5836) fechada | INCORPORADA: `git rev-list --count D..B` = 0 |
 | EXCLUÍDA | `copilot/fix-5861-261226` | `9dd29ad8feccfb59fa3b0f3c7afcec317820f20f` | 2026-12-26 16:14 | Copilot App | +2/-84 | [#5983](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5983) fechada | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: 20261227160000_dp_colaboradores_schema_real.sql@85b61db4f |
 | EXCLUÍDA | `copilot/fix-5923-261226` | `bd1078c7fbe6308c1e4dc1192e6f72f3bf95fd70` | 2026-12-26 16:00 | Copilot App | +5/-85 | [#5977](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5977) fechada | INCORPORADA: `git merge-tree --write-tree D B` = árvore de D (2446b54c4) |
@@ -170,7 +194,7 @@ Datas no fuso do commit. `+/-` = commits à frente e atrás da `main` no invent�
 | EXCLUÍDA | `copilot/fix-snapshot-slider-radix-261217-0650` | `f7795fb9244d3f403794bfe0d3f03f2041a81cdd` | 2026-12-24 16:11 | adm01-debug | +10/-129 | [#5553](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5553) fechada | INCORPORADA: `git merge-tree --write-tree D B` = árvore de D (2446b54c4) |
 | EXCLUÍDA | `copilot/fix-spot-janela-90min-261223-2330` | `1eb33a75d146037636f9416b71836ead557ebaf2` | 2026-12-24 00:59 | adm01-debug | +2/-131 | [#5754](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5754) fechada, [#5729](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5729) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
 | EXCLUÍDA | `copilot/fix-teste-similar-products-261217-0600` | `269a3f615246253920e546990333df356335566f` | 2026-12-24 16:11 | adm01-debug | +9/-129 | [#5548](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5548) fechada | INCORPORADA: `git merge-tree --write-tree D B` = árvore de D (2446b54c4) |
-| EXCLUÍDA | `copilot/lote-f3-261226` | `6b85fd8b76a0bd41406ce5a8f33d31f1036dc2bf` | 2026-12-26 19:12 | Copilot App | +3/-77 | — | INCORPORADA: `git merge-tree --write-tree D B` = árvore de D (2446b54c4) |
+| MANTIDA | `copilot/lote-f3-261226` | `6b85fd8b76a0bd41406ce5a8f33d31f1036dc2bf` | 2026-12-26 19:12 | Copilot App | +3/-77 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
 | EXCLUÍDA | `copilot/lote-final-recuperacao-271227` | `b358512ae56cff76c6b3f38b567a9b18f8d87933` | 2026-12-28 21:04 | adm01-debug | +4/-58 | [#6066](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6066) fechada | INCORPORADA: scripts/automation.config.json:4979 registra o mesmo script |
 | EXCLUÍDA | `copilot/lote-h-261227` | `ed17634a995502adb68f7e0b2d230a4cd4fcebd2` | 2026-12-28 21:04 | Claude | +1/-58 | [#6050](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6050) fechada | OBSOLETA: só comentários diferem em qa/migrations-draft/_archived/superadas/20261226143000_barramento_eventos_e_envio_de_orcamento.sql |
 | EXCLUÍDA | `copilot/lote-i-261227` | `03b391e588bc88446ec2e9fc502abe0417f8e467` | 2026-12-28 21:04 | Claude | +1/-58 | [#6067](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6067) fechada | OBSOLETA: só comentários diferem em qa/migrations-draft/_archived/superadas/20261226143000_barramento_eventos_e_envio_de_orcamento.sql |
@@ -184,23 +208,23 @@ Datas no fuso do commit. `+/-` = commits à frente e atrás da `main` no invent�
 | EXCLUÍDA | `fix/linter-views-backups-unificado-261224-0615` | `27f0fa3464598826950a7babd5bb8ceb94dca352` | 2026-12-24 03:55 | Copilot App | +3/-131 | [#5748](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5748) fechada | INCORPORADA: .security/rls-no-policy-allowlist.json:403 tem a mesma exceção, com outra redação |
 | EXCLUÍDA | `fix/password-reset-policy-rebase-261224-0545` | `79ab9bb9e8536ab4898518116cade273bcd25dc4` | 2026-12-24 18:25 | adm01-debug | +2/-128 | [#5746](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5746) fechada | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
 | EXCLUÍDA | `fix/portal-notificacoes-e-perf-rls-261224-0715` | `b3ece462e49776a1c116da9ed25073da656e3a0a` | 2026-12-24 05:33 | Copilot App | +2/-131 | [#5761](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5761) fechada | OBSOLETA: resta só a linha de recibo; migration arquivada como superada em qa/migrations-draft/_archived/superadas (5235461a7, #6029) |
-| EXCLUÍDA | `resgate/20261223/Github_Copilotclaude/fix-sentinel-push-range-261106-13-49fccb1` | `49fccb1098100875f0afb953c6f74457c6d20416` | 2026-11-06 18:45 | adm01-debug | +1/-2121 | — | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: branch-protection-sentinel.yml@74d9fdad6 |
+| MANTIDA | `resgate/20261223/Github_Copilotclaude/fix-sentinel-push-range-261106-13-49fccb1` | `49fccb1098100875f0afb953c6f74457c6d20416` | 2026-11-06 18:45 | adm01-debug | +1/-2121 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
 | EXCLUÍDA | `resgate/20261223/Github_Copilotdidactic-telegram-157659d` | `157659d9ee90815bf17db099a0c0f14b36638cda` | 2026-11-06 19:34 | Copilot | +1/-2121 | — | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: QuotesDashboardPage.tsx@787f8438d |
 | EXCLUÍDA | `resgate/20261223/NAO-COMMITADO-5e6e046` | `5e6e046fa35921799b7e45142ef0718f932d03fb` | 2026-12-23 11:37 | Copilot | +2/-2076 | — | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
-| EXCLUÍDA | `resgate/20261223/NAO-COMMITADO-83b3e33` | `83b3e330b3e914bf3ad0b7b9d8ea152a3f5df54d` | 2026-12-23 20:06 | adm01-5665 | +4/-1378 | — | INCORPORADA: 0 linha do resíduo falta em D |
-| EXCLUÍDA | `resgate/20261223/NAO-COMMITADO-a746001` | `a746001be5f143591e3405ae0f71a3b13c896562` | 2026-12-23 19:48 | Copilot | +3/-1080 | — | OBSOLETA: só comentários diferem em supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql |
+| MANTIDA | `resgate/20261223/NAO-COMMITADO-83b3e33` | `83b3e330b3e914bf3ad0b7b9d8ea152a3f5df54d` | 2026-12-23 20:06 | adm01-5665 | +4/-1378 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
+| MANTIDA | `resgate/20261223/NAO-COMMITADO-a746001` | `a746001be5f143591e3405ae0f71a3b13c896562` | 2026-12-23 19:48 | Copilot | +3/-1080 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
 | EXCLUÍDA | `resgate/20261223/Promo_Gifts_V4-NAO-COMMITADO-f3a848d` | `f3a848db90be44554278ecd769aa43471b31817a` | 2026-12-24 19:57 | Copilot | +2/-2076 | — | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
-| EXCLUÍDA | `resgate/20261223/fix-gate19-5744-refs-heads-claude-fix-5742-expert-chat-owner-d9c6df3` | `d9c6df36aa7cf0343071ae6c10dff994768eb73d` | 2026-12-24 17:55 | Copilot App | +7/-129 | — | INCORPORADA: scripts/check-policies-baseline.mjs:242 (mesma condição, reformatada) |
+| MANTIDA | `resgate/20261223/fix-gate19-5744-refs-heads-claude-fix-5742-expert-chat-owner-d9c6df3` | `d9c6df36aa7cf0343071ae6c10dff994768eb73d` | 2026-12-24 17:55 | Copilot App | +7/-129 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
 | EXCLUÍDA | `resgate/20261223/fix-gate19-5744-refs-heads-copilot-fix-spot-harvest-90min-23-3cd7fbc` | `3cd7fbca858c9f27f5e26781301ed0c21c51618e` | 2026-12-23 21:07 | Copilot | +3/-132 | — | INCORPORADA: resíduo só em arquivo gerado/recibo; cada versão citada já consta em supabase/MIGRATIONS_SYNC_LOG.md de D |
 | EXCLUÍDA | `resgate/20261223/pr3892-work-b9f9d31` | `b9f9d31c4cbd6be7e5e40e3d2eee931badc94aa8` | 2026-11-19 11:14 | Claude | +2/-1378 | — | INCORPORADA: 0 linha do resíduo falta em D |
-| EXCLUÍDA | `resgate/20261223/stash0-3cb57f7` | `3cb57f7ae8b4399a111232e5890fae661ca65bc9` | 2026-11-07 17:02 | Joaquim Ataides | +5/-2104 | — | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: kit-builder.spec.ts@5e28c6c85, KitOnboardingTour.tsx@5e28c6c85 |
-| EXCLUÍDA | `resgate/20261223/stash0-bd2bcf1` | `bd2bcf1c9a94d4dbcb2a58de35c36d2b44a882af` | 2026-11-29 06:39 | adm01-5665 | +4/-1084 | — | INCORPORADA: scripts/drift-baseline.mjs:1557 (mesma chamada, reformatada) |
-| EXCLUÍDA | `resgate/20261223/stash0-d2c670f` | `d2c670faf0aa3b62bed1f7b3f4239d132862e035` | 2026-11-19 14:45 | adm01-5665 | +4/-1378 | — | INCORPORADA: 0 linha do resíduo falta em D |
+| MANTIDA | `resgate/20261223/stash0-3cb57f7` | `3cb57f7ae8b4399a111232e5890fae661ca65bc9` | 2026-11-07 17:02 | Joaquim Ataides | +5/-2104 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
+| MANTIDA | `resgate/20261223/stash0-bd2bcf1` | `bd2bcf1c9a94d4dbcb2a58de35c36d2b44a882af` | 2026-11-29 06:39 | adm01-5665 | +4/-1084 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
+| MANTIDA | `resgate/20261223/stash0-d2c670f` | `d2c670faf0aa3b62bed1f7b3f4239d132862e035` | 2026-11-19 14:45 | adm01-5665 | +4/-1378 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
 | EXCLUÍDA | `resgate/20261223/stash1-765015e` | `765015e4d0145a9c9a778af717805dcf13cebf2e` | 2026-11-19 14:45 | adm01-5665 | +4/-1378 | — | INCORPORADA: 0 linha do resíduo falta em D |
-| EXCLUÍDA | `resgate/20261223/stash1-a3ad9f5` | `a3ad9f591a12818b97bb57a41be4e5571b298900` | 2026-11-29 06:37 | adm01-5665 | +3/-1084 | — | INCORPORADA: scripts/drift-baseline.mjs:1557 (mesma chamada, reformatada) |
-| EXCLUÍDA | `resgate/20261223/stash2-707ba0a` | `707ba0a331cbae3154907fba08665ef262c3c71e` | 2026-11-29 02:53 | adm01-5665 | +4/-1091 | — | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: MIGRATIONS_SYNC_LOG.md@de29e34a0, connection-test-runner.ts@16cc1bc29, ssrf-guard.ts@16cc1bc29 |
-| EXCLUÍDA | `resgate/20261223/stash3-741c550` | `741c550c616a6c88aba632db98fb9378a8bc4c5a` | 2026-11-28 20:42 | adm01-5665 | +4/-1105 | — | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: pr-3333.md@c8bac4210, pr-3339.md@c8bac4210, MIGRATIONS_SYNC_LOG.md@d44060d9a |
-| EXCLUÍDA | `resgate/20261223/stash4-d96be24` | `d96be24c206cbc0f56a9499ed18d04910936b7d7` | 2026-11-28 20:41 | adm01-5665 | +4/-1105 | — | INCORPORADA: 0 linha do resíduo falta em D; conteúdo idêntico já esteve em D: MIGRATIONS_SYNC_LOG.md@d44060d9a, 20261128211500_mirror_mcp_kv_vault_search_path.sql@d44060d9a |
+| MANTIDA | `resgate/20261223/stash1-a3ad9f5` | `a3ad9f591a12818b97bb57a41be4e5571b298900` | 2026-11-29 06:37 | adm01-5665 | +3/-1084 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
+| MANTIDA | `resgate/20261223/stash2-707ba0a` | `707ba0a331cbae3154907fba08665ef262c3c71e` | 2026-11-29 02:53 | adm01-5665 | +4/-1091 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
+| MANTIDA | `resgate/20261223/stash3-741c550` | `741c550c616a6c88aba632db98fb9378a8bc4c5a` | 2026-11-28 20:42 | adm01-5665 | +4/-1105 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
+| MANTIDA | `resgate/20261223/stash4-d96be24` | `d96be24c206cbc0f56a9499ed18d04910936b7d7` | 2026-11-28 20:41 | adm01-5665 | +4/-1105 | — | RESTAURADA na reauditoria: conteúdo já está na main, mas nenhuma outra referência guardava o commit |
 | MANTIDA | `arquivo/5639-gate1-segredos` | `3ddbf73f5` | 2026-12-22 03:06 | adm01-debug | +2/-148 | — | PENDENTE: 11 linhas fora de D (telas 11); 91% já está na PR aberta [#6078](https://github.com/adm01-debug/Promo_Gifts_V4/pull/6078). Principais: `src/components/admin/connections/KeysValidationTab.tsx`, `src/components/admin/connections/ConnectionsOverviewTable.tsx` |
 | MANTIDA | `chore/ratchet-lower-20261221-0859` | `f65170e5d` | 2026-12-21 08:59 | github-actions[bot] | +1/-160 | [#5613](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5613) fechada | branch de automação/bot: mantida, sem portar |
 | MANTIDA | `ci-metrics/2026-W52` | `7031a39cc` | 2026-12-25 13:57 | adm01-debug | +7/-114 | [#5612](https://github.com/adm01-debug/Promo_Gifts_V4/pull/5612) fechada | branch de automação/bot: mantida, sem portar |

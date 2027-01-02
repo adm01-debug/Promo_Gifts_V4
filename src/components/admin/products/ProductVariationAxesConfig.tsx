@@ -270,20 +270,18 @@ export function ProductVariationAxesConfig({
                         {PRESET_SIZES.map((size) => {
                           const exists = state.values.some((v) => v.toUpperCase() === size);
                           return (
-                            <button
+                            <span
                               key={size}
-                              type="button"
-                              disabled={exists}
                               className={cn(
-                                'rounded-md border px-2 py-0.5 text-[11px] transition-colors',
+                                'rounded-md border px-2 py-0.5 text-[11px]',
                                 exists
-                                  ? 'cursor-default border-primary/30 bg-primary/10 text-primary'
-                                  : 'border-border text-muted-foreground hover:border-primary/40 hover:bg-primary/5',
+                                  ? 'border-primary/30 bg-primary/10 text-primary'
+                                  : 'border-border text-muted-foreground',
                               )}
                             >
                               {size}
                               {exists && ' ✓'}
-                            </button>
+                            </span>
                           );
                         })}
                       </div>

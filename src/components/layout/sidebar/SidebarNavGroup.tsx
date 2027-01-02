@@ -18,6 +18,7 @@ export interface NavItem {
   tourId?: string;
   adminOnly?: boolean;
   devOnly?: boolean;
+  coordinatorOnly?: boolean;
   requiredPermission?: { action: string; resource: string };
   badge?: number | string;
   /**

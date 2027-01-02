@@ -11,6 +11,8 @@ docker ps &>/dev/null || missing_prerequisite "test-quote-send-client" "docker d
 name="promo_quote_send_$$"
 migration="${repo}/supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
 rollback="${repo}/supabase/rollbacks/20270103110000_rollback.sql"
+nova="${repo}/supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+volta="${repo}/supabase/rollbacks/20270105140000_rollback.sql"
 cleanup() { docker rm -f -v "${name}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 docker run -d --name "${name}" --network none --tmpfs /var/lib/postgresql/data \
@@ -29,6 +31,21 @@ sql -c "insert into public.evento_destinos (nome, url, tipos, segredo_env, ativo
         values ('champions', 'https://exemplo.invalid/', '{orcamento.enviado}', 'PROMO_EVENTOS_HMAC_CHAMPIONS', false) on conflict (nome) do nothing"
 sql -1 < "${migration}"
 sql -1 < "${migration}"   # reaplicavel
+saida="$(sql -1 < "${nova}" 2>&1 || true)"
+grep -q 'faltam funções' <<<"${saida}" \
+  || { echo "20270105140000 sem as funcoes deveria falhar com aviso: ${saida}" >&2; exit 1; }
+# funcoes de outras mudancas que a 20270105140000 exige: aqui bastam substitutas
+sql -c "create function public.fn_quotes_max_validity() returns trigger language plpgsql as 'begin return new; end';
+        create function public.set_category_external_aliases_updated_at() returns trigger language plpgsql as 'begin return new; end'"
+corpo="select md5(prosrc) from pg_proc where oid = 'public.enviar_orcamento_ao_cliente(uuid,text[],text,text,date,boolean)'::regprocedure"
+original="$(sql -At -c "${corpo}")"
+sql -1 < "${nova}"
+sql -1 < "${nova}"   # reaplicavel
+sql -1 < "${volta}"
+sql -1 < "${volta}"
+[[ "$(sql -At -c "${corpo}")" == "${original}" ]] \
+  || { echo "desfazer da 20270105140000 nao devolveu o corpo anterior" >&2; exit 1; }
+sql -1 < "${nova}"
 sql < "${root}/checks.sql" >/dev/null
 sql -1 < "${rollback}"
 sql -1 < "${rollback}"

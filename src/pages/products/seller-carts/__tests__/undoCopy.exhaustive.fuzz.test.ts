@@ -19,7 +19,7 @@
  * Se qualquer invariante quebrar, o teste imprime o shrinking mínimo — Ph.D. debug.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { bulkRestoreSummary } from '../bulkRestoreSummary';
 import {
   deletedToastTitle,

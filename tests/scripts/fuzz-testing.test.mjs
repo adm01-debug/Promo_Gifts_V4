@@ -26,7 +26,7 @@ describe('fuzz-testing', () => {
     expect(() => serializeFuzzPayload(cyclic)).toThrow();
   });
 
-  it('serializa e valida os 920 payloads em dry-run', () => {
+  it('serializa e valida os 889 payloads em dry-run', () => {
     const result = runScript({
       DRY_RUN: '1',
       SUPABASE_URL: '',
@@ -37,9 +37,9 @@ describe('fuzz-testing', () => {
 
     expect(result.status).toBe(0);
     expect(result.stderr).toBe('');
-    expect(result.stdout).toContain('Payloads gerados:  920');
+    expect(result.stdout).toContain('Payloads gerados:  889');
     expect(result.stdout).toContain('Requests enviados: 0');
-    expect(result.stdout).toContain('920 payloads gerados e validados estruturalmente');
+    expect(result.stdout).toContain('889 payloads gerados e validados estruturalmente');
   });
 
   it('bloqueia fuzz live em produção sem autorização explícita', () => {

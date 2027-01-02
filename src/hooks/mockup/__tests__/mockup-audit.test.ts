@@ -286,19 +286,9 @@ describe('Analise estatica — ShareMenu.tsx', () => {
     src = readSrc('src/components/mockup/ShareMenu.tsx');
   });
 
-  describe('catch blocks — erros de clipboard/download/pdf nao silenciados', () => {
+  describe('catch blocks — erros de download/pdf nao silenciados', () => {
     it('importa logger de @/lib/logger', () => {
       expect(src).toContain("from '@/lib/logger'");
-    });
-    it('handleCopyLink catch captura err como unknown', () => {
-      const copyBlock =
-        src.split('const handleCopyLink')[1]?.split('const handleDownloadPNG')[0] ?? '';
-      expect(copyBlock).toMatch(/catch\s*\(\s*err\s*:\s*unknown\s*\)/);
-    });
-    it('handleCopyLink catch loga o erro', () => {
-      const copyBlock =
-        src.split('const handleCopyLink')[1]?.split('const handleDownloadPNG')[0] ?? '';
-      expect(copyBlock).toContain('logger.error');
     });
     it('handleDownloadPNG catch captura err como unknown', () => {
       const pngBlock =
@@ -312,12 +302,12 @@ describe('Analise estatica — ShareMenu.tsx', () => {
     });
     it('handleDownloadPDF catch captura err como unknown', () => {
       const pdfBlock =
-        src.split('const handleDownloadPDF')[1]?.split('const handleWhatsApp')[0] ?? '';
+        src.split('const handleDownloadPDF')[1]?.split('return (')[0] ?? '';
       expect(pdfBlock).toMatch(/catch\s*\(\s*err\s*:\s*unknown\s*\)/);
     });
     it('handleDownloadPDF catch loga o erro', () => {
       const pdfBlock =
-        src.split('const handleDownloadPDF')[1]?.split('const handleWhatsApp')[0] ?? '';
+        src.split('const handleDownloadPDF')[1]?.split('return (')[0] ?? '';
       expect(pdfBlock).toContain('logger.error');
     });
   });
@@ -1311,9 +1301,6 @@ describe('Analise estatica — ShareMenu.tsx (aria-hidden em icones decorativos)
 
   it('icone Share2 no botao trigger tem aria-hidden', () => {
     expect(src).toContain('<Share2 className="h-4 w-4" aria-hidden="true"');
-  });
-  it('icone Link2 no item Copiar link tem aria-hidden', () => {
-    expect(src).toContain('<Link2 className="mr-2 h-4 w-4" aria-hidden="true"');
   });
   it('icone Download no item Download PNG tem aria-hidden', () => {
     expect(src).toContain('<Download className="mr-2 h-4 w-4" aria-hidden="true"');

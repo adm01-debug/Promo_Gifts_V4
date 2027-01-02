@@ -46,6 +46,7 @@ import {
   type KitBox,
   type KitItem,
 } from '@/lib/kit-builder';
+import { formatProductPrice } from '@/lib/format';
 
 type Suggestion = KitAISuggestionBrief;
 
@@ -516,7 +517,7 @@ export function KitAIPromptDialog({
                                 <span className="h-8 w-8 rounded bg-muted" />
                               )}
                               <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                              <span>{formatCurrency(item.price)}</span>
+                              <span>{formatProductPrice(item.price)}</span>
                             </li>
                           ))}
                         </ul>
