@@ -13,7 +13,6 @@ import {
   formatDimensions,
   formatVolume,
   generatePriceBreakdown,
-  type KitIdentity,
   type KitState,
 } from '@/lib/kit-builder';
 import {
@@ -26,15 +25,14 @@ import { formatPlanForClient, type FreightPlan } from '@/lib/freight';
 import {
   GRAY_500,
   GRAY_800,
-  hexToRgb,
   PERSONALIZATION,
   PRIMARY,
   resolveItemPersonalization,
-  setFill,
   setText,
   WHITE,
 } from './kitPdfPrimitives';
 import { drawFooter } from './kitPdfFooter';
+import { drawHeader, type KitPdfClient } from './kitPdfHeader';
 
 interface KitPdfOptions {
   kitState: KitState;
@@ -44,52 +42,8 @@ interface KitPdfOptions {
   orgName?: string;
   /** Plano de volumes do frete, quando calculado: entra no PDF como total ao cliente. */
   freightPlan?: FreightPlan | null;
-}
-
-function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: KitIdentity): number {
-  const accent = hexToRgb(identity?.color) ?? PRIMARY;
-
-  // Identity color stripe (top 2mm) — reflects kit identity color
-  setFill(doc, accent);
-  doc.rect(0, 0, 210, 2, 'F');
-
-  // Main header bar
-  setFill(doc, PRIMARY);
-  doc.rect(0, 2, 210, 34, 'F');
-
-  const textStartX = 14;
-
-  setText(doc, WHITE);
-  doc.setFontSize(18);
-  doc.setFont('helvetica', 'bold');
-  doc.text(kitName, textStartX, 18);
-
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'normal');
-  const dateStr = new Date().toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
-  doc.text(`Gerado em ${dateStr}${orgName ? ` • ${orgName}` : ''}`, textStartX, 28);
-
-  // Identity tag pill (right side, above the badge)
-  if (identity?.tag) {
-    setFill(doc, accent);
-    const tagText = identity.tag.toUpperCase();
-    doc.setFontSize(7);
-    const tagW = doc.getTextWidth(tagText) + 6;
-    doc.roundedRect(196 - tagW, 10, tagW, 6, 1.5, 1.5, 'F');
-    setText(doc, WHITE);
-    doc.text(tagText, 196 - tagW / 2, 14.2, { align: 'center' });
-  }
-
-  // Right-aligned badge
-  setText(doc, WHITE);
-  doc.setFontSize(8);
-  doc.text('FICHA DO KIT', 196, 22, { align: 'right' });
-
-  return 44;
+  /** Cliente escolhido no kit; sem nome nem empresa, o campo não sai. */
+  cliente?: KitPdfClient | null;
 }
 
 function drawSectionTitle(doc: jsPDF, title: string, y: number): number {
@@ -431,7 +385,7 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
   const kitName = options.kitName?.trim() || kitState.name.trim() || 'Kit Personalizado';
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-  let y = drawHeader(doc, kitName, options.orgName, kitState.identity);
+  let y = drawHeader(doc, kitName, options.orgName, kitState.identity, options.cliente);
 
   // KPI cards
   y = drawKpiCards(doc, kitState, kitQuantity, y);
