@@ -3,6 +3,7 @@
  * Todo usuário logado lê; só a gestão comercial grava (RLS). A regra vale no
  * banco: aqui é só o que a tela mostra.
  */
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { RlsDeniedError } from '@/lib/security/sanitize-error';
@@ -49,18 +50,31 @@ const rulesQuery = {
   queryFn: fetchCommercialRules,
 };
 
-/** Validade vigente em dias; 7 enquanto não há leitura ou se ela falhar. */
-export function useQuoteValidityDays(): number {
-  return useQuery(rulesQuery).data?.validityDays ?? DEFAULT_QUOTE_VALIDITY_DAYS;
-}
-
-/** O mesmo, para gravações feitas fora de um componente (cópia de orçamento). */
+/** Validade vigente em dias; 7 se a leitura falhar. */
 export async function fetchQuoteValidityDays(): Promise<number> {
   try {
     return (await fetchCommercialRules()).validityDays ?? DEFAULT_QUOTE_VALIDITY_DAYS;
   } catch {
     return DEFAULT_QUOTE_VALIDITY_DAYS;
   }
+}
+
+/**
+ * O mesmo, para componentes. Lê a cada montagem e não usa react-query: a visualização do
+ * orçamento, o construtor e a prévia do kit também montam sem o provedor dele.
+ */
+export function useQuoteValidityDays(): number {
+  const [days, setDays] = useState(DEFAULT_QUOTE_VALIDITY_DAYS);
+  useEffect(() => {
+    let montado = true;
+    void fetchQuoteValidityDays().then((lido) => {
+      if (montado) setDays(lido);
+    });
+    return () => {
+      montado = false;
+    };
+  }, []);
+  return days;
 }
 
 export function useCommercialRules() {
