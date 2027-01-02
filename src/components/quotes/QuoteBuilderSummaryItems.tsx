@@ -28,6 +28,7 @@ import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
 import { EngravingBadge } from './EngravingBadge';
+import { EngravingRatioAlert } from './EngravingRatioAlert';
 import { SortableSummaryCard } from './SortableSummaryCard';
 
 interface QuoteBuilderSummaryItemsProps {
@@ -431,6 +432,8 @@ export function QuoteBuilderSummaryItems({
                                 </div>
                               </div>
                             )}
+                          {/* Fora do recolhível: o aviso continua visível com o item fechado. */}
+                          <EngravingRatioAlert item={item} className="mx-3 mb-3 w-auto" />
                         </div>
                       )}
                     </SortableSummaryCard>

@@ -15,6 +15,7 @@ import {
   calculateQuoteTotals,
 } from '../quoteHelpers';
 import type { Quote, QuoteItem } from '../quoteTypes';
+import { isEngravingAboveLimit } from '@/lib/quotes/engravingRatio';
 
 const URL_DB = process.env.E102_DATABASE_URL ?? '';
 const LOCAL = /@(127\.0\.0\.1|localhost):\d+\//.test(URL_DB);
@@ -288,6 +289,21 @@ describe.skipIf(!URL_DB)('E102: valor gravado igual ao da tela', () => {
     );
     console.log('aprovar com item alterado =', aprovar);
     expect(aprovar).not.toBe('ok');
+  });
+
+  it('E745: item com o aviso de gravação acima de 50% salva com os mesmos valores', () => {
+    const linha = item({
+      personalizations: [{ total_cost: 150 }] as QuoteItem['personalizations'],
+    });
+    expect(isEngravingAboveLimit(linha)).toBe(true);
+    const a = criar(VENDEDOR, 'gravacao-acima', {}, [linha]);
+    expect(a.r).toBe('ok');
+    const g = conferir('gravacao-acima', a.tela);
+    expect(g).toMatchObject({ subtotal: 350, total: 350 });
+    const gravada = psql(
+      `select sum(total_cost) from quote_item_personalizations where quote_item_id = '${g.itens[0].id}'`,
+    );
+    expect(Number(gravada)).toBe(150);
   });
 
   it('desconto negativo ou maior que a linha não gera total negativo', () => {
