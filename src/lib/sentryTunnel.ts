@@ -22,5 +22,5 @@ export function resolverTunnelSentry(env: TunnelSentryEnv): string | undefined {
   if (!bruto) return undefined;
   const comEsquema = /^https?:\/\//i.test(bruto) ? bruto : `https://${bruto}`;
   if (!BASE_VERCEL.test(comEsquema)) return undefined;
-  return comEsquema.replace(/\/$/, '') + '/api/monitoring';
+  return `${comEsquema.replace(/\/$/, '')}/api/monitoring`;
 }

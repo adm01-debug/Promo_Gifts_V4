@@ -25,7 +25,8 @@ export function ChurnRiskBanner({ clientId, clientName, clientPhone }: Props) {
   if (!risk.atRisk) return null;
 
   const isHigh = risk.severity === 'high';
-  const favorite = cats.favorite;
+  // Categoria de exemplo nunca entra na mensagem ao cliente.
+  const favorite = cats.isMock ? null : cats.favorite;
   const helloUrl = buildHelloChamadaUrl(clientPhone, { ref: clientId, nome: clientName });
   const zappUrl = buildZappConversaUrl(clientPhone, {
     ref: clientId,

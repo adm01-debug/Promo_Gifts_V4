@@ -305,10 +305,12 @@ async function loadSentry(): Promise<SentryModule | null> {
         // www.promogifts.com.br: o envio direto morria em CORS e o monitoramento
         // ficava cego em produção. O envelope vai pela própria origem (api/monitoring.ts).
         //
-        // Só em build de produção: `api/` é função Vercel e o dev server do Vite
-        // não a serve (nenhum proxy/middleware em vite.config.ts), então apontar
-        // o túnel em dev mandaria todo envelope para um 404 — pior que o envio
-        // direto, que ao menos tenta. Em dev segue direto, como era antes.
+        // Em build de produção o túnel é a própria origem (/api/monitoring).
+        // Em dev o Vite não serve `api/`; o túnel só se liga com
+        // VITE_SENTRY_TUNNEL_URL apontando para uma função Vercel ativa (preview).
+        // Medido em 01/01/2027: o host de ingest não manda
+        // `Access-Control-Allow-Origin` nem para *.vercel.app, então em dev sem
+        // túnel o erro da tela não chega — ver src/lib/sentryTunnel.ts.
         tunnel: resolverTunnelSentry({ PROD: import.meta.env.PROD, VITE_SENTRY_TUNNEL_URL: import.meta.env.VITE_SENTRY_TUNNEL_URL }),
         tracesSampleRate: import.meta.env.PROD ? 0.1 : 0,
         // Sem gravação de tela: o Sentry é serviço externo e a regra da casa é

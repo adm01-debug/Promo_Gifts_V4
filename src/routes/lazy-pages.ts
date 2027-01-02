@@ -189,6 +189,9 @@ export const AdminRbacRoutesPage = lazyWithRetry(() => import('@/pages/admin/Adm
 export const SellerDiscountLimitsAdminPage = lazyWithRetry(
   () => import('@/pages/admin/SellerDiscountLimitsAdminPage'),
 );
+export const CommercialRulesPage = lazyWithRetry(
+  () => import('@/pages/quotes/CommercialRulesPage'),
+);
 export const DiscountApprovalsPage = lazyWithRetry(
   () => import('@/pages/admin/DiscountApprovalsPage'),
 );

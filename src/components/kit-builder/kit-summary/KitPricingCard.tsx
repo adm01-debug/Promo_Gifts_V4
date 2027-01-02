@@ -13,6 +13,7 @@ import {
   calculateTotalKitPrice,
   type KitState,
 } from '@/lib/kit-builder';
+import { formatProductPrice } from '@/lib/format';
 
 interface KitPricingCardProps {
   kitState: KitState;
@@ -97,7 +98,7 @@ export function KitPricingCard({
                     <span className={cn(item.isPersonalization && 'text-sm')}>{item.label}</span>
                     {item.quantity && item.quantity > 1 && (
                       <span className="text-xs text-muted-foreground">
-                        ({item.quantity}x {formatCurrency(item.unitPrice)}
+                        ({item.quantity}x {formatProductPrice(item.unitPrice)}
                         {item.isPersonalization &&
                         Math.abs(item.totalPrice - item.quantity * item.unitPrice) > 0.005
                           ? ' preço-base'

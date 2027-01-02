@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { formatProductPrice } from '@/lib/format';
 
 interface SearchResult {
   id: string;
@@ -150,9 +151,7 @@ export function GlobalSearch({
         if (row.result_metadata) {
           if (cat === 'product') {
             if (row.result_metadata.price !== null)
-              meta.Preço = `R$ ${Number(row.result_metadata.price).toLocaleString('pt-BR', {
-                minimumFractionDigits: 2,
-              })}`;
+              meta.Preço = formatProductPrice(Number(row.result_metadata.price));
             if (row.result_metadata.stock !== null)
               meta.Estoque = `${row.result_metadata.stock} un`;
           } else if (cat === 'quote') {

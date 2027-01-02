@@ -517,19 +517,15 @@ export function validateQueryColumns(input: QueryColumnsInput, table: CrmTable):
   return null;
 }
 
+/** GUARD (E696): o cadastro é do Singu — a ponte do Gifts só executa leitura. */
+const CRM_READ_OPERATIONS: ReadonlySet<string> = new Set(['select', 'search', 'batch']);
+
+export function isCrmReadOperation(operation: string): boolean {
+  return CRM_READ_OPERATIONS.has(operation);
+}
+
 export function isSellerScopedRole(role: string | undefined): boolean {
   return role === 'vendedor' || role === 'agente';
-}
-
-export function isRestrictedWriteRole(role: string | undefined): boolean {
-  return role === 'vendedor' || role === 'agente' || role === 'coordenador';
-}
-
-export function hasMutationTarget(
-  id: string | undefined,
-  filters: Record<string, unknown> | undefined,
-): boolean {
-  return !!id || (!!filters && Object.keys(filters).length > 0);
 }
 
 export function buildSellerScopedSelect(

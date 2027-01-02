@@ -45,7 +45,7 @@ export function formatProductPrice(
   value: number | null | undefined,
   format: (v: number) => string = formatCurrency,
 ): string {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0.005
     ? format(value)
     : 'Sob consulta';
 }
