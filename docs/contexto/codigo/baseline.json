@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bc49466d043cb5055c81de09a3b871c634a28566",
+  "commit": "44795815d4a14d55e0578e14718143248cc96a25",
   "branch": "main",
-  "data_commit": "2027-01-02T00:21:30-03:00",
+  "data_commit": "2027-01-02T03:11:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "44795815",
+    "data": "2027-01-02",
+    "assunto": "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)"
+   },
+   {
+    "sha": "42ae41b5",
+    "data": "2027-01-02",
+    "assunto": "docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)"
+   },
    {
     "sha": "bc49466d",
     "data": "2027-01-02",
@@ -121,19 +131,9 @@
     "sha": "6b984a8e",
     "data": "2026-12-31",
     "assunto": "ci(drift): relatorio passa a mostrar funcao do repo que nao foi para o ar (#6138)"
-   },
-   {
-    "sha": "5033eef4",
-    "data": "2026-12-31",
-    "assunto": "docs(edge-deploy-log): recibo do deploy — run 52891917535 (#6165)"
-   },
-   {
-    "sha": "c9f96882",
-    "data": "2026-12-31",
-    "assunto": "chore(db): permissoes de time, auditoria e envio de personalizacao pelo proprio usuario (#6174)"
    }
   ],
-  "arquivos_mudados_7d": 817,
+  "arquivos_mudados_7d": 820,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 80
    },
    {
     "arquivo": "package.json",
@@ -219,15 +219,11 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
     "mudancas": 11
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 9
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
@@ -248,6 +244,10 @@
    {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 8
+   },
+   {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    "mudancas": 7
    },
    {
     "arquivo": "src/routes/public-routes.tsx",
@@ -274,10 +274,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 5
-   },
-   {
     "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
     "mudancas": 5
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteTemplateForm.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/quotes/QuoteValidityDaysField.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13487,
-  "arquivos_codigo": 6747,
-  "linhas_codigo": 1219516,
+  "arquivos_total": 13490,
+  "arquivos_codigo": 6748,
+  "linhas_codigo": 1219562,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 660,
   "migrations": 3497,
   "cron_jobs": 195,
-  "testes": 3232,
+  "testes": 3233,
   "workflows": 97,
   "scripts": 311,
-  "docs_md": 1767
+  "docs_md": 1768
  },
  "por_pasta": {
   ".github/scripts": {
@@ -2019,8 +2019,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1806,
-   "linhas": 336596
+   "arquivos": 1807,
+   "linhas": 336642
   },
   "src/config": {
    "arquivos": 1,

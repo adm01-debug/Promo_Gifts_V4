@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1177)",
-   "co-localizado (__tests__) (1160)",
+   "co-localizado (__tests__) (1161)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)",
+   "docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)",
    "fix(orcamento): formato da migration do desconto do item (E102) (#6250)",
    "fix(orcamento): desconto do item igual na tela e no servidor (E102) (#6240)",
-   "fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)",
-   "fix(observabilidade): ponto único de erro das funções de servidor ao Sentry com máscara (E159) (#6230)",
-   "test(e2e): sessao mock funcional no laboratorio e guarda anti-producao (E193) (#6229)"
+   "fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

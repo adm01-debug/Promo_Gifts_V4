@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bc49466d043cb5055c81de09a3b871c634a28566",
+  "sha": "44795815d4a14d55e0578e14718143248cc96a25",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 03:22 UTC",
-  "files_total": 13420,
-  "code_files": 11082,
-  "code_lines": 1584750
+  "generated_at": "2027-01-02 06:13 UTC",
+  "files_total": 13423,
+  "code_files": 11084,
+  "code_lines": 1584917
  },
  "version": "1.3.2",
- "facts_hash": "428a0687931afe43",
+ "facts_hash": "5dc0558236df58af",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,9 +1215,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4338,
+   ".sql": 4339,
    ".ts": 3778,
-   ".tsx": 2454,
+   ".tsx": 2455,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -193674,7 +193674,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2088,
+  "components_count": 2089,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -199512,8 +199512,8 @@
   },
   {
    "module": "src/components",
-   "files": 1806,
-   "lines": 336595,
+   "files": 1807,
+   "lines": 336641,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -201817,8 +201817,8 @@
   },
   {
    "module": "tests",
-   "files": 1255,
-   "lines": 199207,
+   "files": 1256,
+   "lines": 199328,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -306643,6 +306643,22 @@
    {
     "file": "src/components/pdf/proposal/__tests__/ProposalProductTable.adversarial.test.tsx",
     "name": "100 items aleatórios não lançam"
+   },
+   {
+    "file": "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+    "name": "E223 — mínimo da gravação na tela e no PDF"
+   },
+   {
+    "file": "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+    "name": "totais do orçamento cobram o mínimo, não unitário x quantidade"
+   },
+   {
+    "file": "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+    "name": "PDF mostra a mesma linha de 300,00"
+   },
+   {
+    "file": "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+    "name": "item sem gravação não paga mínimo"
    },
    {
     "file": "src/components/pdf/proposal/__tests__/ProposalProductTable.visualContrast.test.tsx",
@@ -583303,6 +583319,24 @@
     "100 items aleatórios não lançam"
    ]
   },
+  "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx": {
+   "path": "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+   "lines": 46,
+   "is_test": true,
+   "rule_comments": [
+    "* E223 — tela, totais e PDF usam o mesmo valor de gravação com o mínimo aplicado.",
+    "* Mesmo cenário de tests/sql/gravacao-minimo/assert.sql (banco): 40 peças a 5,00,",
+    "gravação calculada 40,00, mínimo 100,00 → total 300,00, e não 240,00.",
+    "sem o mínimo; só total_cobrado (→ total_cost) o carrega."
+   ],
+   "doc": "E223 — tela, totais e PDF usam o mesmo valor de gravação com o mínimo aplicado. Mesmo cenário de tests/sql/gravacao-minimo/assert.sql (banco): 40 peças a 5,00, gravação calculada 40,00, mínimo 100,00 → total 300,00, e não 240,00.",
+   "tests": [
+    "E223 — mínimo da gravação na tela e no PDF",
+    "totais do orçamento cobram o mínimo, não unitário x quantidade",
+    "PDF mostra a mesma linha de 300,00",
+    "item sem gravação não paga mínimo"
+   ]
+  },
   "src/components/pdf/proposal/__tests__/ProposalProductTable.visualContrast.test.tsx": {
    "path": "src/components/pdf/proposal/__tests__/ProposalProductTable.visualContrast.test.tsx",
    "lines": 123,
@@ -705664,6 +705698,10 @@
     "updated_at = now() - interval '2 days'"
    ]
   },
+  "tests/sql/gravacao-minimo/assert.sql": {
+   "path": "tests/sql/gravacao-minimo/assert.sql",
+   "lines": 121
+  },
   "tests/sql/is-admin-supervisor/cases.sql": {
    "path": "tests/sql/is-admin-supervisor/cases.sql",
    "lines": 58
@@ -708367,10 +708405,29 @@
   }
  },
  "git": {
-  "sha": "bc49466d043cb5055c81de09a3b871c634a28566",
+  "sha": "44795815d4a14d55e0578e14718143248cc96a25",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4479581",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)",
+    "files": [
+     "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+     "tests/sql/gravacao-minimo/assert.sql"
+    ]
+   },
+   {
+    "sha": "42ae41b",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)",
+    "files": [
+     "docs/db/E194_CONCILIACAO_2027-01-02.md"
+    ]
+   },
    {
     "sha": "bc49466",
     "date": "2027-01-02",
@@ -708780,28 +708837,6 @@
      "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
      "supabase/arquivo/banco-orcamento-20261231/LEIA.md"
     ]
-   },
-   {
-    "sha": "67c3b7b",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat: mostra preco de venda por variante no seletor de cor do orcamento (#6171)",
-    "files": [
-     "src/components/quotes/QuoteProductColorSelector.tsx",
-     "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
-     "src/hooks/products/index.ts",
-     "src/hooks/products/useVariantSalePrices.ts"
-    ]
-   },
-   {
-    "sha": "17ba768",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(tests): remove as duas copias duplicadas do teste de validade do orcamento (#6170)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md",
-     "src/tests/orphan-mounts.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -708828,6 +708863,18 @@
    [
     "supabase/baseline/drift-allowlist.txt",
     2
+   ],
+   [
+    "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+    1
+   ],
+   [
+    "tests/sql/gravacao-minimo/assert.sql",
+    1
+   ],
+   [
+    "docs/db/E194_CONCILIACAO_2027-01-02.md",
+    1
    ],
    [
     ".file-size-baseline.json",
@@ -708871,18 +708918,6 @@
    ],
    [
     "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270103121000_category_external_aliases.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
     1
    ]
   ]

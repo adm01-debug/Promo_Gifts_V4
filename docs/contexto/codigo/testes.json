@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3232,
+ "total": 3233,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2428
+  "unit": 2429
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1160
+   "arquivos": 1161
   },
   {
    "padrao": "e2e/",
@@ -7909,6 +7909,17 @@
     "src/components/pdf/proposal/ProposalProductTable.tsx"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
+   "tipo": "unit",
+   "linhas": 46,
+   "testa": [
+    "src/components/pdf/proposal/ProposalProductTable.tsx",
+    "src/hooks/quotes/quoteHelpers.ts",
+    "src/hooks/quotes/quoteTypes.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/components/pdf/proposal/__tests__/ProposalProductTable.visualContrast.test.tsx",
@@ -28421,7 +28432,7 @@
   "src/components/pdf/proposal/ProposalFreightVolumes.tsx": 1,
   "src/components/pdf/proposal/ProposalHeader.tsx": 2,
   "src/components/pdf/proposal/ProposalNotes.tsx": 1,
-  "src/components/pdf/proposal/ProposalProductTable.tsx": 2,
+  "src/components/pdf/proposal/ProposalProductTable.tsx": 3,
   "src/components/pdf/proposal/ProposalTotals.tsx": 3,
   "src/components/pdf/watermarkTokens.ts": 3,
   "src/components/presentation/PresentationMode.tsx": 1,
@@ -28837,10 +28848,10 @@
   "src/hooks/quotes/index.ts": 29,
   "src/hooks/quotes/quoteCacheInvalidation.ts": 1,
   "src/hooks/quotes/quoteDraftApply.ts": 3,
-  "src/hooks/quotes/quoteHelpers.ts": 12,
+  "src/hooks/quotes/quoteHelpers.ts": 13,
   "src/hooks/quotes/quoteMarkup.ts": 2,
   "src/hooks/quotes/quoteTemplateItemGuard.ts": 2,
-  "src/hooks/quotes/quoteTypes.ts": 21,
+  "src/hooks/quotes/quoteTypes.ts": 22,
   "src/hooks/quotes/restoredDraftBase.ts": 3,
   "src/hooks/quotes/stale-price-guard.ts": 1,
   "src/hooks/quotes/useAutoSaveQuote.ts": 9,
