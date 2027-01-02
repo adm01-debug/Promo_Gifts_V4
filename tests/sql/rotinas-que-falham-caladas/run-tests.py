@@ -41,11 +41,15 @@ def psql(container: str, arquivo: Path, esperado: str = '', extra: dict | None =
         cmd += env
     m = arquivo.read_text(encoding='utf-8').split('\n')[0]
     etiqueta = m[2:40].strip().replace(' ', '_').replace('=', '_').replace('/', '_').replace(':', '_').lower()
-    cmd += [container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres', '-c',
-            f"select set_config('e161.case', 'E161:{etiqueta}', false);"]
+    cmd += [container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres']
+    if extra and extra.get('set'):
+        for par in extra['set']:
+            cmd += ['-c', par]
+    cmd += ['-c', f"select set_config('e161.case', 'E161:{etiqueta}', false);", '-f', '-']
     r = docker(*cmd, stdin=arquivo.read_text(encoding='utf-8'))
-    if r.returncode:
-        raise RuntimeError(f'{arquivo.name} falhou:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
+    saida_bruta = r.stdout + r.stderr
+    if r.returncode or 'ERROR:' in saida_bruta:
+        raise RuntimeError(f'{arquivo.name} falhou (rc={r.returncode}):\n{saida_bruta[-3000:]}')
     saida = r.stdout + r.stderr
     if esperado and esperado not in saida:
         raise RuntimeError(f'{arquivo.name}: saida sem "{esperado}":\n{saida[-3000:]}')
@@ -109,7 +113,7 @@ def agenda_antiga(container: str) -> None:
     for nome, sched, cmd in JOBS_ANTIGOS:
         r = docker('exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', USER, '-d', 'postgres',
                    '-c', "select set_config('e161.case', 'E161:agenda-antiga', false);",
-                   stdin=f"select cron.schedule('{nome}', '{sched}', '{cmd}');")
+                   '-c', f"select cron.schedule('{nome}', '{sched}', '{cmd}');")
         if r.returncode:
             raise RuntimeError(f'cron.schedule({nome}) falhou: {r.stderr[-1500:]}')
 

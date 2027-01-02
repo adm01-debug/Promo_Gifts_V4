@@ -713,3 +713,44 @@ BEGIN
   END LOOP;
 END
 $stagger$;
+-- Conferencia pos-aplicacao (somente leitura). Imprime 'CHECK APPLY: OK' quando a agenda e os objetos esperados existem.
+DO $check$
+DECLARE
+  r record;
+  v_count int;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    RAISE NOTICE 'CHECK APPLY pulado: pg_cron ausente';
+    RETURN;
+  END IF;
+  SELECT * INTO r FROM cron.job WHERE jobname = 'monitor-rotinas-agendadas';
+  IF r.jobid IS NULL THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: monitor-rotinas-agendadas nao agendado';
+  END IF;
+  IF r.schedule <> '8 * * * *' THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: monitor com schedule % (esperado 8 * * * *)', r.schedule;
+  END IF;
+  IF position('SELECT public.fn_cron_safe_run(9261227::bigint,' in r.command) <> 1 OR position('fn_monitor_rotinas_agendadas()' in r.command) = 0 THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: comando do monitor inesperado: %', r.command;
+  END IF;
+  SELECT count(*) INTO v_count FROM cron.job WHERE jobname = 'monitor-rotinas-agendadas';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: monitor duplicado (%)', v_count;
+  END IF;
+  SELECT count(*) INTO v_count FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname = 'public' AND p.proname IN ('fn_monitor_rotinas_agendadas','fn_cron_tol_secs','fn_cron_intervalo');
+  IF v_count <> 3 THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: funcoes do monitor em falta (%)', v_count;
+  END IF;
+  IF to_regclass('public.cron_monitor_estado') IS NULL THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: tabela cron_monitor_estado ausente';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.cron_monitor_estado'::regclass) THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: RLS desligada em cron_monitor_estado';
+  END IF;
+  IF has_function_privilege('anon', 'public.fn_monitor_rotinas_agendadas()', 'execute') THEN
+    RAISE EXCEPTION 'CHECK APPLY falhou: anon pode executar fn_monitor_rotinas_agendadas';
+  END IF;
+  RAISE NOTICE 'CHECK APPLY: OK';
+END
+$check$;
