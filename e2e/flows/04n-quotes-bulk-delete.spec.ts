@@ -13,7 +13,7 @@ test.use({ trace: "retain-on-failure", screenshot: "only-on-failure" });
 test.describe("Fluxo: cancelamento em lote de orçamentos", () => {
   test.beforeEach(() => requireAuth());
 
-  test("seleção → "Voltar" preserva → falha mantém seleção → sucesso limpa", async ({
+  test("seleção → 'Voltar' preserva → falha mantém seleção → sucesso limpa", async ({
     page,
   }) => {
     test.setTimeout(120_000);
