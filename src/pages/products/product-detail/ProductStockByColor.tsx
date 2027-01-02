@@ -9,8 +9,14 @@ import { Package } from 'lucide-react';
 
 import { StockFreshnessBadge } from '@/components/products/StockFreshnessBadge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useStockAvailability } from '@/hooks/products/useStockAvailability';
 import { cn } from '@/lib/utils';
 import { sortVariationsByColor } from '@/utils/colorSorting';
+import {
+  formatNextArrival,
+  formatStockInformedAt,
+  pickNextArrival,
+} from '@/utils/stock-availability';
 import type { ProductVariation } from '@/types/product-catalog';
 
 export interface ProductStockByColorProps {
@@ -33,6 +39,16 @@ export function ProductStockByColor({
   totalStock,
 }: ProductStockByColorProps) {
   const hasVariations = !!variations && variations.length > 0;
+  const { consultStatus, consultIds, forecastsByVariant, forecastsReady, forecastsFailed } =
+    useStockAvailability((variations ?? []).map((v) => v.id));
+
+  const scope = selectedVariation ? [selectedVariation] : (variations ?? []);
+  const nextArrival = pickNextArrival(scope.flatMap((v) => forecastsByVariant.get(v.id) ?? []));
+  const scopeHasConsult = scope.some((v) => consultIds.has(v.id));
+  let arrivalText: string | null = null;
+  if (forecastsFailed) arrivalText = 'Não foi possível consultar a previsão de chegada';
+  else if (nextArrival) arrivalText = formatNextArrival(nextArrival);
+  else if (forecastsReady && scopeHasConsult) arrivalText = 'Sem previsão informada';
 
   return (
     <>
@@ -49,6 +65,23 @@ export function ProductStockByColor({
             {sortVariationsByColor(variations).map((variation: ProductVariation) => {
               const isSelected = selectedVariation?.id === variation.id;
               const stock = Math.max(0, variation.stock ?? 0);
+              const isConsult = consultIds.has(variation.id);
+              // Zero só vira "Sem estoque" depois de confirmado que não é CONSULTE.
+              let chipText =
+                stock >= 1000 ? `${(stock / 1000).toFixed(1)}k` : stock.toLocaleString('pt-BR');
+              let fullText = `${stock.toLocaleString('pt-BR')} un.`;
+              let ariaText = `${stock} unidades`;
+              if (isConsult) chipText = fullText = ariaText = 'Sob consulta';
+              else if (stock === 0 && consultStatus === 'ready')
+                chipText = fullText = ariaText = 'Sem estoque';
+              else if (stock === 0 && consultStatus !== 'unsupported') {
+                chipText = consultStatus === 'loading' ? '…' : '—';
+                fullText = ariaText = 'estoque não conferido';
+              }
+              const isZero =
+                !isConsult &&
+                stock === 0 &&
+                (consultStatus === 'ready' || consultStatus === 'unsupported');
               return (
                 <Tooltip key={variation.id}>
                   <TooltipTrigger asChild>
@@ -60,12 +93,12 @@ export function ProductStockByColor({
                           onSelectVariation(variation);
                         }
                       }}
-                      aria-label={`Cor ${variation.color?.name || 'sem nome'}, ${stock} unidades`}
+                      aria-label={`Cor ${variation.color?.name || 'sem nome'}, ${ariaText}`}
                       className={cn(
                         'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11.5px] font-medium transition-all duration-200',
                         !isSelected &&
                           'border border-border/30 bg-secondary/30 hover:bg-secondary/50',
-                        stock === 0 && 'opacity-40',
+                        isZero && 'opacity-40',
                       )}
                       style={
                         isSelected
@@ -89,21 +122,19 @@ export function ProductStockByColor({
                       />
                       <span
                         className={cn(
-                          stock === 0
+                          isZero
                             ? 'text-destructive'
-                            : stock < 100
+                            : isConsult || stock < 100
                               ? 'text-warning'
                               : 'text-muted-foreground',
                         )}
                       >
-                        {stock >= 1000
-                          ? `${(stock / 1000).toFixed(1)}k`
-                          : stock.toLocaleString('pt-BR')}
+                        {chipText}
                       </span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    {variation.color?.name || 'Cor'}: {stock.toLocaleString('pt-BR')} un.
+                    {variation.color?.name || 'Cor'}: {fullText}
                   </TooltipContent>
                 </Tooltip>
               );
@@ -118,9 +149,26 @@ export function ProductStockByColor({
           )}
         >
           <Package className="h-3.5 w-3.5" />
-          {Math.max(0, totalStock ?? 0).toLocaleString('pt-BR')} un.
+          {totalStock === 0
+            ? 'Sem estoque'
+            : `${Math.max(0, totalStock ?? 0).toLocaleString('pt-BR')} un.`}
         </span>
       )}
+
+      <div className="space-y-0.5 text-[11px] text-muted-foreground" data-testid="pdp-stock-status">
+        {consultStatus === 'error' && (
+          <p role="alert" className="text-destructive">
+            Não foi possível conferir a situação do estoque
+          </p>
+        )}
+        {selectedVariation && consultIds.has(selectedVariation.id) && (
+          <p className="font-medium text-warning">
+            {selectedVariation.color?.name || 'Cor'}: Sob consulta
+          </p>
+        )}
+        {arrivalText && <p>{arrivalText}</p>}
+        <p>{formatStockInformedAt(stockSyncedAt)}</p>
+      </div>
     </>
   );
 }
