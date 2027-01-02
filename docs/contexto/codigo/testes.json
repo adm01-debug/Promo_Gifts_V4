@@ -25694,12 +25694,12 @@
   {
    "arquivo": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
    "tipo": "unit",
-   "linhas": 374,
+   "linhas": 466,
    "testa": [
     "scripts/check-migrations-sync-log-gate.mjs",
     "scripts/check-result-contract.mjs"
    ],
-   "casos": 33
+   "casos": 45
   },
   {
    "arquivo": "tests/scripts/check-min-tests-executed.test.mjs",

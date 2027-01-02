@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d524a72d30246dd7c7fb29c3b05b450ee9dafebf",
+  "sha": "560eaaf68d3965aeda62960d94208fddcf153c73",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-01 17:27 UTC",
-  "files_total": 13414,
-  "code_files": 11076,
-  "code_lines": 1583175
+  "generated_at": "2027-01-02 02:03 UTC",
+  "files_total": 13416,
+  "code_files": 11078,
+  "code_lines": 1583852
  },
  "version": "1.3.2",
- "facts_hash": "8e0cba62ac9ad789",
+ "facts_hash": "1bf376b99f668462",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,7 +1215,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4334,
+   ".sql": 4336,
    ".ts": 3776,
    ".tsx": 2454,
    ".mjs": 478,
@@ -43845,6 +43845,63 @@
     "comment": "Conteudo do orcamento que ja passou na conferencia de preco ao finalizar.",
     "origin": "migration"
    },
+   "quote_commercial_rules": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid primary key default gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     },
+     {
+      "name": "singleton",
+      "type": "boolean not null default true unique check (singleton)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     },
+     {
+      "name": "default_discount_percent",
+      "type": "numeric not null default 10 check (default_discount_percent >= 0 and default_discount_percent <= 100)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     },
+     {
+      "name": "min_order_value",
+      "type": "numeric not null default 3500 check (min_order_value >= 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     },
+     {
+      "name": "min_order_mode",
+      "type": "text not null default 'avisar' check (min_order_mode in ('avisar', 'bloquear'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     },
+     {
+      "name": "updated_by",
+      "type": "uuid references public.profiles(user_id) on delete set null",
+      "fk": "profiles.user_id on delete set null",
+      "generated": "",
+      "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+    "comment": "Parametros comerciais do orcamento (linha unica). Editado pelo Coordenador Comercial e administradores.",
+    "origin": "migration"
+   },
    "sourced_item_settings": {
     "columns": [
      {
@@ -50165,6 +50222,65 @@
     "constraints": [],
     "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
     "comment": "",
+    "origin": "migration"
+   },
+   "category_external_aliases": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+     },
+     {
+      "name": "source",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+     },
+     {
+      "name": "external_key",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+     },
+     {
+      "name": "category_id",
+      "type": "uuid NOT NULL REFERENCES public.categories(id) ON DELETE CASCADE",
+      "fk": "categories.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+     },
+     {
+      "name": "deleted_at",
+      "type": "timestamptz DEFAULT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270103121000_category_external_aliases.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT category_external_aliases_unique UNIQUE (source, external_key)"
+    ],
+    "src": "supabase/migrations/20270103121000_category_external_aliases.sql",
+    "comment": "Mapeia chave de categoria de sistema externo (ex.: nome vindo do n8n) para categories.id. Substitui o lookup por categories.bitrix_id no product-webhook.",
     "origin": "migration"
    },
    "_bkp_product_data_archive_20261209120000": {
@@ -65383,6 +65499,33 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
+    "name": "trg_quote_commercial_rules_stamp",
+    "when": "BEFORE UPDATE",
+    "table": "quote_commercial_rules",
+    "function": "fn_quote_commercial_rules_stamp",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+   },
+   {
+    "name": "trg_audit_quote_commercial_rules",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "quote_commercial_rules",
+    "function": "fn_audit_row_change",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+   },
+   {
+    "name": "trg_propagate_default_discount",
+    "when": "AFTER UPDATE OF DEFAULT_DISCOUNT_PERCENT",
+    "table": "quote_commercial_rules",
+    "function": "fn_propagate_default_discount",
+    "condition": "old.default_discount_percent is distinct from new.default_discount_percent",
+    "each": "row",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+   },
+   {
     "name": "category_external_aliases_set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "category_external_aliases",
@@ -73784,7 +73927,7 @@
     "src": "supabase/rollbacks/20270103100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "begin if new.role = 'vendedor'::public.app_role then insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) values ( new.user_id, 0, coalesce(new.granted_by, new.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2).' ) on conflict (user_id) do nothing; end if; return null; end;",
+    "body": "BEGIN IF NEW.role = 'vendedor'::public.app_role THEN INSERT INTO public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) VALUES ( NEW.user_id, 0, COALESCE(NEW.granted_by, NEW.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2). Admin deve configurar valor real.' ) ON CONFLICT (user_id) DO NOTHING; END IF; RETURN NEW; END;",
     "raises": [],
     "tables": [
      "seller_discount_limits"
@@ -87454,6 +87597,17 @@
      "pg_catalog"
     ]
    },
+   "fn_quote_commercial_rules_stamp": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin new.updated_by := coalesce(auth.uid(), new.updated_by); new.updated_at := now(); return new; end;",
+    "raises": [],
+    "tables": []
+   },
    "set_category_external_aliases_updated_at": {
     "args": "",
     "returns": "trigger",
@@ -87796,6 +87950,48 @@
      "evento_publicacao_falha",
      "quote_client_sends",
      "quotes",
+     "v_envio",
+     "v_quote"
+    ]
+   },
+   "fn_quotes_max_validity": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare c_dias constant integer := 7; v_hoje date := (now() at time zone 'America/Sao_Paulo')::date; v_teto date := (now() at time zone 'America/Sao_Paulo')::date + c_dias; v_mudou boolean := true; v_entrou boolean := true; begin if tg_op = 'UPDATE' then v_mudou := new.valid_until is distinct from old.valid_until; v_entrou := new.status is distinct from old.status; end if; if new.valid_until is null and new.status in ('pending', 'pending_approval', 'sent') then new.valid_until := v_teto; return new; end if; if new.valid_until is null or not (v_mudou or (v_entrou and new.status in ('pending', 'pending_approval', 'sent'))) then return new; end if; if new.valid_until > v_teto then raise excepti …",
+    "raises": [
+     "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
+     "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada."
+    ],
+    "tables": []
+   },
+   "enviar_orcamento_ao_cliente": {
+    "args": "p_quote_id uuid, p_canais text[], p_cadencia_id text default null, p_cadencia_nome text default null, p_validade date default null, p_simular boolean default false",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_quote public.quotes%rowtype; v_canais text[]; v_canal text; v_cad text := nullif(btrim(coalesce(p_cadencia_id, '')), ''); v_nome text := left(nullif(btrim(coalesce(p_cadencia_nome, '')), ''), 200); v_agora timestamptz := now(); v_ref uuid := gen_random_uuid(); v_envios uuid[] := '{}'; v_envio uuid; v_evento text; begin if v_uid is null then raise exception 'nao_autenticado' using errcode = '42501'; end if; select array_agg(distinct c order by c) into v_canais from unnest(p_canais) c; if v_canais is null or not v_canais <@ array['whatsapp', 'email'] then raise exception 'canal_invalido' using errcode = '22023'; end if; if length(v_cad) > 100 then raise exce …",
+    "raises": [
+     "nao_autenticado",
+     "canal_invalido",
+     "cadencia_invalida",
+     "orcamento_nao_encontrado",
+     "Este orçamento não pode ser enviado na situação atual. Finalize ou reabra antes de enviar.",
+     "A validade só pode ser reduzida no envio (até %).",
+     "A validade desta proposta venceu. Reemita com um novo prazo antes de enviar.",
+     "simulacao"
+    ],
+    "tables": [
+     "evento_publicacao_falha",
+     "quote_client_sends",
+     "quotes",
+     "unnest",
+     "v_canais",
      "v_envio",
      "v_quote"
     ]
@@ -109633,6 +109829,7 @@
    "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
    "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
+   "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -110138,6 +110335,7 @@
    "supabase/rollbacks/20270103205800_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
    "supabase/rollbacks/20270104152000_rollback.sql",
+   "supabase/rollbacks/20270105140000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -175037,6 +175235,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "set_category_external_aliases_updated_at",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -179115,6 +179345,30 @@
     "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
@@ -182251,16 +182505,6 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
-    "function": "fn_quotes_max_validity",
-    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "function": "fn_quotes_max_validity",
-    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
     "function": "fn_quotes_min_order",
     "msg": "Pedido de R$ % abaixo do mínimo de R$ %. Fale com o Coordenador Comercial para liberar.",
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
@@ -182274,46 +182518,6 @@
     "function": "quote_margin_alert",
     "msg": "orcamento_nao_encontrado",
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "nao_autenticado",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "canal_invalido",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "cadencia_invalida",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "orcamento_nao_encontrado",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "Este orçamento não pode ser enviado na situação atual. Finalize ou reabra antes de enviar.",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "A validade só pode ser reduzida no envio (até %).",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "A validade desta proposta venceu. Reemita com um novo prazo antes de enviar.",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "simulacao",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
    },
    {
     "function": "fn_quotes_recalc_from_header",
@@ -183129,6 +183333,56 @@
     "function": "registrar_envio_orcamento",
     "msg": "orcamento_nao_encontrado",
     "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "nao_autenticado",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "canal_invalido",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "cadencia_invalida",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "orcamento_nao_encontrado",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "Este orçamento não pode ser enviado na situação atual. Finalize ou reabra antes de enviar.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "A validade só pode ser reduzida no envio (até %).",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "A validade desta proposta venceu. Reemita com um novo prazo antes de enviar.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "simulacao",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -198964,7 +199218,7 @@
   {
    "module": "scripts",
    "files": 328,
-   "lines": 72074,
+   "lines": 72164,
    "tables": [
     "a",
     "b",
@@ -201212,8 +201466,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3492,
-   "lines": 303321,
+   "files": 3493,
+   "lines": 303547,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201327,8 +201581,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 503,
-   "lines": 40625,
+   "files": 504,
+   "lines": 40865,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -201504,7 +201758,7 @@
   {
    "module": "tests",
    "files": 1255,
-   "lines": 199086,
+   "lines": 199207,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -209639,7 +209893,8 @@
     "category_target_audiences",
     "category_variation_types",
     "markup_configurations",
-    "product_faqs"
+    "product_faqs",
+    "category_external_aliases"
    ],
    "color_groups": [
     "category_colors",
@@ -209901,7 +210156,6 @@
    "product_endomarketing",
    "produtos",
    "quote_comments",
-   "quote_commercial_rules",
    "runtime_table",
    "so_teste",
    "some_table",
@@ -210004,6 +210258,7 @@
    "category_ancestors",
    "category_area_techniques",
    "category_colors",
+   "category_external_aliases",
    "category_keywords",
    "category_mappings",
    "category_print_areas",
@@ -253996,6 +254251,41 @@
     "rule": "checked_at timestamptz not null default now()"
    },
    {
+    "table": "quote_commercial_rules",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "quote_commercial_rules",
+    "column": "singleton",
+    "rule": "único; default true; CHECK singleton"
+   },
+   {
+    "table": "quote_commercial_rules",
+    "column": "default_discount_percent",
+    "rule": "default 10; CHECK default_discount_percent >= 0 and default_discount_percent <= 100"
+   },
+   {
+    "table": "quote_commercial_rules",
+    "column": "min_order_value",
+    "rule": "default 3500; CHECK min_order_value >= 0"
+   },
+   {
+    "table": "quote_commercial_rules",
+    "column": "min_order_mode",
+    "rule": "default 'avisar'; CHECK min_order_mode in ('avisar', 'bloquear')"
+   },
+   {
+    "table": "quote_commercial_rules",
+    "column": "updated_by",
+    "rule": "FK → profiles.user_id on delete set null"
+   },
+   {
+    "table": "quote_commercial_rules",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
     "table": "sourced_item_settings",
     "column": "singleton",
     "rule": "PK; default true; CHECK singleton"
@@ -256714,6 +257004,46 @@
     "table": "_nova",
     "column": "h",
     "rule": "obrigatório"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "source",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "external_key",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "category_id",
+    "rule": "obrigatório; FK → categories.id ON DELETE CASCADE"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "deleted_at",
+    "rule": "default NULL"
+   },
+   {
+    "table": "category_external_aliases",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT category_external_aliases_unique UNIQUE (source, external_key)"
    },
    {
     "table": "_bkp_product_data_archive_20261209120000",
@@ -283386,6 +283716,10 @@
     "line": "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    },
    {
+    "file": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+    "line": "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
+   },
+   {
     "file": "supabase/promo-tarefas/promo_eventos_modelo.sql",
     "line": "else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,"
    },
@@ -283531,6 +283865,10 @@
    },
    {
     "file": "supabase/rollbacks/20270104090000_rollback.sql",
+    "line": "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
+   },
+   {
+    "file": "supabase/rollbacks/20270105140000_rollback.sql",
     "line": "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    },
    {
@@ -384323,6 +384661,66 @@
    },
    {
     "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "isNonExecutableChange"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "aceita acréscimo de só comentário e linha em branco"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa quando acrescenta SQL executável"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa troca de conteúdo executável"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa patch vazio ou inválido"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "isPgTempScriptChange (E75c)"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "aceita troca de SET search_path para incluir pg_temp"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "aceita search_path sem aspas com pg_temp no fim"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa quando acrescenta SQL executável junto"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa pg_temp que não é o último elemento ou vem separado por outro comando"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa patch que só remove linha de search_path sem acrescentar pg_temp"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "evaluateSyncLogGate com nonExecutableFilenames (E75c)"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "aceita recibo pendente quando o diff não acrescenta linha executável"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "segue recusando quando a migration não está na lista"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "mantém o recibo de migration já aplicada válido"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
     "name": "evaluateSyncLogGate com commentOnlyFilenames (E75b)"
    },
    {
@@ -412437,6 +412835,33 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
+    "name": "trg_quote_commercial_rules_stamp",
+    "when": "BEFORE UPDATE",
+    "table": "quote_commercial_rules",
+    "function": "fn_quote_commercial_rules_stamp",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+   },
+   {
+    "name": "trg_audit_quote_commercial_rules",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "quote_commercial_rules",
+    "function": "fn_audit_row_change",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+   },
+   {
+    "name": "trg_propagate_default_discount",
+    "when": "AFTER UPDATE OF DEFAULT_DISCOUNT_PERCENT",
+    "table": "quote_commercial_rules",
+    "function": "fn_propagate_default_discount",
+    "condition": "old.default_discount_percent is distinct from new.default_discount_percent",
+    "each": "row",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+   },
+   {
     "name": "category_external_aliases_set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "category_external_aliases",
@@ -420838,7 +421263,7 @@
     "src": "supabase/rollbacks/20270103100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "begin if new.role = 'vendedor'::public.app_role then insert into public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) values ( new.user_id, 0, coalesce(new.granted_by, new.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2).' ) on conflict (user_id) do nothing; end if; return null; end;",
+    "body": "BEGIN IF NEW.role = 'vendedor'::public.app_role THEN INSERT INTO public.seller_discount_limits (user_id, max_discount_percent, set_by, notes) VALUES ( NEW.user_id, 0, COALESCE(NEW.granted_by, NEW.user_id), 'Limite criado automaticamente quando user virou vendedor (A1-2). Admin deve configurar valor real.' ) ON CONFLICT (user_id) DO NOTHING; END IF; RETURN NEW; END;",
     "raises": [],
     "tables": [
      "seller_discount_limits"
@@ -434508,6 +434933,17 @@
      "pg_catalog"
     ]
    },
+   "fn_quote_commercial_rules_stamp": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin new.updated_by := coalesce(auth.uid(), new.updated_by); new.updated_at := now(); return new; end;",
+    "raises": [],
+    "tables": []
+   },
    "set_category_external_aliases_updated_at": {
     "args": "",
     "returns": "trigger",
@@ -434850,6 +435286,48 @@
      "evento_publicacao_falha",
      "quote_client_sends",
      "quotes",
+     "v_envio",
+     "v_quote"
+    ]
+   },
+   "fn_quotes_max_validity": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare c_dias constant integer := 7; v_hoje date := (now() at time zone 'America/Sao_Paulo')::date; v_teto date := (now() at time zone 'America/Sao_Paulo')::date + c_dias; v_mudou boolean := true; v_entrou boolean := true; begin if tg_op = 'UPDATE' then v_mudou := new.valid_until is distinct from old.valid_until; v_entrou := new.status is distinct from old.status; end if; if new.valid_until is null and new.status in ('pending', 'pending_approval', 'sent') then new.valid_until := v_teto; return new; end if; if new.valid_until is null or not (v_mudou or (v_entrou and new.status in ('pending', 'pending_approval', 'sent'))) then return new; end if; if new.valid_until > v_teto then raise excepti …",
+    "raises": [
+     "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
+     "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada."
+    ],
+    "tables": []
+   },
+   "enviar_orcamento_ao_cliente": {
+    "args": "p_quote_id uuid, p_canais text[], p_cadencia_id text default null, p_cadencia_nome text default null, p_validade date default null, p_simular boolean default false",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_quote public.quotes%rowtype; v_canais text[]; v_canal text; v_cad text := nullif(btrim(coalesce(p_cadencia_id, '')), ''); v_nome text := left(nullif(btrim(coalesce(p_cadencia_nome, '')), ''), 200); v_agora timestamptz := now(); v_ref uuid := gen_random_uuid(); v_envios uuid[] := '{}'; v_envio uuid; v_evento text; begin if v_uid is null then raise exception 'nao_autenticado' using errcode = '42501'; end if; select array_agg(distinct c order by c) into v_canais from unnest(p_canais) c; if v_canais is null or not v_canais <@ array['whatsapp', 'email'] then raise exception 'canal_invalido' using errcode = '22023'; end if; if length(v_cad) > 100 then raise exce …",
+    "raises": [
+     "nao_autenticado",
+     "canal_invalido",
+     "cadencia_invalida",
+     "orcamento_nao_encontrado",
+     "Este orçamento não pode ser enviado na situação atual. Finalize ou reabra antes de enviar.",
+     "A validade só pode ser reduzida no envio (até %).",
+     "A validade desta proposta venceu. Reemita com um novo prazo antes de enviar.",
+     "simulacao"
+    ],
+    "tables": [
+     "evento_publicacao_falha",
+     "quote_client_sends",
+     "quotes",
+     "unnest",
+     "v_canais",
      "v_envio",
      "v_quote"
     ]
@@ -437910,16 +438388,6 @@
     "src": "supabase/migrations/20270101000000_promo_eventos.sql"
    },
    {
-    "function": "fn_quotes_max_validity",
-    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "function": "fn_quotes_max_validity",
-    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
     "function": "fn_quotes_min_order",
     "msg": "Pedido de R$ % abaixo do mínimo de R$ %. Fale com o Coordenador Comercial para liberar.",
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
@@ -437933,46 +438401,6 @@
     "function": "quote_margin_alert",
     "msg": "orcamento_nao_encontrado",
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "nao_autenticado",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "canal_invalido",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "cadencia_invalida",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "orcamento_nao_encontrado",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "Este orçamento não pode ser enviado na situação atual. Finalize ou reabra antes de enviar.",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "A validade só pode ser reduzida no envio (até %).",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "A validade desta proposta venceu. Reemita com um novo prazo antes de enviar.",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
-   },
-   {
-    "function": "enviar_orcamento_ao_cliente",
-    "msg": "simulacao",
-    "src": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql"
    },
    {
     "function": "fn_quotes_recalc_from_header",
@@ -438788,6 +439216,56 @@
     "function": "registrar_envio_orcamento",
     "msg": "orcamento_nao_encontrado",
     "src": "supabase/rollbacks/20270104090000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "nao_autenticado",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "canal_invalido",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "cadencia_invalida",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "orcamento_nao_encontrado",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "Este orçamento não pode ser enviado na situação atual. Finalize ou reabra antes de enviar.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "A validade só pode ser reduzida no envio (até %).",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "A validade desta proposta venceu. Reemita com um novo prazo antes de enviar.",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "enviar_orcamento_ao_cliente",
+    "msg": "simulacao",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -445888,6 +446366,26 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "category_external_aliases": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: true",
+     "service_role: true",
+     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
+    ],
+    "INSERT": [
+     "service_role: true",
+     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
+    ],
+    "UPDATE": [
+     "service_role: true",
+     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
+    ],
+    "DELETE": [
+     "service_role: true",
+     "authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role)"
+    ]
+   },
    "category_icons": {
     "rls": "enabled",
     "SELECT": [
@@ -448988,6 +449486,17 @@
     "DELETE": [
      "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))"
     ]
+   },
+   "quote_commercial_rules": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: (select auth.uid()) is not null"
+    ],
+    "INSERT": [],
+    "UPDATE": [
+     "authenticated: public.is_coord_or_above((select auth.uid()))"
+    ],
+    "DELETE": []
    },
    "quote_drafts": {
     "rls": "enabled",
@@ -452885,6 +453394,7 @@
    "supabase/migrations/20270103202000_acesso_usuario_leitura_do_time.sql",
    "supabase/migrations/20270103205800_leitura_de_arquivos_de_personalizacao.sql",
    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
+   "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -452953,6 +453463,7 @@
    "supabase/rollbacks/20270103130000_rollback.sql",
    "supabase/rollbacks/20270103140000_rollback.sql",
    "supabase/rollbacks/20270104090000_rollback.sql",
+   "supabase/rollbacks/20270105140000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -453148,6 +453659,7 @@
    "enforce_seller_id_owner",
    "enforce_user_id_owner",
    "enqueue_optimization",
+   "enviar_orcamento_ao_cliente",
    "evento_inbox_ao_receber",
    "evento_inbox_processar",
    "eventos_destino_ativar",
@@ -453387,6 +453899,7 @@
    "fn_qa_scan_imageless_products",
    "fn_qip_propagate_to_quote_items",
    "fn_quote_children_enforce_parent_immutability",
+   "fn_quote_commercial_rules_stamp",
    "fn_quote_items_catalog_price",
    "fn_quote_items_gravacao",
    "fn_quote_motivos_de_aprovacao",
@@ -517998,6 +518511,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "set_category_external_aliases_updated_at",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -522076,6 +522621,30 @@
     "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enviar_orcamento_ao_cliente",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
@@ -523213,6 +523782,10 @@
    [
     "attribute_equivalences",
     "is_active"
+   ],
+   [
+    "category_external_aliases",
+    "deleted_at"
    ],
    [
     "webhook_configs",
@@ -524692,6 +525265,10 @@
    ],
    "engraving_supply_rules_history": [],
    "quote_price_checks": [],
+   "quote_commercial_rules": [
+    "updated_at",
+    "updated_by"
+   ],
    "sourced_item_settings": [
     "updated_at",
     "updated_by"
@@ -524929,6 +525506,10 @@
    "_alvo": [],
    "_tam": [],
    "_nova": [],
+   "category_external_aliases": [
+    "created_at",
+    "updated_at"
+   ],
    "_bkp_product_data_archive_20261209120000": [],
    "_bkp_pad_categoria_decidida_20261209140000": [],
    "_bkp_pad_tecnica_material_20261209180000": [],
@@ -527832,13 +528413,6 @@
    },
    {
     "kind": "tabela",
-    "msg": "tabela `quote_commercial_rules` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "src/hooks/quotes/useCommercialRules.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
     "msg": "tabela `runtime_table` usada no código não existe nas migrations/types do repo",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -529616,7 +530190,7 @@
    "`quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "166/621 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
+   "166/623 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.cores_regra_20261216`, `archive.cores_unificadas_20261216`, `archive.foto_area_cor_20261216`, `archive.foto_area_tamanho_20261216`, `archive.pesos_medidas_20261216`, `archive.sm_site_402_20261216`, `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -554397,7 +554971,7 @@
   },
   "scripts/check-migrations-sync-log-gate.mjs": {
    "path": "scripts/check-migrations-sync-log-gate.mjs",
-   "lines": 467,
+   "lines": 557,
    "exports": [
     "const ROOT",
     "const CHECK_NAME",
@@ -554412,6 +554986,8 @@
     "function countVersionOccurrences",
     "function isOnlyPending",
     "function isCommentOnlyAddition",
+    "function isNonExecutableChange",
+    "function isPgTempScriptChange",
     "function evaluateSyncLogGate",
     "function resolveBaseRef",
     "function runCheck",
@@ -677472,7 +678048,7 @@
   },
   "supabase/migrations/20270103121000_category_external_aliases.sql": {
    "path": "supabase/migrations/20270103121000_category_external_aliases.sql",
-   "lines": 76,
+   "lines": 77,
    "uses_service_role": true
   },
   "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql": {
@@ -677516,6 +678092,14 @@
   "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql": {
    "path": "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
    "lines": 36
+  },
+  "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql": {
+   "path": "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+   "lines": 225,
+   "temporal": [
+    "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
+   ],
+   "uses_service_role": true
   },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
@@ -679669,7 +680253,7 @@
   },
   "supabase/rollbacks/20270103100000_rollback.sql": {
    "path": "supabase/rollbacks/20270103100000_rollback.sql",
-   "lines": 63
+   "lines": 99
   },
   "supabase/rollbacks/20270103110000_rollback.sql": {
    "path": "supabase/rollbacks/20270103110000_rollback.sql",
@@ -679682,7 +680266,7 @@
   },
   "supabase/rollbacks/20270103121000_rollback.sql": {
    "path": "supabase/rollbacks/20270103121000_rollback.sql",
-   "lines": 6
+   "lines": 23
   },
   "supabase/rollbacks/20270103130000_rollback.sql": {
    "path": "supabase/rollbacks/20270103130000_rollback.sql",
@@ -679721,6 +680305,14 @@
   "supabase/rollbacks/20270104152000_rollback.sql": {
    "path": "supabase/rollbacks/20270104152000_rollback.sql",
    "lines": 17
+  },
+  "supabase/rollbacks/20270105140000_rollback.sql": {
+   "path": "supabase/rollbacks/20270105140000_rollback.sql",
+   "lines": 187,
+   "temporal": [
+    "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
+   ],
+   "uses_service_role": true
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -700114,7 +700706,7 @@
   },
   "tests/scripts/check-migrations-sync-log-gate.test.mjs": {
    "path": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
-   "lines": 374,
+   "lines": 466,
    "is_test": true,
    "rule_comments": [
     "só a versão real deve ser capturada — os dois hashes têm letras a-f",
@@ -700149,6 +700741,21 @@
     "recusa patch vazio ou entrada não-string — ausência de diff não é prova",
     "recusa patch que só tem cabeçalho, sem nenhuma linha acrescentada",
     "não confunde o cabeçalho ",
+    "isNonExecutableChange",
+    "aceita acréscimo de só comentário e linha em branco",
+    "recusa quando acrescenta SQL executável",
+    "recusa troca de conteúdo executável",
+    "recusa patch vazio ou inválido",
+    "isPgTempScriptChange (E75c)",
+    "aceita troca de SET search_path para incluir pg_temp",
+    "aceita search_path sem aspas com pg_temp no fim",
+    "recusa quando acrescenta SQL executável junto",
+    "recusa pg_temp que não é o último elemento ou vem separado por outro comando",
+    "recusa patch que só remove linha de search_path sem acrescentar pg_temp",
+    "evaluateSyncLogGate com nonExecutableFilenames (E75c)",
+    "aceita recibo pendente quando o diff não acrescenta linha executável",
+    "segue recusando quando a migration não está na lista",
+    "mantém o recibo de migration já aplicada válido",
     "evaluateSyncLogGate com commentOnlyFilenames (E75b)",
     "aceita recibo pendente quando o diff da migration só acrescenta comentário",
     "segue recusando quando a migration não está na lista de comment-only",
@@ -704907,7 +705514,7 @@
   },
   "tests/sql/quote-commercial-rules/checks.sql": {
    "path": "tests/sql/quote-commercial-rules/checks.sql",
-   "lines": 127,
+   "lines": 140,
    "errors": [
     "00000000-0000-0000-0000-000000000003",
     "00000000-0000-0000-0000-000000000005"
@@ -704954,11 +705561,11 @@
   },
   "tests/sql/quote-send-client/checks.sql": {
    "path": "tests/sql/quote-send-client/checks.sql",
-   "lines": 63
+   "lines": 76
   },
   "tests/sql/quote-send-client/fixture.sql": {
    "path": "tests/sql/quote-send-client/fixture.sql",
-   "lines": 37,
+   "lines": 40,
    "uses_service_role": true
   },
   "tests/sql/quote-status-transitions/fixture.sql": {
@@ -707429,10 +708036,35 @@
   }
  },
  "git": {
-  "sha": "d524a72d30246dd7c7fb29c3b05b450ee9dafebf",
+  "sha": "560eaaf68d3965aeda62960d94208fddcf153c73",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "560eaaf",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)",
+    "files": [
+     "scripts/check-migrations-sync-log-gate.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/baseline/20270102145000_migration_hashes.json",
+     "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+     "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
+     "supabase/migrations/20270103121000_category_external_aliases.sql",
+     "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
+     "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
+     "supabase/rollbacks/20270103100000_rollback.sql",
+     "supabase/rollbacks/20270103121000_rollback.sql",
+     "supabase/rollbacks/20270105140000_rollback.sql",
+     "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+     "tests/sql/quote-commercial-rules/checks.sql",
+     "tests/sql/quote-commercial-rules/run-tests.sh",
+     "tests/sql/quote-send-client/checks.sql",
+     "tests/sql/quote-send-client/fixture.sql",
+     "tests/sql/quote-send-client/run-tests.sh"
+    ]
+   },
    {
     "sha": "d524a72",
     "date": "2027-01-01",
@@ -707830,23 +708462,16 @@
      "supabase/baseline/20270102145000_ledger_versions.json",
      "supabase/baseline/20270102145000_migration_hashes.json"
     ]
-   },
-   {
-    "sha": "3e24997",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(db): versiona as 3 views que so existiam no banco (drift) (#6162)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20270102120100_views_que_so_existiam_no_banco.sql",
-     "supabase/rollbacks/20270102120100_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     5
+   ],
+   [
+    "supabase/baseline/20270102145000_migration_hashes.json",
+    3
    ],
    [
     "docs/auditoria-branches-261231.md",
@@ -707861,67 +708486,63 @@
     2
    ],
    [
-    "supabase/baseline/20270102145000_migration_hashes.json",
-    2
-   ],
-   [
-    "supabase/functions/_shared/createEdge.ts",
+    "scripts/check-migrations-sync-log-gate.mjs",
     1
    ],
    [
-    "supabase/functions/_shared/error-reporter.test.ts",
+    "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
     1
    ],
    [
-    "supabase/functions/_shared/error-reporter.ts",
+    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
     1
    ],
    [
-    "supabase/functions/_shared/error-response.ts",
+    "supabase/migrations/20270103121000_category_external_aliases.sql",
     1
    ],
    [
-    "supabase/functions/_shared/structured-logger.ts",
+    "supabase/migrations/20270104090000_envio_sem_contato_fica_visivel.sql",
     1
    ],
    [
-    "e2e/fixtures/test-base.ts",
+    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
     1
    ],
    [
-    "e2e/helpers/auth.ts",
+    "supabase/rollbacks/20270103100000_rollback.sql",
     1
    ],
    [
-    "e2e/helpers/mock-auth.ts",
+    "supabase/rollbacks/20270103121000_rollback.sql",
     1
    ],
    [
-    "e2e/mock-network-isolation-guard.spec.ts",
+    "supabase/rollbacks/20270105140000_rollback.sql",
     1
    ],
    [
-    "e2e/mock-network-isolation.spec.ts",
+    "tests/scripts/check-migrations-sync-log-gate.test.mjs",
     1
    ],
    [
-    "e2e/scripts/__tests__/mock-production-guard.test.ts",
+    "tests/sql/quote-commercial-rules/checks.sql",
     1
    ],
    [
-    "scripts/e2e-lab-seed.sql",
+    "tests/sql/quote-commercial-rules/run-tests.sh",
     1
    ],
    [
-    "scripts/e2e-mock-auth-setup.mjs",
+    "tests/sql/quote-send-client/checks.sql",
     1
    ],
    [
-    "supabase/migrations/20270103130000_total_do_orcamento_linha_a_linha.sql",
+    "tests/sql/quote-send-client/fixture.sql",
     1
    ],
    [
-    "supabase/rollbacks/20270103130000_rollback.sql",
+    "tests/sql/quote-send-client/run-tests.sh",
     1
    ]
   ]

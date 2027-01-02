@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d524a72d30246dd7c7fb29c3b05b450ee9dafebf",
+  "commit": "560eaaf68d3965aeda62960d94208fddcf153c73",
   "branch": "main",
-  "data_commit": "2027-01-01T14:25:27-03:00",
+  "data_commit": "2027-01-01T23:02:23-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "560eaaf6",
+    "data": "2027-01-01",
+    "assunto": "fix(orcamento): destrava o Gate 1.3 no pacote de migrations do orçamento (substitui a #6236) (#6239)"
+   },
    {
     "sha": "d524a72d",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "cd4bb4a2",
     "data": "2026-12-31",
     "assunto": "chore(db): arquiva as duas migrations do lote 2 que mudam hash e trancam pessoas (#6175)"
-   },
-   {
-    "sha": "1dd31f29",
-    "data": "2026-12-31",
-    "assunto": "chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)"
    }
   ],
-  "arquivos_mudados_7d": 859,
+  "arquivos_mudados_7d": 811,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 78
+    "mudancas": 79
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13481,
+  "arquivos_total": 13483,
   "arquivos_codigo": 6745,
-  "linhas_codigo": 1218773,
+  "linhas_codigo": 1218955,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 809,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3495,
+  "migrations": 3496,
   "cron_jobs": 195,
   "testes": 3230,
   "workflows": 97,
@@ -1292,7 +1292,7 @@
   },
   "scripts/check-migrations-sync-log-gate.mjs": {
    "arquivos": 1,
-   "linhas": 467
+   "linhas": 557
   },
   "scripts/check-min-tests-executed.mjs": {
    "arquivos": 1,
@@ -2276,7 +2276,7 @@
   },
   "tests/scripts": {
    "arquivos": 190,
-   "linhas": 31773
+   "linhas": 31865
   },
   "tests/search": {
    "arquivos": 1,
@@ -2507,7 +2507,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 102,
-  "arquivos_acima_500_linhas": 186
+  "arquivos_acima_500_linhas": 187
  },
  "todos": [
   {

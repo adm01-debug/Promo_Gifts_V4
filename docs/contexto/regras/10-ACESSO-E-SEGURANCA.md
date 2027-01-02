@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d524a72d30` · branch `main` · 2027-01-01 17:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `560eaaf68d` · branch `main` · 2027-01-02 02:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -166,6 +166,7 @@
 | `category_colors` | enabled | — | — | — | — |
 | `category_commemorative_dates` | enabled | — | — | — | — |
 | `category_copywriting_config` | enabled | — | — | — | — |
+| `category_external_aliases` | enabled | authenticated: true<br>service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) | service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) | service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) | service_role: true<br>authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) |
 | `category_icons` | enabled | public: true | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) |
 | `category_print_areas` | enabled | authenticated: deleted_at IS NULL<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | service_role: true |
 | `category_target_audiences` | enabled | — | — | — | — |
@@ -322,12 +323,11 @@
 | `mcp_full_grantors` | enabled | authenticated: public.is_dev(auth.uid()) | public: "public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
 | `mcp_key_auto_revocations` | enabled | public: "public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | — | — | — |
 | `mcp_kv` | enabled | — | — | — | — |
-| `mcp_sessions` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
-| … +321 linhas — lista completa em `context.json` | | | | | |
+| … +323 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1198 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1200 arquivo(s)
 
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/_shared/rate-limiter.ts`
 - `supabase/functions/_shared/security.ts`
 - `supabase/functions/_shared/token-revocation.ts`
-- … +1048 (lista completa em `context.json`)
+- … +1050 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -569,6 +569,7 @@
 - `enforce_seller_id_owner`
 - `enforce_user_id_owner`
 - `enqueue_optimization`
+- `enviar_orcamento_ao_cliente`
 - `evento_inbox_ao_receber`
 - `evento_inbox_processar`
 - `eventos_destino_ativar`
@@ -808,6 +809,7 @@
 - `fn_qa_scan_imageless_products`
 - `fn_qip_propagate_to_quote_items`
 - `fn_quote_children_enforce_parent_immutability`
+- `fn_quote_commercial_rules_stamp`
 - `fn_quote_items_catalog_price`
 - `fn_quote_items_gravacao`
 - `fn_quote_motivos_de_aprovacao`
@@ -1302,7 +1304,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated, anon | select | `archive.color_analysis_staging`, `archive.import_staging_images`, `archive.scraper_images_staging`, `archive.sm_images_staging`, `archive.xbz_gallery_staging`, `color_analysis_staging`, `import_staging_images`, `scraper_images_staging`, `sm_images_staging`, `xbz_gallery_staging`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence` … +4 |
 | grant | authenticated, anon, service_role | select | `archive.v_import_staging_by_product`, `archive.v_import_staging_progress` |
 | grant | authenticated, service_role | all | `user_roles`, `order_items`, `admin_audit_log` |
-| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `registrar_envio_orcamento`, `current_aal`, `require_mfa_for_role`, `fn_margens_fornecedor`, `quote_vendedores`, `is_gestao_comercial`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_motivos_texto`, `fn_pode_informar_custo` … +236 |
+| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `registrar_envio_orcamento`, `current_aal`, `require_mfa_for_role`, `fn_margens_fornecedor`, `quote_vendedores`, `is_gestao_comercial`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_motivos_texto`, `fn_pode_informar_custo` … +238 |
 | grant | authenticated, service_role | insert, update, delete | `quote_approval_tokens`, `kit_share_tokens` |
 | grant | authenticated, service_role | select | `vw_products_min_quantity`, `v_mfa_pendencias`, `engraving_supply_rules_history`, `vw_system_health_quick`, `vw_system_health_quick`, `mv_supplier_reliability`, `mv_supplier_reliability`, `mv_stock_velocity`, `vw_products_min_quantity` |
 | grant | authenticated, service_role | select, insert | `admin_audit_log` |
@@ -1393,9 +1395,9 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated, anon | select | `mv_stock_rupture_alert`, `mv_ema_kpi_by_level` |
 | revoke | public | all | `seed_discount_test_users`, `cleanup_discount_test_data`, `search_products_semantic`, `audit_rls_coverage`, `audit_rls_matrix`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `mcp_kv_get`, `mcp_kv_set`, `v_site_products_public`, `fn_admin_mockup_credits_painel`, `fn_admin_mockup_credits_ajustar` … +26 |
 | revoke | public | execute | `public` |
-| revoke | public, anon | all | `registrar_envio_orcamento`, `vw_products_min_quantity`, `is_gestao_comercial`, `quote_vendedores`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_itens_a_conferir`, `fn_quote_motivos_texto`, `fn_pode_informar_custo`, `fn_texto_de_busca`, `fn_catalogo_parecidos` … +56 |
+| revoke | public, anon | all | `registrar_envio_orcamento`, `vw_products_min_quantity`, `is_gestao_comercial`, `quote_vendedores`, `coordenador_ve_orcamento`, `quote_trocar_vendedor`, `fn_best_packaging_price`, `fn_gravacao_do_item`, `require_mfa_for_role`, `fn_texto_sem_enfeite`, `fn_quote_itens_a_conferir`, `fn_quote_motivos_texto`, `fn_pode_informar_custo`, `fn_texto_de_busca`, `fn_catalogo_parecidos` … +58 |
 | revoke | public, anon | execute | `is_admin`, `is_admin`, `is_admin_strict`, `can_view_all_sales`, `can_manage_quotes`, `revoke_all_user_tokens`, `is_seller_only`, `can_view_audit_logs`, `is_manager_or_admin` |
-| revoke | public, anon, authenticated | all | `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino`, `evento_fila_saude`, `quote_client_sends`, `fn_engraving_rule_confere`, `fn_engraving_rule_historico`, `fn_gravacao_do_fornecedor` … +173 |
+| revoke | public, anon, authenticated | all | `eventos_publicar`, `eventos_reservar_lote`, `eventos_finalizar`, `eventos_receber`, `eventos_reenfileirar`, `eventos_reprocessar_entrada`, `eventos_reenviar_janela`, `eventos_republicar_sem_destino`, `eventos_cron_valido`, `eventos_segredo_destino`, `evento_fila_saude`, `quote_client_sends`, `fn_engraving_rule_confere`, `fn_engraving_rule_historico`, `fn_gravacao_do_fornecedor` … +176 |
 | revoke | public, anon, authenticated | execute | `audit_rls_matrix`, `cleanup_expired_collection_trash`, `sync_external_connections_from_credentials`, `cron_invoke_edge`, `get_platform_failure_metrics`, `repair_ownership_orphans`, `revoke_all_user_tokens`, `sync_external_connections_from_credentials`, `set_quote_sent_at`, `prevent_non_admin_quote_item_price_change` |
 | revoke | public, anon, authenticated | select | `included_packaging_techniques`, `supplier_packagings` |
 | revoke | public, anon, authenticated, service_role | all | `engraving_supply_settings` |
@@ -1629,6 +1631,7 @@ Middleware matcher (Next.js): nenhum
 | `_deprecated_silver_images_queue_20260606` | `is_active` |
 | `product_specifications` | `is_active` |
 | `attribute_equivalences` | `is_active` |
+| `category_external_aliases` | `deleted_at` |
 | `webhook_configs` | `is_active` |
 
 ## Auditoria (colunas de rastreio)
@@ -1935,7 +1938,7 @@ Middleware matcher (Next.js): nenhum
 | `step_up_audit_log` | `created_at` |
 | `step_up_challenges` | `created_at` |
 | `step_up_tokens` | `created_at` |
-| … +114 linhas — lista completa em `context.json` | |
+| … +116 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
 

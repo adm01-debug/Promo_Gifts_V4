@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d524a72d30` · branch `main` · 2027-01-01 17:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `560eaaf68d` · branch `main` · 2027-01-02 02:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -815,7 +815,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_f3c_locked_fields` | `acao` | default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz') |
 | `_bkp_f4a_pca_criadas_20261209190000` | `id` | PK |
 | `_bkp_f4a_pca_criadas_20261209190000` | `product_id` | obrigatório |
-| … +4481 linhas — lista completa em `context.json` | | |
+| … +4496 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1121,7 +1121,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | trg_validate_quote_status | BEFORE INSERT OR UPDATE | `quotes` | `validate_status_fields` |  |
 | trg_validate_order_status | BEFORE INSERT OR UPDATE | `orders` | `validate_status_fields` |  |
 | trg_validate_kit_status | BEFORE INSERT OR UPDATE | `custom_kits` | `validate_status_fields` |  |
-| … +217 linhas — lista completa em `context.json` | | | | |
+| … +220 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -6692,7 +6692,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `gcTime: 15 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
 | `staleTime: 30 * 60 * 1000,` | `src/hooks/admin/useBackendTable.ts` |
-| … +636 linhas — lista completa em `context.json` | |
+| … +638 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7339,7 +7339,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28024 testes em 2873 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28039 testes em 2873 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7378,6 +7378,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/contexts/__tests__/SellerCartContext.restoreTelemetry.test.tsx` | 62 | SellerCartContext — telemetria do restoreCart (Undo) · restore_ok — desfechos success \| partial \| deduped · classifica  · classifica  … |
 | `src/tests/orphan-mounts.test.ts` | 60 | componentes prontos continuam montados · a página de BI monta o botão de dossiê em PDF ao lado do resumo executivo · o simulador de preco monta as sugestoes de upsell apos o resultado · a secao de upsell liga cartao, tecnicas e acao de cada sugestao … |
 | `tests/unit/print-area-grouping.test.ts` | 58 | groupPrintAreasByComponent · returns empty array for empty input · groups area without component_name under  · uses location_name when provided … |
+| `tests/scripts/check-migrations-sync-log-gate.test.mjs` | 57 | extractMigrationVersion · extrai o prefixo canônico de 14 dígitos · extrai um prefixo malformado de 19 dígitos (achado real da E09) · devolve null quando o nome não começa com dígitos seguidos de  … |
 | `tests/e2e/products-catalog.test.ts` | 56 | E2E Catalog — Product Filtering · active only by default · includes inactive when specified · search by name … |
 | `tests/pages/AdminTelemetriaPage.test.tsx` | 56 | AdminTelemetriaPage - Rendering · renders page title and description · renders the page shell · renders all 4 stat cards … |
 | `tests/e2e/cross-cutting-regression.test.ts` | 55 | Cross-Cutting — Currency Formatting · formats BRL correctly · formats zero · formats large number … |
@@ -7407,7 +7408,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/color-navigation.test.ts` | 43 | buildColorNavParams · builds params with name only · builds params with all fields · skips null/undefined fields … |
 | `tests/utils/tailwindRings.interaction.test.tsx` | 43 | hoverRingsOf / ringsByVariant — interação · (I1) hoverRingsOf é estável antes/durante/depois de pointerenter+leave · (I2) focusRingsOf é estável sob Tab e blur programático · (I3) hover e focus-visible NÃO se contaminam no elemento  … |
 | `src/components/inventory/__tests__/useStockSelection.test.ts` | 42 | rowKey · gera chave  · chaves diferentes para IDs diferentes · é determinístico … |
-| `tests/scripts/check-migrations-sync-log-gate.test.mjs` | 42 | extractMigrationVersion · extrai o prefixo canônico de 14 dígitos · extrai um prefixo malformado de 19 dígitos (achado real da E09) · devolve null quando o nome não começa com dígitos seguidos de  … |
 | `src/lib/freight/__tests__/validateConfig.test.ts` | 41 | validateConfig — entrada válida · as quatro caixas e os parâmetros padrão passam · lista de caixas vazia não é problema daqui: o plano responde  · fator padrão exatamente 1 passa: o intervalo é (0, 1] … |
 | `src/components/cart/__tests__/PopoverQtyInput.test.tsx` | 40 | normalizeQty (regra pura) · aceita inteiros dentro do intervalo · faz clamp acima do máximo · rejeita valores abaixo do mínimo … |
 | `src/components/engraving/__tests__/EngravingCoveragePanel.test.tsx` | 39 | paraNumero · aceita o numeric como string, que é como o PostgREST entrega · aceita número · devolve null para nulo e para texto que não é número … |

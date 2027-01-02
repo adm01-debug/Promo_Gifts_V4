@@ -1029,7 +1029,7 @@
   {
    "arquivo": "scripts/check-migrations-sync-log-gate.mjs",
    "descricao": "* check-migrations-sync-log-gate.mjs",
-   "linhas": 467,
+   "linhas": 557,
    "env": [],
    "npm_scripts": [
     "check:migrations-sync-log-gate"
