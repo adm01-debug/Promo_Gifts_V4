@@ -2691,7 +2691,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 540
+   "arquivos_puxados": 542
   },
   {
    "protegida": false,
@@ -2724,9 +2724,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "status"
    ],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -32332,7 +32333,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 720
+   "arquivos_puxados": 722
   },
   {
    "protegida": false,
@@ -33998,7 +33999,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 633
+   "arquivos_puxados": 635
   },
   {
    "protegida": false,
@@ -36437,7 +36438,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 720
+   "arquivos_puxados": 722
   },
   {
    "protegida": false,
@@ -37288,7 +37289,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 633
+   "arquivos_puxados": 635
   },
   {
    "protegida": false,

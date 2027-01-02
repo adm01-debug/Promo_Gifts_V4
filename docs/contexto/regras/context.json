@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4f1bd7ab924f58f0b99fd0bf121ad97f5b028ac7",
+  "sha": "189bdba4a861d271bf348cddacc58ad8d529606a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 12:42 UTC",
-  "files_total": 13452,
-  "code_files": 11112,
-  "code_lines": 1587515
+  "generated_at": "2027-01-02 13:32 UTC",
+  "files_total": 13456,
+  "code_files": 11116,
+  "code_lines": 1587715
  },
  "version": "1.3.2",
- "facts_hash": "4c534dbfd452c45e",
+ "facts_hash": "bcb9e1d07989f445",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,8 +1216,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4348,
-   ".ts": 3788,
-   ".tsx": 2464,
+   ".ts": 3790,
+   ".tsx": 2466,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -186659,7 +186659,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 269
+    "deps_count": 270
    },
    {
     "path": "*",
@@ -188180,7 +188180,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 327
+    "deps_count": 329
    },
    {
     "path": "/orcamentos/templates",
@@ -193756,7 +193756,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2095,
+  "components_count": 2097,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -199606,8 +199606,8 @@
   },
   {
    "module": "src/components",
-   "files": 1813,
-   "lines": 337599,
+   "files": 1815,
+   "lines": 337721,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -199968,7 +199968,7 @@
   {
    "module": "src/hooks",
    "files": 768,
-   "lines": 124301,
+   "lines": 124317,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -200336,8 +200336,8 @@
   },
   {
    "module": "src/lib",
-   "files": 586,
-   "lines": 84280,
+   "files": 588,
+   "lines": 84342,
    "tables": [
     "...",
     "categories",
@@ -200433,6 +200433,7 @@
     "src/contexts",
     "src/hooks",
     "src/integrations",
+    "src/logic",
     "src/pages",
     "src/services",
     "src/test",
@@ -220699,6 +220700,14 @@
     "msg": "Erro no download"
    },
    {
+    "file": "src/components/quotes/EngravingRatioAlert.tsx",
+    "msg": "\n      className={cn(\n        "
+   },
+   {
+    "file": "src/components/quotes/EngravingRatioAlert.tsx",
+    "msg": ";\nimport type { QuoteItem } from "
+   },
+   {
     "file": "src/components/quotes/PdfGenerationDialog.tsx",
     "msg": "Erro ao gerar PDF. Tente novamente."
    },
@@ -230365,6 +230374,14 @@
    {
     "file": "src/lib/quotes/discount-validation-messages.ts",
     "text": "4) Dica: vendedor poderia reduzir o desconto real ligando a margem."
+   },
+   {
+    "file": "src/lib/quotes/engravingRatio.ts",
+    "text": "Só informa: não entra na validação nem no salvamento do orçamento."
+   },
+   {
+    "file": "src/lib/quotes/engravingRatio.ts",
+    "text": "* Valor do item = quantidade × preço, já com o desconto da linha e sem a gravação."
    },
    {
     "file": "src/lib/quotes/exportDiscountAuditPdf.ts",
@@ -260774,6 +260791,11 @@
     "value": "10"
    },
    {
+    "file": "src/lib/quotes/engravingRatio.ts",
+    "name": "ENGRAVING_WARNING_RATIO",
+    "value": "0.5"
+   },
+   {
     "file": "src/lib/quotes/expiration.ts",
     "name": "MS_PER_DAY",
     "value": "86"
@@ -285230,6 +285252,10 @@
     "line": "realDiscountPercent > maxDiscountPercent * 0.7 &&"
    },
    {
+    "file": "src/lib/quotes/engravingRatio.ts",
+    "line": "* E745 — aviso ao vendedor quando a gravação do item passa de 50% do valor dele."
+   },
+   {
     "file": "src/lib/telemetry/navigationMetrics.ts",
     "line": "* Sample rate: 10% (configurável via VITE_NAV_METRICS_SAMPLE_RATE)."
    },
@@ -309524,6 +309550,26 @@
     "name": "variant plain remove borda/fundo mas mantém layout 2 linhas"
    },
    {
+    "file": "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+    "name": "aviso de gravação acima de 50% (E745)"
+   },
+   {
+    "file": "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+    "name": "editor do item: acima mostra o aviso, abaixo não mostra"
+   },
+   {
+    "file": "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+    "name": "recalcula quando o valor muda, sem duplicar"
+   },
+   {
+    "file": "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+    "name": "resumo: aviso só no item acima, inclusive com o item recolhido"
+   },
+   {
+    "file": "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+    "name": "resumo: salvar rascunho funciona com o aviso visível, sem confirmação extra"
+   },
+   {
     "file": "src/components/quotes/__tests__/GlobalOverlay.quickQuoteProduct.test.tsx",
     "name": "GlobalOverlay -> QuickQuoteFAB"
    },
@@ -321901,6 +321947,10 @@
    },
    {
     "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "name": "E745: item com o aviso de gravação acima de 50% salva com os mesmos valores"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
     "name": "desconto negativo ou maior que a linha não gera total negativo"
    },
    {
@@ -332938,6 +332988,10 @@
    {
     "file": "src/lib/quotes/__tests__/discount-validation-messages.test.ts",
     "name": "isApprovalReady=true só quando os 3 critérios passam"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/engravingRatio.test.ts",
+    "name": "isEngravingAboveLimit (E745)"
    },
    {
     "file": "src/lib/quotes/__tests__/estimatedDeliveryDays.test.ts",
@@ -587887,6 +587941,17 @@
    ],
    "doc": "EngravingBadge — Badge padronizado de personalização/gravação em 2 linhas. Linha 1: [marker] [location?] título da técnica Linha 2: meta (\"Área · Cores · Qtd\" ou equivalente) Variantes: - `boxed` (default): borda + fundo primary/10 (usado em tabelas/listas soltas) - `plain`: sem borda/fundo (para us …"
   },
+  "src/components/quotes/EngravingRatioAlert.tsx": {
+   "path": "src/components/quotes/EngravingRatioAlert.tsx",
+   "lines": 26,
+   "exports": [
+    "function EngravingRatioAlert"
+   ],
+   "errors": [
+    "\n      className={cn(\n        ",
+    ";\nimport type { QuoteItem } from "
+   ]
+  },
   "src/components/quotes/ItemsListEditor.tsx": {
    "path": "src/components/quotes/ItemsListEditor.tsx",
    "lines": 92,
@@ -588269,7 +588334,7 @@
   },
   "src/components/quotes/QuoteBuilderSummaryItems.tsx": {
    "path": "src/components/quotes/QuoteBuilderSummaryItems.tsx",
-   "lines": 482,
+   "lines": 478,
    "exports": [
     "function QuoteBuilderSummaryItems"
    ]
@@ -588497,7 +588562,7 @@
   },
   "src/components/quotes/QuoteItemsList.tsx": {
    "path": "src/components/quotes/QuoteItemsList.tsx",
-   "lines": 350,
+   "lines": 352,
    "exports": [
     "function QuoteItemsList"
    ],
@@ -589210,6 +589275,23 @@
     "permite marker customizado",
     "renderiza location como pílula antes do título",
     "variant plain remove borda/fundo mas mantém layout 2 linhas"
+   ]
+  },
+  "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx": {
+   "path": "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+   "lines": 98,
+   "is_test": true,
+   "errors": [
+    ")).not.toBeInTheDocument();\n  });\n\n  it(",
+    ")).toHaveLength(1);\n  });\n\n  it("
+   ],
+   "doc": "E745 — o aviso aparece no item (resumo e editor) e não impede salvar.",
+   "tests": [
+    "aviso de gravação acima de 50% (E745)",
+    "editor do item: acima mostra o aviso, abaixo não mostra",
+    "recalcula quando o valor muda, sem duplicar",
+    "resumo: aviso só no item acima, inclusive com o item recolhido",
+    "resumo: salvar rascunho funciona com o aviso visível, sem confirmação extra"
    ]
   },
   "src/components/quotes/__tests__/GlobalOverlay.quickQuoteProduct.test.tsx": {
@@ -613358,7 +613440,7 @@
   },
   "src/hooks/quotes/__tests__/precoServidor.db.test.ts": {
    "path": "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
-   "lines": 354,
+   "lines": 370,
    "is_test": true,
    "env": [
     "E102_DATABASE_URL"
@@ -613379,6 +613461,7 @@
     "centavos com variante: tela = banco, variante mantida ao reabrir e ao salvar de novo",
     "150 orçamentos sorteados (markup, frete, descontos): nenhum centavo de diferença",
     "vendedor com limite 10%: 10,00% passa; 10,01% é recusado; com pedido fica pendente",
+    "E745: item com o aviso de gravação acima de 50% salva com os mesmos valores",
     "desconto negativo ou maior que a linha não gera total negativo",
     "orçamento sem itens: 0,00 sem divisão por zero",
     "outro vendedor não altera o orçamento",
@@ -628555,6 +628638,28 @@
     "realDiscountPercent > maxDiscountPercent * 0.7 &&"
    ]
   },
+  "src/lib/quotes/engravingRatio.ts": {
+   "path": "src/lib/quotes/engravingRatio.ts",
+   "lines": 27,
+   "exports": [
+    "const ENGRAVING_WARNING_RATIO",
+    "function isEngravingAboveLimit"
+   ],
+   "params": [
+    {
+     "name": "ENGRAVING_WARNING_RATIO",
+     "value": "0.5"
+    }
+   ],
+   "rule_comments": [
+    "Só informa: não entra na validação nem no salvamento do orçamento.",
+    "* Valor do item = quantidade × preço, já com o desconto da linha e sem a gravação."
+   ],
+   "doc": "E745 — aviso ao vendedor quando a gravação do item passa de 50% do valor dele. Só informa: não entra na validação nem no salvamento do orçamento.",
+   "percents": [
+    "* E745 — aviso ao vendedor quando a gravação do item passa de 50% do valor dele."
+   ]
+  },
   "src/lib/quotes/expiration.ts": {
    "path": "src/lib/quotes/expiration.ts",
    "lines": 102,
@@ -629031,6 +629136,14 @@
     "approval checklist",
     "lista os 3 critérios e marca cada um corretamente",
     "isApprovalReady=true só quando os 3 critérios passam"
+   ]
+  },
+  "src/lib/quotes/__tests__/engravingRatio.test.ts": {
+   "path": "src/lib/quotes/__tests__/engravingRatio.test.ts",
+   "lines": 35,
+   "is_test": true,
+   "tests": [
+    "isEngravingAboveLimit (E745)"
    ]
   },
   "src/lib/quotes/__tests__/estimatedDeliveryDays.test.ts": {
@@ -709444,10 +709557,27 @@
   }
  },
  "git": {
-  "sha": "4f1bd7ab924f58f0b99fd0bf121ad97f5b028ac7",
+  "sha": "189bdba4a861d271bf348cddacc58ad8d529606a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "189bdba",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "feat(orcamento): avisa quando a gravação passa de 50% do item (E745) (#6270)",
+    "files": [
+     "docs/evidencias/E745/item-abaixo.png",
+     "docs/evidencias/E745/item-acima.png",
+     "src/components/quotes/EngravingRatioAlert.tsx",
+     "src/components/quotes/QuoteBuilderSummaryItems.tsx",
+     "src/components/quotes/QuoteItemsList.tsx",
+     "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+     "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+     "src/lib/quotes/__tests__/engravingRatio.test.ts",
+     "src/lib/quotes/engravingRatio.ts"
+    ]
+   },
    {
     "sha": "4f1bd7a",
     "date": "2027-01-02",
@@ -709935,17 +710065,6 @@
      "supabase/functions/crm-callback-alerts/index.test.ts",
      "supabase/functions/crm-callback-alerts/index.ts"
     ]
-   },
-   {
-    "sha": "a754be8",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(products): importação em massa volta a gravar o preço de custo (#6202)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/lib/external-db/batch-import.ts",
-     "src/lib/external-db/batch-import.write.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -709966,15 +710085,15 @@
     3
    ],
    [
+    "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    2
+   ],
+   [
     "src/components/kit-builder/PersonalizationConfig.tsx",
     2
    ],
    [
     "src/hooks/quotes/quoteHelpers.ts",
-    2
-   ],
-   [
-    "audit/supabase-reference-catalog.temporary.json",
     2
    ],
    [
@@ -709994,39 +710113,39 @@
     2
    ],
    [
+    "docs/evidencias/E745/item-abaixo.png",
+    1
+   ],
+   [
+    "docs/evidencias/E745/item-acima.png",
+    1
+   ],
+   [
+    "src/components/quotes/EngravingRatioAlert.tsx",
+    1
+   ],
+   [
+    "src/components/quotes/QuoteBuilderSummaryItems.tsx",
+    1
+   ],
+   [
+    "src/components/quotes/QuoteItemsList.tsx",
+    1
+   ],
+   [
+    "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
+    1
+   ],
+   [
+    "src/lib/quotes/__tests__/engravingRatio.test.ts",
+    1
+   ],
+   [
+    "src/lib/quotes/engravingRatio.ts",
+    1
+   ],
+   [
     "src/components/products/ProductCustomizationOptions.tsx",
-    1
-   ],
-   [
-    "src/components/products/customization/LocationPanel.tsx",
-    1
-   ],
-   [
-    "src/components/products/customization/TechniqueCard.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteItemEditorSheet.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteProductColorSelector.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteProductCustomization.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/kit-builder/useKitBuilder.ts",
-    1
-   ],
-   [
-    "src/hooks/quotes/__tests__/buildItemsInsertPayload.color.test.ts",
     1
    ]
   ]

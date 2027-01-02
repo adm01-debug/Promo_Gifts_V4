@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1123)",
+   "src/components (1124)",
    "src/pages (242)",
    "recovery/src-legacy (100)"
   ],
@@ -18,13 +18,13 @@
    "src/components (90)"
   ],
   "servicos_logica": [
-   "src/lib (356)",
+   "src/lib (357)",
    "src/utils (37)",
    "src/services (26)"
   ],
   "testes": [
    "tests/ (1177)",
-   "co-localizado (__tests__) (1172)",
+   "co-localizado (__tests__) (1174)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1486)"
+  ".tsx (1487)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(orcamento): avisa quando a gravação passa de 50% do item (E745) (#6270)",
    "fix(orcamento): sublimação só em peça branca no orçamento e no Kit Maker (E575, rebase da #6235) (#6267)",
    "chore(main): release gifts-store 1.32.0 (#6186)",
    "fix(observabilidade): túnel do Sentry em dev/teste via VITE_SENTRY_TUNNEL_URL (E159) (#6231)",
-   "fix: envio do orçamento não falha quando registrar_envio_orcamento ainda não existe no banco (#6226)",
-   "chore(db): 4 arquivos de rollback que as migrations citam e faltavam (#6185)"
+   "fix: envio do orçamento não falha quando registrar_envio_orcamento ainda não existe no banco (#6226)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

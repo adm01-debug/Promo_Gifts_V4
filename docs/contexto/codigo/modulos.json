@@ -15512,13 +15512,13 @@
   },
   {
    "modulo": "components/quotes",
-   "arquivos": 72,
-   "testes": 51,
-   "linhas": 14800,
+   "arquivos": 73,
+   "testes": 52,
+   "linhas": 14824,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 68,
+   "componentes": 69,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -30603,9 +30603,9 @@
   },
   {
    "modulo": "lib/quotes",
-   "arquivos": 17,
-   "testes": 18,
-   "linhas": 1887,
+   "arquivos": 18,
+   "testes": 19,
+   "linhas": 1914,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -31095,6 +31095,7 @@
     "lib/freight",
     "lib/security",
     "lib/telemetry",
+    "logic",
     "types",
     "utils"
    ],
@@ -31677,7 +31678,8 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "hooks/quotes"
+    "hooks/quotes",
+    "lib/quotes"
    ],
    "depende_de_modulos": [
     "lib"

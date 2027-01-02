@@ -10072,6 +10072,12 @@
   "src/components/quotes/EngravingBadge.tsx": [
    "src/lib/utils.ts"
   ],
+  "src/components/quotes/EngravingRatioAlert.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/hooks/quotes/quoteTypes.ts",
+   "src/lib/quotes/engravingRatio.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/quotes/ItemsListEditor.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -10181,6 +10187,7 @@
   "src/components/quotes/QuoteBuilderSummaryItems.tsx": [
    "src/components/products/PriceFreshnessBadge.tsx",
    "src/components/quotes/EngravingBadge.tsx",
+   "src/components/quotes/EngravingRatioAlert.tsx",
    "src/components/quotes/ProductThumb.tsx",
    "src/components/quotes/SortableSummaryCard.tsx",
    "src/components/ui/badge.tsx",
@@ -10304,6 +10311,7 @@
   ],
   "src/components/quotes/QuoteItemsList.tsx": [
    "src/components/products/PriceFreshnessBadge.tsx",
+   "src/components/quotes/EngravingRatioAlert.tsx",
    "src/components/quotes/ProductThumb.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -15009,6 +15017,12 @@
   ],
   "src/lib/quotes/champions-ownership.ts": [
    "src/lib/security/sanitize-error.ts"
+  ],
+  "src/lib/quotes/engravingRatio.ts": [
+   "src/hooks/quotes/quoteHelpers.ts",
+   "src/hooks/quotes/quoteTypes.ts",
+   "src/lib/money.ts",
+   "src/logic/quotes/calculations.ts"
   ],
   "src/lib/quotes/issuerCompany.ts": [
    "src/utils/masks.ts"

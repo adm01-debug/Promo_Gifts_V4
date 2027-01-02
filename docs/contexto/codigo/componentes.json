@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1486,
+ "total": 1487,
  "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -16579,6 +16579,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/quotes/EngravingRatioAlert.tsx",
+   "exports": [
+    "EngravingRatioAlert"
+   ],
+   "export_default": null,
+   "linhas": 26,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/quotes/ItemsListEditor.tsx",
    "exports": [
     "ItemsListEditor",
@@ -16813,7 +16827,7 @@
     "QuoteBuilderSummaryItems"
    ],
    "export_default": null,
-   "linhas": 482,
+   "linhas": 478,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17069,7 +17083,7 @@
     "QuoteItemsList"
    ],
    "export_default": null,
-   "linhas": 350,
+   "linhas": 352,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -18956,7 +18970,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 43,
+   "usado_por": 44,
    "orfao": false
   },
   {

@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 458,
+ "total": 459,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 356,
+  "lib": 357,
   "python": 15,
   "services": 26,
   "stores": 9,
@@ -7420,11 +7420,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_modulos": [
     "components/quotes",
     "hooks/quotes",
     "lib/kit-builder",
+    "lib/quotes",
     "logic",
     "services"
    ],
@@ -9117,6 +9118,30 @@
     "components/quotes"
    ],
    "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/quotes/engravingRatio.ts",
+   "camada": "lib",
+   "exports": [
+    "ENGRAVING_WARNING_RATIO",
+    "isEngravingAboveLimit"
+   ],
+   "export_default": null,
+   "linhas": 27,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/quotes"
+   ],
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -11510,7 +11535,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 692,
+   "usado_por": 693,
    "usado_por_modulos": [
     "components",
     "components/admin",
