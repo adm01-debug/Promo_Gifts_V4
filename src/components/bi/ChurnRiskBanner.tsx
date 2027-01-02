@@ -12,7 +12,6 @@ import { buildHelloChamadaUrl } from '@/lib/hello-web';
 import { buildZappConversaUrl } from '@/lib/zapp-web';
 import { useChurnRisk } from '@/hooks/bi/useChurnRisk';
 import { useClientCategoryAffinity } from '@/hooks/bi/useClientCategoryAffinity';
-import { SimulatedDataBadge } from '@/components/bi/SimulatedDataBadge';
 
 interface Props {
   clientId: string;
@@ -26,7 +25,8 @@ export function ChurnRiskBanner({ clientId, clientName, clientPhone }: Props) {
   if (!risk.atRisk) return null;
 
   const isHigh = risk.severity === 'high';
-  const favorite = cats.favorite;
+  // Categoria de exemplo nunca entra na mensagem ao cliente.
+  const favorite = cats.isMock ? null : cats.favorite;
   const helloUrl = buildHelloChamadaUrl(clientPhone, { ref: clientId, nome: clientName });
   const zappUrl = buildZappConversaUrl(clientPhone, {
     ref: clientId,
@@ -65,7 +65,6 @@ export function ChurnRiskBanner({ clientId, clientName, clientPhone }: Props) {
             <h3 className="font-display text-sm font-semibold">
               {isHigh ? '⚠ Risco alto de churn' : 'Atenção: cadência caindo'}
             </h3>
-            <SimulatedDataBadge show={cats.isMock} />
             <Badge
               variant="outline"
               className={cn(

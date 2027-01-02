@@ -117,7 +117,7 @@ export function ProductsManager() {
           },
           {
             label: 'Preço Médio',
-            value: `R$ ${s.stats.avgPrice.toFixed(0)}`,
+            value: s.stats.avgPrice > 0 ? `R$ ${s.stats.avgPrice.toFixed(0)}` : '—',
             valueClass: '',
             icon: <span className="text-sm font-bold text-primary">$</span>,
             iconBg: 'bg-primary/10',
