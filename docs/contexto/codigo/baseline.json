@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bccd7d63526a0b96fb013ff7e98401313acdcc7b",
+  "commit": "5116c39a3f6d79f2d5555477effe9ff5057a4e95",
   "branch": "main",
-  "data_commit": "2027-01-02T04:39:25-03:00",
+  "data_commit": "2027-01-02T07:25:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5116c39a",
+    "data": "2027-01-02",
+    "assunto": "feat(quotes): validade da proposta editável em tela, inclusive pelo coordenador (E267) (#6252)"
+   },
    {
     "sha": "bccd7d63",
     "data": "2027-01-02",
@@ -126,18 +131,13 @@
     "sha": "74be004d",
     "data": "2026-12-31",
     "assunto": "chore(docs): relatório da auditoria de branches de 31/12 (#6188)"
-   },
-   {
-    "sha": "68253eba",
-    "data": "2026-12-31",
-    "assunto": "fix(garimpo): leva a #6119 para a main de hoje e dispara o CI (modulos classe C da #5541) (#6179)"
    }
   ],
-  "arquivos_mudados_7d": 833,
+  "arquivos_mudados_7d": 841,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 564
+    "mudancas": 566
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 177
+    "mudancas": 179
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -173,11 +173,11 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 119
+    "mudancas": 124
    },
    {
     "pasta": "src/pages/quotes",
-    "mudancas": 109
+    "mudancas": 112
    },
    {
     "pasta": "src/hooks/admin",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "mudancas": 81
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "arquivo": "package.json",
@@ -218,16 +218,16 @@
     "mudancas": 13
    },
    {
+    "arquivo": "src/lib/rbac/route-matrix.ts",
+    "mudancas": 12
+   },
+   {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 11
    },
    {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 11
-   },
-   {
     "arquivo": "src/routes/lazy-pages.ts",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -258,6 +258,14 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/components/quotes/QuoteTemplateForm.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/quotes/QuoteValidityDaysField.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/services/quoteService.ts",
     "mudancas": 6
    },
@@ -270,10 +278,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 5
-   },
-   {
     "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
     "mudancas": 5
    },
@@ -282,19 +286,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
     "mudancas": 5
    },
    {
     "arquivo": "src/components/quotes/QuoteSendToClientButton.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/quotes/QuoteTemplateForm.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/quotes/QuoteValidityDaysField.tsx",
     "mudancas": 5
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13491,
-  "arquivos_codigo": 6749,
-  "linhas_codigo": 1219344,
-  "rotas": 177,
+  "arquivos_total": 13496,
+  "arquivos_codigo": 6751,
+  "linhas_codigo": 1219706,
+  "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 225,
+  "itens_menu": 227,
   "modulos": 203,
-  "componentes": 1483,
+  "componentes": 1484,
   "hooks": 809,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3497,
+  "migrations": 3498,
   "cron_jobs": 195,
-  "testes": 3232,
+  "testes": 3233,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1768
@@ -2019,8 +2019,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1807,
-   "linhas": 336642
+   "arquivos": 1808,
+   "linhas": 336863
   },
   "src/config": {
    "arquivos": 1,
@@ -2044,15 +2044,15 @@
   },
   "src/hooks": {
    "arquivos": 767,
-   "linhas": 123986
+   "linhas": 124059
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 67365
+   "linhas": 67368
   },
   "src/lib": {
    "arquivos": 578,
-   "linhas": 83577
+   "linhas": 83601
   },
   "src/logic": {
    "arquivos": 5,
@@ -2063,12 +2063,12 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 490,
-   "linhas": 102411
+   "arquivos": 491,
+   "linhas": 102446
   },
   "src/routes": {
    "arquivos": 18,
-   "linhas": 1770
+   "linhas": 1776
   },
   "src/services": {
    "arquivos": 55,
@@ -2402,7 +2402,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 66022
+   "linhas": 66025
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -2430,7 +2430,7 @@
   },
   {
    "arquivo": "src/lib/rbac/route-matrix.ts",
-   "linhas": 1363
+   "linhas": 1374
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",
@@ -2449,12 +2449,12 @@
    "linhas": 1116
   },
   {
-   "arquivo": "src/lib/theme-presets.ts",
-   "linhas": 1107
+   "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
+   "linhas": 1113
   },
   {
-   "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "linhas": 1105
+   "arquivo": "src/lib/theme-presets.ts",
+   "linhas": 1107
   },
   {
    "arquivo": "scripts/graphify-local.mjs",

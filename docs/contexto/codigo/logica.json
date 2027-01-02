@@ -1096,7 +1096,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 66022,
+   "linhas": 66025,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -8905,7 +8905,7 @@
     "fromTemplateItems"
    ],
    "export_default": null,
-   "linhas": 184,
+   "linhas": 188,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9344,13 +9344,12 @@
    "camada": "lib",
    "exports": [
     "DEFAULT_QUOTE_VALIDITY_DAYS",
-    "MAX_QUOTE_VALIDITY_DAYS",
     "clampQuoteValidUntil",
     "defaultQuoteValidUntil",
     "renewQuoteValidUntil"
    ],
    "export_default": null,
-   "linhas": 39,
+   "linhas": 48,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9361,16 +9360,15 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 12,
+   "usado_por": 11,
    "usado_por_modulos": [
-    "components/kit-builder",
     "components/pdf",
     "components/quotes",
     "hooks/quotes",
     "lib/quotes",
     "pages/quotes"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -9407,7 +9405,7 @@
     "RBAC_ROUTES"
    ],
    "export_default": null,
-   "linhas": 1363,
+   "linhas": 1374,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

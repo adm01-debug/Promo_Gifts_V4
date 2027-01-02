@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3497,
+ "migrations": 3498,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -46210,6 +46210,13 @@
      "pk": false,
      "default": null,
      "ref": "profiles"
+    },
+    "validity_days": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "7",
+     "ref": null
     }
    },
    "rls": true,

@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6234)",
-   "SQL (4339)",
+   "TypeScript (6236)",
+   "SQL (4342)",
    "Markdown (1768)",
    "JavaScript (485)",
    "JSON (173)",
@@ -5927,11 +5927,11 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 34
+    "ocorrencias": 35
    },
    {
     "papel": "vendedor",
-    "ocorrencias": 28
+    "ocorrencias": 29
    },
    {
     "papel": "listitem",
@@ -6091,6 +6091,10 @@
    },
    {
     "papel": "agent",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "coordenador",
     "ocorrencias": 2
    },
    {
@@ -6354,6 +6358,7 @@
    "/promoflix-playground",
    "/r/:code",
    "/raio-x",
+   "/regras-orcamento",
    "/reposicao",
    "/reset-password",
    "/revista-publica/:token",

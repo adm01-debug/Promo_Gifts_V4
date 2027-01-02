@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3232,
+ "total": 3233,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2428
+  "unit": 2429
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1162
+   "arquivos": 1163
   },
   {
    "padrao": "e2e/",
@@ -5045,6 +5045,19 @@
     "src/lib/ops/capacity-forecast.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 172,
+   "testa": [
+    "src/components/admin/CommercialRulesCard.tsx",
+    "src/hooks/quotes/useCommercialRules.ts",
+    "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+    "src/lib/quotes/validity.ts",
+    "src/pages/quotes/CommercialRulesPage.tsx"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/components/admin/__tests__/DimensionQualityPanel.test.tsx",
@@ -28104,6 +28117,7 @@
   "src/components/a11y/AriaLive.tsx": 8,
   "src/components/a11y/index.ts": 2,
   "src/components/admin/CapacityForecastCard.tsx": 1,
+  "src/components/admin/CommercialRulesCard.tsx": 1,
   "src/components/admin/DimensionQualityPanel.tsx": 1,
   "src/components/admin/DiscountApprovalHeaderBadge.tsx": 1,
   "src/components/admin/DiscountMarginAlert.tsx": 1,
@@ -28848,12 +28862,13 @@
   "src/hooks/quotes/restoredDraftBase.ts": 3,
   "src/hooks/quotes/stale-price-guard.ts": 1,
   "src/hooks/quotes/useAutoSaveQuote.ts": 9,
+  "src/hooks/quotes/useCommercialRules.ts": 1,
   "src/hooks/quotes/useDiscountApproval.ts": 3,
   "src/hooks/quotes/useFollowUpReminders.ts": 2,
   "src/hooks/quotes/useQuoteBuilderCalcs.ts": 1,
   "src/hooks/quotes/useQuoteBuilderState.helpers.ts": 8,
   "src/hooks/quotes/useQuoteBuilderState.ts": 13,
-  "src/hooks/quotes/useQuoteBuilderState.validity.ts": 2,
+  "src/hooks/quotes/useQuoteBuilderState.validity.ts": 3,
   "src/hooks/quotes/useQuoteConcurrencyGuard.ts": 1,
   "src/hooks/quotes/useQuoteFunnel.ts": 1,
   "src/hooks/quotes/useQuoteHistory.ts": 1,
@@ -29120,7 +29135,7 @@
   "src/lib/quotes/quotesLifecycleCall.ts": 1,
   "src/lib/quotes/status-transition.ts": 1,
   "src/lib/quotes/templateTotal.ts": 1,
-  "src/lib/quotes/validity.ts": 2,
+  "src/lib/quotes/validity.ts": 3,
   "src/lib/roles.ts": 1,
   "src/lib/security/anonAccessAudit.ts": 2,
   "src/lib/security/anonExposure.ts": 2,
@@ -29306,6 +29321,7 @@
   "src/pages/products/seller-carts/purgeOrphanCartPrefs.ts": 1,
   "src/pages/products/seller-carts/undoCopy.ts": 2,
   "src/pages/products/seller-carts/useMidnightReset.ts": 1,
+  "src/pages/quotes/CommercialRulesPage.tsx": 1,
   "src/pages/quotes/FollowUpsPage.tsx": 1,
   "src/pages/quotes/QuoteBuilderPage.tsx": 7,
   "src/pages/quotes/QuoteTemplatesPage.tsx": 1,
@@ -29978,7 +29994,6 @@
    "src/hooks/products/useSupplierDefaultLeadTime.ts",
    "src/hooks/products/useSupplierNames.ts",
    "src/hooks/products/useVariantSalePrices.ts",
-   "src/hooks/quotes/useCommercialRules.ts",
    "src/hooks/quotes/useFreightPlanOptions.ts",
    "src/hooks/quotes/useNextQuoteNumberPreview.ts",
    "src/hooks/quotes/useProdutoPersonalizacao.ts",

@@ -3,13 +3,13 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (148)",
+   "src/pages (149)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
    "src/components (1121)",
-   "src/pages (241)",
+   "src/pages (242)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1177)",
-   "co-localizado (__tests__) (1162)",
+   "co-localizado (__tests__) (1163)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1483)"
+  ".tsx (1484)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(quotes): validade da proposta editável em tela, inclusive pelo coordenador (E267) (#6252)",
    "fix(singu): ponte do cadastro passa a ser somente leitura (E696) (#6257)",
    "fix(kit): nome do cliente volta ao PDF do kit (E747) (#6255)",
    "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)",
-   "docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)",
-   "fix(orcamento): formato da migration do desconto do item (E102) (#6250)"
+   "docs(db): concilia registro x arquivos x banco no corte de 02/01 (E194) (#6253)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 177,
+  "urls": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 225,
-  "lazy": 225
+  "itens_menu": 227,
+  "lazy": 226
  },
  "urls": [
   {
@@ -1999,6 +1999,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -2180,6 +2181,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -2324,6 +2326,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -2490,6 +2493,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -2614,6 +2618,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -2686,7 +2691,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 537
+   "arquivos_puxados": 538
   },
   {
    "protegida": false,
@@ -9255,6 +9260,7 @@
     "useProfileRoles",
     "useQuery",
     "useQueryClient",
+    "useQuoteValidityDays",
     "useRef",
     "useState"
    ],
@@ -9265,7 +9271,8 @@
     "useCommercialRules",
     "useOverlayInteractivity",
     "useProductsColorsBatch",
-    "useProfileRoles"
+    "useProfileRoles",
+    "useQuoteValidityDays"
    ],
    "tabelas": [
     "discount_approval_requests",
@@ -9288,7 +9295,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 49
+   "arquivos_puxados": 50
   },
   {
    "protegida": true,
@@ -11843,6 +11850,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -12035,6 +12043,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRBAC",
@@ -12191,6 +12200,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -12368,6 +12378,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRBAC",
@@ -12501,6 +12512,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -12581,7 +12593,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 590
+   "arquivos_puxados": 591
   },
   {
    "protegida": true,
@@ -20058,6 +20070,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -20238,6 +20251,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -20384,6 +20398,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -20549,6 +20564,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -20674,6 +20690,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -20747,7 +20764,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 552
+   "arquivos_puxados": 553
   },
   {
    "protegida": false,
@@ -31712,6 +31729,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuotes",
@@ -32078,6 +32096,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuotes",
@@ -32382,6 +32401,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -32576,6 +32596,7 @@
     "useQuoteItems",
     "useQuoteOrderLink",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuotes",
@@ -32727,6 +32748,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -32906,6 +32928,7 @@
     "useQuoteItems",
     "useQuoteOrderLink",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuotes",
@@ -33039,6 +33062,7 @@
     "products",
     "profiles",
     "quote_comments",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -33116,7 +33140,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 616
+   "arquivos_puxados": 617
   },
   {
    "protegida": false,
@@ -33397,6 +33421,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -33747,6 +33772,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -34037,6 +34063,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -34217,6 +34244,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useQuotesDashboard",
@@ -34361,6 +34389,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -34526,6 +34555,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useQuotesDashboard",
@@ -34650,6 +34680,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -34720,7 +34751,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 529
+   "arquivos_puxados": 530
   },
   {
    "protegida": false,
@@ -34822,6 +34853,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -35002,6 +35034,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -35148,6 +35181,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -35313,6 +35347,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -35436,6 +35471,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -35506,7 +35542,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 526
+   "arquivos_puxados": 527
   },
   {
    "protegida": false,
@@ -35798,6 +35834,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuotes",
@@ -36164,6 +36201,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuotes",
@@ -36673,6 +36711,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -37023,6 +37062,7 @@
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -37263,6 +37303,7 @@
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
+    "useCommercialRules",
     "useContext",
     "useCountUp",
     "useCurrentSection",
@@ -37277,6 +37318,7 @@
     "useLocation",
     "useMediaQuery",
     "useMemo",
+    "useMutation",
     "useNavigate",
     "useNotifications",
     "useOnboarding",
@@ -37289,7 +37331,9 @@
     "useProfileRoles",
     "usePushNotifications",
     "useQuery",
+    "useQueryClient",
     "useQuoteTemplates",
+    "useQuoteValidityDays",
     "useReducedMotion",
     "useRef",
     "useScroll",
@@ -37307,6 +37351,7 @@
     "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
+    "useCommercialRules",
     "useCountUp",
     "useCurrentSection",
     "useErrorHandler",
@@ -37325,6 +37370,7 @@
     "useProfileRoles",
     "usePushNotifications",
     "useQuoteTemplates",
+    "useQuoteValidityDays",
     "useReducedMotion",
     "useScroll",
     "useScrollDirection",
@@ -37339,6 +37385,7 @@
     "categories",
     "frontend_telemetry",
     "profiles",
+    "quote_commercial_rules",
     "quote_templates",
     "system_kill_switches",
     "system_settings",
@@ -37363,7 +37410,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 93
   },
   {
    "protegida": false,
@@ -40008,6 +40055,69 @@
    "indice": false,
    "lazy": true,
    "tipo": "tela",
+   "caminho": "/regras-orcamento",
+   "componente": "CommercialRulesPage",
+   "arquivo": "src/pages/quotes/CommercialRulesPage.tsx",
+   "definida_em": "src/routes/quote-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAuth",
+    "useAuthHydrationMetrics",
+    "useAuthMFA",
+    "useCallback",
+    "useCommercialRules",
+    "useContext",
+    "useEffect",
+    "useId",
+    "useMemo",
+    "useMutation",
+    "useOverlayInteractivity",
+    "useProductsColorsBatch",
+    "useProfileRoles",
+    "useQuery",
+    "useQueryClient",
+    "useQuoteValidityDays",
+    "useRef",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useAuth",
+    "useAuthHydrationMetrics",
+    "useAuthMFA",
+    "useCommercialRules",
+    "useOverlayInteractivity",
+    "useProductsColorsBatch",
+    "useProfileRoles",
+    "useQuoteValidityDays"
+   ],
+   "tabelas": [
+    "profiles",
+    "quote_commercial_rules",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_profile_and_roles",
+    "log_user_logout"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alertdialog",
+    "coordenador",
+    "dialog",
+    "listbox",
+    "menu"
+   ],
+   "arquivos_puxados": 46
+  },
+  {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
    "caminho": "/reposicao",
    "componente": "ReplenishmentsPage",
    "arquivo": "src/pages/products/ReplenishmentsPage.tsx",
@@ -41162,6 +41272,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -41347,6 +41458,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -41493,6 +41605,7 @@
     "useCommemorativeDateColorGroups",
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
+    "useCommercialRules",
     "useComparisonStore",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
@@ -41663,6 +41776,7 @@
     "useQuoteHistory",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuoteVersions",
     "useQuotes",
     "useRamoAtividade",
@@ -41791,6 +41905,7 @@
     "product_views",
     "products",
     "profiles",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -41863,7 +41978,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 555
+   "arquivos_puxados": 556
   },
   {
    "protegida": false,
@@ -45284,6 +45399,24 @@
    "resolve_para": "src/pages/auth/ResetPassword.tsx"
   },
   {
+   "rotulo": "Regras do orçamento",
+   "destino": "/regras-orcamento",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/quotes/CommercialRulesPage.tsx"
+  },
+  {
+   "rotulo": "Regras do orçamento (Coordenador Comercial)",
+   "destino": "/regras-orcamento",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/quotes/CommercialRulesPage.tsx"
+  },
+  {
    "rotulo": "Reposicao",
    "destino": "/reposicao",
    "grupo": null,
@@ -45808,6 +45941,7 @@
   "CollectionsPage": "src/pages/collections/CollectionsHubPage.tsx",
   "CommemorativeCalendarPage": "src/pages/CommemorativeCalendarPage.tsx",
   "CommercialIntelligencePage": "src/pages/bi/CommercialIntelligencePage.tsx",
+  "CommercialRulesPage": "src/pages/quotes/CommercialRulesPage.tsx",
   "ComparePage": "src/pages/products/ComparePage.tsx",
   "CoverageInsightsDashboardPage": "src/pages/tools/CoverageInsightsDashboardPage.tsx",
   "CrmDealDetailPage": "src/pages/crm/CrmDealDetailPage.tsx",

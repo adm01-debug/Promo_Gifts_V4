@@ -6630,7 +6630,7 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 238,
+   "usado_por": 239,
    "usado_por_arquivos": [
     "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
     "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -15595,9 +15595,10 @@
   {
    "arquivo": "src/hooks/quotes/useCommercialRules.ts",
    "hooks_exportados": [
-    "useCommercialRules"
+    "useCommercialRules",
+    "useQuoteValidityDays"
    ],
-   "linhas": 75,
+   "linhas": 117,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quote_commercial_rules"
@@ -15605,18 +15606,26 @@
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useEffect",
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 9,
    "usado_por_arquivos": [
     "src/components/admin/CommercialRulesCard.tsx",
+    "src/components/kit-builder/KitPresentablePreview.tsx",
     "src/components/quotes/MinOrderNotice.tsx",
-    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
+    "src/components/quotes/QuoteTemplateForm.tsx",
+    "src/hooks/quotes/useQuoteBuilderState.ts",
+    "src/hooks/quotes/useQuoteVersions.ts",
+    "src/hooks/quotes/useQuotes.ts",
+    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
+    "src/pages/quotes/quote-view/useQuoteViewData.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/quotes/useDiscountApproval.ts",
@@ -15792,7 +15801,7 @@
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1105,
+   "linhas": 1113,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"
@@ -15816,6 +15825,7 @@
     "useQuoteDeliveryHandlers",
     "useQuoteItems",
     "useQuoteValidUntil",
+    "useQuoteValidityDays",
     "useQuotes",
     "useRef",
     "useSearchParams",
@@ -15835,22 +15845,22 @@
    "hooks_exportados": [
     "useQuoteValidUntil"
    ],
-   "linhas": 32,
+   "linhas": 45,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
-    "useCallback",
-    "useState"
+    "useCallback"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/quotes/QuoteValidityDaysField.tsx",
     "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
     "src/hooks/quotes/useQuoteBuilderState.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteClientLogos.ts",
@@ -16056,7 +16066,7 @@
    "hooks_exportados": [
     "useQuotes"
    ],
-   "linhas": 371,
+   "linhas": 376,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -16122,7 +16132,7 @@
    "hooks_exportados": [
     "useQuoteVersions"
    ],
-   "linhas": 278,
+   "linhas": 283,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quote_items",
@@ -18920,7 +18930,7 @@
    "hooks_exportados": [
     "useQuoteViewData"
    ],
-   "linhas": 352,
+   "linhas": 354,
    "dominio": "pages/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -18931,6 +18941,7 @@
     "useEffect",
     "useMemo",
     "useQuoteIssuerCompany",
+    "useQuoteValidityDays",
     "useQuotes",
     "useRef",
     "useState"

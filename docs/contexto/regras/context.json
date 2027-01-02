@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bccd7d63526a0b96fb013ff7e98401313acdcc7b",
+  "sha": "5116c39a3f6d79f2d5555477effe9ff5057a4e95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 07:40 UTC",
-  "files_total": 13424,
-  "code_files": 11085,
-  "code_lines": 1584699
+  "generated_at": "2027-01-02 10:27 UTC",
+  "files_total": 13429,
+  "code_files": 11090,
+  "code_lines": 1585314
  },
  "version": "1.3.2",
- "facts_hash": "ff1617e6359c6b95",
+ "facts_hash": "a16d1b77b0fee7cf",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1215,9 +1215,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4339,
+   ".sql": 4342,
    ".ts": 3779,
-   ".tsx": 2455,
+   ".tsx": 2457,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -43895,9 +43895,18 @@
       "fk": "",
       "generated": "",
       "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
+     },
+     {
+      "name": "validity_days",
+      "type": "integer not null default 7",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql"
      }
     ],
-    "constraints": [],
+    "constraints": [
+     "constraint quote_commercial_rules_validity_days_check check (validity_days between 1 and 90)"
+    ],
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
     "comment": "Parametros comerciais do orcamento (linha unica). Editado pelo Coordenador Comercial e administradores.",
     "origin": "migration"
@@ -59210,16 +59219,6 @@
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
    },
    {
-    "name": "quote_commercial_rules_update",
-    "table": "quote_commercial_rules",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.is_coord_or_above((select auth.uid()))",
-    "check": "public.is_coord_or_above((select auth.uid()))",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
     "name": "category_external_aliases_select_authenticated",
     "table": "category_external_aliases",
     "cmd": "SELECT",
@@ -60838,6 +60837,16 @@
     "using": "(SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))",
     "check": "",
     "src": "supabase/rollbacks/20270104152000_rollback.sql"
+   },
+   {
+    "name": "quote_commercial_rules_update",
+    "table": "quote_commercial_rules",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_coord_or_above((select auth.uid()))",
+    "check": "public.is_coord_or_above((select auth.uid()))",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -87958,10 +87967,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20270105140000_rollback.sql",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "declare c_dias constant integer := 7; v_hoje date := (now() at time zone 'America/Sao_Paulo')::date; v_teto date := (now() at time zone 'America/Sao_Paulo')::date + c_dias; v_mudou boolean := true; v_entrou boolean := true; begin if tg_op = 'UPDATE' then v_mudou := new.valid_until is distinct from old.valid_until; v_entrou := new.status is distinct from old.status; end if; if new.valid_until is null and new.status in ('pending', 'pending_approval', 'sent') then new.valid_until := v_teto; return new; end if; if new.valid_until is null or not (v_mudou or (v_entrou and new.status in ('pending', 'pending_approval', 'sent'))) then return new; end if; if new.valid_until > v_teto then raise excepti …",
+    "body": "declare c_dias constant integer := 7; v_hoje date := (now() at time zone 'America/Sao_Paulo')::date; v_teto date := (now() at time zone 'America/Sao_Paulo')::date + c_dias; v_mudou boolean := true; v_entrou boolean := true; begin if tg_op = 'UPDATE' then if new.valid_until is null and old.sent_at is not null and old.valid_until >= v_hoje then new.valid_until := old.valid_until; end if; v_mudou := new.valid_until is distinct from old.valid_until; v_entrou := new.status is distinct from old.status; end if; if new.valid_until is null and new.status in ('pending', 'pending_approval', 'sent') then new.valid_until := v_teto; return new; end if; if new.valid_until is null or not (v_mudou or (v_entr …",
     "raises": [
      "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
      "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada."
@@ -109869,6 +109878,7 @@
    "supabase/migrations/20270104152000_prata_leitura_so_supervisor.sql",
    "supabase/migrations/20270105140000_orcamento_contato_e_validade.sql",
    "supabase/migrations/20270105150000_desconto_do_item_no_total.sql",
+   "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
@@ -110376,6 +110386,7 @@
    "supabase/rollbacks/20270104152000_rollback.sql",
    "supabase/rollbacks/20270105140000_rollback.sql",
    "supabase/rollbacks/20270105150000_rollback.sql",
+   "supabase/rollbacks/20270106100000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -175323,6 +175334,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -179425,6 +179444,14 @@
     "src": "supabase/rollbacks/20270105140000_rollback.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
@@ -183391,16 +183418,6 @@
     "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    {
-    "function": "fn_quotes_max_validity",
-    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
-    "src": "supabase/rollbacks/20270105140000_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_max_validity",
-    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
-    "src": "supabase/rollbacks/20270105140000_rollback.sql"
-   },
-   {
     "function": "enviar_orcamento_ao_cliente",
     "msg": "nao_autenticado",
     "src": "supabase/rollbacks/20270105140000_rollback.sql"
@@ -183439,6 +183456,16 @@
     "function": "enviar_orcamento_ao_cliente",
     "msg": "simulacao",
     "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -185521,6 +185548,7 @@
    "column:category_external_aliases.source": "Origem da chave externa, ex.: bitrix_category, n8n, erp_interno.",
    "column:category_external_aliases.external_key": "Chave como chega no payload (nome da categoria, código ou id numérico em texto).",
    "column:quotes.line_discount_amount": "Desconto das linhas, com acrescimo, na conta que vira total. Conferido no fim da transacao.",
+   "column:quote_commercial_rules.validity_days": "Validade da proposta em dias corridos: prazo padrao e maximo. O vendedor reduz, nunca aumenta.",
    "table:_bkp_product_data_archive_20261209120000": "Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar."
   },
   "types_file": ""
@@ -185595,6 +185623,7 @@
      "product_views",
      "products",
      "profiles",
+     "quote_commercial_rules",
      "quote_items",
      "role_permissions",
      "seller_cart_items",
@@ -185746,6 +185775,7 @@
      "products",
      "profiles",
      "quote_comments",
+     "quote_commercial_rules",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -185778,7 +185808,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 271
+    "deps_count": 272
    },
    {
     "path": "",
@@ -186578,6 +186608,7 @@
      "product_views",
      "products",
      "profiles",
+     "quote_commercial_rules",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -186607,7 +186638,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 267
+    "deps_count": 268
    },
    {
     "path": "*",
@@ -187239,6 +187270,7 @@
      "product_views",
      "products",
      "profiles",
+     "quote_commercial_rules",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -187279,7 +187311,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 280
+    "deps_count": 281
    },
    {
     "path": "/dropbox",
@@ -187937,6 +187969,7 @@
      "product_views",
      "products",
      "profiles",
+     "quote_commercial_rules",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -187969,7 +188002,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 231
+    "deps_count": 232
    },
    {
     "path": "/orcamentos/dashboard",
@@ -188032,6 +188065,7 @@
      "product_views",
      "products",
      "profiles",
+     "quote_commercial_rules",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
@@ -188063,7 +188097,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 178
+    "deps_count": 179
    },
    {
     "path": "/orcamentos/novo",
@@ -188147,6 +188181,7 @@
      "product_views",
      "products",
      "profiles",
+     "quote_commercial_rules",
      "quote_items",
      "quote_templates",
      "seller_cart_items",
@@ -188171,7 +188206,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 156
+    "deps_count": 157
    },
    {
     "path": "/promoflix-playground",
@@ -191391,6 +191426,13 @@
    },
    {
     "path": "/",
+    "component": "p",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx"
+   },
+   {
+    "path": "/",
     "component": "div",
     "guard": "",
     "roles": [],
@@ -191990,6 +192032,13 @@
     "guard": "",
     "roles": [],
     "file": "src/routes/admin-routes.tsx"
+   },
+   {
+    "path": "/admin/limites-desconto",
+    "component": "p",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx"
    },
    {
     "path": "/admin/limites-desconto",
@@ -193252,6 +193301,20 @@
     "file": "src/routes/tools-routes.tsx"
    },
    {
+    "path": "/regras-orcamento",
+    "component": "CommercialRulesPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx"
+   },
+   {
+    "path": "/regras-orcamento",
+    "component": "CommercialRulesPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/quote-routes.tsx"
+   },
+   {
     "path": "/reposicao",
     "component": "ReplenishmentsPage",
     "guard": "",
@@ -193673,7 +193736,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2089,
+  "components_count": 2090,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -197528,6 +197591,10 @@
     "file": "src/hooks/quotes/useAutoSaveQuote.ts"
    },
    {
+    "name": "useQuoteValidityDays",
+    "file": "src/hooks/quotes/useCommercialRules.ts"
+   },
+   {
     "name": "useCommercialRules",
     "file": "src/hooks/quotes/useCommercialRules.ts"
    },
@@ -199511,8 +199578,8 @@
   },
   {
    "module": "src/components",
-   "files": 1807,
-   "lines": 336641,
+   "files": 1808,
+   "lines": 336862,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -199620,7 +199687,7 @@
     "cnpj-render.test.tsx: B3 — Render tests: componentes puros de PDF/HTML que agora mascaram CNPJ. Cobrem os call-sites mais críticos (barra de cliente em propostas + template de aprovação de mockup) sem depender de router/react-query.",
     "AccessSecurityManager.tsx: AccessSecurityManager — Refactored orchestrator Sub-components extracted to ./access-security/",
     "CapacityForecastCard.tsx: CapacityForecastCard — \"Capacidade do banco\" em /admin/observabilidade. Tabela métrica / atual / crescimento por dia / projeção em 90 dias / status, mais o tamanho do banco, lida da RPC `fn_capacity_forecast` (useCapacityForecast).",
-    "CommercialRulesCard.tsx: Parâmetros gerais do orçamento: desconto padrão e pedido mínimo.",
+    "CommercialRulesCard.tsx: Parâmetros gerais do orçamento: desconto padrão, pedido mínimo e validade.",
     "CostPriceFreshnessPanel.tsx: Painel de custos de compra fora da validade (/admin/validade-precos). Lê `public.v_compras_catalogo` — a visão de compras por variante × fornecedor que nenhuma tela consumia. Mostra quantos custos passaram da janela configurada e a fila dos mais antigos, com fornecedor, MOQ e lead time, para o compr …"
    ],
    "deps": [
@@ -199708,6 +199775,7 @@
     "src/components/admin/VideoQueueStatsCard.tsx",
     "src/components/admin/XbzStagingCard.tsx",
     "src/components/admin/__tests__/CapacityForecastCard.test.tsx",
+    "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
     "src/components/admin/__tests__/DimensionQualityPanel.test.tsx",
     "src/components/admin/__tests__/DiscountApprovalHeaderBadge.test.tsx",
     "src/components/admin/__tests__/DiscountMarginAlert.test.tsx",
@@ -199745,8 +199813,7 @@
     "src/components/admin/cadastros/SupplierPropertyMappingsTab.tsx",
     "src/components/admin/cadastros/__tests__/SupplierPropertyMappingsTab.test.tsx",
     "src/components/admin/categoria-revisar/DeparaCoberturaPanel.tsx",
-    "src/components/admin/categoria-revisar/__tests__/DeparaCoberturaPanel.test.tsx",
-    "src/components/admin/categories-manager/CategoriesManager.tsx"
+    "src/components/admin/categoria-revisar/__tests__/DeparaCoberturaPanel.test.tsx"
    ]
   },
   {
@@ -199873,7 +199940,7 @@
   {
    "module": "src/hooks",
    "files": 767,
-   "lines": 123986,
+   "lines": 124059,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -200242,7 +200309,7 @@
   {
    "module": "src/lib",
    "files": 579,
-   "lines": 83587,
+   "lines": 83611,
    "tables": [
     "...",
     "categories",
@@ -200456,8 +200523,8 @@
   },
   {
    "module": "src/pages",
-   "files": 490,
-   "lines": 102411,
+   "files": 491,
+   "lines": 102446,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -200662,7 +200729,7 @@
   {
    "module": "src/routes",
    "files": 18,
-   "lines": 1770,
+   "lines": 1776,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -201528,8 +201595,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3494,
-   "lines": 303730,
+   "files": 3495,
+   "lines": 303835,
    "tables": [
     "...",
     "admin_audit_log",
@@ -201643,8 +201710,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 505,
-   "lines": 41019,
+   "files": 506,
+   "lines": 41092,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -201819,8 +201886,8 @@
   },
   {
    "module": "tests",
-   "files": 1256,
-   "lines": 199276,
+   "files": 1257,
+   "lines": 199354,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -206313,9 +206380,6 @@
     "user_id"
    ],
    "quote_commercial_rules": [
-    "default_discount_percent",
-    "min_order_mode",
-    "min_order_value",
     "singleton"
    ],
    "quote_history": [
@@ -213858,6 +213922,11 @@
     "rules": "min, type=number, min=0, step=100, min"
    },
    {
+    "file": "src/components/admin/CommercialRulesCard.tsx",
+    "field": "rules-validity-days",
+    "rules": "type=number, min=MIN_VALIDITY_DAYS, max=MAX_VALIDITY_DAYS, step=1"
+   },
+   {
     "file": "src/components/admin/DiscountApprovalFilterBar.tsx",
     "field": "ids.min",
     "rules": "min, type=number, min=0, max=100, step=0.5, min"
@@ -214315,7 +214384,7 @@
    {
     "file": "src/components/quotes/QuoteTemplateForm.tsx",
     "field": "validity",
-    "rules": "type=number, min=1, max=MAX_QUOTE_VALIDITY_DAYS"
+    "rules": "type=number, min=1, max=maxValidityDays"
    },
    {
     "file": "src/components/quotes/QuoteTemplateForm.tsx",
@@ -224265,6 +224334,10 @@
     "value": "user"
    },
    {
+    "file": "src/components/layout/SidebarReorganized.tsx",
+    "value": "coordenador"
+   },
+   {
     "file": "src/components/security/PushNotificationSettings.tsx",
     "value": "denied"
    },
@@ -224379,6 +224452,10 @@
    {
     "file": "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx",
     "value": "desconhecido"
+   },
+   {
+    "file": "src/pages/quotes/CommercialRulesPage.tsx",
+    "value": "coordenador"
    },
    {
     "file": "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
@@ -225188,7 +225265,7 @@
    },
    {
     "file": "src/components/admin/CommercialRulesCard.tsx",
-    "text": "* Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */"
+    "text": "* Parâmetros gerais do orçamento: desconto padrão, pedido mínimo e validade. */"
    },
    {
     "file": "src/components/admin/DevAccessAuditAlert.tsx",
@@ -226231,6 +226308,10 @@
     "text": "Context providers must be imported synchronously (consumers render inside them)"
    },
    {
+    "file": "src/components/layout/SidebarReorganized.tsx",
+    "text": "o gestor chega à mesma regra por Limites de Desconto"
+   },
+   {
     "file": "src/components/layout/sidebar/RestrictedRouteNotice.tsx",
     "text": "para a qual não tem permissão."
    },
@@ -226879,12 +226960,24 @@
     "text": "limite de tamanho)."
    },
    {
+    "file": "src/components/quotes/QuoteTemplateForm.tsx",
+    "text": "0 = sem prazo escolhido: vale o vigente, mesmo que a regra chegue depois da tela"
+   },
+   {
     "file": "src/components/quotes/QuoteTotalsSummary.tsx",
     "text": "Apenas 'fob_pre' (FOB Pré-negociado) tem custo repassado no orçamento."
    },
    {
     "file": "src/components/quotes/QuoteValidityDaysField.tsx",
+    "text": "* Prazo vigente em `quote_commercial_rules`. */"
+   },
+   {
+    "file": "src/components/quotes/QuoteValidityDaysField.tsx",
     "text": "QuoteBuilderPage sem mudança de comportamento (o arquivo passava do limite"
+   },
+   {
+    "file": "src/components/quotes/QuoteValidityDaysField.tsx",
+    "text": "rascunho antigo pode trazer prazo maior; a data já vem cortada no teto"
    },
    {
     "file": "src/components/quotes/QuoteViewActionsMenu.tsx",
@@ -228576,6 +228669,10 @@
    },
    {
     "file": "src/hooks/quotes/useCommercialRules.ts",
+    "text": "só vai quando mudou: sem a coluna (ou sem a permissão dela) o resto ainda grava"
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
     "text": "o padrão geral muda o limite de quem o segue"
    },
    {
@@ -228632,6 +228729,10 @@
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
+    "text": "o prazo exibido acompanha a data que será gravada"
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderState.ts",
     "text": "\"Agrupar\"), o autosave global NÃO deve persistir `sort_order` — caso"
    },
    {
@@ -228653,6 +228754,14 @@
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
     "text": "itens, condições de pagamento/entrega, frete, desconto, markup, notas)"
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+    "text": "* Validade do construtor: sem escolha, vale o prazo vigente; o teto é aplicado em qualquer"
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+    "text": "leitura, para a regra que chega depois da tela não deixar a data presa no valor antigo."
    },
    {
     "file": "src/hooks/quotes/useQuoteItems.ts",
@@ -230185,6 +230294,10 @@
    {
     "file": "src/lib/quotes/templateTotal.ts",
     "text": "* Texto que a tela mostra quando o total não pode ser calculado. */"
+   },
+   {
+    "file": "src/lib/quotes/validity.ts",
+    "text": "* O prazo vigente é `quote_commercial_rules.validity_days` (ler com `useQuoteValidityDays`"
    },
    {
     "file": "src/lib/quotes/validity.ts",
@@ -254384,6 +254497,16 @@
     "rule": "default now()"
    },
    {
+    "table": "quote_commercial_rules",
+    "column": "validity_days",
+    "rule": "default 7"
+   },
+   {
+    "table": "quote_commercial_rules",
+    "column": "(tabela)",
+    "rule": "constraint quote_commercial_rules_validity_days_check check (validity_days between 1 and 90)"
+   },
+   {
     "table": "sourced_item_settings",
     "column": "singleton",
     "rule": "PK; default true; CHECK singleton"
@@ -259509,6 +259632,16 @@
     "file": "src/hooks/quotes/useAutoSaveQuote.ts",
     "name": "STALE_DRAFT_DAYS",
     "value": "7"
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
+    "name": "MIN_VALIDITY_DAYS",
+    "value": "1"
+   },
+   {
+    "file": "src/hooks/quotes/useCommercialRules.ts",
+    "name": "MAX_VALIDITY_DAYS",
+    "value": "90"
    },
    {
     "file": "src/hooks/quotes/useFreightPlanOptions.ts",
@@ -271342,6 +271475,12 @@
    {
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
     "value": "admin",
     "kind": "escreve"
    },
@@ -278591,9 +278730,15 @@
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+    "name": "validityOptions",
+    "params": "maxDays: number",
+    "body": "return [...new Set([...VALIDITY_PRESETS.filter((d) => d < maxDays), maxDays])];"
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
     "name": "syncValidityDaysFromDate",
-    "params": "dateStr: string",
-    "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); if (daysFromNow > MAX_QUOTE_VALIDITY_DAYS) return String(MAX_QUOTE_VALIDITY_DAYS); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }"
+    "params": "dateStr: string, maxDays: number = DEFAULT_QUOTE_VALIDITY_DAYS,",
+    "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); if (daysFromNow > maxDays) return String(maxDays); return validityOptions(maxDays).includes(daysFromNow) ? String(daysFromNow) : ''; } catch { return ''; }"
    },
    {
     "file": "src/hooks/quotes/useQuoteLifecycle.ts",
@@ -295874,6 +296019,54 @@
    {
     "file": "src/components/admin/__tests__/CapacityForecastCard.test.tsx",
     "name": "vazio: avisa que nenhuma métrica foi devolvida"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "cartão das regras: validade"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "lê o valor do banco e grava o novo"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "não salva %j"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "antes de a coluna existir esconde o campo e grava o resto sem ela"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "o vendedor segue o parâmetro, sem nova publicação"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "lê 15 dias do banco e cai para 7 quando a leitura falha"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "10 dias passa com 15; o teto que chega depois vale sem perder a escolha"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "atalhos e cópia respeitam o teto vigente"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "tela do Coordenador Comercial"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "coordenador vê o cartão"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "vendedor é mandado para o início"
+   },
+   {
+    "file": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+    "name": "gestor segue para a tela dele, com o segundo fator de lá"
    },
    {
     "file": "src/components/admin/__tests__/DimensionQualityPanel.test.tsx",
@@ -406662,16 +406855,6 @@
     "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
    },
    {
-    "name": "quote_commercial_rules_update",
-    "table": "quote_commercial_rules",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.is_coord_or_above((select auth.uid()))",
-    "check": "public.is_coord_or_above((select auth.uid()))",
-    "src": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql"
-   },
-   {
     "name": "category_external_aliases_select_authenticated",
     "table": "category_external_aliases",
     "cmd": "SELECT",
@@ -408290,6 +408473,16 @@
     "using": "(SELECT public.is_admin_or_above((SELECT auth.uid() AS uid)))",
     "check": "",
     "src": "supabase/rollbacks/20270104152000_rollback.sql"
+   },
+   {
+    "name": "quote_commercial_rules_update",
+    "table": "quote_commercial_rules",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_coord_or_above((select auth.uid()))",
+    "check": "public.is_coord_or_above((select auth.uid()))",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -435410,10 +435603,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20270105140000_rollback.sql",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "declare c_dias constant integer := 7; v_hoje date := (now() at time zone 'America/Sao_Paulo')::date; v_teto date := (now() at time zone 'America/Sao_Paulo')::date + c_dias; v_mudou boolean := true; v_entrou boolean := true; begin if tg_op = 'UPDATE' then v_mudou := new.valid_until is distinct from old.valid_until; v_entrou := new.status is distinct from old.status; end if; if new.valid_until is null and new.status in ('pending', 'pending_approval', 'sent') then new.valid_until := v_teto; return new; end if; if new.valid_until is null or not (v_mudou or (v_entrou and new.status in ('pending', 'pending_approval', 'sent'))) then return new; end if; if new.valid_until > v_teto then raise excepti …",
+    "body": "declare c_dias constant integer := 7; v_hoje date := (now() at time zone 'America/Sao_Paulo')::date; v_teto date := (now() at time zone 'America/Sao_Paulo')::date + c_dias; v_mudou boolean := true; v_entrou boolean := true; begin if tg_op = 'UPDATE' then if new.valid_until is null and old.sent_at is not null and old.valid_until >= v_hoje then new.valid_until := old.valid_until; end if; v_mudou := new.valid_until is distinct from old.valid_until; v_entrou := new.status is distinct from old.status; end if; if new.valid_until is null and new.status in ('pending', 'pending_approval', 'sent') then new.valid_until := v_teto; return new; end if; if new.valid_until is null or not (v_mudou or (v_entr …",
     "raises": [
      "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
      "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada."
@@ -439372,16 +439565,6 @@
     "src": "supabase/rollbacks/20270104090000_rollback.sql"
    },
    {
-    "function": "fn_quotes_max_validity",
-    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
-    "src": "supabase/rollbacks/20270105140000_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_max_validity",
-    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
-    "src": "supabase/rollbacks/20270105140000_rollback.sql"
-   },
-   {
     "function": "enviar_orcamento_ao_cliente",
     "msg": "nao_autenticado",
     "src": "supabase/rollbacks/20270105140000_rollback.sql"
@@ -439420,6 +439603,16 @@
     "function": "enviar_orcamento_ao_cliente",
     "msg": "simulacao",
     "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_max_validity",
+    "msg": "Esta proposta já foi enviada com validade até %. A validade pode ser reduzida, nunca aumentada.",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -518710,6 +518903,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -522810,6 +523011,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/rollbacks/20270105140000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quotes_max_validity",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/rollbacks/20270106100000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -560835,7 +561044,7 @@
   },
   "src/components/admin/CommercialRulesCard.tsx": {
    "path": "src/components/admin/CommercialRulesCard.tsx",
-   "lines": 135,
+   "lines": 165,
    "exports": [
     "function CommercialRulesCard"
    ],
@@ -560847,12 +561056,16 @@
     {
      "field": "rules-min-order",
      "rules": "min, type=number, min=0, step=100, min"
+    },
+    {
+     "field": "rules-validity-days",
+     "rules": "type=number, min=MIN_VALIDITY_DAYS, max=MAX_VALIDITY_DAYS, step=1"
     }
    ],
    "rule_comments": [
-    "* Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */"
+    "* Parâmetros gerais do orçamento: desconto padrão, pedido mínimo e validade. */"
    ],
-   "doc": "Parâmetros gerais do orçamento: desconto padrão e pedido mínimo."
+   "doc": "Parâmetros gerais do orçamento: desconto padrão, pedido mínimo e validade."
   },
   "src/components/admin/CostPriceFreshnessPanel.tsx": {
    "path": "src/components/admin/CostPriceFreshnessPanel.tsx",
@@ -561571,6 +561784,46 @@
     "carregando: mostra aviso e nenhuma tabela",
     "erro: mostra o alerta com a mensagem",
     "vazio: avisa que nenhuma métrica foi devolvida"
+   ]
+  },
+  "src/components/admin/__tests__/CommercialRulesCard.test.tsx": {
+   "path": "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+   "lines": 172,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/regras-orcamento",
+     "component": "CommercialRulesPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/",
+     "component": "p",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/limites-desconto",
+     "component": "p",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "doc": "E267 — a validade da proposta é parâmetro editável em tela, vale sem nova publicação e chega ao Coordenador Comercial.",
+   "tests": [
+    "cartão das regras: validade",
+    "lê o valor do banco e grava o novo",
+    "não salva %j",
+    "antes de a coluna existir esconde o campo e grava o resto sem ela",
+    "o vendedor segue o parâmetro, sem nova publicação",
+    "lê 15 dias do banco e cai para 7 quando a leitura falha",
+    "10 dias passa com 15; o teto que chega depois vale sem perder a escolha",
+    "atalhos e cópia respeitam o teto vigente",
+    "tela do Coordenador Comercial",
+    "coordenador vê o cartão",
+    "vendedor é mandado para o início",
+    "gestor segue para a tela dele, com o segundo fator de lá"
    ]
   },
   "src/components/admin/__tests__/DimensionQualityPanel.test.tsx": {
@@ -578797,7 +579050,7 @@
   },
   "src/components/kit-builder/KitPresentablePreview.tsx": {
    "path": "src/components/kit-builder/KitPresentablePreview.tsx",
-   "lines": 216,
+   "lines": 217,
    "exports": [
     "function KitPresentablePreview"
    ]
@@ -579718,7 +579971,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 482,
+   "lines": 497,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -579734,6 +579987,12 @@
      "value": "pending",
      "kind": "filtra"
     }
+   ],
+   "role_checks": [
+    "coordenador"
+   ],
+   "rule_comments": [
+    "o gestor chega à mesma regra por Limites de Desconto"
    ],
    "calc_fns": [
     {
@@ -579892,7 +580151,7 @@
   },
   "src/components/layout/sidebar/SidebarNavGroup.tsx": {
    "path": "src/components/layout/sidebar/SidebarNavGroup.tsx",
-   "lines": 303,
+   "lines": 304,
    "exports": [
     "interface NavItem",
     "interface NavGroup",
@@ -587864,14 +588123,14 @@
   },
   "src/components/quotes/QuoteTemplateForm.tsx": {
    "path": "src/components/quotes/QuoteTemplateForm.tsx",
-   "lines": 314,
+   "lines": 307,
    "exports": [
     "function QuoteTemplateForm"
    ],
    "html_constraints": [
     {
      "field": "validity",
-     "rules": "type=number, min=1, max=MAX_QUOTE_VALIDITY_DAYS"
+     "rules": "type=number, min=1, max=maxValidityDays"
     },
     {
      "field": "discount_percent",
@@ -587881,6 +588140,9 @@
      "field": "discount_amount",
      "rules": "type=number, min=0, step=0.01"
     }
+   ],
+   "rule_comments": [
+    "0 = sem prazo escolhido: vale o vigente, mesmo que a regra chegue depois da tela"
    ],
    "calc_fns": [
     {
@@ -587956,12 +588218,14 @@
   },
   "src/components/quotes/QuoteValidityDaysField.tsx": {
    "path": "src/components/quotes/QuoteValidityDaysField.tsx",
-   "lines": 51,
+   "lines": 60,
    "exports": [
     "function QuoteValidityDaysField"
    ],
    "rule_comments": [
-    "QuoteBuilderPage sem mudança de comportamento (o arquivo passava do limite"
+    "* Prazo vigente em `quote_commercial_rules`. */",
+    "QuoteBuilderPage sem mudança de comportamento (o arquivo passava do limite",
+    "rascunho antigo pode trazer prazo maior; a data já vem cortada no teto"
    ]
   },
   "src/components/quotes/QuoteVersionCompare.tsx": {
@@ -611201,12 +611465,16 @@
   },
   "src/hooks/quotes/useCommercialRules.ts": {
    "path": "src/hooks/quotes/useCommercialRules.ts",
-   "lines": 75,
+   "lines": 117,
    "exports": [
     "type MinOrderMode",
     "interface CommercialRules",
+    "const MIN_VALIDITY_DAYS",
+    "const MAX_VALIDITY_DAYS",
     "const DEFAULT_COMMERCIAL_RULES",
     "const COMMERCIAL_RULES_KEY",
+    "function fetchQuoteValidityDays",
+    "function useQuoteValidityDays",
     "function useCommercialRules"
    ],
    "tables": [
@@ -611221,9 +611489,6 @@
    ],
    "table_cols": {
     "quote_commercial_rules": [
-     "default_discount_percent",
-     "min_order_mode",
-     "min_order_value",
      "singleton"
     ]
    },
@@ -611240,12 +611505,24 @@
      "values": "'quote-commercial-rules'"
     }
    ],
+   "params": [
+    {
+     "name": "MIN_VALIDITY_DAYS",
+     "value": "1"
+    },
+    {
+     "name": "MAX_VALIDITY_DAYS",
+     "value": "90"
+    }
+   ],
    "rule_comments": [
     "Todo usuário logado lê; só a gestão comercial grava (RLS). A regra vale no",
+    "só vai quando mudou: sem a coluna (ou sem a permissão dela) o resto ainda grava",
     "o padrão geral muda o limite de quem o segue"
    ],
    "doc": "Parâmetros comerciais do orçamento (`quote_commercial_rules`, linha única). Todo usuário logado lê; só a gestão comercial grava (RLS). A regra vale no banco: aqui é só o que a tela mostra.",
    "hooks": [
+    "useQuoteValidityDays",
     "useCommercialRules"
    ]
   },
@@ -611633,7 +611910,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "lines": 1105,
+   "lines": 1113,
    "exports": [
     "function useQuoteBuilderState"
    ],
@@ -611711,6 +611988,7 @@
     }
    ],
    "rule_comments": [
+    "o prazo exibido acompanha a data que será gravada",
     "\"Agrupar\"), o autosave global NÃO deve persistir `sort_order` — caso",
     "ACH-091: com markup, soma por linha (mesma regra de calculateQuoteTotals).",
     "is stale and the warning must re-appear.",
@@ -611731,19 +612009,29 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.validity.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
-   "lines": 32,
+   "lines": 45,
    "exports": [
+    "function validityOptions",
     "function syncValidityDaysFromDate",
     "function useQuoteValidUntil"
+   ],
+   "rule_comments": [
+    "* Validade do construtor: sem escolha, vale o prazo vigente; o teto é aplicado em qualquer",
+    "leitura, para a regra que chega depois da tela não deixar a data presa no valor antigo."
    ],
    "hooks": [
     "useQuoteValidUntil"
    ],
    "calc_fns": [
     {
+     "name": "validityOptions",
+     "params": "maxDays: number",
+     "body": "return [...new Set([...VALIDITY_PRESETS.filter((d) => d < maxDays), maxDays])];"
+    },
+    {
      "name": "syncValidityDaysFromDate",
-     "params": "dateStr: string",
-     "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); if (daysFromNow > MAX_QUOTE_VALIDITY_DAYS) return String(MAX_QUOTE_VALIDITY_DAYS); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }"
+     "params": "dateStr: string, maxDays: number = DEFAULT_QUOTE_VALIDITY_DAYS,",
+     "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); if (daysFromNow > maxDays) return String(maxDays); return validityOptions(maxDays).includes(daysFromNow) ? String(daysFromNow) : ''; } catch { return ''; }"
     }
    ],
    "temporal": [
@@ -612083,7 +612371,7 @@
   },
   "src/hooks/quotes/useQuoteVersions.ts": {
    "path": "src/hooks/quotes/useQuoteVersions.ts",
-   "lines": 278,
+   "lines": 283,
    "exports": [
     "interface QuoteVersion",
     "function useQuoteVersions"
@@ -612162,7 +612450,7 @@
   },
   "src/hooks/quotes/useQuotes.ts": {
    "path": "src/hooks/quotes/useQuotes.ts",
-   "lines": 371,
+   "lines": 376,
    "exports": [
     "function useQuotes"
    ],
@@ -627361,7 +627649,7 @@
   },
   "src/lib/quotes/applyTemplateToQuote.ts": {
    "path": "src/lib/quotes/applyTemplateToQuote.ts",
-   "lines": 184,
+   "lines": 188,
    "exports": [
     "interface ApplyTemplateTarget",
     "interface ApplyTemplateResult",
@@ -627820,10 +628108,9 @@
   },
   "src/lib/quotes/validity.ts": {
    "path": "src/lib/quotes/validity.ts",
-   "lines": 39,
+   "lines": 48,
    "exports": [
     "const DEFAULT_QUOTE_VALIDITY_DAYS",
-    "const MAX_QUOTE_VALIDITY_DAYS",
     "function defaultQuoteValidUntil",
     "function clampQuoteValidUntil",
     "function renewQuoteValidUntil"
@@ -627835,6 +628122,7 @@
     }
    ],
    "rule_comments": [
+    "* O prazo vigente é `quote_commercial_rules.validity_days` (ler com `useQuoteValidityDays`",
     "* Data de vencimento padrão (`yyyy-MM-dd`) contada a partir de `from`. */",
     "* Traz para o teto uma data acima dele. Datas dentro do prazo ou vazias não mudam. */",
     "* Validade de uma cópia: mantém a do original se ainda valer; vencida ou vazia, prazo novo. */"
@@ -628315,7 +628603,7 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 1363,
+   "lines": 1374,
    "exports": [
     "const RBAC_ROUTES"
    ],
@@ -628558,6 +628846,11 @@
     {
      "field": "role",
      "value": "admin",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "authenticated",
      "kind": "escreve"
     },
     {
@@ -639988,6 +640281,17 @@
     "function LinkIndisponivelPage"
    ]
   },
+  "src/pages/quotes/CommercialRulesPage.tsx": {
+   "path": "src/pages/quotes/CommercialRulesPage.tsx",
+   "lines": 32,
+   "exports": [
+    "function CommercialRulesPage"
+   ],
+   "role_checks": [
+    "coordenador"
+   ],
+   "doc": "Regras do orçamento para o Coordenador Comercial, que altera as regras mas não entra na área administrativa. Gestores seguem pela tela deles, com o segundo fator de lá. O banco é quem decide quem grava (política `quote_commercial_rules_update`)."
+  },
   "src/pages/quotes/FollowUpsPage.tsx": {
    "path": "src/pages/quotes/FollowUpsPage.tsx",
    "lines": 260,
@@ -640015,7 +640319,7 @@
   },
   "src/pages/quotes/QuoteBuilderPage.tsx": {
    "path": "src/pages/quotes/QuoteBuilderPage.tsx",
-   "lines": 737,
+   "lines": 738,
    "exports": [
     "function QuoteBuilderPage"
    ],
@@ -641161,7 +641465,7 @@
   },
   "src/pages/quotes/quote-view/useQuoteViewData.ts": {
    "path": "src/pages/quotes/quote-view/useQuoteViewData.ts",
-   "lines": 352,
+   "lines": 354,
    "exports": [
     "const QUOTE_VIEW_LOAD_TIMEOUT_MS",
     "function useQuoteViewData"
@@ -642463,7 +642767,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 333,
+   "lines": 336,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -642755,7 +643059,7 @@
   },
   "src/routes/quote-routes.tsx": {
    "path": "src/routes/quote-routes.tsx",
-   "lines": 54,
+   "lines": 57,
    "exports": [
     "const quoteRoutes"
    ],
@@ -642793,6 +643097,12 @@
     {
      "path": "/orcamentos/templates",
      "component": "QuoteTemplatesPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/regras-orcamento",
+     "component": "CommercialRulesPage",
      "guard": "",
      "roles": []
     },
@@ -678339,6 +678649,10 @@
    "lines": 183,
    "uses_service_role": true
   },
+  "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql": {
+   "path": "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql",
+   "lines": 105
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -680555,6 +680869,10 @@
   "supabase/rollbacks/20270105150000_rollback.sql": {
    "path": "supabase/rollbacks/20270105150000_rollback.sql",
    "lines": 154
+  },
+  "supabase/rollbacks/20270106100000_rollback.sql": {
+   "path": "supabase/rollbacks/20270106100000_rollback.sql",
+   "lines": 73
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -705752,6 +706070,10 @@
     "pins.stdin.close(); pins.wait(timeout=10)"
    ]
   },
+  "tests/sql/quote-commercial-rules/checks-validade.sql": {
+   "path": "tests/sql/quote-commercial-rules/checks-validade.sql",
+   "lines": 74
+  },
   "tests/sql/quote-commercial-rules/checks.sql": {
    "path": "tests/sql/quote-commercial-rules/checks.sql",
    "lines": 140,
@@ -705762,7 +706084,7 @@
   },
   "tests/sql/quote-commercial-rules/fixture.sql": {
    "path": "tests/sql/quote-commercial-rules/fixture.sql",
-   "lines": 83,
+   "lines": 87,
    "uses_service_role": true
   },
   "tests/sql/quote-discount-invariant/discount-fixture.sql": {
@@ -708276,10 +708598,46 @@
   }
  },
  "git": {
-  "sha": "bccd7d63526a0b96fb013ff7e98401313acdcc7b",
+  "sha": "5116c39a3f6d79f2d5555477effe9ff5057a4e95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5116c39",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "feat(quotes): validade da proposta editável em tela, inclusive pelo coordenador (E267) (#6252)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/components/admin/CommercialRulesCard.tsx",
+     "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
+     "src/components/kit-builder/KitPresentablePreview.tsx",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/layout/sidebar/SidebarNavGroup.tsx",
+     "src/components/quotes/QuoteTemplateForm.tsx",
+     "src/components/quotes/QuoteValidityDaysField.tsx",
+     "src/hooks/quotes/useCommercialRules.ts",
+     "src/hooks/quotes/useQuoteBuilderState.ts",
+     "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+     "src/hooks/quotes/useQuoteVersions.ts",
+     "src/hooks/quotes/useQuotes.ts",
+     "src/integrations/supabase/types.ts",
+     "src/lib/quotes/applyTemplateToQuote.ts",
+     "src/lib/quotes/validity.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/pages/quotes/CommercialRulesPage.tsx",
+     "src/pages/quotes/QuoteBuilderPage.tsx",
+     "src/pages/quotes/quote-view/useQuoteViewData.ts",
+     "src/routes/lazy-pages.ts",
+     "src/routes/quote-routes.tsx",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20270106100000_validade_editavel_pelo_coordenador.sql",
+     "supabase/rollbacks/20270106100000_rollback.sql",
+     "tests/sql/quote-commercial-rules/checks-validade.sql",
+     "tests/sql/quote-commercial-rules/fixture.sql",
+     "tests/sql/quote-commercial-rules/run-tests.sh"
+    ]
+   },
    {
     "sha": "bccd7d6",
     "date": "2027-01-02",
@@ -708700,25 +709058,12 @@
      "supabase/rollbacks/20270103204000_rollback.sql",
      "supabase/rollbacks/20270103205800_rollback.sql"
     ]
-   },
-   {
-    "sha": "1527695",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(db): arquiva a migration de item fora do catalogo que depende do que nao existe na main (#6177)",
-    "files": [
-     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_conflito_de_versao_responde_409.sql",
-     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103205700_rollback.sql",
-     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_item_fora_do_catalogo.sql",
-     "supabase/arquivo/banco-orcamento-lote3-20261231/20270103223000_rollback.sql",
-     "supabase/arquivo/banco-orcamento-lote3-20261231/LEIA.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    7
    ],
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
@@ -708727,6 +709072,26 @@
    [
     "docs/auditoria-branches-261231.md",
     3
+   ],
+   [
+    ".file-size-baseline.json",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteTemplateForm.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteValidityDaysField.tsx",
+    2
+   ],
+   [
+    "src/hooks/quotes/useQuoteBuilderState.ts",
+    2
+   ],
+   [
+    "tests/sql/quote-commercial-rules/run-tests.sh",
+    2
    ],
    [
     "supabase/baseline/20270102145000_ledger_versions.json",
@@ -708741,59 +709106,39 @@
     2
    ],
    [
-    "src/lib/crm-db.ts",
+    "src/components/admin/CommercialRulesCard.tsx",
     1
    ],
    [
-    "supabase/functions/crm-db-bridge/firstRowAsRecord.test.ts",
+    "src/components/admin/__tests__/CommercialRulesCard.test.tsx",
     1
    ],
    [
-    "supabase/functions/crm-db-bridge/index.ts",
+    "src/components/kit-builder/KitPresentablePreview.tsx",
     1
    ],
    [
-    "supabase/functions/crm-db-bridge/inspectInsertResult.test.ts",
+    "src/components/layout/SidebarReorganized.tsx",
     1
    ],
    [
-    "supabase/functions/crm-db-bridge/query-policy.ts",
+    "src/components/layout/sidebar/SidebarNavGroup.tsx",
     1
    ],
    [
-    "supabase/functions/crm-db-bridge/scope_integration_test.ts",
+    "src/hooks/quotes/useCommercialRules.ts",
     1
    ],
    [
-    "supabase/functions/crm-db-bridge/somente_leitura_test.ts",
+    "src/hooks/quotes/useQuoteBuilderState.validity.ts",
     1
    ],
    [
-    "tests/lib/crm-db-fixed.test.ts",
+    "src/hooks/quotes/useQuoteVersions.ts",
     1
    ],
    [
-    "tests/security/crm-db-bridge-filter-validation.test.ts",
-    1
-   ],
-   [
-    "tests/security/crm-db-bridge-ownership.test.ts",
-    1
-   ],
-   [
-    "tests/security/crm-db-bridge-seller-scope.test.ts",
-    1
-   ],
-   [
-    "src/pages/kit-builder/KitBuilderPage.tsx",
-    1
-   ],
-   [
-    "src/utils/__tests__/kitPdfClienteReal.test.ts",
-    1
-   ],
-   [
-    "src/utils/kitPdfGenerator.ts",
+    "src/hooks/quotes/useQuotes.ts",
     1
    ]
   ]

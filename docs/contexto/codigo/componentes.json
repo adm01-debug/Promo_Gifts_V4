@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1483,
+ "total": 1484,
  "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -2849,14 +2849,14 @@
     "CommercialRulesCard"
    ],
    "export_default": null,
-   "linhas": 135,
+   "linhas": 165,
    "dominio": "components/admin",
    "hooks_locais": [
     "useCommercialRules"
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -12343,9 +12343,11 @@
     "KitPresentablePreview"
    ],
    "export_default": null,
-   "linhas": 216,
+   "linhas": 217,
    "dominio": "components/kit-builder",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useQuoteValidityDays"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -12956,7 +12958,7 @@
     "SidebarNavGroup"
    ],
    "export_default": null,
-   "linhas": 303,
+   "linhas": 304,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -12973,7 +12975,7 @@
     "SidebarReorganized"
    ],
    "export_default": null,
-   "linhas": 482,
+   "linhas": 497,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -17257,10 +17259,11 @@
     "QuoteTemplateForm"
    ],
    "export_default": null,
-   "linhas": 314,
+   "linhas": 307,
    "dominio": "components/quotes",
    "hooks_locais": [
-    "useQuoteTemplates"
+    "useQuoteTemplates",
+    "useQuoteValidityDays"
    ],
    "tabelas": [],
    "edges": [],
@@ -17332,7 +17335,7 @@
     "QuoteValidityDaysField"
    ],
    "export_default": null,
-   "linhas": 51,
+   "linhas": 60,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -18073,7 +18076,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 170,
+   "usado_por": 171,
    "orfao": false
   },
   {
@@ -19683,7 +19686,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 306,
+   "usado_por": 307,
    "orfao": false
   },
   {
@@ -19983,7 +19986,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 238,
+   "usado_por": 239,
    "orfao": false
   },
   {
@@ -23550,6 +23553,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/quotes/CommercialRulesPage.tsx",
+   "exports": [
+    "CommercialRulesPage"
+   ],
+   "export_default": "CommercialRulesPage",
+   "linhas": 32,
+   "dominio": "pages/quotes",
+   "hooks_locais": [
+    "useAuth"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/quotes/components/DeliveryModeToggle.tsx",
    "exports": [
     "DeliveryMode",
@@ -23686,7 +23705,7 @@
     "QuoteBuilderPage"
    ],
    "export_default": "QuoteBuilderPage",
-   "linhas": 737,
+   "linhas": 738,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useQuoteBuilderState",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bccd7d6352` · branch `main` · 2027-01-02 07:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5116c39a3f` · branch `main` · 2027-01-02 10:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -815,7 +815,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_f3c_locked_fields` | `acao` | default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz') |
 | `_bkp_f4a_pca_criadas_20261209190000` | `id` | PK |
 | `_bkp_f4a_pca_criadas_20261209190000` | `product_id` | obrigatório |
-| … +4496 linhas — lista completa em `context.json` | | |
+| … +4498 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -3271,6 +3271,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `login-email` | type=email | `recovery/src-legacy/src/pages/Auth.tsx` |
 | `rules-default-discount` | type=number, min=0, max=100, step=0.5 | `src/components/admin/CommercialRulesCard.tsx` |
 | `rules-min-order` | min, type=number, min=0, step=100, min | `src/components/admin/CommercialRulesCard.tsx` |
+| `rules-validity-days` | type=number, min=MIN_VALIDITY_DAYS, max=MAX_VALIDITY_DAYS, step=1 | `src/components/admin/CommercialRulesCard.tsx` |
 | `ids.min` | min, type=number, min=0, max=100, step=0.5, min | `src/components/admin/DiscountApprovalFilterBar.tsx` |
 | `ids.max` | max, type=number, min=0, max=100, step=0.5, max | `src/components/admin/DiscountApprovalFilterBar.tsx` |
 | `attr-def-name` | disabled=!!definition | `src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx` |
@@ -3362,7 +3363,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `custom-qty` | type=number, min=minQuantity | `src/components/products/inline-price/QuantityCalculator.tsx` |
 | `custom-qty-col` | type=number, min=minQuantity | `src/components/products/inline-price/QuantityCalculator.tsx` |
 | `quote-client-email` | type=email | `src/components/quotes/ClientPicker.tsx` |
-| `validity` | type=number, min=1, max=MAX_QUOTE_VALIDITY_DAYS | `src/components/quotes/QuoteTemplateForm.tsx` |
+| `validity` | type=number, min=1, max=maxValidityDays | `src/components/quotes/QuoteTemplateForm.tsx` |
 | `discount_percent` | type=number, min=0, max=100, step=0.1 | `src/components/quotes/QuoteTemplateForm.tsx` |
 | `discount_amount` | type=number, min=0, step=0.01 | `src/components/quotes/QuoteTemplateForm.tsx` |
 | `visual-search-input` | accept=image/jpeg,image/png,image/webp,image/gif, disabled=isLoading | `src/components/search/VisualSearchButton.tsx` |
@@ -4592,9 +4593,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || defaultQuoteValidUntil()); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.client_name, email: quote …
   ```
-- **syncValidityDaysFromDate(dateStr: string)** — `src/hooks/quotes/useQuoteBuilderState.validity.ts`
+- **validityOptions(maxDays: number)** — `src/hooks/quotes/useQuoteBuilderState.validity.ts`
   ```
-  try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); if (daysFromNow > MAX_QUOTE_VALIDITY_DAYS) return String(MAX_QUOTE_VALIDITY_DAYS); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }
+  return [...new Set([...VALIDITY_PRESETS.filter((d) => d < maxDays), maxDays])];
+  ```
+- **syncValidityDaysFromDate(dateStr: string, maxDays: number = DEFAULT_QUOTE_VALIDITY_DAYS,)** — `src/hooks/quotes/useQuoteBuilderState.validity.ts`
+  ```
+  try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); if (daysFromNow > maxDays) return String(maxDays); return validityOptions(maxDays).includes(daysFromNow) ? String(daysFromNow) : ''; } catch { return ''; }
   ```
 - **canCancelQuoteStatus(status: string | null | undefined)** — `src/hooks/quotes/useQuoteLifecycle.ts`
   ```
@@ -6382,7 +6387,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DATE_PAGE_SIZE` | `48` | `src/hooks/calendar/useCommemorativeCalendar.ts` |
-| … +637 linhas — lista completa em `context.json` | | |
+| … +639 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7229,6 +7234,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `user` | `src/components/expert/chat/ChatMessageList.tsx` |
 | `assistant` | `src/components/expert/chat/useExpertChat.ts` |
 | `user` | `src/components/expert/chat/useExpertChat.ts` |
+| `coordenador` | `src/components/layout/SidebarReorganized.tsx` |
 | `denied` | `src/components/security/PushNotificationSettings.tsx` |
 | `admin` | `src/components/security/SecurityDashboard.tsx` |
 | `dev` | `src/components/security/SecurityDashboard.tsx` |
@@ -7258,6 +7264,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `permissionId` | `src/pages/admin/RolePermissionsPage.tsx` |
 | `role` | `src/pages/admin/RolePermissionsPage.tsx` |
 | `desconhecido` | `src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx` |
+| `coordenador` | `src/pages/quotes/CommercialRulesPage.tsx` |
 | `coordenador` | `supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql` |
 | `supervisor` | `supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql` |
 | `admin` | `supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql` |
@@ -7333,7 +7340,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28047 testes em 2875 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28059 testes em 2876 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7637,7 +7644,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2575 linhas — lista completa em `context.json` | | |
+| … +2576 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7947,7 +7954,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Mostra apenas o ícone (modo compacto, ex.: sidebar colapsada). */ | `src/components/RoleBadge.tsx` |
 | * Caminho bloqueado (apenas pathname, ex: "/admin/telemetria"). */ | `src/components/access/DevAccessDeniedPage.tsx` |
 | Se não houver, preservamos o próprio /unauthorized apenas como referência — | `src/components/access/UnauthorizedPage.tsx` |
-| * Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */ | `src/components/admin/CommercialRulesCard.tsx` |
+| * Parâmetros gerais do orçamento: desconto padrão, pedido mínimo e validade. */ | `src/components/admin/CommercialRulesCard.tsx` |
 | * Visível apenas para devs. Em ambiente saudável, renderiza um banner | `src/components/admin/DevAccessAuditAlert.tsx` |
 | aprovação de desconto. Lê `discount_approval_audit` (gerada por trigger | `src/components/admin/DiscountApprovalAuditTrail.tsx` |
 | * DiscountApprovalQueue — fila administrativa de solicitações de desconto pendentes. | `src/components/admin/DiscountApprovalQueue.tsx` |
@@ -8120,4 +8127,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1857 linhas — lista completa em `context.json` | |
+| … +1866 linhas — lista completa em `context.json` | |
