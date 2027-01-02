@@ -9,20 +9,28 @@ import { addDays, format } from 'date-fns';
 
 export const DEFAULT_QUOTE_VALIDITY_DAYS = 7;
 
-/**
- * Teto da validade (decisão do dono, 14/12/2026): o vendedor pode reduzir, nunca
- * aumentar. O banco recusa o que passar disso (gatilho `trg_quotes_max_validity`).
+/*
+ * O prazo vigente é `quote_commercial_rules.validity_days` (ler com `useQuoteValidityDays`
+ * ou `fetchQuoteValidityDays`) e vai em `days`. Ele é o padrão e o teto: o vendedor reduz,
+ * nunca aumenta, e o banco recusa o que passar (`trg_quotes_max_validity`).
+ * A constante acima é só a reserva para quando a leitura falhar.
  */
-export const MAX_QUOTE_VALIDITY_DAYS = DEFAULT_QUOTE_VALIDITY_DAYS;
 
 /** Data de vencimento padrão (`yyyy-MM-dd`) contada a partir de `from`. */
-export function defaultQuoteValidUntil(from: Date = new Date()): string {
-  return format(addDays(from, DEFAULT_QUOTE_VALIDITY_DAYS), 'yyyy-MM-dd');
+export function defaultQuoteValidUntil(
+  from: Date = new Date(),
+  days: number = DEFAULT_QUOTE_VALIDITY_DAYS,
+): string {
+  return format(addDays(from, days), 'yyyy-MM-dd');
 }
 
 /** Traz para o teto uma data acima dele. Datas dentro do prazo ou vazias não mudam. */
-export function clampQuoteValidUntil(validUntil: string, from: Date = new Date()): string {
-  const max = defaultQuoteValidUntil(from);
+export function clampQuoteValidUntil(
+  validUntil: string,
+  from: Date = new Date(),
+  days: number = DEFAULT_QUOTE_VALIDITY_DAYS,
+): string {
+  const max = defaultQuoteValidUntil(from, days);
   return validUntil.slice(0, 10) > max ? max : validUntil;
 }
 
@@ -30,9 +38,10 @@ export function clampQuoteValidUntil(validUntil: string, from: Date = new Date()
 export function renewQuoteValidUntil(
   validUntil: string | null | undefined,
   from: Date = new Date(),
+  days: number = DEFAULT_QUOTE_VALIDITY_DAYS,
 ): string {
   if (!validUntil || validUntil.slice(0, 10) < format(from, 'yyyy-MM-dd')) {
-    return defaultQuoteValidUntil(from);
+    return defaultQuoteValidUntil(from, days);
   }
-  return clampQuoteValidUntil(validUntil, from);
+  return clampQuoteValidUntil(validUntil, from, days);
 }

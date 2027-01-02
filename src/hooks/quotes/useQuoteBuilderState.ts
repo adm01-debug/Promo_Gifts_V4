@@ -47,6 +47,7 @@ import { isValidQuoteTransition, getQuoteStatusLabel } from '@/lib/quote-status-
 import type { QuoteStatus } from '@/types/quote';
 import { logger } from '@/lib/logger';
 import { useQuoteValidUntil } from './useQuoteBuilderState.validity';
+import { useQuoteValidityDays } from './useCommercialRules';
 import { trackQuoteHandoff } from '@/lib/telemetry/quoteHandoffTelemetry';
 import { useQuoteDeliveryHandlers } from './useQuoteDeliveryHandlers';
 
@@ -93,8 +94,13 @@ export function useQuoteBuilderState() {
   const [conflictInfo, setConflictInfo] = useState<ConflictInfo | null>(null);
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
-  const [validityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
-  const [validUntil, setValidUntil] = useQuoteValidUntil();
+  const maxValidityDays = useQuoteValidityDays();
+  const [chosenValidityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
+  const [validUntil, setValidUntil] = useQuoteValidUntil(maxValidityDays);
+  // o prazo exibido acompanha a data que será gravada
+  const validityDays = validUntil
+    ? syncValidityDaysFromDate(validUntil, maxValidityDays)
+    : chosenValidityDays;
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);
   const [negotiationMarkup, setNegotiationMarkup] = useState(0);
@@ -938,8 +944,8 @@ export function useQuoteBuilderState() {
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
-    setValidityDays(String(DEFAULT_QUOTE_VALIDITY_DAYS));
-    setValidUntil(defaultQuoteValidUntil());
+    setValidityDays(String(maxValidityDays));
+    setValidUntil(defaultQuoteValidUntil(new Date(), maxValidityDays));
     setActiveItemIndex(0);
     setExpandedItems(new Set());
     setProductSearch('');
@@ -960,6 +966,7 @@ export function useQuoteBuilderState() {
     setActiveItemIndex,
     setCurrentStep,
     resetFreightPlanOptions,
+    maxValidityDays,
   ]);
 
   return {
@@ -982,6 +989,7 @@ export function useQuoteBuilderState() {
     setContactInfo,
     validityDays,
     setValidityDays,
+    maxValidityDays,
     validUntil,
     setValidUntil,
     discountType,

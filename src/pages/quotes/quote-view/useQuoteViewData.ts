@@ -11,6 +11,7 @@ import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGene
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { parseStoredFreightPlan } from '@/lib/freight';
 import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { useQuoteValidityDays } from '@/hooks/quotes/useCommercialRules';
 import {
   buildWhatsAppUrl,
   calcPersTotal,
@@ -104,6 +105,7 @@ export function useQuoteViewData(id: string | undefined) {
     };
   }, [loadQuote]);
 
+  const validityDays = useQuoteValidityDays();
   const proposalData: ProposalTemplateData | null = useMemo(() => {
     if (!quote) return null;
     // Reaplica a margem de negociação aos valores apresentados ao cliente, para o
@@ -149,7 +151,7 @@ export function useQuoteViewData(id: string | undefined) {
         : '',
       validUntil: quote.valid_until
         ? format(parseISO(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-        : `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`,
+        : `${validityDays || DEFAULT_QUOTE_VALIDITY_DAYS} dias`,
       client: {
         name: quote.client_company || quote.client_name || 'Não especificado',
         phone: quote.client_phone || undefined,
@@ -206,7 +208,7 @@ export function useQuoteViewData(id: string | undefined) {
       // Sem empresa escolhida = null: o rodapé sai sem CNPJ e sem razão social.
       issuer: issuerCompany.issuer,
     };
-  }, [quote, user, profile, clientCnpj, issuerCompany.issuer]);
+  }, [quote, user, profile, clientCnpj, issuerCompany.issuer, validityDays]);
 
   // ── Action Handlers ──
   const handleDownloadPDF = async () => {
