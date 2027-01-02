@@ -1,3 +1,4 @@
+-- Rollback: supabase/rollbacks/20270103121000_rollback.sql
 -- Resolução de categoria por chave externa, sem depender de categories.bitrix_id.
 --
 -- Contexto: product-webhook recebia `category_id` numérico do Bitrix e só sabia
@@ -60,7 +61,7 @@ GRANT ALL ON public.category_external_aliases TO service_role;
 CREATE OR REPLACE FUNCTION public.set_category_external_aliases_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
-SET search_path = pg_catalog, public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
   NEW.updated_at := now();

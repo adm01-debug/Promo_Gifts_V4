@@ -17,6 +17,7 @@ import {
   extractMigrationVersion,
   extractRegisteredVersions,
   isCommentOnlyAddition,
+  isPgTempScriptChange, isNonExecutableChange,
   resolveBaseRef,
   runCheck,
 } from '../../scripts/check-migrations-sync-log-gate.mjs';
@@ -244,6 +245,97 @@ describe('isCommentOnlyAddition', () => {
   it('não confunde o cabeçalho "+++" do próprio diff com linha acrescentada', () => {
     const patch = ['--- a/x.sql', '+++ b/x.sql'].join('\n');
     expect(isCommentOnlyAddition(patch)).toBe(false);
+  });
+});
+
+// ─── E75c: diff que não acrescenta linha executável ─────────────────────────
+
+describe('isNonExecutableChange', () => {
+  const header = [
+    `--- a/${migrationPath('20270103110000_x.sql')}`,
+    `+++ b/${migrationPath('20270103110000_x.sql')}`,
+  ];
+
+  it('aceita acréscimo de só comentário e linha em branco', () => {
+    expect(isNonExecutableChange([...header, '@@ -0,0 +1,2 @@', '+-- Rollback: x', '+'].join('\n'))).toBe(true);
+  });
+
+  it('recusa quando acrescenta SQL executável', () => {
+    expect(isNonExecutableChange([...header, '@@ -1 +1 @@', '-set search_path = 1', '+grant select on public.x to authenticated;'].join('\n'))).toBe(false);
+  });
+
+  it('recusa troca de conteúdo executável', () => {
+    expect(isNonExecutableChange([...header, '@@ -1 +1 @@', '-set search_path = 1', '+set search_path = 1, pg_temp'].join('\n'))).toBe(false);
+  });
+
+  it('recusa patch vazio ou inválido', () => {
+    expect(isNonExecutableChange('')).toBe(false);
+    expect(isNonExecutableChange('   ')).toBe(false);
+    expect(isNonExecutableChange(null)).toBe(false);
+  });
+});
+
+describe('isPgTempScriptChange (E75c)', () => {
+  const header = [
+    `--- a/${migrationPath('20270103110000_x.sql')}`,
+    `+++ b/${migrationPath('20270103110000_x.sql')}`,
+  ];
+
+  it('aceita troca de SET search_path para incluir pg_temp', () => {
+    expect(isPgTempScriptChange([...header, '@@ -27 +27 @@', "-set search_path = ''", "+set search_path = '', pg_temp"].join('\n'))).toBe(true);
+  });
+
+  it('aceita search_path sem aspas com pg_temp no fim', () => {
+    expect(isPgTempScriptChange([...header, '@@ -63 +64 @@', '-SET search_path = pg_catalog, public', '+SET search_path = pg_catalog, public, pg_temp'].join('\n'))).toBe(true);
+  });
+
+  it('recusa quando acrescenta SQL executável junto', () => {
+    expect(isPgTempScriptChange([...header, '-set search_path = 1', "+set search_path = '', pg_temp", '+grant select on public.x to authenticated;'].join('\n'))).toBe(false);
+  });
+
+  it('recusa pg_temp que não é o último elemento ou vem separado por outro comando', () => {
+    expect(isPgTempScriptChange([...header, "-set search_path = ''", "+set search_path = 'public', pg_temp, anon"].join('\n'))).toBe(false);
+    expect(isPgTempScriptChange([...header, "-set search_path = ''", "+set search_path = '', pg_temp; grant select on x to anon"].join('\n'))).toBe(false);
+  });
+
+  it('recusa patch que só remove linha de search_path sem acrescentar pg_temp', () => {
+    expect(isPgTempScriptChange([...header, "@@ -27 +27 @@", "-set search_path = ''"].join('\n'))).toBe(false);
+  });
+});
+
+describe('evaluateSyncLogGate com nonExecutableFilenames (E75c)', () => {
+  const version = '20270103110000';
+  const filename = `${version}_envio_orcamento_com_cadencia.sql`;
+  const pending = `| \`${version}\` | hash | pendente — aplicar via db-apply-migration.yml |`;
+
+  it('aceita recibo pendente quando o diff não acrescenta linha executável', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      nonExecutableFilenames: [filename],
+      logContent: pending,
+    }).ok).toBe(true);
+  });
+
+  it('segue recusando quando a migration não está na lista', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      nonExecutableFilenames: ['outra_migration.sql'],
+      logContent: pending,
+    })).toMatchObject({
+      ok: false,
+      missing: [{ filename, version, reason: 'pendente_sem_adicao_no_pr' }],
+    });
+  });
+
+  it('mantém o recibo de migration já aplicada válido', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      nonExecutableFilenames: [filename],
+      logContent: `| \`${version}\` | hash | aplicada em 2027-01-01 |`,
+    }).ok).toBe(true);
   });
 });
 

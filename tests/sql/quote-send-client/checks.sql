@@ -60,3 +60,16 @@ do $$ declare o record; begin
   assert exists (select 1 from public.quote_client_sends where evento_id = o.evento_id), 'envio ligado ao evento';
   assert (select status = 'viewed' from public.quotes where id = pg_temp.q(5)), 'viewed preservado';
 end $$;
+-- com empresa e sem contato: registra o envio, nao publica e grava o motivo
+set role authenticated;
+do $$ declare r jsonb := public.enviar_orcamento_ao_cliente(pg_temp.q(6), '{email}'); begin
+  assert r->>'aviso_champions' = 'sem_contato' and jsonb_array_length(r->'envios') = 1, r::text;
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.outbox where tipo = 'orcamento.enviado') = 1, 'nada novo publicado';
+  assert exists (select 1 from public.evento_publicacao_falha
+                  where motivo = 'sem_contato_do_singu' and evento_id is null
+                    and chave_negocio like 'orcamento:' || pg_temp.q(6) || ':enviado:%'), 'motivo gravado';
+  assert (select evento_id is null from public.quote_client_sends where quote_id = pg_temp.q(6)), 'envio sem evento';
+end $$;
