@@ -460,6 +460,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'quem ainda opera sem AAL2 e quem esta liberado por excecao.',
   },
   {
+    path: '/regras-orcamento',
+    label: 'Regras do orçamento (Coordenador Comercial)',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    rlsHelper: 'is_coord_or_above ou papel coordenador em quote_commercial_rules',
+    category: 'user',
+    notes: 'a página só mostra as regras ao papel coordenador; gestor vai para Limites de desconto.',
+  },
+  {
     path: '/admin/limites-desconto',
     label: 'Limites de desconto',
     guard: 'AdminRoute',

@@ -10,6 +10,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
+import { fetchQuoteValidityDays } from '@/hooks/quotes/useCommercialRules';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -325,7 +326,11 @@ export function useQuotes() {
           freight_mix_mode: original.freight_mix_mode,
           show_freight_plan_to_client: original.show_freight_plan_to_client,
           // internal_notes removido: campo descontinuado na UI (apenas observações vão na proposta).
-          valid_until: renewQuoteValidUntil(original.valid_until),
+          valid_until: renewQuoteValidUntil(
+              original.valid_until,
+              new Date(),
+              await fetchQuoteValidityDays(),
+            ),
         },
         items,
       );

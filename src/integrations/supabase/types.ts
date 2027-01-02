@@ -35712,6 +35712,7 @@ export type Database = {
           singleton: boolean
           updated_at: string
           updated_by: string | null
+          validity_days: number
         }
         Insert: {
           default_discount_percent?: number
@@ -35721,6 +35722,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Update: {
           default_discount_percent?: number
@@ -35730,6 +35732,7 @@ export type Database = {
           singleton?: boolean
           updated_at?: string
           updated_by?: string | null
+          validity_days?: number
         }
         Relationships: [
           {
