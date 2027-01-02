@@ -20,7 +20,7 @@ const json = (b: unknown, s = 200) =>
 
 globalThis.fetch = (async (input: Request | URL | string, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-  if (url.startsWith(CRM)) {
+  if (new URL(url).origin === new URL(CRM).origin) {
     crmCalls.push({ method: init?.method ?? 'GET', url });
     return json([ROW]);
   }
